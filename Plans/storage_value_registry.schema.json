@@ -260,7 +260,7 @@
           ]
         },
         "later_of": {
-          "description": "Two or more distinct anchors from the anchor_kind enum, in place of anchor_kind. A record under this policy becomes expiry-eligible only after every anchor that applies to it has passed plus ttl_seconds, so the TTL is counted from the latest anchor; an anchor that does not exist for the record, such as run_completion on a runless record, does not bind it. Exactly one of anchor_kind and later_of is present.",
+          "description": "Two or more distinct anchors from the anchor_kind enum, in place of anchor_kind. A record under this policy becomes expiry-eligible only after every anchor that applies to it has passed plus ttl_seconds, so the TTL is counted from the latest anchor; an anchor that does not exist for the record, such as run_completion on a runless record, does not bind it. Exactly one of anchor_kind and later_of is present, and later_of is present only with retention_mode anchored_then_ttl; the other four modes require anchor_kind alone.",
           "type": "array",
           "minItems": 2,
           "uniqueItems": true,
@@ -359,18 +359,38 @@
       },
       "allOf": [
         {
-          "oneOf": [
-            {
-              "required": [
-                "anchor_kind"
-              ]
+          "if": {
+            "properties": {
+              "retention_mode": {
+                "const": "anchored_then_ttl"
+              }
             },
-            {
-              "required": [
-                "later_of"
-              ]
+            "required": [
+              "retention_mode"
+            ]
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "anchor_kind"
+                ]
+              },
+              {
+                "required": [
+                  "later_of"
+                ]
+              }
+            ]
+          },
+          "else": {
+            "required": [
+              "anchor_kind"
+            ],
+            "properties": {
+              "later_of": false
             }
-          ]
+          }
         },
         {
           "if": {

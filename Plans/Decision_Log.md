@@ -4413,6 +4413,8 @@ ContractRef: ContractName:Plans/Decision_Log.md#DL-039, ContractName:Plans/Decis
 
 ### DL-401: Retention assignments for the surviving candidate names
 
+> Superseded in part by the S-10 later-of ruling (2026-12-10). Only the run-linked facet changes: a run-linked worktree record expires only after both the original release plus its TTL and run completion plus its TTL have passed, the `later_of` of `RP-WORKTREE-TOMBSTONE-365D` recorded at Plans/storage-plan.md#SP-595 and #SP-596; a runless record keeps the single release anchor, and the Worktree year legend and G24 assignment below stay in force for it. Earlier ruling text and quoted user words are retained as history.
+
 Jared’s verbatim answer:
 
 > approve all except 4c B
