@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-11T10:50:54Z",
+  "generated_at_utc": "2026-12-11T11:59:01Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -48196,46 +48196,6 @@
         "pin": "ledger_sha256"
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "alert.acknowledged",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/alert.acknowledged.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "alert.dismissed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/alert.dismissed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "alert.rule_muted",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/alert.rule_muted.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "alert.snoozed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/alert.snoozed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "approval.denied",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "approval.granted",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "approval.requested",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.requested.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "approval.timeout",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.timeout.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "artifacts.capture_provenance.inspected",
         "non_pass": [
@@ -48283,16 +48243,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "auth.github.authenticated",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/auth.github.authenticated.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "auth.github.device_code.issued",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/auth.github.device_code.issued.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "auth.github.device_code.issued",
         "non_pass": [
@@ -48300,11 +48250,6 @@
           "redaction_custody",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "auth.github.disconnected",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/auth.github.disconnected.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -48316,11 +48261,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "auth.github.failed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/auth.github.failed.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "auth.github.failed",
         "non_pass": [
@@ -48328,11 +48268,6 @@
           "redaction_custody",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "auth.github.token.polling",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/auth.github.token.polling.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -48361,276 +48296,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "backup.destination_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/backup.destination_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "backup.state_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/backup.state_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "brainstorm.plan_synthesized",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/brainstorm.plan_synthesized.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "brainstorm.proposal_added",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/brainstorm.proposal_added.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "brainstorm.vote_added",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/brainstorm.vote_added.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.context_captured",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.context_captured.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.controller_lease.granted",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.controller_lease.granted.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.controller_lease.lost",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.controller_lease.lost.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.controller_lease.renewed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.controller_lease.renewed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.controller_lease.takeover_completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.controller_lease.takeover_completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.controller_lease.takeover_requested",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.controller_lease.takeover_requested.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.document.generation_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.document.generation_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.execution_strategy.fallback_selected",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.execution_strategy.fallback_selected.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.execution_strategy.selected",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.execution_strategy.selected.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.navigation.generation_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.navigation.generation_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.page.activated",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.page.activated.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.page.closed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.page.closed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.page.created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.page.created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.cancelled",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.cancelled.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.checkpointed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.checkpointed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.failed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.failed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.paused",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.paused.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.resumed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.resumed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.segment.checkpointed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.segment.checkpointed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.segment.completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.segment.completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.segment.failed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.segment.failed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.segment.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.segment.started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.segment.timed_out",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.segment.timed_out.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.timeout.effect_state_unknown",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.timeout.effect_state_unknown.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.timeout.effects_reconciled",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.timeout.effects_reconciled.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program.timeout.stopped",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program.timeout.stopped.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program_workspace.checkpointed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program_workspace.checkpointed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program_workspace.closed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program_workspace.closed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program_workspace.created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program_workspace.created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program_workspace.spilled",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program_workspace.spilled.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.program_workspace.updated",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.program_workspace.updated.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.representation.captured",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.representation.captured.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.representation.delta_created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.representation.delta_created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.representation.invalidated",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.representation.invalidated.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.representation.queried",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.representation.queried.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.route.browser_escalated",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.route.browser_escalated.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.route.fetch_selected",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.route.fetch_selected.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.routine.disabled",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.routine.disabled.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.routine.generated",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.routine.generated.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.routine.invalidated",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.routine.invalidated.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.routine.promoted",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.routine.promoted.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.routine.validated",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.routine.validated.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.screenshot.model_attachment_selected",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.screenshot.model_attachment_selected.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.screenshot.skipped",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.screenshot.skipped.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.script.compile_failed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.script.compile_failed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.script.compile_started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.script.compile_started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.script.compiled",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.script.compiled.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "browser.session.closed",
         "non_pass": [
@@ -48656,11 +48321,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.session.interrupted",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.session.interrupted.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "browser.session.promoted",
         "non_pass": [
@@ -48672,11 +48332,6 @@
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.session.reconstructed_on_host",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.session.reconstructed_on_host.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -48704,296 +48359,6 @@
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "browser.workspace.closed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/browser.workspace.closed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.advice_emitted",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.advice_emitted.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.assignment_paused",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.assignment_paused.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.assignment_resumed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.assignment_resumed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.assignment_started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.assignment_started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.assignment_stopped",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.assignment_stopped.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.finding_cleared",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.finding_cleared.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.finding_held",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.finding_held.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.finding_reconfirmed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.finding_reconfirmed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.finding_suppressed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.finding_suppressed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.output_quarantined",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.output_quarantined.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.policy_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.policy_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.review_failed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.review_failed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.review_started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.review_started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.review_timed_out",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.review_timed_out.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bsd.workflow_binding_created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bsd.workflow_binding_created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bundle.revision_completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bundle.revision_completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bundle.revision_interrupted",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bundle.revision_interrupted.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bundle.revision_requested",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bundle.revision_requested.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bundle.revision_started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bundle.revision_started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bundle.selection_forward_blocked",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bundle.selection_forward_blocked.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "bundle.selection_sent_to_chat",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/bundle.selection_sent_to_chat.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "catalog.install.completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/catalog.install.completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "catalog.install.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/catalog.install.started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.message",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.message.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.response_stop_requested",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.response_stop_requested.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_archived",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_archived.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_deleted",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_deleted.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_worktree_bound",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_bound.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_worktree_create_failed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_create_failed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_worktree_merge_failed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_merge_failed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_worktree_merged",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_merged.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_worktree_pr_created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_pr_created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_worktree_pr_failed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_pr_failed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_worktree_pre_merge_test_failed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_pre_merge_test_failed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_worktree_pre_merge_test_passed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_pre_merge_test_passed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_worktree_pre_merge_test_started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_pre_merge_test_started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_worktree_renamed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_renamed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "chat.thread_worktree_unbound",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "collaboration.artifact_added",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/collaboration.artifact_added.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "collaboration.cancelled",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/collaboration.cancelled.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "collaboration.completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/collaboration.completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "collaboration.configuration_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/collaboration.configuration_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "collaboration.created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/collaboration.created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "collaboration.failed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/collaboration.failed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "collaboration.message_added",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/collaboration.message_added.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "collaboration.participant_completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/collaboration.participant_completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "collaboration.participant_started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/collaboration.participant_started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "collaboration.paused",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/collaboration.paused.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "collaboration.resumed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/collaboration.resumed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "collaboration.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/collaboration.started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "concern.created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/concern.created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "config.migrated",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/config.migrated.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "continuity.actor_identified",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/continuity.actor_identified.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "continuity.provenance_recorded",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/continuity.provenance_recorded.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "continuity.redaction_applied",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/continuity.redaction_applied.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "continuity.replay_checkpointed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/continuity.replay_checkpointed.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49091,26 +48456,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "debug.investigation.context_item_added",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/debug.investigation.context_item_added.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "debug.investigation.context_item_state_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/debug.investigation.context_item_state_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "debug.investigation.exported",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/debug.investigation.exported.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "debug.investigation.imported",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/debug.investigation.imported.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "debug.investigation.instrumentation_state_changed",
         "non_pass": [
@@ -49127,11 +48472,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "debug.investigation.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/debug.investigation.started.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "debug.investigation.state_changed",
         "non_pass": [
@@ -49146,36 +48486,6 @@
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "debug.investigation.target_bound",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/debug.investigation.target_bound.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "debug.investigation.verification_recorded",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/debug.investigation.verification_recorded.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "dev.session.restarting",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/dev.session.restarting.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "dev.session.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/dev.session.started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "dev.session.stopped",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/dev.session.stopped.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "dev.session.stopping",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/dev.session.stopping.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49314,11 +48624,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "doctor.custom_headless.checked",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/doctor.custom_headless.checked.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "external_research.budget_denied",
         "non_pass": [
@@ -49404,166 +48709,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "file.copied",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/file.copied.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "file.created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/file.created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "file.deleted",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/file.deleted.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "file.exported",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/file.exported.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "file.moved",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/file.moved.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "file.renamed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/file.renamed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "filesafe.command_denied",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/filesafe.command_denied.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "filesafe.destructive_override_denied",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/filesafe.destructive_override_denied.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "filesafe.destructive_override_granted",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/filesafe.destructive_override_granted.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "filesafe.destructive_override_requested",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/filesafe.destructive_override_requested.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "filesafe.guard_init_failed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/filesafe.guard_init_failed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "filesafe.path_denied",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/filesafe.path_denied.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "filesafe.policy_degraded",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/filesafe.policy_degraded.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "folder.copied",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/folder.copied.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "folder.created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/folder.created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "folder.deleted",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/folder.deleted.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "folder.exported",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/folder.exported.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "folder.moved",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/folder.moved.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "folder.renamed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/folder.renamed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "format.applied",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/format.applied.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "gate.evaluation_started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/gate.evaluation_started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "gate.failed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/gate.failed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "gate.passed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/gate.passed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "git.clone.completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/git.clone.completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "live.artifact.created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/live.artifact.created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "live.session.completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/live.session.completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "live.session.degraded",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/live.session.degraded.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "live.session.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/live.session.started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "live.step.updated",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/live.step.updated.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "lsp.server.lifecycle_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/lsp.server.lifecycle_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "memory.dedup_sweep.completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/memory.dedup_sweep.completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "memory.dedup_sweep.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/memory.dedup_sweep.started.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "memory.gist_state_changed",
         "non_pass": [
@@ -49574,61 +48719,6 @@
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "memory.index.lexical.rebuild.completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/memory.index.lexical.rebuild.completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "memory.index.lexical.rebuild.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/memory.index.lexical.rebuild.started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "memory.index.semantic.rebuild.completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/memory.index.semantic.rebuild.completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "memory.index.semantic.rebuild.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/memory.index.semantic.rebuild.started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "memory.monthly_summary.completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/memory.monthly_summary.completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "memory.monthly_summary.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/memory.monthly_summary.started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "memory.prune_archive.completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/memory.prune_archive.completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "memory.prune_archive.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/memory.prune_archive.started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "memory.verification_sweep.completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/memory.verification_sweep.completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "memory.verification_sweep.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/memory.verification_sweep.started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "model.catalog_refreshed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/model.catalog_refreshed.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49683,11 +48773,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "panel.redocked",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/panel.redocked.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "panel.redocked",
         "non_pass": [
@@ -49695,26 +48780,11 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "panel.undocked",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/panel.undocked.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "panel.undocked",
         "non_pass": [
           "scope_identity"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "persona.created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/persona.created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "persona.deleted",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/persona.deleted.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49724,11 +48794,6 @@
           "redaction_custody",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "persona.exported",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/persona.exported.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49739,11 +48804,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "persona.imported",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/persona.imported.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "persona.imported",
         "non_pass": [
@@ -49753,11 +48813,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "persona.selected",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/persona.selected.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "persona.selected",
         "non_pass": [
@@ -49765,11 +48820,6 @@
           "redaction_custody",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "persona.updated",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/persona.updated.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49810,16 +48860,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "plugin.hook.blocked",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/plugin.hook.blocked.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "plugin.hook.error",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/plugin.hook.error.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "plugin.hook.error",
         "non_pass": [
@@ -49827,11 +48867,6 @@
           "redaction_custody",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "plugin.hook.invoked",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/plugin.hook.invoked.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49843,11 +48878,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "plugin.load_failed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/plugin.load_failed.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "plugin.load_failed",
         "non_pass": [
@@ -49855,11 +48885,6 @@
           "redaction_custody",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "plugin.loaded",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/plugin.loaded.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49871,11 +48896,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "plugin.permission.override",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/plugin.permission.override.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "plugin.permission.override",
         "non_pass": [
@@ -49883,11 +48903,6 @@
           "redaction_custody",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "plugin.tool.collision",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/plugin.tool.collision.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49899,11 +48914,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "plugin.tool.registered",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/plugin.tool.registered.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "plugin.tool.registered",
         "non_pass": [
@@ -49911,31 +48921,6 @@
           "redaction_custody",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "preview.session.refreshed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/preview.session.refreshed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "preview.session.started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/preview.session.started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "preview.session.stopped",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/preview.session.stopped.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "project.added",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/project.added.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "project.created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/project.created.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49962,76 +48947,6 @@
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "remote_access.private_endpoint_state_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/remote_access.private_endpoint_state_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "remote_access.proxy_state_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/remote_access.proxy_state_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "remote_access.public_security_violation_detected",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/remote_access.public_security_violation_detected.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "remote_access.remote_link_state_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/remote_access.remote_link_state_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "remote_access.route_migration_state_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/remote_access.route_migration_state_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "remote_access.route_preference_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/remote_access.route_preference_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "remote_access.route_state_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/remote_access.route_state_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "remote_access.route_test_completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/remote_access.route_test_completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "requirements.clarification_requested",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/requirements.clarification_requested.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "restore.state_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/restore.state_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "review.artifact_finalized",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/review.artifact_finalized.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "review.finding_added",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/review.finding_added.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "review.finding_dispositioned",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/review.finding_dispositioned.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "run.background_enqueued",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/run.background_enqueued.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -50129,111 +49044,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.api_web_call",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.api_web_call.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.artifact_version",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.artifact_version.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.before_after_snapshot",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.before_after_snapshot.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.browser_recording",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.browser_recording.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.code_diff",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.code_diff.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.context_snapshot",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.context_snapshot.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.cost_usage",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.cost_usage.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.document",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.document.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.evidence",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.evidence.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.failed_attempts",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.failed_attempts.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.hitl_approval",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.hitl_approval.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.implementation_plan",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.implementation_plan.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.reasoning_summary",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.reasoning_summary.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.restore_point",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.restore_point.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.screenshot",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.screenshot.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.subagent_lineage",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.subagent_lineage.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.suggested_next_steps",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.suggested_next_steps.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.tool_llm_trace",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.tool_llm_trace.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "runtime_artifact.validation_test",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/runtime_artifact.validation_test.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "safe_point.created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/safe_point.created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "safe_point.restored",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/safe_point.restored.json"
-      },
-      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "scheduler.pass",
         "non_pass": [
@@ -50245,51 +49055,6 @@
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "server.catalog_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/server.catalog_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "server.client_pairing_state_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/server.client_pairing_state_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "server.client_revoked",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/server.client_revoked.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "server.client_trust_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/server.client_trust_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "server.connection_state_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/server.connection_state_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "server.discovery_expired",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/server.discovery_expired.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "server.discovery_observed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/server.discovery_observed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "server.endpoint_changed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/server.endpoint_changed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "server.identity_mismatch_detected",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/server.identity_mismatch_detected.json"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -50486,51 +49251,6 @@
         ]
       },
       {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "tool.denied",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/tool.denied.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "tool.execution_completed",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/tool.execution_completed.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "tool.execution_started",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/tool.execution_started.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "tool.invoked",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/tool.invoked.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "usage.event",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/usage.event.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "wizard.blocked",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/wizard.blocked.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "wizard.unblocked",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/wizard.unblocked.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "worktree.created",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/worktree.created.json"
-      },
-      {
-        "error": "event_authority_closure_depth_source_stale",
-        "event_type": "worktree.deleted",
-        "path": "reports/event-authority-20261116/admission-merge-2/depth/worktree.deleted.json"
-      },
-      {
         "error": "event_authority_closure_token_coverage_mismatch",
         "extra_count": 4,
         "extra_sample": [
@@ -50543,7 +49263,7 @@
         "missing_sample": []
       },
       {
-        "count": 1489,
+        "count": 1580,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
