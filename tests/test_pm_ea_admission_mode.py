@@ -199,6 +199,15 @@ SCENARIOS = [
 ]
 
 
+def git_refused_code():
+    with mock.patch.dict(os.environ, {"GIT_TEST_ASSUME_DIFFERENT_OWNER": "1"}):
+        admission_mode.reset_caches()
+        try:
+            return admission_mode.verdict(CORRECTED, root=REPO).get("code")
+        finally:
+            admission_mode.reset_caches()
+
+
 def base_tree(repo: Path, target: Path) -> Path:
     for rel in admission_mode.inputs([ADMITTED, OTHER, PREPARED], repo):
         (target / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -725,12 +734,7 @@ class AdmissionModeStandingNegatives(unittest.TestCase):
 
     def test_every_refusal_code_is_reached(self):
         reached = {code for *_, mode, code in SCENARIOS if mode == "refused"}
-        with mock.patch.dict(os.environ, {"GIT_TEST_ASSUME_DIFFERENT_OWNER": "1"}):
-            admission_mode.reset_caches()
-            try:
-                reached.add(admission_mode.verdict(CORRECTED, root=REPO).get("code"))
-            finally:
-                admission_mode.reset_caches()
+        reached.add(git_refused_code())
         self.assertEqual(reached, set(admission_mode.CODES))
 
 
@@ -798,6 +802,7 @@ class RevisionModeStandingNegatives(unittest.TestCase):
 
     def test_every_revision_refusal_code_is_reached(self):
         reached = {code for *_, mode, code in REVISION_SCENARIOS if mode == "refused"}
+        reached.add(git_refused_code())
         self.assertEqual(reached, set(admission_mode.REVISION_CODES))
 
 
