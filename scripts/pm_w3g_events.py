@@ -380,9 +380,7 @@ def build_world(f, scope='project', variant='base', boundary='append', neg=None,
 
     neg: (kind, changes) from pm_w3g_spec: 'pre' base-fact overrides before derive, 'post' independent
     expectation overrides after derive, 'payload' / 'payload_jcs' stored-payload field substitutions.
-    Every dependent copy, key, hash, pack and commitment is derived after the change. form: None lets the
-    encoded payload map alone decide inline or overflow (SP-337); an explicit 'inline' or 'ref' builds that
-    persisted form even where the size rule would choose the other one (a negative's single defect)."""
+    Every dependent copy, key, hash, pack and commitment is derived after the change."""
     neg = neg or ('pre', {})
     facts = spec.facts_for(f, variant, neg[1] if neg[0] == 'pre' else None)
     if neg[0] == 'post':
@@ -441,12 +439,12 @@ def finish_world(w):
         try:
             body = storage_value_bytes(ev['payload'], profile=EVENT_VALUE)
         except Exception:
-            body = None     # an unencodable payload cannot be packed; it stays inline and PF10 refuses it
-    if w['form'] is None or body is None:   # SP-337: the encoded payload map alone decides the persisted form
+            body = None
+    if w['form'] is None or body is None:
         w['form'] = 'ref' if body is not None and len(body) > INLINE_LIMIT else 'inline'
     stored = copy.deepcopy(ev)
     packs = {}
-    if w['form'] == 'ref':  # overflow: the empty payload map and the complete SP-610 reference to the packed body
+    if w['form'] == 'ref':
         digest = blake3(body).hexdigest()
         ref = f'payload:v1:{digest}:{len(body)}:{MEDIA}'
         packs[digest] = dict(bytes=body, media_type=MEDIA, pack_synced=True, index_synced=True, authorized=True,
@@ -454,7 +452,7 @@ def finish_world(w):
         stored['payload'] = {}
         stored['payload_ref'] = ref
         ev['payload_ref'] = ref
-    else:                   # inline: the complete payload map and a null reference
+    else:
         stored['payload'] = copy.deepcopy(ev['payload'])
         stored['payload_ref'] = None
         ev['payload_ref'] = None
@@ -1198,9 +1196,6 @@ def observe(w):
     req_ok = types_ok and obs['identifier_fullmatch']
     obs['identifier_spelling'] = not req_ok or req['source_record_ref'] == native['record_ref']
     # pf --------------------------------------------------------------------------------------------------
-    # SP-337 (SP-1507): payload_ref alone decides the form. Inline holds the complete payload map and a null
-    # reference; overflow holds the empty map {} and the complete SP-610 string, verified against the
-    # authorized pack's actual bytes and decimal length.
     sp, sref = stored.get('payload'), stored.get('payload_ref')
     inline = type(sp) is dict and sref is None
     external = sp == {} and type(sref) is str
@@ -1223,16 +1218,14 @@ def observe(w):
         verify_payload_bytes(pack['bytes'], byte_size=int(m.group(2)), payload_id=m.group(1), media_type=pack['media_type'],
                              expected_media_type=MEDIA)   # shared SP-337 arithmetic must agree (no custody proof)
     obs['physical_value'] = _ok(lambda: storage_value_bytes(stored, profile=EVENT_VALUE) is not None)
-    # the size decision counts the encoded payload map only, never the serialized envelope
     obs['value_size'] = not inline or not obs['physical_value'] or _ok(
         lambda: len(storage_value_bytes(sp, profile=EVENT_VALUE)) <= INLINE_LIMIT)
     obs['form_size'] = not external or not p_ok or _ok(lambda: len(pack['bytes']) > INLINE_LIMIT)
-    # SP-340 bounds each value actually stored in redb; the EventRecord itself is retained in seglog
     def _fits(p):
         try:
             return len(storage_value_bytes(p, profile=EVENT_VALUE)) <= INLINE_LIMIT
         except Exception:
-            return True    # a value that cannot encode is refused by its own number/timestamp row, not as a size failure
+            return True
     redb_parts = [w['checkpoint']['stored_token'], sto['receipts'].get(ev['event_id'])]
     obs['redb_value_size'] = all(type(p) is dict and _fits(p) for p in redb_parts)
     form_ok = all(obs[k] for k in ('form_exclusive', 'route_id', 'pack_present', 'pack_authorized', 'pack_synced',
