@@ -31,6 +31,19 @@ OTHER = "subagent.context_rehydrated"  # merge 1, DM, DL-550
 PREPARED = "fixture.prepared"          # synthetic unregistered family; remains prepared after Usage admission
 RECORDS = admission_mode.RECORD_DIR
 REGISTRY = admission_mode.REGISTRY
+TEMP_ROOT_ENV = "PM_KIT_TEMP_ROOT"
+TEMP_ROOT_DEFAULT = Path.home() / ".cache" / "pm-worknode-temp"
+TEMP_TREES_BYTES = 1024 ** 3
+
+
+def temp_root(needed=TEMP_TREES_BYTES):
+    root = Path(os.environ.get(TEMP_ROOT_ENV) or TEMP_ROOT_DEFAULT)
+    root.mkdir(parents=True, exist_ok=True)
+    free = shutil.disk_usage(root).free
+    if free < needed:
+        raise RuntimeError("%s has %d bytes free but these lanes build about %d bytes of trees; set %s to a "
+                           "folder on local disk" % (root, free, needed, TEMP_ROOT_ENV))
+    return root
 
 
 def _read(root, rel):
@@ -498,7 +511,7 @@ def run_revision_lane_scenarios(module, repo: Path = REPO):
     results = []
     sys.modules["pm_ea_admission_mode"] = module
     try:
-        with tempfile.TemporaryDirectory(prefix="pm-ea-revision-lanes-") as scratch:
+        with tempfile.TemporaryDirectory(prefix="pm-ea-revision-lanes-", dir=temp_root()) as scratch:
             base = Path(scratch) / "base"
             for rel in admission_mode.inputs([c[2] for c in REVISION_LANE_CASES], repo):
                 (base / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -812,7 +825,6 @@ class RevisionModeStandingNegatives(unittest.TestCase):
         self.assertEqual(reached, set(admission_mode.REVISION_CODES))
 
 
-
 class Merge2Fix1EvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -945,5 +957,8 @@ class Merge2Fix1EvidenceTests(unittest.TestCase):
             self.assertTrue(contract["contract_ref"].startswith(ref+"#/families/"))
 
 
-if __name__ == "__main__":
-    unittest.main()
+class LaneTempRoot(unittest.TestCase):
+    def test_the_revision_lane_trees_land_under_the_configured_root(self):
+        with tempfile.TemporaryDirectory(prefix="pm-ea-temp-root-") as scratch:
+            with mock.patch.dict(os.environ, {TEMP_ROOT_ENV: scratch}):
+                self.assertEqual(Path(scratch), temp_root(needed=1))

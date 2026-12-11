@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "scripts"
@@ -24,17 +26,19 @@ BATCH_PIN = "bfbe9bc8"
 BATCH = "2a082f1f5e"
 ORIGINAL = "pm_dch_events_original.py"
 REQUIRES = "requires a date-time validator"
-SECTIONS = [
-    "payload validator " + REQUIRES,
-    "shared: envelope and fixture checks require a date-time validator",
-    ": checkpoint positive: " + REQUIRES,
-    ": captured prior writer selection unchanged: " + REQUIRES,
-    ": strict-v4 original checkpoint readable: " + REQUIRES,
-    "round 5 oracles " + REQUIRES,
-    "round 8 oracles " + REQUIRES,
-    "shared: number corpus " + REQUIRES,
-    "criterion-12 CH2 checks " + REQUIRES,
-]
+TEMP_ROOT_ENV = "PM_KIT_TEMP_ROOT"
+TEMP_ROOT_DEFAULT = Path.home() / ".cache" / "pm-worknode-temp"
+TEMP_TREES_BYTES = 9 * 1024 ** 3
+
+
+def temp_root(needed=TEMP_TREES_BYTES):
+    root = Path(os.environ.get(TEMP_ROOT_ENV) or TEMP_ROOT_DEFAULT)
+    root.mkdir(parents=True, exist_ok=True)
+    free = shutil.disk_usage(root).free
+    if free < needed:
+        raise RuntimeError("%s has %d bytes free but this suite builds about %d bytes of trees; set %s to a "
+                           "folder on local disk" % (root, free, needed, TEMP_ROOT_ENV))
+    return root
 
 
 def _check_names(output):
@@ -47,7 +51,7 @@ def _check_names(output):
 class DchInventoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.scratch = Path(tempfile.mkdtemp(prefix="dch-inv-"))
+        cls.scratch = Path(tempfile.mkdtemp(prefix="dch-inv-", dir=temp_root()))
         cls.addClassCleanup(shutil.rmtree, cls.scratch, ignore_errors=True)
         cls.base = cls._checkout("base", BASE)
         cls.fresh = cls._checkout("fresh", BASE)
@@ -288,3 +292,33 @@ class DchInventoryTests(unittest.TestCase):
         self.assertNotIn("Traceback", err)
         self.assertEqual((code, out), (original_code, original_out), original_err[-2000:])
         self.assertEqual(_check_names(out), [FAMILY + ": " + REGISTERED])
+
+    def test_scratch_is_under_the_configured_temp_root(self):
+        self.assertEqual(temp_root(), Path(self.scratch).parent)
+
+
+class TempRoot(unittest.TestCase):
+    def test_the_setting_chooses_the_root(self):
+        with tempfile.TemporaryDirectory(prefix="dch-inv-setting-") as scratch:
+            chosen = Path(scratch) / "trees"
+            with mock.patch.dict(os.environ, {TEMP_ROOT_ENV: str(chosen)}):
+                root = temp_root(needed=1)
+                made = Path(tempfile.mkdtemp(prefix="dch-inv-probe-", dir=root))
+                self.addCleanup(shutil.rmtree, made, ignore_errors=True)
+            self.assertEqual(chosen, root)
+            self.assertEqual(chosen, made.parent)
+
+    def test_the_default_root_is_the_local_disk_folder(self):
+        env = {key: value for key, value in os.environ.items() if key != TEMP_ROOT_ENV}
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertEqual(TEMP_ROOT_DEFAULT, temp_root(needed=1))
+        self.assertEqual(Path.home() / ".cache" / "pm-worknode-temp", TEMP_ROOT_DEFAULT)
+
+    def test_a_root_without_the_space_refuses_with_a_message(self):
+        with tempfile.TemporaryDirectory(prefix="dch-inv-quota-") as scratch:
+            with mock.patch.dict(os.environ, {TEMP_ROOT_ENV: scratch}), \
+                    mock.patch("shutil.disk_usage", return_value=SimpleNamespace(total=4, used=3, free=1024)):
+                with self.assertRaises(RuntimeError) as caught:
+                    temp_root(needed=10 * 1024 ** 3)
+        self.assertIn(TEMP_ROOT_ENV, str(caught.exception))
+        self.assertIn("1024", str(caught.exception))
