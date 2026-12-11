@@ -944,6 +944,19 @@ class Merge2Fix1EvidenceTests(unittest.TestCase):
             self.assertEqual(contract["owners"], {k:original[k+"_owner"] for k in ("semantic","payload","storage")})
             self.assertTrue(contract["contract_ref"].startswith(ref+"#/families/"))
 
+    def test_merge2_retention_citation_is_its_depth_projection(self):
+        w = self.writer
+        folder = "reports/event-authority-20261116/admission-merge-2"
+        names = {item["event_type"] for item in _read(REPO, folder + "/readiness-list.json")["ready"]}
+        ledger = (REPO / w.LEDGER).read_text(encoding="utf-8").splitlines()
+        stale = []
+        for event_type in [json.loads(line)["event_type"] for line in ledger if json.loads(line).get("event_type") in names]:
+            depth = _read(REPO, folder + "/depth/" + event_type + ".json")
+            row = _read(REPO, "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_" + event_type + ".json")
+            if w.ledger_cell(depth["rows"][0]["cells"]["retention"], event_type) != row["evidence"]["retention"]:
+                stale.append((event_type, row["evidence"]["retention"]["citation"]))
+        self.assertEqual(stale, [])
+
 
 if __name__ == "__main__":
     unittest.main()

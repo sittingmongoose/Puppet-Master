@@ -37,7 +37,7 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:56592-56600",
+      "citation": "Plans/storage-plan.md:56576-56584",
       "note": "Current exact-family BOUND retention assignment: {\"application_policy_ref\": \"RP-AUTHORITY-INDEFINITE@1.0.0\", \"decisions\": [\"DL-424\", \"DL-462\"], \"event_type\": \"filesafe.destructive_override_requested\", \"existing_checkpoints\": [], \"grade_source\": \"reports/event-authority-20261104/DF.self-grade.json\", \"history_policy_ref\": \"RP-AUTHORITY-INDEFINITE@1.0.0\", \"lane\": \"DF\", \"original_and_checkpoint_assignments\": [], \"owner\": \"Plans/storage-plan.md#SP-553\", \"owner_line\": 51049, \"prior_finding\": \"SP-553 applies Card 2 2.c/DL-424: Project history uses RP-AUTHORITY-INDEFINITE with exact expiry/protection/deletion rules. Application counting/deletion rules remain PENDING_RETENTION_DECISION, as the answer expressly requires; no Project rule is inferred for them.\", \"question\": null, \"status\": \"BOUND\"}"
     },
     "redaction_custody": {

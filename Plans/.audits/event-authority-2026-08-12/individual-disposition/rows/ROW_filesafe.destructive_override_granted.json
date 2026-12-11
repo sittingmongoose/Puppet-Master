@@ -37,7 +37,7 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:56548; Plans/filesafe_event_sources/filesafe_destructive_override_granted.contract.json:137",
+      "citation": "Plans/storage-plan.md:56532; Plans/filesafe_event_sources/filesafe_destructive_override_granted.contract.json:137",
       "note": "SP-552 and its graph assign RP-AUTHORITY-INDEFINITE from current Case L-3 approval/receipt/audit-authority defaults. CV-552/F2-052/F2-213 retain authenticated operator authorization and original grant receipt semantics. Source bodies, holds, generic index and checkpoint policies retain independent owners. No retention choice or registry admission is made."
     },
     "redaction_custody": {

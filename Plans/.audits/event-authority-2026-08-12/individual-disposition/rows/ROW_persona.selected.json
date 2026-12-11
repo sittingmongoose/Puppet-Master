@@ -37,7 +37,7 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:38152-38169",
+      "citation": "Plans/storage-plan.md:38154-38171",
       "note": "Current exact-family BOUND retention assignment: {\"application_policy_ref\": null, \"decisions\": [\"DL-401\", \"DL-504\"], \"event_type\": \"persona.selected\", \"existing_checkpoints\": [], \"grade_source\": \"reports/event-authority-20261104/DG6B.self-grade.json\", \"history_policy_ref\": \"RP-AUTHORITY-INDEFINITE@1.0.0\", \"lane\": \"DG6B\", \"original_and_checkpoint_assignments\": [{\"decision\": \"DL-504\", \"family_id\": \"persona_created_operation\", \"policy_ref\": \"RP-CONFIG-CURRENT@1.0.0\"}, {\"decision\": \"DL-504\", \"family_id\": \"persona_deleted_operation\", \"policy_ref\": \"RP-CONFIG-CURRENT@1.0.0\"}, {\"decision\": \"DL-504\", \"family_id\": \"persona_exported_operation\", \"policy_ref\": \"RP-CONFIG-CURRENT@1.0.0\"}, {\"decision\": \"DL-504\", \"family_id\": \"persona_imported_operation\", \"policy_ref\": \"RP-CONFIG-CURRENT@1.0.0\"}, {\"decision\": \"DL-504\", \"family_id\": \"persona_selected_operation\", \"policy_ref\": \"RP-CONFIG-CURRENT@1.0.0\"}, {\"decision\": \"DL-504\", \"family_id\": \"persona_updated_operation\", \"policy_ref\": \"RP-CONFIG-CURRENT@1.0.0\"}], \"owner\": \"Plans/storage-plan.md#SP-672\", \"owner_line\": 31910, \"prior_finding\": \"Explicit PENDING_RETENTION_DECISION for history and operation; RT must assign exact class and scope/cardinality. No admission or body-lifetime decision.\", \"question\": null, \"status\": \"BOUND\"}"
     },
     "redaction_custody": {
