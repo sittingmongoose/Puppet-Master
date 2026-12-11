@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64955
+Source lines: L28747-L64957
 
-Source SHA256: `df685c9f03b7918e3449b8483ce82250c312e34ec26d828ef7cd74762d33f47e`
+Source SHA256: `d5539a96e2ef975a74b71e97e8dffa322b447fe530882998c5e0441b4e51a9ca`
 
 ---
 
@@ -36123,9 +36123,11 @@ canonical_text: |-
 
   Card WIZ-REVIEW-ORDER asked whether the Planning Wizard should use that order. Jared answered A at 11:26 PM EST: "Yes, as a small follow-up after Dec 11". The option read: "Users' plans get the same order: one read by a reviewer that finds a lot, then two other reviewers give the verdict in up to three rounds, and small findings never block. It names roles, never models. The frozen work isn't reopened." He noted: "The user can specify what models review for these rounds."
 
+  The order as built includes one exception to the three-round limit. Section 4 of /mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md (lines 546-550) says "a fresh start gets the final review's rounds again". If a real finding remains open after three rounds, the fixes are rebuilt from one combined brief and the final review alone starts over once, with up to three more rounds. Neither the wide read nor the check of its findings runs again. A real finding still open at the second limit leaves the feature blocked unless the user accepts it with findings open.
+
   Plans/Planning_Wizard.md#PWIZ-129 records the order in the plan by roles: the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each. The user picks the model for each role in the one Default models list that Plans/Settings_System.md owns (SSYS-077), and Plans/Models_System.md owns how a role resolves to a model and the Auditor's loop that runs the order. The units under DL-2615 are not reopened.
 
-  On 2026-12-09 the program's decisions lead chose option B under Plans/Decision_Policy.md section 2 for the yes that ends risky work in Jared's process. In users' plans, a feature that crosses a risky contract waits for the user's yes only where the user has turned approvals on, and otherwise its summary says in plain words that it was risky and was finished without the user's yes. Approvals in Plans/human-in-the-loop.md stay off by default. Three practices Jared adopted after 2026-12-02 are asked on card WIZ-NEW-PRACTICES and are not part of this entry.
+  On 2026-12-09 the program's decisions lead chose option B under Plans/Decision_Policy.md section 2 for the yes that ends risky work in Jared's process. In users' plans, a feature that crosses a risky contract waits for the user's yes only where the user has turned on an approval that covers the final review's result, and otherwise its summary says in plain words that it was risky and was finished without the user's yes. Approvals in Plans/human-in-the-loop.md stay off by default. Three practices Jared adopted after 2026-12-02 are asked on card WIZ-NEW-PRACTICES and are not part of this entry.
 gui_related: false
 gui_classification_reason: Records a product decision about the review order a plan records; the model choice for each role belongs to Plans/Settings_System.md.
 split_recommended: false
@@ -36146,7 +36148,7 @@ node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create
 source_lineage:
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.15, section 2 bullets \"The review order for big work\" and \"Less Astra, and one review rule everywhere\" (card WF21), section 4 (level two for Feature and Risky work) and section 4b, rule 5 (what matters); SHA-256 5362255a2f11dc76bdfda0389961051cb5f3acc50550aa42464e8fb4a89bd161"
   - "pm-mail 1204184728-7374 (workflow-talk, 2026-12-04): PLAN.md 3.11 changed section 4's review order for this follow-up; the confirmation is by a reviewer other than the first reader"
-  - "/mnt/Cursor/agent-reports/v1/writers/vm.t3-97774136/cards/vm.t3-97774136--WIZ-REVIEW-ORDER.json (Jared answered option A); SHA-256 245852e05fc0b60fb28b2b4e6151a55604c78376a31673f67f13e3faadcb355f"
+  - "/mnt/Cursor/agent-reports/v1/writers/vm.t3-97774136/cards/vm.t3-97774136--WIZ-REVIEW-ORDER.json (Jared answered option A); SHA-256 35abd4e183e8ba6436a5e073bb05fd3ff44954236e0b34adedf85bc7742db792"
   - "pm-mail 1203050844-880c (pm7-build, 2026-12-03, relaying Jared at 11:26 PM EST on 2026-12-02): option A and his note on who picks the models"
   - "pm-mail 1209172123-a802 (opus-typed-decisions, 2026-12-09): option B for the yes that ends risky work, decided under Plans/Decision_Policy.md section 2, and card WIZ-NEW-PRACTICES for the later practices"
 preserved_exact_tokens:

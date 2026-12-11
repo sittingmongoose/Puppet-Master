@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6565-L6753
+Source lines: L6577-L6785
 
-Source SHA256: `7dcb3cd403dc4f2d64c5fb8c74341bb3c1eef5588346f46995e7b8ffdc013674`
+Source SHA256: `c525adf95cc5aa775e90d252c18aa9cee18f203c407e8fe53dd95392e41ced59`
 
 ---
 
@@ -25,24 +25,30 @@ canonical_text: >-
 
   The first check is the must-call list. Each unit of work lists the existing code its new code must call, each entry
   as a name and the file it comes from, or says that it calls nothing. Before writing a unit, the planning run looks
-  in the project for code that already does part of the work, and it lists a name only when the unit's new code must
-  call it. When a later unit of a feature needs a piece that an earlier unit of the same feature builds, the earlier
-  unit names the piece and its file, and the later unit lists it. A unit without the list is incomplete and goes back
-  to the planning run before the plan freezes. At the gate, a listed name that the code the change adds never
-  references as a real identifier fails the change; when the entry gives a file, the reference must go through that
-  file, and text inside a string does not count.
+  in the project for code that already does part of the work. It lists every piece the unit's new code must call
+  and only those pieces. When a later unit of a feature needs a piece that an earlier unit of the same feature
+  builds, the earlier unit names the piece and its file, and the later unit lists it. A unit without the list is
+  incomplete and goes back to the planning run before the plan freezes.
+
+  For each entry the gate must show that the code the change adds calls the named implementation from the listed
+  file on the path that does the work. A direct call or an indirect call the gate can verify counts. The name must
+  resolve to a real identifier in that file. Text in a string, a reference without a call or a call only on an
+  unrelated path fails the check.
 
   After the plan freezes, a unit's list changes only with the yes of the session that accepts checks under PWIZ-124,
-  recorded with the unit, never by the builder. A builder that finds a listed piece missing or unfit says so and
-  stops. That session says yes only when the builder shows that the piece is not there under that name, or that it
-  cannot do what the unit needs without a change the unit does not allow. More work is no reason. On a refusal the
-  list stays and the change calls the listed piece. A change that names a listed piece only for show and does that
-  piece's job with code of its own breaks the unit's list; a reviewer shows it by the lines of the change, and it is a
-  finding that matters.
+  recorded with the unit, never by the builder. A builder that finds a listed piece missing or unfit stops and
+  records why. That session says yes only when the builder shows that the piece is not there under that name, or
+  that it cannot do what the unit needs without a change the unit does not allow. More work is no reason. On a
+  refusal the list stays and the change calls the listed piece. An approved change to the list goes into a successor
+  version of the ApprovedPlanPack under PNC-015. The frozen original under PWIZ-010 stays unchanged.
+
+  A change that names or calls a listed piece only for show and does that piece's job with code of its own breaks
+  the unit's list. A reviewer shows it by the lines of the change, and it is a finding that matters.
 
   The second check finds a second copy. At the gate it runs on every change against the newest version of the
-  project's main line, and it fails a change that adds a near-copy of code already there or of other code in the same
-  change. Copies already in the tree never fail it. It reports both places of each copy with a mark that stays the
+  project's main line. For a project outside Git it uses the fixed identity of the latest source and build under
+  PWIZ-128. It fails a change that adds a near-copy of code already there or of other code in the same change.
+  Copies already in the tree never fail it. It reports both places of each copy with a mark that stays the
   same when lines move, and the fix gets that report. What counts as a near-copy is set in the project's own settings
   for the check, found by running it on the project's real tree; the plan sets no values. Those settings are
   protected: a builder change that edits them fails the gate. A file in a language the check cannot read is listed as
@@ -52,26 +58,34 @@ canonical_text: >-
   and why calling the existing piece is wrong at that place. The session that accepts checks says yes only when the
   existing piece cannot be called by a legal way, such as across a wall of PWIZ-118, or when the two pieces only look
   alike and must stay free to change apart. A copy that was only quicker to write is refused, and the code then calls
-  the existing piece. The gate stays failed until that yes is recorded with the unit and the mark. The builder never
-  accepts a copy alone. A plan may say that a copy is expected and why, but that admits nothing.
+  the existing piece. The gate stays failed for each mark, even a disputed one, until that yes is recorded with the
+  unit and the mark or a rerun after a correction no longer flags it. The builder never accepts a copy alone. A
+  plan may say that a copy is expected and why, but that admits nothing.
 
   A copy that the check passed never blocks a review: a reviewer that sees one lists it once with both places under
   PWIZ-126. A fault of the check itself, such as calling something a copy that is not one, is recorded for its
-  settings and does not block the change. Copies already in an existing project stay, and the plan orders no cleanup
-  of them unless the user asks; the cleanup pass of PWIZ-127 covers only the duplicate patterns the work created. The
-  gates for user projects in Plans/Progression_Gates.md own both checks, the copy check's settings and the record of
-  accepted copies.
+  settings. Recording the fault adds no separate hold and cannot clear a failed gate. Copies already in an existing
+  project stay, and the plan orders no cleanup of them unless the user asks. The cleanup pass of PWIZ-127 covers
+  only the duplicate patterns the work created. The gates for user projects in Plans/Progression_Gates.md own both
+  checks, the copy check's settings and the record of accepted copies.
 gui_related: false
 gui_classification_reason: Both checks run at the gate on the user's project; no screen changes, and the plan review shows each unit's list with the unit's other bounds.
-depends_on: [DL-2623, PWIZ-118, PWIZ-119, PWIZ-124, PWIZ-126, PWIZ-127]
+depends_on: [DL-2623, PWIZ-010, PWIZ-118, PWIZ-119, PWIZ-124, PWIZ-126, PWIZ-127, PWIZ-128, PNC-015]
 unblocks: []
 acceptance_criteria:
   - "Each unit of work lists the existing code its new code must call, as a name and a file, or says it calls nothing, and a unit without the list goes back to the planning run before freeze."
-  - "At the gate, a listed name that the added code never references as a real identifier through its file fails the change, and after freeze the list changes only with the yes of the session that accepts checks."
-  - "At the gate, a change that adds a near-copy of existing code or of code in the same change fails, copies already in the tree never fail, and a file the check cannot read is listed as not checked."
+  - "Before writing a unit, the planning run finds a known helper the new code must call and lists its name and file. When an earlier unit builds a helper a later unit needs, the earlier unit names it and its file and the later unit lists both. In both cases a list that says the caller needs nothing fails."
+  - "Importing the listed formatter and keeping it in a registry while the export calls a different formatter fails the gate. A string, a call to the same name from another file or a call only outside the export path also fails. A direct or verified indirect call to the listed implementation on the export path passes the must-call check."
+  - "A reviewer who shows from the changed lines that the code calls the helper only for show and does the work itself has shown a finding that matters."
+  - "After freeze the builder stops and records why a listed piece is missing or unfit. Only the session that accepts checks may approve a change, with proof that the name is missing or that using the piece requires a change the unit forbids. Its yes is recorded with the unit and the new list goes into a successor ApprovedPlanPack, leaving the original intact. Extra work alone gets a refusal and the gate still requires the original call."
+  - "The gate fails a change that adds a near-copy of existing code, even when the original reached the main line after planning, or of other code in the same change. The same comparison outside Git uses PWIZ-128's fixed identity for the latest source and build. Copies already in the tree never fail the change."
+  - "The fix receives both locations of each copy and its mark. Moving the lines changes the locations but leaves the mark unchanged. A file in an unsupported language is listed as not checked and neither fails the change nor counts as clean."
   - "A copy that has to stay passes only with the yes of the session that accepts checks recorded with its mark, never on the builder's word, and a copy that was only quicker to write is refused."
+  - "That session may accept a mark only when there is no legal way to call the existing piece or when the pieces only look alike and must be free to change apart. A wall with a legal way to make the call does not by itself justify a copy."
+  - "A disputed mark still fails the gate after a checker fault is logged. That same mark stops blocking only with independent approval recorded against the unit and mark or when a corrected rerun clears it. The logged fault adds no hold of its own."
   - "A copy the check passed never blocks a review, and the plan orders no cleanup of old copies unless the user asks."
   - "The copy check's settings are protected: a builder change that edits them fails the gate."
+  - "The Planning Wizard asks no question and sets no setting for either reuse check."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: review_quality_drift
@@ -92,7 +106,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2623, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-126, ContractName:Plans/Planning_Wizard.md#PWIZ-127
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2623, ContractName:Plans/Planning_Wizard.md#PWIZ-010, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-126, ContractName:Plans/Planning_Wizard.md#PWIZ-127, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015
 
 ### PWIZ-131 - Nothing Asked For Is Dropped Without The User's Own Words
 
@@ -118,7 +132,8 @@ canonical_text: >-
   Ending a failed trial under PWIZ-115, removing duplicate code, or retiring what the plan itself retires is not a
   cut. A cut the user approved counts as skipped under PWIZ-128, and the feature's summary lists it with the user's
   words. The gates for user projects in Plans/Progression_Gates.md own the check that a feature reported done has
-  every item shown working under PWIZ-128 or cut in the user's own words.
+  every item shown working under PWIZ-128 or cut in the user's own words. Accepting a review with findings open
+  approves no cut by itself. An approved verification exception keeps its separate outcome under PWIZ-128.
 gui_related: false
 gui_classification_reason: A cut reaches the user only as a plain decision and in the feature's summary, both existing surfaces.
 depends_on: [DL-2623, PWIZ-115, PWIZ-128]
@@ -127,7 +142,11 @@ acceptance_criteria:
   - "A feature or acceptance item is removed, weakened, narrowed or postponed only with the user's approval of that exact cut in their own words, and the record quotes the words and where they were given."
   - "No builder, reviewer, judge, Auditor or planning run decides a cut."
   - "An item that cannot be delivered stays open with what blocks it and proposed ways to deliver it, moves to a later unit only when that unit is named and carries the item with its check, and moving it out of the feature counts as a cut."
+  - "The user gets a plain decision about the undeliverable item. Until the user answers, the item stays open and the feature cannot be reported done."
+  - "The gate refuses to report the feature done if even one item is neither shown working nor expressly cut by the user. This holds when its check ran and failed and even when the user accepted the review with findings open."
   - "A cut the user approved counts as skipped and is listed in the feature's summary with the user's words."
+  - "An approved verification exception alone cannot complete the work. When PWIZ-128's conditions are met, the work is reported as completed_with_approved_verification_exception, the check keeps its outcome and the item is neither shown working nor counted as a cut."
+  - "The Planning Wizard asks no question and sets no setting to apply this rule. The user still decides what to do about an item that cannot be delivered."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: owner_decision_fidelity
@@ -178,6 +197,7 @@ unblocks: []
 acceptance_criteria:
   - "After two failed rounds on one kind of mistake in any repair loop of the build, the next round's brief says so and asks whether the unit of work, the check or the approach is wrong before the same kind of fix is tried again."
   - "Its answer changes the unit through a successor plan version, sends the check back through acceptance, or rebuilds the approach from one combined brief, and it adds no round and cuts nothing."
+  - "The Planning Wizard asks no question and sets no setting for this rule."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: review_quality_drift

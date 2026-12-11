@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6437-L6563
+Source lines: L6437-L6575
 
-Source SHA256: `7dcb3cd403dc4f2d64c5fb8c74341bb3c1eef5588346f46995e7b8ffdc013674`
+Source SHA256: `c525adf95cc5aa775e90d252c18aa9cee18f203c407e8fe53dd95392e41ced59`
 
 ---
 
@@ -49,9 +49,10 @@ canonical_text: >-
   model that did the wide read never makes a fix for one of them. After those fixes, two reads start together. The
   confirmer is given only the wide reader's findings and the fixes made for them. For each finding it answers fixed or
   not fixed with PWIZ-126 evidence, or marks it not shown, and it raises nothing else; anything else it hands in is
-  listed and starts no fix. A finding marked not shown closes nothing and starts no fix. Beside it, one of the two
-  verdict reviewers reads the whole feature fresh and hunts for faults. A finding answered not fixed, or a finding
-  from the fresh read that is shown and matters, becomes a fix the same way. Neither read repeats.
+  listed and starts no fix. Only a finding marked fixed with evidence closes here. A finding marked not shown
+  closes nothing and starts no fix. Beside the confirmer, one of the two verdict reviewers reads the whole feature
+  fresh and hunts for faults. A finding answered not fixed, or a finding from the fresh read that is shown and
+  matters, becomes a fix the same way. Neither read repeats.
 
   Third, the final review gives the verdict. The two verdict reviewers each read the whole feature. It runs for up to
   three rounds. Rounds after the first read only the fix, and a round that ends with no finding that matters open from
@@ -64,23 +65,27 @@ canonical_text: >-
 
   At the final review's round limit, if every open finding needs made-up or impossible input, the feature passes and
   each finding is recorded with its reason. If a real finding is still open, the fixes for the open findings are
-  rebuilt from one combined brief and the final review starts over once with fresh rounds, without the wide read or
-  the check. If a real finding is open after that, the feature is reported blocked with its open findings under
+  rebuilt from one combined brief and the final review starts over once with up to three fresh rounds, without the
+  wide read or the check. Any replay required by PWIZ-125 runs again before the reviewers read, even on the same
+  build. If a real finding is open after that, the feature is reported blocked with its open findings under
   PWIZ-128, never done. Only a reviewer's pass is limited this way: the user's own decision to accept the feature with
   findings open ends the review, and the feature's summary records that decision in the user's words and lists each
   open finding.
 
   A feature that crosses a risky contract under PWIZ-111 waits for the user's yes to the final review's result only
   where the user has turned on an approval of Plans/human-in-the-loop.md that covers it, and it waits at that
-  approval's decision point. Approvals stay off by default, as Plans/human-in-the-loop.md#HITL-014 says, so by default
-  the feature is finished without the user's yes, and its summary says so in plain words: "This feature touched
-  something risky. It was finished without your yes because approvals are turned off." No part of this order depends
-  on a person deciding mid-run, as Plans/Decision_Policy.md section 4 requires.
+  approval's decision point. Approvals stay off by default, as Plans/human-in-the-loop.md#HITL-014 says. Whenever
+  no approval covers that result, even if other approvals are on, the feature finishes without the user's yes.
+  Its summary says in plain words that the feature touched something risky and why it finished without that yes.
+  For example, "This feature touched something risky. It was finished without your yes because no approval was set
+  for this step." No part of this order depends on a person deciding mid-run, as Plans/Decision_Policy.md section 4
+  requires.
 
   No model gives a verdict on its own work. In the final review, every unit of the feature, fixes included, is read by
   at least one verdict reviewer that built none of it. Nobody confirms a fix it built. The model chosen as wide reader
-  never takes the confirmer's seat, though a stand-in that did the wide read in its place may still confirm. No model
-  holds both seats of a pair: the confirmer and the fresh reader in the check, or the two verdict reviewers in one
+  never confirms, takes the fresh read in the check or gives a verdict, even as a stand-in or after a fresh start.
+  A stand-in that did the wide read in its place may still confirm under the other rules. No model holds both
+  seats of a pair, whether the confirmer and the fresh reader in the check or the two verdict reviewers in one
   round. Each role has a stand-in that takes its seat when the role's model is unavailable or barred by these rules,
   as when the user picks one model for both verdict reviewers. When the user's models are too few for these rules, as
   with a single model, fresh sessions of the available models take the seats and the feature's summary says which rule
@@ -102,12 +107,18 @@ depends_on: [DL-2616, PWIZ-111, PWIZ-114, PWIZ-115, PWIZ-123, PWIZ-125, PWIZ-126
 unblocks: []
 acceptance_criteria:
   - "For each feature whose journey crosses more than one compiled unit or that crosses a risky contract under PWIZ-111, the plan records the order after each unit's own review and any PWIZ-125 replay the feature needs: the wide reader's single read with the better-way reader once beside it, the check of its findings only when it left a shown finding that matters, and a final review by two verdict reviewers in up to three rounds that gives the verdict."
+  - "The verification section records the order with Stage 4 of PWIZ-123. The gate refuses a review that misses a required part or runs the parts out of order."
+  - "An accepted suggestion from the better-way reader becomes work of its own. A big suggestion reaches the user as a choice before the fixes and the final review. For an item that claims speed or memory, the reader looks for gains and gives before and after numbers for each gain on the same workload and computer. The item's own check still holds its target."
   - "In the check, the confirmer answers only on the wide reader's findings and their fixes, with fixed, not fixed or not shown, while one verdict reviewer reads the whole feature fresh, and neither read repeats."
+  - "The model that did the wide read makes none of the fixes for its findings. The confirmer must show PWIZ-126 evidence for both fixed and not fixed. Fixed closes the finding, not fixed sends it back for a fix, and not shown closes nothing and starts no fix."
+  - "A shown finding that matters from the fresh read also gets a fix. In round one both verdict reviewers read the whole feature and confirm every fix the check called for and every finding the confirmer marked not shown. Later rounds read only the fix. The review stops as soon as neither reviewer has an open finding that matters."
   - "The plan names the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each, and names no model; the models come from the one Default models list of SSYS-077, a blank role uses the model of the Checking finished work job of MS-109, which follows MS-109's own rule when it is blank too, and the wizard asks the user nothing about them."
   - "Only a finding with PWIZ-126 evidence that shows a wrong result, a crash, lost work, a security hole, a decision of the user's broken, the feature unfinished, or the feature or its look made worse starts a fix; findings about style, naming or structure, unproven what-ifs, an old fault that no acceptance item and no journey needs, which PWIZ-126 lists once, findings already listed as not blocking and the better-way reader's suggestions never block or start a round, while a failed acceptance item or journey stays open whatever its cause."
   - "No model gives a verdict on work it built or confirms a fix it built, the model chosen as wide reader never takes the confirmer's seat, no model holds both seats of a pair, and too few models leave fresh sessions in the seats with the summary naming the unmet rule."
-  - "At the round limit, made-up-input findings alone let the feature pass with their reasons recorded; a real open finding gets one fresh start of the final review and, if still open, the feature is reported blocked, never done, unless the user accepts it with the findings open and the summary records that decision in the user's words."
-  - "A feature that crosses a risky contract waits for the user's yes to the final review's result only where the user has turned on an approval under Plans/human-in-the-loop.md that covers it; with approvals off, the default, it is finished without one and its summary says in plain words that it touched something risky and was finished without the user's yes."
+  - "If the user chooses the primary wide reader for the fresh read or either verdict seat, an eligible stand-in takes that seat when available. The primary wide reader cannot take those seats as a substitute or give a verdict even when the wide read found nothing. A different model that stood in for the wide read may still confirm if otherwise eligible."
+  - "At the round limit, findings that need made-up or impossible input alone let the feature pass with their reasons recorded. If the user accepts the feature with findings open, the review ends and the summary records the decision in the user's words and lists each open finding."
+  - "A real finding still open after three rounds triggers one fresh start of the final review from one combined repair brief, with up to three more verdict rounds. Any required PWIZ-125 replay runs again, even on the same build. Neither the wide read nor the check of its findings runs again or counts as a verdict round. There is no second restart. Unless the user accepts the feature with findings open, a real finding still open at the second limit leaves the feature reported blocked with its open findings, never done."
+  - "With approvals off by default or only an unrelated approval on, a risky feature finishes without waiting and its summary says in plain words that it touched something risky and finished without the user's yes. With an unrelated approval on it explains that no approval was set for this step. With a covering approval on, the feature waits for the user's yes to the final review's result at that approval's decision point under Plans/human-in-the-loop.md."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: review_quality_drift
@@ -118,7 +129,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2616
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.15, section 2 bullets \"The review order for big work\" and \"Less Astra, and one review rule everywhere\" (card WF21), section 4 (level two for Feature and Risky work) and section 4b, rule 5 (what matters); SHA-256 5362255a2f11dc76bdfda0389961051cb5f3acc50550aa42464e8fb4a89bd161"
-  - "/mnt/Cursor/agent-reports/v1/writers/vm.t3-97774136/cards/vm.t3-97774136--WIZ-REVIEW-ORDER.json (Jared answered option A); SHA-256 245852e05fc0b60fb28b2b4e6151a55604c78376a31673f67f13e3faadcb355f"
+  - "/mnt/Cursor/agent-reports/v1/writers/vm.t3-97774136/cards/vm.t3-97774136--WIZ-REVIEW-ORDER.json (Jared answered option A); SHA-256 35abd4e183e8ba6436a5e073bb05fd3ff44954236e0b34adedf85bc7742db792"
   - "pm-mail 1209172123-a802 (opus-typed-decisions, 2026-12-09): option B for the yes that ends risky work, decided under Plans/Decision_Policy.md section 2"
 preserved_exact_tokens:
   - "wide reader"
@@ -129,6 +140,7 @@ negative_constraints:
   - Do not name a model in the plan's review order or ask the user which model reviews.
   - Do not repeat the wide reader's read or the confirmation, or count either as a round of the final review.
   - Do not give the confirmer's seat to the model chosen as wide reader or to a model that built one of the fixes it confirms.
+  - Do not assign the model chosen as wide reader to the fresh read or either verdict seat, even as a stand-in.
   - Do not let a finding already listed as not blocking, or a suggestion of the better-way reader, block a later round.
   - Do not make a risky feature wait for a person while the user's approvals are off.
 owner_hints: [Plans/Planning_Wizard.md, Plans/Models_System.md, Plans/Settings_System.md, Plans/Progression_Gates.md, Plans/human-in-the-loop.md]

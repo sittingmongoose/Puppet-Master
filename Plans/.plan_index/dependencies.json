@@ -97523,6 +97523,16 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-130",
+      "to": "PNC-015"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-130",
+      "to": "PWIZ-010"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-130",
       "to": "PWIZ-118"
     },
     {
@@ -97544,6 +97554,11 @@
       "edge_type": "depends_on",
       "from": "PWIZ-130",
       "to": "PWIZ-127"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-130",
+      "to": "PWIZ-128"
     },
     {
       "edge_type": "depends_on",
@@ -167166,7 +167181,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-11T22:02:49Z",
+  "generated_at_utc": "2026-12-11T22:24:08Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -221204,8 +221219,8 @@
       "source_location": {
         "heading": "DL-2623 - The plans the Planning Wizard writes carry reuse by two checks, nothing dropped without the user's words, and questioning the premise",
         "heading_level": 3,
-        "heading_line": 64903,
-        "line": 64905,
+        "heading_line": 64905,
+        "line": 64907,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -292536,8 +292551,8 @@
       "source_location": {
         "heading": "PWIZ-130 - Reuse Held By Two Checks: The Must-Call List And No Second Copy",
         "heading_level": 3,
-        "heading_line": 6569,
-        "line": 6571,
+        "heading_line": 6581,
+        "line": 6583,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -292553,8 +292568,8 @@
       "source_location": {
         "heading": "PWIZ-131 - Nothing Asked For Is Dropped Without The User's Own Words",
         "heading_level": 3,
-        "heading_line": 6651,
-        "line": 6653,
+        "heading_line": 6677,
+        "line": 6679,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -292570,8 +292585,8 @@
       "source_location": {
         "heading": "PWIZ-132 - After Two Failed Rounds On One Kind Of Mistake, The Next Round Questions The Premise",
         "heading_level": 3,
-        "heading_line": 6705,
-        "line": 6707,
+        "heading_line": 6736,
+        "line": 6738,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -331803,9 +331818,9 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28188,
+    "depends_on_edge_count": 28191,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31495,
+    "edge_count": 31498,
     "node_count": 9684,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3307,

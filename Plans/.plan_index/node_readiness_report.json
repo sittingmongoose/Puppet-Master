@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28188,
+    "depends_on_edge_count": 28191,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31495,
+    "edge_count": 31498,
     "node_count": 9684,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3307,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-11T22:05:37Z",
+  "generated_at_utc": "2026-12-11T22:27:03Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -48013,7 +48013,7 @@
       {
         "actual": "b32f79169241f488ff5524c2cebdc53e529c9cd644a7f2e0b51b298392c05556",
         "error": "pnc019_source_hash_stale",
-        "expected": "7dcb3cd403dc4f2d64c5fb8c74341bb3c1eef5588346f46995e7b8ffdc013674",
+        "expected": "c525adf95cc5aa775e90d252c18aa9cee18f203c407e8fe53dd95392e41ced59",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {

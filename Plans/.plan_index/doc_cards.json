@@ -7232,7 +7232,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64955,
+      "line_count": 64957,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1028,
       "plan_unit_ids": [
@@ -8476,7 +8476,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "df685c9f03b7918e3449b8483ce82250c312e34ec26d828ef7cd74762d33f47e",
+      "sha256": "d5539a96e2ef975a74b71e97e8dffa322b447fe530882998c5e0441b4e51a9ca",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1028
@@ -17449,7 +17449,7 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6753,
+      "line_count": 6785,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 59,
       "plan_unit_ids": [
@@ -17546,7 +17546,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "7dcb3cd403dc4f2d64c5fb8c74341bb3c1eef5588346f46995e7b8ffdc013674",
+      "sha256": "c525adf95cc5aa775e90d252c18aa9cee18f203c407e8fe53dd95392e41ced59",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58,
@@ -25415,7 +25415,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-11T22:02:49Z",
+  "generated_at_utc": "2026-12-11T22:24:08Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

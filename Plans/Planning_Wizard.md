@@ -6475,9 +6475,10 @@ canonical_text: >-
   model that did the wide read never makes a fix for one of them. After those fixes, two reads start together. The
   confirmer is given only the wide reader's findings and the fixes made for them. For each finding it answers fixed or
   not fixed with PWIZ-126 evidence, or marks it not shown, and it raises nothing else; anything else it hands in is
-  listed and starts no fix. A finding marked not shown closes nothing and starts no fix. Beside it, one of the two
-  verdict reviewers reads the whole feature fresh and hunts for faults. A finding answered not fixed, or a finding
-  from the fresh read that is shown and matters, becomes a fix the same way. Neither read repeats.
+  listed and starts no fix. Only a finding marked fixed with evidence closes here. A finding marked not shown
+  closes nothing and starts no fix. Beside the confirmer, one of the two verdict reviewers reads the whole feature
+  fresh and hunts for faults. A finding answered not fixed, or a finding from the fresh read that is shown and
+  matters, becomes a fix the same way. Neither read repeats.
 
   Third, the final review gives the verdict. The two verdict reviewers each read the whole feature. It runs for up to
   three rounds. Rounds after the first read only the fix, and a round that ends with no finding that matters open from
@@ -6490,23 +6491,27 @@ canonical_text: >-
 
   At the final review's round limit, if every open finding needs made-up or impossible input, the feature passes and
   each finding is recorded with its reason. If a real finding is still open, the fixes for the open findings are
-  rebuilt from one combined brief and the final review starts over once with fresh rounds, without the wide read or
-  the check. If a real finding is open after that, the feature is reported blocked with its open findings under
+  rebuilt from one combined brief and the final review starts over once with up to three fresh rounds, without the
+  wide read or the check. Any replay required by PWIZ-125 runs again before the reviewers read, even on the same
+  build. If a real finding is open after that, the feature is reported blocked with its open findings under
   PWIZ-128, never done. Only a reviewer's pass is limited this way: the user's own decision to accept the feature with
   findings open ends the review, and the feature's summary records that decision in the user's words and lists each
   open finding.
 
   A feature that crosses a risky contract under PWIZ-111 waits for the user's yes to the final review's result only
   where the user has turned on an approval of Plans/human-in-the-loop.md that covers it, and it waits at that
-  approval's decision point. Approvals stay off by default, as Plans/human-in-the-loop.md#HITL-014 says, so by default
-  the feature is finished without the user's yes, and its summary says so in plain words: "This feature touched
-  something risky. It was finished without your yes because approvals are turned off." No part of this order depends
-  on a person deciding mid-run, as Plans/Decision_Policy.md section 4 requires.
+  approval's decision point. Approvals stay off by default, as Plans/human-in-the-loop.md#HITL-014 says. Whenever
+  no approval covers that result, even if other approvals are on, the feature finishes without the user's yes.
+  Its summary says in plain words that the feature touched something risky and why it finished without that yes.
+  For example, "This feature touched something risky. It was finished without your yes because no approval was set
+  for this step." No part of this order depends on a person deciding mid-run, as Plans/Decision_Policy.md section 4
+  requires.
 
   No model gives a verdict on its own work. In the final review, every unit of the feature, fixes included, is read by
   at least one verdict reviewer that built none of it. Nobody confirms a fix it built. The model chosen as wide reader
-  never takes the confirmer's seat, though a stand-in that did the wide read in its place may still confirm. No model
-  holds both seats of a pair: the confirmer and the fresh reader in the check, or the two verdict reviewers in one
+  never confirms, takes the fresh read in the check or gives a verdict, even as a stand-in or after a fresh start.
+  A stand-in that did the wide read in its place may still confirm under the other rules. No model holds both
+  seats of a pair, whether the confirmer and the fresh reader in the check or the two verdict reviewers in one
   round. Each role has a stand-in that takes its seat when the role's model is unavailable or barred by these rules,
   as when the user picks one model for both verdict reviewers. When the user's models are too few for these rules, as
   with a single model, fresh sessions of the available models take the seats and the feature's summary says which rule
@@ -6528,12 +6533,18 @@ depends_on: [DL-2616, PWIZ-111, PWIZ-114, PWIZ-115, PWIZ-123, PWIZ-125, PWIZ-126
 unblocks: []
 acceptance_criteria:
   - "For each feature whose journey crosses more than one compiled unit or that crosses a risky contract under PWIZ-111, the plan records the order after each unit's own review and any PWIZ-125 replay the feature needs: the wide reader's single read with the better-way reader once beside it, the check of its findings only when it left a shown finding that matters, and a final review by two verdict reviewers in up to three rounds that gives the verdict."
+  - "The verification section records the order with Stage 4 of PWIZ-123. The gate refuses a review that misses a required part or runs the parts out of order."
+  - "An accepted suggestion from the better-way reader becomes work of its own. A big suggestion reaches the user as a choice before the fixes and the final review. For an item that claims speed or memory, the reader looks for gains and gives before and after numbers for each gain on the same workload and computer. The item's own check still holds its target."
   - "In the check, the confirmer answers only on the wide reader's findings and their fixes, with fixed, not fixed or not shown, while one verdict reviewer reads the whole feature fresh, and neither read repeats."
+  - "The model that did the wide read makes none of the fixes for its findings. The confirmer must show PWIZ-126 evidence for both fixed and not fixed. Fixed closes the finding, not fixed sends it back for a fix, and not shown closes nothing and starts no fix."
+  - "A shown finding that matters from the fresh read also gets a fix. In round one both verdict reviewers read the whole feature and confirm every fix the check called for and every finding the confirmer marked not shown. Later rounds read only the fix. The review stops as soon as neither reviewer has an open finding that matters."
   - "The plan names the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each, and names no model; the models come from the one Default models list of SSYS-077, a blank role uses the model of the Checking finished work job of MS-109, which follows MS-109's own rule when it is blank too, and the wizard asks the user nothing about them."
   - "Only a finding with PWIZ-126 evidence that shows a wrong result, a crash, lost work, a security hole, a decision of the user's broken, the feature unfinished, or the feature or its look made worse starts a fix; findings about style, naming or structure, unproven what-ifs, an old fault that no acceptance item and no journey needs, which PWIZ-126 lists once, findings already listed as not blocking and the better-way reader's suggestions never block or start a round, while a failed acceptance item or journey stays open whatever its cause."
   - "No model gives a verdict on work it built or confirms a fix it built, the model chosen as wide reader never takes the confirmer's seat, no model holds both seats of a pair, and too few models leave fresh sessions in the seats with the summary naming the unmet rule."
-  - "At the round limit, made-up-input findings alone let the feature pass with their reasons recorded; a real open finding gets one fresh start of the final review and, if still open, the feature is reported blocked, never done, unless the user accepts it with the findings open and the summary records that decision in the user's words."
-  - "A feature that crosses a risky contract waits for the user's yes to the final review's result only where the user has turned on an approval under Plans/human-in-the-loop.md that covers it; with approvals off, the default, it is finished without one and its summary says in plain words that it touched something risky and was finished without the user's yes."
+  - "If the user chooses the primary wide reader for the fresh read or either verdict seat, an eligible stand-in takes that seat when available. The primary wide reader cannot take those seats as a substitute or give a verdict even when the wide read found nothing. A different model that stood in for the wide read may still confirm if otherwise eligible."
+  - "At the round limit, findings that need made-up or impossible input alone let the feature pass with their reasons recorded. If the user accepts the feature with findings open, the review ends and the summary records the decision in the user's words and lists each open finding."
+  - "A real finding still open after three rounds triggers one fresh start of the final review from one combined repair brief, with up to three more verdict rounds. Any required PWIZ-125 replay runs again, even on the same build. Neither the wide read nor the check of its findings runs again or counts as a verdict round. There is no second restart. Unless the user accepts the feature with findings open, a real finding still open at the second limit leaves the feature reported blocked with its open findings, never done."
+  - "With approvals off by default or only an unrelated approval on, a risky feature finishes without waiting and its summary says in plain words that it touched something risky and finished without the user's yes. With an unrelated approval on it explains that no approval was set for this step. With a covering approval on, the feature waits for the user's yes to the final review's result at that approval's decision point under Plans/human-in-the-loop.md."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: review_quality_drift
@@ -6544,7 +6555,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2616
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.15, section 2 bullets \"The review order for big work\" and \"Less Astra, and one review rule everywhere\" (card WF21), section 4 (level two for Feature and Risky work) and section 4b, rule 5 (what matters); SHA-256 5362255a2f11dc76bdfda0389961051cb5f3acc50550aa42464e8fb4a89bd161"
-  - "/mnt/Cursor/agent-reports/v1/writers/vm.t3-97774136/cards/vm.t3-97774136--WIZ-REVIEW-ORDER.json (Jared answered option A); SHA-256 245852e05fc0b60fb28b2b4e6151a55604c78376a31673f67f13e3faadcb355f"
+  - "/mnt/Cursor/agent-reports/v1/writers/vm.t3-97774136/cards/vm.t3-97774136--WIZ-REVIEW-ORDER.json (Jared answered option A); SHA-256 35abd4e183e8ba6436a5e073bb05fd3ff44954236e0b34adedf85bc7742db792"
   - "pm-mail 1209172123-a802 (opus-typed-decisions, 2026-12-09): option B for the yes that ends risky work, decided under Plans/Decision_Policy.md section 2"
 preserved_exact_tokens:
   - "wide reader"
@@ -6555,6 +6566,7 @@ negative_constraints:
   - Do not name a model in the plan's review order or ask the user which model reviews.
   - Do not repeat the wide reader's read or the confirmation, or count either as a round of the final review.
   - Do not give the confirmer's seat to the model chosen as wide reader or to a model that built one of the fixes it confirms.
+  - Do not assign the model chosen as wide reader to the fresh read or either verdict seat, even as a stand-in.
   - Do not let a finding already listed as not blocking, or a suggestion of the better-way reader, block a later round.
   - Do not make a risky feature wait for a person while the user's approvals are off.
 owner_hints: [Plans/Planning_Wizard.md, Plans/Models_System.md, Plans/Settings_System.md, Plans/Progression_Gates.md, Plans/human-in-the-loop.md]
@@ -6579,24 +6591,30 @@ canonical_text: >-
 
   The first check is the must-call list. Each unit of work lists the existing code its new code must call, each entry
   as a name and the file it comes from, or says that it calls nothing. Before writing a unit, the planning run looks
-  in the project for code that already does part of the work, and it lists a name only when the unit's new code must
-  call it. When a later unit of a feature needs a piece that an earlier unit of the same feature builds, the earlier
-  unit names the piece and its file, and the later unit lists it. A unit without the list is incomplete and goes back
-  to the planning run before the plan freezes. At the gate, a listed name that the code the change adds never
-  references as a real identifier fails the change; when the entry gives a file, the reference must go through that
-  file, and text inside a string does not count.
+  in the project for code that already does part of the work. It lists every piece the unit's new code must call
+  and only those pieces. When a later unit of a feature needs a piece that an earlier unit of the same feature
+  builds, the earlier unit names the piece and its file, and the later unit lists it. A unit without the list is
+  incomplete and goes back to the planning run before the plan freezes.
+
+  For each entry the gate must show that the code the change adds calls the named implementation from the listed
+  file on the path that does the work. A direct call or an indirect call the gate can verify counts. The name must
+  resolve to a real identifier in that file. Text in a string, a reference without a call or a call only on an
+  unrelated path fails the check.
 
   After the plan freezes, a unit's list changes only with the yes of the session that accepts checks under PWIZ-124,
-  recorded with the unit, never by the builder. A builder that finds a listed piece missing or unfit says so and
-  stops. That session says yes only when the builder shows that the piece is not there under that name, or that it
-  cannot do what the unit needs without a change the unit does not allow. More work is no reason. On a refusal the
-  list stays and the change calls the listed piece. A change that names a listed piece only for show and does that
-  piece's job with code of its own breaks the unit's list; a reviewer shows it by the lines of the change, and it is a
-  finding that matters.
+  recorded with the unit, never by the builder. A builder that finds a listed piece missing or unfit stops and
+  records why. That session says yes only when the builder shows that the piece is not there under that name, or
+  that it cannot do what the unit needs without a change the unit does not allow. More work is no reason. On a
+  refusal the list stays and the change calls the listed piece. An approved change to the list goes into a successor
+  version of the ApprovedPlanPack under PNC-015. The frozen original under PWIZ-010 stays unchanged.
+
+  A change that names or calls a listed piece only for show and does that piece's job with code of its own breaks
+  the unit's list. A reviewer shows it by the lines of the change, and it is a finding that matters.
 
   The second check finds a second copy. At the gate it runs on every change against the newest version of the
-  project's main line, and it fails a change that adds a near-copy of code already there or of other code in the same
-  change. Copies already in the tree never fail it. It reports both places of each copy with a mark that stays the
+  project's main line. For a project outside Git it uses the fixed identity of the latest source and build under
+  PWIZ-128. It fails a change that adds a near-copy of code already there or of other code in the same change.
+  Copies already in the tree never fail it. It reports both places of each copy with a mark that stays the
   same when lines move, and the fix gets that report. What counts as a near-copy is set in the project's own settings
   for the check, found by running it on the project's real tree; the plan sets no values. Those settings are
   protected: a builder change that edits them fails the gate. A file in a language the check cannot read is listed as
@@ -6606,26 +6624,34 @@ canonical_text: >-
   and why calling the existing piece is wrong at that place. The session that accepts checks says yes only when the
   existing piece cannot be called by a legal way, such as across a wall of PWIZ-118, or when the two pieces only look
   alike and must stay free to change apart. A copy that was only quicker to write is refused, and the code then calls
-  the existing piece. The gate stays failed until that yes is recorded with the unit and the mark. The builder never
-  accepts a copy alone. A plan may say that a copy is expected and why, but that admits nothing.
+  the existing piece. The gate stays failed for each mark, even a disputed one, until that yes is recorded with the
+  unit and the mark or a rerun after a correction no longer flags it. The builder never accepts a copy alone. A
+  plan may say that a copy is expected and why, but that admits nothing.
 
   A copy that the check passed never blocks a review: a reviewer that sees one lists it once with both places under
   PWIZ-126. A fault of the check itself, such as calling something a copy that is not one, is recorded for its
-  settings and does not block the change. Copies already in an existing project stay, and the plan orders no cleanup
-  of them unless the user asks; the cleanup pass of PWIZ-127 covers only the duplicate patterns the work created. The
-  gates for user projects in Plans/Progression_Gates.md own both checks, the copy check's settings and the record of
-  accepted copies.
+  settings. Recording the fault adds no separate hold and cannot clear a failed gate. Copies already in an existing
+  project stay, and the plan orders no cleanup of them unless the user asks. The cleanup pass of PWIZ-127 covers
+  only the duplicate patterns the work created. The gates for user projects in Plans/Progression_Gates.md own both
+  checks, the copy check's settings and the record of accepted copies.
 gui_related: false
 gui_classification_reason: Both checks run at the gate on the user's project; no screen changes, and the plan review shows each unit's list with the unit's other bounds.
-depends_on: [DL-2623, PWIZ-118, PWIZ-119, PWIZ-124, PWIZ-126, PWIZ-127]
+depends_on: [DL-2623, PWIZ-010, PWIZ-118, PWIZ-119, PWIZ-124, PWIZ-126, PWIZ-127, PWIZ-128, PNC-015]
 unblocks: []
 acceptance_criteria:
   - "Each unit of work lists the existing code its new code must call, as a name and a file, or says it calls nothing, and a unit without the list goes back to the planning run before freeze."
-  - "At the gate, a listed name that the added code never references as a real identifier through its file fails the change, and after freeze the list changes only with the yes of the session that accepts checks."
-  - "At the gate, a change that adds a near-copy of existing code or of code in the same change fails, copies already in the tree never fail, and a file the check cannot read is listed as not checked."
+  - "Before writing a unit, the planning run finds a known helper the new code must call and lists its name and file. When an earlier unit builds a helper a later unit needs, the earlier unit names it and its file and the later unit lists both. In both cases a list that says the caller needs nothing fails."
+  - "Importing the listed formatter and keeping it in a registry while the export calls a different formatter fails the gate. A string, a call to the same name from another file or a call only outside the export path also fails. A direct or verified indirect call to the listed implementation on the export path passes the must-call check."
+  - "A reviewer who shows from the changed lines that the code calls the helper only for show and does the work itself has shown a finding that matters."
+  - "After freeze the builder stops and records why a listed piece is missing or unfit. Only the session that accepts checks may approve a change, with proof that the name is missing or that using the piece requires a change the unit forbids. Its yes is recorded with the unit and the new list goes into a successor ApprovedPlanPack, leaving the original intact. Extra work alone gets a refusal and the gate still requires the original call."
+  - "The gate fails a change that adds a near-copy of existing code, even when the original reached the main line after planning, or of other code in the same change. The same comparison outside Git uses PWIZ-128's fixed identity for the latest source and build. Copies already in the tree never fail the change."
+  - "The fix receives both locations of each copy and its mark. Moving the lines changes the locations but leaves the mark unchanged. A file in an unsupported language is listed as not checked and neither fails the change nor counts as clean."
   - "A copy that has to stay passes only with the yes of the session that accepts checks recorded with its mark, never on the builder's word, and a copy that was only quicker to write is refused."
+  - "That session may accept a mark only when there is no legal way to call the existing piece or when the pieces only look alike and must be free to change apart. A wall with a legal way to make the call does not by itself justify a copy."
+  - "A disputed mark still fails the gate after a checker fault is logged. That same mark stops blocking only with independent approval recorded against the unit and mark or when a corrected rerun clears it. The logged fault adds no hold of its own."
   - "A copy the check passed never blocks a review, and the plan orders no cleanup of old copies unless the user asks."
   - "The copy check's settings are protected: a builder change that edits them fails the gate."
+  - "The Planning Wizard asks no question and sets no setting for either reuse check."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: review_quality_drift
@@ -6646,7 +6672,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2623, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-126, ContractName:Plans/Planning_Wizard.md#PWIZ-127
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2623, ContractName:Plans/Planning_Wizard.md#PWIZ-010, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-126, ContractName:Plans/Planning_Wizard.md#PWIZ-127, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015
 
 ### PWIZ-131 - Nothing Asked For Is Dropped Without The User's Own Words
 
@@ -6672,7 +6698,8 @@ canonical_text: >-
   Ending a failed trial under PWIZ-115, removing duplicate code, or retiring what the plan itself retires is not a
   cut. A cut the user approved counts as skipped under PWIZ-128, and the feature's summary lists it with the user's
   words. The gates for user projects in Plans/Progression_Gates.md own the check that a feature reported done has
-  every item shown working under PWIZ-128 or cut in the user's own words.
+  every item shown working under PWIZ-128 or cut in the user's own words. Accepting a review with findings open
+  approves no cut by itself. An approved verification exception keeps its separate outcome under PWIZ-128.
 gui_related: false
 gui_classification_reason: A cut reaches the user only as a plain decision and in the feature's summary, both existing surfaces.
 depends_on: [DL-2623, PWIZ-115, PWIZ-128]
@@ -6681,7 +6708,11 @@ acceptance_criteria:
   - "A feature or acceptance item is removed, weakened, narrowed or postponed only with the user's approval of that exact cut in their own words, and the record quotes the words and where they were given."
   - "No builder, reviewer, judge, Auditor or planning run decides a cut."
   - "An item that cannot be delivered stays open with what blocks it and proposed ways to deliver it, moves to a later unit only when that unit is named and carries the item with its check, and moving it out of the feature counts as a cut."
+  - "The user gets a plain decision about the undeliverable item. Until the user answers, the item stays open and the feature cannot be reported done."
+  - "The gate refuses to report the feature done if even one item is neither shown working nor expressly cut by the user. This holds when its check ran and failed and even when the user accepted the review with findings open."
   - "A cut the user approved counts as skipped and is listed in the feature's summary with the user's words."
+  - "An approved verification exception alone cannot complete the work. When PWIZ-128's conditions are met, the work is reported as completed_with_approved_verification_exception, the check keeps its outcome and the item is neither shown working nor counted as a cut."
+  - "The Planning Wizard asks no question and sets no setting to apply this rule. The user still decides what to do about an item that cannot be delivered."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: owner_decision_fidelity
@@ -6732,6 +6763,7 @@ unblocks: []
 acceptance_criteria:
   - "After two failed rounds on one kind of mistake in any repair loop of the build, the next round's brief says so and asks whether the unit of work, the check or the approach is wrong before the same kind of fix is tried again."
   - "Its answer changes the unit through a successor plan version, sends the check back through acceptance, or rebuilds the approach from one combined brief, and it adds no round and cuts nothing."
+  - "The Planning Wizard asks no question and sets no setting for this rule."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: review_quality_drift
