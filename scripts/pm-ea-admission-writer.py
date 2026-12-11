@@ -1046,7 +1046,6 @@ def refresh_dispositions(args) -> int:
 
 
 def refresh_retention_locators(args) -> int:
-    """Project the retention citation each refreshed depth assessment names, and no other field."""
     folder = args.report_dir.rstrip("/")
     names = {item["event_type"] for item in load(folder + "/readiness-list.json")["ready"]}
     lines = read_raw(LEDGER).splitlines(keepends=True)
