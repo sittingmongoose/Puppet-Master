@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L6225-L23677
 
-Source SHA256: `0380ab61a9e0bc635ad3f5403fd64f29aa6929751e0b72d50fdf9d7464b8cad9`
+Source SHA256: `17b5a52d13aa7c4a82f25d0967a22ef1341b5dba826b5a3e5e0eb51c06a8b900`
 
 ---
 
@@ -198,7 +198,7 @@ canonical_text: "Jared answered \"approve all except 4c B\" on 2026-11-04. Card 
   \ and it is the pattern you already chose for subagent, collaborative and orchestrator history.\n\nCoordinator\
   \ pm7-build’s reading, not Jared’s words: Approves every Recommended cell as written, with the legend and its\
   \ limits. The already-decided assignments remain in place, including scheduler.pass Run year. Browser retention\
-  \ was not put to a ruling: SP-262’s split stands. DL-414 records the later separate answer on registration scope."
+  \ was not put to a ruling: SP-262’s split stands. DL-414 records the later separate answer on registration scope.\n\nSuperseded in part by the S-10 later-of ruling (2026-12-10). Only the run-linked facet changes: a run-linked worktree record expires only after both the original release plus its TTL and run completion plus its TTL have passed, the `later_of` of `RP-WORKTREE-TOMBSTONE-365D` recorded at Plans/storage-plan.md#SP-595 and #SP-596; a runless record keeps the single release anchor, and the Worktree year legend and G24 assignment below stay in force for it. Earlier ruling text and quoted user words are retained as history."
 gui_related: false
 gui_classification_reason: Records event authority, retention or governance without visual presentation.
 split_recommended: false
