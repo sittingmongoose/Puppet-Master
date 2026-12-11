@@ -91,7 +91,6 @@ def _sel(w):
 
 
 def _pack(w, body):
-    """One authorized SP-337 pack record for this exact Storage instance, family and scope."""
     return dict(bytes=body, media_type=m.MEDIA, pack_synced=True, index_synced=True, authorized=True,
                 instance=m.INSTANCE, family=w['family'], scope_partition=w['native']['scope']['scope_partition'])
 
@@ -109,11 +108,8 @@ def positives():
                 bounds = (HI,) if (f, v) in spec.HISTORY_ONLY_VARIANTS else (A, RT, HI)
                 for b in bounds:
                     out.append(case(f'pos/{f}/{s}/{b}/variant:{v}', f, s, b, None, variant=v))
-            # SP-337 overflow form (payload {} and the complete verified SP-610 ref): large body on the current
-            # write and on the retained read; the size alone selected it
             out.append(case(f'pos/{f}/{s}/append/sp337-large', f, s, A, None, form='ref', pad=17000))
             out.append(case(f'pos/{f}/{s}/history/sp337-large', f, s, HI, None, form='ref', pad=17000))
-            # N2: a large envelope field is not an overflow trigger and is never measured against 16,384
             out.append(case(f'pos/{f}/{s}/append/inline-large-envelope', f, s, A, None, corr_pad=17000))
             # retry comparison excludes Storage-assigned metadata (CV-317; standing check 6)
             out.append(case(f'pos/{f}/{s}/retry/storage-metadata-differs', f, s, RT, None,
@@ -268,13 +264,11 @@ def common_negatives(f, scope):
     add('pf', 'form_exclusive', A, lambda w: w['stored'].__setitem__('payload_ref', 'payload:v1:' + 'a' * 64))
 
     def obsolete(w):
-        """The obsolete persisted form: payload null with a digest-only reference."""
         w['stored']['payload'] = None
         w['stored']['payload_ref'] = 'payload:v1:' + 'a' * 64
     add('pf', 'form_exclusive', A, obsolete, name='form_exclusive/obsolete-digest-only')
 
     def obsolete_complete(w):
-        """The obsolete form with the complete SP-610 string: still refused, an overflow payload must be {}."""
         body = m.storage_value_bytes(w['event']['payload'], profile=m.EVENT_VALUE)
         digest = m.blake3(body).hexdigest()
         w['storage']['packs'] = {digest: _pack(w, body)}
@@ -578,12 +572,10 @@ def extra_cases():
     return out
 
 
-# --- N2: the encoded payload map alone decides the persisted form --------------------------------------------------
 _PADS = {}
 
 
-def _pad_for(f, scope, target):
-    """The record_ref pad whose SP-236 encoded payload map is exactly `target` bytes (the pack body is that encoding)."""
+def _pad_for_payload_map(f, scope, target):
     if (f, scope, target) not in _PADS:
         pad = 0
         for _ in range(8):
@@ -600,24 +592,20 @@ def _pad_for(f, scope, target):
 
 
 def size_cases():
-    """N2: inline at 16,383 and 16,384, overflow at 16,385, and the obsolete small-body reference (860 bytes for
-    external_research.budget_denied, the unpadded default) refused. Each case carries exactly one defect."""
     out = []
     limit = m.INLINE_LIMIT
     for f in m.FAMILIES:
         for s in m.SCOPES[f]:
             for size in (limit - 1, limit):
                 out.append(case(f'pos/size/{f}/{s}/append/inline-{size}', f, s, A, None,
-                                form='inline', pad=_pad_for(f, s, size)))
+                                form='inline', pad=_pad_for_payload_map(f, s, size)))
             out.append(case(f'neg/size/{f}/{s}/append/inline-{limit + 1}', f, s, A, _row('pf', 'value_size'),
-                            form='inline', pad=_pad_for(f, s, limit + 1)))
+                            form='inline', pad=_pad_for_payload_map(f, s, limit + 1)))
             out.append(case(f'pos/size/{f}/{s}/append/overflow-{limit + 1}', f, s, A, None,
-                            form='ref', pad=_pad_for(f, s, limit + 1)))
+                            form='ref', pad=_pad_for_payload_map(f, s, limit + 1)))
             for size in (limit - 1, limit):
                 out.append(case(f'neg/size/{f}/{s}/append/overflow-{size}', f, s, A, _row('pf', 'form_size'),
-                                form='ref', pad=_pad_for(f, s, size)))
-            # the obsolete ref-form positive fixture, at the family's own unpadded payload size (860 bytes for
-            # external_research.budget_denied)
+                                form='ref', pad=_pad_for_payload_map(f, s, size)))
             out.append(case(f'neg/size/{f}/{s}/append/overflow-default', f, s, A, _row('pf', 'form_size'), form='ref'))
     return out
 
