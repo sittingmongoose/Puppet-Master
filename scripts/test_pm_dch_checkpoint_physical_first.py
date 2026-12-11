@@ -1,0 +1,102 @@
+import copy
+import importlib
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+FAMILY = "bundle.selection_forward_blocked"
+INVENTORY = "event_datetime_inventory.json"
+EXCLUSIONS = "pm_event_datetime_exclusions.json"
+
+
+class DchCheckpointPhysicalFirstTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.scratch = Path(tempfile.mkdtemp(prefix="dch-physical-"))
+        cls.addClassCleanup(shutil.rmtree, cls.scratch, ignore_errors=True)
+        cls.root = cls._checkout()
+        cls.events = cls._events()
+
+    @classmethod
+    def _checkout(cls):
+        dest = cls.scratch / "tree"
+        subprocess.run(["git", "-c", "safe.directory=" + str(REPO), "-C", str(REPO),
+                        "worktree", "add", "--detach", str(dest), "origin/main"],
+                       check=True, capture_output=True, text=True, timeout=600)
+        cls.addClassCleanup(subprocess.run, ["git", "-c", "safe.directory=" + str(REPO), "-C", str(REPO),
+                                             "worktree", "remove", "--force", str(dest)],
+                            capture_output=True, timeout=300)
+        shutil.copy2(REPO / "scripts" / "pm_dch_events.py", dest / "scripts" / "pm_dch_events.py")
+        return dest
+
+    @classmethod
+    def _events(cls):
+        scripts = str(cls.root / "scripts")
+        if scripts not in sys.path:
+            sys.path.insert(0, scripts)
+        inventory = importlib.import_module("pm_event_datetime_inventory")
+        path = cls.root / "Plans" / INVENTORY
+        projected = inventory.source_inventory_projection(json.loads(path.read_text()), cls.root)
+        path.write_text(json.dumps(projected, indent=2) + "\n")
+        exclusions_path = cls.root / "scripts" / EXCLUSIONS
+        exclusions = json.loads(exclusions_path.read_text())
+        for row in exclusions:
+            if row.get("path") == "Plans/" + INVENTORY and row.get("origin") == "json":
+                row["sha256"] = inventory.derived_inventory_pin(projected, cls.root)
+        exclusions_path.write_text(json.dumps(exclusions, indent=2) + "\n")
+        errors = inventory.validate_inventory(json.loads(path.read_text()), cls.root)
+        assert errors == [], errors
+        return importlib.import_module("pm_dch_events")
+
+    def _fixture(self):
+        contracts = json.loads((self.root / "Plans" / "dch_event_contracts.json").read_text())["rows"]
+        row = next(r for r in contracts if r["event_type"] == FAMILY)
+        cases = json.loads((self.root / "Plans" / "dch_checkpoint_fixtures.json").read_text())
+        case = next(c for c in cases if c["event_type"] == FAMILY)
+        return row, case
+
+    def _physical(self, authorized):
+        events, (row, case) = self.events, self._fixture()
+        value = copy.deepcopy(case["valid"])
+        value["state"] = "bogus"
+        parts = events.payload_reference(value).split(":")
+        ref = {"payload_ref": "payload:v1:" + parts[2] + ":" + parts[3] + ":application/msgpack"}
+        pack = {"key": "payload:v1:" + parts[2], "byte_size": int(parts[3]), "media_type": "application/msgpack",
+                "storage_instance_id": case["source"]["storage_instance_id"], "domain_key": case["key"],
+                "scope_partition": value["scope_partition"], "event_type": FAMILY, "body": value,
+                "authorized": authorized, "hold_access_allowed": True, "bytes_durable": True,
+                "index_durable": True, "readback_verified": True, "deleted": False}
+        source = {**case["source"], "checkpoint_storage": {"pointer": ref, "pack": pack}}
+        return value, source, row, case["key"]
+
+    def _phases(self, value, source, row, key):
+        events = self.events
+        events.RECORDER = []
+        self.addCleanup(setattr, events, "RECORDER", None)
+        with self.assertRaises(events.TableRefusal) as caught:
+            events._checkpoint_joins(value, source, row, key)
+        return caught.exception, [phase for phase, _, _ in events.RECORDER]
+
+    def test_unauthorized_pack_stops_before_any_logical_join(self):
+        refusal, phases = self._phases(*self._physical(authorized=False))
+        self.assertEqual((refusal.phase, refusal.row), ("cs_pack_b", "CS16_pack_authorized"))
+        self.assertEqual(phases[-1], "cs_pack_b")
+        self.assertEqual([phase for phase in phases if phase.startswith("cp_")], [])
+
+    def test_authorized_pack_reaches_the_logical_schema_refusal(self):
+        refusal, phases = self._phases(*self._physical(authorized=True))
+        self.assertEqual((refusal.phase, refusal.row), ("cp_schema", "CP01_checkpoint_schema"))
+        self.assertLess(phases.index("cs_pack_b"), phases.index("cp_schema"))
+
+    def test_valid_checkpoint_still_joins(self):
+        row, case = self._fixture()
+        self.assertTrue(self.events.checkpoint_joins(case["valid"], case["source"], row, case["key"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
