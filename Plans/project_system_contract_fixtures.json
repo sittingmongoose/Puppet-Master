@@ -9685,15 +9685,43 @@
     "destination_ref": "destination:user:requirements",
     "manifest": {
       "ref": "document-set:requirements:42",
-      "ordered_shards": [
-        "01-introduction.md",
-        "02-functional.md"
-      ],
-      "source_sha256": "6cd2580e26f051c7ab31118140ed9f10be8c270061679bfb0d8bf28284812a82"
+      "source_path": ".puppet-master/project/requirements.md",
+      "source_sha256": "6cd2580e26f051c7ab31118140ed9f10be8c270061679bfb0d8bf28284812a82",
+      "source_line_count": 7,
+      "split_rule": {
+        "kind": "markdown_heading",
+        "parameters": {
+          "prefix": "## "
+        },
+        "fence_handling": "ignore_fenced_headings"
+      },
+      "audit_files": {
+        "A": "evidence/audit_a_verification.json",
+        "B": "evidence/audit_b_index_manifest.json",
+        "C": "evidence/audit_c_clean_room.json"
+      },
+      "shards": [
+        {
+          "order": 1,
+          "filename": "01-chunk-1-4.md",
+          "start_line": 1,
+          "end_line": 4,
+          "segment_sha256": "05028df1621cdfc2dc11189bd7822444f9a769f665a583db3d953966b0b3ce84",
+          "byte_count": 60
+        },
+        {
+          "order": 2,
+          "filename": "02-functional-requirements.md",
+          "start_line": 5,
+          "end_line": 7,
+          "segment_sha256": "148ed7f51e86785aa1c1f930d086b25273c0fda17b2c3b1dc44df631338b877f",
+          "byte_count": 59
+        }
+      ]
     },
     "shard_contents": {
-      "02-functional.md": "\n## Functional requirements\n\nDeliver the complete document.\n",
-      "01-introduction.md": "# Requirements\n\nThis approved revision defines the export.\n"
+      "02-functional-requirements.md": "## Functional requirements\n\nDeliver the complete document.\n",
+      "01-chunk-1-4.md": "# Requirements\n\nThis approved revision defines the export.\n\n"
     },
     "delivered_markdown": "# Requirements\n\nThis approved revision defines the export.\n\n## Functional requirements\n\nDeliver the complete document.\n",
     "provenance": {

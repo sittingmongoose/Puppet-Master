@@ -3470,6 +3470,48 @@ def cmd_validate_goal_runtime_event_fixtures(args: argparse.Namespace) -> dict[s
     )
 
 
+def packaged_document_source(manifest: dict[str, Any], shards: dict[str, str]) -> str | None:
+    entries = manifest["shards"]
+    if (
+        not isinstance(entries, list) or len(entries) < 2
+        or not isinstance(shards, dict) or len(entries) != len(shards)
+        or not isinstance(manifest["split_rule"], dict)
+        or not {"kind", "parameters", "fence_handling"} <= manifest["split_rule"].keys()
+        or not isinstance(manifest["audit_files"], dict)
+        or not {"A", "B", "C"} <= manifest["audit_files"].keys()
+    ):
+        return None
+    remaining = set(shards)
+    parts: list[str] = []
+    next_line = 1
+    for order, entry in enumerate(entries, 1):
+        filename = entry["filename"]
+        if filename not in remaining or entry["order"] != order:
+            return None
+        remaining.remove(filename)
+        text = shards[filename]
+        if not isinstance(text, str) or not text:
+            return None
+        data = text.encode("utf-8")
+        end_line = next_line + len(text.splitlines()) - 1
+        if (
+            entry["start_line"] != next_line or entry["end_line"] != end_line
+            or entry["byte_count"] != len(data)
+            or entry["segment_sha256"] != hashlib.sha256(data).hexdigest()
+        ):
+            return None
+        parts.append(text)
+        next_line = end_line + 1
+    rebuilt = "".join(parts)
+    if (
+        manifest["source_line_count"] != next_line - 1
+        or manifest["source_line_count"] != len(rebuilt.splitlines())
+        or manifest["source_sha256"] != hashlib.sha256(rebuilt.encode("utf-8")).hexdigest()
+    ):
+        return None
+    return rebuilt
+
+
 def cmd_validate_project_output_fixtures(args: argparse.Namespace) -> dict[str, Any]:
     failures: list[dict[str, Any]] = []
     fixture_root = ROOT / "tests/fixtures/project_output_artifacts/s2_011/golden/minimal_project"
@@ -3571,11 +3613,11 @@ def cmd_validate_project_output_fixtures(args: argparse.Namespace) -> dict[str, 
         export_result = export_cases[export["result_case"]]
         manifest = export["manifest"]
         shards = export["shard_contents"]
-        ordered_shards = manifest["ordered_shards"]
-        rebuilt = "".join(shards[name] for name in ordered_shards)
+        rebuilt = packaged_document_source(manifest, shards)
         if (
             export["history_operand_ref"] is not None
             or export["logical_path"] != ".puppet-master/project/requirements.md"
+            or manifest["source_path"] != export["logical_path"]
             or export_request["selection"] != "requirements"
             or export_request["export_format"] != export["export_format"]
             or export["export_format"] != "rendered Markdown"
@@ -3584,10 +3626,7 @@ def cmd_validate_project_output_fixtures(args: argparse.Namespace) -> dict[str, 
                    for key in ("approved_revision_ref", "destination_ref"))
             or any(export_request[key] != export_result[key]
                    for key in ("project_id", "approved_revision_sha256", "selection", "return_context"))
-            or len(ordered_shards) < 2
-            or len(ordered_shards) != len(shards)
-            or set(ordered_shards) != set(shards)
-            or hashlib.sha256(rebuilt.encode("utf-8")).hexdigest() != manifest["source_sha256"]
+            or rebuilt is None
             or rebuilt != export["delivered_markdown"]
             or export["provenance"] != {
                 "approved_revision_ref": export["approved_revision_ref"],
@@ -3595,6 +3634,15 @@ def cmd_validate_project_output_fixtures(args: argparse.Namespace) -> dict[str, 
             }
         ):
             failures.append({"path": rel(export_path), "error": "packaged_document_direct_export_mismatch"})
+        else:
+            entries = manifest["shards"]
+            wrong_segment = {**entries[0], "segment_sha256": hashlib.sha256(b"").hexdigest()}
+            for error, mutated_entries in (
+                ("packaged_document_reordered_manifest_accepted", entries[::-1]),
+                ("packaged_document_wrong_segment_accepted", [wrong_segment, *entries[1:]]),
+            ):
+                if packaged_document_source({**manifest, "shards": mutated_entries}, shards) is not None:
+                    failures.append({"path": rel(export_path), "error": error})
     except (OSError, ValueError, TypeError, KeyError) as exc:
         failures.append({"path": rel(export_path), "error": "packaged_document_export_fixture_unreadable", "detail": str(exc)})
 
