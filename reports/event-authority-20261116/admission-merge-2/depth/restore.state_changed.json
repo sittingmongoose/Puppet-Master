@@ -270,8 +270,8 @@
        "line_end": 51398,
        "quote": "  Current selected assignment (2026-11-19): restore.state_changed@1.0.0 is registered for application_or_project\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2370. Its event history selects Application\n  = RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0 (anchor_kind=creation, cardinality_scope=instance), Project\n  = RP-OPERATIONAL-2555D@1.0.0 (anchor_kind=terminal_transition, cardinality_scope=project); Plans/storage-plan.md#SP-1410\n  owns the event policy''s existing anchors, counts, holds and deletion rules. Original sources and coherent backups\n  retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication\n  still requires the exact selected schema/scope, original custody, current permission, receipt and required producer\n  adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN.\n  No native adoption, new retention choice or governance seal follows.'",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1410, Plans/Contracts_V0.md:51348-51432",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "quote_scope": "unit CV-1410, Plans/Contracts_V0.md:51356-51440",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-1410",
@@ -310,12 +310,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1410",
-       "line_start": 72338,
-       "line_end": 72338,
+       "line_start": 72322,
+       "line_end": 72322,
        "quote": "Current selected assignment (2026-11-19): restore.state_changed@1.0.0 is registered for application_or_project in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2370. Its event history selects Application = RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0 (anchor_kind=creation, cardinality_scope=instance), Project = RP-OPERATIONAL-2555D@1.0.0 (anchor_kind=terminal_transition, cardinality_scope=project); exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1410, Plans/storage-plan.md:72225-72330",
+       "quote_scope": "unit SP-1410, Plans/storage-plan.md:72217-72322",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-1410",

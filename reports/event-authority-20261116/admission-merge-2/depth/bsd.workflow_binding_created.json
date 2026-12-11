@@ -373,12 +373,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1364",
-       "line_start": 79361,
-       "line_end": 79361,
+       "line_start": 79345,
+       "line_end": 79345,
        "quote": "RP-AUTHORITY-INDEFINITE\", \"policy_version\": \"1.0.0\"} (DL-453 item 1.a, Back Seat Driver Project editions). A pending retention marker is never a valid production registry reference. Every complete enc",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1364, Plans/storage-plan.md:79343-79406",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "quote_scope": "unit SP-1364, Plans/storage-plan.md:79335-79398",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-1364",

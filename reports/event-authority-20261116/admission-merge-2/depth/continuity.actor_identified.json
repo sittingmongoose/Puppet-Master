@@ -283,12 +283,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78239,
-       "line_end": 78239,
+       "line_start": 78223,
+       "line_end": 78223,
        "quote": "Current selected assignment (2026-11-19): continuity.actor_identified@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2276. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1600, Plans/storage-plan.md:78161-78231",
+       "quote_scope": "unit SP-1600, Plans/storage-plan.md:78153-78223",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-1600",
@@ -305,12 +305,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78239,
-       "line_end": 78239,
+       "line_start": 78223,
+       "line_end": 78223,
        "quote": "Current selected assignment (2026-11-19): continuity.actor_identified@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2276. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1600, Plans/storage-plan.md:78161-78231",
+       "quote_scope": "unit SP-1600, Plans/storage-plan.md:78153-78223",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-1600",

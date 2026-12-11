@@ -368,12 +368,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-2524",
-       "line_start": 22967,
-       "line_end": 22967,
+       "line_start": 22969,
+       "line_end": 22969,
        "quote": "Current selected assignment (2026-11-19): browser.program.completed@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2172. Its event history selects RP-RUNTIME-365D@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
        "quote_check": "exact",
-       "quote_scope": "unit SP-2524, Plans/storage-plan.md:22895-22967",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "quote_scope": "unit SP-2524, Plans/storage-plan.md:22897-22969",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-2524",

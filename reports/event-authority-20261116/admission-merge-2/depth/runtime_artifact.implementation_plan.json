@@ -283,12 +283,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-531",
-       "line_start": 55210,
-       "line_end": 55210,
+       "line_start": 55194,
+       "line_end": 55194,
        "quote": "The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_recor",
        "quote_check": "exact",
-       "quote_scope": "unit SP-531, Plans/storage-plan.md:55191-55230",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "quote_scope": "unit SP-531, Plans/storage-plan.md:55183-55222",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-531",
@@ -306,7 +306,7 @@
        "quote": "Retain this event, including embedded summary/text and original provenance, under RP-AUTHORITY-INDEFINITE@1.0.0 (DL-075 and Case L-3). The payload retention_class describes the artifact/body",
        "quote_check": "exact",
        "quote_scope": "unit RAP-111, Plans/Runtime_Artifacts_Panel.md:4188-4229",
-       "file_sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+       "file_sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
        "source_citation": {
         "path": "Plans/Runtime_Artifacts_Panel.md",
         "unit": "RAP-111",
@@ -322,7 +322,7 @@
        "line_start": 4197,
        "line_end": 4197,
        "quote": "  The producer is Planning artifact writer, through the newly named handler owner.runtime_artifacts.implementation_plan.publish@1.0.0. This handler seals one immutable artifact metadata record; it does not perform the source operation. Validate the closed schema Plans/runtime_artifact_implementation_plan.schema.json (pm.runtime_artifact.implementation_plan.schema.v1) and current producer/read permission before commit. Project root edition only: nonempty payload.project_id must equal the canonical CV-317 envelope project_id, scope_kind=project; artifact_type=implementation_plan, schema_id=pm.runtime_artifact.implementation_plan.schema.v1. All run/attempt/thread/node/provider/usage refs must resolve to that same owning Project and original source; absent optional refs never inherit focused UI identity. Non-restore artifacts require original run_id and attempt_id. Application successor definitions in CV-366/SP-349/351/352 are separate source/key graphs and are not written into this Project edition; this draft changes none of them.",
-       "file_sha256": "befebb971e22c214e5399a65993ad2e43ce75ce55078a5e35eea43d4a54e8f3b",
+       "file_sha256": "af725bf2b450cf587d8b35628b50288ffc175f9e050fa772f8b61b3fa2e42588",
        "quote_check": "exact",
        "quote_scope": "unit RAP-111, Plans/Runtime_Artifacts_Panel.md:4188-4229",
        "source_citation": {
