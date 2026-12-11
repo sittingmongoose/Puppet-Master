@@ -1,3 +1,4 @@
+import contextlib
 import json
 import os
 import shutil
@@ -20,6 +21,17 @@ CORRECTED = FAMILIES[0]
 RECORD = admission_mode.RECORD_DIR + "/" + CORRECTED + ".json"
 REFUSED = {"GIT_TEST_ASSUME_DIFFERENT_OWNER": "1"}
 TRUSTED = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": str(REPO)}
+
+
+@contextlib.contextmanager
+def git_env(trust):
+    with tempfile.TemporaryDirectory(prefix="pm-dch-git-trust-") as scratch:
+        empty = Path(scratch) / "gitconfig"
+        empty.write_text("", encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_CONFIG_")}
+        env.update({"GIT_CONFIG_GLOBAL": str(empty), "GIT_CONFIG_NOSYSTEM": "1"}, **trust)
+        with mock.patch.dict(os.environ, env, clear=True):
+            yield env
 
 
 def git(args, cwd):
@@ -51,7 +63,7 @@ class GitRefusalNaming(unittest.TestCase):
 
     def test_untrusted_tree_is_named_git_refused(self):
         root = small_tree(self.scratch, CORRECTED)
-        with mock.patch.dict(os.environ, REFUSED):
+        with git_env(REFUSED):
             verdict = admission_mode.verdict(CORRECTED, root=root)
         self.assertEqual("refused", verdict["mode"], verdict)
         self.assertEqual("git_refused", verdict["code"], verdict)
@@ -59,10 +71,9 @@ class GitRefusalNaming(unittest.TestCase):
         self.assertIn("dubious ownership", verdict["detail"]["reason"], verdict)
 
     def test_contracts_script_refused_tree_names_git_refusal(self):
-        env = dict(os.environ, **REFUSED)
-        env["TMPDIR"] = self.scratch
-        proc = subprocess.run([sys.executable, "-B", str(REPO / "scripts" / "pm-dt-event-contracts.py")],
-                              cwd=str(REPO), capture_output=True, text=True, timeout=1800, env=env)
+        with git_env(dict(REFUSED, TMPDIR=self.scratch)) as env:
+            proc = subprocess.run([sys.executable, "-B", str(REPO / "scripts" / "pm-dt-event-contracts.py")],
+                                  cwd=str(REPO), capture_output=True, text=True, timeout=1800, env=env)
         self.assertEqual(1, proc.returncode, proc.stderr[-2000:])
         failures = json.loads(proc.stdout)["failures"]
         self.assertEqual(7, len(failures), failures)
@@ -102,7 +113,7 @@ class GitRefusalNaming(unittest.TestCase):
     def test_dch_family_note_names_git_refusal(self):
         import pm_dch_events as events
         registry = json.loads((REPO / "Plans" / "event_family_registry.json").read_text())
-        with mock.patch.dict(os.environ, REFUSED):
+        with git_env(REFUSED):
             note = events.registration_refusal(CORRECTED, registry)
         self.assertIsNotNone(note)
         self.assertTrue(note.startswith(" (admission mode refused: "), note)
@@ -110,13 +121,13 @@ class GitRefusalNaming(unittest.TestCase):
         self.assertIn("dubious ownership", note)
 
     def test_trusted_tree_gives_the_same_results(self):
-        with mock.patch.dict(os.environ, TRUSTED):
+        with git_env(TRUSTED):
             for family in FAMILIES:
                 verdict = admission_mode.verdict(family)
                 self.assertEqual("admitted", verdict["mode"], (family, verdict))
         registry = json.loads((REPO / "Plans" / "event_family_registry.json").read_text())
         import pm_dch_events as events
-        with mock.patch.dict(os.environ, TRUSTED):
+        with git_env(TRUSTED):
             self.assertIsNone(events.registration_refusal(CORRECTED, registry))
 
 
