@@ -3636,6 +3636,19 @@
       }
     },
     {
+      "name": "completed_finalization_with_prospective_tree",
+      "boundary": "finalization_admitted",
+      "expect": "completed_finalization_requires_commit_identity",
+      "record": {
+        "patch": {
+          "inspected": {
+            "kind": "prospective_tree",
+            "tree_oid": "2222222222222222222222222222222222222222"
+          }
+        }
+      }
+    },
+    {
       "name": "promoted_with_blocked_record",
       "boundary": "promotion_blocked",
       "expect": "result_status_conflicts_with_admission",
@@ -3882,7 +3895,7 @@
       "boundary": "assistant_squash",
       "expect": "invalid_boundary_result_shape",
       "receipt": {
-        "patch": {
+        "add": {
           "result_commit_sha": "2222222222222222222222222222222222222222"
         }
       }
@@ -3892,7 +3905,7 @@
       "boundary": "project_worktree_merge",
       "expect": "invalid_boundary_result_shape",
       "receipt": {
-        "patch": {
+        "add": {
           "status": "succeeded"
         }
       }
@@ -3902,7 +3915,7 @@
       "boundary": "assistant_pr_create",
       "expect": "invalid_boundary_result_shape",
       "receipt": {
-        "patch": {
+        "add": {
           "status": "succeeded"
         }
       }

@@ -56,6 +56,7 @@ EXPECTED_ADMISSION_NEGATIVES = {
     "missing_admission_record": "admission_ref_unresolved",
     "duplicate_admission_ref": "admission_ref_count",
     "bound_to_another_receipt": "admission_ref_bound_to_another_result",
+    "completed_finalization_with_prospective_tree": "completed_finalization_requires_commit_identity",
     "promoted_with_blocked_record": "result_status_conflicts_with_admission",
     "admitted_with_carried_paths": "invalid_admission_shape",
     "kept_without_consent": "invalid_admission_shape",
@@ -255,13 +256,15 @@ def _expand_patch_value(value: Any) -> Any:
     return copy.deepcopy(value)
 
 
-def apply_case(base_value: Any, case: dict[str, Any]) -> Any:
+def apply_case(base_value: Any, case: dict[str, Any], *, require_existing: bool = False) -> Any:
     mutated = copy.deepcopy(base_value)
     for raw_path, raw_value in (case.get("patch") or {}).items():
         tokens = _parse_path(raw_path)
         target: Any = mutated
         for token in tokens[:-1]:
             target = target[token]
+        if require_existing and isinstance(target, dict) and tokens[-1] not in target:
+            raise KeyError(raw_path)
         target[tokens[-1]] = _expand_patch_value(raw_value)
     for raw_path in case.get("remove") or []:
         tokens = _parse_path(raw_path)
@@ -1037,7 +1040,9 @@ def admission_join_error(
     if completed:
         expected_commit = admission_identity_head(effective_identity)
         if kind == FINALIZATION_RECEIPT:
-            if expected_commit and result.get("commit_ref") != f"oid:{expected_commit}":
+            if effective_identity.get("kind") != "candidate_commit" or not expected_commit:
+                return "completed_finalization_requires_commit_identity", record_id
+            if result.get("commit_ref") != f"oid:{expected_commit}":
                 return "result_commit_does_not_match_admission", record_id
         if expected_commit and expects_commit and (commit or "").removeprefix("oid:") != expected_commit:
             return "result_commit_does_not_match_admission", record_id
@@ -1128,6 +1133,15 @@ def admission_pair_error(
     return None
 
 
+def apply_admission_case(base_value: dict[str, Any], case: dict[str, Any]) -> dict[str, Any]:
+    mutated = apply_case(base_value, case, require_existing=True)
+    for field, value in case.get("add", {}).items():
+        if field in mutated:
+            raise ValueError(f"field already present: {field}")
+        mutated[field] = _expand_patch_value(value)
+    return mutated
+
+
 def check_admission_fixtures(schema: dict[str, Any], fixtures: dict[str, Any], report: dict[str, Any]) -> None:
     problems = report["problems"]
     plans = ROOT / "Plans"
@@ -1167,25 +1181,28 @@ def check_admission_fixtures(schema: dict[str, Any], fixtures: dict[str, Any], r
         problems.append("admission boundary inventory mismatch")
     if not boundary_map.get("existing_branch_interview_shard", {}).get("packaged_path_inspection"):
         problems.append("existing-branch interview shard fixture lacks path inspection")
-    expected_handoff = {boundary["handoff_fixture"] for boundary in boundaries if boundary["kind"] in HANDOFF_RECEIPTS}
+    expected_handoff = {boundary.get("handoff_fixture") for boundary in boundaries if boundary.get("kind") in HANDOFF_RECEIPTS}
     if len(handoff_values) != len(handoff) or set(handoff_values) != expected_handoff:
         problems.append("W-096 handoff fixture inventory mismatch")
     if {case["name"]: case["expect"] for case in negatives} != EXPECTED_ADMISSION_NEGATIVES or len(negatives) != len(EXPECTED_ADMISSION_NEGATIVES):
         problems.append("admission negative inventory mismatch")
-    record_ids = {record["record_id"] for record in records}
-    if len(record_ids) != len(records):
+    record_indices = {record["record_id"]: i for i, record in enumerate(records)}
+    if len(record_indices) != len(records):
         problems.append("duplicate admission record id")
     receipt_values: dict[str, Any] = {}
     joined: list[str] = []
     for name, boundary in boundary_map.items():
-        kind = boundary["kind"]
+        kind = boundary.get("kind")
         if kind in HANDOFF_RECEIPTS:
-            case = handoff_values[boundary["handoff_fixture"]]
+            case = handoff_values.get(boundary.get("handoff_fixture"))
+            if case is None:
+                problems.append(f"admission/{name}: missing handoff receipt")
+                continue
             result = case["value"]
             if case["definition"] != kind or not admission_result_shape_valid(kind, result, validators):
                 problems.append(f"admission/{name}: invalid handoff receipt")
         else:
-            result = boundary["value"]
+            result = boundary.get("value")
         receipt_values[name] = result
         error, record_id = admission_join_error(
             schema, boundary, result, records, stop_tracking_results, referenced_map, validators
@@ -1194,31 +1211,38 @@ def check_admission_fixtures(schema: dict[str, Any], fixtures: dict[str, Any], r
             problems.append(f"admission/{name}: {error}")
         if record_id is not None:
             joined.append(record_id)
-    if len(set(joined)) != len(joined) or set(joined) != record_ids:
+    if len(set(joined)) != len(joined) or set(joined) != record_indices.keys():
         problems.append("admission records must each bind to exactly one attempted fixture boundary")
     for case in negatives:
-        name = case["boundary"]
-        record_patch = case.get("record") or {}
-        mutated_records = [
-            apply_case(record, record_patch) if record["record_id"] == name else record for record in records
-        ]
-        mutated_boundary = apply_case(boundary_map[name], case.get("boundary_patch") or {})
-        mutated_result = apply_case(receipt_values[name], case.get("receipt") or {})
-        mutated_referenced = referenced_map
-        if "referenced_record" in case:
-            ref_spec = case["referenced_record"]
-            target_ref = ref_spec["ref"]
-            mutated_referenced = dict(referenced_map)
-            mutated_referenced[target_ref] = {
-                "ref": target_ref,
-                "owner_kind": referenced_map[target_ref]["owner_kind"],
-                "value": apply_case(referenced_map[target_ref]["value"], ref_spec),
-            }
+        try:
+            name = case["boundary"]
+            required = {case[key] for key in ("boundary", "pair_boundary", "pair_receipt_from_boundary") if key in case}
+            if missing := required - boundary_map.keys():
+                problems.append(f"admission/{case['name']}: missing boundary: {sorted(missing)}")
+                continue
+            mutated_boundary = apply_admission_case(boundary_map[name], case.get("boundary_patch") or {})
+            mutated_result = apply_admission_case(receipt_values[name], case.get("receipt") or {})
+            mutated_records = records
+            if "record" in case:
+                index = record_indices[name]
+                mutated_records = records.copy()
+                mutated_records[index] = apply_admission_case(records[index], case["record"])
+            mutated_referenced = referenced_map
+            if "referenced_record" in case:
+                ref_spec = case["referenced_record"]
+                target_ref = ref_spec["ref"]
+                entry = referenced_map[target_ref]
+                mutated_referenced = dict(referenced_map)
+                mutated_referenced[target_ref] = {**entry, "value": apply_admission_case(entry["value"], ref_spec)}
+            if "pair_boundary" in case:
+                pair_name = case["pair_boundary"]
+                pair_boundary = apply_admission_case(boundary_map[pair_name], case.get("pair_boundary_patch") or {})
+                pair_source = case.get("pair_receipt_from_boundary", pair_name)
+                pair_result = apply_admission_case(receipt_values[pair_source], case.get("pair_receipt") or {})
+        except (KeyError, IndexError, TypeError, ValueError) as exc:
+            problems.append(f"admission/{case['name']}: unusable fixture or patch path: {exc}")
+            continue
         if "pair_boundary" in case:
-            pair_name = case["pair_boundary"]
-            pair_boundary = apply_case(boundary_map[pair_name], case.get("pair_boundary_patch") or {})
-            pair_source = case.get("pair_receipt_from_boundary", pair_name)
-            pair_result = apply_case(receipt_values[pair_source], case.get("pair_receipt") or {})
             error = admission_pair_error(
                 schema,
                 mutated_boundary,
