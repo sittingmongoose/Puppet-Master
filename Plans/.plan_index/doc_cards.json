@@ -5099,10 +5099,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 702,
+        "False": 711,
         "True": 83
       },
-      "heading_count": 1003,
+      "heading_count": 1012,
       "implementation_surfaces": [
         "Plans/Architecture_Invariants.md",
         "Plans/Automated_Testing_System.md",
@@ -5287,9 +5287,9 @@
         "scripts/pm_event_numbers.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 58220,
+      "line_count": 58855,
       "path": "Plans/Contracts_V0.md",
-      "plan_unit_count": 785,
+      "plan_unit_count": 794,
       "plan_unit_ids": [
         "CV-1200",
         "CV-1201",
@@ -5781,18 +5781,27 @@
         "CV-602",
         "CV-603",
         "CV-604",
+        "CV-692",
         "CV-605",
         "CV-606",
         "CV-607",
         "CV-608",
+        "CV-693",
         "CV-609",
+        "CV-694",
         "CV-610",
+        "CV-695",
         "CV-611",
+        "CV-696",
         "CV-612",
+        "CV-697",
         "CV-613",
+        "CV-698",
         "CV-614",
         "CV-615",
+        "CV-699",
         "CV-616",
+        "CV-700",
         "CV-630",
         "CV-631",
         "CV-632",
@@ -6472,10 +6481,10 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+      "sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 769,
+        "accepted": 778,
         "draft": 15,
         "retired": 1
       },
@@ -6492,7 +6501,7 @@
         "owner_boundary": 3,
         "owner_contract": 8,
         "requirement": 366,
-        "schema_contract": 67,
+        "schema_contract": 76,
         "source_lineage_residual_disposition": 1
       },
       "validation_surfaces": [
@@ -21587,10 +21596,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 692,
+        "False": 694,
         "True": 112
       },
-      "heading_count": 1321,
+      "heading_count": 1323,
       "implementation_surfaces": [
         "Plans/Architecture_Invariants.md",
         "Plans/Automated_Testing_System.md",
@@ -21776,9 +21785,9 @@
         "scripts/pm_home_layout_v2_slot_receipt.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 80069,
+      "line_count": 80244,
       "path": "Plans/storage-plan.md",
-      "plan_unit_count": 804,
+      "plan_unit_count": 806,
       "plan_unit_ids": [
         "SP-570",
         "SP-002",
@@ -22133,12 +22142,14 @@
         "SP-290",
         "SP-291",
         "SP-292",
+        "SP-3202",
         "SP-293",
         "SP-294",
         "SP-295",
         "SP-296",
         "SP-297",
         "SP-298",
+        "SP-3203",
         "SP-299",
         "SP-421",
         "SP-300",
@@ -22765,10 +22776,10 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+      "sha256": "18dd979f49e7ab4e8920af402f7ebf9aeaaa6dd8aebe2e8af39461b1e40a1ce0",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 783,
+        "accepted": 785,
         "draft": 16,
         "retired": 4,
         "superseded": 1
@@ -22785,7 +22796,7 @@
         "owner_boundary": 10,
         "owner_contract": 18,
         "requirement": 412,
-        "schema_contract": 41,
+        "schema_contract": 43,
         "security_contract": 1,
         "storage_contract": 73,
         "storage_security_contract": 1
@@ -23248,6 +23259,7 @@
         "scripts/pm-new-contracts-verify.py",
         "scripts/pm-plan-index.py",
         "scripts/pm-projects-refresh-contracts.py",
+        "scripts/pm-s3bo-check.py",
         "scripts/pm-setup-validation-events.py",
         "scripts/pm-shard-plans.py",
         "scripts/pm_executor_event_contracts.py",
@@ -25408,7 +25420,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-11T20:09:27Z",
+  "generated_at_utc": "2026-12-12T03:36:46Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25416,13 +25428,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5719,
+      "False": 5730,
       "True": 3959
     },
-    "plan_unit_count": 9678,
+    "plan_unit_count": 9689,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9395,
+      "accepted": 9406,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25501,7 +25513,7 @@
       "runtime_contract": 22,
       "runtime_disclosure": 2,
       "runtime_policy": 5,
-      "schema_contract": 181,
+      "schema_contract": 192,
       "schema_mirror": 1,
       "security_constraint": 3,
       "security_contract": 18,

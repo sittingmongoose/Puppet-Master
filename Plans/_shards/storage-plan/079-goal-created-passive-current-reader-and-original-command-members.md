@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L30316-L30447
+Source lines: L30376-L30622
 
-Source SHA256: `1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599`
+Source SHA256: `18dd979f49e7ab4e8920af402f7ebf9aeaaa6dd8aebe2e8af39461b1e40a1ce0`
 
 ---
 
@@ -138,5 +138,120 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-298, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-294, ContractName:Plans/Release_Supply_Chain.md#RSC-018, ContractName:Plans/goal_created_reader_contracts.schema.json
+
+### SP-3203 - Goal-created reader closed shapes (F4-210)
+
+```yaml
+plan_unit_id: SP-3203
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/storage-plan.md
+canonical_text: |-
+  Newly authored canon-row owner for ruling F4-210: the closed reader shapes of Plans/goal_created_reader_contracts.schema.json that SP-298 binds without their content. This unit owns all thirteen $defs and the seven /oneOf formats; encoding, numeric ranges, budget bounds and every owner/publication rule stay in SP-298.
+  The schema's canonical root $id is https://puppetmaster.local/schemas/goal_created_reader/1.0.0/schema.json and its $schema is https://json-schema.org/draft/2020-12/schema.
+  /oneOf lists, in order, ReadRequestV1, ReadPageV1, ReadFailureV1, PrivateGoalCreatedCursorV1, MemberRequestV1, MemberSuccessV1, MemberFailureV1. The complete $defs set is ReadRequestV1, BudgetV1, ReadPageV1, ObservationV1, ReadFailureV1, PrivateGoalCreatedCursorV1, IssuedPrivateGoalCreatedCursorV1, OpaqueCursorV1, SP278ReadToken, SP278WholeLastFrame, MemberRequestV1, MemberSuccessV1, MemberFailureV1.
+  ReadRequestV1 requires reader_binding, storage_instance_id, project_id, budget, cursor.
+  BudgetV1 requires max_observations, max_examined_frames, max_source_bytes, max_decoded_value_bytes, max_response_bytes.
+  ReadPageV1 requires reader_binding, storage_instance_id, project_id, observations, scan_complete, source_health, stop_reason, next_cursor, action_authority.
+  ObservationV1 requires event_id, sequence_id, payload_schema_id, project_id, goal_id, thread_id, occurred_at_utc, creation_goal_revision.
+  ReadFailureV1 requires reader_binding, storage_instance_id, project_id, status, reason, action_authority.
+  PrivateGoalCreatedCursorV1 requires format_tag, reader_binding, contract_version, storage_instance_id, project_id, budget, installed_reader_map_sha256, route_contract_sha256, sp278_read_token, captured_source_last_frame, last_scanned_frame, last_scanned_source_value_sha256.
+  IssuedPrivateGoalCreatedCursorV1 declares no required list of its own.
+  OpaqueCursorV1 declares no required list of its own.
+  SP278ReadToken requires storage_instance_id, checkpoint_key, checkpoint_ref, generation_id, generation_anchor_sha256, frontier_revision, frontier_sha256, index_dataset_name, source_selection, redb_snapshot_id.
+  SP278WholeLastFrame declares no required list of its own.
+  MemberRequestV1 requires reader_binding, storage_instance_id, project_id, thread_id, command_instance_id, member_ref.
+  MemberSuccessV1 requires status, member_ref, value, action_authority.
+  MemberFailureV1 requires status, member_ref, reason, action_authority.
+  Every shape name, format and required entry above is copied from Plans/goal_created_reader_contracts.schema.json at /$defs and /oneOf; the unit adds no field the schema does not hold.
+gui_related: false
+gui_classification_reason: Defines internal passive read formats without visual presentation.
+depends_on: [SP-278, SP-294]
+unblocks: [SP-298]
+acceptance_criteria:
+  - Every closed reader shape, its exact required list and all seven /oneOf formats are carried unchanged from the schema.
+negative_constraints:
+  - Do not restate encodings, numeric ranges, budget bounds or any owner/publication rule owned by SP-298.
+  - Do not grant Goal mutation, source issuance, event append, checkpoint publication or action authority from these shapes.
+validation_surfaces:
+  - Plans/goal_created_reader_contracts.schema.json
+  - Plans/goal_created_reader_contracts/resource-bindings.json
+risk_class: stale_reader_authority_or_fabricated_original_value
+reasoning_tier: high
+context_scope: goal_created_passive_original_reader
+implementation_surfaces:
+  - Plans/storage-plan.md
+  - Plans/goal_created_reader_contracts.schema.json
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/goal_created_reader_contracts.schema.json
+  - Plans/Decision_Log.md#DL-039
+preserved_exact_tokens:
+- "https://puppetmaster.local/schemas/goal_created_reader/1.0.0/schema.json"
+- "https://json-schema.org/draft/2020-12/schema"
+- "ReadRequestV1"
+- "ReadPageV1"
+- "ReadFailureV1"
+- "PrivateGoalCreatedCursorV1"
+- "MemberRequestV1"
+- "MemberSuccessV1"
+- "MemberFailureV1"
+- "BudgetV1"
+- "IssuedPrivateGoalCreatedCursorV1"
+- "ObservationV1"
+- "OpaqueCursorV1"
+- "SP278ReadToken"
+- "SP278WholeLastFrame"
+- "reader_binding"
+- "storage_instance_id"
+- "project_id"
+- "budget"
+- "cursor"
+- "max_observations"
+- "max_examined_frames"
+- "max_source_bytes"
+- "max_decoded_value_bytes"
+- "max_response_bytes"
+- "observations"
+- "scan_complete"
+- "source_health"
+- "stop_reason"
+- "next_cursor"
+- "action_authority"
+- "event_id"
+- "sequence_id"
+- "payload_schema_id"
+- "goal_id"
+- "thread_id"
+- "occurred_at_utc"
+- "creation_goal_revision"
+- "status"
+- "reason"
+- "format_tag"
+- "contract_version"
+- "installed_reader_map_sha256"
+- "route_contract_sha256"
+- "sp278_read_token"
+- "captured_source_last_frame"
+- "last_scanned_frame"
+- "last_scanned_source_value_sha256"
+- "checkpoint_key"
+- "checkpoint_ref"
+- "generation_id"
+- "generation_anchor_sha256"
+- "frontier_revision"
+- "frontier_sha256"
+- "index_dataset_name"
+- "source_selection"
+- "redb_snapshot_id"
+- "command_instance_id"
+- "member_ref"
+- "value"
+```
+
+ContractRef: ContractName:Plans/goal_created_reader_contracts.schema.json, ContractName:Plans/storage-plan.md#SP-298
 
 <a id="goal-update-original-command-custody-and-publication"></a>
