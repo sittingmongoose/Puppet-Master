@@ -1660,7 +1660,14 @@ def registration_refusal(event, registry):
         return None
     import pm_ea_admission_mode as admission_mode
     mode = admission_mode.verdict(event, root=ROOT, registry=registry)
-    return None if mode['mode'] == 'admitted' else admission_mode.refusal_note(mode)
+    if mode['mode'] == 'admitted':
+        return None
+    detail = mode.get('detail') if isinstance(mode.get('detail'), dict) else {}
+    note = ' (admission mode refused: ' + str(mode['code'])
+    if detail.get('git'):
+        note += ': ' + ('' if str(mode['code']) == 'git_' + str(detail['git']) else 'git ' + str(detail['git']) + ': ')
+        note += str(detail.get('reason') or detail.get('message') or '')
+    return note + ')'
 
 
 if __name__=='__main__':

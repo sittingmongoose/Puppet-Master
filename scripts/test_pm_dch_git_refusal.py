@@ -57,9 +57,6 @@ class GitRefusalNaming(unittest.TestCase):
         self.assertEqual("git_refused", verdict["code"], verdict)
         self.assertEqual("refused", verdict["detail"]["git"], verdict)
         self.assertIn("dubious ownership", verdict["detail"]["reason"], verdict)
-        note = admission_mode.refusal_note(verdict)
-        self.assertIn("git_refused", note)
-        self.assertIn("dubious ownership", note)
 
     def test_contracts_script_refused_tree_names_git_refusal(self):
         env = dict(os.environ, **REFUSED)
@@ -81,8 +78,7 @@ class GitRefusalNaming(unittest.TestCase):
         self.assertEqual("registry_after_mismatch", verdict["code"], verdict)
         self.assertEqual("not_a_repository", verdict["detail"]["git"], verdict)
         self.assertIn("not a git repository", verdict["detail"]["reason"], verdict)
-        note = admission_mode.refusal_note(verdict)
-        self.assertIn("git not_a_repository", note)
+        self.assertEqual("postfix_correction", verdict["detail"]["route"], verdict)
 
     def test_missing_revision_is_named(self):
         root = small_tree(self.scratch, CORRECTED)
@@ -101,7 +97,7 @@ class GitRefusalNaming(unittest.TestCase):
         self.assertEqual("refused", verdict["mode"], verdict)
         self.assertEqual("registry_after_mismatch", verdict["code"], verdict)
         self.assertEqual("missing_revision", verdict["detail"]["git"], verdict)
-        self.assertIn("git missing_revision", admission_mode.refusal_note(verdict))
+        self.assertIn("exists on disk, but not in", verdict["detail"]["reason"], verdict)
 
     def test_dch_family_note_names_git_refusal(self):
         import pm_dch_events as events

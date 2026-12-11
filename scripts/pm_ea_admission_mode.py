@@ -185,16 +185,6 @@ def _git_refusal(root: Path) -> dict | None:
     return {"route": "git", "git": known[0], "reason": known[1]}
 
 
-def refusal_note(mode: dict) -> str:
-    detail = mode.get("detail") if isinstance(mode.get("detail"), dict) else {}
-    note = " (admission mode refused: " + str(mode.get("code"))
-    condition = detail.get("git")
-    if condition:
-        note += ": " + ("" if str(mode.get("code")) == "git_" + str(condition) else "git " + str(condition) + ": ")
-        note += str(detail.get("reason") or detail.get("message") or "")
-    return note + ")"
-
-
 def _prefix(doc: dict, revision: str, count: int) -> bytes:
     rebuilt = dict(doc)
     rebuilt["families"] = doc["families"][:count]
