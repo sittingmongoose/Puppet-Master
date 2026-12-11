@@ -41,7 +41,7 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:56704-56712",
+      "citation": "Plans/storage-plan.md:56688-56696",
       "note": "Current exact-family BOUND retention assignment: {\"application_policy_ref\": \"RP-FILESAFE-GUARD-FAILURE-APPLICATION-2555D@1.0.0\", \"decisions\": [\"DL-425\", \"DL-463\"], \"event_type\": \"filesafe.guard_init_failed\", \"existing_checkpoints\": [], \"grade_source\": \"reports/event-authority-20261104/DF.self-grade.json\", \"history_policy_ref\": \"RP-OPERATIONAL-2555D@1.0.0\", \"lane\": \"DF\", \"original_and_checkpoint_assignments\": [], \"owner\": \"Plans/storage-plan.md#SP-554\", \"owner_line\": 51134, \"prior_finding\": \"SP-554 applies Card 2 2.d/DL-425: Project history uses RP-OPERATIONAL-2555D with exact expiry/protection/deletion rules. Application counting/deletion rules remain PENDING_RETENTION_DECISION, as the answer expressly requires; no Project rule is inferred for them.\", \"question\": null, \"status\": \"BOUND\"}"
     },
     "redaction_custody": {

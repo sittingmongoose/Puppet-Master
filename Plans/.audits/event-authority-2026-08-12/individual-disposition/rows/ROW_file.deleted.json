@@ -41,7 +41,7 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:53824",
+      "citation": "Plans/storage-plan.md:53808",
       "note": "Current exact-family BOUND retention assignment: {\"application_policy_ref\": null, \"decisions\": [\"DL-401\"], \"event_type\": \"file.deleted\", \"existing_checkpoints\": [], \"grade_source\": \"reports/event-authority-20261104/DFM.self-grade.json\", \"history_policy_ref\": \"RP-AUTHORITY-INDEFINITE@1.0.0\", \"lane\": \"DFM\", \"original_and_checkpoint_assignments\": [], \"owner\": \"Plans/storage-plan.md#SP-560\", \"owner_line\": 47694, \"prior_finding\": \"Explicit PENDING_RETENTION_DECISION; candidate classes cited, no lifetime/anchor selected. Generic checkpoint policy remains its existing SP-278 owner.\", \"question\": null, \"status\": \"BOUND\"}"
     },
     "redaction_custody": {

@@ -41,7 +41,7 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:47720-47730",
+      "citation": "Plans/storage-plan.md:47704-47714",
       "note": "Signed E8-2 option A assigns the saved `dch_stop_outcome` (the existing canonical `assistant_turn_stop_outcome` family specified in SP-627) exactly the Stop request history's `RP-CHAT-THREAD-LIFETIME@1.0.0` policy under DL-401 G15. The governing chat is the one in the original authenticated Stop request, joined through `stop_request_event_id`, actual Storage instance, scope and thread; it cannot be replaced by the current caller's chat. Keep and delete the result with that same chat in Project and application scope. Apply the same shared 250,000-entry thread count and linked-successor rule without early eviction, the immediate deletion-hide rule, unheld active-copy purge within 24 hours and backup-byte purge within 30 days. Holds delay physical purge without restoring visibility. Independent first receipts, work records and referenced bodies keep their own policies. This resolves the saved outcome's pending retention question and adds no second history event, new record family, count allowance, hold exception or writer admission. Exact-key custody, full storage materialization and original request/result barriers remain required before actual writes."
     },
     "redaction_custody": {

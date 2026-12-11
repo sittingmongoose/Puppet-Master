@@ -37,7 +37,7 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:55090; Plans/Runtime_Artifacts_Panel.md:4074; Plans/Runtime_Artifacts_Panel.md:4070",
+      "citation": "Plans/storage-plan.md:55074; Plans/Runtime_Artifacts_Panel.md:4074; Plans/Runtime_Artifacts_Panel.md:4070",
       "note": "RAP-108 retains event history under DL-075. SP-528 preserves source-coupled index retention and applies 3GEN only to checkpoint generations."
     },
     "redaction_custody": {

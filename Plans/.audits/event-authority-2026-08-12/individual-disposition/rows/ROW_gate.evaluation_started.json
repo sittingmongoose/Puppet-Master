@@ -41,7 +41,7 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:40425; scripts/pm-dt-event-contracts.py:2509",
+      "citation": "Plans/storage-plan.md:40427; scripts/pm-dt-event-contracts.py:2576",
       "note": "Existing exact policy and SP-349 counterpart binding, original anchor and holds are preserved. Sweep part 2B (CV-1101): the retention age compares exact instants after the shared predicate (offsets, complete fractions; RT05/RT06 refuse a malformed time) instead of host datetime arithmetic."
     },
     "redaction_custody": {

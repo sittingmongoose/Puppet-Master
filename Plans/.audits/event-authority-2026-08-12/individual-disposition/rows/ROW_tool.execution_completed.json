@@ -37,7 +37,7 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:41007-41015; Plans/storage-plan.md:18964",
+      "citation": "Plans/storage-plan.md:41009-41017; Plans/storage-plan.md:18966",
       "note": "Existing exact policy and SP-349 counterpart binding, original anchor and holds are preserved. Sweep part 2B (CV-1101): the retention age compares exact instants after the shared predicate (offsets, complete fractions; RT05/RT06 refuse a malformed time) instead of host datetime arithmetic. DL-2597 supplies the cited separate Application cap: 5,000,000 per Puppet Master Server and Storage instance for this family, in addition to 1,000,000 per actual Run under RP-RUNTIME-365D@1.0.0."
     },
     "redaction_custody": {

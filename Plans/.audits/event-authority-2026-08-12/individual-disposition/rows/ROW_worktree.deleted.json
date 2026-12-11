@@ -37,7 +37,7 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:41655",
+      "citation": "Plans/storage-plan.md:41657",
       "note": "Current exact-family BOUND retention assignment: {\"application_policy_ref\": null, \"decisions\": [\"DL-401\", \"DL-507\"], \"event_type\": \"worktree.deleted\", \"existing_checkpoints\": [{\"family_id\": \"dt_worktree_deleted_checkpoint\", \"policy_ref\": \"RP-PROJECTION-3GEN@1.0.0\"}], \"grade_source\": \"reports/event-authority-20261104/DT-self-grade.json\", \"history_policy_ref\": \"RP-WORKTREE-TOMBSTONE-365D@1.0.0\", \"lane\": \"DT\", \"original_and_checkpoint_assignments\": [{\"decision\": \"DL-507\", \"family_id\": \"dt_worktree_deleted_source\", \"policy_ref\": \"RP-WORKTREE-TOMBSTONE-365D@1.0.0\"}], \"owner\": \"Plans/storage-plan.md#SP-596\", \"owner_line\": 35179, \"prior_finding\": \"Is this exact event deletion-tombstone authority, or runless lifecycle history, and what is its applicable anchor? Separate runtime history and the distinct worktree_lane_thread_families projection; its RP-WORKTREE-TOMBSTONE-365D policy does not automatically register this event. Runtime-linked minima are retained; runless event deletion/admission remain fenced. Sweep part 2B (CV-1101): the retention age compares exact instants after the shared predicate (offsets, complete fractions; RT05/RT06 refuse a malformed time) instead of host datetime arithmetic.\", \"question\": null, \"status\": \"BOUND\"}"
     },
     "redaction_custody": {
