@@ -1,7 +1,7 @@
 import copy
-import os
 import importlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+PIN = "9f741f9de39447a11b2cc2a13ea3fef5a4dde463"
 FAMILY = "bundle.selection_forward_blocked"
 INVENTORY = "event_datetime_inventory.json"
 EXCLUSIONS = "pm_event_datetime_exclusions.json"
@@ -24,14 +25,20 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
         cls.events = cls._events()
 
     @classmethod
-    def _checkout(cls):
-        dest = cls.scratch / "tree"
-        subprocess.run(["git", "-c", "safe.directory=" + str(REPO), "-C", str(REPO),
-                        "worktree", "add", "--detach", str(dest), "origin/main"],
-                       check=True, capture_output=True, text=True, timeout=600)
-        cls.addClassCleanup(subprocess.run, ["git", "-c", "safe.directory=" + str(REPO), "-C", str(REPO),
+    def _checkout(cls, name="tree", repo=None, ref=None):
+        repo = REPO if repo is None else Path(repo)
+        ref = PIN if ref is None else ref
+        dest = cls.scratch / name
+        argv = ["git", "-c", "safe.directory=" + str(repo), "-C", str(repo),
+                "worktree", "add", "--detach", str(dest), ref]
+        cls.git_argv = argv
+        cls.git_argvs = getattr(cls, "git_argvs", {})
+        cls.git_argvs[name] = argv
+        subprocess.run(argv, check=True, capture_output=True, text=True, timeout=600)
+        cls.addClassCleanup(subprocess.run, ["git", "-c", "safe.directory=" + str(repo), "-C", str(repo),
                                              "worktree", "remove", "--force", str(dest)],
                             capture_output=True, timeout=300)
+        (dest / "scripts").mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO / "scripts" / "pm_dch_events.py", dest / "scripts" / "pm_dch_events.py")
         return dest
 
@@ -99,6 +106,34 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
     def test_valid_checkpoint_still_joins(self):
         row, case = self._fixture()
         self.assertTrue(self.events.checkpoint_joins(case["valid"], case["source"], row, case["key"]))
+
+    @staticmethod
+    def _git(root, *args):
+        return subprocess.run(["git", "-c", "safe.directory=" + str(root), "-C", str(root)] + list(args),
+                              check=True, capture_output=True, text=True, timeout=300).stdout.strip()
+
+    def test_tree_is_the_pinned_commit(self):
+        self.assertEqual(PIN, self._git(self.root, "rev-parse", "HEAD"))
+        self.assertIn(PIN, self.git_argvs["tree"])
+        self.assertNotIn("origin/main", self.git_argvs["tree"])
+
+    def test_a_moved_main_does_not_change_the_built_tree(self):
+        fake = Path(self.scratch) / "moving-main"
+        (fake / "scripts").mkdir(parents=True)
+        (fake / "scripts" / "note.txt").write_text("one\n")
+        identity = ["-c", "user.email=pm@example.invalid", "-c", "user.name=pm"]
+        self._git(fake, "init", "--quiet")
+        self._git(fake, *identity, "add", "--all")
+        self._git(fake, *identity, "commit", "--quiet", "-m", "one")
+        first = self._git(fake, "rev-parse", "HEAD")
+        (fake / "scripts" / "note.txt").write_text("two\n")
+        self._git(fake, *identity, "add", "--all")
+        self._git(fake, *identity, "commit", "--quiet", "-m", "two")
+        moved = self._git(fake, "rev-parse", "HEAD")
+        self._git(fake, "update-ref", "refs/remotes/origin/main", moved)
+        built = self._checkout("moved-main-tree", repo=fake, ref=first)
+        self.assertEqual((first, moved), (self._git(built, "rev-parse", "HEAD"),
+                                          self._git(fake, "rev-parse", "origin/main")))
 
 
 class SharedProcessCheckout(unittest.TestCase):
