@@ -7752,6 +7752,7 @@
     "SP-255",
     "WN-018",
     "PWIZ-128",
+    "DL-2616",
     "RAP-025",
     "RAP-051",
     "RAP-043",
@@ -7840,6 +7841,8 @@
     "SP-256",
     "SP-257",
     "WN-007",
+    "DL-2623",
+    "PWIZ-129",
     "RAP-054",
     "UF-087",
     "POA-046",
@@ -7886,6 +7889,8 @@
     "WN-014",
     "WN-016",
     "WN-019",
+    "PWIZ-130",
+    "PWIZ-131",
     "RAP-055",
     "ACD-434",
     "F3-418",
@@ -7921,6 +7926,7 @@
     "PRDB-012",
     "TDR-011",
     "PP-085",
+    "PWIZ-132",
     "ACD-441",
     "WS-015",
     "CV-316",
@@ -54876,6 +54882,21 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "DL-2616",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2616",
+      "to": "PWIZ-028"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2616",
+      "to": "PWIZ-126"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "DL-2617",
       "to": "JJI-004"
     },
@@ -55053,6 +55074,16 @@
       "edge_type": "depends_on",
       "from": "DL-2622",
       "to": "AI-070"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2623",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2623",
+      "to": "DL-2616"
     },
     {
       "edge_type": "depends_on",
@@ -97438,6 +97469,121 @@
       "edge_type": "depends_on",
       "from": "PWIZ-128",
       "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-129",
+      "to": "DL-2616"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-129",
+      "to": "HITL-014"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-129",
+      "to": "PWIZ-111"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-129",
+      "to": "PWIZ-114"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-129",
+      "to": "PWIZ-115"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-129",
+      "to": "PWIZ-123"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-129",
+      "to": "PWIZ-125"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-129",
+      "to": "PWIZ-126"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-129",
+      "to": "PWIZ-128"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-130",
+      "to": "DL-2623"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-130",
+      "to": "PWIZ-118"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-130",
+      "to": "PWIZ-119"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-130",
+      "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-130",
+      "to": "PWIZ-126"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-130",
+      "to": "PWIZ-127"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-131",
+      "to": "DL-2623"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-131",
+      "to": "PWIZ-115"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-131",
+      "to": "PWIZ-128"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-132",
+      "to": "DL-2623"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-132",
+      "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-132",
+      "to": "PWIZ-127"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-132",
+      "to": "PWIZ-129"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-132",
+      "to": "PWIZ-131"
     },
     {
       "edge_type": "depends_on",
@@ -160796,6 +160942,26 @@
     },
     {
       "edge_type": "unblocks",
+      "from": "DL-2616",
+      "to": "PWIZ-129"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2623",
+      "to": "PWIZ-130"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2623",
+      "to": "PWIZ-131"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2623",
+      "to": "PWIZ-132"
+    },
+    {
+      "edge_type": "unblocks",
       "from": "DL-300",
       "to": "CV-366"
     },
@@ -167000,7 +167166,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-10T22:52:29Z",
+  "generated_at_utc": "2026-12-11T22:02:49Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -220910,6 +221076,23 @@
       "unit_type": "decision"
     },
     {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2616",
+      "reasoning_tier": "high",
+      "risk_class": "owner_decision_fidelity",
+      "source_location": {
+        "heading": "DL-2616 - The plans the Planning Wizard writes carry the review order for big work, by roles",
+        "heading_level": 3,
+        "heading_line": 64846,
+        "line": 64848,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
       "context_scope": "a11_project_plan_package_storage",
       "gui_related": true,
       "owner_doc": "Plans/Decision_Log.md",
@@ -221006,6 +221189,23 @@
         "heading_level": 3,
         "heading_line": 64658,
         "line": 64660,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2623",
+      "reasoning_tier": "high",
+      "risk_class": "owner_decision_fidelity",
+      "source_location": {
+        "heading": "DL-2623 - The plans the Planning Wizard writes carry reuse by two checks, nothing dropped without the user's words, and questioning the premise",
+        "heading_level": 3,
+        "heading_line": 64903,
+        "line": 64905,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -292310,6 +292510,74 @@
       "unit_type": "requirement"
     },
     {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-129",
+      "reasoning_tier": "high",
+      "risk_class": "review_quality_drift",
+      "source_location": {
+        "heading": "PWIZ-129 - The Last Review Of A Big Feature: One Wide Read, Then Two Verdict Reviewers In Up To Three Rounds",
+        "heading_level": 3,
+        "heading_line": 6441,
+        "line": 6443,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-130",
+      "reasoning_tier": "high",
+      "risk_class": "review_quality_drift",
+      "source_location": {
+        "heading": "PWIZ-130 - Reuse Held By Two Checks: The Must-Call List And No Second Copy",
+        "heading_level": 3,
+        "heading_line": 6569,
+        "line": 6571,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-131",
+      "reasoning_tier": "high",
+      "risk_class": "owner_decision_fidelity",
+      "source_location": {
+        "heading": "PWIZ-131 - Nothing Asked For Is Dropped Without The User's Own Words",
+        "heading_level": 3,
+        "heading_line": 6651,
+        "line": 6653,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-132",
+      "reasoning_tier": "high",
+      "risk_class": "review_quality_drift",
+      "source_location": {
+        "heading": "PWIZ-132 - After Two Failed Rounds On One Kind Of Mistake, The Next Round Questions The Premise",
+        "heading_level": 3,
+        "heading_line": 6705,
+        "line": 6707,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
       "context_scope": "runtime_artifacts_retired_bridge",
       "gui_related": false,
       "owner_doc": "Plans/Runtime_Artifacts_Panel.md",
@@ -331535,12 +331803,12 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28160,
+    "depends_on_edge_count": 28188,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31463,
-    "node_count": 9678,
+    "edge_count": 31495,
+    "node_count": 9684,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3303,
+    "unblocks_edge_count": 3307,
     "unresolved_reference_count": 0
   },
   "unresolved_references": []

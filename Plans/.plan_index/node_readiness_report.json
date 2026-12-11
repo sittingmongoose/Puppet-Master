@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28160,
+    "depends_on_edge_count": 28188,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31463,
-    "node_count": 9678,
+    "edge_count": 31495,
+    "node_count": 9684,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3303,
+    "unblocks_edge_count": 3307,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-10T22:55:35Z",
+  "generated_at_utc": "2026-12-11T22:05:37Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -43573,10 +43573,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9678,
+  "plan_unit_count": 9684,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4970,
+      "high": 4976,
       "low": 13,
       "medium": 53,
       "standard": 4642
@@ -45920,7 +45920,7 @@
       "owner_consumer_map_loss": 1,
       "owner_contract_bridge": 1,
       "owner_decision_drift": 1,
-      "owner_decision_fidelity": 66,
+      "owner_decision_fidelity": 69,
       "owner_demotion_drift": 1,
       "owner_drift": 163,
       "owner_first_consumer_drift_blocking": 1,
@@ -46701,7 +46701,7 @@
       "review_pass_persona_key_drift": 1,
       "review_policy_drift": 1,
       "review_preset_gap": 1,
-      "review_quality_drift": 1,
+      "review_quality_drift": 4,
       "review_results_merged_across_targets": 1,
       "review_roster_count_inconsistency": 1,
       "review_state_transition_drift": 1,
@@ -47859,7 +47859,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9395,
+      "accepted": 9401,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47893,7 +47893,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 933,
+      "decision": 935,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -47932,7 +47932,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6150,
+      "requirement": 6154,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
@@ -48013,7 +48013,7 @@
       {
         "actual": "b32f79169241f488ff5524c2cebdc53e529c9cd644a7f2e0b51b298392c05556",
         "error": "pnc019_source_hash_stale",
-        "expected": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
+        "expected": "7dcb3cd403dc4f2d64c5fb8c74341bb3c1eef5588346f46995e7b8ffdc013674",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
@@ -48039,6 +48039,12 @@
         "error": "pnc019_source_hash_stale",
         "expected": "e43c2372f00a18639738f0222c0fce56b27782529f4a9ddf5ef1b46ebd38bf99",
         "source_path": "Plans/Wiring_Matrix.production.json"
+      },
+      {
+        "actual": "c21829ffb0abee7452f61a6402ee5b3632bf9db9301eb2a6926fa5435c5c0ec6",
+        "error": "pnc019_source_hash_stale",
+        "expected": "9bd023918606df7861c38a7ffed4e7482b06d77cae3f25442591656abc6909a1",
+        "source_path": "scripts/pm_pnc019_currentness.py"
       },
       {
         "actual": "0b8cab95c2ecd36a338f712b60f94d9736830c8ef6f3a87f315d23aff204e1b1",
@@ -48192,6 +48198,92 @@
         ],
         "missing_count": 0,
         "missing_sample": []
+      },
+      {
+        "count": 190,
+        "error": "event_authority_closure_token_ledger_stale",
+        "sample": [
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.disable"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.edit"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.restore"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.update"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.validate_schema"
+          },
+          {
+            "detail": "stale pin: Plans/Planning_Wizard.md",
+            "exact_token": "cmd.project.chain_wizard_open_deferred"
+          },
+          {
+            "detail": "stale pin: Plans/Planning_Wizard.md",
+            "exact_token": "cmd.server.ssh.public_key.install"
+          },
+          {
+            "detail": "stale pin: Plans/Planning_Wizard.md",
+            "exact_token": "cmd.server.ssh.trust"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.terminal.move_workgroup"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "home.terminal_section.move_workgroup"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "home.terminal_section.new_section"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "matrix.json"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "planunit_source_claims.jsonl"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.attention_event.alert_acknowledged.schema.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.attention_event.alert_dismissed.schema.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.attention_event.alert_rule_muted.schema.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.attention_event.alert_snoozed.schema.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.card5.bundle_annotation_state_changed.payload.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.card5.bundle_note_created.payload.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.card5.bundle_note_status_changed.payload.v1"
+          }
+        ]
       },
       {
         "count": 2,

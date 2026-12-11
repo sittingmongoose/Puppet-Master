@@ -7072,10 +7072,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 777,
+        "False": 779,
         "True": 249
       },
-      "heading_count": 1266,
+      "heading_count": 1268,
       "implementation_surfaces": [
         ".claude/CLAUDE.md",
         ".gitignore",
@@ -7232,9 +7232,9 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64844,
+      "line_count": 64955,
       "path": "Plans/Decision_Log.md",
-      "plan_unit_count": 1026,
+      "plan_unit_count": 1028,
       "plan_unit_ids": [
         "DL-400",
         "DL-401",
@@ -8261,7 +8261,9 @@
         "DL-2621",
         "DL-2622",
         "DL-2615",
-        "DL-2617"
+        "DL-2617",
+        "DL-2616",
+        "DL-2623"
       ],
       "reasoning_tiers": [
         "high",
@@ -8474,15 +8476,15 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "6925007a8db9fd3979adb687c9ea6d704f9b30398d03f0893326966ce1a62c4f",
+      "sha256": "df685c9f03b7918e3449b8483ce82250c312e34ec26d828ef7cd74762d33f47e",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 1026
+        "accepted": 1028
       },
       "title": "Decision Log",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "decision": 910,
+        "decision": 912,
         "decision_record": 24,
         "requirement": 91
       },
@@ -17393,10 +17395,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 28,
+        "False": 32,
         "True": 27
       },
-      "heading_count": 101,
+      "heading_count": 107,
       "implementation_surfaces": [
         "Plans/.implementation_readiness/buildability_gate_report.json",
         "Plans/.implementation_readiness/readiness_blockers.jsonl",
@@ -17447,9 +17449,9 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6435,
+      "line_count": 6753,
       "path": "Plans/Planning_Wizard.md",
-      "plan_unit_count": 55,
+      "plan_unit_count": 59,
       "plan_unit_ids": [
         "PWIZ-001",
         "PWIZ-002",
@@ -17505,7 +17507,11 @@
         "PWIZ-125",
         "PWIZ-126",
         "PWIZ-127",
-        "PWIZ-128"
+        "PWIZ-128",
+        "PWIZ-129",
+        "PWIZ-130",
+        "PWIZ-131",
+        "PWIZ-132"
       ],
       "reasoning_tiers": [
         "high",
@@ -17525,6 +17531,7 @@
         "onboarding_motion_or_resume_state_loss",
         "onboarding_parallel_owner_or_overloaded_first_run",
         "onboarding_stage_drift_or_pre_review_owner_effect",
+        "owner_decision_fidelity",
         "owner_drift",
         "planning_history_lineage_loss",
         "planning_source_context_drift",
@@ -17539,10 +17546,10 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
+      "sha256": "7dcb3cd403dc4f2d64c5fb8c74341bb3c1eef5588346f46995e7b8ffdc013674",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 54,
+        "accepted": 58,
         "retired": 1
       },
       "title": "Planning Wizard",
@@ -17551,7 +17558,7 @@
         "constraint": 1,
         "integration_contract": 4,
         "owner_boundary": 1,
-        "requirement": 47,
+        "requirement": 51,
         "source_lineage_disposition": 1
       },
       "validation_surfaces": [
@@ -25408,7 +25415,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-10T22:52:29Z",
+  "generated_at_utc": "2026-12-11T22:02:49Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25416,13 +25423,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5719,
+      "False": 5725,
       "True": 3959
     },
-    "plan_unit_count": 9678,
+    "plan_unit_count": 9684,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9395,
+      "accepted": 9401,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25456,7 +25463,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 933,
+      "decision": 935,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -25495,7 +25502,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6150,
+      "requirement": 6154,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
