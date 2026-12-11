@@ -1,0 +1,128 @@
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "scripts"))
+
+import pm_ea_admission_mode as admission_mode  # noqa: E402
+import pm_ea_postfix_corrections as corrections  # noqa: E402
+
+FAMILIES = ("config.migrated", "run.background_enqueued", "tool.denied", "tool.execution_completed",
+            "tool.execution_started", "tool.invoked", "usage.event")
+CORRECTED = FAMILIES[0]
+RECORD = admission_mode.RECORD_DIR + "/" + CORRECTED + ".json"
+REFUSED = {"GIT_TEST_ASSUME_DIFFERENT_OWNER": "1"}
+TRUSTED = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": str(REPO)}
+
+
+def git(args, cwd):
+    return subprocess.run(["git"] + args, cwd=str(cwd), capture_output=True, text=True)
+
+
+def small_tree(scratch, family, repository=True):
+    root = Path(scratch) / (family + ("-repo" if repository else "-plain"))
+    for rel in admission_mode.inputs([family], REPO):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPO / rel, root / rel)
+    if repository:
+        git(["init", "--quiet"], root)
+        git(["-c", "user.email=pm@example.invalid", "-c", "user.name=pm", "add", "--all"], root)
+        git(["-c", "user.email=pm@example.invalid", "-c", "user.name=pm", "commit", "--quiet", "-m", "tree"], root)
+    return root
+
+
+class GitRefusalNaming(unittest.TestCase):
+    def setUp(self):
+        self.scratch = tempfile.mkdtemp(prefix="pm-dch-git-refusal-")
+        self.addCleanup(shutil.rmtree, self.scratch, ignore_errors=True)
+        admission_mode.reset_caches()
+        corrections.git_bytes.cache_clear()
+
+    def tearDown(self):
+        admission_mode.reset_caches()
+        corrections.git_bytes.cache_clear()
+
+    def test_untrusted_tree_is_named_git_refused(self):
+        root = small_tree(self.scratch, CORRECTED)
+        with mock.patch.dict(os.environ, REFUSED):
+            verdict = admission_mode.verdict(CORRECTED, root=root)
+        self.assertEqual("refused", verdict["mode"], verdict)
+        self.assertEqual("git_refused", verdict["code"], verdict)
+        self.assertEqual("refused", verdict["detail"]["git"], verdict)
+        self.assertIn("dubious ownership", verdict["detail"]["reason"], verdict)
+        note = admission_mode.refusal_note(verdict)
+        self.assertIn("git_refused", note)
+        self.assertIn("dubious ownership", note)
+
+    def test_contracts_script_refused_tree_names_git_refusal(self):
+        env = dict(os.environ, **REFUSED)
+        env["TMPDIR"] = self.scratch
+        proc = subprocess.run([sys.executable, "-B", str(REPO / "scripts" / "pm-dt-event-contracts.py")],
+                              cwd=str(REPO), capture_output=True, text=True, timeout=1800, env=env)
+        self.assertEqual(1, proc.returncode, proc.stderr[-2000:])
+        failures = json.loads(proc.stdout)["failures"]
+        self.assertEqual(7, len(failures), failures)
+        for failure in failures:
+            self.assertIn("git_refused", failure, failure)
+            self.assertIn("dubious ownership", failure, failure)
+            self.assertNotIn("registry_after_mismatch", failure, failure)
+
+    def test_directory_that_is_not_a_repository_is_named(self):
+        root = small_tree(self.scratch, CORRECTED, repository=False)
+        verdict = admission_mode.verdict(CORRECTED, root=root)
+        self.assertEqual("refused", verdict["mode"], verdict)
+        self.assertEqual("registry_after_mismatch", verdict["code"], verdict)
+        self.assertEqual("not_a_repository", verdict["detail"]["git"], verdict)
+        self.assertIn("not a git repository", verdict["detail"]["reason"], verdict)
+        note = admission_mode.refusal_note(verdict)
+        self.assertIn("git not_a_repository", note)
+
+    def test_missing_revision_is_named(self):
+        root = small_tree(self.scratch, CORRECTED)
+        with self.assertRaises(corrections.GitUnavailable) as caught:
+            corrections.git_bytes(str(root), "0" * 40, admission_mode.REGISTRY)
+        self.assertEqual("missing_revision", caught.exception.condition)
+        self.assertIsNone(caught.exception.code)
+        self.assertIn("exists on disk, but not in", caught.exception.message)
+        record = json.loads((root / RECORD).read_text())
+        document = root / record["postfix_correction"]
+        edited = json.loads(document.read_text())
+        edited["source_commit"] = "0" * 40
+        document.write_text(json.dumps(edited, indent=2) + "\n")
+        admission_mode.reset_caches()
+        verdict = admission_mode.verdict(CORRECTED, root=root)
+        self.assertEqual("refused", verdict["mode"], verdict)
+        self.assertEqual("registry_after_mismatch", verdict["code"], verdict)
+        self.assertEqual("missing_revision", verdict["detail"]["git"], verdict)
+        self.assertIn("git missing_revision", admission_mode.refusal_note(verdict))
+
+    def test_dch_family_note_names_git_refusal(self):
+        import pm_dch_events as events
+        registry = json.loads((REPO / "Plans" / "event_family_registry.json").read_text())
+        with mock.patch.dict(os.environ, REFUSED):
+            note = events.registration_refusal(CORRECTED, registry)
+        self.assertIsNotNone(note)
+        self.assertTrue(note.startswith(" (admission mode refused: "), note)
+        self.assertIn("git_refused", note)
+        self.assertIn("dubious ownership", note)
+
+    def test_trusted_tree_gives_the_same_results(self):
+        with mock.patch.dict(os.environ, TRUSTED):
+            for family in FAMILIES:
+                verdict = admission_mode.verdict(family)
+                self.assertEqual("admitted", verdict["mode"], (family, verdict))
+        registry = json.loads((REPO / "Plans" / "event_family_registry.json").read_text())
+        import pm_dch_events as events
+        with mock.patch.dict(os.environ, TRUSTED):
+            self.assertIsNone(events.registration_refusal(CORRECTED, registry))
+
+
+if __name__ == "__main__":
+    unittest.main()

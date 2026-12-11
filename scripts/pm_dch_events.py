@@ -1640,7 +1640,7 @@ def registration_refusal(event, registry):
         return None
     import pm_ea_admission_mode as admission_mode
     mode = admission_mode.verdict(event, root=ROOT, registry=registry)
-    return None if mode['mode'] == 'admitted' else ' (admission mode refused: ' + mode['code'] + ')'
+    return None if mode['mode'] == 'admitted' else admission_mode.refusal_note(mode)
 
 
 if __name__=='__main__':

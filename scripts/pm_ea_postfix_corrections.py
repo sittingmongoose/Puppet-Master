@@ -37,12 +37,53 @@ def rendered(value):
     return (json.dumps(value, indent=2, ensure_ascii=False)+'\n').encode()
 
 
+GIT_REFUSAL_MARKS = ('detected dubious ownership', 'safe.directory')
+GIT_MISSING_MARKS = ('invalid object name', 'bad revision', 'unknown revision', 'not a valid object name',
+                     'does not exist in', 'exists on disk, but not in')
+
+
+class GitUnavailable(ValueError):
+    def __init__(self, condition, message):
+        super().__init__(message)
+        self.condition = condition
+        self.message = message
+
+    @property
+    def code(self):
+        return 'git_refused' if self.condition == 'refused' else None
+
+
+def git_message(raw):
+    text = raw.decode('utf-8', 'replace') if isinstance(raw, bytes) else str(raw or '')
+    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]
+    return lines[0] if lines else 'git failed'
+
+
+def git_condition(message):
+    text = str(message or '').lower()
+    if any(mark in text for mark in GIT_REFUSAL_MARKS):
+        return 'refused'
+    if 'not a git repository' in text:
+        return 'not_a_repository'
+    if any(mark in text for mark in GIT_MISSING_MARKS):
+        return 'missing_revision'
+    return 'failed'
+
+
+def git_output(args):
+    try:
+        result = subprocess.run(['git'] + [str(arg) for arg in args], capture_output=True)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise GitUnavailable('failed', str(exc)) from exc
+    if result.returncode != 0:
+        message = git_message(result.stderr)
+        raise GitUnavailable(git_condition(message), message)
+    return result.stdout
+
+
 def git_context(root):
     selected = Path(root).resolve()
-    try:
-        top = subprocess.check_output(['git','-C',str(selected),'rev-parse','--show-toplevel'],stderr=subprocess.DEVNULL).decode().strip()
-    except subprocess.SubprocessError as exc:
-        raise ValueError('correction root has no Git history') from exc
+    top = git_output(['-C', str(selected), 'rev-parse', '--show-toplevel']).decode().strip()
     if Path(top).resolve() != selected:
         raise ValueError('correction proof cannot borrow a parent checkout history')
     return selected
@@ -53,7 +94,7 @@ def git_bytes(root, commit, path):
     root = git_context(root)
     if not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise ValueError('correction predecessor must be a full Git commit')
-    return subprocess.check_output(['git', '-C', str(root), 'show', commit+':'+path])
+    return git_output(['-C', str(root), 'show', commit+':'+path])
 
 
 def pin(raw):
@@ -108,13 +149,13 @@ def corrected_row(before, root):
 
 def application_commit(root, path, raw_sha):
     root = git_context(root)
-    head = subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD']).decode().strip()
+    head = git_output(['-C', str(root), 'rev-parse', 'HEAD']).decode().strip()
     return _application_commit_cached(str(root),head,path,raw_sha)
 
 
 @lru_cache(maxsize=512)
 def _application_commit_cached(root, head, path, raw_sha):
-    commits = subprocess.check_output(['git', '-C', str(root), 'log', '--format=%H', '--diff-filter=A', head, '--', path]).decode().splitlines()
+    commits = git_output(['-C', str(root), 'log', '--format=%H', '--diff-filter=A', head, '--', path]).decode().splitlines()
     matches = [c for c in commits if sha(git_bytes(root, c, path)) == raw_sha]
     if len(matches) != 1:
         raise ValueError('correction is not one immutable Git application witness: '+path)
@@ -199,7 +240,7 @@ def witness(record, root, *, require_committed=True):
         raise ValueError('FileSafe correction requires the recorded DL-2450 count decision')
     if require_committed:
         applied = application_commit(str(root), path, sha(raw))
-        parents = subprocess.check_output(['git', '-C', str(root), 'rev-list', '--parents', '-n', '1', applied]).decode().split()
+        parents = git_output(['-C', str(root), 'rev-list', '--parents', '-n', '1', applied]).decode().split()
         if parents[1:] != [source]:
             raise ValueError('correction application parent differs from its source')
         if git_bytes(root, applied, REGISTRY) != after_raw:
@@ -215,6 +256,9 @@ def witness(record, root, *, require_committed=True):
 def problem(record, root):
     try:
         witness(record, root)
+    except GitUnavailable as exc:
+        return exc.code or 'registry_after_mismatch', dict(route='postfix_correction', git=exc.condition,
+                                                           reason=exc.message)
     except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:
         return 'registry_after_mismatch', dict(route='postfix_correction', reason=str(exc))
     return None
