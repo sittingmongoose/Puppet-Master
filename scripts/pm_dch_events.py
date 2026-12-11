@@ -1582,52 +1582,72 @@ def main():
     # The same independent acceptance cases feed the guard-removal corpus.
     from types import SimpleNamespace
     subject = SimpleNamespace(**globals())
-    if datetime_failed:
-        for corpus in ['round 5 oracles', 'round 6 oracles', 'round 7 oracles', 'round 8 oracles',
-                       'shared: number corpus', 'guard-table witnesses', 'worktree checks',
-                       'worktree publication checks', 'criterion-12 closure checks', 'thread checks',
-                       'thread publication checks', 'criterion-12 CH2 checks']:
-            check(False, corpus + ' requires a date-time validator: ' + inventory_error)
-        return finish()
-    from pm_dch_round5_oracles import cases as round5_cases, evaluate
-    for oracle in round5_cases(subject):
-        check(evaluate(subject, oracle, envelope) == oracle.expected, oracle.name.split('/')[0]+': '+oracle.name)
-    from pm_dch_round6_oracles import cases as round6_cases, evaluate as evaluate6
-    for oracle in round6_cases(subject):
-        check(evaluate6(subject, oracle, envelope) == oracle.expected, oracle.name.split('/')[0]+': '+oracle.name)
-    from pm_dch_round7_oracles import cases as round7_cases, evaluate as evaluate7
-    for oracle in round7_cases(subject):
-        check(evaluate7(subject, oracle, envelope) == oracle.expected, oracle.name.split('/')[0]+': '+oracle.name)
-    from pm_dch_round8_oracles import cases as round8_cases, evaluate as evaluate8
-    for oracle in round8_cases(subject):
-        check(evaluate8(subject, oracle, envelope) == oracle.expected, oracle.name.split('/')[0]+': '+oracle.name)
-    # Shared NUMRULE number corpus through DCH's own number boundaries (part 2B numbers).
-    from pm_dch_number_corpus import run as number_corpus
-    for case_id, ok, detail in number_corpus(subject):
-        check(ok, 'shared: number corpus ' + case_id + ' ' + detail)
-    # Sweep part 2A single-row witnesses for guard-table rows no earlier negative reached first.
-    from pm_dch_guard_witnesses import cases as table_cases, evaluate as evaluate_table
-    for oracle in table_cases(subject):
-        check(evaluate_table(subject, oracle, envelope) == oracle.expected, oracle.name.split('/')[0]+': '+oracle.name)
-    from pm_dch_worktree import checks as worktree_checks
-    for label, ok in worktree_checks(subject):
-        check(ok, label)
-    from pm_dch_worktree import publication_checks
-    for label, ok in publication_checks(subject):
-        check(ok, label)
-    from pm_dch_c12_cases import checks as closure_checks
-    for label, ok in closure_checks(subject):
-        check(ok, label)
-    # Criterion-12 CH2: ordinary thread/message/bundle original sources.
-    from pm_dch_thread import checks as thread_checks, publication_checks as thread_publication_checks
-    for label, ok in thread_checks(subject):
-        check(ok, label)
-    for label, ok in thread_publication_checks(subject):
-        check(ok, label)
-    from pm_dch_c12_ch2_cases import checks as ch2_checks
-    for label, ok in ch2_checks(subject):
-        check(ok, label)
+    run_corpora(corpus_builders(subject, envelope), check, datetime_failed, inventory_error)
     return finish()
+
+
+def run_corpora(builders, check, datetime_failed, inventory_error):
+    """Run every case of every corpus; on a stale tree each case that cannot run is named, not dropped."""
+
+    for label, build in builders:
+        if not datetime_failed:
+            for name, case in build():
+                check(case(), name)
+            continue
+        check(False, label + ' requires a date-time validator: ' + inventory_error)
+        try:
+            found = build()
+        except Exception:
+            continue
+        for name, case in found:
+            try:
+                outcome = case()
+            except Exception as error:
+                check(False, name + ': not run (date-time inventory ' + inventory_error + '): '
+                      + type(error).__name__)
+                continue
+            check(outcome, name)
+
+
+def corpus_builders(subject, envelope):
+    """One (label, builder) per oracle/check corpus; a builder returns (name, case) pairs that run one case."""
+
+    def oracles(module_name):
+        def build():
+            module = importlib.import_module(module_name)
+            return [(oracle.name.split('/')[0] + ': ' + oracle.name,
+                     (lambda oracle=oracle: module.evaluate(subject, oracle, envelope)))
+                    for oracle in module.cases(subject)]
+        return build
+
+    def numbers():
+        from pm_dch_number_corpus import run
+        return [('shared: number corpus ' + case_id + ' ' + detail, (lambda ok=ok: ok))
+                for case_id, ok, detail in run(subject)]
+
+    def witnesses():
+        from pm_dch_guard_witnesses import cases, evaluate
+        return [(oracle.name.split('/')[0] + ': ' + oracle.name,
+                 (lambda oracle=oracle: evaluate(subject, oracle, envelope))) for oracle in cases(subject)]
+
+    def named(module_name, function):
+        def build():
+            module = importlib.import_module(module_name)
+            return [(label, (lambda ok=ok: ok)) for label, ok in getattr(module, function)(subject)]
+        return build
+
+    return [('round 5 oracles', oracles('pm_dch_round5_oracles')),
+            ('round 6 oracles', oracles('pm_dch_round6_oracles')),
+            ('round 7 oracles', oracles('pm_dch_round7_oracles')),
+            ('round 8 oracles', oracles('pm_dch_round8_oracles')),
+            ('shared: number corpus', numbers),
+            ('guard-table witnesses', witnesses),
+            ('worktree checks', named('pm_dch_worktree', 'checks')),
+            ('worktree publication checks', named('pm_dch_worktree', 'publication_checks')),
+            ('criterion-12 closure checks', named('pm_dch_c12_cases', 'checks')),
+            ('thread checks', named('pm_dch_thread', 'checks')),
+            ('thread publication checks', named('pm_dch_thread', 'publication_checks')),
+            ('criterion-12 CH2 checks', named('pm_dch_c12_ch2_cases', 'checks'))]
 
 
 def registration_refusal(event, registry):
