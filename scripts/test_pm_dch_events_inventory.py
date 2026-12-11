@@ -19,6 +19,7 @@ EXCLUSIONS_NAME = "pm_event_datetime_exclusions.json"
 FIXTURES = "dch_event_contract_fixtures.json"
 REGISTRY = "storage_value_registry.json"
 PIN = "bfbe9bc8faa2b8c5f50325742f6d2b7ee593b6d160a0a85ff05801102ecd05f0"
+BASE = "9f741f9de39447a11b2cc2a13ea3fef5a4dde463"
 BATCH_PIN = "bfbe9bc8"
 BATCH = "2a082f1f5e"
 ORIGINAL = "pm_dch_events_original.py"
@@ -48,8 +49,8 @@ class DchInventoryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.scratch = Path(tempfile.mkdtemp(prefix="dch-inv-"))
         cls.addClassCleanup(shutil.rmtree, cls.scratch, ignore_errors=True)
-        cls.base = cls._checkout("base")
-        cls.fresh = cls._checkout("fresh")
+        cls.base = cls._checkout("base", BASE)
+        cls.fresh = cls._checkout("fresh", BASE)
         cls._refresh_fresh()
 
     @classmethod
@@ -228,6 +229,30 @@ class DchInventoryTests(unittest.TestCase):
         self.assertEqual(code, 1, err)
         failures = _check_names(out)
         self.assertTrue(any(f == FAMILY + ": actual Storage fixture instance" for f in failures), failures)
+
+    def test_base_is_an_immutable_commit(self):
+        kind = subprocess.run(["git", "-c", "safe.directory=" + str(REPO), "-C", str(REPO), "cat-file", "-t", BASE],
+                              check=True, capture_output=True, text=True, timeout=120).stdout.strip()
+        self.assertEqual(kind, "commit")
+        self.assertEqual(len(BASE), 40)
+
+    def test_planted_projection_change_moves_the_derived_pin(self):
+        module = self._inventory_module(self.fresh)
+        inventory = json.loads((self.fresh / "Plans" / INVENTORY_NAME).read_text())
+        row = inventory["nodes"][0]
+        single = dict(inventory, nodes=[row])
+        before = module.derived_inventory_pin(single, self.fresh)
+        path = self.fresh / row["path"]
+        saved = path.read_bytes()
+        self.addCleanup(path.write_bytes, saved)
+        document = json.loads(saved)
+        module.at(document, row["resource_pointer"])["title"] = "planted projection change"
+        path.write_text(json.dumps(document, indent=2) + "\n")
+        projected = module.source_inventory_projection(single, self.fresh)["nodes"][0]
+        self.assertNotEqual(projected["resource_sha256"], row["resource_sha256"])
+        self.assertEqual(projected["role_evidence"]["resource_title"], "planted projection change")
+        self.assertNotEqual(module.derived_inventory_pin(single, self.fresh), before)
+        self.assertFalse(module.derived_inventory_pin(single, self.fresh).startswith(before))
 
     def test_fresh_parity_with_original(self):
         (code, out, err), (original_code, original_out, original_err) = self._parity(self.fresh)
