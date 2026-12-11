@@ -41,6 +41,39 @@ def temp_root(needed=TEMP_TREES_BYTES):
     return root
 
 
+TRUST_KEYS = ("GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0")
+_SAVED_TRUST = {}
+
+
+def setUpModule():
+    for key in TRUST_KEYS:
+        _SAVED_TRUST[key] = os.environ.get(key)
+    os.environ["GIT_CONFIG_COUNT"] = "1"
+    os.environ["GIT_CONFIG_KEY_0"] = "safe.directory"
+    os.environ["GIT_CONFIG_VALUE_0"] = str(REPO)
+
+
+def tearDownModule():
+    for key, value in _SAVED_TRUST.items():
+        if value is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = value
+
+
+SECTIONS = [
+    "payload validator " + REQUIRES,
+    "shared: envelope and fixture checks require a date-time validator",
+    ": checkpoint positive: " + REQUIRES,
+    ": captured prior writer selection unchanged: " + REQUIRES,
+    ": strict-v4 original checkpoint readable: " + REQUIRES,
+    "round 5 oracles " + REQUIRES,
+    "round 8 oracles " + REQUIRES,
+    "shared: number corpus " + REQUIRES,
+    "criterion-12 CH2 checks " + REQUIRES,
+]
+
+
 def _check_names(output):
     try:
         return json.loads(output)["failures"]
@@ -322,3 +355,8 @@ class TempRoot(unittest.TestCase):
                     temp_root(needed=10 * 1024 ** 3)
         self.assertIn(TEMP_ROOT_ENV, str(caught.exception))
         self.assertIn("1024", str(caught.exception))
+
+
+class SuiteGitTrust(unittest.TestCase):
+    def test_the_suite_sets_the_trust_its_git_calls_need(self):
+        self.assertEqual(("1", "safe.directory", str(REPO)), tuple(os.environ.get(key) for key in TRUST_KEYS))

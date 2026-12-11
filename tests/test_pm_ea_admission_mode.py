@@ -46,6 +46,26 @@ def temp_root(needed=TEMP_TREES_BYTES):
     return root
 
 
+TRUST_KEYS = ("GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0")
+_SAVED_TRUST = {}
+
+
+def setUpModule():
+    for key in TRUST_KEYS:
+        _SAVED_TRUST[key] = os.environ.get(key)
+    os.environ["GIT_CONFIG_COUNT"] = "1"
+    os.environ["GIT_CONFIG_KEY_0"] = "safe.directory"
+    os.environ["GIT_CONFIG_VALUE_0"] = str(REPO)
+
+
+def tearDownModule():
+    for key, value in _SAVED_TRUST.items():
+        if value is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = value
+
+
 def _read(root, rel):
     return json.loads((root / rel).read_text(encoding="utf-8"))
 
@@ -962,3 +982,8 @@ class LaneTempRoot(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="pm-ea-temp-root-") as scratch:
             with mock.patch.dict(os.environ, {TEMP_ROOT_ENV: scratch}):
                 self.assertEqual(Path(scratch), temp_root(needed=1))
+
+
+class SuiteGitTrust(unittest.TestCase):
+    def test_the_suite_sets_the_git_trust_its_git_calls_need(self):
+        self.assertEqual(("1", "safe.directory", str(REPO)), tuple(os.environ.get(key) for key in TRUST_KEYS))
