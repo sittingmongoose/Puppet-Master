@@ -1616,7 +1616,7 @@ def corpus_builders(subject, envelope):
         def build():
             module = importlib.import_module(module_name)
             return [(oracle.name.split('/')[0] + ': ' + oracle.name,
-                     (lambda oracle=oracle: module.evaluate(subject, oracle, envelope)))
+                     (lambda oracle=oracle: module.evaluate(subject, oracle, envelope) == oracle.expected))
                     for oracle in module.cases(subject)]
         return build
 
@@ -1628,7 +1628,7 @@ def corpus_builders(subject, envelope):
     def witnesses():
         from pm_dch_guard_witnesses import cases, evaluate
         return [(oracle.name.split('/')[0] + ': ' + oracle.name,
-                 (lambda oracle=oracle: evaluate(subject, oracle, envelope))) for oracle in cases(subject)]
+                 (lambda oracle=oracle: evaluate(subject, oracle, envelope) == oracle.expected)) for oracle in cases(subject)]
 
     def named(module_name, function):
         def build():

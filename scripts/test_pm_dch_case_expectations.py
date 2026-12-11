@@ -1,0 +1,78 @@
+import sys
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "scripts"))
+
+import pm_dch_events as events  # noqa: E402
+import pm_dch_guard_witnesses as guard_witnesses  # noqa: E402
+import pm_dch_round5_oracles as round5  # noqa: E402
+
+FAMILY = "bundle.selection_forward_blocked"
+INVENTORY = "stale date-time inventory"
+ORACLE_SURFACES = ("types", "resolve")
+WITNESS_SURFACES = ("scope", "types", "resolve", "recipe", "checkpoint_direct")
+ACCEPTED = {"input_types_valid": lambda *args: True,
+            "resolve_body": lambda *args: {"accepted": True},
+            "valid_scope_partition": lambda *args: True,
+            "checkpoint_joins": lambda *args: True,
+            "record_number_rule": lambda *args: "strict-v4",
+            "retry_outcome": lambda *args: "original_result"}
+REFUSED = {"input_types_valid": lambda *args: False,
+           "resolve_body": lambda *args: None,
+           "valid_scope_partition": lambda *args: False,
+           "checkpoint_joins": lambda *args: False,
+           "record_number_rule": lambda *args: None,
+           "retry_outcome": lambda *args: "invalid_input_type"}
+
+
+def real_subject(product):
+    subject = SimpleNamespace(**vars(events))
+    subject.SELECTED_FAMILY = FAMILY
+    for name, result in product.items():
+        setattr(subject, name, result)
+    return subject
+
+
+def names_with(cases, surfaces, expected):
+    return {case.name for case in cases if case.surface in surfaces and case.expected == expected}
+
+
+class CaseExpectations(unittest.TestCase):
+    def judged(self, builders, label, names):
+        seen = []
+
+        def check(ok, name):
+            seen.append((bool(ok), name))
+
+        found = [(name, case) for name, case in builders[label]() if name.split(": ", 1)[1] in names]
+        self.assertTrue(found, label)
+        self.assertEqual(len(found), len(names), label)
+        events.run_corpora([(label, lambda: found)], check, False, INVENTORY)
+        self.assertEqual(len(seen), len(found), label)
+        return seen
+
+    def assert_verdicts(self, seen, expected):
+        wrong = [name for ok, name in seen if ok != expected]
+        self.assertEqual(len(wrong), 0, wrong[:5])
+
+    def test_every_case_is_judged_by_its_expected_verdict(self):
+        oracles = round5.cases(real_subject({}))
+        witnesses = guard_witnesses.cases(real_subject({}))
+        oracle_negatives = names_with(oracles, ORACLE_SURFACES, False)
+        oracle_strings = names_with(oracles, ("retry",), "invalid_input_type")
+        witness_negatives = names_with(witnesses, WITNESS_SURFACES, False)
+        witness_strings = names_with(witnesses, ("retry",), "invalid_input_type")
+        for selected in (oracle_negatives, oracle_strings, witness_negatives, witness_strings):
+            self.assertTrue(selected)
+        for product, expected in ((ACCEPTED, False), (REFUSED, True)):
+            builders = dict(events.corpus_builders(real_subject(product), None))
+            self.assert_verdicts(self.judged(builders, "round 5 oracles", oracle_negatives | oracle_strings), expected)
+            self.assert_verdicts(self.judged(builders, "guard-table witnesses", witness_negatives | witness_strings),
+                                 expected)
+
+
+if __name__ == "__main__":
+    unittest.main()
