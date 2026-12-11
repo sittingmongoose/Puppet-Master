@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-10T21:25:32Z",
+  "generated_at_utc": "2026-12-11T10:08:54Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -48191,34 +48191,29 @@
         "pin": "holding_authority_source_sha256"
       },
       {
+        "error": "event_authority_closure_frozen_pin_stale",
+        "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+        "pin": "ledger_sha256"
+      },
+      {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "artifacts.capture_provenance.inspected",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "artifacts.demonstration_video.created",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "artifacts.demonstration_video.failed",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "assistant_plan.schedule_invalidated",
-        "non_pass": [
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
@@ -48226,13 +48221,10 @@
         "event_type": "attempt.completed",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -48242,13 +48234,10 @@
         "event_type": "attempt.started",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -48315,29 +48304,13 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
-        "event_type": "browser.context_share_revoked",
-        "non_pass": [
-          "retention"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "browser.context_shared",
-        "non_pass": [
-          "retention"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
         "event_type": "browser.session.closed",
         "non_pass": [
-          "owner_doc",
           "producer",
           "closed_payload_schema",
           "scope_identity",
           "replay_idempotency",
           "retention",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -48346,13 +48319,10 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "browser.session.created",
         "non_pass": [
-          "owner_doc",
           "producer",
-          "closed_payload_schema",
           "scope_identity",
           "replay_idempotency",
           "retention",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -48361,13 +48331,11 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "browser.session.promoted",
         "non_pass": [
-          "owner_doc",
           "producer",
           "closed_payload_schema",
           "scope_identity",
           "replay_idempotency",
           "retention",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -48376,30 +48344,25 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "browser.session.state_changed",
         "non_pass": [
-          "owner_doc",
           "producer",
           "closed_payload_schema",
           "scope_identity",
           "replay_idempotency",
           "retention",
-          "transitions",
           "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
+          "compatibility_withdrawal"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "browser.session.takeover_state_changed",
         "non_pass": [
-          "owner_doc",
           "producer",
           "closed_payload_schema",
           "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -48456,34 +48419,6 @@
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "catalog.install.started",
-        "non_pass": [
-          "retention"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "catalog.remove.completed",
-        "non_pass": [
-          "retention"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "catalog.remove.started",
-        "non_pass": [
-          "retention"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "catalog.update.completed",
-        "non_pass": [
-          "retention"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "catalog.update.started",
         "non_pass": [
           "retention"
         ]
@@ -48616,13 +48551,6 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
-        "event_type": "config.validation.failed",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
         "event_type": "coordination.agent_aborted",
         "non_pass": [
           "owner_doc",
@@ -48642,7 +48570,6 @@
         "event_type": "coordination.agent_crashed",
         "non_pass": [
           "owner_doc",
-          "producer",
           "scope_identity",
           "replay_idempotency",
           "retention",
@@ -48714,30 +48641,6 @@
           "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "crew.board_message_posted",
-        "non_pass": [
-          "retention",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "crew.board_message_read",
-        "non_pass": [
-          "retention",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "crew.board_messages_archived",
-        "non_pass": [
-          "retention",
           "positive_negative_oracles"
         ]
       },
@@ -48988,77 +48891,9 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
-        "event_type": "docker.compose.scenario.deleted",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "docker.compose.scenario.edited",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "docker.compose.scenario.run",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "docker.compose.scenario.saved",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
         "event_type": "doctor.custom_headless.checked",
         "non_pass": [
           "retention"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "execution_window.created",
-        "non_pass": [
-          "positive_negative_oracles"
         ]
       },
       {
@@ -49258,106 +49093,13 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
-        "event_type": "named_plan.archived",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "named_plan.child_refs_changed",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "named_plan.created",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "named_plan.priority_changed",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "named_plan.renamed",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "named_plan.restored",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
         "event_type": "node.blocked",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -49367,13 +49109,10 @@
         "event_type": "node.completed",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -49383,13 +49122,10 @@
         "event_type": "node.started",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -49399,13 +49135,10 @@
         "event_type": "node.unblocked",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -49424,13 +49157,6 @@
         "non_pass": [
           "scope_identity",
           "retention"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "parser.error",
-        "non_pass": [
-          "positive_negative_oracles"
         ]
       },
       {
@@ -49491,23 +49217,12 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
-        "event_type": "phase.force_completed",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
         "event_type": "plan.decomposition_degraded",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
-          "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -49632,13 +49347,10 @@
         "event_type": "remediation.resolved",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -49648,13 +49360,10 @@
         "event_type": "remediation.spawned",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -49671,13 +49380,10 @@
         "event_type": "run.completed",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -49704,13 +49410,10 @@
         "event_type": "run.graph_integrity_failed",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -49720,13 +49423,10 @@
         "event_type": "run.node_backoff_expired",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -49736,13 +49436,10 @@
         "event_type": "run.node_backoff_started",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -49752,13 +49449,10 @@
         "event_type": "run.node_ready",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -49768,36 +49462,12 @@
         "event_type": "run.node_retry_scheduled",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "scheduled_dispatch.cancelled",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "scheduled_dispatch.created",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "scheduled_dispatch.updated",
-        "non_pass": [
-          "positive_negative_oracles"
         ]
       },
       {
@@ -49805,13 +49475,10 @@
         "event_type": "scheduler.pass",
         "non_pass": [
           "owner_doc",
-          "producer",
           "closed_payload_schema",
-          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
-          "transitions",
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
@@ -49886,611 +49553,128 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.backend.detected",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.backend.selected",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.checkpoint.created",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.checkpoint.restored",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.remote.fetch_completed",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.remote.fetch_started",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.remote.publish_completed",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.remote.publish_started",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.remote.sync_completed",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.remote.sync_started",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.repository.bound",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.repository.unbound",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.status.refreshed",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.workspace.created",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.workspace.opened",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.workspace.removed",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.workspace.switched",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.writer_lease.granted",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "source_control.writer_lease.lost",
-        "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.budget_warning",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.cancelled",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.completed",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.context_warning",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.escalated",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.failed",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.message_received",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.message_sent",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.model_switched",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.output_truncated",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.paused",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.progress",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.resumed",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.retried",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.spawned",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.started",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.timeout",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.tool_called",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "subagent.tool_completed",
-        "non_pass": [
-          "positive_negative_oracles"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.bookmarked",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.clip_saved",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.effective_quality_changed",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.health_degraded",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.health_recovered",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.interrupted",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.paused",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.provenance_rejected",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.provenance_verified",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.redaction_applied",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.resumed",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.segment_corrupt",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.segment_finalized",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.segment_recovered",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.started",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.stopped",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.capture.target_changed",
         "non_pass": [
-          "closed_payload_schema",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "testing.runtime_enabled_for_adapter",
         "non_pass": [
-          "owner_doc",
-          "producer",
-          "closed_payload_schema",
-          "scope_identity",
-          "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints",
-          "compatibility_withdrawal",
-          "positive_negative_oracles"
+          "closed_payload_schema"
         ]
       },
       {
@@ -50529,7 +49713,19 @@
         ]
       },
       {
-        "count": 3845,
+        "error": "event_authority_closure_token_coverage_mismatch",
+        "extra_count": 4,
+        "extra_sample": [
+          "before.tool_use_id",
+          "cmd.project.plan_package.export",
+          "cmd.source_control.stop_tracking_managed_plans",
+          "envelope_context.attempt_id"
+        ],
+        "missing_count": 0,
+        "missing_sample": []
+      },
+      {
+        "count": 1302,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
@@ -50537,36 +49733,12 @@
             "exact_token": "active_generation.v1"
           },
           {
-            "detail": "stale pin: Plans/touch_closure.json",
-            "exact_token": "alias_bindings.exact_target"
-          },
-          {
-            "detail": "stale pin: Plans/Executor_Protocol.md",
-            "exact_token": "all_writers.stop_block.v1"
-          },
-          {
-            "detail": "stale pin: Plans/Automated_Testing_System.md",
-            "exact_token": "all_writers.v7"
-          },
-          {
             "detail": "stale pin: Plans/Contracts_V0.md",
             "exact_token": "all_writers.v8"
           },
           {
-            "detail": "stale pin: Plans/Automated_Testing_System.md",
-            "exact_token": "anchor.retained_event_count"
-          },
-          {
-            "detail": "stale pin: Plans/orchestrator-subagent-integration.md",
-            "exact_token": "app.coordination_append.v1"
-          },
-          {
             "detail": "stale pin: Plans/Contracts_V0.md",
             "exact_token": "app.coordination_append.v2"
-          },
-          {
-            "detail": "stale pin: Plans/Executor_Protocol.md",
-            "exact_token": "append_original.v3"
           },
           {
             "detail": "stale pin: Plans/Contracts_V0.md",
@@ -50577,14 +49749,6 @@
             "exact_token": "application_automation_pause.v1"
           },
           {
-            "detail": "stale pin: Plans/Automated_Testing_System.md",
-            "exact_token": "application_workflow_contracts.schema.json"
-          },
-          {
-            "detail": "stale pin: Plans/Executor_Protocol.md",
-            "exact_token": "apply_native.v3"
-          },
-          {
             "detail": "stale pin: Plans/Runtime_Artifacts_Panel.md",
             "exact_token": "artifacts_project_state.v1"
           },
@@ -50593,25 +49757,121 @@
             "exact_token": "assistant.multi_agent.chat_room.pause_between_rounds"
           },
           {
-            "detail": "stale pin: Plans/assistant-chat-design.md",
-            "exact_token": "assistant_chat.compaction_commit.v1"
-          },
-          {
-            "detail": "stale pin: Plans/assistant-chat-design.md",
-            "exact_token": "assistant_chat.focused_thread_detail.compaction.v1"
-          },
-          {
-            "detail": "stale pin: Plans/assistant-chat-design.md",
-            "exact_token": "assistant_chat.focused_thread_projector.v1"
-          },
-          {
             "detail": "stale pin: Plans/storage-plan.md",
             "exact_token": "assistant_chat.restore_point_application.v1"
           },
           {
             "detail": "stale pin: Plans/storage-plan.md",
             "exact_token": "assistant_chat.restore_point_corruption.v1"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_memory.redb"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_memory_derived.redb"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_cancel_result.application.v1"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_cancel_result.v1"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_document_revision.application.v1"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_record.application.v1"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_record.v1"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_run.application.v1"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_run.v1"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_turn_stop_outcome.v1"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "auth_github_authenticated_operation.v1"
           }
+        ]
+      },
+      {
+        "added": [],
+        "changed": [
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.acknowledged.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.dismissed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.rule_muted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.snoozed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.denied.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.granted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.requested.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.timeout.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_attempt.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_attempt.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.authenticated.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.device_code.issued.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.disconnected.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.token.polling.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.context_captured.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.context_share_revoked.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.context_shared.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.closed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.created.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.promoted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.state_changed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.takeover_state_changed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_interrupted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_requested.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.selection_forward_blocked.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.selection_sent_to_chat.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.install.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.install.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.remove.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.remove.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.update.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.update.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.message.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.response_stop_requested.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_archived.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_created.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_deleted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_bound.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_create_failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_merge_failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_merged.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pr_created.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pr_failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pre_merge_test_failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pre_merge_test_passed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pre_merge_test_started.json"
+        ],
+        "error": "event_authority_closure_input_drift",
+        "removed": []
+      },
+      {
+        "error": "event_authority_closure_evidence_mismatch",
+        "sections": [
+          "depth",
+          "token_ledger"
         ]
       },
       {
