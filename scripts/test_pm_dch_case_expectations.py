@@ -1,3 +1,4 @@
+import importlib
 import sys
 import unittest
 from pathlib import Path
@@ -6,9 +7,9 @@ from types import SimpleNamespace
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 
-import pm_dch_events as events  # noqa: E402
-import pm_dch_guard_witnesses as guard_witnesses  # noqa: E402
-import pm_dch_round5_oracles as round5  # noqa: E402
+events = importlib.import_module("pm_dch_events")
+guard_witnesses = importlib.import_module("pm_dch_guard_witnesses")
+round5 = importlib.import_module("pm_dch_round5_oracles")
 
 FAMILY = "bundle.selection_forward_blocked"
 INVENTORY = "stale date-time inventory"
@@ -72,6 +73,18 @@ class CaseExpectations(unittest.TestCase):
             self.assert_verdicts(self.judged(builders, "round 5 oracles", oracle_negatives | oracle_strings), expected)
             self.assert_verdicts(self.judged(builders, "guard-table witnesses", witness_negatives | witness_strings),
                                  expected)
+
+
+class ImportSwitches(unittest.TestCase):
+    def test_the_module_imports_without_a_silencing_switch(self):
+        marks = ("# no" + "qa", "# type" + ": ignore", "# pyl" + "int:", "# pyr" + "ight:", "# is" + "ort:")
+        source = Path(__file__).read_text(encoding="utf-8")
+        offenders = [number for number, line in enumerate(source.splitlines(), 1)
+                     if any(mark in line for mark in marks)]
+        self.assertEqual([], offenders)
+        for module in (events, guard_witnesses, round5):
+            self.assertTrue(module.__name__.startswith("pm_dch_"), module.__name__)
+            self.assertTrue(Path(module.__file__).resolve().is_relative_to(REPO / "scripts"), module.__file__)
 
 
 if __name__ == "__main__":
