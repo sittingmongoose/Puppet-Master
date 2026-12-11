@@ -404,12 +404,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-578",
-       "line_start": 56030,
-       "line_end": 56038,
+       "line_start": 56014,
+       "line_end": 56022,
        "quote": "  Current selected assignment (2026-11-19): bundle.revision_interrupted@1.0.0 is registered for project_only in\n  Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2228. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0;\n  Plans/storage-plan.md#SP-578 owns the event policy''s existing anchors, counts, holds and deletion rules. Separate\n  stored-value assignment: revision_run uses RP-CHAT-THREAD-LIFETIME@1.0.0 under Plans/Decision_Log.md#DL-508; this\n  assigns that stored value, not event history. Original sources and coherent backups retain their independent owner\n  policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected\n  schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration\n  or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice\n  or governance seal follows.'",
        "quote_check": "exact",
-       "quote_scope": "unit SP-578, Plans/storage-plan.md:55927-56066",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "quote_scope": "unit SP-578, Plans/storage-plan.md:55919-56058",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-578",

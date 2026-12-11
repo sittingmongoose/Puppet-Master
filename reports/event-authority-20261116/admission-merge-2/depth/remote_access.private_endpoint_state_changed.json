@@ -256,8 +256,8 @@
        "line_end": 50739,
        "quote": "  Current selected assignment (2026-11-19): remote_access.private_endpoint_state_changed@1.0.0 is registered for\n  application_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2361. Its event\n  history selects RP-ROUTINE-OBSERVATION-APPLICATION-90D@1.0.0; Plans/storage-plan.md#SP-1402 owns the event policy''s\n  existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent\n  owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact\n  selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing\n  registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new\n  retention choice or governance seal follows.'",
        "quote_check": "exact",
-       "quote_scope": "unit CV-1402, Plans/Contracts_V0.md:50691-50773",
-       "file_sha256": "6044c367b12ea89cf94520d5a0d14575cfc240aa57b7605d8f1f0bb597d61037",
+       "quote_scope": "unit CV-1402, Plans/Contracts_V0.md:50699-50781",
+       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-1402",
@@ -296,12 +296,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1402",
-       "line_start": 71517,
-       "line_end": 71517,
+       "line_start": 71501,
+       "line_end": 71501,
        "quote": "Current selected assignment (2026-11-19): remote_access.private_endpoint_state_changed@1.0.0 is registered for application_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2361. Its event history selects RP-ROUTINE-OBSERVATION-APPLICATION-90D@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
-       "file_sha256": "1f33dc9351a74acad6a2e6adb2a7233e531e2f070d6f99ca2f408b48a429579f",
+       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
        "quote_check": "exact",
-       "quote_scope": "unit SP-1402, Plans/storage-plan.md:71407-71509",
+       "quote_scope": "unit SP-1402, Plans/storage-plan.md:71399-71501",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-1402",
