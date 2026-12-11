@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-10T21:15:24Z",
+  "generated_at_utc": "2026-12-11T10:47:04Z",
   "index_path": "Plans/_shards/storage_value_registry.schema/00-index.md",
-  "index_sha256": "9aa2e5dcfb6bd3a040e90449c14cd626972666139de386ad9b8ae2337cc87a97",
+  "index_sha256": "b428e948a4e3bc5248dccbc733a6bac0d93ddb6be75b3531d592005d00e74a76",
   "manifest_path": "Plans/_shards/storage_value_registry.schema/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Lines 1-200",
       "path": "Plans/_shards/storage_value_registry.schema/001-lines-1-200.md",
-      "sha256": "fe040781dca5fb051b26e6fc7b5254162607061640db575bc8c006931810948d",
+      "sha256": "dadc7cb971d92afc7e9ff808a935d86977ed0fe0cc7d11f8229f26d312bdde70",
       "shard_id": "001",
       "source_line_end": 200,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Lines 201-400",
       "path": "Plans/_shards/storage_value_registry.schema/002-lines-201-400.md",
-      "sha256": "1ab04fabcd53041441c2e356d61bcc74bc9051cabf87256286ee5c20bd0f0e56",
+      "sha256": "586427bfcf33fe473a98f2935e782f819bbd2bc251f283142e28a2aba37619e6",
       "shard_id": "002",
       "source_line_end": 400,
       "source_line_start": 201,
@@ -26,7 +26,7 @@
     {
       "heading": "Lines 401-600",
       "path": "Plans/_shards/storage_value_registry.schema/003-lines-401-600.md",
-      "sha256": "65f1fcdeecd9e09d138a4614cb3ebc8a8d10db6fddf5cc141450d221036f6feb",
+      "sha256": "3445cb806ca8603c1684a6f412d4d86269e0da34860572f19e4b4637a6e88e95",
       "shard_id": "003",
       "source_line_end": 600,
       "source_line_start": 401,
@@ -35,7 +35,7 @@
     {
       "heading": "Lines 601-800",
       "path": "Plans/_shards/storage_value_registry.schema/004-lines-601-800.md",
-      "sha256": "543c5ba9c1cb8f075cd72d8406f4337ec879b3963a620bfdfbd3a0592269ce18",
+      "sha256": "590ac34d0aa05b0d2240278825300406d71bddf301789863fee2628b98a01db0",
       "shard_id": "004",
       "source_line_end": 800,
       "source_line_start": 601,
@@ -44,7 +44,7 @@
     {
       "heading": "Lines 801-1000",
       "path": "Plans/_shards/storage_value_registry.schema/005-lines-801-1000.md",
-      "sha256": "15317426749ffbeb713a2aac1a7b3724cbd8704c4ec8ea30ba660b886aedee3a",
+      "sha256": "faec2bab1d1f73f27d64eec052c9ca907360b6ef6cd8cdb80b8bc519e72361f6",
       "shard_id": "005",
       "source_line_end": 1000,
       "source_line_start": 801,
@@ -53,25 +53,25 @@
     {
       "heading": "Lines 1001-1200",
       "path": "Plans/_shards/storage_value_registry.schema/006-lines-1001-1200.md",
-      "sha256": "f786b2ba5b46a463838e23490ce1c858fca7d257c60babb53bbe2ca9bfb15a27",
+      "sha256": "0184578043f3e7ebdba16e3b242019b83d6f8fd9ce8a2aec51d0ade336acd6ce",
       "shard_id": "006",
       "source_line_end": 1200,
       "source_line_start": 1001,
       "split_rule": "line-count-200"
     },
     {
-      "heading": "Lines 1201-1366",
-      "path": "Plans/_shards/storage_value_registry.schema/007-lines-1201-1366.md",
-      "sha256": "96665206b624911b0b713111e2d82a534dd73d1a8a163fdef93b4ceb03f488fe",
+      "heading": "Lines 1201-1386",
+      "path": "Plans/_shards/storage_value_registry.schema/007-lines-1201-1386.md",
+      "sha256": "6d7a89aeec3edf5a7f6e2b0ab82f5958277366c5ec5ab59a678da9b0448cd98d",
       "shard_id": "007",
-      "source_line_end": 1366,
+      "source_line_end": 1386,
       "source_line_start": 1201,
       "split_rule": "line-count-200"
     }
   ],
   "source": {
-    "line_count": 1366,
+    "line_count": 1386,
     "path": "Plans/storage_value_registry.schema.json",
-    "sha256": "5a20ccfb4661ca1de59fad196808fe5c17a867401c7b32e44cd9141999b45311"
+    "sha256": "6e419e65f2c0b79899d8652bda2f1830fbf7f9cde5ee9f5a9d439d1163159aa5"
   }
 }

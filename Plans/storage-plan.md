@@ -18543,7 +18543,7 @@ Kept 90 days from the first successful save that survives a restart, `RP-TELEMET
 - G12, dev server and preview sessions (7): `dev.session.started`, `dev.session.stopping`, `dev.session.stopped`, `dev.session.restarting`, `preview.session.started`, `preview.session.refreshed` and `preview.session.stopped`.
 - G26, editor and model-catalog signals (3): `format.applied`, `lsp.server.lifecycle_changed` and `model.catalog_refreshed`.
 
-Kept one year after the worktree is released, `RP-WORKTREE-TOMBSTONE-365D@1.0.0` (Worktree year), 2 names: G24, `worktree.created` and `worktree.deleted`, at most 100,000 per Project with the oldest eligible dropped first. A run is optional for them, so a run cannot anchor them.
+Kept one year after the worktree is released, `RP-WORKTREE-TOMBSTONE-365D@1.0.0` (Worktree year), 2 names: G24, `worktree.created` and `worktree.deleted`, at most 100,000 per Project with the oldest eligible dropped first. A run-linked record expires only after both the original release plus its TTL and run completion plus its TTL have passed, the `later_of` of this policy; a runless record keeps the single release anchor.
 
 Kept with the Goal's chat, `RP-GOAL-THREAD-LIFETIME@1.0.0`, 1 name: G29, `goal.continuation_evaluated`, under the existing Goal text rule (DL-047) with no count cap. DL-401 selects this object for this name; it is not inferred from the Goal siblings.
 

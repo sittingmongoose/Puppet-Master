@@ -633,5 +633,83 @@ class RetentionPolicyLaterOfTest(unittest.TestCase):
         self.assertIn("latest anchor", description)
 
 
+class RetentionModeBoundaryTest(unittest.TestCase):
+    SINGLE_ANCHOR_POLICIES = {
+        "indefinite": "RP-AUTHORITY-INDEFINITE",
+        "fixed_ttl": "RP-DELIVERY-365D",
+        "source_coupled": "RP-EVENT-INDEX-SOURCE",
+        "current_plus_history": "RP-PROJECTION-3GEN",
+    }
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        schema = load_json(PLANS / "storage_value_registry.schema.json")
+        cls.validator = Draft202012Validator(
+            {"$ref": "#/$defs/retention_policy", "$defs": schema["$defs"]}
+        )
+        registry = load_json(PLANS / "storage_value_registry.json")
+        cls.policies = {
+            policy["policy_id"]: policy for policy in registry["retention_policies"]
+        }
+
+    def policy(self, policy_id: str) -> dict:
+        return copy.deepcopy(self.policies[policy_id])
+
+    def errors(self, policy: dict) -> list:
+        return [error.message for error in self.validator.iter_errors(policy)]
+
+    def assert_refused(self, policy: dict) -> list:
+        messages = self.errors(policy)
+        self.assertNotEqual(messages, [], f"{policy['policy_id']} was accepted")
+        return messages
+
+    def assert_names_anchor_kind(self, policy: dict) -> None:
+        messages = self.assert_refused(policy)
+        self.assertTrue(
+            any("anchor_kind" in message for message in messages), messages
+        )
+
+    def test_the_real_registry_policies_are_all_accepted(self) -> None:
+        self.assertEqual(len(self.policies), 41)
+        for policy_id, policy in self.policies.items():
+            with self.subTest(policy_id=policy_id):
+                self.assertEqual(self.errors(policy), [])
+
+    def test_anchored_then_ttl_accepts_the_single_anchor_and_the_later_of(self) -> None:
+        self.assertEqual(
+            self.policy("RP-SAFEPOINT-90D-AFTER-RELEASE")["retention_mode"],
+            "anchored_then_ttl",
+        )
+        self.assertEqual(self.errors(self.policy("RP-SAFEPOINT-90D-AFTER-RELEASE")), [])
+        self.assertEqual(self.errors(self.policy("RP-WORKTREE-TOMBSTONE-365D")), [])
+
+    def test_later_of_is_refused_outside_anchored_then_ttl(self) -> None:
+        for mode, policy_id in self.SINGLE_ANCHOR_POLICIES.items():
+            with self.subTest(mode=mode, policy_id=policy_id):
+                policy = self.policy(policy_id)
+                self.assertEqual(policy["retention_mode"], mode)
+                anchor = policy.pop("anchor_kind")
+                policy["later_of"] = [anchor, "run_completion"]
+                self.assert_names_anchor_kind(policy)
+
+    def test_later_of_beside_anchor_kind_is_refused_outside_anchored_then_ttl(
+        self,
+    ) -> None:
+        for mode, policy_id in self.SINGLE_ANCHOR_POLICIES.items():
+            with self.subTest(mode=mode, policy_id=policy_id):
+                policy = self.policy(policy_id)
+                policy["later_of"] = [policy["anchor_kind"], "run_completion"]
+                self.assertNotEqual(self.errors(policy), [])
+
+    def test_the_other_four_modes_keep_the_single_anchor_requirement(self) -> None:
+        for mode, policy_id in self.SINGLE_ANCHOR_POLICIES.items():
+            with self.subTest(mode=mode, policy_id=policy_id):
+                policy = self.policy(policy_id)
+                del policy["anchor_kind"]
+                self.assert_refused(policy)
+                policy["later_of"] = ["terminal_transition", "run_completion"]
+                self.assert_refused(policy)
+
+
 if __name__ == "__main__":
     unittest.main()
