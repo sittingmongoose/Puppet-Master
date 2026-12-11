@@ -7,7 +7,7 @@
     "executable queues",
     "final node manifests"
   ],
-  "generated_at_utc": "2026-12-10T04:41:28Z",
+  "generated_at_utc": "2026-12-11T02:49:30Z",
   "operation": "verification_only_no_conversion",
   "pilot_doc": "Plans/00-plans-index.md",
   "pilot_doc_sha256": "ee048acefb66e8b56a6cecaa8ba4b22b60f5f3359686f63d387865d7ec659b50",
@@ -82,7 +82,7 @@
     "0PI-068",
     "0PI-069"
   ],
-  "run_id": "pds-20261210-002-current-planunit-snapshot",
+  "run_id": "pds-20261211-001-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.current_snapshot_pilot_report.v1",
   "status": "pass",
   "why_representative": [
