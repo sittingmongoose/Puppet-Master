@@ -149,7 +149,7 @@ class DchInventoryTests(unittest.TestCase):
     def _assert_named_checkpoint_failure(self, root):
         self._mutate_json(root, REGISTRY, lambda data: next(
             family for family in data["families"]
-            if family["value_schema_id"] == "pm.storage_value." + FAMILY.replace(".", "_") + "_checkpoint.v1"
+            if family["value_schema_id"] == "pm.storage_value.dch_" + FAMILY.replace(".", "_") + "_checkpoint.v1"
         ).update(schema_version="9.9.9-planted"))
         code, out, err = self._run(root)
         self.assertEqual(code, 1, err)
@@ -249,7 +249,7 @@ class DchInventoryTests(unittest.TestCase):
         self._assert_fresh_inventory_valid()
         self._mutate_json(self.fresh, REGISTRY, lambda data: next(
             family for family in data["families"]
-            if family["value_schema_id"] == "pm.storage_value." + FAMILY.replace(".", "_") + "_checkpoint.v1"
+            if family["value_schema_id"] == "pm.storage_value.dch_" + FAMILY.replace(".", "_") + "_checkpoint.v1"
         ).update(schema_version="9.9.9-planted"))
         code, out, err = self._run(self.fresh)
         self.assertEqual(code, 1, err)
