@@ -833,43 +833,79 @@ def check_revoke(report, fx, ef):
         for step in case["steps"]:
             outcome = revoke(store, idem, step)
         report.equal(outcome, case["expected"], "revoke " + case["name"])
-        report.equal(sorted(r["id"] for r in store["rules"] if r["live"]), sorted(case["live_after"]),
-                     "revoke " + case["name"] + " live rules")
+        report.equal(sorted(r["scope"]["project"] + "/" + r["id"] for r in store["rules"] if r["live"]),
+                     sorted(case["live_after"]), "revoke " + case["name"] + " live rules")
+
+
+def collection(store, scope):
+    return [rule for rule in store["rules"] if rule["scope"] == scope]
+
+
+def source_hash(store, scope):
+    return K.H(K.stored_bytes(collection(store, scope)))
+
+
+def apply_owner_change(store, change):
+    rules = [rule for rule in collection(store, change["scope"]) if rule["id"] == change["id"]]
+    if len(rules) != 1:
+        raise K.Refused("owner_change_target", change["id"])
+    rules[0].update(change["set"])
+    if not change.get("out_of_band"):
+        store["revision"][change["scope"]["project"]] += 1
+
+
+def select_revocation(store, step):
+    scope = step["scope"]
+    if step["expected_revision"] != store["revision"].get(scope["project"]):
+        return {"refused": "stale_selection"}
+    live = [rule for rule in collection(store, scope) if rule["live"]]
+    if step.get("id") is not None:
+        chosen = [rule for rule in live if rule["id"] == step["id"]]
+        if len(chosen) != 1 or (step.get("selector") is not None and chosen[0]["key"] != step["selector"]):
+            return {"refused": "selector_id_mismatch"}
+    else:
+        chosen = [rule for rule in live if rule["key"] == step.get("selector")]
+        if not chosen:
+            return {"refused": "no_match"}
+        if len(chosen) > 1:
+            return {"refused": "ambiguous", "ids": sorted(rule["id"] for rule in chosen)}
+    return {"scope": scope, "id": chosen[0]["id"], "key": chosen[0]["key"], "revision": step["expected_revision"],
+            "source_hash": source_hash(store, scope)}
+
+
+def commit_revocation(store, request):
+    scope = request["scope"]
+    if store["revision"].get(scope["project"]) != request["revision"]:
+        return {"refused": "stale_selection"}
+    if source_hash(store, scope) != request["source_hash"]:
+        return {"refused": "source_integrity"}
+    chosen = [rule for rule in collection(store, scope) if rule["id"] == request["id"]]
+    if len(chosen) != 1 or not chosen[0]["live"] or chosen[0]["key"] != request["key"]:
+        return {"refused": "selection_lost"}
+    chosen[0]["live"] = False
+    store["revision"][scope["project"]] += 1
+    return {"revoked": request["id"]}
 
 
 def revoke(store, idem, step):
-    if step.get("idempotency") in idem:
-        return idem[step["idempotency"]]
+    token = step.get("idempotency")
+    if token in idem:
+        record = idem[token]
+        if record["scope"] != step.get("scope"):
+            return {"refused": "retry_selection_mismatch"}
+        return record["result"]
     if step.get("mutate"):
-        for rule in store["rules"]:
-            if rule["id"] == step["mutate"]["id"]:
-                rule.update(step["mutate"]["set"])
-        store["revision"] += 1
+        apply_owner_change(store, step["mutate"])
         return {"mutated": step["mutate"]["id"]}
-    if step["expected_revision"] != store["revision"]:
-        result = {"refused": "stale_selection"}
+    request = select_revocation(store, step)
+    if "refused" in request:
+        result = request
     else:
-        scope = step["scope"]
-        matches = [r for r in store["rules"] if r["live"] and r["scope"] == scope and r["key"] == step.get("selector")]
-        if step.get("id") is not None:
-            chosen = [r for r in store["rules"] if r["id"] == step["id"] and r["scope"] == scope and r["live"]]
-            if not chosen or (step.get("selector") is not None and chosen[0]["key"] != step["selector"]):
-                result = {"refused": "selector_id_mismatch"}
-            else:
-                result = {"revoked": chosen[0]["id"]}
-        elif not matches:
-            result = {"refused": "no_match"}
-        elif len(matches) > 1:
-            result = {"refused": "ambiguous", "ids": sorted(r["id"] for r in matches)}
-        else:
-            result = {"revoked": matches[0]["id"]}
-        if "revoked" in result:
-            for rule in store["rules"]:
-                if rule["id"] == result["revoked"]:
-                    rule["live"] = False
-            store["revision"] += 1
-    if step.get("idempotency"):
-        idem[step["idempotency"]] = result
+        for change in step.get("before_commit", []):
+            apply_owner_change(store, change)
+        result = commit_revocation(store, request)
+    if token:
+        idem[token] = {"scope": step["scope"], "selection": request, "result": result}
     return result
 
 

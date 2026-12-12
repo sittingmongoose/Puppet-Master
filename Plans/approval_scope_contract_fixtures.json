@@ -1483,7 +1483,10 @@
       }
     },
     "revoke_store": {
-      "revision": 7,
+      "revision": {
+        "P": 7,
+        "Q": 7
+      },
       "rules": [
         {
           "id": "rule-a",
@@ -1511,6 +1514,15 @@
           },
           "key": "v.1:k.project:s.P:l.L:to.github__issues:f.rule.exact:sh.642fb0c6a12811da16120c7c06ac0a4b3e81f460af4524a4ac2d4319632d4615",
           "live": true
+        },
+        {
+          "id": "rule-a",
+          "scope": {
+            "level": "project",
+            "project": "Q"
+          },
+          "key": "v.1:k.project:s.Q:l.L:to.github___2a:f.rule.family:sh.10d27f02299ba67fb3dd409a1d27eff431ec5dcf444778c1f6aef4b73fdd234c",
+          "live": true
         }
       ]
     },
@@ -1535,9 +1547,10 @@
           ]
         },
         "live_after": [
-          "rule-a",
-          "rule-b",
-          "123e4567-e89b-42d3-a456-426614174000"
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-a",
+          "P/rule-b",
+          "Q/rule-a"
         ]
       },
       {
@@ -1557,8 +1570,9 @@
           "revoked": "rule-a"
         },
         "live_after": [
-          "rule-b",
-          "123e4567-e89b-42d3-a456-426614174000"
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-b",
+          "Q/rule-a"
         ]
       },
       {
@@ -1578,9 +1592,10 @@
           "refused": "selector_id_mismatch"
         },
         "live_after": [
-          "rule-a",
-          "rule-b",
-          "123e4567-e89b-42d3-a456-426614174000"
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-a",
+          "P/rule-b",
+          "Q/rule-a"
         ]
       },
       {
@@ -1599,9 +1614,10 @@
           "refused": "no_match"
         },
         "live_after": [
-          "rule-a",
-          "rule-b",
-          "123e4567-e89b-42d3-a456-426614174000"
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-a",
+          "P/rule-b",
+          "Q/rule-a"
         ]
       },
       {
@@ -1628,7 +1644,8 @@
           "revoked": "rule-b"
         },
         "live_after": [
-          "123e4567-e89b-42d3-a456-426614174000"
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "Q/rule-a"
         ]
       },
       {
@@ -1647,9 +1664,10 @@
           "refused": "no_match"
         },
         "live_after": [
-          "rule-a",
-          "rule-b",
-          "123e4567-e89b-42d3-a456-426614174000"
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-a",
+          "P/rule-b",
+          "Q/rule-a"
         ]
       },
       {
@@ -1658,6 +1676,10 @@
           {
             "mutate": {
               "id": "rule-a",
+              "scope": {
+                "level": "project",
+                "project": "P"
+              },
               "set": {
                 "live": false
               }
@@ -1676,8 +1698,9 @@
           "refused": "stale_selection"
         },
         "live_after": [
-          "rule-b",
-          "123e4567-e89b-42d3-a456-426614174000"
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-b",
+          "Q/rule-a"
         ]
       },
       {
@@ -1695,6 +1718,10 @@
           {
             "mutate": {
               "id": "123e4567-e89b-42d3-a456-426614174000",
+              "scope": {
+                "level": "project",
+                "project": "P"
+              },
               "set": {
                 "live": true
               }
@@ -1714,8 +1741,9 @@
           "revoked": "rule-a"
         },
         "live_after": [
-          "rule-b",
-          "123e4567-e89b-42d3-a456-426614174000"
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-b",
+          "Q/rule-a"
         ]
       },
       {
@@ -1734,8 +1762,207 @@
           "revoked": "123e4567-e89b-42d3-a456-426614174000"
         },
         "live_after": [
-          "rule-a",
-          "rule-b"
+          "P/rule-a",
+          "P/rule-b",
+          "Q/rule-a"
+        ]
+      },
+      {
+        "name": "duplicate legacy ID in another Project stays live",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "id": "rule-a",
+            "expected_revision": 7
+          }
+        ],
+        "expected": {
+          "revoked": "rule-a"
+        },
+        "live_after": [
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-b",
+          "Q/rule-a"
+        ]
+      },
+      {
+        "name": "duplicate legacy ID revoked in the second Project only",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "Q"
+            },
+            "id": "rule-a",
+            "expected_revision": 7
+          }
+        ],
+        "expected": {
+          "revoked": "rule-a"
+        },
+        "live_after": [
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-a",
+          "P/rule-b"
+        ]
+      },
+      {
+        "name": "duplicate legacy ID with the other Project's selector",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "Q"
+            },
+            "id": "rule-a",
+            "selector": "v.1:k.project:s.P:l.L:to.github___2a:f.rule.family:sh.10d27f02299ba67fb3dd409a1d27eff431ec5dcf444778c1f6aef4b73fdd234c",
+            "expected_revision": 7
+          }
+        ],
+        "expected": {
+          "refused": "selector_id_mismatch"
+        },
+        "live_after": [
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-a",
+          "P/rule-b",
+          "Q/rule-a"
+        ]
+      },
+      {
+        "name": "duplicate legacy ID under the other Project's stale CAS",
+        "steps": [
+          {
+            "mutate": {
+              "id": "rule-a",
+              "scope": {
+                "level": "project",
+                "project": "Q"
+              },
+              "set": {
+                "live": true
+              }
+            }
+          },
+          {
+            "scope": {
+              "level": "project",
+              "project": "Q"
+            },
+            "id": "rule-a",
+            "expected_revision": 7
+          }
+        ],
+        "expected": {
+          "refused": "stale_selection"
+        },
+        "live_after": [
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-a",
+          "P/rule-b",
+          "Q/rule-a"
+        ]
+      },
+      {
+        "name": "duplicate legacy ID where only the other Project moved",
+        "steps": [
+          {
+            "mutate": {
+              "id": "rule-a",
+              "scope": {
+                "level": "project",
+                "project": "Q"
+              },
+              "set": {
+                "live": true
+              }
+            }
+          },
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "id": "rule-a",
+            "expected_revision": 7
+          }
+        ],
+        "expected": {
+          "revoked": "rule-a"
+        },
+        "live_after": [
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-b",
+          "Q/rule-a"
+        ]
+      },
+      {
+        "name": "source changed between selection and commit",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "id": "rule-a",
+            "expected_revision": 7,
+            "before_commit": [
+              {
+                "id": "rule-b",
+                "scope": {
+                  "level": "project",
+                  "project": "P"
+                },
+                "set": {
+                  "key": "v.1:k.project:s.P:l.L:to.github__issues:f.rule.exact:sh.642fb0c6a12811da16120c7c06ac0a4b3e81f460af4524a4ac2d4319632d4615"
+                },
+                "out_of_band": true
+              }
+            ]
+          }
+        ],
+        "expected": {
+          "refused": "source_integrity"
+        },
+        "live_after": [
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-a",
+          "P/rule-b",
+          "Q/rule-a"
+        ]
+      },
+      {
+        "name": "retry from another Project cannot reuse the selection",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "id": "rule-a",
+            "expected_revision": 7,
+            "idempotency": "op-2"
+          },
+          {
+            "scope": {
+              "level": "project",
+              "project": "Q"
+            },
+            "id": "rule-a",
+            "expected_revision": 7,
+            "idempotency": "op-2"
+          }
+        ],
+        "expected": {
+          "refused": "retry_selection_mismatch"
+        },
+        "live_after": [
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-b",
+          "Q/rule-a"
         ]
       }
     ]
