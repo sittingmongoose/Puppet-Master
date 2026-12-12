@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import base64
 import copy
 import fnmatch
 import json
@@ -2943,14 +2944,40 @@ def evidence_object(inventory, row, partition, vector):
     return full, data, K.H(data)
 
 
+SELECTED_STORE = {"storage_instance_id": "SI1", "server_id": "S1"}
+
+
+def scope_partition(kind, project=None):
+    if kind == "application":
+        return "app"
+    return "project~" + base64.urlsafe_b64encode(project.encode("utf-8")).decode("ascii").rstrip("=")
+
+
 def workflow_scope(kind, project=None):
     if kind == "application":
         return {"schema_id": "pm.workflow_scope.v2", "schema_version": "2.0.0", "scope_kind": "application",
                 "scope_partition": "app", "project_id": None, "project_home_server_id": None, "named_plan_id": None,
                 "server_id": "S1"}
     return {"schema_id": "pm.workflow_scope.v2", "schema_version": "2.0.0", "scope_kind": "project",
-            "scope_partition": "project~" + project, "project_id": project, "project_home_server_id": "S1",
+            "scope_partition": scope_partition("project", project), "project_id": project, "project_home_server_id": "S1",
             "named_plan_id": None, "server_id": "S1"}
+
+
+def scope_failure(wrapper, stores, kind):
+    selected = stores.get("selected", SELECTED_STORE)
+    outer, inner = wrapper.get("scope"), (wrapper.get("record") or {}).get("scope")
+    if not isinstance(outer, dict) or outer != inner:
+        return "scope_mismatch"
+    project = wrapper.get("project_id") if kind == "project" else None
+    if (outer.get("scope_kind") != kind or outer.get("project_id") != project
+            or (kind == "project" and not (isinstance(project, str) and project))):
+        return "scope_mismatch"
+    if outer.get("scope_partition") != scope_partition(kind, project):
+        return "partition_mismatch"
+    if (outer.get("server_id") != selected["server_id"] or wrapper.get("storage_instance_id") != selected["storage_instance_id"]
+            or wrapper.get("server_id", selected["server_id"]) != selected["server_id"]):
+        return "server_mismatch"
+    return None
 
 
 def recovered_joins(name, tier, partition, snapshot, data, digest, key):
@@ -2973,6 +3000,9 @@ def chat_ask_record(full, digest):
 
 
 def store_chat_ask(stores, wrapper):
+    failure = scope_failure(wrapper, stores, "project")
+    if failure:
+        raise K.Refused(failure, "chat_tool_approval_project")
     record = wrapper["record"]
     key = "chat_tool_approval.project.v1:" + hexed(wrapper["storage_instance_id"], wrapper["project_id"],
                                                     record["thread_id"], record["request_id"])
@@ -2985,6 +3015,9 @@ def recover_chat_ask(registry, inventory, stores, row, tier, key):
     if owner_errors(registry, CHAT_PROJECT_SCHEMA, "/$defs/ChatToolApprovalStorageProjectV1", wrapper):
         raise K.Refused("owner_record_invalid", row["id"])
     record = wrapper["record"]
+    failure = scope_failure(wrapper, stores, "project")
+    if failure:
+        raise K.Refused(failure, row["id"])
     if not record["request_source_ref"].startswith(EVIDENCE_REF):
         raise K.Refused("evidence_ref_unbound", row["id"])
     digest = record["request_source_ref"][len(EVIDENCE_REF):]
@@ -3048,6 +3081,9 @@ def recover_executor_unit(registry, inventory, stores, row, tier, key):
     snapshot = json.loads(stores["application"][found[0]])
     if owner_errors(registry, *SNAPSHOT_SCHEMAS["permission_snapshot_record.application.v1"], snapshot):
         raise K.Refused("snapshot_invalid", row["id"])
+    failure = scope_failure(snapshot, stores, "application")
+    if failure:
+        raise K.Refused(failure, row["id"])
     if snapshot["record"]["run_id"] != context["run_id"]:
         raise K.Refused("owner_join_mismatch", row["id"])
     entries = [entry for entry in snapshot["record"]["source_revisions"]
@@ -3124,6 +3160,9 @@ def operation_key(wrapper):
 def store_operation(stores, wrapper, inventory):
     if not registration_active(inventory, wrapper["record"]["registration"]):
         raise K.Refused("registration_inactive", wrapper["record"]["registration"])
+    failure = scope_failure(wrapper, stores, "project")
+    if failure:
+        raise K.Refused(failure, wrapper["record"]["registration"])
     key = operation_key(wrapper)
     stores["project"][key] = K.stored_bytes(wrapper)
     return key
@@ -3154,6 +3193,9 @@ def recover_operation(registry, family, inventory, stores, row, tier, project_id
     if (record["registration"] != row["id"] or record["scope"]["project_id"] != wrapper["project_id"]
             or (record["owner_namespace"], record["owner_kind"]) != (declared["namespace"], declared["kind"])):
         raise K.Refused("registration_mismatch", row["id"])
+    failure = scope_failure(wrapper, stores, "project")
+    if failure:
+        raise K.Refused(failure, row["id"])
     entries = [entry for entry in record["source_revisions"]
                if entry["schema_id"] == inventory["edition"] and entry["owner_ref"] == row["id"]]
     if len(entries) != 1 or entries[0]["source_ref"] != EVIDENCE_REF + entries[0]["source_sha256"]:
@@ -3605,6 +3647,70 @@ def check_project_operation_routes(report, fx, root, registry):
                              code, f"{name} {tier} {label} refuses")
 
 
+def check_project_scope_binding(report, fx, root, registry):
+    inventory = fx["evidence_companions"]
+    rows = {row["id"]: row for row in inventory["registrations"]}
+    vectors = fx["companion_vectors"]
+    family = family_value_schema(root, OPERATION_FAMILY)
+    report.equal(scope_partition("project", "P"), "project~UA", "F3-4 Project P partitions as project~UA (CV:57890, SP:484)")
+    report.equal(scope_partition("project", "Ünï/P+"), "project~" + base64.urlsafe_b64encode("Ünï/P+".encode("utf-8")).decode().rstrip("="),
+                 "F3-4 a non-ASCII Project partitions by UTF-8 base64url without padding")
+    report.equal(workflow_scope("project", "P")["scope_partition"], "project~UA", "F3-4 the Project workflow scope carries the canonical partition")
+    report.equal(scope_partition("application"), "app", "F3-4 application scope partitions as app")
+
+    def scoped(wrapper, outer=None, both=None, **fields):
+        out = copy.deepcopy(wrapper)
+        if outer is not None:
+            out["scope"] = outer
+        if both is not None:
+            out["scope"], out["record"]["scope"] = copy.deepcopy(both), copy.deepcopy(both)
+        out.update(fields)
+        return out
+
+    other = workflow_scope("project", "P-other")
+    raw = dict(workflow_scope("project", "P"), scope_partition="project~P")
+    server = dict(workflow_scope("project", "P"), server_id="S2")
+    for name in ("AS-EC-15",):
+        row = rows[name]
+        for tier in ("operation.readable", "operation.overflow"):
+            vector = vectors[name][tier]
+            full, data, digest = evidence_object(inventory, row, "operation", vector)
+            owner = "owner-" + name
+            wrapper = operation_snapshot(row, full, digest, owner, inventory)
+            good = {"project": {}, "application": {}, "content": {digest: data}}
+            store_operation(good, wrapper, inventory)
+            report.equal(recover_operation(registry, family, inventory, good, row, tier, "P", owner), (full, K.key(full)[2]),
+                         f"{name} {tier} F3-4 positive control: canonical scopes store and recover")
+            for label, changed, code in (
+                    ("outer wrapper scope moved to another Project only", scoped(wrapper, outer=other), "scope_mismatch"),
+                    ("both scopes on another Project under P's key", scoped(wrapper, both=other), "scope_mismatch"),
+                    ("both scopes with the raw project~P partition", scoped(wrapper, both=raw), "partition_mismatch"),
+                    ("both scopes on another Server", scoped(wrapper, both=server), "server_mismatch")):
+                report.refused(lambda changed=changed: store_operation({"project": {}, "application": {}, "content": {}}, changed, inventory),
+                               code, f"{name} {tier} F3-4 {label} refused at write")
+                forced = {"project": {operation_key(changed): K.stored_bytes(changed)}, "application": {}, "content": {digest: data}}
+                outcome = route_outcome(lambda: recover_operation(registry, family, inventory, forced, row, tier, "P", owner))
+                expected = "registration_mismatch" if label.startswith("both scopes on another Project") else code
+                report.equal(outcome, expected, f"{name} {tier} F3-4 {label} refused at recovery")
+            elsewhere = dict(good, selected={"storage_instance_id": "SI1", "server_id": "S2"})
+            report.equal(route_outcome(lambda: recover_operation(registry, family, inventory, elsewhere, row, tier, "P", owner)),
+                         "server_mismatch", f"{name} {tier} F3-4 a record read from a store of another Server refused")
+    chat = rows["AS-EC-09"]
+    for tier in ("operation.readable", "operation.overflow"):
+        full, data, digest = evidence_object(inventory, chat, "operation", vectors["AS-EC-09"][tier])
+        wrapper = chat_ask_record(full, digest)
+        for label, changed, code in (
+                ("outer wrapper scope moved to another Project only", scoped(wrapper, outer=other), "scope_mismatch"),
+                ("both scopes with the raw project~P partition", scoped(wrapper, both=raw), "partition_mismatch"),
+                ("both scopes on another Server", scoped(wrapper, both=server), "server_mismatch")):
+            report.refused(lambda changed=changed: store_chat_ask({"project": {}, "application": {}, "content": {}}, changed),
+                           code, f"AS-EC-09 {tier} F3-4 {label} refused at write")
+            key = "chat_tool_approval.project.v1:" + hexed("SI1", "P", changed["record"]["thread_id"], changed["record"]["request_id"])
+            forced = {"project": {key: K.stored_bytes(changed)}, "application": {}, "content": {digest: data}}
+            report.equal(route_outcome(lambda: recover_chat_ask(registry, inventory, forced, chat, tier, key)), code,
+                         f"AS-EC-09 {tier} F3-4 {label} refused at recovery")
+
+
 def check_owner_record_routes(report, fx, root):
     inventory = fx["evidence_companions"]
     rows = {row["id"]: row for row in inventory["registrations"]}
@@ -3614,6 +3720,7 @@ def check_owner_record_routes(report, fx, root):
                  "every node-requiring snapshot partition binds n, outside the listed open rows")
     report.equal(inventory["snapshot_node_open"], [], "no node-requiring snapshot partition is left open")
     check_project_operation_routes(report, fx, root, registry)
+    check_project_scope_binding(report, fx, root, registry)
     report.equal(snapshot_node_codes(registry, "permission_snapshot_record.v1"), ["n"],
                  "the Project permission snapshot record requires a node")
     unbound = copy.deepcopy(inventory)
