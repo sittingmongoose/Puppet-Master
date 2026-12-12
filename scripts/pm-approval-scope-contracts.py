@@ -537,23 +537,23 @@ class Web:
                 return "declaration_grant_mismatch"
         return None
 
-    def issue(self, grant, declaration, chat="chat-1", epoch=1, lifetime="life-1"):
+    def issue(self, grant, declaration, chat="chat-1", epoch=1, lifetime="life-1", surface="assistant_chat"):
         if not self.valid(grant):
             raise K.Refused("grant_invalid", grant[0]["to"])
         mismatch = self.declaration_mismatch(grant[0], grant[1], declaration)
         if mismatch:
             raise K.Refused(mismatch, declaration.get("tool"))
-        return self.session_of(grant, declaration, chat, epoch, lifetime)
+        return self.session_of(grant, declaration, chat, epoch, lifetime, surface)
 
     @staticmethod
-    def session_of(grant, declaration, chat, epoch, lifetime):
+    def session_of(grant, declaration, chat, epoch, lifetime, surface="assistant_chat"):
         binding = {"map": grant[0], "key": K.key(grant[0])[2], "subject": grant[1], "ref": grant[2],
                    "declaration": declaration, "scope_ref": K.H(K.stored_bytes(declaration)),
-                   "chat": chat, "epoch": epoch, "lifetime": lifetime}
+                   "chat": chat, "epoch": epoch, "lifetime": lifetime, "surface": surface}
         record = K.stored_bytes(binding)
         digest = K.H(record)
         approvals = {binding["key"]: binding["scope_ref"]}
-        live = {"issuance": digest, "chat": chat, "epoch": epoch, "lifetime": lifetime, "live": True,
+        live = {"issuance": digest, "chat": chat, "epoch": epoch, "lifetime": lifetime, "surface": surface, "live": True,
                 "declaration": copy.deepcopy(declaration)}
         return {"store": {digest: record}, "approvals": approvals, "live": live}
 
@@ -580,7 +580,8 @@ class Web:
         mismatch = self.declaration_mismatch(grant, binding["subject"], declaration)
         if mismatch:
             return mismatch
-        if (live["chat"], live["epoch"], live.get("lifetime")) != (binding["chat"], binding["epoch"], binding["lifetime"]):
+        if ((live["chat"], live["epoch"], live.get("lifetime"), live.get("surface"))
+                != (binding["chat"], binding["epoch"], binding["lifetime"], binding.get("surface"))):
             return "issuance_session_mismatch"
         if not live["live"]:
             return "session_ended"
@@ -588,6 +589,8 @@ class Web:
             return "chat_mismatch"
         if current["epoch"] != live["epoch"]:
             return "restart"
+        if current.get("lifetime") is None or current.get("lifetime") != live.get("lifetime"):
+            return "lifetime_mismatch"
         m, s, ref = inv
         if wire is None or K.key(m)[2] != wire:
             return "fresh_key_mismatch"
@@ -595,6 +598,8 @@ class Web:
             return "admission_invalid"
         if m["r"] != current["run"]:
             return "run_mismatch"
+        if m["r"] != grant["r"] and not self.projection_eligible(binding, live, current, grant, m):
+            return "run_projection_ineligible"
         drop = ("to", "f", "sh") + (("r",) if m["r"] != grant["r"] else ())
         if {k: v for k, v in grant.items() if k not in drop} != {k: v for k, v in m.items() if k not in drop}:
             return "context_mismatch"
@@ -623,6 +628,17 @@ class Web:
             if not all(self.classify(h, effect) == "host_scoped_read" for h, effect in self.member_effects(inv)):
                 return "not_host_scoped_read"
         return "covered"
+
+    @staticmethod
+    def projection_eligible(binding, live, current, grant, fresh):
+        chat = binding["chat"]
+        return (isinstance(chat, str) and bool(chat) and chat == live["chat"] == current["chat"]
+                and binding.get("surface") == live.get("surface") == current.get("surface") == "assistant_chat"
+                and binding["epoch"] == live["epoch"] == current["epoch"]
+                and isinstance(binding["lifetime"], str) and bool(binding["lifetime"])
+                and binding["lifetime"] == live.get("lifetime") == current.get("lifetime")
+                and isinstance(grant.get("t"), str) and bool(grant["t"]) and grant.get("t") == fresh.get("t")
+                and isinstance(grant.get("r"), str) and bool(grant["r"]) and isinstance(fresh.get("r"), str) and bool(fresh["r"]))
 
     def audit(self, session, current, inv, wire):
         binding = json.loads(session["store"][session["live"]["issuance"]])
@@ -735,7 +751,7 @@ def check_web(report, fx, base, root):
         if source.startswith("batch_"):
             report.equal([t[2] for t in g[1][4][1]], declaration["origins"], source + " member order")
         for run in ("R1", "R9"):
-            current = {"chat": "chat-1", "epoch": 1, "run": run}
+            current = {"chat": "chat-1", "epoch": 1, "run": run, "lifetime": "life-1", "surface": "assistant_chat"}
 
             def covers(i, ref, session=session, current=current):
                 return ref == session_ref(session) and web.coverage(session, current, i, K.key(i[0])[2]) == "covered"
@@ -802,7 +818,8 @@ def check_web(report, fx, base, root):
                     else:
                         report.ok(covers(probe, g[2]), f"webcrawl/{run} crawl-to-fetch read covered")
     for run in ("R1", "R9"):
-        check_web_follow_on_scope(report, web, fx, {"chat": "chat-1", "epoch": 1, "run": run})
+        check_web_follow_on_scope(report, web, fx, {"chat": "chat-1", "epoch": 1, "run": run, "lifetime": "life-1",
+                                                    "surface": "assistant_chat"})
     return web
 
 
@@ -883,6 +900,7 @@ def check_web_follow_on_scope(report, web, fx, current):
             report.equal(web.coverage(session, current, probe, K.key(probe[0])[2]), expected,
                          f"webcrawl/{run} {follow} at {path} under the original crawl include and exclude paths")
     check_crawl_destinations(report, web, site, current)
+    check_web_projection(report, web, site, org, current)
     report.ok(web.path_matches("/docs/a", "/docs/*") and not web.path_matches("/docs/a/b", "/docs/*")
               and web.path_matches("/api/a/b", "/api/**"), "crawl path globs: * stays in one segment, ** spans segments")
 
@@ -917,6 +935,42 @@ def check_crawl_destinations(report, web, site, current):
                      f"webcrawl/{run} F3-2 direct target {path} refused")
     plain = web.invocation("webextract", run, [site], "/manual/page")
     report.equal(web.coverage(session, current, plain, K.key(plain[0])[2]), "covered", f"webcrawl/{run} F3-2 plain in-scope extract")
+
+
+def check_web_projection(report, web, site, org, current):
+    run = current["run"]
+    reads = ("webfetch", "webextract", "batch_webfetch", "batch_webextract")
+
+    def threadless(inv):
+        return K.bind({k: v for k, v in inv[0].items() if k not in ("t", "sh")}, inv[1]), inv[1], inv[2]
+
+    for source in ("batch_webfetch", "batch_webextract"):
+        label = f"{source}/{run}"
+        g = threadless(web.invocation(source, "R1", [site, org], "/start"))
+        report.ok(web.valid(g) and "t" not in g[0], label + " F3-3 threadless grant is admission-valid")
+        declaration = web.declaration(source, [site, org], reads)
+        session = web.issue(g, declaration, chat=None)
+        call = threadless(web.invocation("webextract", run, [site], "/next"))
+        outside = {"chat": None, "epoch": 1, "run": run, "lifetime": "life-1", "surface": "assistant_chat"}
+        expected = "covered" if run == "R1" else "run_projection_ineligible"
+        report.equal(web.coverage(session, outside, call, K.key(call[0])[2]), expected,
+                     label + (" F3-3 positive control: same-run access outside chat covered" if run == "R1"
+                              else " F3-3 another run without a chat or thread refused"))
+        chatless = web.issue(g, declaration, chat="")
+        report.equal(web.coverage(chatless, dict(outside, chat=""), call, K.key(call[0])[2]), expected,
+                     label + " F3-3 empty chat " + ("same run covered" if run == "R1" else "another run refused"))
+        inchat = web.issue(web.invocation(source, "R1", [site, org], "/start"), declaration)
+        good = web.invocation("webextract", run, [site], "/next")
+        report.equal(web.coverage(inchat, current, good, K.key(good[0])[2]), "covered",
+                     label + " F3-3 positive control: live Assistant Chat call covered")
+        report.equal(web.coverage(inchat, dict(current, lifetime="life-2"), good, K.key(good[0])[2]), "lifetime_mismatch",
+                     label + " F3-3 current admission lifetime changed to life-2 refused")
+        report.equal(web.coverage(inchat, {k: v for k, v in current.items() if k != "lifetime"}, good, K.key(good[0])[2]),
+                     "lifetime_mismatch", label + " F3-3 current admission without a lifetime refused")
+        other_surface = web.issue(web.invocation(source, "R1", [site, org], "/start"), declaration, surface="automation")
+        report.equal(web.coverage(other_surface, dict(current, surface="automation"), good, K.key(good[0])[2]),
+                     "covered" if run == "R1" else "run_projection_ineligible",
+                     label + " F3-3 non-chat surface " + ("same run covered" if run == "R1" else "another run refused"))
 
 
 def check_batch_counts(report, web, session, current, sites, label):
