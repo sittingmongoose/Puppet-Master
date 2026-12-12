@@ -113,6 +113,12 @@ def request_errors(request: Record) -> list[str]:
     card = request["unit_stage_card"]
     node = card["worknode_ref"]
     entries = binding["check_entries"]
+    if not filled(request["objective"]) or not request["implementation_surfaces"] or not all(map(filled, request["implementation_surfaces"])):
+        errors.append(f"{node} missing objective or implementation surface")
+    sources = request["source_plan_unit_ids"]
+    routed = request["model_routing"]["source_plan_unit_ids"]
+    if not sources or not all(map(filled, sources)) or duplicates(sources) or sorted(sources) != sorted(routed):
+        errors.append(f"{node} incomplete or mismatched routing sources")
     for field in ("acceptance_item_ref", "check_id"):
         for key in sorted(duplicates(entry[field] for entry in entries)):
             errors.append(f"{node} duplicate {field} {key}")
@@ -254,26 +260,32 @@ def ordered_after(request: Record) -> set[str]:
     return before_start(request) | set(request["ordering"]["required_before_completion"])
 
 
+def precedes_start(edges: dict[str, set[str]], node: str, target: Record) -> bool:
+    return any(node == hop or node in predecessors(edges, hop) for hop in before_start(target))
+
+
 def ordering_errors(nodes: dict[str, Record], edges: dict[str, set[str]], phases: list[str]) -> list[str]:
     errors = []
-    graph = {key: parents.copy() for key, parents in edges.items()}
     for node, request in nodes.items():
         order = request["ordering"]
         for field in ("unblocks", "required_after_start", "required_after_completion"):
             for target in order[field]:
                 if target not in nodes or target == node:
                     errors.append(f"{node} invalid {field} reference {target}")
-                else:
-                    graph[target].add(node)
+                elif field == "required_after_completion":
+                    if node not in predecessors(edges, target):
+                        errors.append(f"{node} missing completion dependency on {target}")
+                elif not precedes_start(edges, node, nodes[target]):
+                    errors.append(f"{node} missing start dependency on {target}")
     rank = {phase: index for index, phase in enumerate(phases)}
-    for node, parents in graph.items():
+    for node, parents in edges.items():
         for parent in parents:
             if parent not in nodes:
                 errors.append(f"{node} unresolved ordering reference {parent}")
             elif rank[nodes[parent]["ordering"]["build_phase"]] > rank[nodes[node]["ordering"]["build_phase"]]:
                 errors.append(f"{node} phase order conflict with {parent}")
     try:
-        tuple(TopologicalSorter(graph).static_order())
+        tuple(TopologicalSorter(edges).static_order())
     except CycleError:
         errors.append("cycle in request ordering")
     return errors
@@ -368,7 +380,7 @@ def assignment_errors(requests: list[Record], source: Record, phases: list[str])
                 errors.append(f"{node} unknown driver unit")
             elif driver["command"] != nodes[dep]["unit_stage_card"]["driver"]["command"]:
                 errors.append(f"{node} driver command differs")
-            elif not any(dep == hop or dep in predecessors(edges, hop) for hop in before_start(request)):
+            elif not precedes_start(edges, dep, request):
                 errors.append(f"{node} driver must precede use")
         for entry in request["test_binding"]["check_entries"]:
             if "journey" in entry:
@@ -549,7 +561,7 @@ def approval_chain(accepted: Record) -> list[Record]:
 def recorded_receipt(build: Record, receipt: Record) -> bool:
     records = build.get("executed_receipt_hashes")
     return (isinstance(records, dict) and records.get(receipt.get("test_run_id")) == digest(receipt)
-            and set(receipt["evidence_refs"]) <= set(receipt["handoff"]["evidence_refs"]))
+            and set(receipt["evidence_refs"] + receipt["visual_evidence_refs"]) <= set(receipt["handoff"]["evidence_refs"]))
 
 
 def driver_roster(proof: Record, driver: Record) -> bool:
@@ -563,10 +575,12 @@ def driver_roster(proof: Record, driver: Record) -> bool:
 
 def first_driver_proven(proof: Any, driver: Record, build: Record, final: Record) -> bool:
     run = final["check_execution"]
+    horizon = build["completion"]["sequence"] if build["status"] == "completed" else run["replay_sequence"]
+    observed = build.get("evidence_through_sequence", horizon)
     return (isinstance(proof, dict) and proof.get("passed") is True and proof.get("command") == driver["command"]
             and proof.get("build_ref") == build["build_ref"] and proof.get("first_build") is True
             and filled(proof.get("proof_ref")) and sequence(proof.get("sequence"))
-            and run["replay_sequence"] <= proof["sequence"]
+            and sequence(observed) and run["replay_sequence"] <= proof["sequence"] <= observed
             and (build["status"] != "completed" or proof["sequence"] <= build["completion"]["sequence"])
             and driver_roster(proof, driver) and proof["receipt_refs"][run["acceptance_item_ref"]] == final["receipt_id"])
 

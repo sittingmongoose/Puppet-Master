@@ -751,8 +751,14 @@ class Handoff(unittest.TestCase):
 
     def test_first_driver_proof_can_follow_an_earlier_item_and_revised_helper(self):
         build, proof = self.first_driver()
-        self.complete_read(23)
         proof["sequence"] = 22
+        self.assertTrue(self.prove())
+        build["evidence_through_sequence"] = 21
+        self.assertTrue(self.prove())
+        build["evidence_through_sequence"] = 22
+        self.assertEqual(self.prove(), [])
+        del build["evidence_through_sequence"]
+        self.complete_read(23)
         self.assertEqual(self.prove(), [])
         old = deepcopy(self.approval)
         self.approval.update(prior_acceptance=old, replaces_ref=old["accepted_check_ref"],
@@ -1047,6 +1053,12 @@ class Handoff(unittest.TestCase):
         for obj in (self.receipt, prior):
             obj["visual_evidence_refs"] = ["image:notes"]
         self.rebind()
+        self.assertTrue(self.prove())
+        self.receipt["handoff"]["evidence_refs"].append("image:notes")
+        self.rebind()
+        self.assertTrue(self.prove())
+        prior["handoff"]["evidence_refs"].append("image:notes")
+        self.rebind()
         self.assertEqual(self.prove(), [])
         self.receipt["check_execution"]["session_ref"] = "writer-B"
         self.record_run(self.receipt)
@@ -1104,6 +1116,48 @@ class Handoff(unittest.TestCase):
                 self.record_run(self.receipt)
             self.assertTrue(self.prove())
             obj["manual_only_acceptance_not_allowed"] = True
+
+    def test_forward_relations_are_backed_by_executable_order(self):
+        store = self.source["units"]["store"]["ordering"]
+        read = self.source["units"]["read"]["ordering"]
+        read["depends_on"] = []
+        for key in ("unblocks", "required_after_start"):
+            store.update(unblocks=[], required_after_start=[])
+            store[key] = ["read"]
+            self.refresh()
+            self.assertTrue(self.check_batch(), key)
+            self.assertTrue(self.prove(), key)
+            read["required_before_start"] = ["store"]
+            self.refresh()
+            self.assertEqual(self.prove(), [])
+            self.builds["store"]["completion"]["sequence"] = 16
+            self.assertTrue(self.prove(), key)
+            self.builds["store"]["completion"]["sequence"] = 12
+            read["required_before_start"] = []
+        store.update(unblocks=[], required_after_start=[], required_after_completion=["read"])
+        self.refresh()
+        self.assertEqual(self.prove(), [])
+        read["required_before_completion"] = []
+        self.refresh()
+        self.assertTrue(self.check_batch())
+
+    def test_forward_mirror_can_use_a_real_transitive_path(self):
+        self.three_units()
+        self.source["units"]["store"]["ordering"]["unblocks"].append("read")
+        self.refresh()
+        self.assertEqual(self.prove(), [])
+        self.builds["store"]["completion"]["sequence"] = 12
+        self.assertTrue(self.prove())
+
+    def test_scoped_requests_need_their_objective_surface_and_routing_sources(self):
+        for field, invalid in (("objective", " "), ("implementation_surfaces", []),
+                               ("implementation_surfaces", [" "])):
+            self.setUp()
+            self.read[field] = invalid
+            self.assertTrue(self.check_batch(), field)
+        self.setUp()
+        self.read["model_routing"]["source_plan_unit_ids"] = ["notes-store"]
+        self.assertTrue(self.check_batch())
 
 
 if __name__ == "__main__":
