@@ -274,6 +274,16 @@ def check_effects(report, fx, base):
                        "unregistered owner " + label + " refused")
     report.ok(K.owner_effect(registry, recipe["schema_id"], recipe["edition"], recipe["recipe_id"], b"owner-bytes2")
               != owner, "owner bytes change the commitment")
+    accepted = owner_identity_variants(fx, recipe)
+    for field, row in accepted["variants"].items():
+        identity = (row["schema_id"], row["edition"], row["recipe_id"])
+        first = K.owner_effect(accepted["registry"], recipe["schema_id"], recipe["edition"], recipe["recipe_id"],
+                               b"owner-bytes")
+        second = K.owner_effect(accepted["registry"], *identity, b"owner-bytes")
+        report.equal(tuple(second[1:4]), identity, "accepted owner " + field + " reaches the encoder output")
+        report.ok(K.J(first) != K.J(second), "accepted owner " + field + " alone changes the commitment")
+        report.ok(effect_key(base, first) != effect_key(base, second),
+                  "accepted owner " + field + " alone changes the derived key")
     report.refused(lambda: K.owner_effect(registry, "pm.unknown.v1", "1", "r1", b"x"), "unregistered_owner_recipe",
                    "nonregistered owner route refused")
     report.refused(lambda: K.fields_effect(registry, recipe["domain"], recipe["operation"], []),
@@ -307,6 +317,13 @@ def check_effects(report, fx, base):
     }
     for label, changed in variants.items():
         report.ok(K.J(changed) != K.J(fields), "fields " + label + " changes the commitment")
+        report.ok(effect_key(base, changed) != effect_key(base, fields), "fields " + label + " changes the derived key")
+    for label, first, second in (("typed", ["s", "0"], ["i", "0"]), ("native", K.native("0"), K.native(0))):
+        as_string = K.fields_effect(registry, "scm", "inspect", [["name", first]] + base_pairs[1:])
+        as_integer = K.fields_effect(registry, "scm", "inspect", [["name", second]] + base_pairs[1:])
+        report.ok(K.J(as_string) != K.J(as_integer), "fields " + label + " string 0 versus integer 0 changes the commitment")
+        report.ok(effect_key(base, as_string) != effect_key(base, as_integer),
+                  "fields " + label + " string 0 versus integer 0 changes the derived key")
     equivalent_owner = K.owner_effect(registry, recipe["schema_id"], recipe["edition"], recipe["recipe_id"],
                                       K.stored_bytes({"name": "x"}))
     equivalent_fields = K.fields_effect(registry, "scm", "inspect", [["name", ["s", "x"]]])
@@ -355,6 +372,21 @@ def check_effects(report, fx, base):
     report.ok(disc["req-2"][1] != disc["hidden"][1], "changed hidden path changes the key")
     report.ok(len(disc["long"][1][2]) == len(disc["req-2"][1][2]), "a long protected subject keeps the key length")
     report.ok(all(row[2] for row in disc.values()), "no raw protected material at rest")
+
+
+def owner_identity_variants(fx, recipe):
+    variants = {}
+    for field in ("schema_id", "edition", "recipe_id"):
+        variants[field] = dict(recipe, **{field: recipe[field] + ".alt" if field != "edition" else str(int(recipe[field]) + 1),
+                                          "operation": recipe["operation"] + "." + field})
+    rows = list(fx["owner_recipes"]) + list(variants.values())
+    return {"registry": K.Registry(rows, fx["protected_slots"]), "variants": variants}
+
+
+def effect_key(base, effect):
+    subject = K.effect_subject("scm.effect", "scm", "verify", ["repo", "r"], "repo", "wt", K.roots("11", [base["p"]]),
+                               ["effect", effect])
+    return K.key(K.bind(dict(base["e1"], to="scm", f="effect"), subject))[2]
 
 
 def compare_leaves(first, second):
