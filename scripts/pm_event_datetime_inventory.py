@@ -148,6 +148,7 @@ def adjudicate_snapshot_line(root, path, value, coverage):
 
 
 CURRENT_RUN_POINTER = "Plans/.plan_migration/current_run.json"
+GIT_TRUST_PREFIX = "GIT_CONFIG_"
 
 
 def listed_snapshot_runs(root):
@@ -171,14 +172,16 @@ def listed_snapshot_runs(root):
 class SnapshotHistory:
     """Owner bytes as of the commit that last changed a run's span_map.jsonl, read through git objects.
 
-    One reader serves one scan. It starts git only when a copy is not fresh and never writes. It inherits
-    no GIT_ variable: a calling git hook exports GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and others, which
-    would point it at a repository other than the tree under --root.
+    One reader serves one scan. It starts git only when a copy is not fresh and never writes. It keeps the
+    GIT_CONFIG_ variables that carry a caller's trust (safe.directory arrives that way) and drops every
+    other GIT_ variable: a calling git hook exports GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and others,
+    which would point it at a repository other than the tree under --root.
     """
 
     def __init__(self, root):
         self.root = Path(root)
-        self.env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        self.env = {key: value for key, value in os.environ.items()
+                    if not key.startswith("GIT_") or key.startswith(GIT_TRUST_PREFIX)}
         self.repository, self.runs, self.blobs, self.batch = None, {}, {}, None
 
     def _git(self, *args, stdin=None):

@@ -330,6 +330,60 @@ class DchInventoryTests(unittest.TestCase):
         self.assertEqual(temp_root(), Path(self.scratch).parent)
 
 
+def landing_inventory():
+    spec = importlib.util.spec_from_file_location("pm_event_datetime_inventory_landing",
+                                                  SCRIPTS / "pm_event_datetime_inventory.py")
+    module = importlib.util.module_from_spec(spec)
+    if str(SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS))
+    spec.loader.exec_module(module)
+    return module
+
+
+class SnapshotHistoryTrust(unittest.TestCase):
+    def test_the_history_environment_keeps_trust_and_drops_repository_pointers(self):
+        module = landing_inventory()
+        env = {"GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": "*",
+               "GIT_CONFIG_KEY_1": "safe.directory", "GIT_CONFIG_VALUE_1": "/somewhere",
+               "GIT_DIR": "/elsewhere", "GIT_WORK_TREE": "/elsewhere", "GIT_INDEX_FILE": "/elsewhere/index",
+               "GIT_OBJECT_DIRECTORY": "/elsewhere/objects", "GIT_COMMON_DIR": "/elsewhere/common",
+               "DCH_INV_TRUST_NOTE": "kept"}
+        with mock.patch.dict(os.environ, env):
+            history = module.SnapshotHistory(REPO)
+        self.assertEqual(("2", "safe.directory", "*", "safe.directory", "/somewhere"),
+                         tuple(history.env[key] for key in ("GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0",
+                                                            "GIT_CONFIG_VALUE_0", "GIT_CONFIG_KEY_1",
+                                                            "GIT_CONFIG_VALUE_1")))
+        for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR"):
+            self.assertNotIn(key, history.env)
+        self.assertEqual("kept", history.env["DCH_INV_TRUST_NOTE"])
+
+    def test_the_trust_reaches_the_history_git_calls(self):
+        module = landing_inventory()
+        with tempfile.TemporaryDirectory(prefix="dch-inv-trust-") as scratch:
+            root = Path(scratch) / "tree"
+            (root / "Plans").mkdir(parents=True)
+            (root / "Plans" / "note.json").write_text("{}\n")
+            subprocess.run(["git", "init", "--quiet", str(root)], check=True, capture_output=True)
+            bindir = Path(scratch) / "bin"
+            bindir.mkdir()
+            wrapper = bindir / "git"
+            wrapper.write_text("#!/bin/sh\n"
+                               'if [ "$GIT_CONFIG_KEY_0" != "safe.directory" ] || [ -z "$GIT_CONFIG_VALUE_0" ]; then\n'
+                               '  printf "fatal: detected dubious ownership in repository at \'%s\'\\n" "$PWD" >&2\n'
+                               "  exit 128\n"
+                               "fi\n"
+                               'exec ' + str(shutil.which("git")) + ' "$@"\n')
+            wrapper.chmod(0o755)
+            base = {"PATH": str(bindir) + os.pathsep + os.environ.get("PATH", "")}
+            trust = dict(base, GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="safe.directory", GIT_CONFIG_VALUE_0="*")
+            with mock.patch.dict(os.environ, trust):
+                self.assertTrue(module.SnapshotHistory(root)._in_repository())
+            untrusted = {key: value for key, value in os.environ.items() if not key.startswith("GIT_CONFIG_")}
+            with mock.patch.dict(os.environ, dict(untrusted, **base), clear=True):
+                self.assertFalse(module.SnapshotHistory(root)._in_repository())
+
+
 class TempRoot(unittest.TestCase):
     def test_the_setting_chooses_the_root(self):
         with tempfile.TemporaryDirectory(prefix="dch-inv-setting-") as scratch:
