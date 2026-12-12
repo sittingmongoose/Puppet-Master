@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28268,
+    "depends_on_edge_count": 28287,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31583,
-    "node_count": 9702,
+    "edge_count": 31602,
+    "node_count": 9703,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3315,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-12T05:02:02Z",
+  "generated_at_utc": "2026-12-12T05:14:07Z",
   "gui_related_units": {
     "count": 3962,
     "units": [
@@ -43606,10 +43606,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9702,
+  "plan_unit_count": 9703,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4989,
+      "high": 4990,
       "low": 13,
       "medium": 53,
       "standard": 4647
@@ -47448,7 +47448,7 @@
       "terminology_drift": 3,
       "terminology_flattening": 1,
       "terminology_or_scope_conflation": 3,
-      "test_gap_escape": 7,
+      "test_gap_escape": 8,
       "test_observability_gap_or_production_leak": 1,
       "test_run_receipt_schema_divergence": 1,
       "test_status_false_positive": 2,
@@ -47892,7 +47892,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9419,
+      "accepted": 9420,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47965,7 +47965,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6163,
+      "requirement": 6164,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
@@ -48046,7 +48046,7 @@
       {
         "actual": "3f752dc1137e06395482f6d256d881f15a2df371bc3282fc88b5357c83a53ae2",
         "error": "pnc019_source_hash_stale",
-        "expected": "0f695282f412c5d4bddfde674b1b3c4dbd2320796572cf97ce79d0d18593a4cc",
+        "expected": "8658ec1ac4f5d30dc251c494f93d23ff1c94b20c5b1a44062bd84bee79edb28d",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
@@ -48119,6 +48119,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Plan_To_Node_Compilation.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Progression_Gates.md"
       },
       {
@@ -48132,6 +48136,14 @@
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/agent-rules-context.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/plans_to_code_handoff.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/prd_planning_runtime_contracts.json"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -49415,7 +49427,7 @@
         ]
       },
       {
-        "count": 1387,
+        "count": 1389,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
