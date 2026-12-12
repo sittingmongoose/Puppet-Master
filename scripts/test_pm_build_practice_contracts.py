@@ -16,6 +16,7 @@ class Handoff(unittest.TestCase):
         self.receipt = self.fixture["receipt"]
         self.approval = self.fixture["acceptance"]
         self.builds = self.fixture["builds"]
+        self.driver_events = {}
         self.refresh()
 
     def refresh(self):
@@ -26,7 +27,7 @@ class Handoff(unittest.TestCase):
 
     def prove(self):
         return V.validate_bound_run(SCHEMA, list(self.requests.values()), self.source, self.receipt,
-                                    self.approval, self.builds)
+                                    self.approval, self.builds, driver_events=self.driver_events)
 
     def check_batch(self):
         return V.validate_binding_set(SCHEMA, list(self.requests.values()), self.source)
@@ -730,6 +731,7 @@ class Handoff(unittest.TestCase):
         for obj in (self.receipt["check_execution"], self.approval):
             obj.update(no_prior_build_ref="absence:1", driver_proof_ref=None, prior_receipt_refs=[])
         self.rebind()
+        self.driver_events = {"read": {proof["proof_ref"]: deepcopy(proof)}}
         return build, proof
 
     def test_recorded_first_build_only_replaces_prior_run_for_driver_proof(self):
@@ -744,8 +746,10 @@ class Handoff(unittest.TestCase):
                              ("receipt_refs", dict.fromkeys(proof["item_refs"], self.receipt["receipt_id"]))):
             original = proof[field]
             proof[field] = value
+            self.driver_events["read"][proof["proof_ref"]] = deepcopy(proof)
             self.assertTrue(self.prove(), field)
             proof[field] = original
+            self.driver_events["read"][proof["proof_ref"]] = deepcopy(proof)
         build["no_prior_build"]["sequence"] = 15
         self.assertTrue(self.prove())
 
@@ -753,11 +757,8 @@ class Handoff(unittest.TestCase):
         build, proof = self.first_driver()
         proof["sequence"] = 22
         self.assertTrue(self.prove())
-        build["evidence_through_sequence"] = 21
-        self.assertTrue(self.prove())
-        build["evidence_through_sequence"] = 22
+        self.driver_events["read"][proof["proof_ref"]]["sequence"] = 22
         self.assertEqual(self.prove(), [])
-        del build["evidence_through_sequence"]
         self.complete_read(23)
         self.assertEqual(self.prove(), [])
         old = deepcopy(self.approval)
@@ -769,6 +770,25 @@ class Handoff(unittest.TestCase):
         self.rebind()
         self.assertEqual(self.prove(), [])
         old["no_prior_build_ref"] = "absence:unrelated"
+        self.assertTrue(self.prove())
+
+    def test_first_driver_proof_uses_the_coordinator_event_not_a_build_clock(self):
+        build, proof = self.first_driver()
+        events = self.driver_events
+        key = proof["proof_ref"]
+        for wrong in (None, {}, {"other": events["read"]}, {"read": {"stale": deepcopy(proof)}},
+                      {"read": {key: dict(proof, sequence=20.0)}}, {"read": {key: dict(proof, passed=1)}}):
+            self.driver_events = wrong
+            self.assertTrue(self.prove(), wrong)
+        self.driver_events = events
+        proof["sequence"] = 999
+        build["evidence_through_sequence"] = 1000
+        self.assertTrue(self.prove())
+        proof["sequence"] = 20
+        self.assertEqual(self.prove(), [])
+        proof["receipt_refs"]["read-note"] = "unobserved"
+        self.assertTrue(self.prove())
+        self.complete_read(23)
         self.assertTrue(self.prove())
 
     def test_unit_exception_cannot_finish_a_feature_without_its_replay(self):

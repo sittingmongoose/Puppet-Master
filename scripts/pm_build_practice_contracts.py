@@ -573,21 +573,25 @@ def driver_roster(proof: Record, driver: Record) -> bool:
             and not duplicates(receipts.values()))
 
 
-def first_driver_proven(proof: Any, driver: Record, build: Record, final: Record) -> bool:
+def first_driver_proven(events: Record | None, driver: Record, build: Record, final: Record) -> bool:
     run = final["check_execution"]
-    horizon = build["completion"]["sequence"] if build["status"] == "completed" else run["replay_sequence"]
-    observed = build.get("evidence_through_sequence", horizon)
-    return (isinstance(proof, dict) and proof.get("passed") is True and proof.get("command") == driver["command"]
+    proof = build.get("driver_proof")
+    if not isinstance(proof, dict) or not filled(proof.get("proof_ref")) or not isinstance(events, dict):
+        return False
+    records = events.get(run["worknode_ref"])
+    event = records.get(proof["proof_ref"]) if isinstance(records, dict) else None
+    if not isinstance(event, dict) or digest(event) != digest(proof):
+        return False
+    return (proof.get("passed") is True and proof.get("command") == driver["command"]
             and proof.get("build_ref") == build["build_ref"] and proof.get("first_build") is True
-            and filled(proof.get("proof_ref")) and sequence(proof.get("sequence"))
-            and sequence(observed) and run["replay_sequence"] <= proof["sequence"] <= observed
+            and sequence(proof.get("sequence")) and run["replay_sequence"] <= proof["sequence"]
             and (build["status"] != "completed" or proof["sequence"] <= build["completion"]["sequence"])
             and driver_roster(proof, driver) and proof["receipt_refs"][run["acceptance_item_ref"]] == final["receipt_id"])
 
 
 def prior_errors(entry: Record, approved: Record, record: Record, build: Record, driver: Record,
                  deadline: int, validate_receipt, used: set[str], used_runs: set[str], final: Record,
-                 prior_ends: list[datetime], active: bool) -> list[str]:
+                 prior_ends: list[datetime]) -> list[str]:
     item = entry["acceptance_item_ref"]
     refs = record.get("prior_receipt_refs")
     if not isinstance(refs, list) or not all(map(filled, refs)) or duplicates(refs):
@@ -598,8 +602,7 @@ def prior_errors(entry: Record, approved: Record, record: Record, build: Record,
         if (not filled(absence) or refs or driver["kind"] != "driver_unit" or item not in driver["proof_item_refs"]
                 or not isinstance(missing, dict) or missing.get("ref") != absence
                 or missing.get("baseline_ref") != record["baseline_ref"]
-                or not sequence(missing.get("sequence")) or missing["sequence"] >= build["started_sequence"]
-                or active and not first_driver_proven(build.get("driver_proof"), driver, build, final)):
+                or not sequence(missing.get("sequence")) or missing["sequence"] >= build["started_sequence"]):
             return [f"{item} invalid first-driver exception"]
         return []
     runs = build.get("prior_runs")
@@ -701,7 +704,7 @@ def approval_errors(accepted: Record, entry: Record, assignment: Record, build: 
                 return [f"{item} missing successor time"]
             limit = min(limit, successor)
         errors = prior_errors(entry, assignment, record, build, driver, limit, validate_receipt, used, used_runs,
-                              receipt, prior_ends, index == len(chain) - 1)
+                              receipt, prior_ends)
         if errors:
             return errors
     if current["prior_receipt_refs"] != accepted["prior_receipt_refs"] or current.get("no_prior_build_ref") != accepted.get("no_prior_build_ref"):
@@ -793,7 +796,7 @@ def receipt_binding_errors(receipt: Record, request: Record, *, blocked=False) -
 
 
 def proof_errors(receipt: Record, request: Record, entry: Record, accepted: Record, builds: Record,
-                 nodes: dict[str, Record], assignment: Record, validate_receipt) -> list[str]:
+                 nodes: dict[str, Record], assignment: Record, validate_receipt, *, driver_events: Record | None = None) -> list[str]:
     item = entry["acceptance_item_ref"]
     execution = receipt.get("check_execution")
     if "not_run_ref" in entry or not execution or receipt.get("status") != "passed":
@@ -841,6 +844,8 @@ def proof_errors(receipt: Record, request: Record, entry: Record, accepted: Reco
                                 validate_receipt)
     if order_errors:
         return errors + order_errors
+    if "no_prior_build_ref" in accepted and not first_driver_proven(driver_events, card["driver"], builds[node], receipt):
+        errors.append(f"{item} missing or invalid recorded first-driver proof")
     if receipt["target_ref"] != builds[node]["target_ref"]:
         errors.append(f"{item} wrong build target")
     expected = {

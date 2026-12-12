@@ -595,7 +595,7 @@ def validate_binding_set(schema, requests, source):
     return PRACTICES.assignment_errors(requests, source, schema["$defs"]["build_phase"]["enum"])
 
 
-def validate_bound_run(schema, requests, source, receipt, acceptance, builds):
+def validate_bound_run(schema, requests, source, receipt, acceptance, builds, *, driver_events=None):
     errors = validate_binding_set(schema, requests, source)
     errors.extend(validate_handoff_fixture(schema, "test_run_receipt", receipt))
     if errors:
@@ -621,10 +621,11 @@ def validate_bound_run(schema, requests, source, receipt, acceptance, builds):
             return problems or ["prior receipt requires a run status"]
         return PRACTICES.receipt_binding_errors(record, owner)
 
-    return PRACTICES.proof_errors(receipt, owner, item["binding"], acceptance, builds, nodes, item, validate_prior)
+    return PRACTICES.proof_errors(receipt, owner, item["binding"], acceptance, builds, nodes, item, validate_prior,
+                                  driver_events=driver_events)
 
 
-def project_bound_exception(schema, requests, source, node, builds, runs):
+def project_bound_exception(schema, requests, source, node, builds, runs, *, driver_events=None):
     if (not isinstance(builds, dict) or validate_binding_set(schema, requests, source)
             or not PRACTICES.completed_build(builds.get(node), node)):
         return None
@@ -664,7 +665,7 @@ def project_bound_exception(schema, requests, source, node, builds, runs):
                 return None
             present.add(item)
         else:
-            if validate_bound_run(schema, requests, source, receipt, approval, builds):
+            if validate_bound_run(schema, requests, source, receipt, approval, builds, driver_events=driver_events):
                 return None
             execution = receipt["check_execution"]
             item = execution["acceptance_item_ref"]
