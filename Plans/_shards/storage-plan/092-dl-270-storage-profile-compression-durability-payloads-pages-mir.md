@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L34968-L38403
 
-Source SHA256: `fb18001fdadcd6b1b67e521786e79c65d5b7f1ab9153d30458577141307556b1`
+Source SHA256: `3e2622121d371b986f98e16c3f1ee9e5d72e103b60a930bdd4e20ba2a953bb38`
 
 ---
 
@@ -1499,7 +1499,7 @@ canonical_text: |-
   | AS-EC-21 | Project store of the admitted project_id | permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store | evidence object, then permission snapshot, then owner record, before publication or dispatch | RP-AUTHORITY-INDEFINITE; source, recovery and backup holds |
   | AS-EC-22 | Project store of the admitted project_id | permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store | evidence object, then permission snapshot, then owner record, before publication or dispatch | RP-AUTHORITY-INDEFINITE; source, recovery and backup holds |
   | AS-EC-23 | Project store of the admitted project_id | permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store | evidence object, then permission snapshot, then owner record, before publication or dispatch | RP-AUTHORITY-INDEFINITE; source, recovery and backup holds |
-  | AS-EC-24 | application store of storage_instance_id and server_id | permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store | evidence object, then permission snapshot, then owner record, before publication or dispatch | RP-AUTHORITY-INDEFINITE; source, recovery and backup holds |
+  | AS-EC-24 | application store of storage_instance_id and server_id for an application denial; Project store of the admitted project_id for a Project denial | permission_snapshot_record.application.v1 source_revisions entry for an application denial, or permission_snapshot_record.v1 permission_decision_context.decision_context_ref for a Project denial, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store | evidence object, then permission snapshot, then owner record, before publication or dispatch | RP-AUTHORITY-INDEFINITE; source, recovery and backup holds |
   | AS-EC-25 | Project store of the admitted project_id | permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store | evidence object, then permission snapshot, then owner record, before publication or dispatch | RP-AUTHORITY-INDEFINITE; source, recovery and backup holds |
   | AS-EC-26 | Project store of the admitted project_id | permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store | evidence object, then permission snapshot, then owner record, before publication or dispatch | RP-AUTHORITY-INDEFINITE; source, recovery and backup holds |
   | AS-EC-27 | Project store of the admitted project_id | permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store | evidence object, then permission snapshot, then owner record, before publication or dispatch | RP-AUTHORITY-INDEFINITE; source, recovery and backup holds |

@@ -3134,6 +3134,178 @@
           "pk",
           "sm"
         ]
+      },
+      "project_blocked_approval": {
+        "required": [
+          "k",
+          "s",
+          "ak",
+          "a",
+          "r",
+          "n",
+          "f",
+          "sh"
+        ],
+        "conditional": [
+          "sv",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "t",
+          "x",
+          "l",
+          "pk",
+          "sm",
+          "ro",
+          "rb",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "rp",
+          "ep",
+          "pf",
+          "pi",
+          "ri",
+          "ei",
+          "hr",
+          "th",
+          "up",
+          "sf",
+          "rm",
+          "m",
+          "to"
+        ]
+      },
+      "typed_project_chat": {
+        "required": [
+          "k",
+          "s",
+          "t",
+          "r",
+          "ak",
+          "a",
+          "ro",
+          "sf",
+          "rm",
+          "m",
+          "to",
+          "f",
+          "sh"
+        ],
+        "conditional": [
+          "sv",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "x",
+          "l",
+          "pk",
+          "sm",
+          "n",
+          "rb",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "rp",
+          "ep",
+          "pf",
+          "pi",
+          "ri",
+          "ei",
+          "hr",
+          "th",
+          "up"
+        ]
+      },
+      "executor_host": {
+        "required": [
+          "k",
+          "s",
+          "ak",
+          "a",
+          "r",
+          "n",
+          "ro",
+          "rb",
+          "h",
+          "f",
+          "sh"
+        ],
+        "conditional": [
+          "sv",
+          "ck",
+          "c",
+          "e",
+          "t",
+          "x",
+          "l",
+          "pk",
+          "sm",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "rp",
+          "ep",
+          "pf",
+          "pi",
+          "ri",
+          "ei",
+          "hr",
+          "th",
+          "up",
+          "sf",
+          "rm",
+          "m",
+          "to"
+        ]
+      },
+      "new_operation": {
+        "required": [
+          "k",
+          "ak",
+          "a",
+          "f",
+          "sh"
+        ],
+        "s_iff_project": true,
+        "conditional": [
+          "sv",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "t",
+          "r",
+          "x",
+          "l",
+          "pk",
+          "sm",
+          "n",
+          "ro",
+          "rb",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "rp",
+          "ep",
+          "pf",
+          "pi",
+          "ri",
+          "ei",
+          "hr",
+          "th",
+          "up",
+          "sf",
+          "rm",
+          "m",
+          "to"
+        ]
       }
     },
     "cases": [
@@ -3715,7 +3887,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from blocked_projection.v1 and attempt_record.v1",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "project_blocked_tool",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-02",
@@ -3731,7 +3913,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from blocked_projection.v1 and attempt_record.v1",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "project_blocked_approval",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-03",
@@ -3747,7 +3939,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from attempt_record.v1 and the tool_denied source",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "project_blocked_tool",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-04",
@@ -3763,7 +3965,17 @@
         "storage_partition": "application store of storage_instance_id and server_id",
         "physical_binding": "chat_tool_approval_application request_source_ref and permission_snapshot_ref, then permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "typed_application_chat",
+        "partitions": [
+          {
+            "scope": "application",
+            "store": "application store",
+            "snapshot": "permission_snapshot_record.application.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-05",
@@ -3779,7 +3991,17 @@
         "storage_partition": "application store of storage_instance_id and server_id",
         "physical_binding": "chat_tool_approval_application request_source_ref and permission_snapshot_ref, then permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "typed_application_chat",
+        "partitions": [
+          {
+            "scope": "application",
+            "store": "application store",
+            "snapshot": "permission_snapshot_record.application.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-06",
@@ -3795,7 +4017,17 @@
         "storage_partition": "application store of storage_instance_id and server_id",
         "physical_binding": "chat_tool_approval_application request_source_ref and permission_snapshot_ref, then permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "typed_application_chat",
+        "partitions": [
+          {
+            "scope": "application",
+            "store": "application store",
+            "snapshot": "permission_snapshot_record.application.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-07",
@@ -3811,7 +4043,17 @@
         "storage_partition": "application store of storage_instance_id and server_id",
         "physical_binding": "chat_tool_approval_application request_source_ref and permission_snapshot_ref, then permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "typed_application_chat",
+        "partitions": [
+          {
+            "scope": "application",
+            "store": "application store",
+            "snapshot": "permission_snapshot_record.application.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-08",
@@ -3827,7 +4069,17 @@
         "storage_partition": "application store of storage_instance_id and server_id",
         "physical_binding": "chat_tool_approval_application request_source_ref and permission_snapshot_ref, then permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "typed_application_chat",
+        "partitions": [
+          {
+            "scope": "application",
+            "store": "application store",
+            "snapshot": "permission_snapshot_record.application.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-09",
@@ -3843,7 +4095,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "chat_tool_approval_project request_source_ref and permission_snapshot_ref, then permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "typed_project_chat",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-10",
@@ -3859,7 +4121,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from execution_unit_context_store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "executor_unit",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-11",
@@ -3875,7 +4147,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from execution_unit_context_store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "executor_host",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-12",
@@ -3891,7 +4173,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from concern_record",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-13",
@@ -3907,7 +4199,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from the Goal approval_provenance request",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-14",
@@ -3923,7 +4225,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from executor_filesafe_invocation_binding",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-15",
@@ -3939,7 +4251,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-16",
@@ -3955,7 +4277,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-17",
@@ -3971,7 +4303,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from executor_source_control_preflight_receipt_source",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-18",
@@ -3987,7 +4329,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-19",
@@ -4003,7 +4355,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-20",
@@ -4019,7 +4381,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-21",
@@ -4035,7 +4407,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-22",
@@ -4051,7 +4433,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-23",
@@ -4067,23 +4459,48 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-24",
         "context": "denial.application_or_project",
-        "owner_writer": "application or Project denial writer",
+        "owner_writer": "application denial writer or Project denial writer, each writing in its own store",
         "companion": "versioned companion pm.approval_scope_evidence.v1",
         "owner_recipe": "PS-113 section 1.2 pre-dispatch admission identity",
-        "source_key": "owner admission decision_id",
+        "source_key": "owner admission decision_id in the application store or the Project store of the denial",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-24 readable, AS-EC-24 overflow",
+        "fixtures": "AS-EC-24 readable, AS-EC-24 overflow, AS-EC-24 project.readable, AS-EC-24 project.overflow",
         "activation": "companion, Storage binding, producer",
-        "storage_partition": "application store of storage_instance_id and server_id",
-        "physical_binding": "permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "storage_partition": "application store of storage_instance_id and server_id for an application denial; Project store of the admitted project_id for a Project denial",
+        "physical_binding": "permission_snapshot_record.application.v1 source_revisions entry for an application denial, or permission_snapshot_record.v1 permission_decision_context.decision_context_ref for a Project denial, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "application",
+            "store": "application store",
+            "snapshot": "permission_snapshot_record.application.v1"
+          },
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-25",
@@ -4099,7 +4516,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-26",
@@ -4115,7 +4542,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-27",
@@ -4131,7 +4568,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-28",
@@ -4147,7 +4594,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-29",
@@ -4163,7 +4620,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-30",
@@ -4179,7 +4646,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-31",
@@ -4195,7 +4672,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-32",
@@ -4211,7 +4698,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-33",
@@ -4227,7 +4724,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "new_operation",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.v1"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-34",
@@ -4243,7 +4750,17 @@
         "storage_partition": "Project store of the admitted project_id",
         "physical_binding": "Project rule source custody: accepted source edition and revision hash with rule_id where present; no stored selector companion",
         "commit_order": "owner source edition and CAS revision before the key is published",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "durable_rule",
+        "partitions": [
+          {
+            "scope": "project",
+            "store": "Project store",
+            "snapshot": "Project rule source custody"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       },
       {
         "id": "AS-EC-35",
@@ -4259,7 +4776,17 @@
         "storage_partition": "owning Server or Execution Host store",
         "physical_binding": "permission_rule.computer.v1 record at its SP-353 key; its physical codec and writer registration is still pending in the Storage value registry, so minting refuses until it lands",
         "commit_order": "owner source edition and CAS revision before the key is published",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "durable_rule",
+        "partitions": [
+          {
+            "scope": "computer",
+            "store": "owning Server or Execution Host store",
+            "snapshot": "permission_rule.computer.v1"
+          }
+        ],
+        "status": "pending_physical_registration",
+        "physical_registry": "scd.projects_refresh.permission_rule_computer.v1"
       },
       {
         "id": "AS-EC-36",
@@ -4275,7 +4802,17 @@
         "storage_partition": "settings-home store of the Server",
         "physical_binding": "settings-home writer record revision hash; the read-only user-config projection is never a writer",
         "commit_order": "owner source edition and CAS revision before the key is published",
-        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
+        "admission": "durable_rule",
+        "partitions": [
+          {
+            "scope": "everywhere",
+            "store": "settings-home store",
+            "snapshot": "settings-home writer record"
+          }
+        ],
+        "status": "enabled",
+        "physical_registry": null
       }
     ],
     "producers": [
@@ -4295,7 +4832,23 @@
           "AS-EC-24",
           "AS-EC-25",
           "AS-EC-26"
-        ]
+        ],
+        "contexts": [
+          "domain.command_filesafe",
+          "domain.file",
+          "domain.directory",
+          "domain.scm",
+          "domain.ci",
+          "domain.docker",
+          "domain.kubernetes",
+          "domain.direct_owner",
+          "gate.remote",
+          "gate.external_directory",
+          "denial.application_or_project",
+          "cross_boundary.source",
+          "cross_boundary.receiver"
+        ],
+        "pending": []
       },
       {
         "producer": "section 1.2 Project blocked episode",
@@ -4303,14 +4856,25 @@
           "AS-EC-01",
           "AS-EC-02",
           "AS-EC-03"
-        ]
+        ],
+        "contexts": [
+          "project.blocked.tool",
+          "project.blocked.approval",
+          "project.blocked.deny_without_grant"
+        ],
+        "pending": []
       },
       {
         "producer": "section 1.2 Executor and host",
         "registrations": [
           "AS-EC-10",
           "AS-EC-11"
-        ]
+        ],
+        "contexts": [
+          "executor.unit",
+          "executor.host_command"
+        ],
+        "pending": []
       },
       {
         "producer": "section 1.2 typed chat tool request",
@@ -4321,14 +4885,28 @@
           "AS-EC-07",
           "AS-EC-08",
           "AS-EC-09"
-        ]
+        ],
+        "contexts": [
+          "typed_chat.application.chat",
+          "typed_chat.application.goal",
+          "typed_chat.application.crew",
+          "typed_chat.application.plan",
+          "typed_chat.application.scheduled",
+          "typed_chat.project"
+        ],
+        "pending": []
       },
       {
         "producer": "section 1.2 concern and Goal",
         "registrations": [
           "AS-EC-12",
           "AS-EC-13"
-        ]
+        ],
+        "contexts": [
+          "concern.decision",
+          "goal.approval_request"
+        ],
+        "pending": []
       },
       {
         "producer": "section 1.2 other tool and permission routes",
@@ -4340,7 +4918,17 @@
           "AS-EC-31",
           "AS-EC-32",
           "AS-EC-33"
-        ]
+        ],
+        "contexts": [
+          "route.discovery",
+          "route.web_invocation",
+          "route.web_session_declaration",
+          "route.plugin",
+          "route.skill",
+          "route.provider",
+          "route.a2a_bridge"
+        ],
+        "pending": []
       },
       {
         "producer": "section 1.3 durable rule core",
@@ -4348,74 +4936,528 @@
           "AS-EC-34",
           "AS-EC-35",
           "AS-EC-36"
+        ],
+        "contexts": [
+          "durable.always_project",
+          "durable.always_computer",
+          "durable.always_everywhere"
+        ],
+        "pending": [
+          "AS-EC-35"
         ]
       }
     ],
     "consumers": [
       {
         "consumer": "dt_event_contracts approval_requested and its source",
-        "source": "AS-EC-01"
+        "source": "AS-EC-01",
+        "partition": "project"
       },
       {
         "consumer": "dt_event_contracts approval_granted and its source",
-        "source": "AS-EC-01"
+        "source": "AS-EC-01",
+        "partition": "project"
       },
       {
         "consumer": "dt_event_contracts approval_denied and its source",
-        "source": "AS-EC-01"
+        "source": "AS-EC-01",
+        "partition": "project"
       },
       {
         "consumer": "dt_event_contracts approval_timeout and its source",
-        "source": "AS-EC-01"
+        "source": "AS-EC-01",
+        "partition": "project"
       },
       {
         "consumer": "dt_event_contracts tool_denied and its source",
-        "source": "AS-EC-03"
+        "source": "AS-EC-03",
+        "partition": "project"
       },
       {
         "consumer": "dt_event_contracts tool_denied_v2 and its application source",
-        "source": "AS-EC-24"
+        "source": "AS-EC-24",
+        "partition": "application"
       },
       {
         "consumer": "execution_unit_context approval_scope_key",
-        "source": "AS-EC-10"
+        "source": "AS-EC-10",
+        "partition": "project"
       },
       {
         "consumer": "shared_runtime_contracts permission_snapshot_record",
-        "source": "AS-EC-01"
+        "source": "AS-EC-01",
+        "partition": "project"
       },
       {
         "consumer": "web_operation_contracts WebPermissionDecision",
-        "source": "AS-EC-28"
+        "source": "AS-EC-28",
+        "partition": "project"
       },
       {
         "consumer": "goal_lifecycle_host_contracts approval_provenance",
-        "source": "AS-EC-13"
+        "source": "AS-EC-13",
+        "partition": "project"
       },
       {
         "consumer": "W3F discovery event payloads, eight families",
-        "source": "AS-EC-27"
+        "source": "AS-EC-27",
+        "partition": "project"
       },
       {
         "consumer": "plugin_package_contracts PermissionRequest",
-        "source": "AS-EC-30"
+        "source": "AS-EC-30",
+        "partition": "project"
       },
       {
         "consumer": "runtime_artifact_hitl_approval type_payload",
-        "source": "AS-EC-02"
+        "source": "AS-EC-02",
+        "partition": "project"
       },
       {
         "consumer": "projects_refresh_fix_contracts PermissionsReviewV3Request",
-        "source": "AS-EC-21"
+        "source": "AS-EC-21",
+        "partition": "project"
       },
       {
         "consumer": "Storage blocked_projection",
-        "source": "AS-EC-01"
+        "source": "AS-EC-01",
+        "partition": "project"
       },
       {
         "consumer": "Storage permission_snapshot_record and the six DT source mirrors",
-        "source": "AS-EC-01"
+        "source": "AS-EC-01",
+        "partition": "project"
       }
+    ],
+    "activation_log": [
+      [
+        "companion",
+        "AS-EC-01"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-01"
+      ],
+      [
+        "producer",
+        "AS-EC-01"
+      ],
+      [
+        "companion",
+        "AS-EC-02"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-02"
+      ],
+      [
+        "producer",
+        "AS-EC-02"
+      ],
+      [
+        "companion",
+        "AS-EC-03"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-03"
+      ],
+      [
+        "producer",
+        "AS-EC-03"
+      ],
+      [
+        "companion",
+        "AS-EC-04"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-04"
+      ],
+      [
+        "producer",
+        "AS-EC-04"
+      ],
+      [
+        "companion",
+        "AS-EC-05"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-05"
+      ],
+      [
+        "producer",
+        "AS-EC-05"
+      ],
+      [
+        "companion",
+        "AS-EC-06"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-06"
+      ],
+      [
+        "producer",
+        "AS-EC-06"
+      ],
+      [
+        "companion",
+        "AS-EC-07"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-07"
+      ],
+      [
+        "producer",
+        "AS-EC-07"
+      ],
+      [
+        "companion",
+        "AS-EC-08"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-08"
+      ],
+      [
+        "producer",
+        "AS-EC-08"
+      ],
+      [
+        "companion",
+        "AS-EC-09"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-09"
+      ],
+      [
+        "producer",
+        "AS-EC-09"
+      ],
+      [
+        "companion",
+        "AS-EC-10"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-10"
+      ],
+      [
+        "producer",
+        "AS-EC-10"
+      ],
+      [
+        "companion",
+        "AS-EC-11"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-11"
+      ],
+      [
+        "producer",
+        "AS-EC-11"
+      ],
+      [
+        "companion",
+        "AS-EC-12"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-12"
+      ],
+      [
+        "producer",
+        "AS-EC-12"
+      ],
+      [
+        "companion",
+        "AS-EC-13"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-13"
+      ],
+      [
+        "producer",
+        "AS-EC-13"
+      ],
+      [
+        "companion",
+        "AS-EC-14"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-14"
+      ],
+      [
+        "producer",
+        "AS-EC-14"
+      ],
+      [
+        "companion",
+        "AS-EC-15"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-15"
+      ],
+      [
+        "producer",
+        "AS-EC-15"
+      ],
+      [
+        "companion",
+        "AS-EC-16"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-16"
+      ],
+      [
+        "producer",
+        "AS-EC-16"
+      ],
+      [
+        "companion",
+        "AS-EC-17"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-17"
+      ],
+      [
+        "producer",
+        "AS-EC-17"
+      ],
+      [
+        "companion",
+        "AS-EC-18"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-18"
+      ],
+      [
+        "producer",
+        "AS-EC-18"
+      ],
+      [
+        "companion",
+        "AS-EC-19"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-19"
+      ],
+      [
+        "producer",
+        "AS-EC-19"
+      ],
+      [
+        "companion",
+        "AS-EC-20"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-20"
+      ],
+      [
+        "producer",
+        "AS-EC-20"
+      ],
+      [
+        "companion",
+        "AS-EC-21"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-21"
+      ],
+      [
+        "producer",
+        "AS-EC-21"
+      ],
+      [
+        "companion",
+        "AS-EC-22"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-22"
+      ],
+      [
+        "producer",
+        "AS-EC-22"
+      ],
+      [
+        "companion",
+        "AS-EC-23"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-23"
+      ],
+      [
+        "producer",
+        "AS-EC-23"
+      ],
+      [
+        "companion",
+        "AS-EC-24"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-24"
+      ],
+      [
+        "producer",
+        "AS-EC-24"
+      ],
+      [
+        "companion",
+        "AS-EC-25"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-25"
+      ],
+      [
+        "producer",
+        "AS-EC-25"
+      ],
+      [
+        "companion",
+        "AS-EC-26"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-26"
+      ],
+      [
+        "producer",
+        "AS-EC-26"
+      ],
+      [
+        "companion",
+        "AS-EC-27"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-27"
+      ],
+      [
+        "producer",
+        "AS-EC-27"
+      ],
+      [
+        "companion",
+        "AS-EC-28"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-28"
+      ],
+      [
+        "producer",
+        "AS-EC-28"
+      ],
+      [
+        "companion",
+        "AS-EC-29"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-29"
+      ],
+      [
+        "producer",
+        "AS-EC-29"
+      ],
+      [
+        "companion",
+        "AS-EC-30"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-30"
+      ],
+      [
+        "producer",
+        "AS-EC-30"
+      ],
+      [
+        "companion",
+        "AS-EC-31"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-31"
+      ],
+      [
+        "producer",
+        "AS-EC-31"
+      ],
+      [
+        "companion",
+        "AS-EC-32"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-32"
+      ],
+      [
+        "producer",
+        "AS-EC-32"
+      ],
+      [
+        "companion",
+        "AS-EC-33"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-33"
+      ],
+      [
+        "producer",
+        "AS-EC-33"
+      ],
+      [
+        "companion",
+        "AS-EC-34"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-34"
+      ],
+      [
+        "producer",
+        "AS-EC-34"
+      ],
+      [
+        "companion",
+        "AS-EC-35"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-35"
+      ],
+      [
+        "companion",
+        "AS-EC-36"
+      ],
+      [
+        "storage_binding",
+        "AS-EC-36"
+      ],
+      [
+        "producer",
+        "AS-EC-36"
+      ]
     ]
   },
   "companion_vectors": {
@@ -4428,7 +5470,8 @@
           "f": "bash.exec",
           "s": "P",
           "r": "R1",
-          "to": "bash"
+          "to": "bash",
+          "n": "N1"
         },
         "subject": [
           "effect.v1",
@@ -4452,7 +5495,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.bash:f.bash.exec:sh.5e30a6958e93204048a11696377c46a24069d9cda42bb9dbcc130a828c23000e"
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.bash:f.bash.exec:sh.5e30a6958e93204048a11696377c46a24069d9cda42bb9dbcc130a828c23000e"
       },
       "overflow": {
         "record": {
@@ -4462,7 +5505,8 @@
           "f": "bash.exec",
           "s": "P",
           "r": "R1",
-          "to": "bash"
+          "to": "bash",
+          "n": "N1"
         },
         "subject": [
           "effect.v1",
@@ -4486,7 +5530,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.7463111a44ccde851fc56cff7d1017484fd26caad86524d02e4eb85c0728dbe8"
+        "wire": "v.1:k.project:rh.8e8ce13d03496704009c9558e74efacc883ffbe606323ddb5af55a14ba317bb1"
       }
     },
     "AS-EC-02": {
@@ -4497,7 +5541,8 @@
           "a": "A",
           "f": "owner.approval",
           "s": "P",
-          "r": "R1"
+          "r": "R1",
+          "n": "N1"
         },
         "subject": [
           "effect.v1",
@@ -4521,7 +5566,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.owner.approval:sh.a8d31dfef59fba550540e1d64193a1d9e2652eb21ca907de7de10c39d10a2808"
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.owner.approval:sh.a8d31dfef59fba550540e1d64193a1d9e2652eb21ca907de7de10c39d10a2808"
       },
       "overflow": {
         "record": {
@@ -4530,7 +5575,8 @@
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "f": "owner.approval",
           "s": "P",
-          "r": "R1"
+          "r": "R1",
+          "n": "N1"
         },
         "subject": [
           "effect.v1",
@@ -4554,7 +5600,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.01682212bdbf0d892c893789c0788af1a5c88632958665c4d60ff72acb0bfd45"
+        "wire": "v.1:k.project:rh.5be3888e6eaada557be31ba45f975c73e9d33ba19792402058e37c6b6979d8d6"
       }
     },
     "AS-EC-03": {
@@ -4566,7 +5612,8 @@
           "f": "bash.exec",
           "s": "P",
           "r": "R1",
-          "to": "bash"
+          "to": "bash",
+          "n": "N1"
         },
         "subject": [
           "effect.v1",
@@ -4590,7 +5637,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.bash:f.bash.exec:sh.74db75e86187e45ad749561d7de9a3a9a7ab9d65a279d70f64e9031d57dc3b3b"
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.bash:f.bash.exec:sh.74db75e86187e45ad749561d7de9a3a9a7ab9d65a279d70f64e9031d57dc3b3b"
       },
       "overflow": {
         "record": {
@@ -4600,7 +5647,8 @@
           "f": "bash.exec",
           "s": "P",
           "r": "R1",
-          "to": "bash"
+          "to": "bash",
+          "n": "N1"
         },
         "subject": [
           "effect.v1",
@@ -4624,7 +5672,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.0f07d08c806bf85718bd4e0497ee9c22ba2831df1d8295500aa3af14070f6cd9"
+        "wire": "v.1:k.project:rh.99f590887eaecab89f43be3d06c95e1a7a671dfefd9ac44549d9eb2a41a861f9"
       }
     },
     "AS-EC-04": {
@@ -4639,7 +5687,13 @@
           "c": "S",
           "t": "T",
           "r": "R1",
-          "to": "read"
+          "to": "read",
+          "h": "H",
+          "e": "E",
+          "ro": "assistant",
+          "sf": "assistant_chat",
+          "rm": "default",
+          "m": "default"
         },
         "subject": [
           "effect.v1",
@@ -4663,7 +5717,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.application:sv.S:ck.server:c.S:t.T:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.4e3af97921c9486d966497c20390f5168850987f4417836651e23bcb05a2aff1"
+        "wire": "v.1:k.application:sv.S:ck.server:c.S:h.H:e.E:t.T:r.R1:ak.assistant__agent:a.A:ro.assistant:sf.assistant__chat:rm.default:m.default:to.read:f.file.read:sh.4e3af97921c9486d966497c20390f5168850987f4417836651e23bcb05a2aff1"
       },
       "overflow": {
         "record": {
@@ -4676,7 +5730,13 @@
           "c": "S",
           "t": "T",
           "r": "R1",
-          "to": "read"
+          "to": "read",
+          "h": "H",
+          "e": "E",
+          "ro": "assistant",
+          "sf": "assistant_chat",
+          "rm": "default",
+          "m": "default"
         },
         "subject": [
           "effect.v1",
@@ -4700,7 +5760,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.application:rh.f7a26dad2a940f212ac22f14b549b54f0a4b2a91543df946b3961ba898a9f5a0"
+        "wire": "v.1:k.application:rh.25d935eb2cce7bf94dce124b11887f6484811862f4fe2941f820003736c592e7"
       }
     },
     "AS-EC-05": {
@@ -4715,7 +5775,13 @@
           "c": "S",
           "t": "T",
           "r": "R1",
-          "to": "read"
+          "to": "read",
+          "h": "H",
+          "e": "E",
+          "ro": "assistant",
+          "sf": "assistant_chat",
+          "rm": "default",
+          "m": "default"
         },
         "subject": [
           "effect.v1",
@@ -4739,7 +5805,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.application:sv.S:ck.server:c.S:t.T:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.8343d262a3904ded31573010e541b7f168db92217de70e77fb19ec9ebaf89290"
+        "wire": "v.1:k.application:sv.S:ck.server:c.S:h.H:e.E:t.T:r.R1:ak.assistant__agent:a.A:ro.assistant:sf.assistant__chat:rm.default:m.default:to.read:f.file.read:sh.8343d262a3904ded31573010e541b7f168db92217de70e77fb19ec9ebaf89290"
       },
       "overflow": {
         "record": {
@@ -4752,7 +5818,13 @@
           "c": "S",
           "t": "T",
           "r": "R1",
-          "to": "read"
+          "to": "read",
+          "h": "H",
+          "e": "E",
+          "ro": "assistant",
+          "sf": "assistant_chat",
+          "rm": "default",
+          "m": "default"
         },
         "subject": [
           "effect.v1",
@@ -4776,7 +5848,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.application:rh.7b10d57040e9cee1ea178e2c8ddb5c2a01264bea60c3af6ff2a288e3f0845b69"
+        "wire": "v.1:k.application:rh.d132be5721063c6cee9353a097f05f229eff06f6546474127527cb124f8f586e"
       }
     },
     "AS-EC-06": {
@@ -4791,7 +5863,13 @@
           "c": "S",
           "t": "T",
           "r": "R1",
-          "to": "read"
+          "to": "read",
+          "h": "H",
+          "e": "E",
+          "ro": "assistant",
+          "sf": "assistant_chat",
+          "rm": "default",
+          "m": "default"
         },
         "subject": [
           "effect.v1",
@@ -4815,7 +5893,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.application:sv.S:ck.server:c.S:t.T:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.3aa7cfb96b386b753ccf990a88f38b215bb5bc1b959a3a46680105694652960a"
+        "wire": "v.1:k.application:sv.S:ck.server:c.S:h.H:e.E:t.T:r.R1:ak.assistant__agent:a.A:ro.assistant:sf.assistant__chat:rm.default:m.default:to.read:f.file.read:sh.3aa7cfb96b386b753ccf990a88f38b215bb5bc1b959a3a46680105694652960a"
       },
       "overflow": {
         "record": {
@@ -4828,7 +5906,13 @@
           "c": "S",
           "t": "T",
           "r": "R1",
-          "to": "read"
+          "to": "read",
+          "h": "H",
+          "e": "E",
+          "ro": "assistant",
+          "sf": "assistant_chat",
+          "rm": "default",
+          "m": "default"
         },
         "subject": [
           "effect.v1",
@@ -4852,7 +5936,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.application:rh.d4d10fd9abcb975c3ef163aa0003787f3b0c83fc03f3b24dac9af5e65f4dd432"
+        "wire": "v.1:k.application:rh.77a0d2176c4fd0ce601fcdd7fc67ea6114afe07999865788c57c66d8c9b227dc"
       }
     },
     "AS-EC-07": {
@@ -4867,7 +5951,13 @@
           "c": "S",
           "t": "T",
           "r": "R1",
-          "to": "read"
+          "to": "read",
+          "h": "H",
+          "e": "E",
+          "ro": "assistant",
+          "sf": "assistant_chat",
+          "rm": "default",
+          "m": "default"
         },
         "subject": [
           "effect.v1",
@@ -4891,7 +5981,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.application:sv.S:ck.server:c.S:t.T:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.bb035d5ede7bb7540e274da1713eab1140f3f74a2065a6d803d4567512f9b8c9"
+        "wire": "v.1:k.application:sv.S:ck.server:c.S:h.H:e.E:t.T:r.R1:ak.assistant__agent:a.A:ro.assistant:sf.assistant__chat:rm.default:m.default:to.read:f.file.read:sh.bb035d5ede7bb7540e274da1713eab1140f3f74a2065a6d803d4567512f9b8c9"
       },
       "overflow": {
         "record": {
@@ -4904,7 +5994,13 @@
           "c": "S",
           "t": "T",
           "r": "R1",
-          "to": "read"
+          "to": "read",
+          "h": "H",
+          "e": "E",
+          "ro": "assistant",
+          "sf": "assistant_chat",
+          "rm": "default",
+          "m": "default"
         },
         "subject": [
           "effect.v1",
@@ -4928,7 +6024,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.application:rh.51d2d6793240144226fc59e2dc7bfa3287ea2a07908cb83d571818e0a1206da5"
+        "wire": "v.1:k.application:rh.f05bea10b9e0ac839c5acfa03bf02665b1c16ab114a532c4999d2aa8b209dbba"
       }
     },
     "AS-EC-08": {
@@ -4943,7 +6039,13 @@
           "c": "S",
           "t": "T",
           "r": "R1",
-          "to": "read"
+          "to": "read",
+          "h": "H",
+          "e": "E",
+          "ro": "assistant",
+          "sf": "assistant_chat",
+          "rm": "default",
+          "m": "default"
         },
         "subject": [
           "effect.v1",
@@ -4967,7 +6069,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.application:sv.S:ck.server:c.S:t.T:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.fb1b1d8b6627af6e824c70cb71a77c6352235d5b597d4dd9f1fb5c2d6f5d626f"
+        "wire": "v.1:k.application:sv.S:ck.server:c.S:h.H:e.E:t.T:r.R1:ak.assistant__agent:a.A:ro.assistant:sf.assistant__chat:rm.default:m.default:to.read:f.file.read:sh.fb1b1d8b6627af6e824c70cb71a77c6352235d5b597d4dd9f1fb5c2d6f5d626f"
       },
       "overflow": {
         "record": {
@@ -4980,7 +6082,13 @@
           "c": "S",
           "t": "T",
           "r": "R1",
-          "to": "read"
+          "to": "read",
+          "h": "H",
+          "e": "E",
+          "ro": "assistant",
+          "sf": "assistant_chat",
+          "rm": "default",
+          "m": "default"
         },
         "subject": [
           "effect.v1",
@@ -5004,7 +6112,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.application:rh.b56a8363596220a2e23cba0fe7bd56d8fd21b5b8ee288df6aad5d8af17b3697b"
+        "wire": "v.1:k.application:rh.0b084271f6882a63d8821ed716692c6e6526cc1c37efab2ebfab93c1a002b45f"
       }
     },
     "AS-EC-09": {
@@ -5016,7 +6124,12 @@
           "f": "file.read",
           "s": "P",
           "r": "R1",
-          "to": "read"
+          "to": "read",
+          "t": "T",
+          "ro": "assistant",
+          "sf": "project_chat",
+          "rm": "default",
+          "m": "default"
         },
         "subject": [
           "effect.v1",
@@ -5040,7 +6153,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.9cb81a952a3f832a3bf21ab269f2897f3d77ca9d8484dff7c630a72ff555bf56"
+        "wire": "v.1:k.project:s.P:t.T:r.R1:ak.assistant__agent:a.A:ro.assistant:sf.project__chat:rm.default:m.default:to.read:f.file.read:sh.9cb81a952a3f832a3bf21ab269f2897f3d77ca9d8484dff7c630a72ff555bf56"
       },
       "overflow": {
         "record": {
@@ -5050,7 +6163,12 @@
           "f": "file.read",
           "s": "P",
           "r": "R1",
-          "to": "read"
+          "to": "read",
+          "t": "T",
+          "ro": "assistant",
+          "sf": "project_chat",
+          "rm": "default",
+          "m": "default"
         },
         "subject": [
           "effect.v1",
@@ -5074,7 +6192,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.c8a5f1bb5abe02197f3965621feaa934e873d12e5eaf2407e3d0415ddbbcc0b0"
+        "wire": "v.1:k.project:rh.f5c80fb71f244fd3520488d4c8dca809c95bb2b58c8e660ebf9b71bcc21528f6"
       }
     },
     "AS-EC-10": {
@@ -5085,7 +6203,10 @@
           "a": "A",
           "f": "unit.dispatch",
           "s": "P",
-          "r": "R1"
+          "r": "R1",
+          "n": "N1",
+          "ro": "executor",
+          "rb": "none"
         },
         "subject": [
           "effect.v1",
@@ -5109,7 +6230,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.unit.dispatch:sh.460cd1804135cba70e10840d00dd6678eeedb7c902c5dde646bb0cb7ed6de84a"
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:ro.executor:rb.none:f.unit.dispatch:sh.460cd1804135cba70e10840d00dd6678eeedb7c902c5dde646bb0cb7ed6de84a"
       },
       "overflow": {
         "record": {
@@ -5118,7 +6239,10 @@
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "f": "unit.dispatch",
           "s": "P",
-          "r": "R1"
+          "r": "R1",
+          "n": "N1",
+          "ro": "executor",
+          "rb": "none"
         },
         "subject": [
           "effect.v1",
@@ -5142,7 +6266,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.bbeae56509214379c5545feb7098c6cc92116716df2e6da2a8bba41e3267b064"
+        "wire": "v.1:k.project:rh.edc6ce469a58b545373deb9e4cad4b5dc3532ebd996a08c5285a5054ce5cf819"
       }
     },
     "AS-EC-11": {
@@ -5153,7 +6277,11 @@
           "a": "A",
           "f": "host.command",
           "s": "P",
-          "r": "R1"
+          "r": "R1",
+          "n": "N1",
+          "ro": "executor",
+          "rb": "none",
+          "h": "H"
         },
         "subject": [
           "effect.v1",
@@ -5177,7 +6305,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.host.command:sh.524ddda863ff9e0758e82b801f255ab02e2641ba1141fa276e20856e46e252a2"
+        "wire": "v.1:k.project:s.P:h.H:r.R1:ak.assistant__agent:a.A:n.N1:ro.executor:rb.none:f.host.command:sh.524ddda863ff9e0758e82b801f255ab02e2641ba1141fa276e20856e46e252a2"
       },
       "overflow": {
         "record": {
@@ -5186,7 +6314,11 @@
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "f": "host.command",
           "s": "P",
-          "r": "R1"
+          "r": "R1",
+          "n": "N1",
+          "ro": "executor",
+          "rb": "none",
+          "h": "H"
         },
         "subject": [
           "effect.v1",
@@ -5210,7 +6342,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.5b3ada4e4e753948997796b78be39c2ffd99eee3dad197cfd3c5a329e56f70c0"
+        "wire": "v.1:k.project:rh.a9cb32469d59ff8fbbb18037d53739ed88ef3976f77645b7e1e238de4bbeadf2"
       }
     },
     "AS-EC-12": {
@@ -6107,6 +7239,72 @@
           ]
         ],
         "wire": "v.1:k.application:rh.002dedf0d20c48c504cc07fb00235dff40c7b3c4f93ed75091726d009be15d97"
+      },
+      "project.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "deny.decision",
+          "r": "R1",
+          "s": "P"
+        },
+        "subject": [
+          "effect.v1",
+          "deny.decision",
+          "deny.decision",
+          "fixture",
+          [
+            "fixture",
+            "denial.application_or_project"
+          ],
+          null,
+          null,
+          null,
+          [
+            "deny.decision",
+            [
+              "fields",
+              "fixture",
+              "denial.application_or_project",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.deny.decision:sh.c2109863fb8f44d850c0246c77d89274ba4c93b629d43c37b1ee8d313aff2069"
+      },
+      "project.overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "deny.decision",
+          "r": "R1",
+          "s": "P"
+        },
+        "subject": [
+          "effect.v1",
+          "deny.decision",
+          "deny.decision",
+          "fixture",
+          [
+            "fixture",
+            "denial.application_or_project"
+          ],
+          null,
+          null,
+          null,
+          [
+            "deny.decision",
+            [
+              "fields",
+              "fixture",
+              "denial.application_or_project",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.818d6c2b0d88a4f3f47ffd22150d3f63c79cd4dfea0007c4d6f2202caa68655b"
       }
     },
     "AS-EC-25": {

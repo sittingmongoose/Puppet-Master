@@ -1520,7 +1520,7 @@ def table_rows(text, columns):
     return rows
 
 
-def companion_failures(inventory, ps_rows, sp_rows, required=REQUIRED_CONTEXTS):
+def companion_failures(inventory, ps_rows, sp_rows, required=REQUIRED_CONTEXTS, registry=None):
     failures = []
     expected = {row["id"]: row for row in inventory["registrations"]}
     contexts = {row["context"] for row in inventory["registrations"]}
@@ -1552,40 +1552,229 @@ def companion_failures(inventory, ps_rows, sp_rows, required=REQUIRED_CONTEXTS):
             for field in SP_FIELDS:
                 if sp[name][field] != str(row[field]):
                     failures.append(("storage_misbound", name, field))
+            for partition in row.get("partitions") or []:
+                if partition["store"] not in sp[name]["storage_partition"]:
+                    failures.append(("partition_unregistered", name, partition["scope"]))
+                if partition["snapshot"] not in sp[name]["physical_binding"]:
+                    failures.append(("partition_binding_unregistered", name, partition["scope"]))
+        if not row.get("partitions"):
+            failures.append(("partition_missing", name))
         for field in PS_FIELDS + SP_FIELDS:
             if not str(row.get(field, "")).strip():
                 failures.append(("registration_field_empty", name, field))
+        pending = registry_pending(registry, row.get("physical_registry"))
+        if (row.get("status") == "pending_physical_registration") != pending:
+            failures.append(("physical_registration_status_mismatch", name))
+        if row.get("status") not in ("enabled", "pending_physical_registration"):
+            failures.append(("registration_status_unknown", name))
     for name in ps.keys() - expected.keys():
         failures.append(("unclassified_registration", name))
     for name in sp.keys() - expected.keys():
         failures.append(("unclassified_storage_binding", name))
+    routed = {}
     for producer in inventory["producers"]:
-        if not producer["registrations"] or any(r not in expected for r in producer["registrations"]):
+        names = producer["registrations"]
+        if not names or any(r not in expected for r in names):
             failures.append(("unclassified_producer", producer["producer"]))
+            continue
+        if [expected[r]["context"] for r in names] != producer.get("contexts"):
+            failures.append(("producer_route_mismatch", producer["producer"]))
+        if sorted(r for r in names if expected[r]["status"] != "enabled") != sorted(producer.get("pending", [])):
+            failures.append(("producer_enabled_on_pending_registration", producer["producer"]))
+        for r in names:
+            routed.setdefault(r, []).append(producer["producer"])
+    for name in expected:
+        if len(routed.get(name, [])) != 1:
+            failures.append(("registration_route_count", name, len(routed.get(name, []))))
     for consumer in inventory["consumers"]:
-        if consumer["source"] not in expected:
+        source = expected.get(consumer["source"])
+        if source is None:
             failures.append(("unclassified_consumer_source", consumer["consumer"]))
+        elif source["status"] != "enabled":
+            failures.append(("consumer_source_not_enabled", consumer["consumer"]))
+        elif consumer.get("partition") not in [p["scope"] for p in source["partitions"]]:
+            failures.append(("consumer_partition_unregistered", consumer["consumer"]))
+    failures.extend(activation_failures(inventory))
     return failures
+
+
+def registry_pending(registry, disposition):
+    if registry is None or disposition is None:
+        return False
+    rows = [row for row in registry["contract_family_dispositions"]
+            if isinstance(row, dict) and row.get("disposition_id") == disposition]
+    return len(rows) == 1 and rows[0].get("physical_family_status") == "physical_family_registration_pending"
+
+
+def activation_failures(inventory):
+    failures = []
+    log = [tuple(event) for event in inventory.get("activation_log", [])]
+    if len(set(log)) != len(log):
+        failures.append(("activation_event_duplicated",))
+    for row in inventory["registrations"]:
+        name = row["id"]
+        positions = {step: log.index((step, name)) for step in ("companion", "storage_binding", "producer")
+                     if (step, name) in log}
+        if "companion" not in positions:
+            failures.append(("activation_companion_missing", name))
+        if "storage_binding" not in positions:
+            failures.append(("activation_storage_binding_missing", name))
+        elif positions.get("companion", 1 << 30) > positions["storage_binding"]:
+            failures.append(("storage_binding_before_companion", name))
+        if row.get("status") == "enabled":
+            if "producer" not in positions:
+                failures.append(("activation_producer_missing", name))
+            elif not positions.get("companion", 1 << 30) < positions.get("storage_binding", 1 << 30) < positions["producer"]:
+                failures.append(("producer_enabled_early", name))
+        elif "producer" in positions:
+            failures.append(("producer_enabled_on_pending_registration", name))
+    return failures
+
+
+def admit_record(specs, row, record):
+    spec = specs[row["admission"]]
+    supplied = list(record) + ["sh"]
+    required = list(spec["required"])
+    conditional = list(spec["conditional"])
+    if spec.get("s_iff_project"):
+        if record.get("k") == "project":
+            required.append("s")
+        elif "s" in record:
+            raise K.Refused("member_not_applicable", "s")
+    return admit({"required": required, "conditional": conditional}, supplied,
+                 {code for code in conditional if code not in supplied})
+
+
+def tier_partition(row, tier):
+    scope = tier.split(".")[0] if "." in tier else row["partitions"][0]["scope"]
+    chosen = [p for p in row["partitions"] if p["scope"] == scope]
+    if len(chosen) != 1:
+        raise K.Refused("partition_unregistered", f"{row['id']}:{tier}")
+    return chosen[0]
+
+
+def partition_matches(partition, record):
+    scope = partition["scope"]
+    if scope == "project":
+        return record.get("k") == "project" and "s" in record
+    if scope == "application":
+        return record.get("k") == "application" and "s" not in record
+    if scope == "computer":
+        return record.get("k") == "application" and "ck" in record and "c" in record and "s" not in record
+    return record.get("k") == "application" and not any(code in record for code in ("s", "ck", "c"))
+
+
+def build_joins(inventory, vectors):
+    joins = {"store": {}, "snapshots": {}, "owners": {}, "log": []}
+    for row in inventory["registrations"]:
+        for tier, vector in vectors[row["id"]].items():
+            partition = tier_partition(row, tier)
+            full = K.bind(vector["record"], vector["subject"])
+            evidence = K.stored_bytes({"edition": inventory["edition"], "registration": row["id"],
+                                       "partition": partition["scope"], "map": full, "subject": vector["subject"]})
+            digest = K.H(evidence)
+            joins["store"][digest] = evidence
+            joins["log"].append(["evidence", row["id"], tier])
+            snapshot = {"record": partition["snapshot"], "registration": row["id"], "partition": partition["scope"],
+                        "evidence_ref": digest}
+            joins["snapshots"][(row["id"], tier)] = snapshot
+            joins["log"].append(["snapshot", row["id"], tier])
+            joins["owners"][(row["id"], tier)] = {"registration": row["id"], "snapshot_ref": K.H(K.stored_bytes(snapshot)),
+                                                  "key": K.key(full)[2]}
+            joins["log"].append(["owner", row["id"], tier])
+    return joins
+
+
+def resolve_companion(inventory, joins, row, tier):
+    name = row["id"]
+    if row["status"] != "enabled":
+        raise K.Refused("registration_pending", name)
+    owner = joins["owners"].get((name, tier))
+    if owner is None:
+        raise K.Refused("owner_record_missing", name)
+    snapshot = joins["snapshots"].get((name, tier))
+    if snapshot is None:
+        raise K.Refused("storage_binding_missing", name)
+    if K.H(K.stored_bytes(snapshot)) != owner["snapshot_ref"]:
+        raise K.Refused("storage_binding_mismatch", name)
+    partition = tier_partition(row, tier)
+    if snapshot["registration"] != name or owner["registration"] != name:
+        raise K.Refused("registration_mismatch", name)
+    if snapshot["record"] != partition["snapshot"] or snapshot["partition"] != partition["scope"]:
+        raise K.Refused("partition_mismatch", name)
+    data = joins["store"].get(snapshot["evidence_ref"])
+    if data is None:
+        raise K.Refused("evidence_missing", name)
+    if K.H(data) != snapshot["evidence_ref"]:
+        raise K.Refused("evidence_integrity", name)
+    evidence = json.loads(data)
+    if evidence["edition"] != inventory["edition"]:
+        raise K.Refused("evidence_edition", name)
+    if evidence["registration"] != name or evidence["partition"] != partition["scope"]:
+        raise K.Refused("registration_mismatch", name)
+    full = evidence["map"]
+    if K.bind({k: v for k, v in full.items() if k != "sh"}, evidence["subject"]) != full:
+        raise K.Refused("subject_mismatch", name)
+    if not partition_matches(partition, full):
+        raise K.Refused("partition_mismatch", name)
+    K.verify(full, owner["key"])
+    steps = [joins["log"].index([step, name, tier]) for step in ("evidence", "snapshot", "owner")]
+    if steps != sorted(steps):
+        raise K.Refused("commit_order", name)
+    return full, owner["key"]
+
+
+def resolve_copy(inventory, joins, consumer, copied_key, tier="readable"):
+    rows = {row["id"]: row for row in inventory["registrations"]}
+    row = rows.get(consumer["source"])
+    if row is None:
+        raise K.Refused("unclassified_consumer_source", consumer["consumer"])
+    partition = consumer["partition"]
+    chosen = tier if partition == row["partitions"][0]["scope"] else partition + "." + tier
+    _, key = resolve_companion(inventory, joins, row, chosen)
+    if copied_key != key:
+        raise K.Refused("copy_mismatch", consumer["consumer"])
+    return key
 
 
 def check_companions(report, fx, root):
     report.section("evidence_companion_coverage")
     inventory = fx["evidence_companions"]
+    report.equal(inventory["edition"], "pm.approval_scope_evidence.v1", "evidence companion edition")
+    storage_registry = load_json(root, "Plans/storage_value_registry.json")
     ps_rows = table_rows(unit_text(root, PERMISSIONS, inventory["permissions_unit"]), PS_COLUMNS)
     sp_rows = table_rows(unit_text(root, STORAGE, inventory["storage_unit"]), SP_COLUMNS)
-    failures = companion_failures(inventory, ps_rows, sp_rows)
+    failures = companion_failures(inventory, ps_rows, sp_rows, registry=storage_registry)
     report.equal(failures, [], "Evidence companion coverage")
+    specs = fx["admission"]["producers"]
+    vectors = fx["companion_vectors"]
+    joins = build_joins(inventory, vectors)
+    rows = {row["id"]: row for row in inventory["registrations"]}
     for row in inventory["registrations"]:
         name = row["id"]
-        vectors = fx["companion_vectors"][name]
-        for tier, limit in (("readable", 256), ("overflow", None)):
-            vector = vectors[tier]
+        tiers = vectors[name]
+        report.equal(sorted({tier_partition(row, tier)["scope"] for tier in tiers}),
+                     sorted(p["scope"] for p in row["partitions"]), f"{name} vectors cover every registered partition")
+        for tier, vector in tiers.items():
             full = K.bind(vector["record"], vector["subject"])
             raw, length, wire = K.key(full)
             report.equal(wire, vector["wire"], f"{name} {tier} fixture")
-            report.ok(raw <= 256 if limit else raw > 256 and length == K.OVERFLOW_LENGTH[full["k"]],
+            report.ok(raw <= 256 if tier.endswith("readable") else raw > 256 and length == K.OVERFLOW_LENGTH[full["k"]],
                       f"{name} {tier} tier")
-            report.ok(K.verify(full, wire) is full, f"{name} {tier} immutable resolution before reuse")
+            try:
+                admit_record(specs, row, vector["record"])
+                admitted = "admitted"
+            except K.Refused as error:
+                admitted = error.code
+            report.equal(admitted, "admitted", f"{name} {tier} admissible under {row['admission']}")
+            report.ok(partition_matches(tier_partition(row, tier), full), f"{name} {tier} record fits its partition")
+            if row["status"] == "enabled":
+                report.equal(resolve_companion(inventory, joins, row, tier), (full, wire),
+                             f"{name} {tier} immutable resolution through evidence, snapshot and owner record")
+                check_join_mutations(report, inventory, joins, row, tier, rows)
+            else:
+                report.refused(lambda row=row, tier=tier: resolve_companion(inventory, joins, row, tier),
+                               "registration_pending", f"{name} {tier} pending physical registration refuses minting")
         index = [i for i, cells in enumerate(ps_rows) if cells[0] == name][0]
         sindex = [i for i, cells in enumerate(sp_rows) if cells[0] == name][0]
         mutations = {
@@ -1599,20 +1788,132 @@ def check_companions(report, fx, root):
                                        + ps_rows[index + 1:], sp_rows),
         }
         for label, (ps_mut, sp_mut) in mutations.items():
-            report.ok(bool(companion_failures(inventory, ps_mut, sp_mut)), f"{name} {label} fails acceptance")
+            report.ok(bool(companion_failures(inventory, ps_mut, sp_mut, registry=storage_registry)),
+                      f"{name} {label} fails acceptance")
+        early = copy.deepcopy(inventory)
+        log = early["activation_log"]
+        events = [i for i, event in enumerate(log) if event[1] == name]
+        log[events[0]], log[events[-1]] = log[events[-1]], log[events[0]]
+        report.ok(bool(companion_failures(early, ps_rows, sp_rows, registry=storage_registry)),
+                  f"{name} activation order reversed fails acceptance")
         dropped = copy.deepcopy(inventory)
         dropped["registrations"] = [r for r in dropped["registrations"] if r["id"] != name]
-        dropped["producers"] = [dict(p, registrations=[r for r in p["registrations"] if r != name])
+        dropped["producers"] = [dict(p, registrations=[r for r in p["registrations"] if r != name],
+                                     contexts=[c for r, c in zip(p["registrations"], p["contexts"]) if r != name])
                                 for p in dropped["producers"]]
         report.ok(bool(companion_failures(dropped, [c for c in ps_rows if c[0] != name],
-                                          [c for c in sp_rows if c[0] != name])),
+                                          [c for c in sp_rows if c[0] != name], registry=storage_registry)),
                   f"{name} dropping the route fails acceptance")
+        disabled = copy.deepcopy(inventory)
+        disabled["producers"] = [dict(p, registrations=[r for r in p["registrations"] if r != name],
+                                      contexts=[c for r, c in zip(p["registrations"], p["contexts"]) if r != name])
+                                 for p in disabled["producers"]]
+        report.ok(bool(companion_failures(disabled, ps_rows, sp_rows, registry=storage_registry)),
+                  f"{name} disabling its producer fails acceptance")
+    for producer in inventory["producers"]:
+        for target in ("AS-EC-35", "AS-EC-01"):
+            if producer["registrations"][0] == target:
+                continue
+            moved = copy.deepcopy(inventory)
+            entry = [p for p in moved["producers"] if p["producer"] == producer["producer"]][0]
+            entry["registrations"] = [target] + entry["registrations"][1:]
+            report.ok(bool(companion_failures(moved, ps_rows, sp_rows, registry=storage_registry)),
+                      f"{producer['producer']} repointed to {target} fails acceptance")
+    for consumer in inventory["consumers"]:
+        label = "copy " + consumer["consumer"]
+        source = rows.get(consumer["source"])
+        if not report.ok(source is not None and source["status"] == "enabled"
+                         and consumer["partition"] in [p["scope"] for p in source["partitions"]],
+                         label + " traces to an enabled source in a registered partition"):
+            continue
+        chosen = "readable" if consumer["partition"] == source["partitions"][0]["scope"] else consumer["partition"] + ".readable"
+        key = joins["owners"][(source["id"], chosen)]["key"]
+        report.equal(resolve_copy(inventory, joins, consumer, key), key, label + " resolves to its exact source key")
+        full = resolve_companion(inventory, joins, source, chosen)[0]
+        report.refused(lambda: resolve_copy(inventory, joins, consumer, K.key(K.drop_run(full))[2] if "r" in full
+                                            else key + "x"), "copy_mismatch", label + " refuses a projected copy")
+        other = [r for r in inventory["registrations"] if r["id"] != source["id"] and r["status"] == "enabled"][0]
+        report.refused(lambda: resolve_copy(inventory, joins, consumer, joins["owners"][(other["id"], "readable")]["key"]),
+                       "copy_mismatch", label + " refuses another source's key")
+        pending = dict(consumer, source="AS-EC-35", partition="computer")
+        report.refused(lambda: resolve_copy(inventory, joins, pending, key), "registration_pending",
+                       label + " repointed to the pending Computer registration refuses")
+        repointed = copy.deepcopy(inventory)
+        [c for c in repointed["consumers"] if c["consumer"] == consumer["consumer"]][0].update(source="AS-EC-35",
+                                                                                           partition="computer")
+        report.ok(bool(companion_failures(repointed, ps_rows, sp_rows, registry=storage_registry)),
+                  label + " repointed to the pending Computer registration fails acceptance")
+    unpending = copy.deepcopy(inventory)
+    [r for r in unpending["registrations"] if r["id"] == "AS-EC-35"][0]["status"] = "enabled"
+    report.ok(bool(companion_failures(unpending, ps_rows, sp_rows, registry=storage_registry)),
+              "AS-EC-35 enabled while its physical registration is pending fails acceptance")
     unclassified = copy.deepcopy(inventory)
     unclassified["producers"].append({"producer": "unregistered producer", "registrations": []})
-    report.ok(bool(companion_failures(unclassified, ps_rows, sp_rows)), "an unclassified producer fails")
+    report.ok(bool(companion_failures(unclassified, ps_rows, sp_rows, registry=storage_registry)),
+              "an unclassified producer fails")
     stray = copy.deepcopy(inventory)
-    stray["consumers"].append({"consumer": "stray copy", "source": "AS-EC-99"})
-    report.ok(bool(companion_failures(stray, ps_rows, sp_rows)), "a copy traced to no enabled source fails")
+    stray["consumers"].append({"consumer": "stray copy", "source": "AS-EC-99", "partition": "project"})
+    report.ok(bool(companion_failures(stray, ps_rows, sp_rows, registry=storage_registry)),
+              "a copy traced to no enabled source fails")
+    application_only = [cells if cells[0] != "AS-EC-24" else
+                        [cells[0], "application store of storage_instance_id and server_id",
+                         "permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 "
+                         "object in the SP-337 content-addressed store", cells[3], cells[4]] for cells in sp_rows]
+    report.ok(("partition_unregistered", "AS-EC-24", "project") in
+              companion_failures(inventory, ps_rows, application_only, registry=storage_registry),
+              "AS-EC-24 without its SP-353 Project denial partition fails acceptance")
+    no_project = copy.deepcopy(rows["AS-EC-24"])
+    no_project["partitions"] = [p for p in no_project["partitions"] if p["scope"] != "project"]
+    report.refused(lambda: tier_partition(no_project, "project.readable"), "partition_unregistered",
+                   "a Project denial cannot resolve without its registered partition")
+
+
+def check_join_mutations(report, inventory, joins, row, tier, rows):
+    name = row["id"]
+    label = f"{name} {tier}"
+    key = (name, tier)
+    other = [r for r in inventory["registrations"] if r["id"] != name and r["status"] == "enabled"][0]
+    other_key = (other["id"], "readable")
+
+    def attempt(change):
+        changed = copy.deepcopy(joins)
+        change(changed)
+        return lambda: resolve_companion(inventory, changed, row, tier)
+
+    report.refused(attempt(lambda j: j["store"].pop(j["snapshots"][key]["evidence_ref"])), "evidence_missing",
+                   label + " evidence removed")
+    report.refused(attempt(lambda j: j["snapshots"].pop(key)), "storage_binding_missing", label + " storage binding removed")
+    report.refused(attempt(lambda j: j["owners"].pop(key)), "owner_record_missing", label + " owner record removed")
+
+    def swap(j):
+        j["snapshots"][key] = copy.deepcopy(j["snapshots"][other_key])
+        j["owners"][key]["snapshot_ref"] = K.H(K.stored_bytes(j["snapshots"][key]))
+
+    report.refused(attempt(swap), "registration_mismatch", label + " evidence and storage binding swapped with "
+                   + other["id"])
+
+    def repoint(j):
+        j["snapshots"][key]["evidence_ref"] = j["snapshots"][other_key]["evidence_ref"]
+
+    report.refused(attempt(repoint), "storage_binding_mismatch", label + " storage binding repointed to other evidence")
+
+    def reorder(j):
+        first = j["log"].index(["evidence", name, tier])
+        last = j["log"].index(["owner", name, tier])
+        j["log"][first], j["log"][last] = j["log"][last], j["log"][first]
+
+    report.refused(attempt(reorder), "commit_order", label + " owner record committed before its evidence")
+
+    def wrong_partition(j):
+        j["snapshots"][key]["record"] = "permission_snapshot_record.other"
+        j["owners"][key]["snapshot_ref"] = K.H(K.stored_bytes(j["snapshots"][key]))
+
+    report.refused(attempt(wrong_partition), "partition_mismatch", label + " storage binding in an unregistered partition")
+
+    def wrong_key(j):
+        j["owners"][key]["key"] = j["owners"][other_key]["key"]
+
+    report.refused(attempt(wrong_key), "key_map_mismatch", label + " owner record with another key")
 
 
 def run(root):
