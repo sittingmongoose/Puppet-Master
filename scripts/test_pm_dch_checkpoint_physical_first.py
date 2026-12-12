@@ -2,6 +2,7 @@ import copy
 import importlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,14 @@ EXCLUSIONS = "pm_event_datetime_exclusions.json"
 TEMP_ROOT_ENV = "PM_KIT_TEMP_ROOT"
 TEMP_ROOT_DEFAULT = Path.home() / ".cache" / "pm-worknode-temp"
 TEMP_TREES_BYTES = 6 * 1024 ** 3
+
+
+def pinned_commit(ref):
+    if type(ref) is not str or re.fullmatch(r"[0-9a-f]{7,40}", ref) is None:
+        raise ValueError("a tree is built from a commit object name of 7 to 40 lowercase hex digits, not %r: a "
+                         "moving ref such as origin/main, main or HEAD would build whatever it points at when the "
+                         "call runs" % (ref,))
+    return ref
 
 
 def temp_root(needed=TEMP_TREES_BYTES):
@@ -62,7 +71,7 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
     @classmethod
     def _checkout(cls, name="tree", repo=None, ref=None):
         repo = REPO if repo is None else Path(repo)
-        ref = cls.pinned_ref if ref is None else ref
+        ref = pinned_commit(cls.pinned_ref if ref is None else ref)
         dest = cls.scratch / name
         argv = ["git", "-c", "safe.directory=" + str(repo), "-C", str(repo),
                 "worktree", "add", "--detach", str(dest), ref]
@@ -170,6 +179,17 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
         self.assertEqual(PIN, self._git(self.root, "rev-parse", "HEAD"))
         self.assertIn(PIN, self.git_argvs["tree"])
         self.assertNotIn("origin/main", self.git_argvs["tree"])
+
+    def test_the_default_ref_is_a_commit_not_a_branch(self):
+        self.assertRegex(type(self).pinned_ref, r"\A[0-9a-f]{40}\Z")
+        self.assertEqual(PIN, type(self).pinned_ref)
+
+    def test_a_moving_ref_is_refused_not_built(self):
+        for ref in ("origin/main", "main", "HEAD", "HEAD~1", "@", ""):
+            with self.assertRaises(ValueError, msg=ref):
+                self._checkout("moving", ref=ref)
+            self.assertNotIn("moving", self.git_argvs, ref)
+        self.assertFalse((self.scratch / "moving").exists())
 
     def test_a_moved_main_does_not_change_the_built_tree(self):
         fake = Path(self.scratch) / "moving-main"

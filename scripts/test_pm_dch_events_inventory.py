@@ -2,6 +2,7 @@ import copy
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -31,6 +32,14 @@ REQUIRES = "requires a date-time validator"
 TEMP_ROOT_ENV = "PM_KIT_TEMP_ROOT"
 TEMP_ROOT_DEFAULT = Path.home() / ".cache" / "pm-worknode-temp"
 TEMP_TREES_BYTES = 9 * 1024 ** 3
+
+
+def pinned_commit(ref):
+    if type(ref) is not str or re.fullmatch(r"[0-9a-f]{7,40}", ref) is None:
+        raise ValueError("a tree is built from a commit object name of 7 to 40 lowercase hex digits, not %r: a "
+                         "moving ref such as origin/main, main or HEAD would build whatever it points at when the "
+                         "call runs" % (ref,))
+    return ref
 
 
 def temp_root(needed=TEMP_TREES_BYTES):
@@ -156,9 +165,12 @@ class DchInventoryTests(unittest.TestCase):
         self.assertEqual(module.validate_inventory(inventory, root), [])
 
     @classmethod
-    def _checkout(cls, name, ref="origin/main"):
+    def _checkout(cls, name, ref=None):
+        ref = pinned_commit(ref)
         cls.checkout_names = getattr(cls, "checkout_names", [])
         cls.checkout_names.append(name)
+        cls.checkout_argvs = getattr(cls, "checkout_argvs", {})
+        cls.checkout_argvs[name] = ref
         dest = cls.scratch / name
         subprocess.run(["git", "-c", "safe.directory=" + str(REPO), "-C", str(REPO),
                         "worktree", "add", "--detach", str(dest), ref],
@@ -351,6 +363,35 @@ class DchInventoryTests(unittest.TestCase):
 
     def test_the_suite_builds_one_base_tree_per_run(self):
         self.assertEqual(["tree"], [name for name in self.checkout_names if name != "batch"])
+
+    @staticmethod
+    def _head(root):
+        return subprocess.run(["git", "-c", "safe.directory=" + str(root), "-C", str(root), "rev-parse", "HEAD"],
+                              check=True, capture_output=True, text=True, timeout=120).stdout.strip()
+
+    def test_a_bare_checkout_refuses_at_once(self):
+        names, argvs = list(self.checkout_names), dict(self.checkout_argvs)
+        try:
+            with self.assertRaises(ValueError) as caught:
+                self._checkout("bare")
+            self.assertIn("commit object name", str(caught.exception))
+            self.assertEqual(names, self.checkout_names)
+            self.assertEqual(argvs, self.checkout_argvs)
+            self.assertFalse((self.scratch / "bare").exists())
+        finally:
+            type(self).checkout_names, type(self).checkout_argvs = names, argvs
+
+    def test_a_moving_ref_is_refused_not_built(self):
+        names = list(self.checkout_names)
+        for ref in ("origin/main", "main", "HEAD", "HEAD~1", "@", "", "0f9c7f57^{commit}"):
+            with self.assertRaises(ValueError, msg=ref):
+                self._checkout("moving", ref)
+            self.assertEqual(names, self.checkout_names, ref)
+            self.assertFalse((self.scratch / "moving").exists(), ref)
+
+    def test_a_commit_still_builds_the_tree(self):
+        self.assertEqual(BASE, self.checkout_argvs["tree"])
+        self.assertEqual(BASE, self._head(self.root))
 
 
 def landing_inventory():
