@@ -126,8 +126,8 @@ def registry():
 
 
 class Checks:
-    def __init__(self):
-        reg, self.dependency_refusals = installed_registry()
+    def __init__(self, manifest=None, source=None):
+        reg, self.dependency_refusals = installed_registry(manifest, source)
         reader = c.load(PLANS / 'goal_created_reader_contracts.schema.json')['$id']
         contracts = c.load(PLANS / 'goal_runtime_contracts.schema.json')
 
@@ -530,12 +530,12 @@ def pointer(value, path):
     return value
 
 
-def read(world):
+def read(world, k=None):
     """SP-298 storage.goal_created.current_read.v1 over one complete world; returns refusal rows."""
-    k = checks()
+    k = checks() if k is None else k
     g = c.Gates()
     request = world['request']
-    errors = k.read_request(request)
+    errors = set(k.dependency_refusals) or k.read_request(request)
     if errors:
         return errors
     resources = world['resources']
@@ -920,8 +920,31 @@ def plain_schema(value):
     return value
 
 
-def installed_registry(manifest=None, source=repository_bytes):
-    installed, refusals = dependency_install(manifest, source)
+def unresolved_requirements(graph):
+    graph = graph.crawl()
+    refusals = set()
+    for uri in graph:
+        document = graph[uri].contents
+        resolver = graph.resolver(uri).in_subresource(graph[uri])
+        stack = [document]
+        while stack:
+            value = stack.pop()
+            if isinstance(value, dict):
+                if value is not document and isinstance(value.get('$id'), str):
+                    continue
+                if isinstance(value.get('$ref'), str):
+                    try:
+                        resolver.lookup(value['$ref'])
+                    except Unresolvable:
+                        refusals.add('goal.created/reader/install/unresolved/' + value['$ref'])
+                stack.extend(value.values())
+            elif isinstance(value, list):
+                stack.extend(value)
+    return sorted(refusals)
+
+
+def installed_registry(manifest=None, source=None):
+    installed, refusals = dependency_install(manifest, repository_bytes if source is None else source)
     graph = registry()
     resolver = graph.resolver()
     added = []
@@ -933,7 +956,8 @@ def installed_registry(manifest=None, source=repository_bytes):
             continue
         if plain_schema(present) != plain_schema(document):
             refusals.append('goal.created/reader/install/conflict/' + uri)
-    return graph.with_resources(added), refusals
+    graph = graph.with_resources(added)
+    return graph, refusals + unresolved_requirements(graph)
 
 
 # --------------------------------------------------------------------------- source

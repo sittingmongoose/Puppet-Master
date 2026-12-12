@@ -1945,13 +1945,15 @@ def check_goal_reader_install(report, fx, root):
     cases = (
         ("other edition", edition, source, ["goal.created/reader/install/dependencies/edition"], False),
         ("changed bytes under the old pin", manifest, bytes_for({approval["source"]: widened_bytes}),
-         ["goal.created/reader/install/dependency/" + approval["logical_resource"]], False),
+         ["goal.created/reader/install/dependency/" + approval["logical_resource"], spec["required_lookup_refusal"]], False),
         ("swapped same-URI resource", swapped, bytes_for({approval["source"]: other_bytes}),
-         ["goal.created/reader/install/dependency/" + approval["logical_resource"]], False),
+         ["goal.created/reader/install/dependency/" + approval["logical_resource"], spec["required_lookup_refusal"]], False),
         ("second same-identity row", duplicate, source,
          ["goal.created/reader/install/dependency/" + approval["logical_resource"]], True),
-        ("guessed alias", moved_alias, source, [], "logical"),
-        ("row omitted", cut, source, [], False),
+        ("guessed alias", moved_alias, source, [spec["required_lookup_refusal"]], "logical"),
+        ("row omitted", cut, source, [spec["required_lookup_refusal"]], False),
+        ("approval bytes unavailable", manifest, bytes_for({approval["source"]: b""}),
+         ["goal.created/reader/install/dependency/" + approval["logical_resource"], spec["required_lookup_refusal"]], False),
         ("embedded digest", embedded, source,
          ["goal.created/reader/install/embedded/" + manifest["embedded_resources"][0]["retrieval_uri"]], True),
         ("conflicting copy of an old graph resource", conflict, bytes_for({runtime["source"]: changed_runtime_bytes}),
@@ -1966,6 +1968,14 @@ def check_goal_reader_install(report, fx, root):
             report.equal([logical_found, alias_found], [True, False], "manifest " + label + " binds only the declared alias")
         else:
             report.equal(alias_found and logical_found, resolves, "manifest " + label + " key lookup")
+    world = G.reader_world()
+    report.equal(G.read(world), set(), "reader read positive under the default installed graph")
+    report.equal(G.read(world, G.Checks(manifest, source)), set(), "reader read positive under the stored manifest and bytes")
+    for label, document, reader, extra, resolves in cases:
+        refused = G.read(world, G.Checks(document, reader))
+        report.equal(refused, set(G.installed_registry(document, reader)[1]),
+                     "reader read with " + label + " returns exactly the installation refusals before normal processing")
+        report.ok(bool(refused), "reader read with " + label + " is refused")
     registry, refused = G.installed_registry(widened_pinned, bytes_for({approval["source"]: widened_bytes}))
     widened_key = Draft202012Validator({"$ref": spec["snapshot_lookups"][0]}, registry=registry)
     report.ok(widened_key.is_valid("a" * 300), "a repinned widened resource is the one the snapshot key reads")
