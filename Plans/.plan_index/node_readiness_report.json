@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-12T14:21:00Z",
+  "generated_at_utc": "2026-12-12T14:56:02Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -48013,7 +48013,7 @@
       {
         "actual": "331a0946fe09c9e5fbea9ef807efd1b382c0daba49113137b1a658c4251751ef",
         "error": "pnc019_source_hash_stale",
-        "expected": "aa6be0ed876d2d24a8e674d16615c3a8e847c4196cce0ea06757ec27a7a217ed",
+        "expected": "4beed25a52a1d96a8a1620193e06ddf648e25c80bdfff97216a4bc01f10c237c",
         "source_path": "Plans/storage_value_registry.json"
       },
       {

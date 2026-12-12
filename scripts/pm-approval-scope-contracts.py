@@ -2792,6 +2792,7 @@ def route_outcome(call):
 
 
 OPERATION_FAMILY = "permission_snapshot_record_project_operation"
+SNAPSHOT_FAMILY = "permission_snapshot_record"
 OPERATION_SNAPSHOT = "permission_snapshot_record.project_operation.v1"
 
 
@@ -2877,12 +2878,22 @@ def recover_by_join(registry, family, inventory, stores, row, tier, project_id, 
     return recover_operation(registry, family, inventory, stores, row, tier, project_id, value)
 
 
-def operation_family_failures(root, family, application):
+def operation_family_failures(root, family, application, profiles=None):
     failures = []
     registry = load_json(root, STORAGE_REGISTRY)
     registry["families"] = [family if f["family_id"] == family["family_id"] else f for f in registry["families"]]
+    if profiles is not None:
+        registry["storage_profile"]["family_profiles"] = profiles
     if not Draft202012Validator(load_json(root, "Plans/storage_value_registry.schema.json")).is_valid(registry):
         failures.append(("family_schema_invalid",))
+    profiles = registry["storage_profile"]["family_profiles"]
+    profile = profiles.get(family["family_id"])
+    if profile is None:
+        failures.append(("family_profile_missing",))
+    else:
+        for field in ("redb_file", "storage_group", "encoding_target", "max_value_bytes"):
+            if profile.get(field) != profiles[SNAPSHOT_FAMILY][field]:
+                failures.append(("family_profile_differs", field))
     for field in ("storage_kind", "status", "encoding", "retention_policy_ref", "recovery_disposition", "migration_disposition",
                   "restore_disposition"):
         if family[field] != application[field]:
@@ -2904,7 +2915,7 @@ def check_operation_family(report, root, inventory, registry, family):
     application = [f for f in load_json(root, STORAGE_REGISTRY)["families"]
                    if f["family_id"] == "permission_snapshot_record_application"][0]
     report.equal(operation_family_failures(root, family, application), [],
-                 "the node-free Project snapshot family validates as a Storage family with the application family's restore class")
+                 "the node-free Project snapshot family validates as a profiled Storage family with the application family's restore class")
     unfenced = copy.deepcopy(family)
     unfenced["restore_disposition"]["mutation_fence_on_unresolved"] = False
     report.ok(("family_disposition_differs", "restore_disposition") in operation_family_failures(root, unfenced, application),
@@ -2913,6 +2924,14 @@ def check_operation_family(report, root, inventory, registry, family):
     unschema["encoding"] = "unregistered_encoding"
     report.ok(("family_schema_invalid",) in operation_family_failures(root, unschema, application),
               "a node-free Project snapshot family outside the registry schema fails")
+    profiles = load_json(root, STORAGE_REGISTRY)["storage_profile"]["family_profiles"]
+    unprofiled = {name: value for name, value in profiles.items() if name != family["family_id"]}
+    report.ok(("family_profile_missing",) in operation_family_failures(root, family, application, unprofiled),
+              "a node-free Project snapshot family without a storage profile fails")
+    regrouped = copy.deepcopy(profiles)
+    regrouped[family["family_id"]]["storage_group"] = "runs_and_goals"
+    report.ok(("family_profile_differs", "storage_group") in operation_family_failures(root, family, application, regrouped),
+              "a node-free Project snapshot family outside the Project snapshot storage group fails")
     unkeyed = copy.deepcopy(family)
     unkeyed["key_shape"] = unkeyed["key_shape"].replace("{hex(owner_namespace)}", "{hex(owner_scope)}")
     report.ok(("key_field_missing", "owner_scope") in operation_family_failures(root, unkeyed, application),

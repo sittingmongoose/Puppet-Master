@@ -314469,6 +314469,13 @@
         "encoding_note": "unchanged",
         "max_value_bytes": 16384
       },
+      "permission_snapshot_record_project_operation": {
+        "redb_file": "canonical",
+        "storage_group": "projects_and_sources",
+        "encoding_target": "messagepack_canonical",
+        "encoding_note": "New Permissions-owned node-free Project counterpart of permission_snapshot_record_application (SP-353); same canonical group, codec and 16384-byte value ceiling as permission_snapshot_record (SP-340).",
+        "max_value_bytes": 16384
+      },
       "provider_dispatch_admission_receipt": {
         "redb_file": "canonical",
         "storage_group": "coordination_and_storage",
