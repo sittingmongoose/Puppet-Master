@@ -33,6 +33,7 @@ from pm_event_numbers import (EVENT_VALUE, FrozenRecipe, JsonNumber, OriginalBin
                               Refusal, RetainedDispatcher, current_integer, decode_storage_value, full_value_commitment,
                               producer_semantic_digest, qualified_jcs, storage_value_bytes)
 from pm_event_datetime import datetime_validator
+import pm_approval_scope_resources as approval_scope
 from pm_runtime_artifact_guard_cases import accepted as guard_accepted, cases as guard_cases
 from pm_runtime_artifact_round8_cases import observation_source
 
@@ -418,7 +419,23 @@ DATETIME_RESOURCES = {
     'https://puppetmaster.local/schemas/event_append_receipt_contracts/2.0.0': 'Plans/event_append_receipt_contracts.schema.json',
     'https://puppetmaster.local/schemas/event_record_index_checkpoint/1.0.0/schema.json': 'Plans/event_record_index_checkpoint.schema.json',
     'https://puppetmaster.local/Plans/shared_integration_runtime.schema.json': 'Plans/shared_integration_runtime.schema.json',
+    approval_scope.HTTPS_ALIAS: approval_scope.SHARED_PATH,
+    approval_scope.LOGICAL_ID: approval_scope.SHARED_PATH,
 }
+_APPROVAL_SCOPE_REGISTRY = None
+
+
+def approval_scope_registry():
+    global _APPROVAL_SCOPE_REGISTRY
+    if _APPROVAL_SCOPE_REGISTRY is None:
+        _APPROVAL_SCOPE_REGISTRY = approval_scope.with_shared()
+    return _APPROVAL_SCOPE_REGISTRY
+
+
+def shared_registry_kwargs(*schemas):
+    if any(schema is not None and approval_scope.shared_refs(schema) for schema in schemas):
+        return {'registry': approval_scope_registry()}
+    return {}
 _DATETIME_REGISTRY = None
 _DATETIME_VALIDATORS = {}
 
@@ -471,13 +488,15 @@ class TableValidator:
         self.schema = schema
         self.validation = validation
         checker = stock_format_checker()
-        self.structural = Draft202012Validator(base, format_checker=checker)
+        shared = shared_registry_kwargs(base)
+        self.structural = Draft202012Validator(base, format_checker=checker, **shared)
         self.datetime = shared_datetime_validator(base if datetime_base is None else datetime_base, definition)
-        self.integer_slot = INTEGER_SLOT_VALIDATOR(base) if validation == CURRENT_WRITER else None
-        self.lf_value = LF_VALUE_VALIDATOR(base, format_checker=checker)
-        self.lf_key = LF_KEY_VALIDATOR(base, format_checker=checker)
-        self.lf_both = LF_BOTH_VALIDATOR(base, format_checker=checker)
-        self.overlay = None if overlaid is None else Draft202012Validator(overlaid, format_checker=checker)
+        self.integer_slot = INTEGER_SLOT_VALIDATOR(base, **shared) if validation == CURRENT_WRITER else None
+        self.lf_value = LF_VALUE_VALIDATOR(base, format_checker=checker, **shared)
+        self.lf_key = LF_KEY_VALIDATOR(base, format_checker=checker, **shared)
+        self.lf_both = LF_BOTH_VALIDATOR(base, format_checker=checker, **shared)
+        self.overlay = None if overlaid is None else Draft202012Validator(
+            overlaid, format_checker=checker, **shared_registry_kwargs(overlaid))
         self.overlay_phase = () if overlaid is None else ('schema.overlay',)
         self.agreement = AGREEMENT_PHASES.get(schema.get('$id'), ()) if validation == CURRENT_WRITER else ()
 
@@ -832,9 +851,15 @@ def frozen_resource_manifest(row):
     head's schema bytes as the frozen resources of each modelled edition.
     """
     digest = hashlib.sha256()
-    for path in ('Plans/event_record.schema.json', 'Plans/event_append_receipt_contracts.schema.json', row['payload_schema_ref']):
+    paths = ['Plans/event_record.schema.json', 'Plans/event_append_receipt_contracts.schema.json', row['payload_schema_ref']]
+    if approval_scope.shared_refs(load(row['payload_schema_ref'])):
+        paths.append(approval_scope.SHARED_PATH)
+    for path in paths:
         data = (ROOT / path).read_bytes()
         digest.update(struct.pack('>I', len(path)) + path.encode('utf-8') + struct.pack('>Q', len(data)) + data)
+    if approval_scope.SHARED_PATH in paths:
+        for name in approval_scope.RETRIEVAL_NAMES:
+            digest.update(struct.pack('>I', len(name)) + name.encode('utf-8'))
     return digest.hexdigest()
 
 

@@ -114,8 +114,7 @@
           "minLength": 1
         },
         "approval_scope_key": {
-          "type": "string",
-          "minLength": 1
+          "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
         },
         "blocked_sequence": {
           "type": "integer",

@@ -5791,9 +5791,7 @@
           "maxLength": 256
         },
         "approval_scope_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
         },
         "requesting_context": {
           "type": "object",

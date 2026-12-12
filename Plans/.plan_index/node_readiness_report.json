@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-12T00:53:30Z",
+  "generated_at_utc": "2026-12-12T01:59:14Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -47999,6 +47999,12 @@
     "executable_lifecycle_certification_complete": false,
     "executable_lifecycle_certification_failures": [
       {
+        "actual": "79b7296860794b3671eb7a1b94d17c6504bd76f796c5ea73a493cc64fa5142b9",
+        "error": "pnc019_source_hash_stale",
+        "expected": "18166b1e09281b39cae97a1a495aa22af0788bd546d12fef33907c7ee81a7ba2",
+        "source_path": "Plans/execution_unit_context.schema.json"
+      },
+      {
         "actual": "44247285353ed0909cf0b553a81f33a4e4c8760f80e88fb30512a25ae1de2eb6",
         "error": "pnc019_source_hash_stale",
         "expected": "6e419e65f2c0b79899d8652bda2f1830fbf7f9cde5ee9f5a9d439d1163159aa5",
@@ -48007,7 +48013,7 @@
       {
         "actual": "331a0946fe09c9e5fbea9ef807efd1b382c0daba49113137b1a658c4251751ef",
         "error": "pnc019_source_hash_stale",
-        "expected": "6ad71ecd5465cc3ef84e363a7c79ed23a630ae7a54383576aa7a4a7c7d9f55f8",
+        "expected": "52883cad72080d187b5e41ebcfdda648aaa3047da9ec265f34f6eace11e7f2e5",
         "source_path": "Plans/storage_value_registry.json"
       },
       {
@@ -48047,6 +48053,12 @@
         "source_path": "Plans/Wiring_Matrix.production.json"
       },
       {
+        "actual": "0106909d0aa894a29da3cccb6d3e0d083240ce4f3f946a1667480c0a08d6ae17",
+        "error": "pnc019_source_hash_stale",
+        "expected": "4f66d377a812f342724e462f2697225e5f7b86e197208be88a8d7a2102c3b8a6",
+        "source_path": "scripts/pm-pnc019-certification-harness.py"
+      },
+      {
         "actual": "c21829ffb0abee7452f61a6402ee5b3632bf9db9301eb2a6926fa5435c5c0ec6",
         "error": "pnc019_source_hash_stale",
         "expected": "9bd023918606df7861c38a7ffed4e7482b06d77cae3f25442591656abc6909a1",
@@ -48072,6 +48084,50 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/dt_event_contracts.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/event_payloads/w3f/discovery_backpressure.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/event_payloads/w3f/discovery_candidates_returned.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/event_payloads/w3f/discovery_disabled.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/event_payloads/w3f/discovery_fallback.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/event_payloads/w3f/discovery_invoked.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/event_payloads/w3f/discovery_selected.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/event_payloads/w3f/discovery_unsupported.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/event_payloads/w3f/discovery_verified.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/execution_unit_context.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/runtime_artifact_hitl_approval.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/settings_system_contracts.schema.json"
       },
       {
@@ -48084,12 +48140,20 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/storage_value_registry.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/usage-feature.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/web_operation_contracts.schema.json"
       },
       {
         "edition_sha256": "dfe8cd1f8d9f413e23da0bfc0201368b5a8db15cb71b2ed6279237486826ced8",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "fce6e6bb40d2392b21d827a528d3f552591868970de740f13e184135221fc527"
+        "recomputed_sha256": "24b1525cb13fc59e965ca87af1900cd5c69234b12838cba9d840fcf85a84cb1c"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49062,7 +49126,7 @@
         ]
       },
       {
-        "count": 1243,
+        "count": 1280,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {

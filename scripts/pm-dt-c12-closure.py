@@ -135,6 +135,7 @@ def main():
         ROOT/'Plans/dt_event_contracts.schema.json', ROOT/'Plans/dt_event_contracts.json',
         ROOT/'Plans/dt_event_contract_fixtures.json', ROOT/'Plans/event_record.schema.json', ROOT/'Plans/dt_checkpoint_source_constraints.json']
     sources.append(ROOT/'Plans/event_append_receipt_contracts.schema.json')
+    sources += [ROOT/'Plans/approval_scope_contracts.schema.json', ROOT/'scripts/pm_approval_scope_resources.py']
     write('source-pins.json', {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(sources)})
     result = dict(status='pass' if not failures else 'fail', families=len(inputs['contracts']), schema=schema,
         mutation_kills=sum(r['status']=='KILLED' for r in ledger), controls=sum(r['status']=='CONTROL' for r in ledger),

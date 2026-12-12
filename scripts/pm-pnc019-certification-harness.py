@@ -47,6 +47,8 @@ def _load_pnc019_currentness():
 
 
 _pnc019_currentness = _load_pnc019_currentness()
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pm_approval_scope_resources as approval_scope  # noqa: E402
 REQUIRED_PNC019_SOURCE_HASH_PATHS = _pnc019_currentness.REQUIRED_PNC019_SOURCE_HASH_PATHS
 pnc019_event_authority_clearance_failures = _pnc019_currentness.pnc019_event_authority_clearance_failures
 
@@ -222,6 +224,8 @@ def json_pointer_escape(token: str) -> str:
 
 
 def resolve_local_schema_ref(root_schema: dict[str, Any], ref: str) -> Any:
+    if approval_scope.is_shared_ref(ref):
+        return approval_scope.external_target(ref)
     if not ref.startswith("#/"):
         raise ValueError(f"unsupported non-local schema ref: {ref}")
     current: Any = root_schema
@@ -306,10 +310,21 @@ def draft202012_schema_failures(instance: Any, schema: Any, *, path_label: str) 
             if isinstance(enum, list) and value not in enum:
                 fail(pointer, "enum", {"allowed": enum, "actual": value})
 
+        if "not" in node:
+            before = len(failures)
+            validate_node(value, node["not"], pointer)
+            negated_matched = len(failures) == before
+            del failures[before:]
+            if negated_matched:
+                fail(pointer, "not", {"actual": value})
+
         if isinstance(value, str):
             min_length = node.get("minLength")
             if isinstance(min_length, int) and len(value) < min_length:
                 fail(pointer, "minLength", {"minLength": min_length})
+            max_length = node.get("maxLength")
+            if isinstance(max_length, int) and len(value) > max_length:
+                fail(pointer, "maxLength", {"maxLength": max_length})
             pattern = node.get("pattern")
             if isinstance(pattern, str) and re.search(pattern, value) is None:
                 fail(pointer, "pattern", {"pattern": pattern, "actual": value})

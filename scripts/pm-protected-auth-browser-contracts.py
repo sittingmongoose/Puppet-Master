@@ -9,12 +9,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pm_approval_scope_resources as approval_scope  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,7 +61,9 @@ def offline_schema_registry() -> Registry:
         retrieve=lambda uri: (_ for _ in ()).throw(
             ValueError(f"unregistered schema URI: {uri}")
         )
-    ).with_resource(expansion_uri, Resource.from_contents(expansion))
+    ).with_resource(expansion_uri, Resource.from_contents(expansion)).with_resources(
+        approval_scope.shared_resources()
+    )
 
 
 def definition_validator(

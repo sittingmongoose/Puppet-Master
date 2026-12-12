@@ -3,6 +3,14 @@
   "status": "PREPARED_WITHOUT_ADMISSION",
   "resources": [
     {
+      "id": "pm.approval_scope_contracts.v1",
+      "aliases": [
+        "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json"
+      ],
+      "path": "Plans/approval_scope_contracts.schema.json",
+      "sha256": "130f95b7f3313d13db3a547c675cc417291cc313ea6604f074f3c2e62419ea66"
+    },
+    {
       "id": "https://puppetmaster.local/schemas/event_append_receipt_contracts/2.0.0",
       "aliases": [
         "https://puppetmaster.local/schemas/event_append_receipt_contracts/2.0.0"
@@ -74,7 +82,7 @@
       "id": "https://puppetmaster.local/schemas/goal_lifecycle_host/1.0.0/contracts.schema.json",
       "aliases": [],
       "path": "Plans/goal_lifecycle_host_contracts/schemas/contracts.schema.json",
-      "sha256": "52db9733be0e433809a5c7ea8913742f4f9eaa2ea7fcf021e0b17034c61d6b5c"
+      "sha256": "b6436c14dc72e1b0a87d80adf3e71f386cb26ee4e2312050e2422e4f77e0f4cf"
     },
     {
       "id": "pm.shared_integration_runtime.command_contracts.schema.v1",

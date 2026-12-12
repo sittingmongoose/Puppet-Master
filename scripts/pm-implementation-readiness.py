@@ -2635,7 +2635,19 @@ def json_pointer_escape(token: str) -> str:
     return token.replace("~", "~0").replace("/", "~1")
 
 
+def approval_scope_resources():
+    scripts_dir = str(Path(__file__).resolve().parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import pm_approval_scope_resources
+
+    return pm_approval_scope_resources
+
+
 def resolve_local_schema_ref(root_schema: dict[str, Any], ref: str) -> Any:
+    shared = approval_scope_resources()
+    if shared.is_shared_ref(ref):
+        return shared.external_target(ref)
     if not ref.startswith("#/"):
         raise ValueError(f"unsupported non-local schema ref: {ref}")
     current: Any = root_schema

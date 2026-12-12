@@ -17,7 +17,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import jsonschema
-from pm_executor_schema_refs import check_references, check_lane_schemas, reference_cases
+from pm_executor_schema_refs import check_references, check_lane_schemas, preflight_shared, reference_cases, validator_for
 from blake3 import blake3
 # Shared number rule (NUMRULE, gated at 58c2816ff3): CV-1100 current tokens/slots and qualified JCS,
 # SP-1100 physical bytes, SP-1101 authenticated original dispatch, and CV-1101's shared date-time predicate
@@ -514,8 +514,10 @@ def schema_validate(path, value, *, whole_schema_refs=True, phase='payload_schem
     schema = _load_schema(path)
     if whole_schema_refs:
         check_references(schema, path)
+    else:
+        preflight_shared(schema, path)
     with exact_integer_text():
-        error = next(iter(jsonschema.Draft202012Validator(schema, format_checker=strict_format_checker(profile)).iter_errors(value)), None)
+        error = next(iter(validator_for(schema, strict_format_checker(profile)).iter_errors(value)), None)
         message = '' if error is None else ': ' + error.message
     refuse(phase, {'schema_valid': error is None}, message)
 
@@ -1421,8 +1423,9 @@ def numeric_observation(value):
 def stock_schema_validate(path, value):
     """Isolated schema cases: the exact-end guard under the stock format checker (one table row)."""
     schema = _load_schema(path)
+    preflight_shared(schema, path)
     with exact_integer_text():
-        error = next(iter(jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker()).iter_errors(value)), None)
+        error = next(iter(validator_for(schema, jsonschema.FormatChecker()).iter_errors(value)), None)
         message = '' if error is None else ': ' + error.message
     refuse('payload_schema_stock', {'schema_valid': error is None}, message)
 

@@ -23,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pm_w3f_event_oracles as W  # noqa: E402
 import pm_w3f_cases_lib as L  # noqa: E402
+import pm_approval_scope_resources as A  # noqa: E402
 from pm_event_numbers import EVENT_VALUE, storage_value_bytes  # noqa: E402
 from jsonschema import Draft202012Validator  # noqa: E402
 
@@ -30,20 +31,31 @@ ROOT = W.ROOT
 OUT = ROOT / 'Plans' / W.FIXTURES
 CUSTODY_OUT = ROOT / 'Plans' / W.CUSTODY_FILE
 COVERAGE_OUT = ROOT / 'reports' / 'event-authority-20261105' / 'W3F-phase2-plan-coverage.json'
-RESOURCES = sorted(['Plans/event_record.schema.json', 'Plans/event_append_receipt_contracts.schema.json'] +
-                   [W.schema_file(f) for f in W.FAMILIES])
+PREVIOUS_RECIPE = 'w3f@1'
+PREVIOUS_RESOURCES = sorted(['Plans/event_record.schema.json', 'Plans/event_append_receipt_contracts.schema.json'] +
+                            [W.schema_file(f) for f in W.FAMILIES])
+RESOURCES = sorted(PREVIOUS_RESOURCES + [A.SHARED_PATH])
 OTHER = 'zz.other'
 
 POSITIVES, NEGATIVES, RECEIPTS = [], [], []
 BASES = {}
 
 
-def manifest():
+def manifest(recipe_id=W.CURRENT_RECIPE, names=None):
     profiles = {k: W.TIMESTAMP_PROFILES[k] for k in W.RECIPE_PROFILE_FIELDS}
-    return W.resource_manifest({n: hashlib.sha256((ROOT / n).read_bytes()).hexdigest() for n in RESOURCES}, profiles)
+    names = RESOURCES if names is None else names
+    return W.resource_manifest({n: hashlib.sha256(W.recipe_bytes(recipe_id, n)).hexdigest() for n in names}, profiles)
+
+
+def previous_manifest():
+    computed = manifest(PREVIOUS_RECIPE, PREVIOUS_RESOURCES)
+    if computed != W.frozen_bank()['recipes'][PREVIOUS_RECIPE]['resource_manifest_sha256']:
+        raise ValueError('the previous recipe no longer reproduces its sealed manifest')
+    return computed
 
 
 MANIFEST = None
+PREVIOUS_MANIFEST = None
 
 
 def seal(c, force=False, **kw):
@@ -176,8 +188,19 @@ def build_positives():
         resync(c)
         positive(fam + '/' + scope + '/append/pack-16385', c, [pid(fam, 'inline_size'), pid(fam, 'pack_custody')])
     family_variants()
-    install = {'family': W.FAMILIES[0], 'path': 'install', 'resources': {f: W.payload_schema(f) for f in W.FAMILIES}}
+    install = {'family': W.FAMILIES[0], 'path': 'install',
+               'resources': dict({f: W.payload_schema(f) for f in W.FAMILIES}, **{A.SHARED_PATH: W.current_shared()})}
     positive('install/all', install, [pid(f, 'refs_eager') for f in W.FAMILIES])
+    previous_recipe_positives()
+
+
+def previous_recipe_positives():
+    for fam in W.FAMILIES:
+        for scope in W.FAMILY_SPECS[fam][3]:
+            c = L.history_scenario(fam, scope)
+            special_original(c, 'previous-recipe')
+            positive(fam + '/' + scope + '/history/previous-recipe', c, [pid(fam, 'history_recipe')], seal_original=False)
+            seal(c, recipe=PREVIOUS_RECIPE, manifest=PREVIOUS_MANIFEST)
 
 
 def conflict_change(c):
@@ -1508,12 +1531,46 @@ def install_negatives():
             s.setdefault('$defs', {})['unused_branch'] = {'anyOf': [{'type': 'null'}, {'$ref': '#/$defs/absent_resource'}]}
         negative('install/neg/dangling-ref/' + f, 'install/all', 'install_refs', dang, [f + ':refs_eager'],
                  'a dangling reference in an unvisited branch refuses installation eagerly')
+    keyed = [f for f in W.FAMILIES if A.shared_refs(W.payload_schema(f))]
+    plan = [f + ':refs_eager' for f in keyed]
+
+    def shared_missing(c):
+        del c['resources'][A.SHARED_PATH]
+
+    def shared_wrong_identity(c):
+        c['resources'][A.SHARED_PATH]['$id'] = 'pm.approval_scope_contracts.v0'
+
+    def shared_pointer_missing(c):
+        del c['resources'][A.SHARED_PATH]['$defs']['approval_scope_key']
+
+    def shared_bad_meta(c):
+        c['resources'][A.SHARED_PATH]['$defs']['approval_scope_key']['minLength'] = 'one'
+
+    def shared_unused_dangling(c):
+        c['resources'][A.SHARED_PATH]['$defs']['unused_branch'] = {'anyOf': [{'type': 'null'}, {'$ref': '#/$defs/absent_resource'}]}
+    negative('install/neg/shared-missing', 'install/all', 'install_refs', shared_missing, plan,
+             'the shared approval scope resource is not installed: every discovery reference to it is unresolved')
+    negative('install/neg/shared-wrong-identity', 'install/all', 'install_refs', shared_wrong_identity, plan,
+             'a resource at the shared path with another identity is never bound to the registered names')
+    negative('install/neg/shared-pointer-missing', 'install/all', 'install_refs', shared_pointer_missing, plan,
+             'the installed shared resource lacks the approval_scope_key definition the references name')
+    negative('install/neg/shared-metaschema', 'install/all', 'install_metaschema', shared_bad_meta, plan,
+             'the installed shared resource is not a valid 2020-12 schema')
+    negative('install/neg/shared-dangling-ref', 'install/all', 'install_refs', shared_unused_dangling, plan,
+             'a dangling reference in an unvisited branch of the shared resource refuses installation eagerly')
+    for f in keyed:
+        def unbound_alias(c, f=f):
+            c['resources'][f]['properties']['approval_scope_key']['anyOf'][0]['$ref'] = (
+                'https://puppetmaster.example/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key')
+        negative('install/neg/unbound-alias/' + f, 'install/all', 'install_refs', unbound_alias, [f + ':refs_eager'],
+                 'a reference to an unregistered alias of the shared resource refuses installation (no retrieval)')
 
 
 def build():
-    global MANIFEST
+    global MANIFEST, PREVIOUS_MANIFEST
     POSITIVES.clear(); NEGATIVES.clear(); RECEIPTS.clear(); BASES.clear(); SPECIAL_SEALED.clear(); CORRUPT_SEALED.clear()
     MANIFEST = manifest()
+    PREVIOUS_MANIFEST = previous_manifest()
     build_positives()
     for fam in W.FAMILIES:
         for scope in W.FAMILY_SPECS[fam][3]:
@@ -1536,10 +1593,11 @@ def build():
               'full_value_profile': 'cv339.original_event_value_commitment.v1', 'local_source_profile': 'none',
               'payload_profile': 'sp337.inline_or_pack', 'resources': RESOURCES,
               'timestamp_profiles': {k: W.TIMESTAMP_PROFILES[k] for k in W.RECIPE_PROFILE_FIELDS}}
+    previous = dict(recipe, resources=PREVIOUS_RESOURCES)
     custody = {'schema_id': 'pm.w3f.original_custody.v1',
                'note': 'Static stand-in for Storage sealed write custody (SP-1101). One receipt per exact original; '
                        'readers never write it. Native custody NOT_RUN.',
-               'stores': [L.SID], 'recipes': {'w3f@1': recipe}, 'sealed_receipts': RECEIPTS}
+               'stores': [L.SID], 'recipes': {PREVIOUS_RECIPE: previous, W.CURRENT_RECIPE: recipe}, 'sealed_receipts': RECEIPTS}
     return fixtures, custody, schema_real
 
 

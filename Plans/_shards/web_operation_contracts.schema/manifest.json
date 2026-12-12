@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-06T03:18:29Z",
+  "generated_at_utc": "2026-12-12T01:55:22Z",
   "index_path": "Plans/_shards/web_operation_contracts.schema/00-index.md",
-  "index_sha256": "b70af095b14d988d78e10ab37e1ea28a35f14b58c04c7ed544c5847a7b6f585d",
+  "index_sha256": "94f39d971912ddd15cd9b262d1f512ac1636c870b060e08753f2b0ac80b2f73c",
   "manifest_path": "Plans/_shards/web_operation_contracts.schema/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Lines 1-200",
       "path": "Plans/_shards/web_operation_contracts.schema/001-lines-1-200.md",
-      "sha256": "4b2c0f4545e4fc206a19c5ce8a45ad92306ebc099b99f1352fd7f2aa2002ece5",
+      "sha256": "a6eb269dd2e56d6531e1edda3bfb22fbe583405e04057f13a021ec27ba23553b",
       "shard_id": "001",
       "source_line_end": 200,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Lines 201-400",
       "path": "Plans/_shards/web_operation_contracts.schema/002-lines-201-400.md",
-      "sha256": "6ce434c2647552a78c5fba9fc0f7bd49a112e6d8547e5d086901ed87088df56b",
+      "sha256": "7fc9108230007812fe2340b3816fba701f238866d086bc5f1b607bf5b4418db9",
       "shard_id": "002",
       "source_line_end": 400,
       "source_line_start": 201,
@@ -26,7 +26,7 @@
     {
       "heading": "Lines 401-600",
       "path": "Plans/_shards/web_operation_contracts.schema/003-lines-401-600.md",
-      "sha256": "6b383c304c9159db1016506be58b7e344efff90771b311bf131f8afea3e494f2",
+      "sha256": "1c7a29fe84ab665b2661c38ffd4dab7855a570b8d91e4754882f0800455ef0d6",
       "shard_id": "003",
       "source_line_end": 600,
       "source_line_start": 401,
@@ -35,7 +35,7 @@
     {
       "heading": "Lines 601-800",
       "path": "Plans/_shards/web_operation_contracts.schema/004-lines-601-800.md",
-      "sha256": "fe1545e09123a4a8c2d45bd590127bdccf1975a0ce181752481ec7dc30715b72",
+      "sha256": "daab2fd86c6e02fe9709e8a87bfa792703eaeec959fcab6016ba77b25e964d91",
       "shard_id": "004",
       "source_line_end": 800,
       "source_line_start": 601,
@@ -44,7 +44,7 @@
     {
       "heading": "Lines 801-964",
       "path": "Plans/_shards/web_operation_contracts.schema/005-lines-801-964.md",
-      "sha256": "dd654301dc8de975ec38b65b8ac3703b66b4c6bdb2b0663faa34810d96786909",
+      "sha256": "c9b7b71ce38c1415a62541dfeb73ce206784821eb68cac8ec006d5ca44faa15f",
       "shard_id": "005",
       "source_line_end": 964,
       "source_line_start": 801,
@@ -54,6 +54,6 @@
   "source": {
     "line_count": 964,
     "path": "Plans/web_operation_contracts.schema.json",
-    "sha256": "605f388bdd33773b95ef8cc81688d6297d3511d9a821fd69ee2c6de6c7c24aad"
+    "sha256": "4bc3be2479a309f537e132e8f5428a6bc806244ba4d06bbb5ae4d2f5521d0d1c"
   }
 }

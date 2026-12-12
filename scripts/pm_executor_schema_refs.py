@@ -11,6 +11,8 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable, NoSuchResource
 from referencing.jsonschema import DRAFT202012
 
+import pm_approval_scope_resources as A
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -129,6 +131,42 @@ def _check_reference_graph(text, schema_path):
 
         walk(document, registry.resolver(uri), '')
     return count
+
+
+def preflight_shared(schema, schema_path):
+    from pm_executor_event_semantics import refuse
+    refs = A.shared_refs(schema)
+    if not refs:
+        return 0
+    try:
+        document = A.shared_document()
+    except (OSError, ValueError):
+        document = None
+    if document is not None:
+        check_document(document)
+    for ref in refs:
+        try:
+            target, resolves = (A.external_target(ref, document=document), True) if document is not None else (None, False)
+        except A.SharedResourceRefused:
+            target, resolves = None, False
+        refuse('schema_reference', {'resolves': resolves, 'target_type': type(target).__name__ if resolves else None},
+               message={'SR02_ref_resolves': f'unresolved schema $ref at {schema_path}: {ref}',
+                        'SR03_ref_target': f'non-schema $ref target at {schema_path}: {ref}'})
+    return len(refs)
+
+
+@lru_cache(maxsize=8)
+def _shared_registry(digest):
+    document = A.shared_document()
+    if A.shared_sha256() != digest:
+        raise A.SharedResourceRefused('shared approval scope resource changed while installing')
+    return A.with_shared(document=document)
+
+
+def validator_for(schema, format_checker):
+    if not A.shared_refs(schema):
+        return jsonschema.Draft202012Validator(schema, format_checker=format_checker)
+    return jsonschema.Draft202012Validator(schema, format_checker=format_checker, registry=_shared_registry(A.shared_sha256()))
 
 
 def check_lane_schemas(contracts):

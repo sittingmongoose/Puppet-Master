@@ -13,6 +13,14 @@ from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 PLANS = ROOT / "Plans"
+sys.path.insert(0, str(ROOT / "scripts"))
+import pm_approval_scope_resources as approval_scope  # noqa: E402
+
+SHARED_REGISTRY = approval_scope.with_shared()
+
+
+def bundle_validator(schema: dict) -> Draft202012Validator:
+    return Draft202012Validator(schema, registry=SHARED_REGISTRY)
 MATERIALIZED_FAMILY_IDS = (
     "runtime_topology_projection",
     "installation_lifecycle_record",
@@ -188,7 +196,7 @@ class SharedRuntimeStorageContractsTest(unittest.TestCase):
 
     def assert_rejected(self, family_id: str, instance: dict) -> None:
         errors = list(
-            Draft202012Validator(self.inline_schemas[family_id]).iter_errors(instance)
+            bundle_validator(self.inline_schemas[family_id]).iter_errors(instance)
         )
         self.assertTrue(errors, f"{family_id} unexpectedly accepted {instance!r}")
 
@@ -298,12 +306,34 @@ class SharedRuntimeStorageContractsTest(unittest.TestCase):
                     self.assertEqual(definition, owner_schema["$defs"][name])
 
     def test_minimal_permission_snapshot_and_dispatch_receipt_are_valid(self) -> None:
-        Draft202012Validator(
+        bundle_validator(
             self.inline_schemas["permission_snapshot_record"]
         ).validate(self.permission_snapshot())
-        Draft202012Validator(
+        bundle_validator(
             self.inline_schemas["provider_dispatch_admission_receipt"]
         ).validate(self.dispatch_receipt())
+
+    def test_permission_snapshot_bundle_resolves_the_shared_approval_scope_key(self) -> None:
+        schema = self.inline_schemas["permission_snapshot_record"]
+        self.assertEqual(
+            schema["properties"]["approval_scope_key"],
+            {"anyOf": [{"$ref": approval_scope.KEY_REF}, {"type": "null"}]},
+        )
+        self.assertIn("approval_scope_key", schema["required"])
+        validator = bundle_validator(schema)
+        for accepted in (None, "approval:1", "a", "A" * 256, "v.1:k.x_2d1:sh.0f"):
+            with self.subTest(accepted=accepted):
+                snapshot = self.permission_snapshot()
+                snapshot["approval_scope_key"] = accepted
+                validator.validate(snapshot)
+        for refused in ("", "A" * 257, "_a", ".a", "a b", "a\n", "a\r", "a\u2028", True, 7, ["a"], {}):
+            with self.subTest(refused=refused):
+                snapshot = self.permission_snapshot()
+                snapshot["approval_scope_key"] = refused
+                self.assertTrue(list(validator.iter_errors(snapshot)))
+        missing = self.permission_snapshot()
+        missing.pop("approval_scope_key")
+        self.assertTrue(list(validator.iter_errors(missing)))
 
     def test_missing_required_and_extra_keys_are_rejected(self) -> None:
         cases = (
@@ -371,7 +401,7 @@ class SharedRuntimeStorageContractsTest(unittest.TestCase):
         workflow = fixtures[0]["positive"]
         self.assertIsNone(workflow["dap"])
         self.assertEqual(workflow["workflow"]["state"], "running")
-        Draft202012Validator(self.inline_schemas["dev_session_record"]).validate(workflow)
+        bundle_validator(self.inline_schemas["dev_session_record"]).validate(workflow)
         self.assert_rejected("dev_session_record", {**workflow, "dap_session_id": "fabricated"})
         self.assert_rejected("dev_session_record", {**workflow, "workflow": None})
 

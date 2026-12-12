@@ -593,12 +593,14 @@
           }
         },
         "approval_scope_key": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "minLength": 1,
-          "maxLength": 256
+          "anyOf": [
+            {
+              "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },

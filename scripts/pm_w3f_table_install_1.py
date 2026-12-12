@@ -21,8 +21,8 @@ def install_refs(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard("install_metaschema", g.Invariant("/resources", "every installed family resource is a valid 2020-12 schema"), "schema_install", install_metaschema),
-        g.Guard("install_refs", g.Invariant("/resources", "every $ref in every installed family resource resolves, including unvisited branches (eager, no retrieval)"), "schema_install", install_refs),
+        g.Guard("install_metaschema", g.Invariant("/resources", "every installed family resource and the shared approval scope resource is a valid 2020-12 schema"), "schema_install", install_metaschema),
+        g.Guard("install_refs", g.Invariant("/resources", "every $ref in every installed resource resolves, including unvisited branches, locally or to the installed shared approval scope resource under its registered names (eager, no retrieval)"), "schema_install", install_refs),
     ])
 
     def check(value):

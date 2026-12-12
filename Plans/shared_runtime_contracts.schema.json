@@ -501,7 +501,7 @@
         "run_id": { "$ref": "#/$defs/nullable_non_empty_string" },
         "blocked_sequence": { "type": ["integer", "null"], "minimum": 0 },
         "captured_at_utc": { "$ref": "#/$defs/timestamp" },
-        "approval_scope_key": { "$ref": "#/$defs/nullable_non_empty_string" },
+        "approval_scope_key": { "anyOf": [ { "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key" }, { "type": "null" } ] },
         "approval_target_ref": { "$ref": "#/$defs/nullable_non_secret_ref" },
         "requested_account_binding": { "$ref": "#/$defs/nullable_non_empty_string" },
         "effective_account_binding": { "$ref": "#/$defs/nullable_non_empty_string" },

@@ -730,14 +730,14 @@
   {
     "path": "Plans/w3f_event_fixtures.json",
     "origin": "json",
-    "sha256": "7c8510da93fb34fcdbd087dbbecd697c2af1f5512f1833038c6d7b0fda443a26",
+    "sha256": "e81481f29206832255f79c1ac079b65c04fefaada97496078e5c2e2a61fb72bc",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/w3f_event_fixtures.json#json"
   },
   {
     "path": "Plans/w3f_original_custody.json",
     "origin": "json",
-    "sha256": "1beeff5e06687b439895997f19d550e2952a0825c5c5482e0950d38dc4a54abb",
+    "sha256": "cc5f3d80a50923d43055cc9297b0072fa568bd77399b5572c74effdf3ff73802",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/w3f_original_custody.json#json"
   },

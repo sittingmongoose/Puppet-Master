@@ -55,12 +55,15 @@ from pm_event_numbers import (  # noqa: E402
     storage_value_bytes, verify_payload_bytes,
 )
 from pm_event_datetime import EVENT_RECORD, STORAGE_UTC_Z, date_time, format_checker  # noqa: E402
+import pm_approval_scope_resources as A  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 TABLE_PREFIX = 'pm_w3f_table_'
 SCHEMA_DIR = 'Plans/event_payloads/w3f'
 FIXTURES = 'w3f_event_fixtures.json'
 CUSTODY_FILE = 'w3f_original_custody.json'
+FROZEN_FILE = 'w3f_frozen_resources.json'
+CURRENT_RECIPE = 'w3f@2'
 PATHS = ('append', 'retry', 'history', 'install', 'checkpoint')
 AR = 'append retry'
 CAUGHT = (KeyError, TypeError, ValueError, IndexError, AttributeError, OverflowError, StopIteration)
@@ -182,12 +185,71 @@ def payload_schema_id(family):
     return 'pm.event_payload.' + family + '.v1'
 
 
-def local_refs_resolve(schema):
+@lru_cache(maxsize=None)
+def frozen_bank():
+    return load(FROZEN_FILE)
+
+
+def recipe_bytes(recipe_id, name):
+    held = frozen_bank()['recipes'].get(recipe_id, {}).get('resources', {}).get(name)
+    if held is None:
+        return (ROOT / name).read_bytes()
+    data = held['text'].encode('utf-8')
+    if len(data) != held['byte_length'] or hashlib.sha256(data).hexdigest() != held['sha256']:
+        raise RuntimeError('frozen resource bytes refused: ' + recipe_id + ' ' + name)
+    return data
+
+
+@lru_cache(maxsize=None)
+def recipe_shared(recipe_id):
+    if A.SHARED_PATH not in custody()['recipes'][recipe_id]['resources']:
+        return None
+    return A.shared_document(data=recipe_bytes(recipe_id, A.SHARED_PATH))
+
+
+@lru_cache(maxsize=None)
+def recipe_payload_schema(family, recipe_id):
+    if recipe_id == CURRENT_RECIPE:
+        return payload_schema(family)
+    return json.loads(recipe_bytes(recipe_id, schema_file(family)))
+
+
+@lru_cache(maxsize=None)
+def current_shared():
+    return A.shared_document()
+
+
+@lru_cache(maxsize=None)
+def resolved_payload_schema(family, recipe_id=CURRENT_RECIPE):
+    shared = current_shared() if recipe_id == CURRENT_RECIPE else recipe_shared(recipe_id)
+    schema = recipe_payload_schema(family, recipe_id)
+    if shared is None:
+        if A.shared_refs(schema):
+            raise RuntimeError('payload schema names the shared approval scope key without it installed: ' + family)
+        return schema
+    return A.inline_shared(schema, document=shared)
+
+
+def shared_ref_resolves(ref, shared):
+    if shared is None or not A.is_shared_ref(ref):
+        return False
+    try:
+        A.external_target(ref, document=shared)
+    except A.SharedResourceRefused:
+        return False
+    return True
+
+
+def local_refs_resolve(schema, shared=None):
     """Every $ref resolves inside the resource, including unvisited branches; no retrieval."""
     def visit(node):
         if isinstance(node, dict):
             if '$ref' in node:
                 ref = node['$ref']
+                if type(ref) is str and A.is_shared_ref(ref):
+                    if not shared_ref_resolves(ref, shared):
+                        return False
+                    return all([visit(v) for k, v in node.items() if k != '$ref'])
                 if type(ref) is not str or not ref.startswith('#'):
                     return False
                 target = schema
@@ -211,12 +273,35 @@ def metaschema_ok(schema):
         return False
 
 
+def installed_shared(c):
+    shared = c['resources'].get(A.SHARED_PATH)
+    if not isinstance(shared, dict) or shared.get('$id') != A.LOGICAL_ID:
+        return None
+    return shared
+
+
+def shared_admitted(shared):
+    return shared is not None and metaschema_ok(shared) and local_refs_resolve(shared)
+
+
+def recipe_registry(recipe_id):
+    shared = current_shared() if recipe_id == CURRENT_RECIPE else recipe_shared(recipe_id)
+    if shared is None:
+        return None, None
+    if not shared_admitted(shared):
+        raise RuntimeError('installed shared approval scope resource refused: ' + recipe_id)
+    return shared, A.with_shared(document=shared)
+
+
 @lru_cache(maxsize=None)
-def payload_validator(family):
-    schema = payload_schema(family)
-    if not local_refs_resolve(schema) or not metaschema_ok(schema):
+def payload_validator(family, recipe_id=CURRENT_RECIPE):
+    schema = recipe_payload_schema(family, recipe_id)
+    shared, registry = recipe_registry(recipe_id)
+    if not local_refs_resolve(schema, shared) or not metaschema_ok(schema):
         raise RuntimeError('installed payload schema refused: ' + family)
-    return Draft202012Validator(schema, format_checker=DATETIME_FORMATS)
+    if registry is None:
+        return Draft202012Validator(schema, format_checker=DATETIME_FORMATS)
+    return Draft202012Validator(schema, format_checker=DATETIME_FORMATS, registry=registry)
 
 
 @lru_cache(maxsize=None)
@@ -270,15 +355,18 @@ SlotValidator = validators.extend(Draft202012Validator, type_checker=_STOCK_TYPE
 
 
 @lru_cache(maxsize=None)
-def slot_validator(subject, family=None):
+def slot_validator(subject, family=None, recipe_id=CURRENT_RECIPE):
     schema = {'envelope': event_schema, 'receipt': receipt_schema, 'token': token_schema,
-              'payload': lambda: payload_schema(family)}[subject]()
-    return SlotValidator(schema)
+              'payload': lambda: recipe_payload_schema(family, recipe_id)}[subject]()
+    registry = recipe_registry(recipe_id)[1] if subject == 'payload' else None
+    if registry is None:
+        return SlotValidator(schema)
+    return SlotValidator(schema, registry=registry)
 
 
-def integer_slots_exact(subject, instance, family=None):
+def integer_slots_exact(subject, instance, family=None, recipe_id=CURRENT_RECIPE):
     del _SLOTS[:]
-    slot_validator(subject, family).is_valid(instance)
+    slot_validator(subject, family, recipe_id).is_valid(instance)
     found = list(_SLOTS)
     del _SLOTS[:]
     try:
@@ -328,7 +416,7 @@ def patterns_line_guarded(schema):
 
 
 for _family in FAMILIES:
-    if not patterns_line_guarded(payload_schema(_family)):
+    if not patterns_line_guarded(resolved_payload_schema(_family)):
         raise RuntimeError('payload_fullmatch entailment proof no longer holds for ' + _family)
 
 
@@ -412,7 +500,6 @@ def self_receipt_ref(storage_instance_id, event_id):
 # ---------------------------------------------------------------------------------------------
 # SP-1101 retained originals
 # ---------------------------------------------------------------------------------------------
-RECIPE_ID = 'w3f@1'
 FROZEN_ORDER = ['decodes', 'envelope', 'payload', 'storage_times', 'operation', 'event_identity', 'key', 'full_value', 'producer',
                 'custody_event']
 
@@ -446,7 +533,7 @@ RECIPE_PROFILE_FIELDS = ('envelope/occurred_at_utc', 'envelope/observed_at_utc',
                          'payload/created_at_utc')
 
 
-def frozen_components(original, family):
+def frozen_components(original, family, recipe_id=CURRENT_RECIPE):
     """The w3f@1 frozen verifier's checks over Storage's original, each its own fact (SP-1101 frozen recipe).
     Record and custody bytes are the original's; the recipe's own resources validate them; no current gate."""
     try:
@@ -460,8 +547,8 @@ def frozen_components(original, family):
     with exact_digits():
         out['envelope'] = (event_validator().is_valid(record) and integer_slots_exact('envelope', record) and
                            type(record.get('payload')) is dict)
-        out['payload'] = out['envelope'] and payload_validator(family).is_valid(record['payload']) and \
-            integer_slots_exact('payload', record['payload'], family)
+        out['payload'] = out['envelope'] and payload_validator(family, recipe_id).is_valid(record['payload']) and \
+            integer_slots_exact('payload', record['payload'], family, recipe_id)
         out['storage_times'] = out['envelope'] and all([date_time_ok(record[k], 'envelope/' + k)
                                                          for k in ('observed_at_utc', 'persisted_at_utc')])
         if out['payload']:
@@ -478,25 +565,29 @@ def frozen_components(original, family):
     return out
 
 
-def frozen_verifier(expected_tuple, family):
+def frozen_verifier(expected_tuple, family, recipe_id=CURRENT_RECIPE):
     def verify(original):
         if original.recipe != expected_tuple:
             return False
-        comps = frozen_components(original, family)
+        comps = frozen_components(original, family, recipe_id)
         return all([comps.get(k) is True for k in FROZEN_ORDER])
     return FrozenRecipe(verify)
 
 
-def install_frozen_recipes(read=file_bytes, profiles=None):
+def install_frozen_recipes(read=None, profiles=None):
     installed = {}
     profiles = profiles if profiles is not None else {k: TIMESTAMP_PROFILES[k] for k in RECIPE_PROFILE_FIELDS}
     for recipe_id in custody()['recipes']:
         names = sorted(custody()['recipes'][recipe_id]['resources'])
-        manifest = resource_manifest({n: hashlib.sha256(read(n)).hexdigest() for n in names}, profiles)
+        reader = read if read is not None else (lambda n, r=recipe_id: recipe_bytes(r, n))
+        manifest = resource_manifest({n: hashlib.sha256(reader(n)).hexdigest() for n in names}, profiles)
+        pinned = frozen_bank()['recipes'].get(recipe_id, {}).get('resource_manifest_sha256')
+        if read is None and pinned is not None and manifest != pinned:
+            raise RuntimeError('frozen recipe resources no longer reproduce their manifest: ' + recipe_id)
         for family in FAMILIES:
             for scope in FAMILY_SPECS[family][3]:
                 key = recipe_tuple(recipe_id, family, scope, manifest)
-                installed[key] = frozen_verifier(key, family)
+                installed[key] = frozen_verifier(key, family, recipe_id)
     return installed
 
 
@@ -780,11 +871,13 @@ row('scenario', 'event_family', 'event_family', '/event/event_type',
     lambda c, m: not m.get('family_ok') or (m.get('event_dict') and c['event'].get('event_type') == c['family']), EVENT_PATHS)
 
 # install (eager resource admission, CV-1450..1464 paragraph 4) ---------------------------------
-row('install', 'install_metaschema', 'schema_install', '/resources', 'every installed family resource is a valid 2020-12 schema',
+row('install', 'install_metaschema', 'schema_install', '/resources',
+    'every installed family resource and the shared approval scope resource is a valid 2020-12 schema',
     lambda c, m: all([metaschema_ok(s) for s in c['resources'].values()]), 'install')
 row('install', 'install_refs', 'schema_install', '/resources',
-    'every $ref in every installed family resource resolves, including unvisited branches (eager, no retrieval)',
-    lambda c, m: all([local_refs_resolve(s) for s in c['resources'].values()]), 'install')
+    'every $ref in every installed resource resolves, including unvisited branches, locally or to the installed shared '
+    'approval scope resource under its registered names (eager, no retrieval)',
+    lambda c, m: all([local_refs_resolve(s, installed_shared(c)) for s in c['resources'].values()]), 'install')
 
 # envelope (current writer and retry candidate) ---------------------------------------------------
 row('envelope', 'envelope_schema', 'envelope_schema', '/event',
@@ -856,9 +949,10 @@ row('payload', 'pack_body', 'payload_pack', '/pack/bytes_hex',
     'the pack decodes (SP-236) to exactly the resolved payload body',
     gate('r2', 'producer_ok')(lambda c, m: E(c)['payload_ref'] is None or not pack_route(c, m) or not pack_bytes(c, m) or pack_body(c, m)), AR)
 entailed('payload_fullmatch', 'payload_fullmatch', '/event/payload', 'every payload pattern matches in full (no trailing LF)',
-         gate('r1', 'payload_valid')(lambda c, m: not pattern_failures(P(c), payload_schema(c['family']))), AR,
+         gate('r1', 'payload_valid')(lambda c, m: not pattern_failures(P(c), resolved_payload_schema(c['family']))), AR,
          ['payload_schema'],
-         'Every pattern-bearing string schema in the fifteen Plans/event_payloads/w3f/*.schema.json resources either carries '
+         'Every pattern-bearing string schema in the fifteen Plans/event_payloads/w3f/*.schema.json resources, with the shared '
+         'approval scope key definition resolved from its installed resource, either carries '
          'not:{pattern:"[\\r\\n]"} (or [\\u0000\\r\\n]) or fixes minLength == maxLength (the 64-hex digests). A value the stock '
          'verdict accepts therefore contains no LF (so Python $ is end of string) or has exactly the pattern length (a trailing '
          'LF would exceed maxLength); either way it matches in full. patterns_line_guarded() re-proves this at import and the '
@@ -1266,7 +1360,7 @@ for _k, _words in [('envelope', 'the original EventRecord passes its frozen enve
                    ('full_value', 'the original custody commits the complete original value (CV-339)'),
                    ('producer', 'the original custody commits its producer-semantic digest'),
                    ('custody_event', 'the original custody and receipt name the original event')]:
-    row('original', 'original_' + _k, 'original_verification', '/storage/event', 'frozen w3f@1 verifier: ' + _words,
+    row('original', 'original_' + _k, 'original_verification', '/storage/event', 'frozen recipe verifier: ' + _words,
         rq(frozen_row(_k)), 'retry history')
 OWNED_REASONS = ('ok', 'caller_recipe_override', 'original_unavailable', 'original_query', 'original_other_receipt', 'recipe_ambiguous',
                  'original_admission', 'recipe_unknown', 'recipe_selection', 'original_binding', 'original_verification')

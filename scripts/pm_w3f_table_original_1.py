@@ -45,14 +45,14 @@ def original_producer(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard("original_envelope", g.Invariant("/storage/event", "frozen w3f@1 verifier: the original EventRecord passes its frozen envelope schema with exact integers"), "original_verification", original_envelope),
-        g.Guard("original_payload", g.Invariant("/storage/event", "frozen w3f@1 verifier: the original payload passes its frozen family schema with exact integers"), "original_verification", original_payload),
-        g.Guard("original_storage_times", g.Invariant("/storage/event", "frozen w3f@1 verifier: the original Storage times pass the CV-253 storage_utc_z profile"), "original_verification", original_storage_times),
-        g.Guard("original_operation", g.Invariant("/storage/event", "frozen w3f@1 verifier: the original operation identity recomputes"), "original_verification", original_operation),
-        g.Guard("original_event_identity", g.Invariant("/storage/event", "frozen w3f@1 verifier: the original event_id recomputes with its frozen original recovery epoch"), "original_verification", original_event_identity),
-        g.Guard("original_key", g.Invariant("/storage/event", "frozen w3f@1 verifier: the original idempotency key recomputes"), "original_verification", original_key),
-        g.Guard("original_full_value", g.Invariant("/storage/event", "frozen w3f@1 verifier: the original custody commits the complete original value (CV-339)"), "original_verification", original_full_value),
-        g.Guard("original_producer", g.Invariant("/storage/event", "frozen w3f@1 verifier: the original custody commits its producer-semantic digest"), "original_verification", original_producer),
+        g.Guard("original_envelope", g.Invariant("/storage/event", "frozen recipe verifier: the original EventRecord passes its frozen envelope schema with exact integers"), "original_verification", original_envelope),
+        g.Guard("original_payload", g.Invariant("/storage/event", "frozen recipe verifier: the original payload passes its frozen family schema with exact integers"), "original_verification", original_payload),
+        g.Guard("original_storage_times", g.Invariant("/storage/event", "frozen recipe verifier: the original Storage times pass the CV-253 storage_utc_z profile"), "original_verification", original_storage_times),
+        g.Guard("original_operation", g.Invariant("/storage/event", "frozen recipe verifier: the original operation identity recomputes"), "original_verification", original_operation),
+        g.Guard("original_event_identity", g.Invariant("/storage/event", "frozen recipe verifier: the original event_id recomputes with its frozen original recovery epoch"), "original_verification", original_event_identity),
+        g.Guard("original_key", g.Invariant("/storage/event", "frozen recipe verifier: the original idempotency key recomputes"), "original_verification", original_key),
+        g.Guard("original_full_value", g.Invariant("/storage/event", "frozen recipe verifier: the original custody commits the complete original value (CV-339)"), "original_verification", original_full_value),
+        g.Guard("original_producer", g.Invariant("/storage/event", "frozen recipe verifier: the original custody commits its producer-semantic digest"), "original_verification", original_producer),
     ])
 
     def check(value):

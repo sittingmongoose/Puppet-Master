@@ -407,7 +407,7 @@ def history_scenario(family, scope, variant=None):
     return c
 
 
-def sealed_receipt(c, recipe='w3f@1', manifest=None, admission=True, commitment=None):
+def sealed_receipt(c, recipe=W.CURRENT_RECIPE, manifest=None, admission=True, commitment=None):
     o = c['storage']['event']
     return {'storage_instance_id': c['owner']['storage_instance_id'], 'scope_kind': o['scope_kind'], 'event_type': o['event_type'],
             'event_id': o['event_id'], 'recipe': recipe, 'resource_manifest_sha256': manifest,

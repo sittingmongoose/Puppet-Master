@@ -39,7 +39,9 @@ def main():
     root = suites.ROOT
     sources = (sorted(root.glob('scripts/pm_w3f*.py')) + sorted(root.glob('scripts/pm-w3f*.py'))
                + [root / 'scripts/pm_guard_isolation.py', root / 'scripts/pm_event_numbers.py', root / 'scripts/pm_event_datetime.py',
-                  root / 'Plans/w3f_event_fixtures.json', root / 'Plans/w3f_original_custody.json'])
+                  root / 'scripts/pm_approval_scope_resources.py', root / 'Plans/approval_scope_contracts.schema.json',
+                  root / 'Plans/w3f_event_fixtures.json', root / 'Plans/w3f_original_custody.json',
+                  root / 'Plans/w3f_frozen_resources.json'])
     inputs = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(set(sources)) if p.exists()}
     collected, counts, findings = suites.collect(progress=lambda n: print(f'collect {n}', file=sys.stderr, flush=True))
     summary = dict(tool_sha256=inputs['scripts/pm_guard_isolation.py'], source_sha256=inputs,

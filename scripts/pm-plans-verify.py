@@ -1014,7 +1014,19 @@ def json_type_matches(instance: Any, expected: str) -> bool:
     return True
 
 
+def approval_scope_resources():
+    scripts_dir = str(Path(__file__).resolve().parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import pm_approval_scope_resources
+
+    return pm_approval_scope_resources
+
+
 def resolve_ref(ref: str, root_schema: dict[str, Any]) -> Any:
+    shared = approval_scope_resources()
+    if shared.is_shared_ref(ref):
+        return shared.external_target(ref)
     if not ref.startswith("#/"):
         raise ValueError(f"unsupported ref {ref}")
     target: Any = root_schema
@@ -1080,6 +1092,8 @@ def validate_schema(instance: Any, schema: Any, root_schema: dict[str, Any] | No
     if isinstance(instance, str):
         if "minLength" in schema and len(instance) < schema["minLength"]:
             errors.append(f"{path}: shorter than minLength {schema['minLength']}")
+        if "maxLength" in schema and len(instance) > schema["maxLength"]:
+            errors.append(f"{path}: longer than maxLength {schema['maxLength']}")
         if "pattern" in schema and not re.search(schema["pattern"], instance):
             errors.append(f"{path}: does not match pattern {schema['pattern']}")
         if schema.get("format") == "date-time" and not re.match(
