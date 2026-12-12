@@ -1693,7 +1693,9 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
                     .split("<!-- pm-instructions: ")[0] for path in ("AGENTS.md", ".claude/CLAUDE.md", ".cursorrules")]
         self.assertEqual(starters[0], starters[1])
         self.assertEqual(starters[0].split("\n\n")[0], starters[2].split("\n\n")[0])
-        landing = (repo / "scripts/pm-rules/landing.md").read_bytes().replace(b"\r\n", b"\n")
+        document = (repo / "scripts/pm-rules/landing.md").read_bytes().replace(b"\r\n", b"\n")
+        landing, marker = document[:20379], document[20379:]
+        self.assertEqual(marker, b"<!-- pm-landing: end -->\n")
         self.assertEqual(len(landing), 20379)
         digest = "4b30485e1d1f57d54778dc09014430cd88b4e25c70707d871e746636fd1f15d4"
         self.assertEqual(sha256(landing).hexdigest(), digest)

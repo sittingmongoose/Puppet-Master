@@ -1,15 +1,33 @@
 <!-- pm-instructions: 2026-12-12.1 start -->
 # Puppet Master · generated .cursorrules
 
-Use the complete root `AGENTS.md` once. If it is missing from this session or cut off, read every page of `python3 -B scripts/pm-rules.py starter` before acting. Match version 2026-12-12.1 and all start/end markers. Stop the affected action on missing, changed or incomplete rules. Read `Plans/00-plans-index.md` navigation first, then the applicable live Plans owners. Follow the starter's scope, ledger triggers, permissions and task guides.
+Use the complete root `AGENTS.md` once. Start with `Plans/00-plans-index.md` navigation for canon decisions. Skip Plans reading for status and unrelated tasks.
 
 - **Protect the work.** Never remove, weaken, narrow or postpone features requested by Jared or the Plans unless Jared approves the exact cut in his own words. Moving work requires a named step and a completion check. Keep blocked features open and give delivery options. Follow the global approval, spend and independent review rules. Never spend without authority, approve your own work, hide failures or silently suppress checks. Report verification, skipped checks, exceptions and remaining risks.
 - **Protect the checkout.** `/mnt/Cursor/PuppetMaster` is for landing only. Use your own local branch and worktree. Never hard-reset the shared checkout, rewrite history, run `git gc`, mass-untrack, restructure, commit with `--no-verify` or commit another thread's edits. Never delete, prune or deduplicate anything under `Concepts/`.
 - **Protect canon.** `Plans/ledgers/**` holds source lineage. P6/deferred ledgers stay locked unless explicitly unlocked. Ledger compilation and governance resealing each need explicit assignment from Jared. Never hand-edit generated shards or evidence. No secrets, tokens, credentials or local machine state.
 
+## Sparse checkout
+
+If the sparse cone omits the reader, a guide or a required adapter, recover from the same trusted commit before invoking the reader. From the project root in Bash, including Git Bash on Windows, use an external temporary directory.
+
+```sh
+rules_dir=$(mktemp -d) &&
+git archive --format=tar --output="$rules_dir/rules.tar" HEAD -- AGENTS.md .claude/CLAUDE.md .cursorrules scripts/pm-rules.py scripts/pm-rules &&
+test "$(git get-tar-commit-id < "$rules_dir/rules.tar")" = "$(git rev-parse HEAD)" &&
+tar -xf "$rules_dir/rules.tar" -C "$rules_dir"
+```
+
+Stop on failure or changed applicable files. Run only reader commands in `"$rules_dir"`, then remove the copy. The cone stays unchanged. Branch owners may instead use `git sparse-checkout add scripts` and add `.claude` if needed.
+
+## Before acting
+
+If the starter is incomplete or absent from the session, read every page of `python3 -B scripts/pm-rules.py starter --adapter cursor`. Append `--adapter cursor` to every guide call. Match version 2026-12-12.1 and all start/end markers. Stop the affected action on missing, changed or incomplete rules. Follow the starter's scope, ledger triggers, permissions and task guides.
+
+In Cursor run `python3 scripts/pm-plans-verify.py run-gates` after governance or plan-support changes. Keep aggregate checks outside per-plan seals. Required landing checks always apply.
+
 ### How to land on main
 
-Before any landing action, including taking a lock or publishing, read `author` and every page of `python3 -B scripts/pm-rules.py landing`. Check `scripts/pm-rules/landing.md`, six pages, 20,379 LF bytes, SHA-256 `4b30485e1d1f57d54778dc09014430cd88b4e25c70707d871e746636fd1f15d4`. Stop on any mismatch. Never push `main` without the lock. Preserve dirty files and hand off conflicts.
+Before any landing action, including taking a lock or publishing, read `author` and every page of `python3 -B scripts/pm-rules.py landing`. Verify all guides and adapters. Check the payload before the end marker in `scripts/pm-rules/landing.md`, six pages, 20,379 LF bytes, SHA-256 `4b30485e1d1f57d54778dc09014430cd88b4e25c70707d871e746636fd1f15d4`. Stop on any mismatch. Never push `main` without the lock. Preserve dirty files and hand off conflicts.
 
-Run `python3 scripts/pm-plans-verify.py run-gates` after governance or plan-support changes. Follow `author` for timing and seal boundaries.
 <!-- pm-instructions: 2026-12-12.1 end -->

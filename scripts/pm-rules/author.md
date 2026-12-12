@@ -26,8 +26,8 @@ Use `research/`, `audit/`, `concept/`, `plans/` or `fix/`. Substitute the placeh
 
 ## Verification and commits
 
-1. **During design or conversion**, keep governance frozen. Do not regenerate shards during a ledger conversation, prose drafting, a conversion pass or a standalone index run. Use the ledger guide for any ledger work.
-2. **After an edit to a canonical `Plans/*.md` document**, regenerate derived files for commit in this order and verify shard bodies and paths. The first command rebuilds `Plans/_shards/`. Preserve unrelated work before running it. The second produces `Plans/.plan_index/` including `node_readiness_report.json`. These are ordinary derived files. Never hand-edit or hand-merge them. If regeneration changes files for documents you did not edit, stop and report.
+1. **During design or conversion**, keep governance frozen. Do not regenerate shards during a ledger conversation, prose drafting, a conversion pass or a standalone index run. Use the ledger guide for any ledger work. Apply step 2 when a draft or conversion changes a top-level document.
+2. **After every top-level `Plans/*.md` edit**, including retired and lineage-only documents, regenerate derived files for commit in this order and verify shard bodies and paths. The first command rebuilds `Plans/_shards/`. Preserve unrelated work before running it. The second produces `Plans/.plan_index/` including `node_readiness_report.json`. These are ordinary derived files. Never hand-edit or hand-merge them. If regeneration changes files for documents you did not edit, stop and report.
 
 ```sh
 python3 scripts/pm-shard-plans.py --generate --config Plans/sharding_config.json
@@ -35,13 +35,13 @@ python3 scripts/pm-plan-index.py generate
 python3 scripts/pm-shard-plans.py --check
 ```
 
-3. **Run `python3 scripts/pm-plans-verify.py run-gates`** for requested maintenance or verification, including the required check after governance or plan-support changes. Keep these aggregate checks outside per-plan seals. Landing checks always follow the complete landing procedure. Report the actual results, any checks skipped and why. Never refresh a baseline to pass a check.
+3. **Verification.** Use `python3 scripts/pm-plans-verify.py run-gates` for the standard plan-governance check. Follow the active adapter's trigger for standalone checks. Keep aggregate checks outside per-plan seals. Required landing checks apply to every agent under the full landing procedure. Report the actual results, any checks skipped and why. Never refresh a baseline to pass a check.
 4. **Review** under the global review guide. On unconfigured hosts read `Agent-Guides/review-rounds.md` on the Cursor share. Apply project-specific review rules where given, including the ledger compile review. Respect budget, account restrictions and reservations before starting a model. Follow `Agent-Guides/test-tool-bar.md` for test tools. Record review outcomes with `agent-report` under `Agent-Guides/agent-reports.md` and disclose every new check-silencing switch and affected check.
 5. **Commit only your changes** by explicit path, including applicable regenerated files, with a message naming the changes. Never use `git add -A` or `git add .`. Never include another thread's work or bypass hooks. Push your branch after every landing-sized step. A branch push needs no landing lock. Follow explicit handoff limits, including any worker instruction to leave the push to the lead.
 
 ## Project instructions
 
-For explicitly requested changes, keep the starter in `AGENTS.md` and each procedure in `scripts/pm-rules/`. Update the release markers and the reader's version and SHA-256 pins using LF bytes. Use `python3 -B scripts/pm-rules.py --emit-adapter <path>` for `.claude/CLAUDE.md` and `.cursorrules`. Compare before replacing either file. Run `python3 -B scripts/pm-rules.py --check` in the full checkout. A missing adapter in a sparse checkout can be checked in a full copy.
+For explicitly requested changes, keep the starter in `AGENTS.md` and each procedure in `scripts/pm-rules/`. Update the release markers and the reader's version and SHA-256 pins using LF bytes. Use `python3 -B scripts/pm-rules.py --emit-adapter <path>` for `.claude/CLAUDE.md` and `.cursorrules`. Compare before replacing either file. Run `python3 -B scripts/pm-rules.py --check` in the full checkout. For a sparse checkout use the same-commit recovery in the starter.
 
 ## Governance
 
