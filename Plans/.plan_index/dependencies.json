@@ -167000,7 +167000,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-12T07:31:20Z",
+  "generated_at_utc": "2026-12-12T12:52:51Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -290177,8 +290177,8 @@
       "source_location": {
         "heading": "PS-1120 - Verification exception approver and final authority",
         "heading_level": 3,
-        "heading_line": 11621,
-        "line": 11623,
+        "heading_line": 11643,
+        "line": 11645,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290211,8 +290211,8 @@
       "source_location": {
         "heading": "PS-1130 - Goal update approval target and current authority",
         "heading_level": 3,
-        "heading_line": 11667,
-        "line": 11669,
+        "heading_line": 11689,
+        "line": 11691,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290228,8 +290228,8 @@
       "source_location": {
         "heading": "PS-114 - Goal Runtime Approval Scope Consumer",
         "heading_level": 3,
-        "heading_line": 8535,
-        "line": 8537,
+        "heading_line": 8557,
+        "line": 8559,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290245,8 +290245,8 @@
       "source_location": {
         "heading": "PS-115 - Write Authority And Lane Blockers",
         "heading_level": 3,
-        "heading_line": 8592,
-        "line": 8594,
+        "heading_line": 8614,
+        "line": 8616,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290262,8 +290262,8 @@
       "source_location": {
         "heading": "PS-116 - Plans-To-Code Critical Escalation And External Effects",
         "heading_level": 3,
-        "heading_line": 8655,
-        "line": 8657,
+        "heading_line": 8677,
+        "line": 8679,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290279,8 +290279,8 @@
       "source_location": {
         "heading": "PS-117 - Planning Setup Authority, Remote Context, Secrets, And Testing Permissions",
         "heading_level": 3,
-        "heading_line": 8716,
-        "line": 8718,
+        "heading_line": 8738,
+        "line": 8740,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290296,8 +290296,8 @@
       "source_location": {
         "heading": "PS-118 - Discovery Permission Snapshot, Host-Trust, And Redaction Fields",
         "heading_level": 3,
-        "heading_line": 8828,
-        "line": 8830,
+        "heading_line": 8850,
+        "line": 8852,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290330,8 +290330,8 @@
       "source_location": {
         "heading": "PS-120 - History Permission Redaction And Authority Gates",
         "heading_level": 3,
-        "heading_line": 8875,
-        "line": 8877,
+        "heading_line": 8897,
+        "line": 8899,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290347,8 +290347,8 @@
       "source_location": {
         "heading": "PS-121 - Vision Bridge Image Disclosure Permission",
         "heading_level": 3,
-        "heading_line": 8988,
-        "line": 8990,
+        "heading_line": 9010,
+        "line": 9012,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290364,8 +290364,8 @@
       "source_location": {
         "heading": "PS-122 - Teach Guided Mutation Confirmation Gates",
         "heading_level": 3,
-        "heading_line": 9146,
-        "line": 9148,
+        "heading_line": 9168,
+        "line": 9170,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290381,8 +290381,8 @@
       "source_location": {
         "heading": "PS-123 - Inline Visualizer Sandbox And Library Allowlist Boundary",
         "heading_level": 3,
-        "heading_line": 9282,
-        "line": 9284,
+        "heading_line": 9304,
+        "line": 9306,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290398,8 +290398,8 @@
       "source_location": {
         "heading": "PS-124 - Notification Destination Secret Custody And Live Send Authority",
         "heading_level": 3,
-        "heading_line": 9356,
-        "line": 9358,
+        "heading_line": 9378,
+        "line": 9380,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290415,8 +290415,8 @@
       "source_location": {
         "heading": "PS-125 - Free Models Source Trust Credential And Probe Authority",
         "heading_level": 3,
-        "heading_line": 9427,
-        "line": 9429,
+        "heading_line": 9449,
+        "line": 9451,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290432,8 +290432,8 @@
       "source_location": {
         "heading": "PS-126 - Containerized Host Trust Permission Secret And Approval Gates",
         "heading_level": 3,
-        "heading_line": 9488,
-        "line": 9490,
+        "heading_line": 9510,
+        "line": 9512,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290449,8 +290449,8 @@
       "source_location": {
         "heading": "PS-127 - P0-PLAN-ACT-PERMISSION-BOUNDARY",
         "heading_level": 3,
-        "heading_line": 9587,
-        "line": 9589,
+        "heading_line": 9609,
+        "line": 9611,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290466,8 +290466,8 @@
       "source_location": {
         "heading": "PS-128 - P0-PROVIDER-EGRESS-HTTP-POLICY",
         "heading_level": 3,
-        "heading_line": 9738,
-        "line": 9740,
+        "heading_line": 9760,
+        "line": 9762,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290483,8 +290483,8 @@
       "source_location": {
         "heading": "PS-129 - P0-COMMAND-APPROVAL-LEASE",
         "heading_level": 3,
-        "heading_line": 9813,
-        "line": 9815,
+        "heading_line": 9835,
+        "line": 9837,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290500,8 +290500,8 @@
       "source_location": {
         "heading": "PS-130 - PS-130",
         "heading_level": 3,
-        "heading_line": 9878,
-        "line": 9880,
+        "heading_line": 9900,
+        "line": 9902,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290517,8 +290517,8 @@
       "source_location": {
         "heading": "PS-131 - Invocation-Time Consent Bridge",
         "heading_level": 3,
-        "heading_line": 9675,
-        "line": 9677,
+        "heading_line": 9697,
+        "line": 9699,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290534,8 +290534,8 @@
       "source_location": {
         "heading": "PS-132 - Case L Split Permission Snapshot Identity And Custody",
         "heading_level": 3,
-        "heading_line": 10031,
-        "line": 10033,
+        "heading_line": 10053,
+        "line": 10055,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290551,8 +290551,8 @@
       "source_location": {
         "heading": "PS-133 - Case L Denial Scope And Recovery Gate Composition",
         "heading_level": 3,
-        "heading_line": 10101,
-        "line": 10103,
+        "heading_line": 10123,
+        "line": 10125,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290568,8 +290568,8 @@
       "source_location": {
         "heading": "PS-134 - Shared Runtime Permission Snapshot Admission Join",
         "heading_level": 3,
-        "heading_line": 10175,
-        "line": 10177,
+        "heading_line": 10197,
+        "line": 10199,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290585,8 +290585,8 @@
       "source_location": {
         "heading": "PS-135 - Browser State Minimum Export Boundary",
         "heading_level": 3,
-        "heading_line": 10237,
-        "line": 10239,
+        "heading_line": 10259,
+        "line": 10261,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290602,8 +290602,8 @@
       "source_location": {
         "heading": "PS-136 - Public Ingress PM API Only",
         "heading_level": 3,
-        "heading_line": 10279,
-        "line": 10281,
+        "heading_line": 10301,
+        "line": 10303,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290619,8 +290619,8 @@
       "source_location": {
         "heading": "PS-137 - Actual Network Effect Authorization",
         "heading_level": 3,
-        "heading_line": 10320,
-        "line": 10322,
+        "heading_line": 10342,
+        "line": 10344,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290636,8 +290636,8 @@
       "source_location": {
         "heading": "PS-138 - Forge And Repository Automation Effect Authorization",
         "heading_level": 3,
-        "heading_line": 10369,
-        "line": 10371,
+        "heading_line": 10391,
+        "line": 10393,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290653,8 +290653,8 @@
       "source_location": {
         "heading": "PS-139 - Backup Recovery And Connector Protected Effects",
         "heading_level": 3,
-        "heading_line": 10448,
-        "line": 10450,
+        "heading_line": 10470,
+        "line": 10472,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290670,8 +290670,8 @@
       "source_location": {
         "heading": "Working Notebook Restriction Propagation Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 10556,
-        "line": 10560,
+        "heading_line": 10578,
+        "line": 10582,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290687,8 +290687,8 @@
       "source_location": {
         "heading": "Working Notebook Restriction Propagation Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 10556,
-        "line": 10608,
+        "heading_line": 10578,
+        "line": 10630,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290704,8 +290704,8 @@
       "source_location": {
         "heading": "PS-142 — Jujutsu Action Specific Authorization And Read Boundaries",
         "heading_level": 3,
-        "heading_line": 10646,
-        "line": 10648,
+        "heading_line": 10668,
+        "line": 10670,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290721,8 +290721,8 @@
       "source_location": {
         "heading": "PS-143 — Conditional Jujutsu Publication And Forge Workflow Authorization",
         "heading_level": 3,
-        "heading_line": 10745,
-        "line": 10747,
+        "heading_line": 10767,
+        "line": 10769,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290738,8 +290738,8 @@
       "source_location": {
         "heading": "PS-144 - Computer Rules, Safety Defaults And Repository-Origin Acceptance",
         "heading_level": 3,
-        "heading_line": 10824,
-        "line": 10826,
+        "heading_line": 10846,
+        "line": 10848,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290755,8 +290755,8 @@
       "source_location": {
         "heading": "PS-145 - Application Permission Evidence, Roots And Cross-Project Requests",
         "heading_level": 3,
-        "heading_line": 10998,
-        "line": 11000,
+        "heading_line": 11020,
+        "line": 11022,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290772,8 +290772,8 @@
       "source_location": {
         "heading": "PS-1450 - Autonomy Ceiling Receipt Event Adoption",
         "heading_level": 3,
-        "heading_line": 11727,
-        "line": 11729,
+        "heading_line": 11749,
+        "line": 11751,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290789,8 +290789,8 @@
       "source_location": {
         "heading": "PS-146 - YOLO Publication And Y1 Leased Force-Push",
         "heading_level": 3,
-        "heading_line": 11304,
-        "line": 11306,
+        "heading_line": 11326,
+        "line": 11328,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290806,8 +290806,8 @@
       "source_location": {
         "heading": "PS-147 - Plan-Bound Hands-Off Orchestrator Build Grant",
         "heading_level": 3,
-        "heading_line": 11409,
-        "line": 11411,
+        "heading_line": 11431,
+        "line": 11433,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -290823,8 +290823,8 @@
       "source_location": {
         "heading": "PS-148 - Single Automation Admission And Authority Intersection",
         "heading_level": 3,
-        "heading_line": 11516,
-        "line": 11518,
+        "heading_line": 11538,
+        "line": 11540,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",

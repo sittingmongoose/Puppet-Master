@@ -40,6 +40,8 @@ REQUIRED_CONTEXTS = (
 PS_COLUMNS = ("Registration", "Context", "Owner and writer", "Companion", "Owner recipe", "Source key",
               "Integrity and edition checks", "Recovery reader", "Fixtures", "Activation")
 SP_COLUMNS = ("Registration", "Storage instance and partition", "Physical binding", "Commit order", "Retention and holds")
+COPY_COLUMNS = ("Copy consumer", "Owner schema locations", "Source registration", "Partition")
+STORAGE_REGISTRY = "Plans/storage_value_registry.json"
 PS_FIELDS = ("id", "context", "owner_writer", "companion", "owner_recipe", "source_key", "checks", "recovery_reader",
              "fixtures", "activation")
 SP_FIELDS = ("id", "storage_partition", "physical_binding", "commit_order", "retention")
@@ -2270,6 +2272,100 @@ def companion_failures(inventory, ps_rows, sp_rows, required=REQUIRED_CONTEXTS, 
     return failures
 
 
+def copy_rows(text):
+    return [{"consumer": consumer, "owners": re.findall(r"`([^`]+)`", owners), "source": source, "partition": partition}
+            for consumer, owners, source, partition in table_rows(text, COPY_COLUMNS)]
+
+
+def json_pointer(document, pointer):
+    target = document
+    for part in [p for p in pointer.split("/") if p]:
+        part = part.replace("~1", "/").replace("~0", "~")
+        if isinstance(target, list) and part.isdigit() and int(part) < len(target):
+            target = target[int(part)]
+        elif isinstance(target, dict) and part in target:
+            target = target[part]
+        else:
+            raise K.Refused("owner_location_missing", pointer)
+    return target
+
+
+def owner_location(root, location):
+    path, _, fragment = location.partition("#")
+    if not (root / path).is_file():
+        raise K.Refused("owner_location_missing", location)
+    document = load_json(root, path)
+    if fragment.startswith("family:"):
+        found = [i for i, family in enumerate(document.get("families", [])) if family.get("family_id") == fragment[7:]]
+        if len(found) != 1:
+            raise K.Refused("owner_location_missing", location)
+        fragment = "/families/" + str(found[0])
+    return path, fragment, json_pointer(document, fragment)
+
+
+def shared_key_locations(root):
+    paths = sorted(p for p in (root / "Plans").rglob("*.schema.json")) + [root / STORAGE_REGISTRY]
+    found = set()
+
+    def walk(value, path, location):
+        if isinstance(value, dict):
+            if resources.is_shared_ref(value.get("$ref")):
+                found.add((path, location))
+            for key, child in value.items():
+                walk(child, path, location + "/" + key.replace("~", "~0").replace("/", "~1"))
+        elif isinstance(value, list):
+            for index, child in enumerate(value):
+                walk(child, path, location + "/" + str(index))
+
+    for path in paths:
+        try:
+            document = json.loads(path.read_bytes())
+        except ValueError:
+            continue
+        walk(document, path.relative_to(root).as_posix(), "")
+    return found
+
+
+def consumer_failures(inventory, copies, root, locations=None):
+    failures = []
+    rows = {row["id"]: row for row in inventory["registrations"]}
+    listed = [(c["consumer"], c["source"], c["partition"]) for c in inventory["consumers"]]
+    canon = [(c["consumer"], c["source"], c["partition"]) for c in copies]
+    by_name = {c["consumer"]: c for c in copies}
+    for consumer, source, partition in listed:
+        if consumer not in by_name:
+            failures.append(("consumer_not_in_owner_table", consumer))
+        elif (consumer, source, partition) not in canon:
+            failures.append(("consumer_source_mismatch", consumer))
+    for consumer, source, partition in canon:
+        if (consumer, source, partition) not in listed:
+            failures.append(("consumer_row_missing", consumer))
+        row = rows.get(source)
+        if row is None or row["status"] != "enabled" or partition not in [p["scope"] for p in row["partitions"]]:
+            failures.append(("consumer_source_not_enabled", consumer))
+    if len(set(canon)) != len(canon) or len(by_name) != len(copies):
+        failures.append(("consumer_row_duplicated",))
+    owned = []
+    for copy in copies:
+        if not copy["owners"]:
+            failures.append(("consumer_owner_missing", copy["consumer"]))
+        for location in copy["owners"]:
+            try:
+                path, pointer, target = owner_location(root, location)
+            except K.Refused:
+                failures.append(("consumer_owner_missing", copy["consumer"], location))
+                continue
+            if not any(resources.is_shared_ref(ref) for ref in resources.all_refs(target)):
+                failures.append(("consumer_owner_unbound", copy["consumer"], location))
+            owned.append((path, pointer, copy["consumer"]))
+    for path, location in sorted(shared_key_locations(root) if locations is None else locations):
+        holders = {consumer for owner_path, pointer, consumer in owned
+                   if owner_path == path and (location == pointer or location.startswith(pointer + "/"))}
+        if len(holders) != 1:
+            failures.append(("consumer_location_unlisted" if not holders else "consumer_location_ambiguous", path + "#" + location))
+    return failures
+
+
 def registry_pending(registry, disposition):
     if registry is None or disposition is None:
         return False
@@ -2303,7 +2399,16 @@ def activation_failures(inventory):
     return failures
 
 
-def admit_record(specs, row, record):
+DICTIONARY_COLUMNS = ("Codes in wire order", "Meaning and required source")
+EFFECT_SLOTS = (("repo_id", 5), ("worktree_id", 6), ("root_frame", 7))
+RULE_SLOTS = (("normalized_pattern", 3), ("target_restriction", 5), ("root_frame", 6))
+
+
+def member_dictionary(text):
+    return {codes.strip("`"): codes.strip("`").split() for codes, _ in table_rows(text, DICTIONARY_COLUMNS)}
+
+
+def admit_record(specs, row, record, inapplicable, dictionary):
     spec = specs[row["admission"]]
     supplied = list(record) + ["sh"]
     required = list(spec["required"])
@@ -2313,8 +2418,64 @@ def admit_record(specs, row, record):
             required.append("s")
         elif "s" in record:
             raise K.Refused("member_not_applicable", "s")
-    return admit({"required": required, "conditional": conditional}, supplied,
-                 {code for code in conditional if code not in supplied})
+    for code, proof in (inapplicable or {}).items():
+        if code not in dictionary.get(proof, ()):
+            raise K.Refused("inapplicable_proof", code)
+    return admit({"required": required, "conditional": conditional}, supplied, set(inapplicable or {}))
+
+
+def member_owner_failures(root, owners, row, record):
+    failures = []
+    for code, location in sorted(owners.get(row["admission"], {}).items()):
+        if code not in record:
+            continue
+        path, _, pointer = location.partition("#")
+        if not Draft202012Validator(json_pointer(load_json(root, path), pointer)).is_valid(record[code]):
+            failures.append(("member_owner_invalid", row["id"], code))
+    return failures
+
+
+def protected_leaves(value):
+    if isinstance(value, list):
+        if value and value[0] == "protected.v1":
+            return [value]
+        return [leaf for child in value for leaf in protected_leaves(child)]
+    return []
+
+
+def holds_placeholder(value):
+    if isinstance(value, list):
+        return any(holds_placeholder(child) for child in value)
+    return value == "fixture"
+
+
+def empty_fields_effect(value):
+    if isinstance(value, list):
+        if len(value) == 4 and value[0] == "fields" and value[3] == []:
+            return True
+        return any(empty_fields_effect(child) for child in value)
+    return False
+
+
+def subject_failures(row, vector, slots):
+    subject, name = vector["subject"], row["id"]
+    failures = []
+    if holds_placeholder(subject):
+        failures.append(("placeholder_subject", name))
+    positions = EFFECT_SLOTS if subject[0] == "effect.v1" else RULE_SLOTS
+    nulls = sorted(slot for slot, index in positions if subject[index] is None)
+    if nulls != sorted(vector.get("subject_inapplicable", [])):
+        failures.append(("subject_inapplicability_unproven", name))
+    if subject[0] == "effect.v1":
+        if not isinstance(subject[8], list) or not subject[8] or empty_fields_effect(subject[8]):
+            failures.append(("effect_detail_empty", name))
+        if "protected leaves" in row["owner_recipe"]:
+            domain = vector["record"].get("to") or vector["record"]["f"]
+            required = {tuple(slot["path"]) for slot in slots if slot["domain"] == domain}
+            found = {tuple(leaf[2]) for leaf in protected_leaves(subject) if leaf[1] == domain}
+            if not required or found != required:
+                failures.append(("protected_leaf_missing", name))
+    return failures
 
 
 def tier_partition(row, tier):
@@ -2343,7 +2504,8 @@ def build_joins(inventory, vectors):
             partition = tier_partition(row, tier)
             full = K.bind(vector["record"], vector["subject"])
             evidence = K.stored_bytes({"edition": inventory["edition"], "registration": row["id"],
-                                       "partition": partition["scope"], "map": full, "subject": vector["subject"]})
+                                       "partition": partition["scope"], "map": full, "subject": vector["subject"],
+                                       "attestations": vector.get("attestations", [])})
             digest = K.H(evidence)
             joins["store"][digest] = evidence
             joins["log"].append(["evidence", row["id"], tier])
@@ -2389,6 +2551,15 @@ def resolve_companion(inventory, joins, row, tier):
         raise K.Refused("subject_mismatch", name)
     if not partition_matches(partition, full):
         raise K.Refused("partition_mismatch", name)
+    leaves = protected_leaves(evidence["subject"])
+    attested = evidence.get("attestations", [])
+    for leaf in leaves:
+        matches = [record for record in attested if record.get("leaf") == leaf]
+        if len(matches) != 1:
+            raise K.Refused("attestation_missing", name)
+        K.verify_attestation(matches[0])
+    if len(attested) != len(leaves):
+        raise K.Refused("attestation_unbound", name)
     K.verify(full, owner["key"])
     steps = [joins["log"].index([step, name, tier]) for step in ("evidence", "snapshot", "owner")]
     if steps != sorted(steps):
@@ -2418,9 +2589,13 @@ def check_companions(report, fx, root):
     sp_rows = table_rows(unit_text(root, STORAGE, inventory["storage_unit"]), SP_COLUMNS)
     failures = companion_failures(inventory, ps_rows, sp_rows, registry=storage_registry)
     report.equal(failures, [], "Evidence companion coverage")
+    check_copy_consumers(report, inventory, root)
     specs = fx["admission"]["producers"]
     vectors = fx["companion_vectors"]
     joins = build_joins(inventory, vectors)
+    dictionary = member_dictionary(unit_text(root, PERMISSIONS, inventory["permissions_unit"]))
+    owners = inventory["member_owners"]
+    check_vector_refusals(report, fx, root, specs, dictionary, owners)
     rows = {row["id"]: row for row in inventory["registrations"]}
     for row in inventory["registrations"]:
         name = row["id"]
@@ -2434,11 +2609,15 @@ def check_companions(report, fx, root):
             report.ok(raw <= 256 if tier.endswith("readable") else raw > 256 and length == K.OVERFLOW_LENGTH[full["k"]],
                       f"{name} {tier} tier")
             try:
-                admit_record(specs, row, vector["record"])
+                admit_record(specs, row, vector["record"], vector.get("inapplicable"), dictionary)
                 admitted = "admitted"
             except K.Refused as error:
                 admitted = error.code
             report.equal(admitted, "admitted", f"{name} {tier} admissible under {row['admission']}")
+            report.equal(member_owner_failures(root, owners, row, vector["record"]), [],
+                         f"{name} {tier} members valid under their owner definitions")
+            report.equal(subject_failures(row, vector, fx["protected_slots"]), [],
+                         f"{name} {tier} subject is a real owner effect with proven inapplicable slots")
             report.ok(partition_matches(tier_partition(row, tier), full), f"{name} {tier} record fits its partition")
             if row["status"] == "enabled":
                 report.equal(resolve_companion(inventory, joins, row, tier), (full, wire),
@@ -2538,6 +2717,117 @@ def check_companions(report, fx, root):
     no_project["partitions"] = [p for p in no_project["partitions"] if p["scope"] != "project"]
     report.refused(lambda: tier_partition(no_project, "project.readable"), "partition_unregistered",
                    "a Project denial cannot resolve without its registered partition")
+
+
+def relinked(joins, key, change):
+    changed = copy.deepcopy(joins)
+    snapshot = changed["snapshots"][key]
+    evidence = json.loads(changed["store"][snapshot["evidence_ref"]])
+    change(evidence)
+    data = K.stored_bytes(evidence)
+    snapshot["evidence_ref"] = K.H(data)
+    changed["store"][snapshot["evidence_ref"]] = data
+    changed["owners"][key]["snapshot_ref"] = K.H(K.stored_bytes(snapshot))
+    return changed
+
+
+def check_vector_refusals(report, fx, root, specs, dictionary, owners):
+    inventory = fx["evidence_companions"]
+    rows = {row["id"]: row for row in inventory["registrations"]}
+    vectors = fx["companion_vectors"]
+    unit, host, discovery = rows["AS-EC-10"], rows["AS-EC-11"], rows["AS-EC-27"]
+    for row in (unit, host):
+        for tier, vector in vectors[row["id"]].items():
+            record = dict(vector["record"], ro="executor")
+            report.equal(member_owner_failures(root, owners, row, record), [("member_owner_invalid", row["id"], "ro")],
+                         f"{row['id']} {tier} role outside the Executor role enum fails")
+    report.equal(member_owner_failures(root, owners, unit, dict(vectors["AS-EC-10"]["readable"]["record"], rb="unbound")),
+                 [("member_owner_invalid", "AS-EC-10", "rb")], "AS-EC-10 binding outside the Executor binding enum fails")
+    placeholder = dict(vectors["AS-EC-27"]["readable"], subject=["effect.v1", "discover_paths", "discover_paths", "fixture",
+                                                                ["fixture", "route.discovery"], None, None, None,
+                                                                ["discover_paths", ["fields", "fixture", "route.discovery", []]]],
+                       subject_inapplicable=["repo_id", "worktree_id", "root_frame"])
+    report.ok({"placeholder_subject", "effect_detail_empty", "protected_leaf_missing"} <=
+              {f[0] for f in subject_failures(discovery, placeholder, fx["protected_slots"])},
+              "a fixture-labelled discovery subject with empty effect fields and no protected query fails")
+    real = vectors["AS-EC-27"]["readable"]
+    unprotected = copy.deepcopy(real)
+    unprotected["subject"][8][3] = ["s", "where is the parser"]
+    report.ok(("protected_leaf_missing", "AS-EC-27") in subject_failures(discovery, unprotected, fx["protected_slots"]),
+              "a discovery subject with a raw query instead of its protected leaf fails")
+    undeclared = dict(vectors["AS-EC-28"]["readable"], subject_inapplicable=[])
+    report.ok(("subject_inapplicability_unproven", "AS-EC-28") in subject_failures(rows["AS-EC-28"], undeclared, fx["protected_slots"]),
+              "a null subject slot without a declared proof fails")
+    overclaimed = dict(vectors["AS-EC-15"]["readable"], subject_inapplicable=["repo_id"])
+    report.ok(("subject_inapplicability_unproven", "AS-EC-15") in subject_failures(rows["AS-EC-15"], overclaimed, fx["protected_slots"]),
+              "a declared inapplicable slot that holds a value fails")
+    vector = vectors["AS-EC-10"]["readable"]
+    for label, inapplicable, record, code in (
+            ("an absent member with no proof", {c: v for c, v in vector["inapplicable"].items() if c != "t"}, vector["record"], "applicability_unknown"),
+            ("a proof citing a dictionary row without the member", dict(vector["inapplicable"], t="k s"), vector["record"], "inapplicable_proof"),
+            ("a proof naming no dictionary row", dict(vector["inapplicable"], t="t r"), vector["record"], "inapplicable_proof"),
+            ("a member both supplied and proved inapplicable", vector["inapplicable"], dict(vector["record"], t="T"), "contradictory_applicability")):
+        report.refused(lambda inapplicable=inapplicable, record=record: admit_record(specs, unit, record, inapplicable, dictionary),
+                       code, "AS-EC-10 with " + label + " is refused")
+    joins = build_joins(inventory, vectors)
+    for tier in vectors["AS-EC-27"]:
+        key = ("AS-EC-27", tier)
+        report.refused(lambda: resolve_companion(inventory, relinked(joins, key, lambda e: e.update(attestations=[])), discovery, tier),
+                       "attestation_missing", f"AS-EC-27 {tier} evidence without its protected-leaf attestations is refused")
+        report.refused(lambda: resolve_companion(inventory, relinked(joins, key, lambda e: e["attestations"][0].update(integrity="0" * 64)),
+                                                 discovery, tier),
+                       "attestation_invalid", f"AS-EC-27 {tier} evidence with a forged attestation is refused")
+        report.refused(lambda: resolve_companion(inventory, relinked(joins, key, lambda e: e["attestations"].append(copy.deepcopy(e["attestations"][0]))),
+                                                 discovery, tier),
+                       "attestation_missing", f"AS-EC-27 {tier} evidence with a duplicated attestation is refused")
+
+
+def check_copy_consumers(report, inventory, root):
+    text = unit_text(root, PERMISSIONS, inventory["permissions_unit"])
+    copies = copy_rows(text)
+    locations = shared_key_locations(root)
+    report.equal(consumer_failures(inventory, copies, root, locations), [],
+                 "pure copy consumers match the PS-113 owner table and cover every shared key reference")
+    report.ok(len(locations) >= len(copies), "every owner table row has a repository key reference to cover")
+    first = inventory["consumers"][0]["consumer"]
+
+    def edited(change):
+        changed = copy.deepcopy(inventory)
+        change(changed)
+        return changed
+
+    def failed(changed_inventory=inventory, changed_copies=copies):
+        return consumer_failures(changed_inventory, changed_copies, root, locations)
+
+    for target in ("AS-EC-17", "AS-EC-02"):
+        moved = edited(lambda c, target=target: c["consumers"][0].update(source=target))
+        report.ok(("consumer_source_mismatch", first) in failed(moved),
+                  "inventory copy repointed to the enabled writer " + target + " fails")
+    report.ok(len([f for f in failed(edited(lambda c: c.update(consumers=[]))) if f[0] == "consumer_row_missing"]) == len(copies),
+              "removing every inventory consumer row fails for each owner row")
+    report.ok(("consumer_row_missing", first) in failed(edited(lambda c: c["consumers"].pop(0))),
+              "removing one inventory consumer row fails")
+    report.ok(("consumer_not_in_owner_table", "stray copy") in
+              failed(edited(lambda c: c["consumers"].append({"consumer": "stray copy", "source": "AS-EC-01", "partition": "project"}))),
+              "an inventory copy absent from the owner table fails")
+    dropped = copies[1:]
+    report.ok(any(f[0] == "consumer_location_unlisted" for f in failed(changed_copies=dropped)),
+              "an owner table without a row leaves its key references unlisted")
+    pending = [dict(copies[0], source="AS-EC-35", partition="computer")] + copies[1:]
+    report.ok(("consumer_source_not_enabled", first) in failed(edited(lambda c: c["consumers"][0].update(source="AS-EC-35", partition="computer")), pending),
+              "an owner row and inventory copy both repointed to the pending registration fail")
+    doubled = copies + [dict(copies[0], consumer="second holder")]
+    report.ok(any(f[0] == "consumer_location_ambiguous" for f in failed(changed_copies=doubled)),
+              "a key reference held by two owner rows fails")
+    for label, location in (("a missing pointer", "Plans/dt_event_contracts.schema.json#/$defs/absent_definition"),
+                            ("a location without the key reference", "Plans/dt_event_contracts.schema.json#/$defs/tool_denied/required"),
+                            ("a missing Storage family", STORAGE_REGISTRY + "#family:absent_family")):
+        bad = [dict(copies[0], owners=copies[0]["owners"] + [location])] + copies[1:]
+        report.ok(any(f[0] in ("consumer_owner_missing", "consumer_owner_unbound") and f[1] == first for f in failed(changed_copies=bad)),
+                  "an owner row naming " + label + " fails")
+    report.ok(("consumer_location_unlisted", "Plans/new_consumer.schema.json#/properties/approval_scope_key") in
+              consumer_failures(inventory, copies, root, locations | {("Plans/new_consumer.schema.json", "/properties/approval_scope_key")}),
+              "a new schema reference to the shared key with no owner row fails")
 
 
 def check_join_mutations(report, inventory, joins, row, tier, rows):
