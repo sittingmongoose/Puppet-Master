@@ -326591,6 +326591,117 @@
    "base": "install/all",
    "changes": [
     [
+     "/resources/Plans~1approval_scope_contracts.schema.json/$defs/approval_scope_key/maxLength",
+     "set",
+     300
+    ]
+   ],
+   "expect": {
+    "code": "schema_install",
+    "row": "install_authenticated"
+   },
+   "family": "autonomy.ceiling_checked",
+   "id": "install/neg/shared-max-300",
+   "note": "the shared resource under its own identity with a changed maximum is not the authenticated resource",
+   "plan": [
+    "discovery.backpressure:refs_eager",
+    "discovery.candidates_returned:refs_eager",
+    "discovery.disabled:refs_eager",
+    "discovery.fallback:refs_eager",
+    "discovery.invoked:refs_eager",
+    "discovery.selected:refs_eager",
+    "discovery.unsupported:refs_eager",
+    "discovery.verified:refs_eager"
+   ]
+  },
+  {
+   "base": "install/all",
+   "changes": [
+    [
+     "/resources/Plans~1approval_scope_contracts.copy.schema.json",
+     "set",
+     {
+      "$defs": {
+       "approval_scope_key": {
+        "maxLength": 256,
+        "minLength": 1,
+        "not": {
+         "pattern": "[\r\n]"
+        },
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+        "type": "string"
+       },
+       "approval_scope_level": {
+        "enum": [
+         "once",
+         "session",
+         "always_project",
+         "always_computer",
+         "always_everywhere"
+        ],
+        "type": "string"
+       }
+      },
+      "$id": "pm.approval_scope_contracts.v1",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "Owned by Plans/Permissions_System.md PS-113.",
+      "title": "Puppet Master approval scope contracts"
+     }
+    ]
+   ],
+   "expect": {
+    "code": "schema_install",
+    "row": "install_authenticated"
+   },
+   "family": "autonomy.ceiling_checked",
+   "id": "install/neg/shared-second-same-id",
+   "note": "a second resource with the shared identity makes the installed set ambiguous",
+   "plan": [
+    "discovery.backpressure:refs_eager",
+    "discovery.candidates_returned:refs_eager",
+    "discovery.disabled:refs_eager",
+    "discovery.fallback:refs_eager",
+    "discovery.invoked:refs_eager",
+    "discovery.selected:refs_eager",
+    "discovery.unsupported:refs_eager",
+    "discovery.verified:refs_eager"
+   ]
+  },
+  {
+   "base": "install/all",
+   "changes": [
+    [
+     "/resources/Plans~1unregistered.schema.json",
+     "set",
+     {
+      "$id": "pm.unregistered.v1",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object"
+     }
+    ]
+   ],
+   "expect": {
+    "code": "schema_install",
+    "row": "install_authenticated"
+   },
+   "family": "autonomy.ceiling_checked",
+   "id": "install/neg/unknown-resource",
+   "note": "a resource outside the recipe closed set refuses installation",
+   "plan": [
+    "discovery.backpressure:refs_eager",
+    "discovery.candidates_returned:refs_eager",
+    "discovery.disabled:refs_eager",
+    "discovery.fallback:refs_eager",
+    "discovery.invoked:refs_eager",
+    "discovery.selected:refs_eager",
+    "discovery.unsupported:refs_eager",
+    "discovery.verified:refs_eager"
+   ]
+  },
+  {
+   "base": "install/all",
+   "changes": [
+    [
      "/resources/discovery.backpressure/properties/approval_scope_key/anyOf",
      "set",
      [

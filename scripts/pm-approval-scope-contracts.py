@@ -1493,6 +1493,98 @@ def check_consumers(report, fx, root):
         report.ok(False, "unbound alias refused without the installed resource")
     except Exception:
         report.ok(True, "unbound alias refused without the installed resource")
+    check_owner_installs(report, root)
+
+
+def install_outcome(call):
+    try:
+        call()
+    except Exception as error:
+        return "refused:" + type(error).__name__
+    return "installed"
+
+
+def executor_install(refs, context, context_path, bundle):
+    original = resources.shared_bytes
+
+    def installed(root=resources.ROOT):
+        if resources.SHARED_PATH not in bundle:
+            raise FileNotFoundError(resources.SHARED_PATH)
+        if bundle[resources.SHARED_PATH] is None:
+            raise ValueError("shared approval scope resource is null")
+        return bundle[resources.SHARED_PATH]
+
+    resources.shared_bytes = installed
+    try:
+        return refs.preflight_shared(copy.deepcopy(context), context_path)
+    finally:
+        resources.shared_bytes = original
+
+
+def check_owner_installs(report, root):
+    report.section("owner_installs")
+    data = (root / resources.SHARED_PATH).read_bytes()
+    report.equal([len(data), K.H(data)], [resources.SHARED_BYTE_LENGTH, resources.SHARED_SHA256],
+                 "the installer pin is the current shared bytes")
+    shared = json.loads(data)
+    widened = copy.deepcopy(shared)
+    widened["$defs"]["approval_scope_key"]["maxLength"] = 300
+    edition = dict(shared, **{"$id": "pm.approval_scope_contracts.v2"})
+    unused = copy.deepcopy(shared)
+    unused["$defs"]["unused_branch"] = {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/absent_resource"}]}
+    copy_name, unknown_name = "Plans/approval_scope_contracts.copy.schema.json", "Plans/unregistered.schema.json"
+    bundles = {
+        "positive": {resources.SHARED_PATH: data},
+        "malformed": {resources.SHARED_PATH: b"{not json"},
+        "omission": {},
+        "null": {resources.SHARED_PATH: None},
+        "wrong bytes": {resources.SHARED_PATH: json.dumps(widened, indent=2).encode()},
+        "wrong edition": {resources.SHARED_PATH: json.dumps(edition, indent=2).encode()},
+        "unused dangling reference": {resources.SHARED_PATH: json.dumps(unused, indent=2).encode()},
+        "second same-identity resource": {resources.SHARED_PATH: data, copy_name: data},
+        "unknown resource": {resources.SHARED_PATH: data, unknown_name: b'{"$id":"pm.unregistered.v1"}'},
+    }
+    for name, bundle in bundles.items():
+        report.equal(install_outcome(lambda bundle=bundle: resources.admit_bundle(bundle)).split(":")[0],
+                     "installed" if name == "positive" else "refused", "loader install " + name)
+    for name, document in (("wrong bytes", widened), ("wrong edition", edition), ("unused dangling reference", unused)):
+        report.equal(install_outcome(lambda document=document: resources.with_shared(root=root, document=document)).split(":")[0],
+                     "refused", "registry install " + name)
+    import pm_w3f_event_oracles as W
+    base = {"family": W.FAMILIES[0], "path": "install",
+            "resources": dict({f: W.payload_schema(f) for f in W.FAMILIES}, **{resources.SHARED_PATH: W.current_shared()})}
+    w3f = {"positive": lambda c: None,
+           "malformed": lambda c: c["resources"].__setitem__(resources.SHARED_PATH, "not a schema"),
+           "omission": lambda c: c["resources"].pop(resources.SHARED_PATH),
+           "null": lambda c: c["resources"].__setitem__(resources.SHARED_PATH, None),
+           "wrong bytes": lambda c: c["resources"].__setitem__(resources.SHARED_PATH, copy.deepcopy(widened)),
+           "wrong edition": lambda c: c["resources"].__setitem__(resources.SHARED_PATH, copy.deepcopy(edition)),
+           "unused dangling reference": lambda c: c["resources"].__setitem__(resources.SHARED_PATH, copy.deepcopy(unused)),
+           "second same-identity resource": lambda c: c["resources"].__setitem__(copy_name, copy.deepcopy(shared)),
+           "unknown resource": lambda c: c["resources"].__setitem__(unknown_name, {"$id": "pm.unregistered.v1",
+                                                                                   "type": "object"})}
+    for name, change in w3f.items():
+        case = copy.deepcopy(base)
+        change(case)
+        first, _, errors = W.evaluate(case)
+        report.equal([first is None, errors], [name == "positive", []], "W3F install " + name)
+    import pm_executor_schema_refs as R
+    context_path = "Plans/execution_unit_context.schema.json"
+    context = load_json(root, context_path)
+    report.equal(install_outcome(lambda: R.preflight_shared(copy.deepcopy(context), context_path)), "installed",
+                 "Executor context install positive")
+    dangling = copy.deepcopy(context)
+    dangling.setdefault("$defs", {})["unused_branch"] = {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/absent_resource"}]}
+    report.equal(install_outcome(lambda: R.preflight_shared(dangling, context_path)).split(":")[0], "refused",
+                 "Executor context install unused definition with a missing local target")
+    for name, bundle in bundles.items():
+        if set(bundle) - {resources.SHARED_PATH}:
+            continue
+        report.equal(install_outcome(lambda bundle=bundle: executor_install(R, context, context_path, bundle)).split(":")[0],
+                     "installed" if name == "positive" else "refused", "Executor context install " + name)
+    report.equal(install_outcome(lambda: R._shared_registry("0" * 64)).split(":")[0], "refused",
+                 "Executor shared registry wrong bytes")
+    report.equal(R.check_lane_schemas([]), [], "Executor lane list walks the context dependency")
 
 
 def unit_text(root, path, unit):

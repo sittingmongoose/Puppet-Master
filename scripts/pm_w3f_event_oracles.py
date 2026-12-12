@@ -280,6 +280,25 @@ def installed_shared(c):
     return shared
 
 
+def canonical_resource(schema):
+    return json.dumps(schema, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
+
+
+def install_authentic(c):
+    expected = dict({f: payload_schema(f) for f in FAMILIES}, **{A.SHARED_PATH: current_shared()})
+    installed = c['resources']
+    if not isinstance(installed, dict) or set(installed) != set(expected):
+        return False
+    identities = [s.get('$id') if isinstance(s, dict) else None for s in installed.values()]
+    if None in identities or len(set(identities)) != len(identities):
+        return False
+    for name, schema in installed.items():
+        got, want = canonical_resource(schema), canonical_resource(expected[name])
+        if len(got) != len(want) or hashlib.sha256(got).hexdigest() != hashlib.sha256(want).hexdigest():
+            return False
+    return True
+
+
 def shared_admitted(shared):
     return shared is not None and metaschema_ok(shared) and local_refs_resolve(shared)
 
@@ -878,6 +897,13 @@ row('install', 'install_refs', 'schema_install', '/resources',
     'every $ref in every installed resource resolves, including unvisited branches, locally or to the installed shared '
     'approval scope resource under its registered names (eager, no retrieval)',
     lambda c, m: all([local_refs_resolve(s, installed_shared(c)) for s in c['resources'].values()]), 'install')
+row('install', 'install_authenticated', 'schema_install', '/resources',
+    'once every installed resource is a valid schema whose references resolve, the installed set is exactly the '
+    'recipe closed set: each registered name once, no unknown resource, no second resource with the same identity, '
+    'and each resource has its authenticated bytes (canonical length and SHA-256) before evaluation',
+    lambda c, m: not (all([metaschema_ok(s) for s in c['resources'].values()])
+                      and all([local_refs_resolve(s, installed_shared(c)) for s in c['resources'].values()]))
+    or install_authentic(c), 'install')
 
 # envelope (current writer and retry candidate) ---------------------------------------------------
 row('envelope', 'envelope_schema', 'envelope_schema', '/event',

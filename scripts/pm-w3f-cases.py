@@ -1558,6 +1558,21 @@ def install_negatives():
              'the installed shared resource is not a valid 2020-12 schema')
     negative('install/neg/shared-dangling-ref', 'install/all', 'install_refs', shared_unused_dangling, plan,
              'a dangling reference in an unvisited branch of the shared resource refuses installation eagerly')
+    def shared_widened(c):
+        c['resources'][A.SHARED_PATH]['$defs']['approval_scope_key']['maxLength'] = 300
+
+    def shared_second_same_id(c):
+        c['resources']['Plans/approval_scope_contracts.copy.schema.json'] = copy.deepcopy(c['resources'][A.SHARED_PATH])
+
+    def unknown_resource(c):
+        c['resources']['Plans/unregistered.schema.json'] = {'$schema': 'https://json-schema.org/draft/2020-12/schema',
+                                                             '$id': 'pm.unregistered.v1', 'type': 'object'}
+    negative('install/neg/shared-max-300', 'install/all', 'install_authenticated', shared_widened, plan,
+             'the shared resource under its own identity with a changed maximum is not the authenticated resource')
+    negative('install/neg/shared-second-same-id', 'install/all', 'install_authenticated', shared_second_same_id, plan,
+             'a second resource with the shared identity makes the installed set ambiguous')
+    negative('install/neg/unknown-resource', 'install/all', 'install_authenticated', unknown_resource, plan,
+             'a resource outside the recipe closed set refuses installation')
     for f in keyed:
         def unbound_alias(c, f=f):
             c['resources'][f]['properties']['approval_scope_key']['anyOf'][0]['$ref'] = (

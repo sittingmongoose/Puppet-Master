@@ -558,10 +558,9 @@ def set_path(value, path, replacement):
 
 
 def shared_document(path=A.SHARED_PATH):
-    document = load(path)
-    if not isinstance(document, dict) or document.get('$id') != A.LOGICAL_ID:
-        raise A.SharedResourceRefused('shared approval scope resource has the wrong identity')
-    return document
+    if path != A.SHARED_PATH:
+        raise A.SharedResourceRefused('shared approval scope resource is installed only from its registered path')
+    return A.shared_document()
 
 
 def resolved_definitions(schema_document, shared):

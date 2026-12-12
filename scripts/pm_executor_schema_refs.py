@@ -133,14 +133,48 @@ def _check_reference_graph(text, schema_path):
     return count
 
 
+DEPENDENCY_SCHEMAS = ('Plans/execution_unit_context.schema.json',)
+
+
+def check_local_references(schema, schema_path):
+    from pm_executor_event_semantics import refuse
+    count = 0
+    for location, ref in _located_refs(schema, ''):
+        if isinstance(ref, str) and not ref.startswith('#'):
+            continue
+        try:
+            target, resolves = A.pointer_target(schema, ref[1:]), True
+        except (A.SharedResourceRefused, TypeError):
+            target, resolves = None, False
+        refuse('schema_reference', {'resolves': resolves, 'target_type': type(target).__name__ if resolves else None},
+               message={'SR02_ref_resolves': f'unresolved schema $ref at {schema_path}{location}: {ref}',
+                        'SR03_ref_target': f'non-schema $ref target at {schema_path}{location}: {ref}'})
+        count += 1
+    return count
+
+
+def _located_refs(value, location):
+    if isinstance(value, dict):
+        if '$ref' in value:
+            yield location, value['$ref']
+        for key, child in value.items():
+            yield from _located_refs(child, location + '/' + key.replace('~', '~0').replace('/', '~1'))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            yield from _located_refs(child, location + '/' + str(index))
+
+
 def preflight_shared(schema, schema_path):
     from pm_executor_event_semantics import refuse
+    check_local_references(schema, schema_path)
     refs = A.shared_refs(schema)
     if not refs:
         return 0
     try:
         document = A.shared_document()
     except (OSError, ValueError):
+        document = None
+    if document is not None and A.shared_sha256() != A.SHARED_SHA256:
         document = None
     if document is not None:
         check_document(document)
@@ -158,7 +192,7 @@ def preflight_shared(schema, schema_path):
 @lru_cache(maxsize=8)
 def _shared_registry(digest):
     document = A.shared_document()
-    if A.shared_sha256() != digest:
+    if A.shared_sha256() != digest or digest != A.SHARED_SHA256:
         raise A.SharedResourceRefused('shared approval scope resource changed while installing')
     return A.with_shared(document=document)
 
@@ -177,6 +211,11 @@ def check_lane_schemas(contracts):
     for path in paths:
         try:
             check_references(json.loads((ROOT / path).read_text()), path)
+        except (ValueError, jsonschema.SchemaError) as error:
+            failures.append([path, str(error)])
+    for path in DEPENDENCY_SCHEMAS:
+        try:
+            preflight_shared(json.loads((ROOT / path).read_text()), path)
         except (ValueError, jsonschema.SchemaError) as error:
             failures.append([path, str(error)])
     return failures
