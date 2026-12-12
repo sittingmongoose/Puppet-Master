@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shutil
+import site
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,9 @@ from types import SimpleNamespace
 from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
+USER_SITE = site.getusersitepackages()
+if USER_SITE and USER_SITE not in sys.path and Path(USER_SITE).is_dir():
+    sys.path.append(USER_SITE)
 PIN = "9f741f9de39447a11b2cc2a13ea3fef5a4dde463"
 FAMILY = "bundle.selection_forward_blocked"
 INVENTORY = "event_datetime_inventory.json"

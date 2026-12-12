@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import shutil
+import site
 import subprocess
 import sys
 import tempfile
@@ -21,6 +22,9 @@ from pathlib import Path
 from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
+USER_SITE = site.getusersitepackages()
+if USER_SITE and USER_SITE not in sys.path and Path(USER_SITE).is_dir():
+    sys.path.append(USER_SITE)
 sys.path.insert(0, str(REPO / "scripts"))
 
 import pm_ea_admission_mode as admission_mode  # noqa: E402

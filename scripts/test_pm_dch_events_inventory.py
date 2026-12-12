@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shutil
+import site
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,9 @@ from types import SimpleNamespace
 from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
+USER_SITE = site.getusersitepackages()
+if USER_SITE and USER_SITE not in sys.path and Path(USER_SITE).is_dir():
+    sys.path.append(USER_SITE)
 SCRIPTS = REPO / "scripts"
 FAMILY = "bundle.selection_forward_blocked"
 REGISTERED = "registered checkpoint exactly equals selected schema"

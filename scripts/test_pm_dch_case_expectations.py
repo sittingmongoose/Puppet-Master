@@ -1,10 +1,15 @@
 import importlib
+import site
+import subprocess
 import sys
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parents[1]
+USER_SITE = site.getusersitepackages()
+if USER_SITE and USER_SITE not in sys.path and Path(USER_SITE).is_dir():
+    sys.path.append(USER_SITE)
 sys.path.insert(0, str(REPO / "scripts"))
 
 events = importlib.import_module("pm_dch_events")
@@ -85,6 +90,47 @@ class ImportSwitches(unittest.TestCase):
         for module in (events, guard_witnesses, round5):
             self.assertTrue(module.__name__.startswith("pm_dch_"), module.__name__)
             self.assertTrue(Path(module.__file__).resolve().is_relative_to(REPO / "scripts"), module.__file__)
+
+
+SUITES = (("scripts", "test_pm_dch_case_expectations.py"),
+          ("scripts", "test_pm_dch_checkpoint_physical_first.py"),
+          ("scripts", "test_pm_dch_events_inventory.py"),
+          ("scripts", "test_pm_dch_git_refusal.py"),
+          ("scripts", "test_pm_dch_stale_cases.py"),
+          ("tests", "test_pm_ea_admission_mode.py"))
+PROBE = ("import sys\n"
+         "import unittest\n"
+         "loader = unittest.TestLoader()\n"
+         "suite = loader.discover(sys.argv[1], sys.argv[2], sys.argv[1])\n"
+         "print(len(loader.errors))\n"
+         "print(suite.countTestCases())\n")
+
+
+def discovered(folder, pattern, isolated):
+    argv = [sys.executable] + (["-I"] if isolated else []) + ["-B", "-c", PROBE, str(REPO / folder), pattern]
+    done = subprocess.run(argv, capture_output=True, text=True, timeout=900)
+    try:
+        errors, count = (int(value) for value in done.stdout.split())
+    except ValueError:
+        errors, count = -1, -1
+    return done.returncode, errors, count, done.stderr[-2000:]
+
+
+class IsolatedInterpreterSuites(unittest.TestCase):
+    def test_every_dch_and_ea_suite_loads_under_isolated_mode(self):
+        for folder, name in SUITES:
+            code, errors, count, stderr = discovered(folder, name, isolated=True)
+            plain_code, plain_errors, plain_count, plain_stderr = discovered(folder, name, isolated=False)
+            self.assertEqual((0, 0, plain_count), (code, errors, count),
+                             (folder, name, stderr, plain_code, plain_errors, plain_count, plain_stderr))
+
+    def test_an_isolated_discovery_run_reaches_a_test(self):
+        argv = [sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", str(REPO / "scripts"),
+                "-t", str(REPO / "scripts"), "-p", "test_pm_dch_stale_cases.py", "-k",
+                "test_each_case_is_run_or_named"]
+        done = subprocess.run(argv, capture_output=True, text=True, timeout=900)
+        self.assertEqual(0, done.returncode, done.stderr[-3000:])
+        self.assertIn("Ran 1 test", done.stderr)
 
 
 if __name__ == "__main__":
