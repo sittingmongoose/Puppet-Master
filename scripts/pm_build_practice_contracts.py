@@ -573,12 +573,13 @@ def driver_roster(proof: Record, driver: Record) -> bool:
             and not duplicates(receipts.values()))
 
 
-def first_driver_proven(events: Record | None, driver: Record, build: Record, final: Record) -> bool:
+def first_driver_proven(events: Record | None, card: Record, build: Record, final: Record) -> bool:
     run = final["check_execution"]
     proof = build.get("driver_proof")
     if not isinstance(proof, dict) or not filled(proof.get("proof_ref")) or not isinstance(events, dict):
         return False
-    records = events.get(run["worknode_ref"])
+    driver = card["driver"]
+    records = events.get(card["worknode_ref"])
     event = records.get(proof["proof_ref"]) if isinstance(records, dict) else None
     if not isinstance(event, dict) or digest(event) != digest(proof):
         return False
@@ -844,7 +845,7 @@ def proof_errors(receipt: Record, request: Record, entry: Record, accepted: Reco
                                 validate_receipt)
     if order_errors:
         return errors + order_errors
-    if "no_prior_build_ref" in accepted and not first_driver_proven(driver_events, card["driver"], builds[node], receipt):
+    if "no_prior_build_ref" in accepted and not first_driver_proven(driver_events, card, builds[node], receipt):
         errors.append(f"{item} missing or invalid recorded first-driver proof")
     if receipt["target_ref"] != builds[node]["target_ref"]:
         errors.append(f"{item} wrong build target")
