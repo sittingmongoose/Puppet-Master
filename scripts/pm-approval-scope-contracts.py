@@ -2999,6 +2999,96 @@ def chat_ask_record(full, digest):
             "record": record}
 
 
+REQUEST_SCHEMA = "https://puppetmaster.local/schemas/automation_authority_contracts/1.0.0/automation_authority_contracts.schema.json"
+REQUEST_JOURNAL = "ea_s2_approval_chat_tool_requested.v1:"
+
+
+def owner_evidence_ref(owner, source_ref, sha256):
+    return {"schema_id": "pm.owner_evidence_ref.v1", "schema_version": "1.0.0", "owner_ref": owner, "source_ref": source_ref,
+            "source_sha256": sha256, "revision": 1, "generation": 1}
+
+
+def chat_snapshot_object(wrapper):
+    record = wrapper["record"]
+    return K.stored_bytes({"permission_snapshot_ref": record["permission_snapshot_ref"], "scope": record["scope"],
+                           "thread_id": record["thread_id"], "run_id": record["run_id"]})
+
+
+def chat_request_original(wrapper, snapshot):
+    record = wrapper["record"]
+    context = {"scope": copy.deepcopy(record["scope"]), "storage_instance_id": wrapper["storage_instance_id"],
+               "thread_id": record["thread_id"], "execution_host_id": "H", "execution_environment_id": "E", "roots": [],
+               "command_instance_id": "cmd-" + record["request_id"], "idempotency_key": "request-" + record["request_id"],
+               "actor_ref": "agent:A",
+               "permission_evidence": owner_evidence_ref("owner.permissions", record["permission_snapshot_ref"], K.H(snapshot)),
+               "writer_evidence": owner_evidence_ref("owner.approval_host", "writer:approval-host", K.H(b"writer:approval-host")),
+               "scope_stop_epoch": record["scope_stop_epoch"], "task_stop_epoch": record["task_stop_epoch"], "expected_generation": 1,
+               "return_context_ref": "return:" + record["thread_id"]}
+    return {"schema_id": "pm.chat_tool_approval_request.v1", "schema_version": "1.0.0", "context": context,
+            "approval_id": record["request_id"], "run_id": record["run_id"], "tool_id": record["tool_id"],
+            "normalized_target_ref": record["target_ref"], "target_sha256": record["target_sha256"],
+            "request_evidence": owner_evidence_ref("owner.approval_host", record["request_source_ref"],
+                                                   record["request_source_ref"][len(EVIDENCE_REF):]),
+            "expires_at_utc": "2026-11-04T13:00:00Z"}
+
+
+def commit_chat_ask(stores, wrapper):
+    key = store_chat_ask(stores, wrapper)
+    snapshot = chat_snapshot_object(wrapper)
+    stores["content"][K.H(snapshot)] = snapshot
+    operation = "op:approval.chat_tool_requested/" + wrapper["record"]["request_id"]
+    physical = REQUEST_JOURNAL + hexed(wrapper["storage_instance_id"], wrapper["scope"]["scope_partition"], operation)
+    stores["project"][physical] = K.stored_bytes({
+        "schema_id": "pm.storage_value.s2.approval_chat_tool_requested.publication.v1", "schema_version": "1.0.0",
+        "storage_instance_id": wrapper["storage_instance_id"], "scope_partition": wrapper["scope"]["scope_partition"],
+        "physical_key": physical, "owner_operation_id": operation, "source_record_ref": key, "state": "settled",
+        "payload": chat_request_original(wrapper, snapshot)})
+    return key
+
+
+def subject_target_ref(subject):
+    target = subject[4]
+    return target[-1] if isinstance(target, list) and target and target[0] == "file" else None
+
+
+def request_original_failure(registry, stores, wrapper, key, subject):
+    record = wrapper["record"]
+    journals = [json.loads(value) for name, value in stores["project"].items() if name.startswith(REQUEST_JOURNAL)]
+    matched = [journal for journal in journals if journal.get("source_record_ref") == key]
+    if len(matched) != 1:
+        return "request_original_missing" if not matched else "request_original_ambiguous"
+    journal = matched[0]
+    physical = REQUEST_JOURNAL + hexed(wrapper["storage_instance_id"], wrapper["scope"]["scope_partition"], journal["owner_operation_id"])
+    if (journal["physical_key"] != physical or stores["project"].get(physical) is None
+            or (journal["storage_instance_id"], journal["scope_partition"]) != (wrapper["storage_instance_id"], wrapper["scope"]["scope_partition"])):
+        return "request_original_unbound"
+    payload = journal["payload"]
+    if owner_errors(registry, REQUEST_SCHEMA, "/$defs/ChatToolApprovalRequest", payload):
+        return "request_original_invalid"
+    context = payload["context"]
+    joins = ((payload["approval_id"], record["request_id"]), (payload["run_id"], record["run_id"]), (payload["tool_id"], record["tool_id"]),
+             (payload["normalized_target_ref"], record["target_ref"]), (payload["target_sha256"], record["target_sha256"]),
+             (context["scope"], record["scope"]), (context["thread_id"], record["thread_id"]),
+             (context["storage_instance_id"], wrapper["storage_instance_id"]),
+             (context["scope_stop_epoch"], record["scope_stop_epoch"]), (context["task_stop_epoch"], record["task_stop_epoch"]),
+             (context["permission_evidence"]["source_ref"], record["permission_snapshot_ref"]),
+             (payload["request_evidence"]["source_ref"], record["request_source_ref"]),
+             (payload["request_evidence"]["source_sha256"], record["request_source_ref"][len(EVIDENCE_REF):]),
+             (payload["request_evidence"]["owner_ref"], "owner.approval_host"))
+    if any(type(found) is not type(expected) or found != expected for found, expected in joins):
+        return "request_original_mismatch"
+    evidence = context["permission_evidence"]
+    snapshot = stores["content"].get(evidence["source_sha256"])
+    if evidence["owner_ref"] != "owner.permissions" or snapshot is None or K.H(snapshot) != evidence["source_sha256"]:
+        return "snapshot_unresolved"
+    if json.loads(snapshot) != {"permission_snapshot_ref": record["permission_snapshot_ref"], "scope": record["scope"],
+                                "thread_id": record["thread_id"], "run_id": record["run_id"]}:
+        return "snapshot_mismatch"
+    if record["target_ref"] != subject_target_ref(subject) or record["target_sha256"] != K.H(record["target_ref"].encode("utf-8")):
+        return "target_mismatch"
+    return None
+
+
 def store_chat_ask(stores, wrapper):
     failure = scope_failure(wrapper, stores, "project")
     if failure:
@@ -3025,10 +3115,14 @@ def recover_chat_ask(registry, inventory, stores, row, tier, key):
     if data is None:
         raise K.Refused("evidence_missing", row["id"])
     partition = tier_partition(row, tier)
-    full = json.loads(data)["map"]
+    evidence = json.loads(data)
+    full = evidence["map"]
     joined = {"s": wrapper["project_id"], "t": record["thread_id"], "r": record["run_id"], "to": record["tool_id"]}
     if any(full.get(code) != value for code, value in joined.items()) or record["scope"]["project_id"] != wrapper["project_id"]:
         raise K.Refused("owner_join_mismatch", row["id"])
+    failure = request_original_failure(registry, stores, wrapper, key, evidence["subject"])
+    if failure:
+        raise K.Refused(failure, row["id"])
     joins = recovered_joins(row["id"], tier, partition["scope"], partition["snapshot"], data, digest, K.key(full)[2])
     return resolve_companion(inventory, joins, row, tier)
 
@@ -3782,6 +3876,50 @@ def check_project_scope_binding(report, fx, root, registry):
                          f"AS-EC-09 {tier} F3-4 {label} refused at recovery")
 
 
+def check_chat_request_binding(report, registry, inventory, chat, tier, stores, wrapper, key, full):
+    label = f"AS-EC-09 {tier} F3-5"
+    payload = json.loads(stores["project"][[n for n in stores["project"] if n.startswith(REQUEST_JOURNAL)][0]])["payload"]
+    report.equal(owner_errors(registry, REQUEST_SCHEMA, "/$defs/ChatToolApprovalRequest", payload), [],
+                 label + " the request original is a valid pm.chat_tool_approval_request.v1 payload")
+    report.equal(recover_chat_ask(registry, inventory, copy.deepcopy(stores), chat, tier, key), (full, K.key(full)[2]),
+                 label + " positive control: the unchanged original still resolves")
+    target = "/work/repo/docs/other.md"
+    for name, change, code in (
+            ("changed request ID only", lambda r: r.update(request_id="Q2"), "request_original_missing"),
+            ("changed permission snapshot ref only", lambda r: r.update(permission_snapshot_ref="permission-snapshot-Q9"),
+             "request_original_mismatch"),
+            ("changed target ref with its recomputed hash", lambda r: r.update(target_ref=target, target_sha256=K.H(target.encode("utf-8"))),
+             "request_original_mismatch"),
+            ("changed task Stop epoch only", lambda r: r.update(task_stop_epoch=3), "request_original_mismatch")):
+        changed = copy.deepcopy(wrapper)
+        change(changed["record"])
+        moved = copy.deepcopy(stores)
+        moved_key = store_chat_ask(moved, changed)
+        report.equal(route_outcome(lambda: recover_chat_ask(registry, inventory, moved, chat, tier, moved_key)), code,
+                     f"{label} {name}, stored through store_chat_ask, refuses")
+    consistent = copy.deepcopy(wrapper)
+    consistent["record"].update(target_ref=target, target_sha256=K.H(target.encode("utf-8")))
+    rewritten = copy.deepcopy(stores)
+    rewritten_key = commit_chat_ask(rewritten, consistent)
+    report.equal(route_outcome(lambda: recover_chat_ask(registry, inventory, rewritten, chat, tier, rewritten_key)), "target_mismatch",
+                 label + " a target that differs from the admitted subject refuses even with a matching original")
+    snapshot_sha = payload["context"]["permission_evidence"]["source_sha256"]
+    missing = copy.deepcopy(stores)
+    missing["content"].pop(snapshot_sha)
+    report.equal(route_outcome(lambda: recover_chat_ask(registry, inventory, missing, chat, tier, key)), "snapshot_unresolved",
+                 label + " a permission snapshot ref whose evidence object is absent refuses")
+    altered = copy.deepcopy(stores)
+    altered["content"][snapshot_sha] = altered["content"][snapshot_sha] + b" "
+    report.equal(route_outcome(lambda: recover_chat_ask(registry, inventory, altered, chat, tier, key)), "snapshot_unresolved",
+                 label + " permission snapshot bytes that do not hash to the evidence ref refuse")
+    unjournaled = copy.deepcopy(stores)
+    for name in [n for n in unjournaled["project"] if n.startswith(REQUEST_JOURNAL)]:
+        unjournaled["project"].pop(name)
+    report.equal(route_outcome(lambda: recover_chat_ask(registry, inventory, unjournaled, chat, tier, key)), "request_original_missing",
+                 label + " a record with no request original refuses")
+    report.ok("Q1" not in K.key(full)[2] and "request_id" not in json.dumps(full), label + " the request ID stays out of the key")
+
+
 def check_owner_record_routes(report, fx, root):
     inventory = fx["evidence_companions"]
     rows = {row["id"]: row for row in inventory["registrations"]}
@@ -3813,9 +3951,10 @@ def check_owner_record_routes(report, fx, root):
         required = registry.resolver().lookup(uri + "#" + pointer).contents["required"]
         report.ok({"node_id", "attempt_id"} <= set(required),
                   f"AS-EC-09 {tier} the Project permission snapshot record cannot hold the node-free ask")
-        key = store_chat_ask(stores, wrapper)
+        key = commit_chat_ask(stores, wrapper)
         report.equal(recover_chat_ask(registry, inventory, stores, chat, tier, key), (full, K.key(full)[2]),
                      f"AS-EC-09 {tier} node-free ask stores and recovers through request_source_ref")
+        check_chat_request_binding(report, registry, inventory, chat, tier, stores, wrapper, key, full)
         project_tier = tier.split(".")[1]
         joins = recovered_joins("AS-EC-09", project_tier, "project", "permission_snapshot_record.v1",
                                 *evidence_object(inventory, chat, "project", vector)[1:], K.key(full)[2])
