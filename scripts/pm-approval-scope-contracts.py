@@ -1073,7 +1073,11 @@ def check_resolved_destinations(report, web, fx, current):
                 ("positive control: dot segments that stay in scope", "/manual/sub/../other", covered),
                 ("positive control: a single dot segment in scope", "/manual/./other", covered),
                 ("positive control: repeated slashes in scope", "/manual//other", covered),
-                ("positive control: an encoded unreserved letter in scope", "/manual/%6Fther", covered))
+                ("positive control: an encoded unreserved letter in scope", "/manual/%6Fther", covered),
+                ("positive control: dot segments that leave the exclusion", "/manual/private/../other", covered),
+                ("positive control: encoded dot segments that leave the exclusion", "/manual/private/%2e%2e/other", covered),
+                ("positive control: half-encoded dot segments that leave the exclusion", "/manual/private/.%2E/other", covered),
+                ("positive control: an encoded single dot segment that stays in scope", "/manual/%2e/other", covered))
     written = (("a relative dot segment from the member page", "../elsewhere", refused),
                ("a scheme-relative URL on another host", "//other.example.com/manual/x", refused),
                ("a URL with userinfo before another host", site + "@example.net/manual/x", refused),
@@ -4587,7 +4591,8 @@ def check_settled_request_original(report, registry, inventory, chat, tier, stor
     for field, change, code in (
             ("run_id", {"run_id": "R2"}, "request_original_mismatch"),
             ("tool_id", {"tool_id": "edit"}, "request_original_mismatch"),
-            ("target_ref", {"target_ref": target, "target_sha256": K.H(target.encode("utf-8"))}, "request_original_mismatch"),
+            ("target_ref, its hash kept", {"target_ref": target}, "request_original_mismatch"),
+            ("target_ref with its recomputed hash", {"target_ref": target, "target_sha256": K.H(target.encode("utf-8"))}, "request_original_mismatch"),
             ("target_sha256", {"target_sha256": "0" * 64}, "request_original_mismatch"),
             ("permission_snapshot_ref", {"permission_snapshot_ref": "permission-snapshot-Q9"}, "request_original_mismatch"),
             ("scope_stop_epoch", {"scope_stop_epoch": 7}, "request_original_mismatch"),
@@ -4605,6 +4610,12 @@ def check_settled_request_original(report, registry, inventory, chat, tier, stor
     probe = base()
     commit_request_original(probe, other, full, subject)
     report.equal(outcome(probe), "request_original_missing", f"{label} a verified settled original in another Storage instance refuses")
+    for field, value in (("request_source_ref", EVIDENCE_REF + "1" * 64), ("target_ref", target)):
+        probe = base()
+        physical = commit_request_original(probe, wrapper, full, subject)
+        probe["custody"][physical]["source"]["facts"]["record"][field] = value
+        report.equal(outcome(probe), "request_original_invalid",
+                     f"{label} an original whose source record alone differs from its event in {field} fails the SP-2301 verifier")
     roots = admitted_request_context(full, subject)["roots"]
     report.equal(len(roots), len(subject[7][2]), label + " the request context carries every admitted root")
     for field, context, code in (
