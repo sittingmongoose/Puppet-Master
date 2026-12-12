@@ -887,7 +887,7 @@
    }
   }
  },
- "commit": "a89d2d90b4357fb56b1d9cd5afe9c413f6f393e2",
+ "commit": "29d94155d7f866d1c8e159d928d7f5f52cc7a185",
  "export_buckets": [
   {
    "check": "audit-governance",
@@ -11993,11 +11993,11 @@
  "max_fingerprints_per_bucket": 200,
  "readiness_audit_inputs": {
   "files": {
-   "Plans/.audits/event-authority-2026-08-13-currentness/CURRENT_EVENT_SOURCE_INVENTORY.json": "f8a34586122f098b0965411f004c37aa9c358c7816ed9aadb7c44b13bf5e905b",
-   "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json": "7db7d41736b43ebc14e80bfb97612220c5385d17753678dba7bcddbfd97b9046",
+   "Plans/.audits/event-authority-2026-08-13-currentness/CURRENT_EVENT_SOURCE_INVENTORY.json": "f4c26fde5a4d938b642d1c102fea4e9e7c11820962bb15dba514bea3fbdc1f00",
+   "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json": "5a34cc9dce8d2810bb098755a6223eab35b0e9b153deb1f1d4eaa0c07851abc1",
    "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_OCCURRENCES.jsonl": "dfe8cd1f8d9f413e23da0bfc0201368b5a8db15cb71b2ed6279237486826ced8",
    "Plans/.audits/event-authority-2026-08-13-currentness/README.md": "2aed56082044cc01c6e7bbed42acc5ec62c54047e0f8a1892d91257ad3fad529",
-   "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json": "dac03bff5ab2788eeb01961a7524b1a2b5e7cf1a34a4c5372e190bad38b18be9",
+   "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json": "9e3e120a56802c05d2436dcef8e17530cdc887ca9c7f13bac9f1749ecea90f2e",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/EXPECTED_252_EVENT_TYPES.tsv": "d59142bc9ceef3f8c2d2257b7a6fbe9307ddae236720a0ac5a8c62afc7c5f541",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json": "fc212fc26784ba0dec1094705b811663fb7a92f38289af0d20503a7f0247af5e",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/QUARANTINED_EVENT_DISPOSITIONS.jsonl": "e77c83e1861c4b02739d7609c7c4fe066a6fe4f901a8e61511c698e0bb949294",
@@ -12008,14 +12008,14 @@
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/source_groups/group_e.jsonl": "52ad46cafed54f333ab144b7297ca2e188353adf38a3ee4488099e76f8acba2a",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/source_groups/group_f.jsonl": "24585545a7234db0972ca58da2b8557416bab7ef74b75afbf318f6bfdb1c93d1",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/source_groups/group_g.jsonl": "5e1f709cbf5a4f1bd19cec24d12b033cac79d4e0ce0e194d8babb13bdc0499db",
-   "Plans/.audits/event-authority-2026-08-13-currentness/closure/CLOSURE_EVIDENCE.json": "404664813d68ae4e570121972c246ec041b3d43729ee4c4dfee31f2b30d04e09",
+   "Plans/.audits/event-authority-2026-08-13-currentness/closure/CLOSURE_EVIDENCE.json": "fa7062d02ead5b1751fd63a0b62e7090c574495c472f45fad7aa6de15ac5ba61",
    "Plans/.audits/event-authority-2026-08-13-currentness/closure/EA27_EA29_CONTINUITY_RECEIPT.json": "167f683b9865db2507aca4d9ca3b1aee66ecba2cffd75324d976b4307bcf7bc4",
-   "Plans/.audits/event-authority-2026-08-13-currentness/closure/FROZEN_CHECK_RECEIPT.json": "f79a73566619a726ea878cff24180abb44d299b349f8028262765e779786dbce"
+   "Plans/.audits/event-authority-2026-08-13-currentness/closure/FROZEN_CHECK_RECEIPT.json": "e20e53d423a10d125226b876154c74e17dc245537476a6720c69de00a2551d9d"
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-12-12T02:53:55Z",
- "run_dir": "Plans/.plan_migration/pds-20261212-001-current-planunit-snapshot",
+ "recorded_at_utc": "2026-12-12T09:14:47Z",
+ "run_dir": "Plans/.plan_migration/pds-20261212-002-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
   "tests/agent_packet_restrictions"
