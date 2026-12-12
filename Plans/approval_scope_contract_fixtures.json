@@ -2889,8 +2889,107 @@
           "m": "plan"
         },
         "expected": "key_mismatch"
+      },
+      {
+        "name": "fresh wire is another record's overflow key",
+        "fresh_members": {
+          "r": "R9"
+        },
+        "fresh_key": {
+          "vector": "E4"
+        },
+        "expected": "key_map_mismatch"
+      },
+      {
+        "name": "fresh wire is another record's overflow key in the same run",
+        "fresh_key": {
+          "vector": "E4"
+        },
+        "expected": "key_map_mismatch"
+      },
+      {
+        "name": "fresh wire missing",
+        "fresh_members": {
+          "r": "R9"
+        },
+        "fresh_key": {
+          "missing": true
+        },
+        "expected": "fresh_key_missing"
+      },
+      {
+        "name": "same run other chat",
+        "fresh": {
+          "chat": "chat-2"
+        },
+        "expected": "session_outside_chat"
+      },
+      {
+        "name": "fresh evidence from another chat",
+        "fresh_members": {
+          "r": "R9"
+        },
+        "custody": [
+          "fresh_evidence_other_chat"
+        ],
+        "expected": "chat_unauthenticated"
+      },
+      {
+        "name": "grant evidence from another chat",
+        "custody": [
+          "grant_evidence_other_chat"
+        ],
+        "expected": "chat_unauthenticated"
+      },
+      {
+        "name": "fresh evidence from another session lifetime",
+        "fresh_members": {
+          "r": "R9"
+        },
+        "custody": [
+          "fresh_evidence_other_lifetime"
+        ],
+        "expected": "session_outside_lifetime"
+      },
+      {
+        "name": "fresh map swapped under its key",
+        "fresh_members": {
+          "r": "R9"
+        },
+        "custody": [
+          "swap_fresh_map"
+        ],
+        "expected": "key_map_mismatch"
+      },
+      {
+        "name": "missing fresh custody",
+        "fresh_members": {
+          "r": "R9"
+        },
+        "custody": [
+          "delete_fresh_evidence"
+        ],
+        "expected": "custody_missing"
+      },
+      {
+        "name": "runless fresh source",
+        "fresh_members": {
+          "r": null
+        },
+        "expected": "key_mismatch"
       }
-    ]
+    ],
+    "joins": {
+      "kinds": [
+        "blocked_resolution",
+        "expiry",
+        "deny"
+      ],
+      "tiers": {
+        "readable": "a1",
+        "overflow": "a4"
+      }
+    }
   },
   "admission": {
     "producers": {

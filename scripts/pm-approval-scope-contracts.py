@@ -1029,14 +1029,10 @@ def check_sessions(report, fx, base, root):
     p, e1 = base["p"], base["e1"]
     cases = fx["sessions"]["cases"]
     for case in cases:
-        outcome = session_outcome(case, e1, s1, p)
+        outcome = session_outcome(case, e1, s1, p, fx["vectors"]["expected"])
         report.equal(outcome, case["expected"], "session " + case["name"])
     report.section("joins")
-    request = K.key(a1)[2]
-    report.ok(exact_copy(request, request), "blocked resolution copies the exact key")
-    report.ok(not exact_copy(request, K.key(K.drop_run(a1))[2]), "resolution refuses a projected key")
-    report.ok(exact_copy(request, request) and exact_copy(K.key(base["a4"])[2], K.key(base["a4"])[2]),
-              "expiry and deny joins copy the full key in both tiers")
+    check_joins(report, fx["sessions"]["joins"], base)
     report.refused(lambda: K.verify(K.drop_run(base["a4"]), K.key(base["a4"])[2]), "key_map_mismatch",
                    "no minting from a partial projection")
     report.section("requested_account")
@@ -1076,8 +1072,39 @@ def check_sessions(report, fx, base, root):
     report.ok(not key_validator.is_valid(historical["value"]), "a new write refuses the historical value")
 
 
-def exact_copy(source_key, copied_key):
-    return source_key == copied_key
+def join_record(kind, source, copied_key):
+    return {"kind": kind, "source": K.H(K.stored_bytes(source)), "key": copied_key}
+
+
+def resolve_join(sources, record):
+    source = sources.get(record["source"])
+    if source is None:
+        raise K.Refused("join_source_missing", record["kind"])
+    if record["key"] != K.key(source)[2]:
+        raise K.Refused("join_key_mismatch", record["kind"])
+    K.verify(source, record["key"])
+    return source
+
+
+def check_joins(report, joins, base):
+    tiers = {tier: base[name] for tier, name in joins["tiers"].items()}
+    report.ok(len(K.key(tiers["readable"])[2]) <= 256 and K.key(tiers["overflow"])[0] > 256, "join tiers are distinct")
+    sources = {K.H(K.stored_bytes(record)): record for record in tiers.values()}
+    for tier, source in tiers.items():
+        other = [record for name, record in tiers.items() if name != tier][0]
+        wire = K.key(source)[2]
+        for kind in joins["kinds"]:
+            label = f"{kind} join in the {tier} tier"
+            copied = join_record(kind, source, wire)
+            report.equal(resolve_join(sources, copied), source, label + " resolves its source by the copied full key")
+            report.refused(lambda: resolve_join(sources, join_record(kind, source, K.key(K.drop_run(source))[2])),
+                           "join_key_mismatch", label + " refuses a projected key")
+            report.refused(lambda: resolve_join(sources, join_record(kind, source, K.key(other)[2])),
+                           "join_key_mismatch", label + " refuses the other tier's key")
+            replaced = dict(copied, source=K.H(K.stored_bytes(other)))
+            report.refused(lambda: resolve_join(sources, replaced), "join_key_mismatch",
+                           label + " refuses a replaced source record")
+            report.refused(lambda: resolve_join({}, copied), "join_source_missing", label + " refuses a missing source")
 
 
 def execution_drift(admitted, bindings):
@@ -1102,7 +1129,7 @@ def admit(spec, supplied, proved_absent):
     return supplied
 
 
-def session_outcome(case, e1, s1, p):
+def session_outcome(case, e1, s1, p, vectors):
     grant_subject = copy.deepcopy(s1)
     fresh_subject = copy.deepcopy(s1)
     for edit in case.get("subject_edits", []):
@@ -1115,28 +1142,52 @@ def session_outcome(case, e1, s1, p):
             fresh_subject[7] = K.roots("11", list(reversed(fresh_tuples)) if value.get("reverse") else fresh_tuples)
         else:
             raise K.Refused("unknown_subject_edit", kind)
-    grant_map = K.bind(dict(e1, **case.get("grant_members", {})), grant_subject)
-    fresh_map = K.bind(dict(e1, **case.get("fresh_members", {})), fresh_subject)
-    store = {"g": {"owner": "PS-113", "map": grant_map, "subject": grant_subject},
-             "f": {"owner": "PS-113", "map": fresh_map, "subject": fresh_subject}}
-    for row in store.values():
-        row["digest"] = K.H(K.stored_bytes([row["map"], row["subject"]]))
+
+    def members(extra):
+        out = dict(e1, **extra)
+        return {code: value for code, value in out.items() if value is not None}
+
+    grant_map = K.bind(members(case.get("grant_members", {})), grant_subject)
+    fresh_map = K.bind(members(case.get("fresh_members", {})), fresh_subject)
     grant = {"level": "session", "chat": "chat-1", "evidence": "g", "key": K.key(grant_map)[2],
              "target_ref": "target-1", "lease": "lease-1", "lineage": "lineage-1", "epoch": 1, "live": True}
-    fresh = {"chat": "chat-1", "evidence": "f", "target_ref": "target-1", "lease": "lease-1", "lineage": "lineage-1",
-             "epoch": 1}
+    fresh = {"chat": "chat-1", "evidence": "f", "key": K.key(fresh_map)[2], "target_ref": "target-1", "lease": "lease-1",
+             "lineage": "lineage-1", "epoch": 1}
     grant.update(case.get("grant", {}))
     fresh.update(case.get("fresh", {}))
+    store = {"g": {"owner": "PS-113", "map": grant_map, "subject": grant_subject, "chat": grant["chat"],
+                   "lifetime": "life-1"},
+             "f": {"owner": "PS-113", "map": fresh_map, "subject": fresh_subject, "chat": fresh["chat"],
+                   "lifetime": "life-1"}}
+    for row in store.values():
+        row["digest"] = evidence_digest(row)
+    fresh_key = case.get("fresh_key", {})
+    if fresh_key.get("missing"):
+        del fresh["key"]
+    elif "vector" in fresh_key:
+        fresh["key"] = vectors[fresh_key["vector"]]["wire"]
     for action in case.get("custody", []):
         if action == "delete_grant_evidence":
             del store["g"]
+        elif action == "delete_fresh_evidence":
+            del store["f"]
         elif action == "corrupt_grant_digest":
             store["g"]["digest"] = "0" * 64
         elif action == "wrong_owner":
             store["g"]["owner"] = "Storage"
         elif action == "swap_grant_map":
-            store["g"]["map"] = K.bind(dict(e1, t="T2", **case.get("grant_members", {})), grant_subject)
-            store["g"]["digest"] = K.H(K.stored_bytes([store["g"]["map"], store["g"]["subject"]]))
+            store["g"]["map"] = K.bind(members(dict(case.get("grant_members", {}), t="T2")), grant_subject)
+            store["g"]["digest"] = evidence_digest(store["g"])
+        elif action == "swap_fresh_map":
+            store["f"]["map"] = K.bind(members(dict(case.get("fresh_members", {}), t="T2")), fresh_subject)
+            store["f"]["digest"] = evidence_digest(store["f"])
+        elif action in ("fresh_evidence_other_chat", "grant_evidence_other_chat"):
+            row = store["f" if action.startswith("fresh") else "g"]
+            row["chat"] = row["chat"] + "-other"
+            row["digest"] = evidence_digest(row)
+        elif action == "fresh_evidence_other_lifetime":
+            store["f"]["lifetime"] = "life-2"
+            store["f"]["digest"] = evidence_digest(store["f"])
         else:
             raise K.Refused("unknown_custody_action", action)
     try:
@@ -1145,34 +1196,49 @@ def session_outcome(case, e1, s1, p):
         return error.code
 
 
+def evidence_digest(row):
+    return K.H(K.stored_bytes([row["map"], row["subject"], row["chat"], row["lifetime"]]))
+
+
 def resolve_evidence(store, name):
     row = store.get(name)
     if row is None:
         raise K.Refused("custody_missing", name)
     if row["owner"] != "PS-113":
         raise K.Refused("wrong_owner", row["owner"])
-    if row["digest"] != K.H(K.stored_bytes([row["map"], row["subject"]])):
+    if row["digest"] != evidence_digest(row):
         raise K.Refused("custody_mismatch", name)
     if K.bind({k: v for k, v in row["map"].items() if k != "sh"}, row["subject"]) != row["map"]:
         raise K.Refused("subject_mismatch", name)
-    return row["map"]
+    return row
 
 
 def reuse(store, grant, fresh):
-    original = resolve_evidence(store, grant["evidence"])
-    K.verify(original, grant["key"])
-    current = resolve_evidence(store, fresh["evidence"])
+    original_row = resolve_evidence(store, grant["evidence"])
+    original = K.verify(original_row["map"], grant["key"])
+    current_row = resolve_evidence(store, fresh["evidence"])
+    if not fresh.get("key"):
+        raise K.Refused("fresh_key_missing")
+    current = K.verify(current_row["map"], fresh["key"])
+    if original_row["chat"] != grant["chat"] or current_row["chat"] != fresh["chat"]:
+        raise K.Refused("chat_unauthenticated")
     if not grant["live"]:
         raise K.Refused("session_ended")
     if grant["epoch"] != fresh["epoch"]:
         raise K.Refused("restart")
     eligible = grant["level"] == "session" and grant["chat"] == fresh["chat"] and "r" in original and "r" in current
     if eligible:
-        same = K.key(K.drop_run(original)) == K.key(K.drop_run(current))
+        reduced_original, reduced_current = K.drop_run(original), K.drop_run(current)
+        same = reduced_original == reduced_current and K.key(reduced_original) == K.key(reduced_current)
     else:
-        same = K.key(original) == K.key(current)
+        same = original == current and grant["key"] == fresh["key"]
     if not same:
         raise K.Refused("key_mismatch")
+    if grant["level"] == "session":
+        if grant["chat"] != fresh["chat"]:
+            raise K.Refused("session_outside_chat")
+        if original_row["lifetime"] != current_row["lifetime"]:
+            raise K.Refused("session_outside_lifetime")
     if grant["target_ref"] != fresh["target_ref"]:
         raise K.Refused("target_mismatch")
     if grant["lease"] != fresh["lease"]:
