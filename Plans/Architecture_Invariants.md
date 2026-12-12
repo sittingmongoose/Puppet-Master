@@ -4773,10 +4773,10 @@ ContractRef: ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Arch
 
 DL-2615 makes the build practices defaults for what Puppet Master builds and records the user's project-level choice for comments. This addendum defines who may loosen that rule and how Puppet Master's own source follows it. It creates no WorkNodes, NodeSeeds or build tasks.
 
-### AI-070 - Comment rule invariants
+### AI-071 - Comment rule invariants
 
 ```yaml
-plan_unit_id: AI-070
+plan_unit_id: AI-071
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Architecture_Invariants.md
