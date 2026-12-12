@@ -3868,6 +3868,27 @@
       "Plans/goal_created_reader_contracts/schema-dependencies.json"
     ]
   },
+  "goal_reader_install": {
+    "resource_rows": 20,
+    "embedded_rows": 3,
+    "refused_stale_pins": [
+      "goal.created/reader/install/dependency/dependencies/shared_integration_runtime_expansion_contracts.schema.json"
+    ],
+    "changed_rows": [
+      "dependencies/shared_runtime_contracts.schema.json",
+      "dependencies/approval_scope_contracts.schema.json"
+    ],
+    "key_lookups": [
+      "pm.approval_scope_contracts.v1#/$defs/approval_scope_key",
+      "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
+    ],
+    "snapshot_lookups": [
+      "https://puppetmaster.local/schemas/shared_runtime/1.0.0/shared_runtime_contracts.schema.json#/$defs/permission_snapshot_record/properties/approval_scope_key"
+    ],
+    "approval_resource_id": "pm.approval_scope_contracts.v1",
+    "runtime_row": "dependencies/goal_runtime_contracts.schema.json",
+    "active_v3": "schemas/pm.goal_runtime_event.goal_created.schema.v3"
+  },
   "evidence_companions": {
     "edition": "pm.approval_scope_evidence.v1",
     "permissions_unit": "PS-113",

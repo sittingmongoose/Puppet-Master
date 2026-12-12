@@ -1494,6 +1494,133 @@ def check_consumers(report, fx, root):
     except Exception:
         report.ok(True, "unbound alias refused without the installed resource")
     check_owner_installs(report, root)
+    check_goal_reader_install(report, fx, root)
+
+
+def goal_lookup(registry, uri):
+    try:
+        return registry.resolver().lookup(uri).contents
+    except Exception:
+        return None
+
+
+def check_goal_reader_install(report, fx, root):
+    report.section("goal_reader_install")
+    import pm_goal_go_created as G
+    spec = fx["goal_reader_install"]
+    keys = fx["consumers"]
+    manifest_path = root / "Plans/goal_created_reader_contracts/schema-dependencies.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    report.equal([manifest["format_tag"], manifest["contract_version"]], list(G.DEPENDENCY_EDITION),
+                 "reader selects the manifest edition")
+    report.equal(len(manifest["resources"]), spec["resource_rows"], "manifest resource rows")
+    report.equal(len(manifest["embedded_resources"]), spec["embedded_rows"], "manifest embedded rows")
+
+    def source(path):
+        target = root / path
+        return target.read_bytes() if target.is_file() else b""
+
+    installed, refusals = G.installed_registry(manifest, source)
+    report.equal(sorted(refusals), sorted(spec["refused_stale_pins"]), "only the recorded stale pins are refused")
+    report.equal(G.checks().dependency_refusals, refusals, "the reader's own registry is the installed manifest")
+    for row in manifest["resources"]:
+        data = source(row["source"])
+        name = "goal.created/reader/install/dependency/" + row["logical_resource"]
+        pinned = len(data) == row["byte_length"] and K.H(data) == row["bytes_sha256"]
+        report.equal(name in refusals, not pinned, row["logical_resource"] + " installs exactly when its pin holds")
+        if not pinned:
+            continue
+        document = json.loads(data)
+        for uri in [row["resource_id"]] + ([row["retrieval_uri"]] if "retrieval_uri" in row else []):
+            found = goal_lookup(installed, uri)
+            report.ok(found is not None and G.plain_schema(found) == G.plain_schema(document),
+                      row["logical_resource"] + " resolves at " + uri)
+    for row in spec["changed_rows"]:
+        report.ok("goal.created/reader/install/dependency/" + row not in refusals, row + " (changed by this batch) installed")
+    old = G.registry()
+    for uri in spec["key_lookups"] + spec["snapshot_lookups"]:
+        report.equal(goal_lookup(old, uri) is None, True, "old reader graph lacks " + uri)
+    for uri in spec["key_lookups"]:
+        report.equal(G.plain_schema(goal_lookup(installed, uri)), keys["definition"], "installed registry resolves the key at " + uri)
+    snapshot = Draft202012Validator({"$ref": spec["snapshot_lookups"][0]}, registry=installed)
+    for value in keys["accepted"]:
+        report.ok(snapshot.is_valid(value), f"installed snapshot key accepts {value[:20]!r}")
+    for value in keys["refused"]:
+        report.ok(not snapshot.is_valid(value), f"installed snapshot key refuses {str(value)[:20]!r}")
+    report.ok(snapshot.is_valid(None), "installed snapshot key keeps its null branch")
+    for uri in old:
+        report.ok(G.plain_schema(goal_lookup(installed, uri) or {}) == G.plain_schema(goal_lookup(old, uri) or {}),
+                  "old reader graph kept at " + uri)
+    bindings = json.loads((root / "Plans/goal_created_reader_contracts/resource-bindings.json").read_bytes())["resources"]
+    report.equal(sorted(row["logical_resource"] for row in bindings), sorted(G.RESOURCE_FILES), "seven fixed leaves")
+    report.equal(len(bindings), 7, "leaf count")
+    retrieval = json.loads((root / "Plans/goal_created_reader_contracts/schema-retrieval-bindings.json").read_bytes())["bindings"]
+    report.equal([row["logical_resource"] for row in retrieval], [spec["active_v3"]], "single active-v3 mapping")
+    v3 = json.loads((root / G.RESOURCE_FILES[spec["active_v3"]].relative_to(G.ROOT)).read_bytes())
+    report.ok(G.plain_schema(goal_lookup(installed, retrieval[0]["retrieval_uri"]) or {}) == G.plain_schema(v3),
+              "active-v3 retrieval resolves to the v3 payload schema")
+    approval = next(row for row in manifest["resources"] if row["resource_id"] == spec["approval_resource_id"])
+    shared_bytes = source(approval["source"])
+    widened = json.loads(shared_bytes)
+    widened["$defs"]["approval_scope_key"]["maxLength"] = 300
+    widened_bytes = json.dumps(widened, indent=2).encode()
+    other = dict(json.loads(shared_bytes), **{"$id": "pm.other.v1"})
+    other_bytes = json.dumps(other, indent=2).encode()
+    runtime = next(row for row in manifest["resources"] if row["logical_resource"] == spec["runtime_row"])
+    changed_runtime = json.loads(source(runtime["source"]))
+    changed_runtime["$defs"]["fixture_added"] = {"type": "null"}
+    changed_runtime_bytes = json.dumps(changed_runtime, indent=2).encode()
+
+    def repinned(rows, logical, data, **fields):
+        out = copy.deepcopy(rows)
+        for row in out:
+            if row["logical_resource"] == logical:
+                row.update(byte_length=len(data), bytes_sha256=K.H(data), **fields)
+        return out
+
+    def bytes_for(overrides):
+        return lambda path: overrides.get(path, source(path))
+
+    edition = dict(manifest, contract_version="2.0.0")
+    duplicate = dict(manifest, resources=manifest["resources"] + [copy.deepcopy(approval)])
+    moved_alias = copy.deepcopy(manifest)
+    for row in moved_alias["resources"]:
+        if row["resource_id"] == spec["approval_resource_id"]:
+            row["retrieval_uri"] = "https://puppetmaster.local/Plans/approval_scope_contracts.other.schema.json"
+    cut = dict(manifest, resources=[row for row in manifest["resources"] if row is not approval])
+    embedded = copy.deepcopy(manifest)
+    embedded["embedded_resources"][0]["complete_document_sha256"] = "0" * 64
+    swapped = dict(manifest, resources=repinned(manifest["resources"], approval["logical_resource"], other_bytes))
+    widened_pinned = dict(manifest, resources=repinned(manifest["resources"], approval["logical_resource"], widened_bytes))
+    conflict = dict(manifest, resources=repinned(manifest["resources"], spec["runtime_row"], changed_runtime_bytes))
+    cases = (
+        ("other edition", edition, source, ["goal.created/reader/install/dependencies/edition"], False),
+        ("changed bytes under the old pin", manifest, bytes_for({approval["source"]: widened_bytes}),
+         ["goal.created/reader/install/dependency/" + approval["logical_resource"]], False),
+        ("swapped same-URI resource", swapped, bytes_for({approval["source"]: other_bytes}),
+         ["goal.created/reader/install/dependency/" + approval["logical_resource"]], False),
+        ("second same-identity row", duplicate, source,
+         ["goal.created/reader/install/dependency/" + approval["logical_resource"]], True),
+        ("guessed alias", moved_alias, source, [], "logical"),
+        ("row omitted", cut, source, [], False),
+        ("embedded digest", embedded, source,
+         ["goal.created/reader/install/embedded/" + manifest["embedded_resources"][0]["retrieval_uri"]], True),
+        ("conflicting copy of an old graph resource", conflict, bytes_for({runtime["source"]: changed_runtime_bytes}),
+         ["goal.created/reader/install/conflict/" + runtime["resource_id"]], True),
+    )
+    for label, document, reader, extra, resolves in cases:
+        registry, refused = G.installed_registry(document, reader)
+        report.equal(sorted(set(refused) - set(spec["refused_stale_pins"])), sorted(extra), "manifest " + label + " refusals")
+        alias_found = goal_lookup(registry, spec["key_lookups"][1]) is not None
+        logical_found = goal_lookup(registry, spec["key_lookups"][0]) is not None
+        if resolves == "logical":
+            report.equal([logical_found, alias_found], [True, False], "manifest " + label + " binds only the declared alias")
+        else:
+            report.equal(alias_found and logical_found, resolves, "manifest " + label + " key lookup")
+    registry, refused = G.installed_registry(widened_pinned, bytes_for({approval["source"]: widened_bytes}))
+    widened_key = Draft202012Validator({"$ref": spec["snapshot_lookups"][0]}, registry=registry)
+    report.ok(widened_key.is_valid("a" * 300), "a repinned widened resource is the one the snapshot key reads")
+    report.ok(not snapshot.is_valid("a" * 300), "the installed current resource refuses the widened key")
 
 
 def install_outcome(call):

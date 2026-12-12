@@ -35,7 +35,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
-from urllib.parse import urldefrag
+from urllib.parse import urldefrag, urljoin
 
 import pm_event_numbers as n
 import pm_goal_guard_tables as tables
@@ -127,7 +127,7 @@ def registry():
 
 class Checks:
     def __init__(self):
-        reg = registry()
+        reg, self.dependency_refusals = installed_registry()
         reader = c.load(PLANS / 'goal_created_reader_contracts.schema.json')['$id']
         contracts = c.load(PLANS / 'goal_runtime_contracts.schema.json')
 
@@ -848,6 +848,92 @@ def member_world(phase_case='successful_original_settlement_row', suffix='#/owne
                 request=dict(reader_binding='storage.goal_start_command.resolve_member.v1@1.0.0',
                              storage_instance_id=r['storage_instance_id'], project_id=r['project_id'], thread_id=r['thread_id'],
                              command_instance_id=r['command_instance_id'], member_ref=key + suffix))
+
+
+from referencing.exceptions import Unresolvable
+
+DEPENDENCY_MANIFEST = PKG / 'schema-dependencies.json'
+DEPENDENCY_EDITION = ('pm.goal.created.schema_dependencies.v1', '1.0.0')
+
+
+def repository_bytes(path):
+    target = ROOT / path
+    return target.read_bytes() if target.is_file() else b''
+
+
+def manifest_pointer(document, fragment):
+    node = document
+    for part in fragment.lstrip('#').strip('/').split('/'):
+        part = part.replace('~1', '/').replace('~0', '~')
+        node = node[int(part)] if isinstance(node, list) else node[part]
+    return node
+
+
+def dependency_install(manifest=None, source=repository_bytes):
+    manifest = c.load(DEPENDENCY_MANIFEST) if manifest is None else manifest
+    if (manifest.get('format_tag'), manifest.get('contract_version')) != DEPENDENCY_EDITION:
+        return {}, ['goal.created/reader/install/dependencies/edition']
+    installed, refusals, held = {}, [], {}
+    for row in manifest['resources']:
+        name = 'goal.created/reader/install/dependency/' + row['logical_resource']
+        data = source(row['source'])
+        if len(data) != row['byte_length'] or hashlib.sha256(data).hexdigest() != row['bytes_sha256']:
+            refusals.append(name)
+            continue
+        try:
+            document = json.loads(data)
+        except ValueError:
+            refusals.append(name)
+            continue
+        identity = document.get('$id') if isinstance(document, dict) else None
+        uris = [row['resource_id']] + ([row['retrieval_uri']] if 'retrieval_uri' in row else [])
+        if (not isinstance(identity, str) or urljoin(row['resource_id'], identity) != row['resource_id']
+                or len(set(uris)) != len(uris) or any(uri in installed for uri in uris)):
+            refusals.append(name)
+            continue
+        held[row['source']] = (data, document)
+        installed.update({uri: document for uri in uris})
+    for entry in manifest['embedded_resources']:
+        name = 'goal.created/reader/install/embedded/' + entry['retrieval_uri']
+        copy_held = held.get(entry['path'])
+        if (copy_held is None or hashlib.sha256(copy_held[0]).hexdigest() != entry['complete_document_sha256']
+                or entry['retrieval_uri'] in installed):
+            refusals.append(name)
+            continue
+        try:
+            target = manifest_pointer(copy_held[1], entry['json_pointer'])
+        except (KeyError, IndexError, ValueError, TypeError):
+            refusals.append(name)
+            continue
+        if not isinstance(target, dict):
+            refusals.append(name)
+            continue
+        installed[entry['retrieval_uri']] = target
+    return installed, refusals
+
+
+def plain_schema(value):
+    if isinstance(value, dict):
+        return {key: plain_schema(item) for key, item in value.items() if key not in ('$schema', 'x-pm-oracle-id')}
+    if isinstance(value, list):
+        return [plain_schema(item) for item in value]
+    return value
+
+
+def installed_registry(manifest=None, source=repository_bytes):
+    installed, refusals = dependency_install(manifest, source)
+    graph = registry()
+    resolver = graph.resolver()
+    added = []
+    for uri, document in sorted(installed.items()):
+        try:
+            present = resolver.lookup(uri).contents
+        except Unresolvable:
+            added.append((uri, c.Resource.from_contents(c.runtime_schema(document), default_specification=c.DRAFT202012)))
+            continue
+        if plain_schema(present) != plain_schema(document):
+            refusals.append('goal.created/reader/install/conflict/' + uri)
+    return graph.with_resources(added), refusals
 
 
 # --------------------------------------------------------------------------- source
