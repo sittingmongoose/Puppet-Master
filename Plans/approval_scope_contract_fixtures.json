@@ -1798,9 +1798,31 @@
               "computer_id": "X",
               "host": "H",
               "environment": "E",
-              "roots": [
-                "/srv/work"
-              ]
+              "roots": {
+                "set_revision": "11",
+                "tuples": [
+                  [
+                    "H",
+                    "E",
+                    "p",
+                    "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                    "gp",
+                    "project_root",
+                    "7",
+                    "change"
+                  ],
+                  [
+                    "H",
+                    "E",
+                    "b",
+                    "aed9baa69413a70252cc6aa24d746a6e95b175c8c584e356ac7952c5e1526c2b",
+                    "gb",
+                    "granted_directory",
+                    "3",
+                    "read"
+                  ]
+                ]
+              }
             }
           }
         ],
@@ -1812,9 +1834,31 @@
               "computer_id": "X",
               "host": "H",
               "environment": "E",
-              "roots": [
-                "/srv/work"
-              ]
+              "roots": {
+                "set_revision": "11",
+                "tuples": [
+                  [
+                    "H",
+                    "E",
+                    "p",
+                    "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                    "gp",
+                    "project_root",
+                    "7",
+                    "change"
+                  ],
+                  [
+                    "H",
+                    "E",
+                    "b",
+                    "aed9baa69413a70252cc6aa24d746a6e95b175c8c584e356ac7952c5e1526c2b",
+                    "gb",
+                    "granted_directory",
+                    "3",
+                    "read"
+                  ]
+                ]
+              }
             },
             "invocation": {
               "namespace": "tools",
@@ -1832,9 +1876,31 @@
               "computer_id": "X",
               "host": "H",
               "environment": "E",
-              "roots": [
-                "/srv/work"
-              ],
+              "roots": {
+                "set_revision": "11",
+                "tuples": [
+                  [
+                    "H",
+                    "E",
+                    "p",
+                    "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                    "gp",
+                    "project_root",
+                    "7",
+                    "change"
+                  ],
+                  [
+                    "H",
+                    "E",
+                    "b",
+                    "aed9baa69413a70252cc6aa24d746a6e95b175c8c584e356ac7952c5e1526c2b",
+                    "gb",
+                    "granted_directory",
+                    "3",
+                    "read"
+                  ]
+                ]
+              },
               "restarted": true
             },
             "invocation": {
@@ -1853,9 +1919,31 @@
               "computer_id": "X",
               "host": "H",
               "environment": "E2",
-              "roots": [
-                "/srv/work"
-              ]
+              "roots": {
+                "set_revision": "11",
+                "tuples": [
+                  [
+                    "H",
+                    "E",
+                    "p",
+                    "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                    "gp",
+                    "project_root",
+                    "7",
+                    "change"
+                  ],
+                  [
+                    "H",
+                    "E",
+                    "b",
+                    "aed9baa69413a70252cc6aa24d746a6e95b175c8c584e356ac7952c5e1526c2b",
+                    "gb",
+                    "granted_directory",
+                    "3",
+                    "read"
+                  ]
+                ]
+              }
             },
             "invocation": {
               "namespace": "tools",
@@ -1873,9 +1961,31 @@
               "computer_id": "X",
               "host": "H2",
               "environment": "E",
-              "roots": [
-                "/srv/work"
-              ]
+              "roots": {
+                "set_revision": "11",
+                "tuples": [
+                  [
+                    "H",
+                    "E",
+                    "p",
+                    "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                    "gp",
+                    "project_root",
+                    "7",
+                    "change"
+                  ],
+                  [
+                    "H",
+                    "E",
+                    "b",
+                    "aed9baa69413a70252cc6aa24d746a6e95b175c8c584e356ac7952c5e1526c2b",
+                    "gb",
+                    "granted_directory",
+                    "3",
+                    "read"
+                  ]
+                ]
+              }
             },
             "invocation": {
               "namespace": "tools",
@@ -1893,9 +2003,31 @@
               "computer_id": "X",
               "host": "H",
               "environment": "E",
-              "roots": [
-                "/srv/other"
-              ],
+              "roots": {
+                "set_revision": "11",
+                "tuples": [
+                  [
+                    "H",
+                    "E",
+                    "p",
+                    "e0535b07ec672a529c84ff3052bd6bc5f4aea0a0eede044575e487f0d57ff66f",
+                    "gp",
+                    "project_root",
+                    "7",
+                    "change"
+                  ],
+                  [
+                    "H",
+                    "E",
+                    "b",
+                    "aed9baa69413a70252cc6aa24d746a6e95b175c8c584e356ac7952c5e1526c2b",
+                    "gb",
+                    "granted_directory",
+                    "3",
+                    "read"
+                  ]
+                ]
+              },
               "restarted": true
             },
             "invocation": {
@@ -1912,6 +2044,207 @@
             "context": {
               "computer_kind": "execution_host",
               "computer_id": "X"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "restart with unchanged grants listed in another order",
+            "context": {
+              "computer_kind": "execution_host",
+              "computer_id": "X",
+              "host": "H",
+              "environment": "E",
+              "roots": {
+                "set_revision": "11",
+                "tuples": [
+                  [
+                    "H",
+                    "E",
+                    "b",
+                    "aed9baa69413a70252cc6aa24d746a6e95b175c8c584e356ac7952c5e1526c2b",
+                    "gb",
+                    "granted_directory",
+                    "3",
+                    "read"
+                  ],
+                  [
+                    "H",
+                    "E",
+                    "p",
+                    "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                    "gp",
+                    "project_root",
+                    "7",
+                    "change"
+                  ]
+                ]
+              },
+              "restarted": true
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "allow",
+              "rule": "computer-allow"
+            }
+          },
+          {
+            "name": "grant rebound at the same pathname with a new revision",
+            "context": {
+              "computer_kind": "execution_host",
+              "computer_id": "X",
+              "host": "H",
+              "environment": "E",
+              "roots": {
+                "set_revision": "11",
+                "tuples": [
+                  [
+                    "H",
+                    "E",
+                    "p",
+                    "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                    "gp",
+                    "project_root",
+                    "8",
+                    "change"
+                  ],
+                  [
+                    "H",
+                    "E",
+                    "b",
+                    "aed9baa69413a70252cc6aa24d746a6e95b175c8c584e356ac7952c5e1526c2b",
+                    "gb",
+                    "granted_directory",
+                    "3",
+                    "read"
+                  ]
+                ]
+              }
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "same pathname with changed access",
+            "context": {
+              "computer_kind": "execution_host",
+              "computer_id": "X",
+              "host": "H",
+              "environment": "E",
+              "roots": {
+                "set_revision": "11",
+                "tuples": [
+                  [
+                    "H",
+                    "E",
+                    "p",
+                    "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                    "gp",
+                    "project_root",
+                    "7",
+                    "change"
+                  ],
+                  [
+                    "H",
+                    "E",
+                    "b",
+                    "aed9baa69413a70252cc6aa24d746a6e95b175c8c584e356ac7952c5e1526c2b",
+                    "gb",
+                    "granted_directory",
+                    "3",
+                    "change"
+                  ]
+                ]
+              }
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "changed root set revision",
+            "context": {
+              "computer_kind": "execution_host",
+              "computer_id": "X",
+              "host": "H",
+              "environment": "E",
+              "roots": {
+                "set_revision": "12",
+                "tuples": [
+                  [
+                    "H",
+                    "E",
+                    "p",
+                    "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                    "gp",
+                    "project_root",
+                    "7",
+                    "change"
+                  ],
+                  [
+                    "H",
+                    "E",
+                    "b",
+                    "aed9baa69413a70252cc6aa24d746a6e95b175c8c584e356ac7952c5e1526c2b",
+                    "gb",
+                    "granted_directory",
+                    "3",
+                    "read"
+                  ]
+                ]
+              }
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "root set missing a second root",
+            "context": {
+              "computer_kind": "execution_host",
+              "computer_id": "X",
+              "host": "H",
+              "environment": "E",
+              "roots": {
+                "set_revision": "11",
+                "tuples": [
+                  [
+                    "H",
+                    "E",
+                    "p",
+                    "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                    "gp",
+                    "project_root",
+                    "7",
+                    "change"
+                  ]
+                ]
+              }
             },
             "invocation": {
               "namespace": "tools",
@@ -2041,6 +2374,95 @@
             "expected": {
               "decision": "allow",
               "layer": "persona"
+            }
+          }
+        ]
+      },
+      {
+        "name": "lane allow qualified by its package and seam",
+        "rules": [
+          {
+            "id": "lane-allow-k1-s1",
+            "selector": "bash",
+            "pattern": null,
+            "action": "allow",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "lane",
+              "project": "P",
+              "package": "K1",
+              "seam": "S1",
+              "lane": "L"
+            }
+          }
+        ],
+        "probes": [
+          {
+            "name": "same package, seam and lane",
+            "context": {
+              "project": "P",
+              "package": "K1",
+              "seam": "S1",
+              "lane": "L"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "allow",
+              "rule": "lane-allow-k1-s1"
+            }
+          },
+          {
+            "name": "same lane under another package",
+            "context": {
+              "project": "P",
+              "package": "K2",
+              "seam": "S1",
+              "lane": "L"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "same lane under another seam",
+            "context": {
+              "project": "P",
+              "package": "K1",
+              "seam": "S2",
+              "lane": "L"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "same lane with no package or seam",
+            "context": {
+              "project": "P",
+              "lane": "L"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
             }
           }
         ]

@@ -905,12 +905,25 @@ class Policy:
         self.defaults = defaults or {}
 
     @staticmethod
-    def covers_scope(scope, context):
+    def root_frame(roots):
+        if not isinstance(roots, dict) or set(roots) != {"set_revision", "tuples"}:
+            return None
+        try:
+            return K.roots(roots["set_revision"], copy.deepcopy(roots["tuples"]))
+        except K.Refused:
+            return None
+
+    @classmethod
+    def covers_scope(cls, scope, context):
         level = scope["level"]
         if level == "everywhere":
             return True
-        for qualifier in ("host", "environment", "roots"):
+        for qualifier in ("host", "environment"):
             if qualifier in scope and context.get(qualifier) != scope[qualifier]:
+                return False
+        if "roots" in scope:
+            bound = cls.root_frame(scope["roots"])
+            if bound is None or cls.root_frame(context.get("roots")) != bound:
                 return False
         if level == "computer":
             return (scope["computer_kind"], scope["computer_id"]) == (context.get("computer_kind"), context.get("computer_id"))
@@ -918,7 +931,8 @@ class Policy:
             return False
         if level == "project":
             return True
-        return context.get(level) == scope[level]
+        return all(context.get(ancestor) == scope[ancestor] for ancestor in ("package", "seam", "lane") if ancestor in scope) \
+            and level in scope
 
     @staticmethod
     def selector_matches(rule, invocation):
