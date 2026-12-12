@@ -709,6 +709,60 @@ def legacy_edition_parse(source, owner):
     return rules
 
 
+def match_set(rules, context, invocation):
+    return [rule["order"] for rule in rules if rule.get("live", True) and Policy.covers_scope(rule["scope"], context)
+            and Policy.selector_matches(rule, invocation)
+            and Policy.pattern_matches(rule.get("pattern"), invocation.get("argument", ""))]
+
+
+def load_owner_rules(cache, owner, edition, revision, source, parser):
+    identity = (owner, edition, revision, K.H(source.encode("utf-8")))
+    if identity not in cache:
+        cache[identity] = parser(source, owner)
+    return copy.deepcopy(cache[identity])
+
+
+def check_legacy_edits(report, legacy):
+    cases = {case["name"]: case for case in legacy["cases"]}
+    for edit in legacy["edits"]:
+        cache = {}
+        tool, argument, before_decision, after_decision = edit["probe"]
+        invocation = {"namespace": "tools", "name": tool, "argument": argument}
+        context = {"project": edit["owner"]}
+        for stage, decision in (("before", before_decision), ("after", after_decision)):
+            source = cases[edit[stage]["case"]]["source"]
+            rules = load_owner_rules(cache, edit["owner"], edit["edition"], edit[stage]["revision"], source,
+                                     legacy_edition_parse)
+            report.equal(Policy(rules).decide(context, invocation)["decision"], decision,
+                         f"legacy edit {edit['name']} {stage} decides from the current source")
+            report.equal(rules, legacy_edition_parse(source, edit["owner"]),
+                         f"legacy edit {edit['name']} {stage} equals an uncached parse")
+        report.equal(len(cache), 2, f"legacy edit {edit['name']} invalidates the old parse")
+
+
+def structured_edition_parse(source, owner):
+    records = json.loads(source)
+    if not isinstance(records, list):
+        raise K.Refused("owner_source_shape", owner)
+    return [dict(record, order=index) for index, record in enumerate(records)]
+
+
+def check_structured_reload(report, owner):
+    for case in owner["scope_cases"]:
+        frozen = [dict(rule, order=index) for index, rule in enumerate(case["rules"])]
+        source = K.stored_bytes(case["rules"]).decode("utf-8")
+        cold = structured_edition_parse(source, case["name"])
+        report.equal(cold, frozen, case["name"] + " cold structured load keeps records, IDs, scope and order")
+        for probe in case["probes"]:
+            report.equal(match_set(cold, probe["context"], probe["invocation"]),
+                         match_set(frozen, probe["context"], probe["invocation"]),
+                         case["name"] + " " + probe["name"] + " match set before and after reload")
+            got = Policy(cold, persona=case.get("persona"), defaults=owner["defaults"]).decide(probe["context"],
+                                                                                              probe["invocation"])
+            report.equal({k: got[k] for k in probe["expected"]}, probe["expected"],
+                         case["name"] + " " + probe["name"] + " decides from the cold structured load")
+
+
 def rule_key(rule, project):
     kind = K.selector_kind(rule["selector"])
     record = {"k": "project", "s": project, "to": rule["selector"], "f": "rule." + kind}
@@ -755,22 +809,29 @@ def check_policy(report, fx, base):
         ctx, {"namespace": "tools", "server": "github", "name": "github_delete"})["decision"], "deny",
         "narrower later deny wins by last match")
     report.section("legacy_reload")
+    fields = ("selector", "pattern", "action", "order", "id", "scope")
     for case in fx["legacy"]["cases"]:
         source = case["source"]
-        owner_rules = legacy_edition_parse(source, "P")
+        frozen = [dict(r, namespace=["tools"]) for r in case["owner_records"]]
         cold = legacy_edition_parse(source, "P")
-        report.equal([(r["selector"], r["pattern"], r["action"], r["order"], r["id"], r["scope"]) for r in owner_rules],
-                     [(r["selector"], r["pattern"], r["action"], r["order"], r["id"], r["scope"]) for r in cold],
-                     case["name"] + " cold load keeps match set, order, scope and IDs")
-        report.equal([rule_key(r, "P") for r in owner_rules], [rule_key(r, "P") for r in cold],
+        report.equal([{f: r[f] for f in fields} for r in cold], [{f: r[f] for f in fields} for r in frozen],
+                     case["name"] + " cold load keeps the frozen owner records, order, scope and IDs")
+        report.equal([rule_key(r, "P") for r in cold], [rule_key(r, "P") for r in frozen],
                      case["name"] + " cold load keeps keys")
         engine = Policy(cold)
-        for probe in case["probes"]:
+        for probe, matches in zip(case["probes"], case["probe_matches"]):
             tool, argument, expected = probe
+            invocation = {"namespace": "tools", "name": tool, "argument": argument}
+            report.equal(match_set(cold, {"project": "P"}, invocation), [frozen[i]["order"] for i in matches],
+                         f"{case['name']} {tool} {argument!r} cold match set equals the frozen match set")
+            report.equal(match_set(frozen, {"project": "P"}, invocation), matches,
+                         f"{case['name']} {tool} {argument!r} frozen match set")
             original = legacy_original(source, tool, argument)
-            edition = engine.decide({"project": "P"}, {"namespace": "tools", "name": tool, "argument": argument})
+            edition = engine.decide({"project": "P"}, invocation)
             report.equal([original, edition["decision"]], [expected, expected],
                          f"{case['name']} {tool} {argument!r}")
+    check_legacy_edits(report, fx["legacy"])
+    check_structured_reload(report, fx["owner_vectors"])
     report.section("guards")
     guards = fx["guards"]
     for case in guards["cases"]:

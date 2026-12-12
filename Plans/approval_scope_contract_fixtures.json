@@ -621,6 +621,53 @@
             "",
             "ask"
           ]
+        ],
+        "owner_records": [
+          {
+            "selector": "github_*",
+            "pattern": null,
+            "action": "allow",
+            "order": 0,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          },
+          {
+            "selector": "github_delete",
+            "pattern": null,
+            "action": "deny",
+            "order": 1,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          },
+          {
+            "selector": "edit",
+            "pattern": null,
+            "action": "ask",
+            "order": 2,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          }
+        ],
+        "probe_matches": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            2
+          ]
         ]
       },
       {
@@ -641,6 +688,53 @@
             "edit",
             "",
             "ask"
+          ]
+        ],
+        "owner_records": [
+          {
+            "selector": "github_*",
+            "pattern": null,
+            "action": "ask",
+            "order": 0,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          },
+          {
+            "selector": "github_delete",
+            "pattern": null,
+            "action": "deny",
+            "order": 1,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          },
+          {
+            "selector": "edit",
+            "pattern": null,
+            "action": "ask",
+            "order": 2,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          }
+        ],
+        "probe_matches": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            2
           ]
         ]
       },
@@ -668,6 +762,58 @@
             "other",
             "ask"
           ]
+        ],
+        "owner_records": [
+          {
+            "selector": "bash",
+            "pattern": "*",
+            "action": "ask",
+            "order": 0,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          },
+          {
+            "selector": "bash",
+            "pattern": "git *",
+            "action": "allow",
+            "order": 1,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          },
+          {
+            "selector": "bash",
+            "pattern": "rm *",
+            "action": "deny",
+            "order": 2,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          }
+        ],
+        "probe_matches": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0
+          ]
         ]
       },
       {
@@ -694,6 +840,58 @@
             "other",
             "ask"
           ]
+        ],
+        "owner_records": [
+          {
+            "selector": "bash",
+            "pattern": "*",
+            "action": "ask",
+            "order": 0,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          },
+          {
+            "selector": "bash",
+            "pattern": "git *",
+            "action": "allow",
+            "order": 1,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          },
+          {
+            "selector": "bash",
+            "pattern": "rm *",
+            "action": "deny",
+            "order": 2,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          }
+        ],
+        "probe_matches": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0
+          ]
         ]
       },
       {
@@ -709,6 +907,39 @@
             "read",
             "public",
             "allow"
+          ]
+        ],
+        "owner_records": [
+          {
+            "selector": "read",
+            "pattern": "*",
+            "action": "allow",
+            "order": 0,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          },
+          {
+            "selector": "read",
+            "pattern": "private?",
+            "action": "deny",
+            "order": 1,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          }
+        ],
+        "probe_matches": [
+          [
+            0,
+            1
+          ],
+          [
+            0
           ]
         ]
       },
@@ -726,6 +957,60 @@
             "a.env.local",
             "deny"
           ]
+        ],
+        "owner_records": [
+          {
+            "selector": "read",
+            "pattern": "*.env.*",
+            "action": "deny",
+            "order": 0,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          },
+          {
+            "selector": "read",
+            "pattern": "*.env.example",
+            "action": "allow",
+            "order": 1,
+            "id": null,
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          }
+        ],
+        "probe_matches": [
+          [
+            0,
+            1
+          ],
+          [
+            0
+          ]
+        ]
+      }
+    ],
+    "edits": [
+      {
+        "name": "family allow edited to ask",
+        "owner": "P",
+        "edition": "legacy.toml.v1",
+        "before": {
+          "case": "tools family allow, narrower deny",
+          "revision": "1"
+        },
+        "after": {
+          "case": "edit to ask",
+          "revision": "2"
+        },
+        "probe": [
+          "github_issues",
+          "",
+          "allow",
+          "ask"
         ]
       }
     ]
