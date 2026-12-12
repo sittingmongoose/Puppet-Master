@@ -12,7 +12,7 @@ ADAPTERS = {"claude": ".claude/CLAUDE.md", "cursor": ".cursorrules"}
 LANDING_BYTES = 20379
 LANDING_END = b"<!-- pm-landing: end -->\n"
 PINS = {
-    "starter": "56670bea6fe732115431b19b6fc96bf5b66b3f2fff3986988045326c41a2a299",
+    "starter": "7d761e3c20cd41e5cc4c4094eac4c59e2201906906c65661cf0cd5392b06cc87",
     "author": "b98813cfdb03f9b5ba77c580dc2cb6dd7c6d269edd8e256a769e71d9b04a26bc",
     "browser": "b3e1b964b15b2360e67baebe386cf8feaf22ba39db9765f444721fe97f282869",
     "ledger": "3cc681e8649dd22a79a851a61a779fce58839024352f36118b344b2cf1303234",
@@ -21,11 +21,35 @@ PINS = {
 PAGE_BYTES = 4096
 
 
-def read_lf(path):
+def lf(path):
     raw = path.read_bytes()
     body = raw.replace(b"\r\n", b"\n")
     if raw != body and raw != body.replace(b"\n", b"\r\n"):
         raise ValueError(f"Mixed line endings in {path}")
+    return body
+
+
+def recovery_root():
+    marker = ROOT / "recovery-root"
+    archive = ROOT / "rules.tar"
+    if not marker.exists() and not archive.exists():
+        return None
+    if marker.is_symlink() or archive.is_symlink() or not marker.is_file() or not archive.is_file():
+        raise ValueError("Incomplete sparse recovery. Restore the packet again.")
+    text = marker.read_text(encoding="utf-8").removesuffix("\n")
+    checkout = Path(text)
+    if not checkout.is_absolute() or not checkout.is_dir() or checkout.resolve() == ROOT:
+        raise ValueError("Sparse checkout unavailable. Restore the packet again.")
+    return checkout.resolve()
+
+
+def read_lf(path):
+    body = lf(path)
+    root = recovery_root()
+    if root is not None:
+        live = root / path.relative_to(ROOT)
+        if live.resolve() != live or live.is_symlink() or (live.exists() and lf(live) != body):
+            raise ValueError(f"Applicable checkout file differs from recovery copy at {live}")
     return body
 
 
@@ -135,6 +159,8 @@ def run():
         parser.error("Choose one guide, --check or --emit-adapter")
     if (args.page is not None or args.adapter) and not args.guide:
         parser.error("--page and --adapter require a guide")
+    if recovery_root() is not None:
+        read_lf(ROOT / "scripts/pm-rules.py")
     starter = source("starter")
     if not starter.startswith((START + "\n").encode()) or not starter.endswith((END + "\n").encode()):
         raise ValueError("The starter has the wrong release markers")

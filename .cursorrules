@@ -15,10 +15,11 @@ If the sparse cone omits the reader, a guide or a required adapter, recover from
 rules_dir=$(mktemp -d) &&
 git archive --format=tar --output="$rules_dir/rules.tar" HEAD -- AGENTS.md .claude/CLAUDE.md .cursorrules scripts/pm-rules.py scripts/pm-rules &&
 test "$(git get-tar-commit-id < "$rules_dir/rules.tar")" = "$(git rev-parse HEAD)" &&
-tar -xf "$rules_dir/rules.tar" -C "$rules_dir"
+tar -xf "$rules_dir/rules.tar" -C "$rules_dir" &&
+git rev-parse --show-toplevel > "$rules_dir/recovery-root"
 ```
 
-Stop on failure or changed applicable files. Run only reader commands in `"$rules_dir"`, then remove the copy. The cone stays unchanged. Branch owners may instead use `git sparse-checkout add scripts` and add `.claude` if needed.
+Stop on failure or changed applicable files. Keep both recovery files. The reader compares each applicable file still present in your working tree on every call. Run only reader commands in `"$rules_dir"`, then remove the copy. The cone stays unchanged. Branch owners may instead use `git sparse-checkout add scripts` and add `.claude` if needed.
 
 ## Before acting
 
