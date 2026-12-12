@@ -1271,7 +1271,9 @@
           "items": {
             "$ref": "#/$defs/capability_requirement"
           }
-        }
+        },
+        "feature_folder": {"$ref": "#/$defs/feature_layout"},
+        "unit_stage_card": {"$ref": "#/$defs/unit_stage_card"}
       },
       "if": {
         "anyOf": [
@@ -1307,7 +1309,75 @@
             }
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {"required": ["feature_folder"]},
+              {"required": ["unit_stage_card"]},
+              {"required": ["test_binding"], "properties": {"test_binding": {"required": ["check_entries"]}}}
+            ]
+          },
+          "then": {
+            "required": ["feature_folder", "unit_stage_card", "test_binding"],
+            "properties": {"test_binding": {"required": ["check_entries"]}},
+            "allOf": [
+              {
+                "if": {"properties": {"status": {"enum": ["request_draft", "intake_pending", "accepted_by_executor"]}}},
+                "then": {"properties": {"test_binding": {"properties": {"check_entries": {"minItems": 1}}}}}
+              },
+              {
+                "if": {
+                  "properties": {"test_binding": {"properties": {"check_entries": {"contains": {"$ref": "#/$defs/check_entry"}}}}}
+                },
+                "then": {
+                  "properties": {
+                    "test_binding": {
+                      "properties": {
+                        "completion_commands": {
+                          "type": "array",
+                          "items": {"$ref": "#/$defs/binding_text"},
+                          "minItems": 1,
+                          "uniqueItems": true
+                        },
+                        "expected_artifacts": {
+                          "type": "array",
+                          "items": {"$ref": "#/$defs/binding_text"},
+                          "minItems": 1,
+                          "uniqueItems": true
+                        }
+                      },
+                      "anyOf": [
+                        {
+                          "properties": {
+                            "generated_test_ids": {
+                              "type": "array",
+                              "items": {"$ref": "#/$defs/binding_text"},
+                              "minItems": 1,
+                              "uniqueItems": true
+                            }
+                          }
+                        },
+                        {
+                          "properties": {
+                            "reused_test_ids": {
+                              "type": "array",
+                              "items": {"$ref": "#/$defs/binding_text"},
+                              "minItems": 1,
+                              "uniqueItems": true
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
     },
     "acceptance_deferral_item_id": {
       "type": "string",
@@ -1419,6 +1489,296 @@
         }
       }
     },
+    "binding_text": {"type": "string", "pattern": "\\S"},
+    "project_relative_path": {
+      "type": "string",
+      "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*[\\r\\n])(?=.*\\S).+$"
+    },
+    "feature_layout": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "path", "wall_refs"],
+          "properties": {
+            "kind": {"enum": ["feature"]},
+            "path": {"$ref": "#/$defs/project_relative_path"},
+            "wall_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "decision_ref"],
+          "properties": {"kind": {"enum": ["not_applicable"]}, "decision_ref": {"$ref": "#/$defs/binding_text"}}
+        }
+      ]
+    },
+    "compiled_comment_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "decision_ref"],
+      "properties": {
+        "mode": {"enum": ["default", "published_api", "off"]},
+        "decision_ref": {"$ref": "#/$defs/binding_text"},
+        "published_api_paths": {"type": "array", "items": {"$ref": "#/$defs/project_relative_path"}, "minItems": 1, "uniqueItems": true}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["mode"], "properties": {"mode": {"enum": ["published_api"]}}},
+          "then": {"required": ["published_api_paths"]},
+          "else": {"not": {"anyOf": [{"required": ["published_api_paths"]}]}}
+        }
+      ]
+    },
+    "unit_driver": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "command", "proof_ref"],
+          "properties": {
+            "kind": {"enum": ["proven"]},
+            "command": {"$ref": "#/$defs/binding_text"},
+            "proof_ref": {"$ref": "#/$defs/binding_text"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "command"],
+          "properties": {"kind": {"enum": ["driver_unit"]}, "command": {"$ref": "#/$defs/binding_text"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "command", "driver_request_ref"],
+          "properties": {
+            "kind": {"enum": ["prerequisite"]},
+            "command": {"$ref": "#/$defs/binding_text"},
+            "driver_request_ref": {"$ref": "#/$defs/binding_text"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "decision_ref"],
+          "properties": {"kind": {"enum": ["unreachable", "not_applicable"]}, "decision_ref": {"$ref": "#/$defs/binding_text"}}
+        }
+      ]
+    },
+    "unit_stage_card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worknode_ref",
+        "plan_snapshot_ref",
+        "feature_ref",
+        "feature_map_entry_ref",
+        "driver",
+        "comment_rule",
+        "document_rule_ref",
+        "document_refs",
+        "silencing_switch_refs",
+        "heavier_testing_refs",
+        "rule_fixture_refs"
+      ],
+      "properties": {
+        "worknode_ref": {"$ref": "#/$defs/binding_text"},
+        "plan_snapshot_ref": {"$ref": "#/$defs/binding_text"},
+        "feature_ref": {"$ref": "#/$defs/binding_text"},
+        "feature_map_entry_ref": {"$ref": "#/$defs/binding_text"},
+        "driver": {"$ref": "#/$defs/unit_driver"},
+        "comment_rule": {"$ref": "#/$defs/compiled_comment_rule"},
+        "document_rule_ref": {"$ref": "#/$defs/binding_text"},
+        "document_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
+        "silencing_switch_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
+        "heavier_testing_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
+        "rule_fixture_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
+        "recording_recipe_ref": {"$ref": "#/$defs/binding_text"}
+      }
+    },
+    "approved_expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "second_look"],
+      "properties": {"result": {"$ref": "#/$defs/binding_text"}, "second_look": {"$ref": "#/$defs/binding_text"}}
+    },
+    "surface_observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observation_id",
+        "surface",
+        "inputs",
+        "expected_result",
+        "completion_command",
+        "required_artifact",
+        "test_id",
+        "oracle"
+      ],
+      "properties": {
+        "observation_id": {"$ref": "#/$defs/binding_text"},
+        "surface": {"$ref": "#/$defs/binding_text"},
+        "inputs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "minItems": 1},
+        "expected_result": {"$ref": "#/$defs/binding_text"},
+        "completion_command": {"$ref": "#/$defs/binding_text"},
+        "required_artifact": {"$ref": "#/$defs/binding_text"},
+        "test_id": {"$ref": "#/$defs/binding_text"},
+        "oracle": {"$ref": "#/$defs/binding_text"}
+      }
+    },
+    "journey_assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feature_ref", "sibling_request_refs"],
+      "properties": {
+        "feature_ref": {"$ref": "#/$defs/binding_text"},
+        "sibling_request_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true}
+      }
+    },
+    "check_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "check_id",
+        "acceptance_item_ref",
+        "loop_kind",
+        "surface",
+        "action",
+        "inputs",
+        "expected_result",
+        "still_works",
+        "completion_command",
+        "required_artifact",
+        "test_id",
+        "oracle",
+        "approved_item_ref",
+        "additional_observations"
+      ],
+      "properties": {
+        "check_id": {"$ref": "#/$defs/binding_text"},
+        "acceptance_item_ref": {"$ref": "#/$defs/binding_text"},
+        "loop_kind": {"enum": ["changes", "stays"]},
+        "surface": {"$ref": "#/$defs/binding_text"},
+        "action": {"$ref": "#/$defs/binding_text"},
+        "inputs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "minItems": 1},
+        "expected_result": {"$ref": "#/$defs/approved_expectation"},
+        "still_works": {"$ref": "#/$defs/binding_text"},
+        "completion_command": {"$ref": "#/$defs/binding_text"},
+        "required_artifact": {"$ref": "#/$defs/binding_text"},
+        "test_id": {"$ref": "#/$defs/binding_text"},
+        "oracle": {"$ref": "#/$defs/binding_text"},
+        "approved_item_ref": {"$ref": "#/$defs/binding_text"},
+        "additional_observations": {"type": "array", "items": {"$ref": "#/$defs/surface_observation"}, "uniqueItems": true},
+        "fails_on_base_because": {"$ref": "#/$defs/binding_text"},
+        "broken_copy": {"$ref": "#/$defs/binding_text"},
+        "journey": {"$ref": "#/$defs/journey_assignment"}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["loop_kind"], "properties": {"loop_kind": {"enum": ["changes"]}}},
+          "then": {"required": ["fails_on_base_because"]},
+          "else": {"required": ["broken_copy"]}
+        }
+      ]
+    },
+    "unreachable_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["check_id", "acceptance_item_ref", "approved_item_ref", "surface", "not_run_ref", "blocker_ref"],
+      "properties": {
+        "check_id": {"$ref": "#/$defs/binding_text"},
+        "acceptance_item_ref": {"$ref": "#/$defs/binding_text"},
+        "approved_item_ref": {"$ref": "#/$defs/binding_text"},
+        "surface": {"$ref": "#/$defs/binding_text"},
+        "not_run_ref": {"$ref": "#/$defs/binding_text"},
+        "blocker_ref": {"$ref": "#/$defs/binding_text"},
+        "journey": {"$ref": "#/$defs/journey_assignment"}
+      }
+    },
+    "receipt_host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host_capability_ref",
+        "runtime_family",
+        "runtime_context_ref",
+        "image_build_refs",
+        "port_access_refs",
+        "preflight_receipt_ref",
+        "launch_receipt_ref",
+        "harness_probe_receipt_ref",
+        "cleanup_receipt_ref",
+        "retain_on_failure"
+      ],
+      "properties": {
+        "host_capability_ref": {"$ref": "#/$defs/binding_text"},
+        "runtime_family": {"$ref": "#/$defs/binding_text"},
+        "runtime_context_ref": {"$ref": "#/$defs/binding_text"},
+        "image_build_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "minItems": 1, "uniqueItems": true},
+        "port_access_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
+        "preflight_receipt_ref": {"$ref": "#/$defs/binding_text"},
+        "launch_receipt_ref": {"$ref": "#/$defs/binding_text"},
+        "harness_probe_receipt_ref": {"$ref": "#/$defs/binding_text"},
+        "cleanup_receipt_ref": {"$ref": "#/$defs/binding_text"},
+        "retain_on_failure": {"type": "boolean"},
+        "host_instance_ref": {"$ref": "#/$defs/binding_text"},
+        "host_instance_id": {"$ref": "#/$defs/binding_text"},
+        "host_assignment_ref": {"$ref": "#/$defs/binding_text"},
+        "host_assignment_id": {"$ref": "#/$defs/binding_text"},
+        "compose_scenario_ref": {"$ref": "#/$defs/binding_text"}
+      },
+      "allOf": [
+        {"anyOf": [{"required": ["host_instance_ref"]}, {"required": ["host_instance_id"]}]},
+        {"anyOf": [{"required": ["host_assignment_ref"]}, {"required": ["host_assignment_id"]}]}
+      ]
+    },
+    "joined_request_output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["worknode_ref", "output_ref"],
+      "properties": {"worknode_ref": {"$ref": "#/$defs/binding_text"}, "output_ref": {"$ref": "#/$defs/binding_text"}}
+    },
+    "observed_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observation_id", "test_id", "surface", "completion_command", "required_artifact", "evidence_refs"],
+      "properties": {
+        "observation_id": {"$ref": "#/$defs/binding_text"},
+        "test_id": {"$ref": "#/$defs/binding_text"},
+        "surface": {"$ref": "#/$defs/binding_text"},
+        "completion_command": {"$ref": "#/$defs/binding_text"},
+        "required_artifact": {"$ref": "#/$defs/binding_text"},
+        "evidence_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "minItems": 1, "uniqueItems": true}
+      }
+    },
+    "check_execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worknode_ref",
+        "check_id",
+        "acceptance_item_ref",
+        "accepted_check_ref",
+        "accepted_check_sha256",
+        "session_ref",
+        "build_ref",
+        "joined_outputs",
+        "observations"
+      ],
+      "properties": {
+        "worknode_ref": {"$ref": "#/$defs/binding_text"},
+        "check_id": {"$ref": "#/$defs/binding_text"},
+        "acceptance_item_ref": {"$ref": "#/$defs/binding_text"},
+        "accepted_check_ref": {"$ref": "#/$defs/binding_text"},
+        "accepted_check_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "session_ref": {"$ref": "#/$defs/binding_text"},
+        "build_ref": {"$ref": "#/$defs/binding_text"},
+        "joined_outputs": {"type": "array", "items": {"$ref": "#/$defs/joined_request_output"}, "uniqueItems": true},
+        "observations": {"type": "array", "items": {"$ref": "#/$defs/observed_result"}, "uniqueItems": true}
+      }
+    },
     "test_binding": {
       "type": "object",
       "additionalProperties": false,
@@ -1475,6 +1835,11 @@
         },
         "reused_test_ids": {
           "$ref": "#/$defs/ref_list"
+        },
+        "check_entries": {
+          "type": "array",
+          "items": {"oneOf": [{"$ref": "#/$defs/check_entry"}, {"$ref": "#/$defs/unreachable_check"}]},
+          "uniqueItems": true
         }
       }
     },
@@ -1641,7 +2006,6 @@
         "automation_surface",
         "verification_command",
         "expected_artifacts",
-        "result",
         "evidence_refs",
         "visual_evidence_refs",
         "flake_policy",
@@ -1714,9 +2078,129 @@
         },
         "platform_dependent": {
           "type": "boolean"
-        }
+        },
+        "test_run_id": {"$ref": "#/$defs/binding_text"},
+        "adapter_id": {"$ref": "#/$defs/binding_text"},
+        "test_kind": {"$ref": "#/$defs/binding_text"},
+        "target_ref": {"$ref": "#/$defs/binding_text"},
+        "started_at_utc": {"type": "string", "format": "date-time"},
+        "ended_at_utc": {"oneOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
+        "status": {"enum": ["queued", "running", "passed", "failed", "skipped", "cancelled", "blocked", "inconclusive"]},
+        "passed_count": {"type": "integer", "minimum": 0},
+        "failed_count": {"type": "integer", "minimum": 0},
+        "skipped_count": {"type": "integer", "minimum": 0},
+        "error_count": {"type": "integer", "minimum": 0},
+        "log_artifact_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
+        "failure_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
+        "schema_version": {"$ref": "#/$defs/binding_text"},
+        "containerized_host": {"type": "boolean"},
+        "coverage_ref": {"$ref": "#/$defs/binding_text"},
+        "visual_artifact_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
+        "host": {"$ref": "#/$defs/receipt_host"},
+        "cleanup_receipt_ref": {"$ref": "#/$defs/binding_text"},
+        "blocked_reason_code": {"$ref": "#/$defs/binding_text"},
+        "allowed_action_ids": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
+        "check_execution": {"$ref": "#/$defs/check_execution"}
       },
-      "allOf": [{"if": {"properties": {"platform_dependent": {"const": true}}, "required": ["platform_dependent"]}, "then": {"required": ["actual_assurance"]}}, {"if": {"properties": {"result": {"const": "pass"}}, "required": ["result"]}, "then": {"properties": {"actual_assurance": {"properties": {"requirement_met": {"const": true}}}}}}]
+      "allOf": [{"if": {"properties": {"platform_dependent": {"const": true}}, "required": ["platform_dependent"]}, "then": {"required": ["actual_assurance"]}}, {"if": {"properties": {"result": {"const": "pass"}}, "required": ["result"]}, "then": {"properties": {"actual_assurance": {"properties": {"requirement_met": {"const": true}}}}}},
+        {
+          "if": {
+            "anyOf": [
+              {"required": ["test_run_id"]},
+              {"required": ["adapter_id"]},
+              {"required": ["test_kind"]},
+              {"required": ["target_ref"]},
+              {"required": ["started_at_utc"]},
+              {"required": ["ended_at_utc"]},
+              {"required": ["status"]},
+              {"required": ["passed_count"]},
+              {"required": ["failed_count"]},
+              {"required": ["skipped_count"]},
+              {"required": ["error_count"]},
+              {"required": ["log_artifact_refs"]},
+              {"required": ["failure_refs"]},
+              {"required": ["schema_version"]},
+              {"required": ["containerized_host"]},
+              {"required": ["coverage_ref"]},
+              {"required": ["visual_artifact_refs"]},
+              {"required": ["host"]},
+              {"required": ["cleanup_receipt_ref"]},
+              {"required": ["blocked_reason_code"]},
+              {"required": ["allowed_action_ids"]},
+              {"required": ["check_execution"]}
+            ]
+          },
+          "then": {
+            "required": [
+              "test_run_id",
+              "adapter_id",
+              "test_kind",
+              "target_ref",
+              "started_at_utc",
+              "ended_at_utc",
+              "status",
+              "passed_count",
+              "failed_count",
+              "skipped_count",
+              "error_count",
+              "log_artifact_refs",
+              "failure_refs",
+              "schema_version",
+              "containerized_host"
+            ],
+            "properties": {"receipt_id": {"$ref": "#/$defs/binding_text"}, "verification_command": {"$ref": "#/$defs/binding_text"}},
+            "allOf": [
+              {
+                "if": {"required": ["status"], "properties": {"status": {"enum": ["queued", "running", "blocked"]}}},
+                "then": {"properties": {"ended_at_utc": {"type": "null"}}},
+                "else": {"properties": {"ended_at_utc": {"type": "string", "format": "date-time"}}}
+              },
+              {
+                "if": {"required": ["status"], "properties": {"status": {"enum": ["blocked"]}}},
+                "then": {"required": ["blocked_reason_code", "allowed_action_ids"]},
+                "else": {"not": {"anyOf": [{"required": ["blocked_reason_code"]}, {"required": ["allowed_action_ids"]}]}}
+              },
+              {
+                "if": {"required": ["status"], "properties": {"status": {"enum": ["cancelled"]}}},
+                "then": {"required": ["cleanup_receipt_ref"]}
+              },
+              {
+                "if": {"required": ["containerized_host"], "properties": {"containerized_host": {"enum": [true]}}},
+                "then": {"required": ["host"]},
+                "else": {"not": {"anyOf": [{"required": ["host"]}]}}
+              },
+              {
+                "if": {"required": ["status"], "properties": {"status": {"enum": ["passed"]}}},
+                "then": {"properties": {"actual_assurance": {"properties": {"requirement_met": {"const": true}}}}}
+              },
+              {
+                "if": {
+                  "required": ["status"],
+                  "properties": {"status": {"enum": ["queued", "running", "cancelled", "inconclusive"]}}
+                },
+                "then": {"not": {"anyOf": [{"required": ["result"]}]}}
+              },
+              {
+                "if": {"required": ["status"], "properties": {"status": {"enum": ["passed"]}}},
+                "then": {"properties": {"result": {"const": "pass"}}}
+              },
+              {
+                "if": {"required": ["status"], "properties": {"status": {"enum": ["failed"]}}},
+                "then": {"properties": {"result": {"const": "fail"}}}
+              },
+              {
+                "if": {"required": ["status"], "properties": {"status": {"enum": ["skipped"]}}},
+                "then": {"properties": {"result": {"const": "skipped"}}}
+              },
+              {
+                "if": {"required": ["status"], "properties": {"status": {"enum": ["blocked"]}}},
+                "then": {"properties": {"result": {"const": "blocked"}}}
+              }
+            ]
+          },
+          "else": {"required": ["result"]}
+        }
+      ]
     },
     "source_control_receipt": {
       "type": "object",

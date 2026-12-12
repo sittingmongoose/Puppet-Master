@@ -1,0 +1,446 @@
+{
+  "schema_id": "pm.build_practice_handoff_fixtures.v1",
+  "source": {
+    "plan_snapshot_ref": "pack:save-v3",
+    "features": {
+      "notes": {
+        "journey_item_ref": "save-and-reopen"
+      }
+    },
+    "units": {
+      "store": {
+        "source_plan_unit_ids": [
+          "notes-store"
+        ],
+        "source_acceptance_unit_ids": [
+          "save-note"
+        ],
+        "feature_folder": {
+          "kind": "feature",
+          "path": "features/notes",
+          "wall_refs": [
+            "storage-owner"
+          ]
+        },
+        "unit_stage_card": {
+          "worknode_ref": "store",
+          "plan_snapshot_ref": "pack:save-v3",
+          "feature_ref": "notes",
+          "feature_map_entry_ref": "map:save",
+          "driver": {
+            "kind": "proven",
+            "command": "notes --local",
+            "proof_ref": "probe:3"
+          },
+          "comment_rule": {
+            "mode": "published_api",
+            "decision_ref": "setting:notes",
+            "published_api_paths": [
+              "src/api"
+            ]
+          },
+          "document_rule_ref": "rule:documents",
+          "document_refs": [],
+          "silencing_switch_refs": [],
+          "heavier_testing_refs": [],
+          "rule_fixture_refs": [
+            "rule:scope"
+          ]
+        },
+        "ordering": {
+          "build_phase": "features",
+          "dependency_type": "hard",
+          "depends_on": [],
+          "unblocks": [
+            "read"
+          ],
+          "manual_priority": 1,
+          "required_before_start": [],
+          "required_after_start": [],
+          "required_before_completion": [],
+          "required_after_completion": [],
+          "parallel_group_id": null,
+          "scheduler_lane": "serial",
+          "ordering_reason": "Read needs the saved file."
+        }
+      },
+      "read": {
+        "source_plan_unit_ids": [
+          "notes-read"
+        ],
+        "source_acceptance_unit_ids": [
+          "read-note",
+          "save-and-reopen"
+        ],
+        "feature_folder": {
+          "kind": "feature",
+          "path": "features/notes",
+          "wall_refs": [
+            "storage-owner"
+          ]
+        },
+        "unit_stage_card": {
+          "worknode_ref": "read",
+          "plan_snapshot_ref": "pack:save-v3",
+          "feature_ref": "notes",
+          "feature_map_entry_ref": "map:read",
+          "driver": {
+            "kind": "proven",
+            "command": "notes --local",
+            "proof_ref": "probe:3"
+          },
+          "comment_rule": {
+            "mode": "published_api",
+            "decision_ref": "setting:notes",
+            "published_api_paths": [
+              "src/api"
+            ]
+          },
+          "document_rule_ref": "rule:documents",
+          "document_refs": [],
+          "silencing_switch_refs": [
+            "switch:read"
+          ],
+          "heavier_testing_refs": [
+            "reopen-matrix"
+          ],
+          "rule_fixture_refs": []
+        },
+        "ordering": {
+          "build_phase": "features",
+          "dependency_type": "hard",
+          "depends_on": [
+            "store"
+          ],
+          "unblocks": [],
+          "manual_priority": 1,
+          "required_before_start": [],
+          "required_after_start": [],
+          "required_before_completion": [
+            "store"
+          ],
+          "required_after_completion": [],
+          "parallel_group_id": null,
+          "scheduler_lane": "serial",
+          "ordering_reason": "Finish the feature after store."
+        }
+      }
+    },
+    "items": {
+      "save-note": {
+        "worknode_ref": "store",
+        "binding": {
+          "check_id": "check:save-note",
+          "acceptance_item_ref": "save-note",
+          "loop_kind": "changes",
+          "surface": "notes put",
+          "action": "Write a named note.",
+          "inputs": [
+            "name",
+            "value"
+          ],
+          "expected_result": {
+            "result": "The command succeeds.",
+            "second_look": "Open a new process and export the stored bytes."
+          },
+          "still_works": "Other names retain their values.",
+          "completion_command": "check notes-put",
+          "required_artifact": "log:put",
+          "test_id": "test:put",
+          "oracle": "filesystem",
+          "approved_item_ref": "pack:save-v3/save-note",
+          "additional_observations": [],
+          "fails_on_base_because": "The command does not save the note."
+        }
+      },
+      "read-note": {
+        "worknode_ref": "read",
+        "binding": {
+          "check_id": "check:read-note",
+          "acceptance_item_ref": "read-note",
+          "loop_kind": "stays",
+          "surface": "notes show",
+          "action": "Display a sample.",
+          "inputs": [
+            "sample"
+          ],
+          "expected_result": {
+            "result": "Output is the saved text.",
+            "second_look": "A second read has the same digest."
+          },
+          "still_works": "Empty notes remain readable.",
+          "completion_command": "check notes-show",
+          "required_artifact": "log:show",
+          "test_id": "test:show",
+          "oracle": "output",
+          "approved_item_ref": "pack:save-v3/read-note",
+          "additional_observations": [],
+          "broken_copy": "Return text for another name."
+        }
+      },
+      "save-and-reopen": {
+        "worknode_ref": "read",
+        "binding": {
+          "check_id": "check:save-and-reopen",
+          "acceptance_item_ref": "save-and-reopen",
+          "loop_kind": "changes",
+          "surface": "notes put then notes show",
+          "action": "Save and reopen a note.",
+          "inputs": [
+            "new name",
+            "unique value"
+          ],
+          "expected_result": {
+            "result": "The same value is printed.",
+            "second_look": "Export it from a new process and compare bytes."
+          },
+          "still_works": "The existing sample is unchanged.",
+          "completion_command": "check notes-journey",
+          "required_artifact": "log:journey",
+          "test_id": "test:journey",
+          "oracle": "output",
+          "approved_item_ref": "pack:save-v3/save-and-reopen",
+          "additional_observations": [
+            {
+              "observation_id": "export",
+              "surface": "notes export",
+              "inputs": [
+                "new name"
+              ],
+              "expected_result": "Export contains the approved bytes.",
+              "completion_command": "check notes-export",
+              "required_artifact": "log:export",
+              "test_id": "test:export",
+              "oracle": "filesystem"
+            }
+          ],
+          "fails_on_base_because": "The new process cannot reopen the saved note.",
+          "journey": {
+            "feature_ref": "notes",
+            "sibling_request_refs": [
+              "store"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "request_template": {
+    "objective": "Verify note persistence from the command line.",
+    "implementation_surfaces": [
+      "notes CLI"
+    ],
+    "read_set": [
+      "features/notes"
+    ],
+    "write_set_candidates": [
+      "features/notes"
+    ],
+    "acceptance_criteria": [
+      "The observed note equals the input."
+    ],
+    "validator_candidates": [
+      "command driver"
+    ],
+    "dependency_refs": [],
+    "work_type": "backend",
+    "gui_related": false,
+    "frontend_related": false,
+    "effort_class": "small",
+    "reasoning_tier": "standard",
+    "context_size": "small",
+    "validation_cost": "low",
+    "risk_class": "low",
+    "authority_risk": "low",
+    "user_visible_risk": "low",
+    "capability_lane": "worker",
+    "test_binding": {
+      "required_capability_refs": [],
+      "required_harnesses": [
+        "cli"
+      ],
+      "generated_test_ids": [],
+      "reused_test_ids": [],
+      "completion_commands": [],
+      "browser_session_required": false,
+      "emulator_required": false,
+      "visual_evidence_required": false,
+      "expected_artifacts": [],
+      "flake_policy": "no_flake_allowed",
+      "test_gap_policy": "block_completion",
+      "manual_only_acceptance_not_allowed": true
+    },
+    "model_routing": {
+      "source_plan_unit_ids": [],
+      "requested_lane": "worker",
+      "requested_model_profile": "worker_model",
+      "effective_model_profile": "worker_model",
+      "fallback_used": false,
+      "capability_checks": []
+    },
+    "authority": {
+      "authority_level": "design_only",
+      "mutation_policy": "no_mutation",
+      "escalation_required": false,
+      "owner_refs": [
+        "notes"
+      ]
+    },
+    "status": "accepted_by_executor",
+    "capability_requirements": []
+  },
+  "builds": {
+    "store": {
+      "build_ref": "store-v3",
+      "output_ref": "store-output-3",
+      "builder_sessions": [
+        "writer-A"
+      ],
+      "target_ref": "store-v3"
+    },
+    "read": {
+      "build_ref": "read-v4",
+      "output_ref": "read-output-4",
+      "builder_sessions": [
+        "writer-B"
+      ],
+      "target_ref": "read-v4"
+    }
+  },
+  "acceptance": {
+    "writer_session_ref": "author",
+    "reviewer_session_ref": "reviewer",
+    "accepted": true,
+    "accepted_check_ref": "approval:journey",
+    "accepted_check_sha256": "780108b7925822c591fe835c921c7c8542c96ceac28d3d9fd8c980bfea07faf6",
+    "binding_sha256": "7efedce89352e007e49ee31006e4db42236332cd742f8bcb5838b4a602b18f26",
+    "test_strategy_ref": "strategy:3",
+    "automation_surface": "cli",
+    "test_level": "integration",
+    "test_case_refs": [
+      "case:journey",
+      "case:export"
+    ],
+    "generated_test_ids": [
+      "test:journey",
+      "test:export"
+    ],
+    "reused_test_ids": [],
+    "plan_snapshot_ref": "pack:save-v3",
+    "worknode_ref": "read",
+    "item_ref": "save-and-reopen",
+    "harness_ref": "notes-driver-3",
+    "helper_refs": [
+      "notes-export-1"
+    ]
+  },
+  "receipt": {
+    "test_level": "integration",
+    "automation_surface": "cli",
+    "verification_command": "check notes-journey",
+    "expected_artifacts": [
+      "log:journey",
+      "log:export"
+    ],
+    "result": "pass",
+    "evidence_refs": [
+      "log:journey",
+      "log:export"
+    ],
+    "visual_evidence_refs": [],
+    "flake_policy": "no_flake_allowed",
+    "test_gap_policy": "block_completion",
+    "manual_only_acceptance_not_allowed": true,
+    "handoff": {
+      "row_id": "H-012",
+      "transition": "test execution to automated evidence",
+      "source_artifact": "changed artifact refs plus test strategy",
+      "destination_artifact": "receipt and evidence",
+      "producer": "Verifier",
+      "consumer": "Auditor",
+      "owner": "testing",
+      "validator": "receipt join",
+      "receipt": "receipt:8",
+      "schema_payload": [
+        "test_run_receipt"
+      ],
+      "retry_route": "run again",
+      "rollback_route": "restore build",
+      "user_escalation_condition": "authority required",
+      "evidence_refs": [
+        "log:journey",
+        "log:export"
+      ],
+      "plan_unit_refs": [
+        "notes-read"
+      ]
+    },
+    "receipt_id": "receipt:8",
+    "test_strategy_ref": "strategy:3",
+    "test_case_refs": [
+      "case:journey",
+      "case:export"
+    ],
+    "generated_test_ids": [
+      "test:journey",
+      "test:export"
+    ],
+    "reused_test_ids": [],
+    "platform_dependent": false,
+    "test_run_id": "run:5",
+    "adapter_id": "cli",
+    "test_kind": "integration",
+    "target_ref": "read-v4",
+    "started_at_utc": "2026-01-01T00:00:02Z",
+    "ended_at_utc": "2026-01-01T00:00:05Z",
+    "status": "passed",
+    "passed_count": 2,
+    "failed_count": 0,
+    "error_count": 0,
+    "skipped_count": 0,
+    "log_artifact_refs": [
+      "log:journey",
+      "log:export"
+    ],
+    "failure_refs": [],
+    "schema_version": "1",
+    "containerized_host": false,
+    "check_execution": {
+      "worknode_ref": "read",
+      "check_id": "check:save-and-reopen",
+      "acceptance_item_ref": "save-and-reopen",
+      "accepted_check_ref": "approval:journey",
+      "accepted_check_sha256": "780108b7925822c591fe835c921c7c8542c96ceac28d3d9fd8c980bfea07faf6",
+      "session_ref": "verifier",
+      "build_ref": "read-v4",
+      "joined_outputs": [
+        {
+          "worknode_ref": "store",
+          "output_ref": "store-output-3"
+        }
+      ],
+      "observations": [
+        {
+          "observation_id": "check:save-and-reopen",
+          "test_id": "test:journey",
+          "surface": "notes put then notes show",
+          "completion_command": "check notes-journey",
+          "required_artifact": "log:journey",
+          "evidence_refs": [
+            "log:journey"
+          ]
+        },
+        {
+          "observation_id": "export",
+          "test_id": "test:export",
+          "surface": "notes export",
+          "completion_command": "check notes-export",
+          "required_artifact": "log:export",
+          "evidence_refs": [
+            "log:export"
+          ]
+        }
+      ]
+    }
+  }
+}

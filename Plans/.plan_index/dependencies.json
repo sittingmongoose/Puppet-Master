@@ -7752,6 +7752,7 @@
     "SP-255",
     "WN-018",
     "PWIZ-128",
+    "PNC-040",
     "RAP-025",
     "RAP-051",
     "RAP-043",
@@ -90146,6 +90147,101 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "ATS-026"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "ATS-027"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "ATS-401"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "EP-101"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PNC-011"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PNC-013"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PNC-016"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PNC-038"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PNC-039"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PWIZ-113"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PWIZ-114"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PWIZ-117"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PWIZ-118"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PWIZ-119"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PWIZ-120"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PWIZ-121"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PNC-040",
+      "to": "PWIZ-125"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "PO-001",
       "to": "PO-002"
     },
@@ -167000,7 +167096,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-11T20:09:27Z",
+  "generated_at_utc": "2026-12-12T03:00:47Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -284660,6 +284756,23 @@
       "unit_type": "requirement"
     },
     {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Plan_To_Node_Compilation.md",
+      "plan_unit_id": "PNC-040",
+      "reasoning_tier": "high",
+      "risk_class": "test_gap_escape",
+      "source_location": {
+        "heading": "PNC-040 - Build practices and evidence on each compiled request",
+        "heading_level": 3,
+        "heading_line": 2614,
+        "line": 2616,
+        "path": "Plans/Plan_To_Node_Compilation.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
       "context_scope": "provider_opencode_retired_bridge",
       "gui_related": false,
       "owner_doc": "Plans/Provider_OpenCode.md",
@@ -331535,10 +331648,10 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28160,
+    "depends_on_edge_count": 28179,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31463,
-    "node_count": 9678,
+    "edge_count": 31482,
+    "node_count": 9679,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0

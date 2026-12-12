@@ -17061,10 +17061,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 27,
+        "False": 28,
         "True": 2
       },
-      "heading_count": 49,
+      "heading_count": 51,
       "implementation_surfaces": [
         "Plans/*.md",
         "Plans/.implementation_readiness/buildability_gate_report.json",
@@ -17089,6 +17089,7 @@
         "Plans/UI_Command_Catalog.md",
         "Plans/bootstrap/Bootstrap_Planning_Workflow.md",
         "Plans/bootstrap/Codex_Prompts.md",
+        "Plans/build_practice_handoff_fixtures.json",
         "Plans/execution_unit_context.schema.json",
         "Plans/plans_to_code_handoff.schema.json",
         "Plans/prd_planning_runtime_contracts.json",
@@ -17103,11 +17104,12 @@
         "scripts/pm-implementation-readiness.py",
         "scripts/pm-plan-index.py",
         "scripts/pm-plans-verify.py",
-        "scripts/pm-prd-planning-runtime-validate.py"
+        "scripts/pm-prd-planning-runtime-validate.py",
+        "scripts/pm_build_practice_contracts.py"
       ],
-      "line_count": 2608,
+      "line_count": 2759,
       "path": "Plans/Plan_To_Node_Compilation.md",
-      "plan_unit_count": 29,
+      "plan_unit_count": 30,
       "plan_unit_ids": [
         "PNC-001",
         "PNC-002",
@@ -17137,7 +17139,8 @@
         "PNC-026",
         "PNC-037",
         "PNC-038",
-        "PNC-039"
+        "PNC-039",
+        "PNC-040"
       ],
       "reasoning_tiers": [
         "high",
@@ -17164,19 +17167,20 @@
         "scheduling_correctness",
         "stale_or_forbidden_behavior",
         "static_fixture_false_certification",
+        "test_gap_escape",
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "0f695282f412c5d4bddfde674b1b3c4dbd2320796572cf97ce79d0d18593a4cc",
+      "sha256": "7cc9fecfa702a687e54333c370e4b66e17add4445a294b99caae68f9c1aeafe8",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 29
+        "accepted": 30
       },
       "title": "Plan To Node Compilation",
       "unit_type_counts": {
         "command_contract": 1,
         "constraint": 5,
-        "requirement": 20,
+        "requirement": 21,
         "schema_contract": 3
       },
       "validation_surfaces": [
@@ -17204,7 +17208,8 @@
         "python3 scripts/pm-plans-verify.py run-gates",
         "python3 scripts/pm-plans-verify.py validate-implementation-readiness",
         "python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema",
-        "python3 scripts/pm-plans-verify.py validate-prd-planning-runtime-contracts"
+        "python3 scripts/pm-plans-verify.py validate-prd-planning-runtime-contracts",
+        "python3 scripts/pm-prd-planning-runtime-validate.py"
       ]
     },
     {
@@ -25408,7 +25413,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-11T20:09:27Z",
+  "generated_at_utc": "2026-12-12T03:00:47Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25416,13 +25421,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5719,
+      "False": 5720,
       "True": 3959
     },
-    "plan_unit_count": 9678,
+    "plan_unit_count": 9679,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9395,
+      "accepted": 9396,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25495,7 +25500,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6150,
+      "requirement": 6151,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
