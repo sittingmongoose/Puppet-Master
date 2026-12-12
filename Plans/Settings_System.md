@@ -5928,3 +5928,66 @@ negative_constraints:
 - Do not claim native implementation or resealed governance from static contracts.
 owner_hints: *id001
 ```
+
+## Build practices addendum (DL-2615, 2026-12-02)
+
+DL-2615 makes the build practices defaults for what Puppet Master builds and records the user's choice on card WF14. This addendum owns the project setting for the comment rule. It creates no WorkNodes, NodeSeeds or build tasks.
+
+### SSYS-078 - The project's comment rule setting
+
+```yaml
+plan_unit_id: SSYS-078
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Settings_System.md
+canonical_text: >-
+  WF14's comment rule choice belongs to one project. It has three values. The default enforces PWIZ-121's kept kinds
+  with no published-API paths declared, so no public API doc comments are kept. The published-API doc comments value
+  additionally allows doc comments that define the public API contract of public functions, inside the published-API
+  paths the user declares. The off value permits comments for that project. A list of project-relative published-API
+  paths goes with the second value and is used only by that value.
+
+  Register the setting in the ordinary inventory and use its search under SSYS-001, SSYS-004 and SSYS-005. It is a
+  Project-only ordinary value under SSYS-002 and SSYS-059. It uses the Project Home Server writer from SSYS-060 and
+  the SSYS-009 transaction. It has no manager scope under SSYS-061. Only the user can change it through the SSYS-063
+  owner-routed edit. The general agent mutation route in SSYS-065 supplies no authority for this choice. Puppet
+  Master never changes it by itself (AI-070). The planning run (PWIZ-121), Executor (EP-3103) and gate (PG-062) read
+  the effective rule. The plan and its build consumers use the rule and paths bound for that work by Plans/Plan_To_Node_Compilation.md. A
+  change affects only the selected project. The document rule remains in force independently. A user who asks for a
+  document gets it.
+gui_related: true
+gui_classification_reason: The user chooses a project policy and, when applicable, enters its published-API paths in Settings.
+depends_on: ["DL-2615", "SSYS-001", "SSYS-002", "SSYS-004", "SSYS-005", "SSYS-009", "SSYS-059", "SSYS-060", "SSYS-061", "SSYS-063", "SSYS-065"]
+unblocks: []
+acceptance_criteria:
+  - "Open a new project without a user choice. The effective Settings read shows the default with no paths, and the gate fails a newly added public-function doc comment."
+  - "Choose published-API doc comments and declare one project-relative path. The gate keeps a public-function doc comment defining the public API inside that path and rejects one outside it and one on a private function inside it."
+  - "Turn the rule off in one project, then run the same new comment through its gate and the gate of a second project left at default. The evidence accepts it in the first project and rejects it in the second."
+  - "Run planning, execution and verification against a project with an existing user choice. The writer's readback and history show no change from those actors. Request a README and verify the document rule allows the requested file under all three modes."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: settings_parallel_owner_drift
+reasoning_tier: standard
+context_scope: settings_owner_routing
+implementation_surfaces: ["Plans/Settings_System.md"]
+node_compile_hint: {mode: settings_owner_contract_only, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "Plans/Decision_Log.md#DL-2615"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A11 (card WF14)"
+  - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
+preserved_exact_tokens:
+  - "WF14"
+  - "published-API doc comments"
+  - "project-relative"
+  - "Project-only"
+  - "Project Home Server"
+  - "document rule"
+negative_constraints:
+  - "Do not offer Everywhere, Computer or Device values for this project-only rule."
+  - "Do not let Puppet Master change the user's choice by itself."
+  - "Do not use the path list outside the published-API doc comments mode."
+  - "Do not make the document rule a setting."
+owner_hints: ["Plans/Settings_System.md", "Plans/Planning_Wizard.md", "Plans/Executor_Protocol.md", "Plans/Progression_Gates.md"]
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Settings_System.md#SSYS-001, ContractName:Plans/Settings_System.md#SSYS-002, ContractName:Plans/Settings_System.md#SSYS-004, ContractName:Plans/Settings_System.md#SSYS-005, ContractName:Plans/Settings_System.md#SSYS-009, ContractName:Plans/Settings_System.md#SSYS-059, ContractName:Plans/Settings_System.md#SSYS-060, ContractName:Plans/Settings_System.md#SSYS-061, ContractName:Plans/Settings_System.md#SSYS-063, ContractName:Plans/Settings_System.md#SSYS-065, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Executor_Protocol.md#EP-3103, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Plan_To_Node_Compilation.md
