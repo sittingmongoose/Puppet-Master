@@ -7,6 +7,7 @@ import re
 import sys
 import tomllib
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import yaml
 from jsonschema import Draft202012Validator
@@ -428,6 +429,7 @@ class Web:
         self.non_read_actions = set(web["classified_non_read_actions"])
         self.batch_only = set(web["batch_only_arguments"])
         self.batch_counts = {tool: tuple(limits) for tool, limits in web["batch_url_counts"].items() if tool != "source"}
+        self.follow_on = {tool: tuple(tools) for tool, tools in web["follow_on_tools"].items() if tool != "source"}
         self.registry = registry
         self.record = base["e1"]
         self.root_frame = K.roots("11", [base["p"]])
@@ -493,6 +495,8 @@ class Web:
         return out
 
     def declaration(self, source, sites, allowed, tiers=("always_allowed",), arguments=None):
+        if not set(allowed) <= set(self.follow_on[source]):
+            raise ValueError("follow-on tools outside the issuing tool's classes: " + source)
         tools = {tool.removeprefix("batch_") for tool in allowed} | {source.removeprefix("batch_")}
         declared = {tool: copy.deepcopy(self.args[tool]) for tool in sorted(tools)}
         if any(tool.startswith("batch_") for tool in list(allowed) + [source]):
@@ -548,6 +552,8 @@ class Web:
         if binding["subject"][3:4] + binding["subject"][5:8] != s[3:4] + s[5:8]:
             return "context_mismatch"
         tool = m["to"]
+        if not set(declaration["allowed"]) <= set(self.follow_on.get(declaration["tool"], ())):
+            return "follow_on_class_not_permitted"
         if tool not in declaration["allowed"]:
             return "tool_not_declared"
         target = s[4]
@@ -564,6 +570,8 @@ class Web:
         if K.sorted_pairs([list(pair) for pair in pairs.items()]) != K.sorted_pairs(copy.deepcopy(expected)):
             return "limits_drift"
         source = declaration["tool"]
+        if source == "webcrawl" and not self.crawl_scope_holds(binding["subject"], members):
+            return "crawl_scope_mismatch"
         if (source.startswith("batch_") or source == "webcrawl") and base in ("webfetch", "webextract"):
             if not all(self.classify(h, effect) == "host_scoped_read" for h, effect in self.member_effects(inv)):
                 return "not_host_scoped_read"
@@ -580,6 +588,9 @@ class Web:
             return "unclassified"
         if effect["web_operation"] not in ("read", "extract") or effect["tool_id"] not in ("webfetch", "webextract"):
             return "non_read"
+        if not isinstance(effect.get("url"), str):
+            return "unclassified"
+        history, position = [effect["url"]], 0
         for action in effect.get("actions", []):
             kind = action["action_type"]
             if kind not in self.read_actions:
@@ -590,7 +601,31 @@ class Web:
                     return "unclassified"
                 if url != host and not url.startswith(host + "/"):
                     return "non_read"
+                history, position = history[:position + 1] + [url], position + 1
+            elif kind == "back":
+                if position == 0:
+                    return "unclassified"
+                position -= 1
         return "host_scoped_read"
+
+    @staticmethod
+    def path_matches(path, pattern):
+        expression = "".join(".*" if part == "**" else "[^/]*" if part == "*" else "[^/]" if part == "?" else re.escape(part)
+                             for part in re.split(r"(\*\*|\*|\?)", pattern))
+        return re.fullmatch(expression, path) is not None
+
+    def crawl_scope_holds(self, grant_subject, members):
+        original = {name: K.to_native(value) for name, value in grant_subject[8][1][3]}
+        include = original.get("include_paths", [])
+        positive = [pattern for pattern in include if not pattern.startswith("!")]
+        negative = [pattern[1:] for pattern in include if pattern.startswith("!")] + original.get("exclude_paths", [])
+        for _, _, host, exact in members:
+            path = urlsplit(exact).path or "/"
+            if positive and not any(self.path_matches(path, pattern) for pattern in positive):
+                return False
+            if any(self.path_matches(path, pattern) for pattern in negative):
+                return False
+        return True
 
     def tiers(self, inv):
         out = []
@@ -692,7 +727,62 @@ def check_web(report, fx, base, root):
                         report.ok(not covers(probe, g[2]), f"webcrawl/{run} extract member with a non-read action refused")
                     else:
                         report.ok(covers(probe, g[2]), f"webcrawl/{run} crawl-to-fetch read covered")
+    for run in ("R1", "R9"):
+        check_web_follow_on_scope(report, web, fx, {"chat": "chat-1", "epoch": 1, "run": run})
     return web
+
+
+def check_web_follow_on_scope(report, web, fx, current):
+    site, org, other, away = fx["web"]["hosts"]
+    run = current["run"]
+    reads = ("webfetch", "webextract", "batch_webfetch", "batch_webextract")
+    for source in ("batch_webfetch", "batch_webextract"):
+        label = f"{source}/{run}"
+        g = web.invocation(source, "R1", [site, org], "/start")
+        widened = list(reads) + ["webcrawl", "webmap"]
+        try:
+            web.declaration(source, [site, org], widened)
+            refused = False
+        except ValueError:
+            refused = True
+        report.ok(refused, label + " declaration listing crawl and map is refused at construction")
+        stored = web.declaration(source, [site, org], reads)
+        stored["allowed"] = widened
+        stored["arguments"] = dict(stored["arguments"], webcrawl=K.sorted_pairs(copy.deepcopy(web.args["webcrawl"])),
+                                   webmap=K.sorted_pairs(copy.deepcopy(web.args["webmap"])))
+        session = web.issue(g, stored)
+        for follow in ("webcrawl", "webmap"):
+            probe = web.invocation(follow, run, [site], "/next")
+            report.ok(web.valid(probe), f"{label} schema-valid {follow} call")
+            report.equal(web.coverage(session, current, probe, K.key(probe[0])[2]), "follow_on_class_not_permitted",
+                         f"{label} {follow} outside the batch follow-on classes refused")
+        clean = web.issue(g, web.declaration(source, [site, org], reads))
+        for host in (site, org):
+            plain = web.invocation("webextract", run, [host], "/next")
+            report.equal(web.coverage(clean, current, plain, K.key(plain[0])[2]), "covered", f"{label} {host} plain extract control")
+            for name, actions, expected in (
+                    ("back with no recorded destination", [{"action_type": "back"}, {"action_type": "snapshot"}], "not_host_scoped_read"),
+                    ("back to the member page after a same-host navigate",
+                     [{"action_type": "navigate", "url": host + "/next/page"}, {"action_type": "back"}, {"action_type": "snapshot"}], "covered"),
+                    ("second back past the member page",
+                     [{"action_type": "navigate", "url": host + "/next/page"}, {"action_type": "back"}, {"action_type": "back"}], "not_host_scoped_read")):
+                probe = web.invocation("webextract", run, [host], "/next", actions=actions)
+                report.ok(web.valid(probe), f"{label} {host} {name}: schema-valid")
+                report.equal(web.coverage(clean, current, probe, K.key(probe[0])[2]), expected, f"{label} {host} {name}")
+    restrictions = [["include_paths", ["list", [["s", "/manual/**"], ["s", "!/manual/draft/*"]]]],
+                    ["exclude_paths", ["list", [["s", "/manual/private/**"]]]]]
+    crawl = web.invocation("webcrawl", "R1", [site], "/manual/start", extra=restrictions)
+    allowed = ("webcrawl", "webmap", "webextract", "webfetch")
+    declaration = web.declaration("webcrawl", [site], allowed, arguments={"webcrawl": web.args["webcrawl"] + restrictions})
+    session = web.issue(crawl, declaration)
+    for follow in ("webfetch", "webextract", "webmap"):
+        for path, expected in (("/manual/page", "covered"), ("/manual/deep/page", "covered"), ("/elsewhere", "crawl_scope_mismatch"),
+                               ("/manual/draft/page", "crawl_scope_mismatch"), ("/manual/private/a/b", "crawl_scope_mismatch")):
+            probe = web.invocation(follow, run, [site], path)
+            report.equal(web.coverage(session, current, probe, K.key(probe[0])[2]), expected,
+                         f"webcrawl/{run} {follow} at {path} under the original crawl include and exclude paths")
+    report.ok(web.path_matches("/docs/a", "/docs/*") and not web.path_matches("/docs/a/b", "/docs/*")
+              and web.path_matches("/api/a/b", "/api/**"), "crawl path globs: * stays in one segment, ** spans segments")
 
 
 def check_batch_counts(report, web, session, current, sites, label):

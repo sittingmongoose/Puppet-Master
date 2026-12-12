@@ -553,6 +553,39 @@
       ],
       "source": "Tools.md:2279,2282"
     },
+    "follow_on_tools": {
+      "websearch": [
+        "websearch"
+      ],
+      "webfetch": [
+        "webfetch"
+      ],
+      "webextract": [
+        "webextract"
+      ],
+      "webmap": [
+        "webmap"
+      ],
+      "webcrawl": [
+        "webcrawl",
+        "webmap",
+        "webextract",
+        "webfetch"
+      ],
+      "batch_webfetch": [
+        "webfetch",
+        "webextract",
+        "batch_webfetch",
+        "batch_webextract"
+      ],
+      "batch_webextract": [
+        "webfetch",
+        "webextract",
+        "batch_webfetch",
+        "batch_webextract"
+      ],
+      "source": "Permissions_System.md:8381-8384"
+    },
     "host_scoped_read_actions": [
       "navigate",
       "back",
