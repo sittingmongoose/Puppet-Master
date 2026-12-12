@@ -1,6 +1,7 @@
 import argparse
 from hashlib import sha256
 from pathlib import Path
+import subprocess
 import sys
 
 
@@ -43,11 +44,39 @@ def recovery_root():
     return checkout.resolve()
 
 
+def verify_omission(root, relative, archived):
+    def git(*args, data=None):
+        run = subprocess.run(["git", "--no-optional-locks", "-C", str(root), *args],
+                             capture_output=True, input=data)
+        if run.returncode:
+            raise ValueError(f"Cannot verify sparse checkout state for {relative}")
+        return run.stdout
+
+    if git("config", "--bool", "--get", "core.sparseCheckout").strip() != b"true":
+        raise ValueError(f"Missing checkout file {relative}")
+    record = git("ls-files", "-t", "--stage", "-z", "--", relative)
+    head = git("ls-tree", "-z", "HEAD", "--", relative)
+    entry = head.partition(b"\t")[0].split()
+    if (len(entry) != 3 or entry[0] not in (b"100644", b"100755") or entry[1] != b"blob"
+            or record != b"S " + entry[0] + b" " + entry[2] + b" 0\t" + relative.encode() + b"\0"):
+        raise ValueError(f"Deleted, staged or untracked checkout file {relative}")
+    if git("cat-file", "blob", entry[2].decode()).replace(b"\r\n", b"\n") != archived:
+        raise ValueError(f"Archived copy no longer matches HEAD for {relative}")
+    help_text = subprocess.run(["git", "--no-optional-locks", "-C", str(root),
+                                "sparse-checkout", "-h"], capture_output=True)
+    if b"check-rules" in help_text.stdout + help_text.stderr:
+        if git("sparse-checkout", "check-rules", "-z", data=relative.encode() + b"\0"):
+            raise ValueError(f"Expected in-cone checkout file {relative}")
+
+
 def read_lf(path):
     body = lf(path)
     root = recovery_root()
     if root is not None:
-        live = root / path.relative_to(ROOT)
+        relative = path.relative_to(ROOT)
+        live = root / relative
+        if not live.exists():
+            verify_omission(root, relative.as_posix(), body)
         if live.resolve() != live or live.is_symlink() or (live.exists() and lf(live) != body):
             raise ValueError(f"Applicable checkout file differs from recovery copy at {live}")
     return body
