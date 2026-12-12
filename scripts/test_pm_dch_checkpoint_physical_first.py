@@ -21,8 +21,26 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
     def setUpClass(cls):
         cls.scratch = Path(tempfile.mkdtemp(prefix="dch-physical-"))
         cls.addClassCleanup(shutil.rmtree, cls.scratch, ignore_errors=True)
+        cls.saved_modules, cls.saved_paths = dict(sys.modules), list(sys.path)
+        cls.addClassCleanup(cls._restore_modules)
         cls.root = cls._checkout()
         cls.events = cls._events()
+
+    @classmethod
+    def _restore_modules(cls):
+        for name in [key for key in sys.modules if key not in cls.saved_modules]:
+            del sys.modules[name]
+        sys.modules.update(cls.saved_modules)
+        sys.path[:] = cls.saved_paths
+
+    @classmethod
+    def _reload_scratch(cls):
+        scripts = str(cls.root / "scripts")
+        if scripts not in sys.path:
+            sys.path.insert(0, scripts)
+        for name in ("pm_event_datetime_inventory", "pm_dch_events"):
+            sys.modules.pop(name, None)
+        return importlib.import_module("pm_dch_events")
 
     @classmethod
     def _checkout(cls, name="tree", repo=None, ref=None):
@@ -107,6 +125,21 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
         row, case = self._fixture()
         self.assertTrue(self.events.checkpoint_joins(case["valid"], case["source"], row, case["key"]))
 
+    def test_the_class_hands_the_landing_modules_back(self):
+        root = self.root.resolve()
+        self.assertIs(self.events, sys.modules.get("pm_dch_events"))
+        self.assertIn(str(self.root / "scripts"), sys.path)
+        type(self)._restore_modules()
+        leaked = sorted(name for name, module in sys.modules.items()
+                        if (getattr(module, "__file__", None) or "") and
+                        Path(module.__file__).resolve().is_relative_to(root))
+        self.assertEqual([], leaked)
+        self.assertEqual([], [entry for entry in sys.path
+                              if entry and Path(entry).resolve().is_relative_to(root)])
+        type(self).events = type(self)._reload_scratch()
+        self.assertIs(type(self).events, sys.modules.get("pm_dch_events"))
+        self.assertTrue(Path(type(self).events.__file__).resolve().is_relative_to(root))
+
     @staticmethod
     def _git(root, *args):
         return subprocess.run(["git", "-c", "safe.directory=" + str(root), "-C", str(root)] + list(args),
@@ -136,15 +169,20 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
                                           self._git(fake, "rev-parse", "origin/main")))
 
 
+LANDER_ORDER = ("test_pm_dch_case_expectations.CaseExpectations",
+                "test_pm_dch_checkpoint_physical_first.DchCheckpointPhysicalFirstTests."
+                "test_authorized_pack_reaches_the_logical_schema_refusal",
+                "test_pm_dch_git_refusal")
+
+
 class SharedProcessCheckout(unittest.TestCase):
-    def test_head_checker_survives_an_earlier_dch_test(self):
+    def test_the_lander_order_passes_in_one_process(self):
         scratch = Path(tempfile.mkdtemp(prefix="dch-physical-shared-"))
         self.addCleanup(shutil.rmtree, scratch, ignore_errors=True)
         env = dict(os.environ)
         env.update({"TMPDIR": str(scratch), "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory",
                     "GIT_CONFIG_VALUE_0": "*"})
-        proc = subprocess.run([sys.executable, "-B", "-m", "unittest", "test_pm_dch_case_expectations",
-                               "test_pm_dch_checkpoint_physical_first.DchCheckpointPhysicalFirstTests"],
+        proc = subprocess.run([sys.executable, "-B", "-m", "unittest", *LANDER_ORDER],
                               cwd=str(REPO / "scripts"), capture_output=True, text=True, timeout=7200, env=env)
         self.assertEqual(0, proc.returncode, proc.stderr[-6000:])
 
