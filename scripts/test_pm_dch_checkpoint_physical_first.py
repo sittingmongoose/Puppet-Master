@@ -24,6 +24,7 @@ EXCLUSIONS = "pm_event_datetime_exclusions.json"
 TEMP_ROOT_ENV = "PM_KIT_TEMP_ROOT"
 TEMP_ROOT_DEFAULT = Path.home() / ".cache" / "pm-worknode-temp"
 TEMP_TREES_BYTES = 6 * 1024 ** 3
+CHECKOUT_WORKERS = min(16, os.cpu_count() or 1)
 
 
 def pinned_commit(ref):
@@ -77,8 +78,8 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
         repo = REPO if repo is None else Path(repo)
         ref = pinned_commit(cls.pinned_ref if ref is None else ref)
         dest = cls.scratch / name
-        argv = ["git", "-c", "safe.directory=" + str(repo), "-C", str(repo),
-                "worktree", "add", "--detach", str(dest), ref]
+        argv = ["git", "-c", "safe.directory=" + str(repo), "-c", "checkout.workers=" + str(CHECKOUT_WORKERS),
+                "-C", str(repo), "worktree", "add", "--detach", str(dest), ref]
         cls.git_argv = argv
         cls.git_argvs = getattr(cls, "git_argvs", {})
         cls.git_argvs[name] = argv
@@ -194,6 +195,26 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
                 self._checkout("moving", ref=ref)
             self.assertNotIn("moving", self.git_argvs, ref)
         self.assertFalse((self.scratch / "moving").exists())
+
+    def test_the_checkout_asks_for_parallel_workers(self):
+        self.assertIn("checkout.workers=" + str(CHECKOUT_WORKERS), self.git_argvs["tree"])
+        self.assertGreaterEqual(CHECKOUT_WORKERS, 2)
+        self.assertLessEqual(CHECKOUT_WORKERS, 16)
+        self.assertLessEqual(CHECKOUT_WORKERS, os.cpu_count() or 1)
+
+    def test_a_second_tree_is_the_whole_pin_on_its_own_files(self):
+        tree = self._checkout("second")
+        self.assertIn("checkout.workers=" + str(CHECKOUT_WORKERS), self.git_argvs["second"])
+        self.assertEqual(PIN, self._git(tree, "rev-parse", "HEAD"))
+        self.assertNotEqual(self._git(self.root, "rev-parse", "--git-dir"),
+                            self._git(tree, "rev-parse", "--git-dir"))
+        self.assertEqual(len(self._git(self.root, "ls-files").splitlines()),
+                         len(self._git(tree, "ls-files").splitlines()))
+        dirty = [line for line in self._git(tree, "status", "--porcelain").splitlines()
+                 if not line.endswith("scripts/pm_dch_events.py")]
+        self.assertEqual([], dirty)
+        rel = Path("scripts") / "pm_dch_events.py"
+        self.assertNotEqual((self.root / rel).stat().st_ino, (tree / rel).stat().st_ino)
 
     def test_a_moved_main_does_not_change_the_built_tree(self):
         fake = Path(self.scratch) / "moving-main"
