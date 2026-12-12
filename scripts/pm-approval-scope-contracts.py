@@ -976,6 +976,14 @@ class Policy:
                 if hit[-1]["action"] == "allow" and fresh_ask:
                     return {"decision": "ask", "rule": fresh_ask[-1].get("id"), "layer": "unmappable", "visible": True}
                 return {"decision": hit[-1]["action"], "rule": hit[-1].get("id"), "layer": "persona", "visible": False}
+        possible = [rule for rule in scoped if rule.get("mappable", True) is False and rule["action"] != "deny"
+                    and self.selector_matches(rule, invocation)]
+
+        def fresh_ask_unless_stricter(result):
+            if result["decision"] == "allow" and possible:
+                return {"decision": "ask", "rule": possible[-1].get("id"), "layer": "unmappable", "visible": True}
+            return result
+
         for level in self.SPECIFICITY:
             group = [rule for rule in scoped if rule["scope"]["level"] == level and self.selector_matches(rule, invocation)
                      and (rule.get("mappable", True) is False
@@ -985,9 +993,9 @@ class Policy:
                 if rule.get("mappable", True) is False:
                     return {"decision": "ask", "rule": rule.get("id"), "layer": "unmappable", "visible": True}
                 action, held = self.effective_action(rule)
-                return {"decision": action, "rule": rule.get("id"), "layer": level, "visible": held}
-        return {"decision": self.defaults.get(invocation["name"], "ask"), "rule": None, "layer": "default",
-                "visible": False}
+                return fresh_ask_unless_stricter({"decision": action, "rule": rule.get("id"), "layer": level, "visible": held})
+        return fresh_ask_unless_stricter({"decision": self.defaults.get(invocation["name"], "ask"), "rule": None,
+                                          "layer": "default", "visible": False})
 
 
 def legacy_original(source, tool, arg=""):

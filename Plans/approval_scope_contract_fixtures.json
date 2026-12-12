@@ -2466,6 +2466,116 @@
             }
           }
         ]
+      },
+      {
+        "name": "unmappable possible match beside an ordinary allow",
+        "rules": [
+          {
+            "id": "u-allow",
+            "selector": "github_*",
+            "pattern": null,
+            "action": "allow",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "mappable": false
+          },
+          {
+            "id": "lane-allow",
+            "selector": "github_issues",
+            "pattern": null,
+            "action": "allow",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "lane",
+              "project": "P",
+              "lane": "L"
+            }
+          },
+          {
+            "id": "lane-deny",
+            "selector": "github_pulls",
+            "pattern": null,
+            "action": "deny",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "lane",
+              "project": "P",
+              "lane": "L"
+            }
+          }
+        ],
+        "probes": [
+          {
+            "name": "more specific lane allow still asks",
+            "context": {
+              "project": "P",
+              "lane": "L"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "github_issues"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": "u-allow",
+              "visible": true
+            }
+          },
+          {
+            "name": "unmappable allow alone asks",
+            "context": {
+              "project": "P",
+              "lane": "L2"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "github_issues"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": "u-allow",
+              "visible": true
+            }
+          },
+          {
+            "name": "stricter lane deny still denies",
+            "context": {
+              "project": "P",
+              "lane": "L"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "github_pulls"
+            },
+            "expected": {
+              "decision": "deny",
+              "rule": "lane-deny"
+            }
+          },
+          {
+            "name": "unrelated tool keeps the default",
+            "context": {
+              "project": "P",
+              "lane": "L"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "edit"
+            },
+            "expected": {
+              "rule": null
+            }
+          }
+        ]
       }
     ],
     "persona": {
