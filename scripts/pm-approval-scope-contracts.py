@@ -434,7 +434,7 @@ class Web:
         schema = {"$schema": contracts["$schema"], "$ref": "#/$defs/WebActionInput", "$defs": contracts["$defs"]}
         self.validator = Draft202012Validator(schema, registry=resources.with_shared(root=root))
 
-    def invocation(self, tool, run, hosts, value, actor="A", override=None, wrong=False, actions=None):
+    def invocation(self, tool, run, hosts, value, actor="A", override=None, wrong=False, actions=None, extra=()):
         base = tool.removeprefix("batch_")
         op = override or WEB_OPERATION[base]
 
@@ -450,6 +450,7 @@ class Web:
         args = copy.deepcopy(self.args[base])
         if actions is not None:
             args.append(["actions", K.native(actions)])
+        args.extend(copy.deepcopy(list(extra)))
         if batch:
             args = copy.deepcopy(self.args["batch"]) + args
         detail = [op, K.fields_effect(self.registry, "web", op, args)]
@@ -482,9 +483,92 @@ class Web:
         for _, _, host, exact in members:
             effect = {"web_operation": s[1], "tool_id": base, **arguments}
             if host is not None:
-                effect["url"] = exact
+                effect["root_url" if base in ("webcrawl", "webmap") else "url"] = exact
             out.append((host, effect))
         return out
+
+    def declaration(self, source, sites, allowed, tiers=("always_allowed",), arguments=None):
+        tools = {tool.removeprefix("batch_") for tool in allowed} | {source.removeprefix("batch_")}
+        declared = {tool: copy.deepcopy(self.args[tool]) for tool in sorted(tools)}
+        if any(tool.startswith("batch_") for tool in list(allowed) + [source]):
+            declared["batch"] = copy.deepcopy(self.args["batch"])
+        declared.update(copy.deepcopy(arguments or {}))
+        return {"tool": source, "allowed": list(allowed), "origins": list(sites),
+                "domains": sorted({self.domains[h] for h in sites if h}), "tiers": list(tiers),
+                "arguments": {tool: K.sorted_pairs(pairs) for tool, pairs in declared.items()}}
+
+    def issue(self, grant, declaration, chat="chat-1", epoch=1):
+        binding = {"map": grant[0], "key": K.key(grant[0])[2], "subject": grant[1], "ref": grant[2],
+                   "declaration": declaration, "scope_ref": K.H(K.stored_bytes(declaration))}
+        record = K.stored_bytes(binding)
+        digest = K.H(record)
+        approvals = {binding["key"]: binding["scope_ref"]}
+        live = {"issuance": digest, "chat": chat, "epoch": epoch, "live": True, "declaration": copy.deepcopy(declaration)}
+        return {"store": {digest: record}, "approvals": approvals, "live": live}
+
+    def coverage(self, session, current, inv, wire=None):
+        live = session["live"]
+        record = session["store"].get(live["issuance"])
+        if record is None:
+            return "issuance_missing"
+        if K.H(record) != live["issuance"]:
+            return "issuance_mismatch"
+        binding = json.loads(record)
+        grant, declaration = binding["map"], binding["declaration"]
+        if (K.key(grant)[2] != binding["key"] or K.bind({k: v for k, v in grant.items() if k != "sh"}, binding["subject"]) != grant
+                or binding["ref"] != K.H(K.J(binding["subject"][4]))):
+            return "grant_unverified"
+        if binding["scope_ref"] != K.H(K.stored_bytes(declaration)):
+            return "scope_ref_mismatch"
+        if session["approvals"].get(binding["key"]) != binding["scope_ref"]:
+            return "declaration_unapproved"
+        if live["declaration"] != declaration:
+            return "declaration_drift"
+        if not live["live"]:
+            return "session_ended"
+        if current["chat"] != live["chat"]:
+            return "chat_mismatch"
+        if current["epoch"] != live["epoch"]:
+            return "restart"
+        m, s, ref = inv
+        if wire is None or K.key(m)[2] != wire:
+            return "fresh_key_mismatch"
+        if not self.valid(inv):
+            return "admission_invalid"
+        if m["r"] != current["run"]:
+            return "run_mismatch"
+        drop = ("to", "f", "sh") + (("r",) if m["r"] != grant["r"] else ())
+        if {k: v for k, v in grant.items() if k not in drop} != {k: v for k, v in m.items() if k not in drop}:
+            return "context_mismatch"
+        if binding["subject"][3:4] + binding["subject"][5:8] != s[3:4] + s[5:8]:
+            return "context_mismatch"
+        tool = m["to"]
+        if tool not in declaration["allowed"]:
+            return "tool_not_declared"
+        target = s[4]
+        members = target[1] if target[0] == "web-batch" else [target]
+        for _, _, host, _ in members:
+            if host not in declaration["origins"] or (host is not None and self.domains[host] not in declaration["domains"]):
+                return "origin_not_declared"
+        base = tool.removeprefix("batch_")
+        pairs = {name: value for name, value in s[8][1][3] if name != "actions"}
+        formats = K.to_native(pairs["formats"]) if "formats" in pairs else []
+        if base == "webfetch" and set(formats) & {"pdf", "screenshot"} and "session_granted" not in declaration["tiers"]:
+            return "tier_required"
+        expected = declaration["arguments"].get(base, []) + (declaration["arguments"].get("batch", []) if tool != base else [])
+        if K.sorted_pairs([list(pair) for pair in pairs.items()]) != K.sorted_pairs(copy.deepcopy(expected)):
+            return "limits_drift"
+        source = declaration["tool"]
+        if (source.startswith("batch_") or source == "webcrawl") and base in ("webfetch", "webextract"):
+            if not all(self.classify(h, effect) == "host_scoped_read" for h, effect in self.member_effects(inv)):
+                return "not_host_scoped_read"
+        return "covered"
+
+    def audit(self, session, current, inv, wire):
+        binding = json.loads(session["store"][session["live"]["issuance"]])
+        return {"grant_key": binding["key"], "grant_join": session["live"]["issuance"], "follow_key": wire,
+                "follow_join": inv[2], "result": self.coverage(session, current, inv, wire)}
+
 
     def classify(self, host, effect):
         if host is None or list(self.validator.iter_errors(effect)):
@@ -512,6 +596,10 @@ class Web:
         return out
 
 
+def reject_cascade(rejected_key, pending):
+    return [entry for entry in pending if entry["key"] == rejected_key]
+
+
 def check_web(report, fx, base, root):
     report.section("web")
     registry = registry_of(fx)
@@ -523,40 +611,26 @@ def check_web(report, fx, base, root):
     read_only = fx["web"]["open_high_batchweb"]["read_actions"]
     unclassified = fx["web"]["open_high_batchweb"]["unclassified_actions"]
     off_host = fx["web"]["open_high_batchweb"]["off_host_actions"]
-    plans = [("websearch", [None], ("websearch",)), ("webcrawl", [site], ("webextract",)),
+    plans = [("websearch", [None], ("websearch",)), ("webcrawl", [site], ("webcrawl", "webmap", "webextract", "webfetch")),
              ("batch_webfetch", [site, org], reads), ("batch_webextract", [site, org], reads)]
     for source, sites, allowed in plans:
         g = web.invocation(source, "R1", sites, "first" if sites == [None] else "/start")
-        live = json.loads(K.stored_bytes([*g, list(allowed), sites, sorted({web.domains[h] for h in sites if h})]))
+        declaration = web.declaration(source, sites, allowed)
+        session = web.issue(g, declaration)
         report.ok(web.valid(g), source + " grant is valid")
         if source.startswith("batch_"):
-            report.equal([t[2] for t in g[1][4][1]], live[4], source + " member order")
+            report.equal([t[2] for t in g[1][4][1]], declaration["origins"], source + " member order")
         for run in ("R1", "R9"):
-            def scoped(m, run=run):
-                return {k: v for k, v in m.items() if k != "r" or run == "R1"}
+            current = {"chat": "chat-1", "epoch": 1, "run": run}
 
-            def context(m, run=run):
-                return {k: v for k, v in scoped(m, run).items() if k not in ("to", "f", "sh")}
-
-            def covers(i, ref, run=run, source=source, live=live, g=g):
-                m, s, approved, tools, origins, listed = live
-                if [m, s, approved] != json.loads(K.stored_bytes(list(g))) or K.key(m) != K.key(g[0]):
-                    return False
-                t = i[1][4]
-                members = t[1] if t[0] == "web-batch" else [t]
-                if not (i[0]["to"] in tools and web.valid(i) and approved == ref and m["r"] == "R1"
-                        and i[0]["r"] == run and context(m) == context(i[0])
-                        and s[3:4] + s[5:8] == i[1][3:4] + i[1][5:8]
-                        and all(h in origins and (h is None or web.domains[h] in listed) for _, _, h, _ in members)):
-                    return False
-                if source.startswith("batch_") or source == "webcrawl":
-                    return all(web.classify(h, effect) == "host_scoped_read" for h, effect in web.member_effects(i))
-                return True
+            def covers(i, ref, session=session, current=current):
+                return ref == session_ref(session) and web.coverage(session, current, i, K.key(i[0])[2]) == "covered"
 
             for follow in allowed:
                 for hosts in ([sites] if follow.startswith("batch_") else [[h] for h in sites]):
                     args = (follow, run, hosts, "second" if hosts == [None] else "/next")
-                    good, bad = web.invocation(*args), web.invocation(*args, override="map")
+                    override = "map" if WEB_OPERATION[follow.removeprefix("batch_")] != "map" else "write"
+                    good, bad = web.invocation(*args), web.invocation(*args, override=override)
                     label = f"{source}/{follow}/{run}/{','.join(map(str, hosts))}"
                     report.ok(good[0]["to"] == bad[0]["to"] and good[1][2:8] == bad[1][2:8]
                               and K.key(good[0])[2] != K.key(bad[0])[2], label + " class-only change")
@@ -566,6 +640,7 @@ def check_web(report, fx, base, root):
                     report.ok(not covers(web.invocation(*args, actor="B"), g[2]), label + " changed actor refused")
                     report.ok(not covers(good, "substituted-ref") and not covers((*good[:2], "bad"), g[2]),
                               label + " substituted ref refused")
+                    check_web_session_changes(report, web, session, current, good, label)
             if site in sites:
                 report.ok(not covers(web.invocation("webextract", run, [other], "/next"), g[2]),
                           f"{source}/{run} sibling outside the pattern refused")
@@ -580,6 +655,8 @@ def check_web(report, fx, base, root):
                           f"{source}/{run} crawl refused")
                 report.ok(not covers((dict(a1, r=run), s1, K.H(K.J(s1[4]))), g[2]),
                           f"{source}/{run} unrelated operation refused")
+            if source != "websearch":
+                check_web_declaration_changes(report, web, g, declaration, session, current, sites, away, source, run)
             if source.startswith("batch_"):
                 for host in sites:
                     label = f"OPEN-HIGH-BATCHWEB {source}/{run}/{host}"
@@ -601,7 +678,102 @@ def check_web(report, fx, base, root):
                     for name, actions in (("unclassified", unclassified), ("off-host", off_host)):
                         probe = web.invocation("webextract", run, [host], "/next", actions=actions)
                         report.ok(web.valid(probe) and not covers(probe, g[2]), label + " " + name + " action refused")
+            if source == "webcrawl":
+                for follow in ("webfetch", "webextract"):
+                    probe = web.invocation(follow, run, [site], "/next", actions=upload if follow == "webextract" else None)
+                    if follow == "webextract":
+                        report.ok(not covers(probe, g[2]), f"webcrawl/{run} extract member with a non-read action refused")
+                    else:
+                        report.ok(covers(probe, g[2]), f"webcrawl/{run} crawl-to-fetch read covered")
     return web
+
+
+def session_ref(session):
+    return json.loads(session["store"][session["live"]["issuance"]])["ref"]
+
+
+def check_web_session_changes(report, web, session, current, good, label):
+    wire = K.key(good[0])[2]
+    report.equal(web.coverage(session, current, good, wire), "covered", label + " independent admission covered")
+    report.equal(web.coverage(session, current, good, None), "fresh_key_mismatch", label + " missing full wire refused")
+    report.equal(web.coverage(session, current, good, K.key(dict(good[0], t="T-other"))[2]), "fresh_key_mismatch",
+                 label + " other full wire refused")
+    report.equal(web.coverage(session, dict(current, chat="chat-2"), good, wire), "chat_mismatch",
+                 label + " other live chat refused")
+    report.equal(web.coverage(session, dict(current, epoch=2), good, wire), "restart", label + " restart refused")
+    ended = dict(session, live=dict(session["live"], live=False))
+    report.equal(web.coverage(ended, current, good, wire), "session_ended", label + " ended session refused")
+    audit = web.audit(session, current, good, wire)
+    report.ok(audit["grant_key"] == K.key(json.loads(session["store"][session["live"]["issuance"]])["map"])[2]
+              and audit["follow_key"] == wire and audit["follow_join"] == good[2] and audit["result"] == "covered",
+              label + " audit records both full keys, both joins and the result")
+    if good[0].get("r") != "R1":
+        report.ok(audit["follow_key"] != K.key(K.drop_run(good[0]))[2], label + " audit keeps the full follow-on key")
+
+
+def check_web_declaration_changes(report, web, g, declaration, session, current, sites, away, source, run):
+    label = f"{source}/{run}"
+    host = sites[0]
+    follow = "webextract" if "webextract" in declaration["allowed"] else declaration["allowed"][0]
+    extract = web.invocation(follow, run, [host], "/next")
+    wire = K.key(extract[0])[2]
+    report.equal(web.coverage(session, current, extract, wire), "covered", label + " declaration control covered")
+    stray = web.invocation(follow, run, [away], "/next")
+    stray_wire = K.key(stray[0])[2]
+    widened = copy.deepcopy(declaration)
+    widened["origins"].append(away)
+    widened["domains"] = sorted(set(widened["domains"]) | {web.domains[away]})
+    live_only = dict(session, live=dict(session["live"], declaration=widened))
+    report.equal(web.coverage(live_only, current, stray, stray_wire), "declaration_drift",
+                 label + " unlisted origin and domain added to the live lists only refused")
+    report.equal(web.coverage(session, current, stray, stray_wire), "origin_not_declared",
+                 label + " unlisted origin refused under the issued declaration")
+    binding = json.loads(session["store"][session["live"]["issuance"]])
+    replaced = dict(binding, declaration=widened, scope_ref=K.H(K.stored_bytes(widened)))
+    swapped = dict(session, store={session["live"]["issuance"]: K.stored_bytes(replaced)})
+    report.equal(web.coverage(swapped, current, stray, stray_wire), "issuance_mismatch",
+                 label + " replaced issuance record refused")
+    reissued_record = K.stored_bytes(replaced)
+    reissued = {"store": {K.H(reissued_record): reissued_record}, "approvals": session["approvals"],
+                "live": dict(session["live"], issuance=K.H(reissued_record), declaration=widened)}
+    report.equal(web.coverage(reissued, current, stray, stray_wire), "declaration_unapproved",
+                 label + " rebuilt issuance without the person-approved declaration refused")
+    for field, value in (("tiers", ["always_allowed", "session_granted"]),
+                         ("arguments", dict(declaration["arguments"], extra=[["max_pages", ["i", "99"]]]))):
+        changed = dict(session, live=dict(session["live"], declaration=dict(declaration, **{field: value})))
+        report.equal(web.coverage(changed, current, extract, wire), "declaration_drift",
+                     label + " live " + field + " change refused")
+    if "webfetch" in declaration["allowed"]:
+        pdf = web.invocation("webfetch", run, [host], "/next", extra=[["formats", ["list", [["s", "pdf"]]]]])
+        report.equal(web.coverage(session, current, pdf, K.key(pdf[0])[2]), "tier_required",
+                     label + " rebuilt webfetch requesting PDF without the session tier refused")
+        tiered = web.declaration(source, sites, declaration["allowed"], tiers=("always_allowed", "session_granted"),
+                                 arguments={"webfetch": web.args["webfetch"] + [["formats", ["list", [["s", "pdf"]]]]]})
+        tiered_session = web.issue(g, tiered)
+        report.equal(web.coverage(tiered_session, current, pdf, K.key(pdf[0])[2]), "covered",
+                     label + " PDF webfetch covered under a declared session tier")
+        shot = web.invocation("webfetch", run, [host], "/next", extra=[["formats", ["list", [["s", "screenshot"]]]]])
+        report.equal(web.coverage(tiered_session, current, shot, K.key(shot[0])[2]), "limits_drift",
+                     label + " screenshot format outside the declared PDF format refused")
+    if "webextract" in declaration["allowed"]:
+        timed = web.invocation("webextract", run, [host], "/next", extra=[["actions_total_timeout_ms", ["i", "25000"]]])
+        report.ok(all(web.classify(h, effect) == "host_scoped_read" for h, effect in web.member_effects(timed)),
+                  label + " changed extract timeout is an owner-valid read")
+        report.equal(web.coverage(session, current, timed, K.key(timed[0])[2]), "limits_drift",
+                     label + " changed extract timeout refused")
+        declared = web.declaration(source, sites, declaration["allowed"],
+                                   arguments={"webextract": [["actions_total_timeout_ms", ["i", "20000"]]]})
+        declared_session = web.issue(g, declared)
+        same = web.invocation("webextract", run, [host], "/next", extra=[["actions_total_timeout_ms", ["i", "20000"]]])
+        report.equal(web.coverage(declared_session, current, same, K.key(same[0])[2]), "covered",
+                     label + " declared extract timeout covered")
+        report.equal(web.coverage(declared_session, current, timed, K.key(timed[0])[2]), "limits_drift",
+                     label + " extract timeout above the declared limit refused")
+    pending = [{"key": K.key(g[0])[2], "name": "original ask"},
+               {"key": K.key(dict(g[0], r="R9"))[2], "name": "another run of the same ask"},
+               {"key": wire, "name": "covered follow-on"}]
+    report.equal([entry["name"] for entry in reject_cascade(K.key(g[0])[2], pending)], ["original ask"],
+                 label + " reject cascade stays within the original full key")
 
 
 class Policy:
