@@ -427,6 +427,7 @@ class Web:
         self.read_actions = set(web["host_scoped_read_actions"])
         self.non_read_actions = set(web["classified_non_read_actions"])
         self.batch_only = set(web["batch_only_arguments"])
+        self.batch_counts = {tool: tuple(limits) for tool, limits in web["batch_url_counts"].items() if tool != "source"}
         self.registry = registry
         self.record = base["e1"]
         self.root_frame = K.roots("11", [base["p"]])
@@ -467,6 +468,10 @@ class Web:
             return False
         if s[2] != (tool if base != tool else target[1]):
             return False
+        if base != tool:
+            low, high = self.batch_counts[tool]
+            if not low <= len(target[1]) <= high:
+                return False
         for _, axis, host, url in (target[1] if base != tool else [target]):
             suffix = "" if op in ("search", "read") else ":" + self.domains[host]
             if axis != base + suffix or (host and not url.startswith(host + "/")):
@@ -658,6 +663,8 @@ def check_web(report, fx, base, root):
             if source != "websearch":
                 check_web_declaration_changes(report, web, g, declaration, session, current, sites, away, source, run)
             if source.startswith("batch_"):
+                check_batch_counts(report, web, session, current, sites, f"{source}/{run}")
+            if source.startswith("batch_"):
                 for host in sites:
                     label = f"OPEN-HIGH-BATCHWEB {source}/{run}/{host}"
                     plain = web.invocation("webextract", run, [host], "/next")
@@ -686,6 +693,18 @@ def check_web(report, fx, base, root):
                     else:
                         report.ok(covers(probe, g[2]), f"webcrawl/{run} crawl-to-fetch read covered")
     return web
+
+
+def check_batch_counts(report, web, session, current, sites, label):
+    for tool, (low, high) in web.batch_counts.items():
+        for count in (low - 1, low, high, high + 1):
+            hosts = [sites[n % len(sites)] for n in range(count)]
+            inv = web.invocation(tool, current["run"], hosts, "/next")
+            members = inv[1][4][1]
+            report.equal([member[2] for member in members], hosts, f"{label} {tool} x{count} keeps URL order and multiplicity")
+            expected = "covered" if low <= count <= high else "admission_invalid"
+            report.equal(web.valid(inv), expected == "covered", f"{label} {tool} x{count} wrapper admission")
+            report.equal(web.coverage(session, current, inv, K.key(inv[0])[2]), expected, f"{label} {tool} x{count} coverage")
 
 
 def session_ref(session):

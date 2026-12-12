@@ -542,6 +542,17 @@
       "concurrency",
       "continue_on_error"
     ],
+    "batch_url_counts": {
+      "batch_webfetch": [
+        1,
+        50
+      ],
+      "batch_webextract": [
+        1,
+        10
+      ],
+      "source": "Tools.md:2279,2282"
+    },
     "host_scoped_read_actions": [
       "navigate",
       "back",
