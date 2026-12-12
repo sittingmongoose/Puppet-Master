@@ -2608,10 +2608,28 @@
       }
     },
     "revoke_store": {
-      "revision": {
-        "P": 7,
-        "Q": 7
-      },
+      "revisions": [
+        {
+          "scope": {
+            "level": "project",
+            "project": "P"
+          },
+          "revision": 7
+        },
+        {
+          "scope": {
+            "level": "project",
+            "project": "Q"
+          },
+          "revision": 7
+        },
+        {
+          "scope": {
+            "level": "everywhere"
+          },
+          "revision": 4
+        }
+      ],
       "rules": [
         {
           "id": "rule-a",
@@ -2648,6 +2666,14 @@
           },
           "key": "v.1:k.project:s.Q:l.L:to.github___2a:f.rule.family:sh.10d27f02299ba67fb3dd409a1d27eff431ec5dcf444778c1f6aef4b73fdd234c",
           "live": true
+        },
+        {
+          "id": "everywhere-deny",
+          "scope": {
+            "level": "everywhere"
+          },
+          "key": "v.1:k.application:to.kubectl:f.rule.exact:sh.74700b8f12386e33ed82ab67cb289804ba3d0636c5c580fb352b650d8105b2d6",
+          "live": true
         }
       ]
     },
@@ -2675,7 +2701,8 @@
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-a",
           "P/rule-b",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -2697,7 +2724,8 @@
         "live_after": [
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-b",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -2720,7 +2748,8 @@
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-a",
           "P/rule-b",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -2742,7 +2771,8 @@
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-a",
           "P/rule-b",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -2770,7 +2800,8 @@
         },
         "live_after": [
           "P/123e4567-e89b-42d3-a456-426614174000",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -2792,7 +2823,8 @@
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-a",
           "P/rule-b",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -2825,7 +2857,8 @@
         "live_after": [
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-b",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -2868,7 +2901,8 @@
         "live_after": [
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-b",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -2889,7 +2923,8 @@
         "live_after": [
           "P/rule-a",
           "P/rule-b",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -2910,7 +2945,8 @@
         "live_after": [
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-b",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -2931,7 +2967,8 @@
         "live_after": [
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-a",
-          "P/rule-b"
+          "P/rule-b",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -2954,7 +2991,8 @@
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-a",
           "P/rule-b",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -2988,7 +3026,8 @@
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-a",
           "P/rule-b",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -3021,7 +3060,8 @@
         "live_after": [
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-b",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -3056,7 +3096,8 @@
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-a",
           "P/rule-b",
-          "Q/rule-a"
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       },
       {
@@ -3087,7 +3128,115 @@
         "live_after": [
           "P/123e4567-e89b-42d3-a456-426614174000",
           "P/rule-b",
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
+        ]
+      },
+      {
+        "name": "Everywhere rule revoked under its own scope and revision",
+        "steps": [
+          {
+            "scope": {
+              "level": "everywhere"
+            },
+            "id": "everywhere-deny",
+            "expected_revision": 4
+          }
+        ],
+        "expected": {
+          "revoked": "everywhere-deny"
+        },
+        "live_after": [
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-a",
+          "P/rule-b",
           "Q/rule-a"
+        ]
+      },
+      {
+        "name": "Everywhere rule under a stale revision",
+        "steps": [
+          {
+            "scope": {
+              "level": "everywhere"
+            },
+            "id": "everywhere-deny",
+            "expected_revision": 3
+          }
+        ],
+        "expected": {
+          "refused": "stale_selection"
+        },
+        "live_after": [
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-a",
+          "P/rule-b",
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
+        ]
+      },
+      {
+        "name": "retry naming another explicit ID is refused",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "id": "rule-a",
+            "expected_revision": 7,
+            "idempotency": "op-3"
+          },
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "id": "rule-b",
+            "expected_revision": 8,
+            "idempotency": "op-3"
+          }
+        ],
+        "expected": {
+          "refused": "retry_request_mismatch"
+        },
+        "live_after": [
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-b",
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
+        ]
+      },
+      {
+        "name": "retry of the same explicit ID after the revision moved replays",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "id": "rule-a",
+            "expected_revision": 7,
+            "idempotency": "op-4"
+          },
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "id": "rule-a",
+            "expected_revision": 8,
+            "idempotency": "op-4"
+          }
+        ],
+        "expected": {
+          "revoked": "rule-a"
+        },
+        "live_after": [
+          "P/123e4567-e89b-42d3-a456-426614174000",
+          "P/rule-b",
+          "Q/rule-a",
+          "everywhere/everywhere-deny"
         ]
       }
     ]

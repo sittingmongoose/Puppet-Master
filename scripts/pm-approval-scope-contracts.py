@@ -1208,14 +1208,24 @@ def check_revoke(report, fx, ef):
     report.section("revoke")
     owner = fx["owner_vectors"]
     for case in owner["revoke_cases"]:
-        store = copy.deepcopy(owner["revoke_store"])
+        store = revoke_store(owner["revoke_store"])
         idem = {}
         outcome = None
         for step in case["steps"]:
             outcome = revoke(store, idem, step)
         report.equal(outcome, case["expected"], "revoke " + case["name"])
-        report.equal(sorted(r["scope"]["project"] + "/" + r["id"] for r in store["rules"] if r["live"]),
+        report.equal(sorted(r["scope"].get("project", r["scope"]["level"]) + "/" + r["id"] for r in store["rules"] if r["live"]),
                      sorted(case["live_after"]), "revoke " + case["name"] + " live rules")
+
+
+def owner_scope_id(scope):
+    return K.H(K.stored_bytes(scope))
+
+
+def revoke_store(source):
+    store = copy.deepcopy(source)
+    store["revision"] = {owner_scope_id(entry["scope"]): entry["revision"] for entry in store.pop("revisions")}
+    return store
 
 
 def collection(store, scope):
@@ -1232,12 +1242,12 @@ def apply_owner_change(store, change):
         raise K.Refused("owner_change_target", change["id"])
     rules[0].update(change["set"])
     if not change.get("out_of_band"):
-        store["revision"][change["scope"]["project"]] += 1
+        store["revision"][owner_scope_id(change["scope"])] += 1
 
 
 def select_revocation(store, step):
     scope = step["scope"]
-    if step["expected_revision"] != store["revision"].get(scope["project"]):
+    if step["expected_revision"] != store["revision"].get(owner_scope_id(scope)):
         return {"refused": "stale_selection"}
     live = [rule for rule in collection(store, scope) if rule["live"]]
     if step.get("id") is not None:
@@ -1256,7 +1266,7 @@ def select_revocation(store, step):
 
 def commit_revocation(store, request):
     scope = request["scope"]
-    if store["revision"].get(scope["project"]) != request["revision"]:
+    if store["revision"].get(owner_scope_id(scope)) != request["revision"]:
         return {"refused": "stale_selection"}
     if source_hash(store, scope) != request["source_hash"]:
         return {"refused": "source_integrity"}
@@ -1264,7 +1274,7 @@ def commit_revocation(store, request):
     if len(chosen) != 1 or not chosen[0]["live"] or chosen[0]["key"] != request["key"]:
         return {"refused": "selection_lost"}
     chosen[0]["live"] = False
-    store["revision"][scope["project"]] += 1
+    store["revision"][owner_scope_id(scope)] += 1
     return {"revoked": request["id"]}
 
 
@@ -1274,6 +1284,14 @@ def revoke(store, idem, step):
         record = idem[token]
         if record["scope"] != step.get("scope"):
             return {"refused": "retry_selection_mismatch"}
+        original, selection = record["request"], record["selection"]
+
+        def consistent(field, chosen):
+            value = step.get(field)
+            return value is None or value == original[field] or ("refused" not in selection and value == selection[chosen])
+
+        if not (consistent("id", "id") and consistent("selector", "key")):
+            return {"refused": "retry_request_mismatch"}
         return record["result"]
     if step.get("mutate"):
         apply_owner_change(store, step["mutate"])
@@ -1286,7 +1304,8 @@ def revoke(store, idem, step):
             apply_owner_change(store, change)
         result = commit_revocation(store, request)
     if token:
-        idem[token] = {"scope": step["scope"], "selection": request, "result": result}
+        idem[token] = {"scope": step["scope"], "request": {"id": step.get("id"), "selector": step.get("selector")},
+                       "selection": request, "result": result}
     return result
 
 
