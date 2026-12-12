@@ -2720,6 +2720,10 @@ canonical_text: >-
   check writer nor any affected builder may approve that revision.
 
   Resolve prior_receipt_refs against the actual runs for that approved revision, baseline, cases and surface.
+  Match each cited receipt to the Executor's independently retained digest for its run, computed over the
+  complete receipt using the same JSON encoding. Check that its evidence survives handoff. Derive those pins
+  at execution from the run and its retained artifacts. Never rebuild them from the submission being checked.
+  Compare the ordered run times as well as the coordinator events. Prior runs cannot overlap a later attempt.
   Before the initial build, show a changes check failing for the planned reason on the unchanged baseline.
   For stays, show it passing there and failing on the distinct, deliberately broken copy for the stated reason.
   Repeat the applicable proof for a changed revision before counting its result. Only the named items that

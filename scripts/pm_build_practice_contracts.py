@@ -486,8 +486,14 @@ def approval_chain(accepted: Record) -> list[Record]:
         accepted = accepted["prior_acceptance"]
 
 
+def recorded_receipt(build: Record, receipt: Record) -> bool:
+    records = build.get("executed_receipt_hashes")
+    return (isinstance(records, dict) and records.get(receipt.get("test_run_id")) == digest(receipt)
+            and set(receipt["evidence_refs"]) <= set(receipt["handoff"]["evidence_refs"]))
+
+
 def prior_errors(entry: Record, approved: Record, record: Record, build: Record, driver: Record,
-                 deadline: int, validate_receipt, used: set[str], used_runs: set[str], final_ref: str) -> list[str]:
+                 deadline: int, validate_receipt, used: set[str], used_runs: set[str], final: Record) -> list[str]:
     item = entry["acceptance_item_ref"]
     refs = record.get("prior_receipt_refs")
     if not isinstance(refs, list) or not all(map(filled, refs)) or duplicates(refs):
@@ -505,7 +511,7 @@ def prior_errors(entry: Record, approved: Record, record: Record, build: Record,
                 or not filled(proof.get("proof_ref")) or not sequence(proof.get("sequence"))
                 or proof["sequence"] <= build["final_sequence"] or proof["sequence"] > deadline
                 or proof.get("item_refs") != driver["proof_item_refs"]
-                or not isinstance(proof.get("receipt_refs"), dict) or proof["receipt_refs"].get(item) != final_ref):
+                or not isinstance(proof.get("receipt_refs"), dict) or proof["receipt_refs"].get(item) != final["receipt_id"]):
             return [f"{item} invalid first-driver exception"]
         return []
     runs = build.get("prior_runs")
@@ -514,6 +520,7 @@ def prior_errors(entry: Record, approved: Record, record: Record, build: Record,
     if len(refs) != len(pattern) or not isinstance(runs, dict):
         return [f"{item} missing prior evidence"]
     previous = record["accepted_sequence"]
+    previous_end = None
     for ref, (kind, status) in zip(refs, pattern, strict=True):
         evidence = runs.get(ref)
         if ref in used or not isinstance(evidence, dict) or evidence.get("kind") != kind:
@@ -527,6 +534,10 @@ def prior_errors(entry: Record, approved: Record, record: Record, build: Record,
         if (not sequence(evidence.get("sequence")) or not previous < evidence["sequence"] < deadline
                 or receipt["test_run_id"] in used_runs):
             return [f"{item} prior run timing or identity differs"]
+        if (utc(receipt["ended_at_utc"]) > utc(final["started_at_utc"])
+                or previous_end is not None and utc(receipt["started_at_utc"]) < previous_end):
+            return [f"{item} prior run overlaps a later attempt"]
+        previous_end = utc(receipt["ended_at_utc"])
         previous = evidence["sequence"]
         used_runs.add(receipt["test_run_id"])
         expected = {key: record[key] for key in ("worknode_ref", "accepted_check_ref", "accepted_check_sha256",
@@ -553,6 +564,8 @@ def prior_errors(entry: Record, approved: Record, record: Record, build: Record,
                 return [f"{item} wrong failure on {kind}"]
         elif receipt["failed_count"] or receipt["failure_refs"] or receipt["passed_count"] < len(approved["test_cases"]):
             return [f"{item} missing unchanged pass"]
+        if not recorded_receipt(build, receipt):
+            return [f"{item} prior receipt differs from execution evidence"]
     return []
 
 
@@ -597,7 +610,7 @@ def approval_errors(accepted: Record, entry: Record, assignment: Record, build: 
                 return [f"{item} missing successor time"]
             limit = min(limit, successor)
         errors = prior_errors(entry, assignment, record, build, driver, limit, validate_receipt, used, used_runs,
-                              receipt["receipt_id"])
+                              receipt)
         if errors:
             return errors
     if current["prior_receipt_refs"] != accepted["prior_receipt_refs"] or current.get("no_prior_build_ref") != accepted.get("no_prior_build_ref"):
@@ -749,6 +762,8 @@ def proof_errors(receipt: Record, request: Record, entry: Record, accepted: Reco
             errors.append(f"{item} missing artifact {artifact}")
         if not set(row["evidence_refs"]).issubset(receipt["evidence_refs"]):
             errors.append(f"{item} missing retained evidence {label}")
+    if not recorded_receipt(builds[node], receipt):
+        errors.append(f"{item} final receipt differs from execution evidence")
     if siblings:
         for n in [node, *siblings]:
             if execution["session_ref"] in builds[n]["builder_sessions"]:

@@ -652,6 +652,7 @@ def project_bound_exception(schema, requests, source, node, builds, runs):
             if (link["worknode_ref"] != node or any(link[k] != expected[k] for k in ("check_id", "not_run_ref", "blocker_ref"))
                     or link["not_run_ref"] not in receipt["evidence_refs"] or receipt["status"] != "blocked"
                     or receipt["handoff"]["receipt"] != receipt["receipt_id"] or receipt["passed_count"]
+                    or not PRACTICES.recorded_receipt(builds[node], receipt)
                     or receipt["target_ref"] != builds[node]["target_ref"]):
                 return None
             present.add(item)
@@ -664,7 +665,7 @@ def project_bound_exception(schema, requests, source, node, builds, runs):
                 return None
             proven.add(item)
         current.append((node, receipt))
-    if not required <= proven:
+    if not required <= proven or present != set(skipped):
         return None
     try:
         views = PRACTICES.project_statuses(source, current)
@@ -806,7 +807,9 @@ def validate_build_practices(contract: dict[str, Any]) -> list[dict[str, Any]]:
         projections.append(projected["status"])
         if projected["terminal"] != (run["ended_at_utc"] is not None):
             expect("terminal_" + status, ["terminal disagreement"])
-        expect("proof_" + status, prove(run=run), status == "passed")
+        outputs = deepcopy(fixture["builds"])
+        outputs["read"]["executed_receipt_hashes"][run["test_run_id"]] = PRACTICES.digest(run)
+        expect("proof_" + status, prove(run=run, outputs=outputs), status == "passed")
         if status != "passed":
             run["result"] = "pass"
             expect("misleading_pass_" + status, validate_handoff_fixture(schema, "test_run_receipt", run), False)

@@ -270,9 +270,32 @@ class Handoff(unittest.TestCase):
         self.refresh()
         return override
 
+    def blocked_run(self):
+        blocked=deepcopy(self.receipt)
+        del blocked["check_execution"]
+        blocked.update(status="blocked",result="blocked",receipt_id="blocked:read",test_run_id="no-driver",
+                       ended_at_utc=None,blocked_reason_code="missing_driver",allowed_action_ids=["retry","cancel"],
+                       passed_count=0,verification_command="notes show",evidence_refs=["record:unreachable"],
+                       generated_test_ids=[],reused_test_ids=[],test_case_refs=[],expected_artifacts=[])
+        blocked["handoff"].update(receipt="blocked:read",evidence_refs=["record:unreachable"])
+        blocked["not_run_binding"]={"worknode_ref":"read","acceptance_item_ref":"read-note","check_id":"check:read-note",
+                                   "not_run_ref":"record:unreachable","blocker_ref":"capability:read"}
+        self.record_run(blocked)
+        return blocked
+
     def disposition(self):
         return V.project_bound_exception(SCHEMA, list(self.requests.values()), self.source, "read", self.builds,
-                                         [(self.receipt, self.approval)])
+                                         [(self.blocked_run(), None), (self.receipt, self.approval)])
+
+    def test_exception_cannot_hide_the_blocked_status(self):
+        self.make_exception()
+        self.complete_read(24)
+        blocked = self.blocked_run()
+        runs = [(self.receipt, self.approval)]
+        for invalid in (runs, runs + [(blocked, None)] * 2):
+            self.assertIsNone(V.project_bound_exception(SCHEMA, list(self.requests.values()), self.source,
+                                                        "read", self.builds, invalid))
+        self.assertEqual(self.disposition()["disposition"], "completed_with_approved_verification_exception")
 
     def test_override_releases_only_the_named_block(self):
         self.make_exception()
@@ -417,6 +440,7 @@ class Handoff(unittest.TestCase):
         run["replay_sequence"]=27
         self.assertTrue(self.prove())
         run["session_ref"]="next"
+        self.record_run(self.receipt)
         self.assertEqual(self.prove(),[])
         run["replay_sequence"]=28
         self.assertTrue(self.prove())
@@ -473,15 +497,8 @@ class Handoff(unittest.TestCase):
     def test_blocked_receipt_keeps_its_run_status_with_an_exception(self):
         self.make_exception()
         self.complete_read(sequence=24)
-        blocked=deepcopy(self.receipt)
-        del blocked["check_execution"]
-        blocked.update(status="blocked",result="blocked",receipt_id="blocked:read",test_run_id="no-driver",
-                       ended_at_utc=None,blocked_reason_code="missing_driver",allowed_action_ids=["retry","cancel"],
-                       passed_count=0,verification_command="notes show",evidence_refs=["record:unreachable"],
-                       generated_test_ids=[],reused_test_ids=[],test_case_refs=[],expected_artifacts=[])
-        blocked["handoff"].update(receipt="blocked:read",evidence_refs=["record:unreachable"])
-        blocked["not_run_binding"]={"worknode_ref":"read","acceptance_item_ref":"read-note","check_id":"check:read-note",
-                                   "not_run_ref":"record:unreachable","blocker_ref":"capability:read"}
+        blocked = self.blocked_run()
+
         def decision():
             return V.project_bound_exception(SCHEMA,list(self.requests.values()),self.source,"read",self.builds,
                                              [(self.receipt,self.approval),(blocked,None)])
@@ -502,6 +519,39 @@ class Handoff(unittest.TestCase):
         blocked["passed_count"]=1
         self.assertIsNone(decision())
 
+    def record_run(self, receipt):
+        records = self.builds["read"].setdefault("executed_receipt_hashes", {})
+        records[receipt["test_run_id"]] = V.PRACTICES.digest(receipt)
+
+    def test_retained_executor_records_are_independent_of_published_runs(self):
+        prior = self.builds["read"]["prior_runs"]["receipt:base-journey"]["receipt"]
+        self.assertEqual(self.prove(), [])
+        for receipt in (prior, self.receipt):
+            for field, value in (("log_artifact_refs", ["log:other"]), ("test_run_id", "other"),
+                                 ("evidence_refs", [*receipt["evidence_refs"], "sha256:" + "f" * 64])):
+                was = receipt[field]
+                receipt[field] = value
+                self.assertTrue(self.prove(), field)
+                receipt[field] = was
+        prior.update(started_at_utc=self.receipt["started_at_utc"], ended_at_utc=self.receipt["ended_at_utc"])
+        self.record_run(prior)
+        self.assertTrue(self.prove())
+
+    def test_a_missing_final_or_baseline_digest_is_not_an_accepted_run(self):
+        records = self.builds["read"].get("executed_receipt_hashes", {})
+        for key in list(records):
+            value = records.pop(key)
+            self.assertTrue(self.prove(), key)
+            records[key] = value
+        self.builds["read"]["executed_receipt_hashes"] = []
+        self.assertTrue(self.prove())
+
+    def test_lower_counts_and_disagreement_with_retained_evidence_are_rejected(self):
+        base = self.builds["read"]["prior_runs"]["receipt:base-journey"]["receipt"]
+        base["handoff"]["evidence_refs"] = ["log:different"]
+        self.record_run(base)
+        self.assertTrue(self.prove())
+
     def rebind(self):
         entry = self.source["items"][self.approval["item_ref"]]["binding"]
         inputs = self.approval["execution_inputs"]
@@ -510,7 +560,9 @@ class Handoff(unittest.TestCase):
         self.receipt["check_execution"].update(accepted_check_sha256=identity, execution_inputs=deepcopy(inputs),
                                                 accepted_check_ref=self.approval["accepted_check_ref"],
                                                 prior_receipt_refs=self.approval["prior_receipt_refs"][:])
+        self.record_run(self.receipt)
         for ref in self.approval["prior_receipt_refs"]:
+            self.record_run(self.builds["read"]["prior_runs"][ref]["receipt"])
             self.builds["read"]["prior_runs"][ref].update(accepted_check_ref=self.approval["accepted_check_ref"],
                                                           accepted_check_sha256=identity)
         self.refresh()
@@ -519,7 +571,8 @@ class Handoff(unittest.TestCase):
         runs = self.builds["read"]["prior_runs"]
         record = runs[name] = deepcopy(runs["receipt:base-journey"])
         record["sequence"] = sequence
-        record["receipt"].update(receipt_id=name, test_run_id="run:" + name)
+        record["receipt"].update(receipt_id=name, test_run_id="run:" + name,
+                                 started_at_utc="2025-12-31T23:59:59Z", ended_at_utc="2026-01-01T00:00:00Z")
         record["receipt"]["handoff"]["receipt"] = name
         return record
 
@@ -659,7 +712,7 @@ class Handoff(unittest.TestCase):
         self.make_exception()
         self.complete_read(18)
         projection = V.project_bound_exception(SCHEMA, list(self.requests.values()), self.source,
-                                               "read", self.builds, [])
+                                               "read", self.builds, [(self.blocked_run(), None)])
         self.assertEqual(projection["disposition"], "completed_with_approved_verification_exception")
         self.assertIsNone(projection["completion"]["features"]["notes"])
         self.assertIsNone(projection["completion"]["summary"])
