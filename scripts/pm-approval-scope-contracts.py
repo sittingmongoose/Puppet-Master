@@ -4319,6 +4319,21 @@ def resolve_web_companion(inventory, web, joins, row, tier):
     return full, key
 
 
+ROUND_TWO_WEB_WIRES = {
+    "AS-EC-28": {
+        "readable": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.webfetch:f.read:sh.56064f7acd2f81231225b5883de2f1e73ef954437ab965077930628a40fc642a",
+        "operation.readable": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.webfetch:f.read:sh.56064f7acd2f81231225b5883de2f1e73ef954437ab965077930628a40fc642a",
+        "overflow": "v.1:k.project:rh.2b350fd5578e402923e5cee18719cfd2f2226a64d54e573015d639fba7301bf9",
+        "operation.overflow": "v.1:k.project:rh.93abb370a72ab5346c677634a1a75d8e5469f78966e78642bad2d5ef724ccd86"},
+    "AS-EC-29": {
+        "readable": ("v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.batch__webfetch:f.read:"
+                     "sh.c31aeac403bb465a471ffa88192a09226896ad75e0833fe5cb74e7357b902c99"),
+        "operation.readable": ("v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.batch__webfetch:f.read:"
+                               "sh.c31aeac403bb465a471ffa88192a09226896ad75e0833fe5cb74e7357b902c99"),
+        "overflow": "v.1:k.project:rh.e39a11d121774294761713421b4c47e6c8faef64f6cf80e270e397a5fcc9a56f",
+        "operation.overflow": "v.1:k.project:rh.a4d65fdf86e81b9ed7595b0b8fcdc85f33d945e4d14a9380c235c5ae1bf333ed"}}
+
+
 def check_web_companions(report, fx, root):
     inventory = fx["evidence_companions"]
     rows = {row["id"]: row for row in inventory["registrations"]}
@@ -4353,6 +4368,8 @@ def check_web_companions(report, fx, root):
             shipped["subject"][4] = copy.deepcopy(round_two[name])
             shipped["subject"][8] = ["read", ["fields", "web", "read", [["format", ["s", "markdown"]]]]]
             bad_full, bad_data, bad_digest = evidence_object(inventory, row, partition["scope"], shipped)
+            report.equal(K.key(bad_full)[2], ROUND_TWO_WEB_WIRES[name][tier],
+                         label + " the round-two shipped vector is rebuilt byte for byte (its shipped key wire)")
             bad_joins = recovered_joins(name, tier, partition["scope"], partition["snapshot"], bad_data, bad_digest, K.key(bad_full)[2])
             report.equal(route_outcome(lambda: resolve_web_companion(inventory, web, bad_joins, row, tier)), "admission_invalid",
                          label + " the round-two shipped vector is refused with a controlled code")
