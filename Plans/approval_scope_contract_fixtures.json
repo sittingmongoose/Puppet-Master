@@ -14688,9 +14688,9 @@
           "agent_tool",
           [
             "web",
-            "example.com",
-            "https://example.com",
-            "https://example.com/a"
+            "webfetch",
+            "https://docs.example.com",
+            "https://docs.example.com/a"
           ],
           null,
           null,
@@ -14703,17 +14703,29 @@
               "read",
               [
                 [
-                  "format",
+                  "formats",
+                  [
+                    "list",
+                    [
+                      [
+                        "s",
+                        "markdown"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "pdf_mode",
                   [
                     "s",
-                    "markdown"
+                    "auto"
                   ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.webfetch:f.read:sh.56064f7acd2f81231225b5883de2f1e73ef954437ab965077930628a40fc642a",
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.webfetch:f.read:sh.a6ff3ddcc7cc872fe88af4d3a524a6ce12159264e3a3b0e6fcfb33dc9b7af9a8",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -14767,9 +14779,9 @@
           "agent_tool",
           [
             "web",
-            "example.com",
-            "https://example.com",
-            "https://example.com/a"
+            "webfetch",
+            "https://docs.example.com",
+            "https://docs.example.com/a"
           ],
           null,
           null,
@@ -14782,17 +14794,29 @@
               "read",
               [
                 [
-                  "format",
+                  "formats",
+                  [
+                    "list",
+                    [
+                      [
+                        "s",
+                        "markdown"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "pdf_mode",
                   [
                     "s",
-                    "markdown"
+                    "auto"
                   ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.webfetch:f.read:sh.56064f7acd2f81231225b5883de2f1e73ef954437ab965077930628a40fc642a",
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.webfetch:f.read:sh.a6ff3ddcc7cc872fe88af4d3a524a6ce12159264e3a3b0e6fcfb33dc9b7af9a8",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -14848,9 +14872,9 @@
           "agent_tool",
           [
             "web",
-            "example.com",
-            "https://example.com",
-            "https://example.com/a"
+            "webfetch",
+            "https://docs.example.com",
+            "https://docs.example.com/a"
           ],
           null,
           null,
@@ -14863,17 +14887,29 @@
               "read",
               [
                 [
-                  "format",
+                  "formats",
+                  [
+                    "list",
+                    [
+                      [
+                        "s",
+                        "markdown"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "pdf_mode",
                   [
                     "s",
-                    "markdown"
+                    "auto"
                   ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.2b350fd5578e402923e5cee18719cfd2f2226a64d54e573015d639fba7301bf9",
+        "wire": "v.1:k.project:rh.6c9e6b35880a37ad638556a63bc59658dec77536b140f775cd33f23b635d3f99",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -14927,9 +14963,9 @@
           "agent_tool",
           [
             "web",
-            "example.com",
-            "https://example.com",
-            "https://example.com/a"
+            "webfetch",
+            "https://docs.example.com",
+            "https://docs.example.com/a"
           ],
           null,
           null,
@@ -14942,17 +14978,29 @@
               "read",
               [
                 [
-                  "format",
+                  "formats",
+                  [
+                    "list",
+                    [
+                      [
+                        "s",
+                        "markdown"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "pdf_mode",
                   [
                     "s",
-                    "markdown"
+                    "auto"
                   ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.93abb370a72ab5346c677634a1a75d8e5469f78966e78642bad2d5ef724ccd86",
+        "wire": "v.1:k.project:rh.bcfdd777df79d1dbaadcd85cbaa13b57068e842526e5167c8124a693acc9bc67",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -15009,10 +15057,21 @@
           "batch_webfetch",
           "agent_tool",
           [
-            "web",
-            "example.com",
-            "https://example.com",
-            "https://example.com/a"
+            "web-batch",
+            [
+              [
+                "web",
+                "webfetch",
+                "https://docs.example.com",
+                "https://docs.example.com/a"
+              ],
+              [
+                "web",
+                "webfetch",
+                "https://example.org",
+                "https://example.org/a"
+              ]
+            ]
           ],
           null,
           null,
@@ -15025,17 +15084,43 @@
               "read",
               [
                 [
-                  "format",
+                  "concurrency",
+                  [
+                    "i",
+                    "3"
+                  ]
+                ],
+                [
+                  "continue_on_error",
+                  [
+                    "b",
+                    "true"
+                  ]
+                ],
+                [
+                  "formats",
+                  [
+                    "list",
+                    [
+                      [
+                        "s",
+                        "markdown"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "pdf_mode",
                   [
                     "s",
-                    "markdown"
+                    "auto"
                   ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.batch__webfetch:f.read:sh.c31aeac403bb465a471ffa88192a09226896ad75e0833fe5cb74e7357b902c99",
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.batch__webfetch:f.read:sh.8486438659c460c78570e55f544ee771a4da1cada48263b1de121101323d2f9b",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -15088,10 +15173,21 @@
           "batch_webfetch",
           "agent_tool",
           [
-            "web",
-            "example.com",
-            "https://example.com",
-            "https://example.com/a"
+            "web-batch",
+            [
+              [
+                "web",
+                "webfetch",
+                "https://docs.example.com",
+                "https://docs.example.com/a"
+              ],
+              [
+                "web",
+                "webfetch",
+                "https://example.org",
+                "https://example.org/a"
+              ]
+            ]
           ],
           null,
           null,
@@ -15104,17 +15200,43 @@
               "read",
               [
                 [
-                  "format",
+                  "concurrency",
+                  [
+                    "i",
+                    "3"
+                  ]
+                ],
+                [
+                  "continue_on_error",
+                  [
+                    "b",
+                    "true"
+                  ]
+                ],
+                [
+                  "formats",
+                  [
+                    "list",
+                    [
+                      [
+                        "s",
+                        "markdown"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "pdf_mode",
                   [
                     "s",
-                    "markdown"
+                    "auto"
                   ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.batch__webfetch:f.read:sh.c31aeac403bb465a471ffa88192a09226896ad75e0833fe5cb74e7357b902c99",
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.batch__webfetch:f.read:sh.8486438659c460c78570e55f544ee771a4da1cada48263b1de121101323d2f9b",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -15169,10 +15291,21 @@
           "batch_webfetch",
           "agent_tool",
           [
-            "web",
-            "example.com",
-            "https://example.com",
-            "https://example.com/a"
+            "web-batch",
+            [
+              [
+                "web",
+                "webfetch",
+                "https://docs.example.com",
+                "https://docs.example.com/a"
+              ],
+              [
+                "web",
+                "webfetch",
+                "https://example.org",
+                "https://example.org/a"
+              ]
+            ]
           ],
           null,
           null,
@@ -15185,17 +15318,43 @@
               "read",
               [
                 [
-                  "format",
+                  "concurrency",
+                  [
+                    "i",
+                    "3"
+                  ]
+                ],
+                [
+                  "continue_on_error",
+                  [
+                    "b",
+                    "true"
+                  ]
+                ],
+                [
+                  "formats",
+                  [
+                    "list",
+                    [
+                      [
+                        "s",
+                        "markdown"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "pdf_mode",
                   [
                     "s",
-                    "markdown"
+                    "auto"
                   ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.e39a11d121774294761713421b4c47e6c8faef64f6cf80e270e397a5fcc9a56f",
+        "wire": "v.1:k.project:rh.58827df1a7df9ad4ead6130f2d312ca00844e3594275dc5eb0c57c5a39ceeb78",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -15248,10 +15407,21 @@
           "batch_webfetch",
           "agent_tool",
           [
-            "web",
-            "example.com",
-            "https://example.com",
-            "https://example.com/a"
+            "web-batch",
+            [
+              [
+                "web",
+                "webfetch",
+                "https://docs.example.com",
+                "https://docs.example.com/a"
+              ],
+              [
+                "web",
+                "webfetch",
+                "https://example.org",
+                "https://example.org/a"
+              ]
+            ]
           ],
           null,
           null,
@@ -15264,17 +15434,43 @@
               "read",
               [
                 [
-                  "format",
+                  "concurrency",
+                  [
+                    "i",
+                    "3"
+                  ]
+                ],
+                [
+                  "continue_on_error",
+                  [
+                    "b",
+                    "true"
+                  ]
+                ],
+                [
+                  "formats",
+                  [
+                    "list",
+                    [
+                      [
+                        "s",
+                        "markdown"
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "pdf_mode",
                   [
                     "s",
-                    "markdown"
+                    "auto"
                   ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.a4d65fdf86e81b9ed7595b0b8fcdc85f33d945e4d14a9380c235c5ae1bf333ed",
+        "wire": "v.1:k.project:rh.5c6b9c64a01101060b832b7d07bba413f14d3a1fbc8590b10bef38b5e2fdc70c",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",

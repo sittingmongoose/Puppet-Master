@@ -465,24 +465,52 @@ class Web:
         record = dict(self.record, to=tool, f=op, r=run, a=actor)
         return K.bind(record, subject), subject, K.H(K.J(target))
 
+    @staticmethod
+    def target_members(target, batch):
+        if batch:
+            if not (isinstance(target, list) and len(target) == 2 and target[0] == "web-batch" and isinstance(target[1], list)):
+                return None
+            members = target[1]
+        else:
+            members = [target]
+        if not all(isinstance(member, list) and len(member) == 4 and member[0] == "web" for member in members):
+            return None
+        return members
+
     def valid(self, inv):
         m, s, ref = inv
-        tool, target = m["to"], s[4]
-        base = tool.removeprefix("batch_")
-        op = "read" if base == "webfetch" else base.removeprefix("web")
-        if not (m["f"] == s[1] == s[8][0] == s[8][1][2] == op and m["sh"] == K.H(K.J(s)) and ref == K.H(K.J(target))):
+        tool = m.get("to")
+        if not (isinstance(tool, str) and isinstance(s, list) and len(s) == 9 and isinstance(s[8], list) and len(s[8]) == 2
+                and isinstance(s[8][1], list) and len(s[8][1]) == 4):
             return False
-        if s[2] != (tool if base != tool else target[1]):
+        target = s[4]
+        base = tool.removeprefix("batch_")
+        if base not in WEB_OPERATION or (base != tool and tool not in self.batch_counts):
+            return False
+        op = "read" if base == "webfetch" else base.removeprefix("web")
+        if not (m.get("f") == s[1] == s[8][0] == s[8][1][2] == op and m.get("sh") == K.H(K.J(s)) and ref == K.H(K.J(target))):
+            return False
+        members = self.target_members(target, base != tool)
+        if members is None or s[2] != (tool if base != tool else target[1]):
             return False
         if base != tool:
             low, high = self.batch_counts[tool]
-            if not low <= len(target[1]) <= high:
+            if not low <= len(members) <= high:
                 return False
-        for _, axis, host, url in (target[1] if base != tool else [target]):
+        for _, axis, host, url in members:
+            if host is not None and (host not in self.domains or not isinstance(url, str)):
+                return False
             suffix = "" if op in ("search", "read") else ":" + self.domains[host]
             if axis != base + suffix or (host and not url.startswith(host + "/")):
                 return False
         return True
+
+    def admission(self, inv):
+        if not self.valid(inv):
+            return "admission_invalid"
+        if any(list(self.validator.iter_errors(effect)) for _, effect in self.member_effects(inv)):
+            return "member_invalid"
+        return None
 
     def member_effects(self, inv):
         m, s, _ = inv
@@ -4042,6 +4070,58 @@ def check_copy_partition(report, inventory, joins, consumer, source, partition, 
                        "consumer_partition_unregistered", label + " refuses an unlisted " + other_partition + " partition")
 
 
+def resolve_web_companion(inventory, web, joins, row, tier):
+    full, key = resolve_companion(inventory, joins, row, tier)
+    record = json.loads(joins["store"][joins["snapshots"][(row["id"], tier)]["evidence_ref"]])
+    code = web.admission((full, record["subject"], K.H(K.J(record["subject"][4]))))
+    if code:
+        raise K.Refused(code, row["id"])
+    return full, key
+
+
+def check_web_companions(report, fx, root):
+    inventory = fx["evidence_companions"]
+    rows = {row["id"]: row for row in inventory["registrations"]}
+    p, b, z, records, *_ = base_inputs(fx)
+    web = Web(fx, registry_of(fx), {"e1": records["e1"], "p": p}, root)
+    site, org = fx["web"]["hosts"][:2]
+    reads = ("webfetch", "webextract", "batch_webfetch", "batch_webextract")
+    round_two = {"AS-EC-28": ["web", "example.com", "https://example.com", "https://example.com/a"],
+                 "AS-EC-29": ["web", "example.com", "https://example.com", "https://example.com/a"]}
+    for name in ("AS-EC-28", "AS-EC-29"):
+        row = rows[name]
+        for tier, vector in fx["companion_vectors"][name].items():
+            label = f"{name} {tier} F3-7"
+            partition = tier_partition(row, tier)
+            full, data, digest = evidence_object(inventory, row, partition["scope"], vector)
+            joins = recovered_joins(name, tier, partition["scope"], partition["snapshot"], data, digest, K.key(full)[2])
+            report.equal(resolve_web_companion(inventory, web, joins, row, tier), (full, K.key(full)[2]),
+                         label + " recovers immutably and passes owner admission together")
+            inv = (full, vector["subject"], K.H(K.J(vector["subject"][4])))
+            report.ok(web.valid(inv), label + " the recovered map, stored subject and target ref pass Web admission")
+            report.ok(all(not list(web.validator.iter_errors(effect)) for _, effect in web.member_effects(inv)),
+                      label + " every decomposed member validates as WebActionInput")
+            if name == "AS-EC-29":
+                report.equal([member[2] for member in vector["subject"][4][1]], [site, org], label + " batch members keep their order")
+                session = web.issue(inv, web.declaration("batch_webfetch", [site, org], reads))
+                report.equal(json.loads(session["store"][session["live"]["issuance"]])["declaration"]["tool"], "batch_webfetch",
+                             label + " the session declaration is bound at issuance")
+                report.refused(lambda inv=inv: web.issue(inv, web.declaration("webcrawl", [site, org], ("webcrawl", "webmap", "webextract",
+                                                                                                         "webfetch"))),
+                               "declaration_grant_mismatch", label + " a declaration of another tool is refused at issuance")
+            shipped = copy.deepcopy(vector)
+            shipped["subject"][4] = copy.deepcopy(round_two[name])
+            shipped["subject"][8] = ["read", ["fields", "web", "read", [["format", ["s", "markdown"]]]]]
+            bad_full, bad_data, bad_digest = evidence_object(inventory, row, partition["scope"], shipped)
+            bad_joins = recovered_joins(name, tier, partition["scope"], partition["snapshot"], bad_data, bad_digest, K.key(bad_full)[2])
+            report.equal(route_outcome(lambda: resolve_web_companion(inventory, web, bad_joins, row, tier)), "admission_invalid",
+                         label + " the round-two shipped vector is refused with a controlled code")
+            bad_inv = (bad_full, shipped["subject"], K.H(K.J(shipped["subject"][4])))
+            report.equal(web.admission(bad_inv), "admission_invalid", label + " round-two vector fails Web admission without raising")
+            member = {"web_operation": "read", "tool_id": "webfetch", "url": "https://example.com/a", "format": "markdown"}
+            report.ok(bool(list(web.validator.iter_errors(member))), label + " a scalar format member fails WebActionInput")
+
+
 def check_companions(report, fx, root):
     report.section("evidence_companion_coverage")
     inventory = fx["evidence_companions"]
@@ -4059,6 +4139,7 @@ def check_companions(report, fx, root):
     owners = inventory["member_owners"]
     check_vector_refusals(report, fx, root, specs, dictionary, owners)
     check_owner_record_routes(report, fx, root)
+    check_web_companions(report, fx, root)
     rows = {row["id"]: row for row in inventory["registrations"]}
     for row in inventory["registrations"]:
         name = row["id"]
