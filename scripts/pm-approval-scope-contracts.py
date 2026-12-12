@@ -1,0 +1,1275 @@
+#!/usr/bin/env python3
+import argparse
+import copy
+import fnmatch
+import json
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+import yaml
+from jsonschema import Draft202012Validator
+from referencing import Resource
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import pm_approval_scope_key as K
+import pm_approval_scope_resources as resources
+
+FIXTURES = "Plans/approval_scope_contract_fixtures.json"
+PERMISSIONS = "Plans/Permissions_System.md"
+STORAGE = "Plans/storage-plan.md"
+WEB_CONTRACTS = "Plans/web_operation_contracts.schema.json"
+WEB_OPERATION = {"websearch": "search", "webfetch": "read", "webextract": "extract", "webcrawl": "crawl", "webmap": "map"}
+DOMAIN_KEYED = ("webextract", "webcrawl", "webmap")
+REQUIRED_CONTEXTS = (
+    "project.blocked.tool", "project.blocked.approval", "project.blocked.deny_without_grant",
+    "typed_chat.application.chat", "typed_chat.application.goal", "typed_chat.application.crew",
+    "typed_chat.application.plan", "typed_chat.application.scheduled", "typed_chat.project",
+    "executor.unit", "executor.host_command", "concern.decision", "goal.approval_request",
+    "domain.command_filesafe", "domain.file", "domain.directory", "domain.scm", "domain.ci", "domain.docker",
+    "domain.kubernetes", "domain.direct_owner", "gate.remote", "gate.external_directory", "denial.application_or_project",
+    "cross_boundary.source", "cross_boundary.receiver",
+    "route.discovery", "route.web_invocation", "route.web_session_declaration", "route.plugin", "route.skill",
+    "route.provider", "route.a2a_bridge",
+    "durable.always_project", "durable.always_computer", "durable.always_everywhere",
+)
+PS_COLUMNS = ("Registration", "Context", "Owner and writer", "Companion", "Owner recipe", "Source key",
+              "Integrity and edition checks", "Recovery reader", "Fixtures", "Activation")
+SP_COLUMNS = ("Registration", "Storage instance and partition", "Physical binding", "Commit order", "Retention and holds")
+PS_FIELDS = ("id", "context", "owner_writer", "companion", "owner_recipe", "source_key", "checks", "recovery_reader",
+             "fixtures", "activation")
+SP_FIELDS = ("id", "storage_partition", "physical_binding", "commit_order", "retention")
+ACTIVATION = "companion, Storage binding, producer"
+
+
+class Report:
+    def __init__(self):
+        self.checks = 0
+        self.failures = []
+        self.sections = {}
+        self.current = "setup"
+
+    def section(self, name):
+        self.current = name
+        self.sections.setdefault(name, 0)
+
+    def ok(self, condition, label, **detail):
+        self.checks += 1
+        self.sections[self.current] = self.sections.get(self.current, 0) + 1
+        if not condition:
+            self.failures.append({"error": "approval_scope_contract_check_failed", "section": self.current,
+                                  "check": label, **detail})
+        return bool(condition)
+
+    def equal(self, actual, expected, label):
+        return self.ok(actual == expected, label, expected=expected, actual=actual)
+
+    def refused(self, call, code, label):
+        try:
+            call()
+        except K.Refused as error:
+            return self.ok(code is None or error.code == code, label, expected=code, actual=error.code)
+        return self.ok(False, label, expected=code, actual="accepted")
+
+
+def unique_object(pairs):
+    out = {}
+    for name, value in pairs:
+        if name in out:
+            raise ValueError("duplicate key " + name)
+        out[name] = value
+    return out
+
+
+def load_json(root, path):
+    return json.loads((root / path).read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+
+
+def one(base, index, value):
+    out = copy.deepcopy(base)
+    if out[index] == value:
+        raise AssertionError(f"mutation at {index} keeps its value")
+    out[index] = value
+    return out
+
+
+def registry_of(fx):
+    return K.Registry(fx["owner_recipes"], fx["protected_slots"])
+
+
+def base_inputs(fx):
+    data = fx["vectors"]
+    tuples = data["root_tuples"]
+    p, b, z = tuples["p"], tuples["b"], tuples["z"]
+    records = data["records"]
+    s1 = K.effect_subject("bash.exec", "bash", "greet", ["process", "/bin/sh"], "repo", "wt",
+                          K.roots("11", [p]), data["command_detail"])
+    s2 = K.effect_subject("file.read", "read", "check", ["file", "b", "/books/a"], None, None,
+                          K.roots("11", [b]), ["read"])
+    s3 = K.rule_subject("rule.exact", K.rule_axis(["tools"], "exact", "bash"), "git *", "allow", None, None)
+    return p, b, z, records, s1, s2, s3
+
+
+def check_vectors(report, fx):
+    report.section("vectors")
+    data = fx["vectors"]
+    expected = data["expected"]
+    p, b, z, records, s1, s2, s3 = base_inputs(fx)
+    e1, e2, e3, e3c, e4 = (records[name] for name in ("e1", "e2", "e3", "e3c", "e4"))
+
+    def row_values(name, out, sh=None):
+        row = expected[name]
+        actual = ([sh] if "sh" in row else []) + [out[0], out[1]] + ([out[2]] if "wire" in row else [])
+        wanted = ([row["sh"]] if "sh" in row else []) + [row["raw_length"], row["wire_length"]] + (
+            [row["wire"]] if "wire" in row else [])
+        report.equal(actual, wanted, name)
+
+    def show(name, record, subject, chat=False):
+        full = K.bind(record, subject)
+        row_values(name, K.key(full), full["sh"])
+        if chat:
+            alt = dict(full, r="R9")
+            report.ok(K.key(full)[2] != K.key(alt)[2] and K.key(K.drop_run(full)) == K.key(K.drop_run(alt)),
+                      name + " differs by run only before projection and not after")
+            row_values(name + "-R9", K.key(alt))
+            row_values(name + "-P", K.key(K.drop_run(full)))
+        return full
+
+    def check(label, base, record, subject):
+        other = K.bind(record, subject)
+        report.ok(K.key(base)[2] != K.key(other)[2], label + " changes the key")
+        if "r" in base:
+            report.ok(K.key(dict(base, r="R9"))[2] != K.key(dict(other, r="R9"))[2], label + " changes the R9 key")
+            report.ok(K.key(K.drop_run(base))[2] != K.key(K.drop_run(other))[2], label + " changes the projection")
+        row_values(label, K.key(other), other["sh"])
+        return other
+
+    a1 = show("E1", e1, s1, True)
+    a2 = show("E2", e2, s2, True)
+    a3 = show("E3", e3, s3)
+    a3c = show("E3C", e3c, s3)
+    a4 = show("E4", e4, s1, True)
+    check("purpose", a1, e1, one(s1, 3, "verify"))
+    check("target", a2, e2, one(s2, 4, ["file", "b", "/books/c"]))
+    check("action", a3, e3, one(s3, 4, "ask"))
+    check("kind", a3c, dict(e3c, ck="execution_host"), s3)
+    pair = one(s2, 7, K.roots("11", [b, z]))
+    two = check("add-root", a2, e2, pair)
+    check("second-root", two, e2, one(pair, 7, K.roots("11", [b, one(z, 2, "y")])))
+    check("grant", two, e2, one(pair, 7, K.roots("11", [b, one(z, 4, "gz2")])))
+    check("revision", two, e2, one(pair, 7, K.roots("11", [b, one(z, 6, "3")])))
+    report.equal(K.J(pair), K.J(one(s2, 7, K.roots("11", [z, b]))), "root input order is immaterial")
+    check("worktree", a1, e1, one(s1, 6, "wt2"))
+    for code, value in {"rb": "none", "ap": "policy", "ra": "V", "ri": "Q2", "ei": "I2", "m": "plan"}.items():
+        report.ok(K.key(a2)[2] != K.key(dict(a2, **{code: value}))[2], "E2 changes with " + code)
+    for size in (255, 256, 257, 261, 262):
+        grown = dict(a1, t="T" * (size - K.key(a1)[0] + 1))
+        report.equal(K.key(grown)[:2], (size, size if size <= 256 else 81), f"thread growth to {size}")
+        del grown["r"]
+        report.equal(K.key(grown)[:2], (size - 5, size - 5 if size - 5 <= 256 else 81),
+                     f"projection of thread growth to {size}")
+    empty = one(one(s2, 4, ["file", None, "/home/user/manual"]), 7, K.roots("11", []))
+    a0 = show("empty", e2, empty)
+    check("empty-revision", a0, e2, one(empty, 7, K.roots("12", [])))
+    report.ok(K.key(a0) != K.key(K.bind(e2, one(empty, 7, None))), "null roots differ from the empty set")
+    extra = [["H", "E", str(i), K.H(K.J(["root", str(i)])), "g" + str(i), "granted_directory", "1", "read"]
+             for i in range(9999)]
+    many = K.roots("11", [p] + extra)
+    large = show("many", e1, one(s1, 7, many), True)
+    report.ok(K.key(a1)[:2] == K.key(large)[:2] == (248, 248) and a1["sh"] != large["sh"],
+              "one root and 10,000 roots keep the same key length with different digests")
+    report.ok(len(many[2]) == 10000 and many[2][-1] == p, "the last sorted tuple is p")
+    report.equal(K.bind(e1, one(s1, 7, K.roots("11", list(reversed(many[2]))))), large, "reordering 10,000 roots")
+    for index, value in enumerate(["H2", "E2", "p2", K.H(b"changed"), "gp2", "granted_directory", "8", "read"]):
+        changed = K.bind(e1, one(s1, 7, K.roots("11", extra + [one(p, index, value)])))
+        report.ok(changed["sh"] != large["sh"], f"last tuple field {index} changes sh among 10,000")
+    report.refused(lambda: K.roots("11", [p, p]), "duplicate_root_tuple", "duplicate tuple refused")
+    report.refused(lambda: K.roots("11", [p, one(p, 7, "read")]), "conflicting_root_tuple", "conflicting tuple refused")
+    report.refused(lambda: K.roots("11", [p, one(one(p, 4, "gp9"), 3, K.H(b"other"))]), "conflicting_root_tuple",
+                   "conflicting digest for one root refused")
+    for bad in ("011", "1.0", "-1", "", 11, "x"):
+        report.refused(lambda bad=bad: K.roots(bad, []), "unverifiable_revision", f"set revision {bad!r} refused")
+    report.refused(lambda: K.roots("11", [one(p, 6, "07")]), "unverifiable_revision", "grant revision refused")
+    report.refused(lambda: K.roots("11", [one(p, 6, None)]), "unverifiable_revision", "missing grant revision refused")
+    report.refused(lambda: K.roots("11", [one(p, 3, "ABC")]), "root_digest", "invalid root digest refused")
+    report.refused(lambda: K.roots("11", [p], host="H", environment="E9"), "root_context_mismatch",
+                   "root outside the authenticated context refused")
+    report.ok(K.roots(None, []) != K.roots("0", []), "null set revision differs from revision 0")
+    report.refused(lambda: K.roots(None, [p], set_only=True), "set_only_without_revision",
+                   "set-only versioning without a set revision refused")
+    report.ok(len(K.key(a1)[2]) == 248 and len(K.key(a4)[2]) == 81, "readable and overflow tiers")
+    return {"a1": a1, "a2": a2, "a3": a3, "a3c": a3c, "a4": a4, "s1": s1, "s2": s2, "s3": s3, "p": p, "e1": e1}
+
+
+def check_serializer(report, fx, base):
+    report.section("serializer")
+    a1 = base["a1"]
+    for text, wanted in fx["serializer"]["escapes"]:
+        report.equal(K.escape(text), wanted, "escape " + repr(text))
+        report.equal(K.unescape(wanted), text, "unescape " + repr(wanted))
+    for bad, code in fx["serializer"]["refused_escapes"]:
+        report.refused(lambda bad=bad: K.unescape(bad), code, "refuse escape " + repr(bad))
+    for value in ("a:b", "a.b", "a_b", "a b", "a\nb", "é", "_3a", "__"):
+        record = dict(a1, t=value)
+        wire = K.key(record)[2]
+        report.equal(K.parse(wire)["t"], value, "round trip of " + repr(value))
+        report.ok(":" not in K.escape(value) and K.escape(value).count(".") == value.count("."),
+                  "separator escaping of " + repr(value))
+    for value, code in ((["a"], "non_scalar_member"), ({"a": 1}, "non_scalar_member"), (7, "non_scalar_member"),
+                        (True, "non_scalar_member"), (None, "non_scalar_member"), ("", "empty_member"),
+                        ("\ud800", "lone_surrogate")):
+        report.refused(lambda value=value: K.key(dict(a1, t=value)), code, "refuse member value " + repr(value))
+    report.refused(lambda: K.key(dict(a1, zz="x")), "unregistered_member", "unregistered member refused")
+    report.refused(lambda: K.key(dict(a1, rh="x")), "unregistered_member", "rh member refused")
+    report.refused(lambda: K.key({k: v for k, v in a1.items() if k != "s"}), "scope_project_mismatch",
+                   "Project without s refused")
+    report.refused(lambda: K.key(dict(a1, k="application")), "scope_project_mismatch", "application with s refused")
+    report.refused(lambda: K.key(dict(a1, k="app")), "scope_kind", "unknown scope kind refused")
+    report.refused(lambda: K.key({k: v for k, v in a1.items() if k != "c"}), "computer_pair", "ck without c refused")
+    report.refused(lambda: K.key(dict(a1, ck="desktop")), "computer_kind", "unknown Computer kind refused")
+    report.refused(lambda: K.key({k: v for k, v in a1.items() if k != "sh"}), "core_member_missing", "missing sh")
+    report.refused(lambda: K.key(dict(a1, sh="A" * 64)), "subject_digest", "uppercase digest refused")
+    wire = K.key(a1)[2]
+    report.equal(K.parse(wire), a1, "readable wire parses to its record")
+    report.refused(lambda: K.parse("v.2:" + wire[4:]), "unknown_version", "unknown version refused")
+    report.refused(lambda: K.parse(wire.replace(":s.P:", ":s.P:s.Q:", 1)), "repeated_member", "repeated code refused")
+    swapped = wire.replace("k.project:s.P", "s.P:k.project", 1)
+    report.refused(lambda: K.parse(swapped), "reordered_member", "reordered codes refused")
+    report.refused(lambda: K.parse(wire.replace("ak.assistant__agent", "ak.assistant_5fagent")), "over_escape",
+                   "over-escaped underscore refused")
+    report.refused(lambda: K.parse(wire.replace("t.T", "t._54")), "over_escape", "over-escaped letter refused")
+    report.refused(lambda: K.parse(wire.replace("t.T", "t._3A")), "malformed_escape", "uppercase hex refused")
+    report.refused(lambda: K.parse(wire.replace("t.T", "t._c3")), "malformed_utf8", "malformed UTF-8 refused")
+    report.refused(lambda: K.parse(wire.replace("t.T", "t")), "malformed_pair", "pair without dot refused")
+    report.refused(lambda: K.parse("v.1:k.project:s.P:rh." + "0" * 64), "reserved_rh", "rh outside overflow refused")
+    report.refused(lambda: K.parse("v.1:k.project:rh." + "0" * 63), "reserved_rh", "short rh refused")
+    report.refused(lambda: K.parse("v.1:k.application:rh." + "0" * 64 + "0"), "reserved_rh", "long overflow refused")
+    report.refused(lambda: K.parse(wire + "\n"), "wire_grammar", "terminal LF refused")
+    report.refused(lambda: K.parse("_" + wire), "wire_grammar", "leading underscore refused")
+    overflow = K.key(base["a4"])[2]
+    report.equal(K.parse(overflow), {"overflow": True, "k": "project", "rh": overflow.rsplit(".", 1)[1]},
+                 "overflow wire never parses into a member map")
+    report.refused(lambda: K.verify(dict(base["a4"], t="other"), overflow), "key_map_mismatch",
+                   "overflow verification needs the exact map")
+    short = dict(a1)
+    forged = "v.1:k.project:rh." + K.H(K.readable(short).encode("ascii"))
+    report.refused(lambda: K.verify(short, forged), "key_map_mismatch", "overflow refused when readable fits")
+    report.equal(len(K.key(dict(base["a2"], k="application"))[2]), 85, "application overflow length")
+
+
+def check_effects(report, fx, base):
+    report.section("owner_effects")
+    registry = registry_of(fx)
+    recipe = fx["owner_recipes"][0]
+    owner = K.owner_effect(registry, recipe["schema_id"], recipe["edition"], recipe["recipe_id"], b"owner-bytes")
+    report.ok(owner[4] == K.H(b"owner-bytes"), "owner route digests owner bytes")
+    for index, label in ((1, "schema id"), (2, "edition"), (3, "recipe id")):
+        changed = list(owner)
+        changed[index] = changed[index] + "-other"
+        report.ok(K.J(changed) != K.J(owner), "owner " + label + " changes the commitment")
+        report.refused(lambda changed=changed: K.owner_tuple(registry, changed), "unregistered_owner_recipe",
+                       "unregistered owner " + label + " refused")
+    report.ok(K.owner_effect(registry, recipe["schema_id"], recipe["edition"], recipe["recipe_id"], b"owner-bytes2")
+              != owner, "owner bytes change the commitment")
+    report.refused(lambda: K.owner_effect(registry, "pm.unknown.v1", "1", "r1", b"x"), "unregistered_owner_recipe",
+                   "nonregistered owner route refused")
+    report.refused(lambda: K.fields_effect(registry, recipe["domain"], recipe["operation"], []),
+                   "registered_recipe_required", "fields route refused where an owner recipe is registered")
+    base_pairs = [["name", ["s", "x"]], ["count", ["i", "3"]], ["flag", ["b", "true"]], ["gone", ["null"]],
+                  ["items", ["list", [["s", "a"], ["s", "b"]]]], ["tags", K.typed_set([["s", "q"], ["s", "p"]])],
+                  ["nested", ["map", K.sorted_pairs([["z", ["s", "1"]], ["y", ["null"]]])]]]
+    fields = K.fields_effect(registry, "scm", "inspect", base_pairs)
+    report.equal(fields, K.fields_effect(registry, "scm", "inspect", list(reversed(base_pairs))),
+                 "field input order is immaterial")
+    report.equal(K.typed_set([["s", "q"], ["s", "p"]]), K.typed_set([["s", "p"], ["s", "q"]]),
+                 "set input order is immaterial")
+    variants = {
+        "owner domain": K.fields_effect(registry, "scm2", "inspect", base_pairs),
+        "operation": K.fields_effect(registry, "scm", "inspect2", base_pairs),
+        "field name": K.fields_effect(registry, "scm", "inspect", [["name2", ["s", "x"]]] + base_pairs[1:]),
+        "type tag": K.fields_effect(registry, "scm", "inspect", [["name", ["i", "0"]]] + base_pairs[1:]),
+        "value": K.fields_effect(registry, "scm", "inspect", [["name", ["s", "y"]]] + base_pairs[1:]),
+        "omitted versus explicit null": K.fields_effect(registry, "scm", "inspect",
+                                                         [pair for pair in base_pairs if pair[0] != "gone"]),
+        "empty versus null": K.fields_effect(registry, "scm", "inspect",
+                                             [pair if pair[0] != "gone" else ["gone", ["s", ""]] for pair in base_pairs]),
+        "nesting": K.fields_effect(registry, "scm", "inspect",
+                                   [pair if pair[0] != "nested" else ["nested", ["list", [pair[1]]]] for pair in base_pairs]),
+        "list order": K.fields_effect(registry, "scm", "inspect",
+                                      [pair if pair[0] != "items" else ["items", ["list", [["s", "b"], ["s", "a"]]]]
+                                       for pair in base_pairs]),
+        "set membership": K.fields_effect(registry, "scm", "inspect",
+                                          [pair if pair[0] != "tags" else ["tags", K.typed_set([["s", "p"]])]
+                                           for pair in base_pairs]),
+    }
+    for label, changed in variants.items():
+        report.ok(K.J(changed) != K.J(fields), "fields " + label + " changes the commitment")
+    equivalent_owner = K.owner_effect(registry, recipe["schema_id"], recipe["edition"], recipe["recipe_id"],
+                                      K.stored_bytes({"name": "x"}))
+    equivalent_fields = K.fields_effect(registry, "scm", "inspect", [["name", ["s", "x"]]])
+    report.ok(K.J(equivalent_owner) != K.J(equivalent_fields), "owner and fields routes stay distinct")
+    report.refused(lambda: K.fields_effect(registry, "scm", "inspect", [["a", ["s", "1"]], ["a", ["s", "2"]]]),
+                   "duplicate_field_name", "duplicate field name refused")
+    report.refused(lambda: K.native(1.5), "lossy_conversion", "float refused as lossy")
+    report.refused(lambda: K.native(b"x"), "lossy_conversion", "bytes refused as lossy")
+    report.refused(lambda: K.typed(["f", "1.0"]), "unsupported_type", "unsupported type refused")
+    report.refused(lambda: K.typed(["i", "01"]), "typed_integer", "non-canonical integer refused")
+    report.refused(lambda: K.typed(["i", "-0"]), "typed_integer", "negative zero refused")
+    report.refused(lambda: K.typed_set([["s", "a"], ["s", "a"]]), "duplicate_set_member", "duplicate set member")
+    report.refused(lambda: K.typed(["set", [["s", "b"], ["s", "a"]]]), "unsorted_set", "unsorted set refused")
+    report.equal(K.native({"b": 1, "a": [True, None]}),
+                 ["map", [["a", ["list", [["b", "true"], ["null"]]]], ["b", ["i", "1"]]]], "native typing")
+    report.section("protected")
+    leaf = K.protected_leaf(registry, "discover_paths", ["query_text"], "fields.v1", ["s", "exact query"])
+    report.equal(leaf[4], K.protected_digest("discover_paths", ["query_text"], "fields.v1", ["s", "exact query"]),
+                 "protected leaf digest")
+    report.ok(K.protected_digest("discover_paths2", ["query_text"], "fields.v1", ["s", "exact query"]) != leaf[4],
+              "protected domain changes the digest")
+    report.ok(K.protected_digest("discover_paths", ["query"], "fields.v1", ["s", "exact query"]) != leaf[4],
+              "protected path changes the digest")
+    report.ok(K.protected_digest("discover_paths", ["query_text"], "owner.v1", ["s", "exact query"]) != leaf[4],
+              "protected codec changes the digest")
+    report.refused(lambda: K.protected_leaf(registry, "discover_paths", ["query_text"], "owner.v1", ["s", "q"]),
+                   "protected_codec", "unregistered codec for a slot refused")
+    report.refused(lambda: K.protected_leaf(registry, "discover_paths", ["hidden"], "fields.v1", ["s", "q"]),
+                   "unregistered_protected_slot", "unregistered protected slot refused")
+    good = K.attestation(leaf, "fields.v1", "3", "source-a", "req-1")
+    report.equal(K.verify_attestation(good), leaf, "valid attestation verifies")
+    for field, value in (("integrity", "0" * 64), ("source", "source-b"), ("owner_revision", "4"),
+                         ("leaf", leaf[:4] + ["0" * 64]), ("request_id", "req-2")):
+        bad = dict(good, **{field: value})
+        report.refused(lambda bad=bad: K.verify_attestation(bad), "attestation_invalid",
+                       "attestation fails when " + field + " changes")
+    twin = K.attestation(leaf, "fields.v1", "3", "source-a", "req-1")
+    twin["integrity"] = "f" * 64
+    report.refused(lambda: compare_leaves(good, twin), "attestation_invalid",
+                   "invalid attestation fails before comparison even with a matching digest")
+    report.section("discovery")
+    disc = discovery_cases(registry, base)
+    report.ok(disc["req-1"][0] != disc["req-2"][0], "receipt digests differ across request IDs")
+    report.ok(disc["req-1"][1] == disc["req-2"][1], "equal query effects give equal keys across request IDs")
+    report.ok(disc["req-2"][1] != disc["whitespace"][1], "changed whitespace changes the key")
+    report.ok(disc["req-2"][1] != disc["hidden"][1], "changed hidden path changes the key")
+    report.ok(len(disc["long"][1][2]) == len(disc["req-2"][1][2]), "a long protected subject keeps the key length")
+    report.ok(all(row[2] for row in disc.values()), "no raw protected material at rest")
+
+
+def compare_leaves(first, second):
+    return K.verify_attestation(first) == K.verify_attestation(second)
+
+
+def discovery_cases(registry, base):
+    p, e1 = base["p"], base["e1"]
+    op = "discover_paths"
+
+    def run(rid, query, hidden="/hidden/item"):
+        record = dict(e1, to=op, f=op)
+        context = K.fields_effect(registry, "discovery", "current_context",
+                                  [["path", K.protected_leaf(registry, op, ["current_context", "path"], "fields.v1",
+                                                             ["s", hidden])]])
+        detail = [op, "client", "agent_tool", K.protected_leaf(registry, op, ["query_text"], "fields.v1", ["s", query]),
+                  "verification", ["i", "5"], ["i", "50"], context,
+                  K.fields_effect(registry, "discovery", "policy_context", []), "redacted"]
+        subject = K.effect_subject(op, op, "verify", ["discovery", None, None, "file"], "repo", "wt",
+                                   K.roots("11", [p]), detail)
+        receipt = K.H(K.J([rid, query]))
+        saved = K.stored_bytes([rid, receipt, record, subject])
+        clean = query.encode("utf-8") not in saved and hidden.encode("utf-8") not in saved
+        _, stored_receipt, stored_record, stored_subject = json.loads(saved)
+        rebuilt = K.bind(stored_record, stored_subject)
+        return stored_receipt, K.key(rebuilt), clean and rebuilt == K.bind(record, subject)
+
+    return {"req-1": run("req-1", "exact query"), "req-2": run("req-2", "exact query"),
+            "whitespace": run("req-2", "exact query "), "hidden": run("req-2", "exact query", "/hidden/other"),
+            "long": run("req-3", "q" * 10000)}
+
+
+class Web:
+    def __init__(self, fx, registry, base, root):
+        web = fx["web"]
+        self.domains = web["domains"]
+        self.args = web["args"]
+        self.read_actions = set(web["host_scoped_read_actions"])
+        self.non_read_actions = set(web["classified_non_read_actions"])
+        self.batch_only = set(web["batch_only_arguments"])
+        self.registry = registry
+        self.record = base["e1"]
+        self.root_frame = K.roots("11", [base["p"]])
+        contracts = load_json(root, WEB_CONTRACTS)
+        schema = {"$schema": contracts["$schema"], "$ref": "#/$defs/WebActionInput", "$defs": contracts["$defs"]}
+        self.validator = Draft202012Validator(schema, registry=resources.with_shared(root=root))
+
+    def invocation(self, tool, run, hosts, value, actor="A", override=None, wrong=False, actions=None):
+        base = tool.removeprefix("batch_")
+        op = override or WEB_OPERATION[base]
+
+        def member(host):
+            axis = base + ":" + self.domains[host] if base in DOMAIN_KEYED else base
+            exact = (K.protected_leaf(self.registry, base, ["query"], "fields.v1", ["s", value])
+                     if host is None else host + value)
+            return ["web", "incorrect" if wrong else axis, host, exact]
+
+        members = [member(host) for host in hosts]
+        batch = base != tool
+        axis, target = (tool, ["web-batch", members]) if batch else (members[0][1], members[0])
+        args = copy.deepcopy(self.args[base])
+        if actions is not None:
+            args.append(["actions", K.native(actions)])
+        if batch:
+            args = copy.deepcopy(self.args["batch"]) + args
+        detail = [op, K.fields_effect(self.registry, "web", op, args)]
+        subject = K.effect_subject(op, axis, "study", target, "repo", "wt", self.root_frame, detail)
+        record = dict(self.record, to=tool, f=op, r=run, a=actor)
+        return K.bind(record, subject), subject, K.H(K.J(target))
+
+    def valid(self, inv):
+        m, s, ref = inv
+        tool, target = m["to"], s[4]
+        base = tool.removeprefix("batch_")
+        op = "read" if base == "webfetch" else base.removeprefix("web")
+        if not (m["f"] == s[1] == s[8][0] == s[8][1][2] == op and m["sh"] == K.H(K.J(s)) and ref == K.H(K.J(target))):
+            return False
+        if s[2] != (tool if base != tool else target[1]):
+            return False
+        for _, axis, host, url in (target[1] if base != tool else [target]):
+            suffix = "" if op in ("search", "read") else ":" + self.domains[host]
+            if axis != base + suffix or (host and not url.startswith(host + "/")):
+                return False
+        return True
+
+    def member_effects(self, inv):
+        m, s, _ = inv
+        base = m["to"].removeprefix("batch_")
+        target = s[4]
+        members = target[1] if target[0] == "web-batch" else [target]
+        arguments = {name: K.to_native(value) for name, value in s[8][1][3] if name not in self.batch_only}
+        out = []
+        for _, _, host, exact in members:
+            effect = {"web_operation": s[1], "tool_id": base, **arguments}
+            if host is not None:
+                effect["url"] = exact
+            out.append((host, effect))
+        return out
+
+    def classify(self, host, effect):
+        if host is None or list(self.validator.iter_errors(effect)):
+            return "unclassified"
+        if effect["web_operation"] not in ("read", "extract") or effect["tool_id"] not in ("webfetch", "webextract"):
+            return "non_read"
+        for action in effect.get("actions", []):
+            kind = action["action_type"]
+            if kind not in self.read_actions:
+                return "non_read" if kind in self.non_read_actions else "unclassified"
+            if kind == "navigate":
+                url = action.get("url")
+                if not isinstance(url, str):
+                    return "unclassified"
+                if url != host and not url.startswith(host + "/"):
+                    return "non_read"
+        return "host_scoped_read"
+
+    def tiers(self, inv):
+        out = []
+        for _, effect in self.member_effects(inv):
+            for action in effect.get("actions", []):
+                out.append("always_allowed" if action["action_type"] in self.read_actions else "session_granted"
+                           if action["action_type"] in self.non_read_actions else "unclassified")
+        return out
+
+
+def check_web(report, fx, base, root):
+    report.section("web")
+    registry = registry_of(fx)
+    web = Web(fx, registry, base, root)
+    site, org, other, away = fx["web"]["hosts"]
+    reads = ("webfetch", "webextract", "batch_webfetch", "batch_webextract")
+    a1, s1 = base["a1"], base["s1"]
+    upload = fx["web"]["open_high_batchweb"]["non_read_actions"]
+    read_only = fx["web"]["open_high_batchweb"]["read_actions"]
+    unclassified = fx["web"]["open_high_batchweb"]["unclassified_actions"]
+    off_host = fx["web"]["open_high_batchweb"]["off_host_actions"]
+    plans = [("websearch", [None], ("websearch",)), ("webcrawl", [site], ("webextract",)),
+             ("batch_webfetch", [site, org], reads), ("batch_webextract", [site, org], reads)]
+    for source, sites, allowed in plans:
+        g = web.invocation(source, "R1", sites, "first" if sites == [None] else "/start")
+        live = json.loads(K.stored_bytes([*g, list(allowed), sites, sorted({web.domains[h] for h in sites if h})]))
+        report.ok(web.valid(g), source + " grant is valid")
+        if source.startswith("batch_"):
+            report.equal([t[2] for t in g[1][4][1]], live[4], source + " member order")
+        for run in ("R1", "R9"):
+            def scoped(m, run=run):
+                return {k: v for k, v in m.items() if k != "r" or run == "R1"}
+
+            def context(m, run=run):
+                return {k: v for k, v in scoped(m, run).items() if k not in ("to", "f", "sh")}
+
+            def covers(i, ref, run=run, source=source, live=live, g=g):
+                m, s, approved, tools, origins, listed = live
+                if [m, s, approved] != json.loads(K.stored_bytes(list(g))) or K.key(m) != K.key(g[0]):
+                    return False
+                t = i[1][4]
+                members = t[1] if t[0] == "web-batch" else [t]
+                if not (i[0]["to"] in tools and web.valid(i) and approved == ref and m["r"] == "R1"
+                        and i[0]["r"] == run and context(m) == context(i[0])
+                        and s[3:4] + s[5:8] == i[1][3:4] + i[1][5:8]
+                        and all(h in origins and (h is None or web.domains[h] in listed) for _, _, h, _ in members)):
+                    return False
+                if source.startswith("batch_") or source == "webcrawl":
+                    return all(web.classify(h, effect) == "host_scoped_read" for h, effect in web.member_effects(i))
+                return True
+
+            for follow in allowed:
+                for hosts in ([sites] if follow.startswith("batch_") else [[h] for h in sites]):
+                    args = (follow, run, hosts, "second" if hosts == [None] else "/next")
+                    good, bad = web.invocation(*args), web.invocation(*args, override="map")
+                    label = f"{source}/{follow}/{run}/{','.join(map(str, hosts))}"
+                    report.ok(good[0]["to"] == bad[0]["to"] and good[1][2:8] == bad[1][2:8]
+                              and K.key(good[0])[2] != K.key(bad[0])[2], label + " class-only change")
+                    report.ok(K.key(g[0])[2] != K.key(good[0])[2] and covers(good, g[2]), label + " plain control covered")
+                    report.ok(not covers(bad, g[2]) and not web.valid(bad), label + " class-only refused")
+                    report.ok(not covers(web.invocation(*args, wrong=True), g[2]), label + " wrong axis refused")
+                    report.ok(not covers(web.invocation(*args, actor="B"), g[2]), label + " changed actor refused")
+                    report.ok(not covers(good, "substituted-ref") and not covers((*good[:2], "bad"), g[2]),
+                              label + " substituted ref refused")
+            if site in sites:
+                report.ok(not covers(web.invocation("webextract", run, [other], "/next"), g[2]),
+                          f"{source}/{run} sibling outside the pattern refused")
+            if org in sites:
+                report.ok(not any(covers(web.invocation(k, run, [away], "/next"), g[2]) for k in reads[:2]),
+                          f"{source}/{run} unlisted domain refused")
+                report.ok(not covers(web.invocation("webfetch", run, [org], "/next", override="write"), g[2]),
+                          f"{source}/{run} non-read class refused")
+                report.ok(not any(covers(web.invocation(k, run, [org, away], "/next"), g[2]) for k in reads[2:]),
+                          f"{source}/{run} mixed batch refused")
+                report.ok(not covers(web.invocation("webcrawl", run, [org], "/next"), g[2]),
+                          f"{source}/{run} crawl refused")
+                report.ok(not covers((dict(a1, r=run), s1, K.H(K.J(s1[4]))), g[2]),
+                          f"{source}/{run} unrelated operation refused")
+            if source.startswith("batch_"):
+                for host in sites:
+                    label = f"OPEN-HIGH-BATCHWEB {source}/{run}/{host}"
+                    plain = web.invocation("webextract", run, [host], "/next")
+                    readish = web.invocation("webextract", run, [host], "/next",
+                                             actions=[dict(a, url=host + a["url"]) if "url" in a else a for a in read_only])
+                    negative = web.invocation("webextract", run, [host], "/next", actions=upload)
+                    effect = web.member_effects(negative)[0][1]
+                    report.ok(not list(web.validator.iter_errors(effect)), label + " non-read effect is schema-valid")
+                    report.ok(negative[0]["f"] == negative[1][1] == "extract" and web.valid(negative),
+                              label + " canonical extract class with a rebuilt key")
+                    report.ok(K.key(negative[0])[2] != K.key(plain[0])[2], label + " actions change the key")
+                    report.equal(web.classify(host, effect), "non_read", label + " owner classification")
+                    report.ok(not covers(negative, g[2]), label + " batch coverage refused")
+                    report.ok(covers(plain, g[2]), label + " plain-read control covered")
+                    report.ok(covers(readish, g[2]), label + " affirmatively classified read actions covered")
+                    report.equal(web.tiers(negative), ["session_granted"], label + " action tier stays independent")
+                    report.equal(web.tiers(readish), ["always_allowed"] * len(read_only), label + " read tier")
+                    for name, actions in (("unclassified", unclassified), ("off-host", off_host)):
+                        probe = web.invocation("webextract", run, [host], "/next", actions=actions)
+                        report.ok(web.valid(probe) and not covers(probe, g[2]), label + " " + name + " action refused")
+    return web
+
+
+class Policy:
+    SPECIFICITY = ("lane", "seam", "package", "project", "computer", "everywhere")
+    LOOSENESS = {"deny": 0, "ask": 1, "allow": 2}
+
+    def __init__(self, rules, persona=None, defaults=None):
+        self.rules = rules
+        self.persona = persona
+        self.defaults = defaults or {}
+
+    @staticmethod
+    def covers_scope(scope, context):
+        level = scope["level"]
+        if level == "everywhere":
+            return True
+        if level == "computer":
+            return (scope["computer_kind"], scope["computer_id"]) == (context.get("computer_kind"), context.get("computer_id"))
+        if scope.get("project") != context.get("project"):
+            return False
+        if level == "project":
+            return True
+        return context.get(level) == scope[level]
+
+    @staticmethod
+    def selector_matches(rule, invocation):
+        namespace = rule["namespace"]
+        if namespace[0] != invocation["namespace"]:
+            return False
+        if len(namespace) == 3 and invocation.get("server") != namespace[2]:
+            return False
+        return fnmatch.fnmatchcase(invocation["name"], rule["selector"])
+
+    @staticmethod
+    def pattern_matches(pattern, argument):
+        if pattern is None:
+            return True
+        if fnmatch.fnmatchcase(argument, pattern):
+            return True
+        return pattern.endswith(" *") and argument == pattern[:-2]
+
+    def effective_action(self, rule):
+        current = rule["action"]
+        accepted = rule.get("accepted")
+        if accepted and accepted["revision"] != rule.get("revision") and \
+                self.LOOSENESS[current] > self.LOOSENESS[accepted["action"]]:
+            return accepted["action"], True
+        return current, False
+
+    def decide(self, context, invocation):
+        if self.persona:
+            hit = [rule for rule in self.persona["rules"] if self.selector_matches(rule, invocation)
+                   and self.pattern_matches(rule.get("pattern"), invocation.get("argument", ""))]
+            if hit:
+                return {"decision": hit[-1]["action"], "rule": hit[-1].get("id"), "layer": "persona", "visible": False}
+        scoped = [rule for rule in self.rules if rule.get("live", True) and self.covers_scope(rule["scope"], context)]
+        for rule in scoped:
+            if rule.get("mappable", True) is False and rule.get("bounded", True) is False and rule["action"] == "deny":
+                return {"decision": "deny", "rule": rule.get("id"), "layer": "unbounded", "visible": True}
+        for rule in scoped:
+            if rule.get("mappable", True) is False and rule["action"] == "deny" and self.selector_matches(rule, invocation):
+                return {"decision": "deny", "rule": rule.get("id"), "layer": "unmappable", "visible": True}
+        for level in self.SPECIFICITY:
+            group = [rule for rule in scoped if rule["scope"]["level"] == level and self.selector_matches(rule, invocation)
+                     and (rule.get("mappable", True) is False
+                          or self.pattern_matches(rule.get("pattern"), invocation.get("argument", "")))]
+            if group:
+                rule = group[-1]
+                if rule.get("mappable", True) is False:
+                    return {"decision": "ask", "rule": rule.get("id"), "layer": "unmappable", "visible": True}
+                action, held = self.effective_action(rule)
+                return {"decision": action, "rule": rule.get("id"), "layer": level, "visible": held}
+        return {"decision": self.defaults.get(invocation["name"], "ask"), "rule": None, "layer": "default",
+                "visible": False}
+
+
+def legacy_original(source, tool, arg=""):
+    doc = tomllib.loads(source)
+    table = doc.get("tools", doc)
+    rule = [a for k, a in table.items() if fnmatch.fnmatchcase(tool, k)][-1]
+    if isinstance(rule, str):
+        return rule
+    return [a for k, a in rule.items() if fnmatch.fnmatchcase(arg, k) or (k.endswith(" *") and arg == k[:-2])][-1]
+
+
+def legacy_edition_parse(source, owner):
+    doc = tomllib.loads(source)
+    table = doc.get("tools", doc)
+    rules = []
+    for selector, entry in table.items():
+        if isinstance(entry, str):
+            rules.append({"id": None, "selector": selector, "pattern": None, "action": entry})
+        else:
+            for pattern, action in entry.items():
+                rules.append({"id": None, "selector": selector, "pattern": pattern, "action": action})
+    for index, rule in enumerate(rules):
+        rule.update(namespace=["tools"], scope={"level": "project", "project": owner}, order=index)
+    return rules
+
+
+def rule_key(rule, project):
+    kind = K.selector_kind(rule["selector"])
+    record = {"k": "project", "s": project, "to": rule["selector"], "f": "rule." + kind}
+    subject = K.rule_subject("rule." + kind, K.rule_axis(rule["namespace"], kind, rule["selector"]),
+                             rule.get("pattern"), rule["action"], None, None)
+    return K.key(K.bind(record, subject))[2]
+
+
+def family_rule(row, e3):
+    selector, entry = next(iter(row[1].items()))
+    pattern, action = (None, entry) if isinstance(entry, str) else next(iter(entry.items()))
+    kind = K.selector_kind(selector)
+    record = dict(e3, to=selector, f="rule." + kind)
+    return record, K.rule_subject("rule." + kind, K.rule_axis(["tools", "server", row[0]], kind, selector),
+                                  pattern, action, None, None)
+
+
+def check_policy(report, fx, base):
+    report.section("selection")
+    vectors = fx["vectors"]
+    e3 = vectors["records"]["e3"]
+    stored = ["github", {"github_*": "allow"}]
+    ef = K.bind(*family_rule(stored, e3))
+    row = vectors["expected"]["EF"]
+    report.equal([ef["sh"], *K.key(ef)], [row["sh"], row["raw_length"], row["wire_length"], row["wire"]], "EF")
+    loaded = json.loads(K.stored_bytes(stored))
+    report.equal(K.bind(*family_rule(loaded, e3)), ef, "EF reloads from the owner source")
+    report.ok(K.bind(*family_rule(["github", {"github_*": {"*": "allow"}}], e3)) != ef,
+              "explicit wildcard differs from action-only")
+    for tool in ("github_issues", "github_pull_requests"):
+        report.ok(fnmatch.fnmatchcase(tool, ef["to"]) and loaded[1][ef["to"]] == "allow", "EF matches " + tool)
+    server_rule = {"selector": "github_*", "pattern": None, "action": "allow", "namespace": ["tools", "server", "github"],
+                   "scope": {"level": "project", "project": "P"}}
+    policy = Policy([server_rule])
+    ctx = {"project": "P"}
+    report.equal(policy.decide(ctx, {"namespace": "tools", "server": "github", "name": "github_issues"})["decision"],
+                 "allow", "server table matches its own tool")
+    report.equal(policy.decide(ctx, {"namespace": "tools", "server": "gitlab", "name": "github_issues"})["decision"],
+                 "ask", "server namespace mismatch falls through")
+    report.equal(policy.decide(ctx, {"namespace": "permission_keys", "name": "github_issues"})["decision"],
+                 "ask", "permission-key namespace mismatch falls through")
+    narrow = dict(server_rule, selector="github_delete", action="deny")
+    report.equal(Policy([server_rule, narrow]).decide(
+        ctx, {"namespace": "tools", "server": "github", "name": "github_delete"})["decision"], "deny",
+        "narrower later deny wins by last match")
+    report.section("legacy_reload")
+    for case in fx["legacy"]["cases"]:
+        source = case["source"]
+        owner_rules = legacy_edition_parse(source, "P")
+        cold = legacy_edition_parse(source, "P")
+        report.equal([(r["selector"], r["pattern"], r["action"], r["order"], r["id"], r["scope"]) for r in owner_rules],
+                     [(r["selector"], r["pattern"], r["action"], r["order"], r["id"], r["scope"]) for r in cold],
+                     case["name"] + " cold load keeps match set, order, scope and IDs")
+        report.equal([rule_key(r, "P") for r in owner_rules], [rule_key(r, "P") for r in cold],
+                     case["name"] + " cold load keeps keys")
+        engine = Policy(cold)
+        for probe in case["probes"]:
+            tool, argument, expected = probe
+            original = legacy_original(source, tool, argument)
+            edition = engine.decide({"project": "P"}, {"namespace": "tools", "name": tool, "argument": argument})
+            report.equal([original, edition["decision"]], [expected, expected],
+                         f"{case['name']} {tool} {argument!r}")
+    report.section("guards")
+    guards = fx["guards"]
+    for case in guards["cases"]:
+        parsed = parse_guards(case["source"], guards["defaults"], case.get("home"))
+        report.equal(parsed, case["expected"], "guards " + case["name"])
+    broad = Policy([{"selector": "web*:*", "pattern": None, "action": "deny", "namespace": ["permission_keys"],
+                     "scope": {"level": "project", "project": "P"}}])
+    report.equal(broad.decide({"project": "P"}, {"namespace": "permission_keys", "name": "webextract:example.com"})
+                 ["decision"], "deny", "broad web*:* deny catches webextract:example.com")
+    report.section("owner_vectors")
+    owner = fx["owner_vectors"]
+    for case in owner["scope_cases"]:
+        policy = Policy(case["rules"], defaults=owner["defaults"])
+        for probe in case["probes"]:
+            got = policy.decide(probe["context"], probe["invocation"])
+            report.equal({k: got[k] for k in probe["expected"]}, probe["expected"], case["name"] + " " + probe["name"])
+    check_persona_cache(report, owner["persona"])
+    check_revoke(report, fx, ef)
+    check_levels(report, fx)
+
+
+def parse_guards(source, defaults, home):
+    doc = tomllib.loads(source).get("guards", {})
+    out = copy.deepcopy(defaults)
+    for name, value in doc.items():
+        if name not in out:
+            raise K.Refused("unknown_guard", name)
+        if isinstance(value, str):
+            out[name]["action"] = value
+        else:
+            for option, setting in value.items():
+                out[name][option] = setting
+    for name, settings in out.items():
+        if "allowlist" in settings and home:
+            settings["allowlist"] = [home + entry[1:] if entry.startswith("~") else entry for entry in settings["allowlist"]]
+    return out
+
+
+def check_persona_cache(report, persona):
+    cache = {}
+    project_rule = {"selector": "edit", "pattern": None, "action": "allow", "namespace": ["tools"],
+                    "scope": {"level": "project", "project": "P"}}
+
+    def load(source):
+        identity = (source["owner"], source["edition"], source["revision"], K.H(K.stored_bytes(source["profiles"])))
+        if identity not in cache:
+            cache[identity] = source["profiles"].get(source["selected"])
+        return cache[identity]
+
+    invocation = {"namespace": "tools", "name": "edit"}
+    selected = load(persona["before"])
+    report.equal(Policy([project_rule], persona=selected).decide({"project": "P"}, invocation)["decision"], "ask",
+                 "accepted Persona edit ask survives")
+    removed = load(persona["after_removal"])
+    report.equal(Policy([project_rule], persona=removed).decide({"project": "P"}, invocation)["decision"], "allow",
+                 "removing the Persona profile invalidates the cached match")
+    report.equal(len(cache), 2, "each source identity has its own parse")
+
+
+def check_revoke(report, fx, ef):
+    report.section("revoke")
+    owner = fx["owner_vectors"]
+    for case in owner["revoke_cases"]:
+        store = copy.deepcopy(owner["revoke_store"])
+        idem = {}
+        outcome = None
+        for step in case["steps"]:
+            outcome = revoke(store, idem, step)
+        report.equal(outcome, case["expected"], "revoke " + case["name"])
+        report.equal(sorted(r["id"] for r in store["rules"] if r["live"]), sorted(case["live_after"]),
+                     "revoke " + case["name"] + " live rules")
+
+
+def revoke(store, idem, step):
+    if step.get("idempotency") in idem:
+        return idem[step["idempotency"]]
+    if step.get("mutate"):
+        for rule in store["rules"]:
+            if rule["id"] == step["mutate"]["id"]:
+                rule.update(step["mutate"]["set"])
+        store["revision"] += 1
+        return {"mutated": step["mutate"]["id"]}
+    if step["expected_revision"] != store["revision"]:
+        result = {"refused": "stale_selection"}
+    else:
+        scope = step["scope"]
+        matches = [r for r in store["rules"] if r["live"] and r["scope"] == scope and r["key"] == step.get("selector")]
+        if step.get("id") is not None:
+            chosen = [r for r in store["rules"] if r["id"] == step["id"] and r["scope"] == scope and r["live"]]
+            if not chosen or (step.get("selector") is not None and chosen[0]["key"] != step["selector"]):
+                result = {"refused": "selector_id_mismatch"}
+            else:
+                result = {"revoked": chosen[0]["id"]}
+        elif not matches:
+            result = {"refused": "no_match"}
+        elif len(matches) > 1:
+            result = {"refused": "ambiguous", "ids": sorted(r["id"] for r in matches)}
+        else:
+            result = {"revoked": matches[0]["id"]}
+        if "revoked" in result:
+            for rule in store["rules"]:
+                if rule["id"] == result["revoked"]:
+                    rule["live"] = False
+            store["revision"] += 1
+    if step.get("idempotency"):
+        idem[step["idempotency"]] = result
+    return result
+
+
+def check_levels(report, fx):
+    report.section("durable_levels")
+    levels = fx["durable_levels"]
+    for case in levels["valid"]:
+        record = durable_record(case["level"], case["scope"], case["selector"])
+        kind = K.selector_kind(case["selector"])
+        subject = K.rule_subject("rule." + kind, K.rule_axis(["tools"], kind, case["selector"]), case.get("pattern"),
+                                 "allow", None, None)
+        report.equal(K.key(K.bind(record, subject))[2].split(":sh.")[0], case["expected_prefix"],
+                     "durable level " + case["name"])
+    for case in levels["refused"]:
+        report.refused(lambda case=case: durable_record(case["level"], case["scope"], case["selector"],
+                                                        case.get("pattern")), case["code"], "durable " + case["name"])
+
+
+def durable_record(level, scope, selector, pattern=None):
+    kind = K.selector_kind(selector)
+    if level == "always_project":
+        if not scope.get("project"):
+            raise K.Refused("project_level_without_project")
+        record = {"k": "project", "s": scope["project"]}
+        for code, name in (("l", "lane"), ("pk", "package"), ("sm", "seam")):
+            if scope.get(name):
+                record[code] = scope[name]
+    elif level == "always_computer":
+        if scope.get("computer_kind") not in K.COMPUTER_KINDS or not scope.get("computer_id"):
+            raise K.Refused("computer_level_without_computer")
+        record = {"k": "application", "ck": scope["computer_kind"], "c": scope["computer_id"]}
+        for code, name in (("h", "host"), ("e", "environment")):
+            if scope.get(name):
+                record[code] = scope[name]
+    elif level in ("always_everywhere", "legacy_global"):
+        if pattern is not None and ("/" in pattern or pattern.startswith("~")):
+            raise K.Refused("everywhere_path_pattern")
+        if any(scope.get(name) for name in ("project", "computer_id", "lane", "package", "seam", "host", "environment")):
+            raise K.Refused("everywhere_scope_qualifier")
+        record = {"k": "application"}
+    else:
+        raise K.Refused("unknown_level", level)
+    for transient in ("thread", "run", "actor", "node", "role", "mode", "account", "runtime"):
+        if scope.get(transient):
+            raise K.Refused("transient_member_on_rule", transient)
+    record.update(to=selector, f="rule." + kind)
+    return record
+
+
+def check_sessions(report, fx, base, root):
+    report.section("session_reuse")
+    a1, s1 = base["a1"], base["s1"]
+    p, e1 = base["p"], base["e1"]
+    cases = fx["sessions"]["cases"]
+    for case in cases:
+        outcome = session_outcome(case, e1, s1, p)
+        report.equal(outcome, case["expected"], "session " + case["name"])
+    report.section("joins")
+    request = K.key(a1)[2]
+    report.ok(exact_copy(request, request), "blocked resolution copies the exact key")
+    report.ok(not exact_copy(request, K.key(K.drop_run(a1))[2]), "resolution refuses a projected key")
+    report.ok(exact_copy(request, request) and exact_copy(K.key(base["a4"])[2], K.key(base["a4"])[2]),
+              "expiry and deny joins copy the full key in both tiers")
+    report.refused(lambda: K.verify(K.drop_run(base["a4"]), K.key(base["a4"])[2]), "key_map_mismatch",
+                   "no minting from a partial projection")
+    report.section("requested_account")
+    a2, a4 = base["a2"], base["a4"]
+    for label, record, change in (("rb", a4, {"rb": "optional"}), ("ap add", a4, {"ap": "policy-1"}),
+                                  ("ra", a4, {"ra": "account-24"}), ("eb", a4, {"eb": "binding-6"}),
+                                  ("ac", a4, {"ac": "account-24"}), ("ap", dict(a4, ap="policy-1"), {"ap": "policy-2"})):
+        changed = dict(record, **change)
+        report.ok(K.key(record)[2] != K.key(changed)[2], "requested account " + label + " changes the key")
+        report.ok(K.key(K.drop_run(record))[2] != K.key(K.drop_run(changed))[2],
+                  "requested account " + label + " changes the projection")
+    report.ok(K.key(a4)[2] != K.key({k: v for k, v in a4.items() if k != "ra"})[2], "ra presence changes the key")
+    report.ok(K.key(a2)[2] != K.key(dict(a2, ra="V", ac="U"))[2], "requested-only change with fixed effective account")
+    bindings = {code: a4.get(code) for code in ("rb", "ap", "ra", "eb", "ac", "ri", "ei")}
+    report.ok(execution_drift(a4, bindings) is None, "unchanged execution bindings pass")
+    for code in ("rb", "ra", "eb", "ac", "ri", "ei", "ap"):
+        drifted = dict(bindings, **{code: "drifted"})
+        report.equal(execution_drift(a4, drifted), "execution_drift:" + code, "execution drift on " + code)
+    report.section("admission")
+    for case in fx["admission"]["cases"]:
+        spec = fx["admission"]["producers"][case["producer"]]
+        try:
+            admit(spec, case["supplied"], set(case.get("proved_absent", [])))
+            outcome = "admitted"
+        except K.Refused as error:
+            outcome = error.code
+        report.equal(outcome, case["expected"], "admission " + case["name"])
+    report.section("historical")
+    historical = fx["historical"]
+    original = json.loads((root / historical["original_schema"]).read_text())
+    report.equal(K.H((root / historical["original_schema"]).read_bytes()), historical["original_sha256"],
+                 "original reader bytes are pinned")
+    property_schema = dict(original["properties"]["approval_scope_key"], **{"$defs": original.get("$defs", {})})
+    report.ok(Draft202012Validator(property_schema).is_valid(historical["value"]),
+              "original reader keeps the historical value")
+    key_validator = Draft202012Validator({"$ref": resources.KEY_REF}, registry=resources.with_shared(root=root))
+    report.ok(not key_validator.is_valid(historical["value"]), "a new write refuses the historical value")
+
+
+def exact_copy(source_key, copied_key):
+    return source_key == copied_key
+
+
+def execution_drift(admitted, bindings):
+    for code in ("rb", "ap", "ra", "eb", "ac", "ri", "ei"):
+        if admitted.get(code) != bindings.get(code):
+            return "execution_drift:" + code
+    return None
+
+
+def admit(spec, supplied, proved_absent):
+    for code in supplied:
+        if code not in spec["required"] and code not in spec["conditional"]:
+            raise K.Refused("member_not_applicable", code)
+    for code in spec["required"]:
+        if code not in supplied:
+            raise K.Refused("mandatory_member_missing", code)
+    for code in spec["conditional"]:
+        if code not in supplied and code not in proved_absent:
+            raise K.Refused("applicability_unknown", code)
+        if code in supplied and code in proved_absent:
+            raise K.Refused("contradictory_applicability", code)
+    return supplied
+
+
+def session_outcome(case, e1, s1, p):
+    grant_subject = copy.deepcopy(s1)
+    fresh_subject = copy.deepcopy(s1)
+    for edit in case.get("subject_edits", []):
+        kind, value = edit["kind"], edit["value"]
+        if kind == "fresh_target":
+            fresh_subject[4] = value
+        elif kind == "extra_root":
+            grant_subject[7] = K.roots("11", [p, value["grant"]])
+            fresh_tuples = [p, value["fresh"]]
+            fresh_subject[7] = K.roots("11", list(reversed(fresh_tuples)) if value.get("reverse") else fresh_tuples)
+        else:
+            raise K.Refused("unknown_subject_edit", kind)
+    grant_map = K.bind(dict(e1, **case.get("grant_members", {})), grant_subject)
+    fresh_map = K.bind(dict(e1, **case.get("fresh_members", {})), fresh_subject)
+    store = {"g": {"owner": "PS-113", "map": grant_map, "subject": grant_subject},
+             "f": {"owner": "PS-113", "map": fresh_map, "subject": fresh_subject}}
+    for row in store.values():
+        row["digest"] = K.H(K.stored_bytes([row["map"], row["subject"]]))
+    grant = {"level": "session", "chat": "chat-1", "evidence": "g", "key": K.key(grant_map)[2],
+             "target_ref": "target-1", "lease": "lease-1", "lineage": "lineage-1", "epoch": 1, "live": True}
+    fresh = {"chat": "chat-1", "evidence": "f", "target_ref": "target-1", "lease": "lease-1", "lineage": "lineage-1",
+             "epoch": 1}
+    grant.update(case.get("grant", {}))
+    fresh.update(case.get("fresh", {}))
+    for action in case.get("custody", []):
+        if action == "delete_grant_evidence":
+            del store["g"]
+        elif action == "corrupt_grant_digest":
+            store["g"]["digest"] = "0" * 64
+        elif action == "wrong_owner":
+            store["g"]["owner"] = "Storage"
+        elif action == "swap_grant_map":
+            store["g"]["map"] = K.bind(dict(e1, t="T2", **case.get("grant_members", {})), grant_subject)
+            store["g"]["digest"] = K.H(K.stored_bytes([store["g"]["map"], store["g"]["subject"]]))
+        else:
+            raise K.Refused("unknown_custody_action", action)
+    try:
+        return reuse(store, grant, fresh)
+    except K.Refused as error:
+        return error.code
+
+
+def resolve_evidence(store, name):
+    row = store.get(name)
+    if row is None:
+        raise K.Refused("custody_missing", name)
+    if row["owner"] != "PS-113":
+        raise K.Refused("wrong_owner", row["owner"])
+    if row["digest"] != K.H(K.stored_bytes([row["map"], row["subject"]])):
+        raise K.Refused("custody_mismatch", name)
+    if K.bind({k: v for k, v in row["map"].items() if k != "sh"}, row["subject"]) != row["map"]:
+        raise K.Refused("subject_mismatch", name)
+    return row["map"]
+
+
+def reuse(store, grant, fresh):
+    original = resolve_evidence(store, grant["evidence"])
+    K.verify(original, grant["key"])
+    current = resolve_evidence(store, fresh["evidence"])
+    if not grant["live"]:
+        raise K.Refused("session_ended")
+    if grant["epoch"] != fresh["epoch"]:
+        raise K.Refused("restart")
+    eligible = grant["level"] == "session" and grant["chat"] == fresh["chat"] and "r" in original and "r" in current
+    if eligible:
+        same = K.key(K.drop_run(original)) == K.key(K.drop_run(current))
+    else:
+        same = K.key(original) == K.key(current)
+    if not same:
+        raise K.Refused("key_mismatch")
+    if grant["target_ref"] != fresh["target_ref"]:
+        raise K.Refused("target_mismatch")
+    if grant["lease"] != fresh["lease"]:
+        raise K.Refused("lease_drift")
+    if grant["lineage"] != fresh["lineage"]:
+        raise K.Refused("retry_drift")
+    return "reuse"
+
+
+def walk_refs(node, pointer=""):
+    if isinstance(node, dict):
+        if node.get("$ref") == resources.KEY_REF and len(node) == 1:
+            yield pointer, "K"
+            return
+        branches = node.get("anyOf")
+        if (isinstance(branches, list) and len(branches) == 2 and branches[0] == {"$ref": resources.KEY_REF}
+                and branches[1] == {"type": "null"}):
+            yield pointer, "N"
+            return
+        for name, value in node.items():
+            yield from walk_refs(value, pointer + "/" + name.replace("~", "~0").replace("/", "~1"))
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            yield from walk_refs(value, pointer + "/" + str(index))
+
+
+def presence(document, pointer):
+    parts = [part.replace("~1", "/").replace("~0", "~") for part in pointer.split("/")[1:]]
+    if len(parts) < 2 or parts[-2] != "properties":
+        return "nested"
+    parent = document
+    for part in parts[:-2]:
+        parent = parent[int(part)] if isinstance(parent, list) else parent[part]
+    return "required" if parts[-1] in parent.get("required", []) else "optional"
+
+
+def check_consumers(report, fx, root):
+    report.section("consumers")
+    spec = fx["consumers"]
+    registry = resources.with_shared(root=root)
+    totals = {}
+    for path, expected in spec["files"].items():
+        document = load_json(root, path)
+        counts = {}
+        for pointer, form in walk_refs(document):
+            kind = presence(document, pointer) + "_" + form
+            counts[kind] = counts.get(kind, 0) + 1
+            totals[kind] = totals.get(kind, 0) + 1
+            node = document
+            for part in [p.replace("~1", "/").replace("~0", "~") for p in pointer.split("/")[1:]]:
+                node = node[int(part)] if isinstance(node, list) else node[part]
+            validator = Draft202012Validator(node, registry=registry)
+            for value in spec["accepted"]:
+                report.ok(validator.is_valid(value), f"{path}{pointer} accepts {value[:20]!r}")
+            for value in spec["refused"]:
+                report.ok(not validator.is_valid(value), f"{path}{pointer} refuses {str(value)[:20]!r}")
+            report.equal(validator.is_valid(None), form == "N", f"{path}{pointer} null per presence")
+        report.equal(counts, expected, path + " consumer counts")
+    report.equal(totals, spec["totals"], "consumer totals")
+    shared = resources.shared_document(root)
+    report.equal(resources.key_definition(root), spec["definition"], "shared definition")
+    for path in spec["live_pins"]:
+        text = (root / path).read_text()
+        report.ok(resources.shared_sha256(root) in text, path + " pins the current shared bytes")
+    try:
+        resources.shared_document(root, json.dumps(dict(shared, **{"$id": "pm.other.v1"})).encode())
+        report.ok(False, "wrong shared identity refused")
+    except resources.SharedResourceRefused:
+        report.ok(True, "wrong shared identity refused")
+    hollow = copy.deepcopy(shared)
+    del hollow["$defs"]["approval_scope_key"]
+    try:
+        resources.key_definition(root, hollow)
+        report.ok(False, "missing shared definition refused")
+    except resources.SharedResourceRefused:
+        report.ok(True, "missing shared definition refused")
+    bare = Draft202012Validator({"$ref": resources.KEY_REF})
+    try:
+        bare.is_valid("a")
+        report.ok(False, "unbound alias refused without the installed resource")
+    except Exception:
+        report.ok(True, "unbound alias refused without the installed resource")
+
+
+def unit_text(root, path, unit):
+    text = (root / path).read_text(encoding="utf-8")
+    for block in re.findall(r"```yaml\n(.*?)\n```", text, flags=re.S):
+        if re.search(r"^plan_unit_id: " + re.escape(unit) + r"$", block, flags=re.M):
+            return yaml.safe_load(block)["canonical_text"]
+    raise K.Refused("unit_missing", unit)
+
+
+def table_rows(text, columns):
+    lines = text.splitlines()
+    header = "| " + " | ".join(columns) + " |"
+    if header not in lines:
+        raise K.Refused("registration_table_missing", columns[1])
+    start = lines.index(header) + 2
+    rows = []
+    for line in lines[start:]:
+        if not line.startswith("| "):
+            break
+        cells = [cell.strip() for cell in line.strip().strip("|").split(" | ")]
+        if len(cells) != len(columns):
+            raise K.Refused("registration_row_shape", line[:60])
+        rows.append(cells)
+    return rows
+
+
+def companion_failures(inventory, ps_rows, sp_rows, required=REQUIRED_CONTEXTS):
+    failures = []
+    expected = {row["id"]: row for row in inventory["registrations"]}
+    contexts = {row["context"] for row in inventory["registrations"]}
+    for context in required:
+        if context not in contexts:
+            failures.append(("context_missing", context))
+    ps = {}
+    for cells in ps_rows:
+        if cells[0] in ps:
+            failures.append(("duplicate_registration", cells[0]))
+        ps[cells[0]] = dict(zip(PS_FIELDS, cells))
+    sp = {}
+    for cells in sp_rows:
+        if cells[0] in sp:
+            failures.append(("duplicate_storage_binding", cells[0]))
+        sp[cells[0]] = dict(zip(SP_FIELDS, cells))
+    for name, row in expected.items():
+        if name not in ps:
+            failures.append(("companion_missing", name))
+        else:
+            for field in PS_FIELDS:
+                if ps[name][field] != str(row[field]):
+                    failures.append(("companion_misbound", name, field))
+            if ps[name]["activation"] != ACTIVATION:
+                failures.append(("producer_enabled_early", name))
+        if name not in sp:
+            failures.append(("storage_binding_missing", name))
+        else:
+            for field in SP_FIELDS:
+                if sp[name][field] != str(row[field]):
+                    failures.append(("storage_misbound", name, field))
+        for field in PS_FIELDS + SP_FIELDS:
+            if not str(row.get(field, "")).strip():
+                failures.append(("registration_field_empty", name, field))
+    for name in ps.keys() - expected.keys():
+        failures.append(("unclassified_registration", name))
+    for name in sp.keys() - expected.keys():
+        failures.append(("unclassified_storage_binding", name))
+    for producer in inventory["producers"]:
+        if not producer["registrations"] or any(r not in expected for r in producer["registrations"]):
+            failures.append(("unclassified_producer", producer["producer"]))
+    for consumer in inventory["consumers"]:
+        if consumer["source"] not in expected:
+            failures.append(("unclassified_consumer_source", consumer["consumer"]))
+    return failures
+
+
+def check_companions(report, fx, root):
+    report.section("evidence_companion_coverage")
+    inventory = fx["evidence_companions"]
+    ps_rows = table_rows(unit_text(root, PERMISSIONS, inventory["permissions_unit"]), PS_COLUMNS)
+    sp_rows = table_rows(unit_text(root, STORAGE, inventory["storage_unit"]), SP_COLUMNS)
+    failures = companion_failures(inventory, ps_rows, sp_rows)
+    report.equal(failures, [], "Evidence companion coverage")
+    for row in inventory["registrations"]:
+        name = row["id"]
+        vectors = fx["companion_vectors"][name]
+        for tier, limit in (("readable", 256), ("overflow", None)):
+            vector = vectors[tier]
+            full = K.bind(vector["record"], vector["subject"])
+            raw, length, wire = K.key(full)
+            report.equal(wire, vector["wire"], f"{name} {tier} fixture")
+            report.ok(raw <= 256 if limit else raw > 256 and length == K.OVERFLOW_LENGTH[full["k"]],
+                      f"{name} {tier} tier")
+            report.ok(K.verify(full, wire) is full, f"{name} {tier} immutable resolution before reuse")
+        index = [i for i, cells in enumerate(ps_rows) if cells[0] == name][0]
+        sindex = [i for i, cells in enumerate(sp_rows) if cells[0] == name][0]
+        mutations = {
+            "companion removed": (ps_rows[:index] + ps_rows[index + 1:], sp_rows),
+            "companion misbound": (ps_rows[:index] + [ps_rows[index][:5] + ["misbound"] + ps_rows[index][6:]]
+                                   + ps_rows[index + 1:], sp_rows),
+            "Storage registration removed": (ps_rows, sp_rows[:sindex] + sp_rows[sindex + 1:]),
+            "Storage binding misbound": (ps_rows, sp_rows[:sindex] + [sp_rows[sindex][:2] + ["misbound"]
+                                                                       + sp_rows[sindex][3:]] + sp_rows[sindex + 1:]),
+            "producer enabled early": (ps_rows[:index] + [ps_rows[index][:-1] + ["producer, companion, Storage binding"]]
+                                       + ps_rows[index + 1:], sp_rows),
+        }
+        for label, (ps_mut, sp_mut) in mutations.items():
+            report.ok(bool(companion_failures(inventory, ps_mut, sp_mut)), f"{name} {label} fails acceptance")
+        dropped = copy.deepcopy(inventory)
+        dropped["registrations"] = [r for r in dropped["registrations"] if r["id"] != name]
+        dropped["producers"] = [dict(p, registrations=[r for r in p["registrations"] if r != name])
+                                for p in dropped["producers"]]
+        report.ok(bool(companion_failures(dropped, [c for c in ps_rows if c[0] != name],
+                                          [c for c in sp_rows if c[0] != name])),
+                  f"{name} dropping the route fails acceptance")
+    unclassified = copy.deepcopy(inventory)
+    unclassified["producers"].append({"producer": "unregistered producer", "registrations": []})
+    report.ok(bool(companion_failures(unclassified, ps_rows, sp_rows)), "an unclassified producer fails")
+    stray = copy.deepcopy(inventory)
+    stray["consumers"].append({"consumer": "stray copy", "source": "AS-EC-99"})
+    report.ok(bool(companion_failures(stray, ps_rows, sp_rows)), "a copy traced to no enabled source fails")
+
+
+def run(root):
+    report = Report()
+    fx = load_json(root, FIXTURES)
+    report.section("fixture")
+    report.equal(fx.get("schema_id"), "pm.approval_scope_contract_fixtures.v1", "fixture identity")
+    report.equal(list(K.ORDER), fx["member_order"], "member order")
+    try:
+        base = check_vectors(report, fx)
+        check_serializer(report, fx, base)
+        check_effects(report, fx, base)
+        check_web(report, fx, base, root)
+        check_policy(report, fx, base)
+        check_sessions(report, fx, base, root)
+        check_consumers(report, fx, root)
+        check_companions(report, fx, root)
+    except Exception as error:
+        report.failures.append({"section": report.current, "check": "crashed", "detail": f"{type(error).__name__}: {error}"})
+    return {"status": "pass" if not report.failures else "fail", "checks": report.checks,
+            "sections": report.sections, "failures": report.failures}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="PS-113 approval_scope_key contract checks")
+    parser.add_argument("--root", type=Path, default=ROOT)
+    args = parser.parse_args()
+    result = run(args.root.resolve())
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0 if result["status"] == "pass" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

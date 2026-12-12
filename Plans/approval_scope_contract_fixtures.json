@@ -1,0 +1,6012 @@
+{
+  "schema_id": "pm.approval_scope_contract_fixtures.v1",
+  "owner_unit": "PS-113",
+  "checker": "scripts/pm-approval-scope-contracts.py",
+  "source_note_snapshot": "7fa02ade2926c67c3b0179d7b86afcd934c6f50f",
+  "member_order": [
+    "k",
+    "s",
+    "sv",
+    "ck",
+    "c",
+    "h",
+    "e",
+    "t",
+    "r",
+    "ak",
+    "a",
+    "x",
+    "l",
+    "pk",
+    "sm",
+    "n",
+    "ro",
+    "rb",
+    "ap",
+    "ra",
+    "eb",
+    "ac",
+    "rp",
+    "ep",
+    "pf",
+    "pi",
+    "ri",
+    "ei",
+    "hr",
+    "th",
+    "up",
+    "sf",
+    "rm",
+    "m",
+    "to",
+    "f",
+    "sh"
+  ],
+  "owner_recipes": [
+    {
+      "schema_id": "pm.scm.merge_effect.v1",
+      "edition": "1",
+      "recipe_id": "rfc8785.v1",
+      "domain": "scm",
+      "operation": "merge"
+    }
+  ],
+  "protected_slots": [
+    {
+      "domain": "discover_paths",
+      "path": [
+        "query_text"
+      ],
+      "codec": "fields.v1"
+    },
+    {
+      "domain": "discover_paths",
+      "path": [
+        "current_context",
+        "path"
+      ],
+      "codec": "fields.v1"
+    },
+    {
+      "domain": "websearch",
+      "path": [
+        "query"
+      ],
+      "codec": "fields.v1"
+    },
+    {
+      "domain": "webresearch",
+      "path": [
+        "task"
+      ],
+      "codec": "fields.v1"
+    }
+  ],
+  "vectors": {
+    "root_tuples": {
+      "p": [
+        "H",
+        "E",
+        "p",
+        "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+        "gp",
+        "project_root",
+        "7",
+        "change"
+      ],
+      "b": [
+        "H",
+        "E",
+        "b",
+        "aed9baa69413a70252cc6aa24d746a6e95b175c8c584e356ac7952c5e1526c2b",
+        "gb",
+        "granted_directory",
+        "3",
+        "read"
+      ],
+      "z": [
+        "H",
+        "E",
+        "z",
+        "e0535b07ec672a529c84ff3052bd6bc5f4aea0a0eede044575e487f0d57ff66f",
+        "gz",
+        "chat_folder",
+        "2",
+        "change"
+      ]
+    },
+    "command_detail": [
+      "cmd",
+      "shell",
+      "/bin/sh",
+      "d0821bc1c10949e84dec020021e0c61713d14e555ebacef414252341b3815958",
+      [
+        "printf hi"
+      ],
+      [],
+      "/src",
+      "77e122adc90aaafdfb0d8db9a76dba8506a15883aefe5aedbcca1667c192618e",
+      "ns"
+    ],
+    "records": {
+      "e1": {
+        "k": "project",
+        "s": "P",
+        "sv": "S",
+        "ck": "server",
+        "c": "S",
+        "h": "H",
+        "e": "E",
+        "t": "T",
+        "r": "R1",
+        "ak": "assistant_agent",
+        "a": "A",
+        "l": "L",
+        "pk": "K",
+        "n": "N",
+        "ro": "assistant",
+        "rb": "none",
+        "rp": "P",
+        "ep": "P",
+        "ri": "Q",
+        "ei": "I",
+        "sf": "chat",
+        "rm": "regular",
+        "m": "regular",
+        "to": "bash",
+        "f": "bash.exec"
+      },
+      "e2": {
+        "k": "application",
+        "sv": "S",
+        "ck": "server",
+        "c": "S",
+        "h": "H",
+        "e": "E",
+        "t": "T",
+        "r": "R2",
+        "ak": "assistant",
+        "a": "A",
+        "x": "X",
+        "ro": "assistant",
+        "rb": "required",
+        "ra": "U",
+        "eb": "B",
+        "ac": "U",
+        "rp": "P",
+        "ep": "P",
+        "pf": "F",
+        "pi": "V",
+        "ri": "Q",
+        "ei": "I",
+        "sf": "chat",
+        "rm": "regular",
+        "m": "regular",
+        "to": "read",
+        "f": "file.read"
+      },
+      "e3": {
+        "k": "project",
+        "s": "P",
+        "l": "L",
+        "to": "bash",
+        "f": "rule.exact"
+      },
+      "e3c": {
+        "k": "application",
+        "ck": "server",
+        "c": "S",
+        "to": "bash",
+        "f": "rule.exact"
+      },
+      "e4": {
+        "k": "project",
+        "s": "proj-ember",
+        "sv": "srv-02",
+        "ck": "server",
+        "c": "srv-02",
+        "h": "H",
+        "e": "E",
+        "t": "thread-43",
+        "r": "123e4567-e89b-12d3-a456-426614174000",
+        "ak": "assistant_agent",
+        "a": "actor-8",
+        "x": "entity-8",
+        "l": "lane-4",
+        "pk": "package-27",
+        "n": "node-17",
+        "ro": "assistant",
+        "rb": "required",
+        "ra": "account-23",
+        "eb": "binding-5",
+        "ac": "account-23",
+        "rp": "plat-a",
+        "ep": "plat-a",
+        "pf": "family-b",
+        "pi": "provider-4",
+        "ri": "runtime-1",
+        "ei": "runtime-2",
+        "sf": "chat",
+        "rm": "regular",
+        "m": "regular",
+        "to": "bash",
+        "f": "bash.exec"
+      }
+    },
+    "expected": {
+      "E1": {
+        "sh": "cd4fb0976a92cf16d8468df3e82e0f9c86e6e27d5164692a8815c5ac42bf2d13",
+        "raw_length": 248,
+        "wire_length": 248,
+        "wire": "v.1:k.project:s.P:sv.S:ck.server:c.S:h.H:e.E:t.T:r.R1:ak.assistant__agent:a.A:l.L:pk.K:n.N:ro.assistant:rb.none:rp.P:ep.P:ri.Q:ei.I:sf.chat:rm.regular:m.regular:to.bash:f.bash.exec:sh.cd4fb0976a92cf16d8468df3e82e0f9c86e6e27d5164692a8815c5ac42bf2d13"
+      },
+      "E1-R9": {
+        "raw_length": 248,
+        "wire_length": 248,
+        "wire": "v.1:k.project:s.P:sv.S:ck.server:c.S:h.H:e.E:t.T:r.R9:ak.assistant__agent:a.A:l.L:pk.K:n.N:ro.assistant:rb.none:rp.P:ep.P:ri.Q:ei.I:sf.chat:rm.regular:m.regular:to.bash:f.bash.exec:sh.cd4fb0976a92cf16d8468df3e82e0f9c86e6e27d5164692a8815c5ac42bf2d13"
+      },
+      "E1-P": {
+        "raw_length": 243,
+        "wire_length": 243,
+        "wire": "v.1:k.project:s.P:sv.S:ck.server:c.S:h.H:e.E:t.T:ak.assistant__agent:a.A:l.L:pk.K:n.N:ro.assistant:rb.none:rp.P:ep.P:ri.Q:ei.I:sf.chat:rm.regular:m.regular:to.bash:f.bash.exec:sh.cd4fb0976a92cf16d8468df3e82e0f9c86e6e27d5164692a8815c5ac42bf2d13"
+      },
+      "E2": {
+        "sh": "704972064ba2aa92ecd99cc80034fec5a33c6707a641772915f1a034f224db3d",
+        "raw_length": 261,
+        "wire_length": 85,
+        "wire": "v.1:k.application:rh.30c788ef6cb00b91a03cdbca119f50415e4bd2f8284be2efa82089e501e1fa40"
+      },
+      "E2-R9": {
+        "raw_length": 261,
+        "wire_length": 85,
+        "wire": "v.1:k.application:rh.d0a3d2b02f6ff96860513b4319887dd5a0a8b6546f7043003dc482498711247a"
+      },
+      "E2-P": {
+        "raw_length": 256,
+        "wire_length": 256,
+        "wire": "v.1:k.application:sv.S:ck.server:c.S:h.H:e.E:t.T:ak.assistant:a.A:x.X:ro.assistant:rb.required:ra.U:eb.B:ac.U:rp.P:ep.P:pf.F:pi.V:ri.Q:ei.I:sf.chat:rm.regular:m.regular:to.read:f.file.read:sh.704972064ba2aa92ecd99cc80034fec5a33c6707a641772915f1a034f224db3d"
+      },
+      "E3": {
+        "sh": "75ae1fd812338c77f037f6983ce1af877dbd1b8c271f82d9c172a93bf977dea0",
+        "raw_length": 110,
+        "wire_length": 110,
+        "wire": "v.1:k.project:s.P:l.L:to.bash:f.rule.exact:sh.75ae1fd812338c77f037f6983ce1af877dbd1b8c271f82d9c172a93bf977dea0"
+      },
+      "E3C": {
+        "sh": "75ae1fd812338c77f037f6983ce1af877dbd1b8c271f82d9c172a93bf977dea0",
+        "raw_length": 120,
+        "wire_length": 120,
+        "wire": "v.1:k.application:ck.server:c.S:to.bash:f.rule.exact:sh.75ae1fd812338c77f037f6983ce1af877dbd1b8c271f82d9c172a93bf977dea0"
+      },
+      "E4": {
+        "sh": "cd4fb0976a92cf16d8468df3e82e0f9c86e6e27d5164692a8815c5ac42bf2d13",
+        "raw_length": 443,
+        "wire_length": 81,
+        "wire": "v.1:k.project:rh.85845ed74c48c278a12b4cdcea9f456f8c7d37112211bf34eb48a269bb2b054d"
+      },
+      "E4-R9": {
+        "raw_length": 409,
+        "wire_length": 81,
+        "wire": "v.1:k.project:rh.37a631e79435646e5fc3bf8ff5077412b879d0d3e807aa71356761056a63ca4b"
+      },
+      "E4-P": {
+        "raw_length": 404,
+        "wire_length": 81,
+        "wire": "v.1:k.project:rh.0e653f058d5652bd96d84cd00cb02545c17ceb9db8c073a9d0607939dcbba041"
+      },
+      "purpose": {
+        "sh": "8a23ea4637b99e9c92fad50342066fcb8792fb820c36a0c7efcb1101808c17c8",
+        "raw_length": 248,
+        "wire_length": 248
+      },
+      "target": {
+        "sh": "a231010af7e15c8df2f93318fbbe96cc0f400ed52091ba071f696e927ce7d292",
+        "raw_length": 261,
+        "wire_length": 85
+      },
+      "action": {
+        "sh": "84fd82f0bd50349703fa7a2c9351334b84adde6ef0f5b276ef9cbf9e55e981a2",
+        "raw_length": 110,
+        "wire_length": 110
+      },
+      "kind": {
+        "sh": "75ae1fd812338c77f037f6983ce1af877dbd1b8c271f82d9c172a93bf977dea0",
+        "raw_length": 129,
+        "wire_length": 129
+      },
+      "add-root": {
+        "sh": "3052e329e95e9d2fc1a5373463731e41986fd34f42397331e756bd03cb43d0d8",
+        "raw_length": 261,
+        "wire_length": 85
+      },
+      "second-root": {
+        "sh": "13e2c74821d884acc4d6a43d124cc5915f95fe47b6b7e85c1a807a22c8b8cf81",
+        "raw_length": 261,
+        "wire_length": 85
+      },
+      "grant": {
+        "sh": "a084affd3eb1931763810aea885e6bf9a154627b61daacef1bb6533fca9106a3",
+        "raw_length": 261,
+        "wire_length": 85
+      },
+      "revision": {
+        "sh": "04f91e9f5716880145684371951cbc6c682c478face333745924a4207f82a8c2",
+        "raw_length": 261,
+        "wire_length": 85
+      },
+      "worktree": {
+        "sh": "d119f0585c12faa68fde7d119580c5317032ba08d355fedf288fa555f7671431",
+        "raw_length": 248,
+        "wire_length": 248
+      },
+      "empty": {
+        "sh": "f2b99cc4cf6102a3046e10b04e8a35c0bdc2ef7314420bf9f3282b7fa636008a",
+        "raw_length": 261,
+        "wire_length": 85,
+        "wire": "v.1:k.application:rh.9c8e017327eb1dd5978b53ab2d29e1e33e7a1ac0fbaef62726a1c47cd3b9ce75"
+      },
+      "empty-revision": {
+        "sh": "26c784e261c0a37531d57dc18753f9073537a97d36c652f59868e47a9ac6a5bf",
+        "raw_length": 261,
+        "wire_length": 85
+      },
+      "many": {
+        "sh": "c7b8fb27cf2787aa37e6c84be9626d6bec5d5b861f17538ea8f11910a41b28f0",
+        "raw_length": 248,
+        "wire_length": 248,
+        "wire": "v.1:k.project:s.P:sv.S:ck.server:c.S:h.H:e.E:t.T:r.R1:ak.assistant__agent:a.A:l.L:pk.K:n.N:ro.assistant:rb.none:rp.P:ep.P:ri.Q:ei.I:sf.chat:rm.regular:m.regular:to.bash:f.bash.exec:sh.c7b8fb27cf2787aa37e6c84be9626d6bec5d5b861f17538ea8f11910a41b28f0"
+      },
+      "many-R9": {
+        "raw_length": 248,
+        "wire_length": 248,
+        "wire": "v.1:k.project:s.P:sv.S:ck.server:c.S:h.H:e.E:t.T:r.R9:ak.assistant__agent:a.A:l.L:pk.K:n.N:ro.assistant:rb.none:rp.P:ep.P:ri.Q:ei.I:sf.chat:rm.regular:m.regular:to.bash:f.bash.exec:sh.c7b8fb27cf2787aa37e6c84be9626d6bec5d5b861f17538ea8f11910a41b28f0"
+      },
+      "many-P": {
+        "raw_length": 243,
+        "wire_length": 243,
+        "wire": "v.1:k.project:s.P:sv.S:ck.server:c.S:h.H:e.E:t.T:ak.assistant__agent:a.A:l.L:pk.K:n.N:ro.assistant:rb.none:rp.P:ep.P:ri.Q:ei.I:sf.chat:rm.regular:m.regular:to.bash:f.bash.exec:sh.c7b8fb27cf2787aa37e6c84be9626d6bec5d5b861f17538ea8f11910a41b28f0"
+      },
+      "EF": {
+        "sh": "10d27f02299ba67fb3dd409a1d27eff431ec5dcf444778c1f6aef4b73fdd234c",
+        "raw_length": 118,
+        "wire_length": 118,
+        "wire": "v.1:k.project:s.P:l.L:to.github___2a:f.rule.family:sh.10d27f02299ba67fb3dd409a1d27eff431ec5dcf444778c1f6aef4b73fdd234c"
+      }
+    }
+  },
+  "serializer": {
+    "escapes": [
+      [
+        "a:b",
+        "a_3ab"
+      ],
+      [
+        "_3a",
+        "__3a"
+      ],
+      [
+        "é",
+        "_c3_a9"
+      ],
+      [
+        "a_b",
+        "a__b"
+      ],
+      [
+        "a b",
+        "a_20b"
+      ],
+      [
+        "A.z-9",
+        "A.z-9"
+      ],
+      [
+        "\n",
+        "_0a"
+      ],
+      [
+        "~/x",
+        "_7e_2fx"
+      ]
+    ],
+    "refused_escapes": [
+      [
+        "_5f",
+        "over_escape"
+      ],
+      [
+        "_61",
+        "over_escape"
+      ],
+      [
+        "_3A",
+        "malformed_escape"
+      ],
+      [
+        "_g1",
+        "malformed_escape"
+      ],
+      [
+        "_3",
+        "malformed_escape"
+      ],
+      [
+        "_c3",
+        "malformed_utf8"
+      ],
+      [
+        "a b",
+        "malformed_escape"
+      ],
+      [
+        "",
+        "empty_member"
+      ],
+      [
+        "é",
+        "malformed_escape"
+      ],
+      [
+        "_ed_a0_80",
+        "malformed_utf8"
+      ]
+    ]
+  },
+  "web": {
+    "hosts": [
+      "https://docs.example.com",
+      "https://example.org",
+      "https://other.example.com",
+      "https://example.net"
+    ],
+    "domains": {
+      "https://docs.example.com": "example.com",
+      "https://example.org": "example.org",
+      "https://other.example.com": "example.com",
+      "https://example.net": "example.net"
+    },
+    "args": {
+      "websearch": [
+        [
+          "max_results",
+          [
+            "i",
+            "8"
+          ]
+        ],
+        [
+          "sources",
+          [
+            "list",
+            [
+              [
+                "s",
+                "web"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "webcrawl": [
+        [
+          "max_depth",
+          [
+            "i",
+            "2"
+          ]
+        ],
+        [
+          "max_pages",
+          [
+            "i",
+            "25"
+          ]
+        ],
+        [
+          "same_origin_only",
+          [
+            "b",
+            "true"
+          ]
+        ]
+      ],
+      "webextract": [],
+      "webfetch": [
+        [
+          "pdf_mode",
+          [
+            "s",
+            "auto"
+          ]
+        ]
+      ],
+      "webmap": [],
+      "batch": [
+        [
+          "concurrency",
+          [
+            "i",
+            "3"
+          ]
+        ],
+        [
+          "continue_on_error",
+          [
+            "b",
+            "true"
+          ]
+        ]
+      ]
+    },
+    "batch_only_arguments": [
+      "concurrency",
+      "continue_on_error"
+    ],
+    "host_scoped_read_actions": [
+      "navigate",
+      "back",
+      "reload",
+      "snapshot",
+      "screenshot",
+      "console",
+      "network"
+    ],
+    "classified_non_read_actions": [
+      "click",
+      "type",
+      "fill_form",
+      "select_option",
+      "open_tab",
+      "select_tab",
+      "close_tab",
+      "upload_file",
+      "handle_dialog",
+      "set_viewport"
+    ],
+    "classification_sources": [
+      "Plans/Tools.md:744",
+      "Plans/Permissions_System.md PS-078",
+      "Plans/web_operation_contracts.schema.json BrowserActionInput"
+    ],
+    "open_high_batchweb": {
+      "requirement": "Batch coverage requires an affirmative owner classification of the full current effect, ordered browser actions included, as a host-scoped read. Any non-read or unclassified effect is refused batch coverage and keeps its normal authority checks; the browser action tier stays an independent dispatch requirement.",
+      "non_read_actions": [
+        {
+          "action_type": "upload_file",
+          "file_refs": [
+            "file-ref-1"
+          ]
+        }
+      ],
+      "read_actions": [
+        {
+          "action_type": "navigate",
+          "url": "/next/page"
+        },
+        {
+          "action_type": "snapshot"
+        }
+      ],
+      "unclassified_actions": [
+        {
+          "action_type": "scroll"
+        }
+      ],
+      "off_host_actions": [
+        {
+          "action_type": "navigate",
+          "url": "https://example.net/elsewhere"
+        }
+      ]
+    }
+  },
+  "legacy": {
+    "cases": [
+      {
+        "name": "tools family allow, narrower deny",
+        "source": "[tools]\n\"github_*\"=\"allow\"\ngithub_delete=\"deny\"\nedit=\"ask\"",
+        "probes": [
+          [
+            "github_issues",
+            "",
+            "allow"
+          ],
+          [
+            "github_delete",
+            "",
+            "deny"
+          ],
+          [
+            "edit",
+            "",
+            "ask"
+          ]
+        ]
+      },
+      {
+        "name": "edit to ask",
+        "source": "[tools]\n\"github_*\"=\"ask\"\ngithub_delete=\"deny\"\nedit=\"ask\"",
+        "probes": [
+          [
+            "github_issues",
+            "",
+            "ask"
+          ],
+          [
+            "github_delete",
+            "",
+            "deny"
+          ],
+          [
+            "edit",
+            "",
+            "ask"
+          ]
+        ]
+      },
+      {
+        "name": "bash shorthand",
+        "source": "[bash]\n\"*\"=\"ask\"\n\"git *\"=\"allow\"\n\"rm *\"=\"deny\"",
+        "probes": [
+          [
+            "bash",
+            "git",
+            "allow"
+          ],
+          [
+            "bash",
+            "git status",
+            "allow"
+          ],
+          [
+            "bash",
+            "rm x",
+            "deny"
+          ],
+          [
+            "bash",
+            "other",
+            "ask"
+          ]
+        ]
+      },
+      {
+        "name": "ordered tools.bash",
+        "source": "[tools.bash]\n\"*\"=\"ask\"\n\"git *\"=\"allow\"\n\"rm *\"=\"deny\"",
+        "probes": [
+          [
+            "bash",
+            "git",
+            "allow"
+          ],
+          [
+            "bash",
+            "git status",
+            "allow"
+          ],
+          [
+            "bash",
+            "rm x",
+            "deny"
+          ],
+          [
+            "bash",
+            "other",
+            "ask"
+          ]
+        ]
+      },
+      {
+        "name": "ordered tools.read",
+        "source": "[tools.read]\n\"*\"=\"allow\"\n\"private?\"=\"deny\"",
+        "probes": [
+          [
+            "read",
+            "private1",
+            "deny"
+          ],
+          [
+            "read",
+            "public",
+            "allow"
+          ]
+        ]
+      },
+      {
+        "name": "env example last match",
+        "source": "[tools.read]\n\"*.env.*\"=\"deny\"\n\"*.env.example\"=\"allow\"",
+        "probes": [
+          [
+            "read",
+            "a.env.example",
+            "allow"
+          ],
+          [
+            "read",
+            "a.env.local",
+            "deny"
+          ]
+        ]
+      }
+    ]
+  },
+  "guards": {
+    "defaults": {
+      "doom_loop": {
+        "action": "ask",
+        "threshold": 3
+      },
+      "external_directory": {
+        "action": "ask",
+        "allowlist": []
+      },
+      "external_publish_side_effect": {
+        "action": "ask"
+      }
+    },
+    "cases": [
+      {
+        "name": "scalar ask",
+        "source": "[guards]\ndoom_loop=\"ask\"\nexternal_directory=\"ask\"\nexternal_publish_side_effect=\"ask\"",
+        "expected": {
+          "doom_loop": {
+            "action": "ask",
+            "threshold": 3
+          },
+          "external_directory": {
+            "action": "ask",
+            "allowlist": []
+          },
+          "external_publish_side_effect": {
+            "action": "ask"
+          }
+        }
+      },
+      {
+        "name": "options only keep the default ask",
+        "source": "[guards.doom_loop]\nthreshold=3\n[guards.external_directory]\nallowlist=[\"~/docs/**\"]",
+        "home": "/home/owner",
+        "expected": {
+          "doom_loop": {
+            "action": "ask",
+            "threshold": 3
+          },
+          "external_directory": {
+            "action": "ask",
+            "allowlist": [
+              "/home/owner/docs/**"
+            ]
+          },
+          "external_publish_side_effect": {
+            "action": "ask"
+          }
+        }
+      },
+      {
+        "name": "threshold four",
+        "source": "[guards.doom_loop]\nthreshold=4",
+        "expected": {
+          "doom_loop": {
+            "action": "ask",
+            "threshold": 4
+          },
+          "external_directory": {
+            "action": "ask",
+            "allowlist": []
+          },
+          "external_publish_side_effect": {
+            "action": "ask"
+          }
+        }
+      },
+      {
+        "name": "mid-pattern tilde stays literal",
+        "source": "[guards.external_directory]\nallowlist=[\"/srv/~cache/**\"]",
+        "home": "/home/owner",
+        "expected": {
+          "doom_loop": {
+            "action": "ask",
+            "threshold": 3
+          },
+          "external_directory": {
+            "action": "ask",
+            "allowlist": [
+              "/srv/~cache/**"
+            ]
+          },
+          "external_publish_side_effect": {
+            "action": "ask"
+          }
+        }
+      }
+    ]
+  },
+  "owner_vectors": {
+    "defaults": {},
+    "scope_cases": [
+      {
+        "name": "pre-UUID and UUID owner records",
+        "rules": [
+          {
+            "id": "rule-a",
+            "selector": "github_*",
+            "pattern": null,
+            "action": "allow",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          },
+          {
+            "id": "123e4567-e89b-42d3-a456-426614174000",
+            "selector": "github_*",
+            "pattern": null,
+            "action": "allow",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          }
+        ],
+        "probes": [
+          {
+            "name": "github_issues",
+            "context": {
+              "project": "P"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "github_issues"
+            },
+            "expected": {
+              "decision": "allow",
+              "rule": "123e4567-e89b-42d3-a456-426614174000"
+            }
+          }
+        ]
+      },
+      {
+        "name": "scope overrides deny only within their coverage",
+        "rules": [
+          {
+            "id": "lane-deny",
+            "selector": "bash",
+            "pattern": null,
+            "action": "deny",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "lane",
+              "project": "P",
+              "lane": "L"
+            }
+          },
+          {
+            "id": "seam-deny",
+            "selector": "edit",
+            "pattern": null,
+            "action": "deny",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "seam",
+              "project": "P",
+              "seam": "M"
+            }
+          },
+          {
+            "id": "package-deny",
+            "selector": "read",
+            "pattern": null,
+            "action": "deny",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "package",
+              "project": "P",
+              "package": "K"
+            }
+          },
+          {
+            "id": "project-deny",
+            "selector": "webfetch",
+            "pattern": null,
+            "action": "deny",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          },
+          {
+            "id": "computer-deny",
+            "selector": "docker",
+            "pattern": null,
+            "action": "deny",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "computer",
+              "computer_kind": "server",
+              "computer_id": "S"
+            }
+          },
+          {
+            "id": "everywhere-deny",
+            "selector": "kubectl",
+            "pattern": null,
+            "action": "deny",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "everywhere"
+            }
+          }
+        ],
+        "probes": [
+          {
+            "name": "lane inside",
+            "context": {
+              "project": "P",
+              "lane": "L"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "deny",
+              "rule": "lane-deny"
+            }
+          },
+          {
+            "name": "lane outside",
+            "context": {
+              "project": "P",
+              "lane": "L2"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "seam inside",
+            "context": {
+              "project": "P",
+              "seam": "M"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "edit"
+            },
+            "expected": {
+              "decision": "deny",
+              "rule": "seam-deny"
+            }
+          },
+          {
+            "name": "seam outside",
+            "context": {
+              "project": "P"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "edit"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "package inside",
+            "context": {
+              "project": "P",
+              "package": "K"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "read"
+            },
+            "expected": {
+              "decision": "deny",
+              "rule": "package-deny"
+            }
+          },
+          {
+            "name": "package outside",
+            "context": {
+              "project": "P",
+              "package": "K2"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "read"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "Project inside",
+            "context": {
+              "project": "P"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "webfetch"
+            },
+            "expected": {
+              "decision": "deny",
+              "rule": "project-deny"
+            }
+          },
+          {
+            "name": "Project outside",
+            "context": {
+              "project": "Q"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "webfetch"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "tagged Computer inside",
+            "context": {
+              "computer_kind": "server",
+              "computer_id": "S"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "docker"
+            },
+            "expected": {
+              "decision": "deny",
+              "rule": "computer-deny"
+            }
+          },
+          {
+            "name": "tagged Computer other kind",
+            "context": {
+              "computer_kind": "execution_host",
+              "computer_id": "S"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "docker"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "legacy global normalized to Everywhere",
+            "context": {
+              "project": "Q"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "kubectl"
+            },
+            "expected": {
+              "decision": "deny",
+              "rule": "everywhere-deny"
+            }
+          }
+        ]
+      },
+      {
+        "name": "lane beats Project",
+        "rules": [
+          {
+            "id": "lane-allow",
+            "selector": "bash",
+            "pattern": null,
+            "action": "allow",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "lane",
+              "project": "P",
+              "lane": "L"
+            }
+          },
+          {
+            "id": "project-deny",
+            "selector": "bash",
+            "pattern": null,
+            "action": "deny",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          }
+        ],
+        "probes": [
+          {
+            "name": "lane allow",
+            "context": {
+              "project": "P",
+              "lane": "L"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "allow",
+              "rule": "lane-allow"
+            }
+          },
+          {
+            "name": "Project deny elsewhere",
+            "context": {
+              "project": "P",
+              "lane": "L2"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "deny",
+              "rule": "project-deny"
+            }
+          }
+        ]
+      },
+      {
+        "name": "unmappable family allow asks visibly",
+        "rules": [
+          {
+            "id": "u-allow",
+            "selector": "github_*",
+            "pattern": null,
+            "action": "allow",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "mappable": false
+          }
+        ],
+        "probes": [
+          {
+            "name": "github_issues",
+            "context": {
+              "project": "P"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "github_issues"
+            },
+            "expected": {
+              "decision": "ask",
+              "visible": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "unmappable deny keeps denying",
+        "rules": [
+          {
+            "id": "u-deny",
+            "selector": "github_*",
+            "pattern": null,
+            "action": "deny",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "mappable": false
+          },
+          {
+            "id": "lane-allow",
+            "selector": "github_issues",
+            "pattern": null,
+            "action": "allow",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "lane",
+              "project": "P",
+              "lane": "L"
+            }
+          }
+        ],
+        "probes": [
+          {
+            "name": "over a narrower allow",
+            "context": {
+              "project": "P",
+              "lane": "L"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "github_issues"
+            },
+            "expected": {
+              "decision": "deny",
+              "visible": true
+            }
+          },
+          {
+            "name": "every family match",
+            "context": {
+              "project": "P"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "github_pull_requests"
+            },
+            "expected": {
+              "decision": "deny",
+              "visible": true
+            }
+          },
+          {
+            "name": "outside the family",
+            "context": {
+              "project": "P"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "gitlab_issues"
+            },
+            "expected": {
+              "decision": "ask",
+              "visible": false
+            }
+          }
+        ]
+      },
+      {
+        "name": "unbounded deny",
+        "rules": [
+          {
+            "id": "unbounded",
+            "selector": "[unparsed",
+            "pattern": null,
+            "action": "deny",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "mappable": false,
+            "bounded": false
+          },
+          {
+            "id": "ok-allow",
+            "selector": "github_issues",
+            "pattern": null,
+            "action": "allow",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "P"
+            }
+          }
+        ],
+        "probes": [
+          {
+            "name": "previously matched tool",
+            "context": {
+              "project": "P"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "github_issues"
+            },
+            "expected": {
+              "decision": "deny",
+              "visible": true
+            }
+          },
+          {
+            "name": "unrelated tool in scope",
+            "context": {
+              "project": "P"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "edit"
+            },
+            "expected": {
+              "decision": "deny",
+              "visible": true
+            }
+          },
+          {
+            "name": "outside the owner scope",
+            "context": {
+              "project": "Q"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "github_issues"
+            },
+            "expected": {
+              "decision": "ask",
+              "visible": false
+            }
+          }
+        ]
+      },
+      {
+        "name": "repository loosening held until reaccepted",
+        "rules": [
+          {
+            "id": "repo-rule",
+            "selector": "bash",
+            "pattern": null,
+            "action": "allow",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "revision": "4",
+            "accepted": {
+              "action": "deny",
+              "revision": "3"
+            }
+          }
+        ],
+        "probes": [
+          {
+            "name": "held",
+            "context": {
+              "project": "P"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "deny",
+              "visible": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "repository loosening reaccepted",
+        "rules": [
+          {
+            "id": "repo-rule",
+            "selector": "bash",
+            "pattern": null,
+            "action": "allow",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "revision": "4",
+            "accepted": {
+              "action": "allow",
+              "revision": "4"
+            }
+          }
+        ],
+        "probes": [
+          {
+            "name": "reaccepted",
+            "context": {
+              "project": "P"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "allow",
+              "visible": false
+            }
+          }
+        ]
+      }
+    ],
+    "persona": {
+      "before": {
+        "owner": "persona:reviewer",
+        "edition": "1",
+        "revision": "5",
+        "selected": "reviewer",
+        "profiles": {
+          "reviewer": {
+            "rules": [
+              {
+                "selector": "edit",
+                "pattern": null,
+                "action": "ask",
+                "namespace": [
+                  "tools"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "after_removal": {
+        "owner": "persona:reviewer",
+        "edition": "1",
+        "revision": "6",
+        "selected": "reviewer",
+        "profiles": {}
+      }
+    },
+    "revoke_store": {
+      "revision": 7,
+      "rules": [
+        {
+          "id": "rule-a",
+          "scope": {
+            "level": "project",
+            "project": "P"
+          },
+          "key": "v.1:k.project:s.P:l.L:to.github___2a:f.rule.family:sh.10d27f02299ba67fb3dd409a1d27eff431ec5dcf444778c1f6aef4b73fdd234c",
+          "live": true
+        },
+        {
+          "id": "rule-b",
+          "scope": {
+            "level": "project",
+            "project": "P"
+          },
+          "key": "v.1:k.project:s.P:l.L:to.github___2a:f.rule.family:sh.10d27f02299ba67fb3dd409a1d27eff431ec5dcf444778c1f6aef4b73fdd234c",
+          "live": true
+        },
+        {
+          "id": "123e4567-e89b-42d3-a456-426614174000",
+          "scope": {
+            "level": "project",
+            "project": "P"
+          },
+          "key": "v.1:k.project:s.P:l.L:to.github__issues:f.rule.exact:sh.642fb0c6a12811da16120c7c06ac0a4b3e81f460af4524a4ac2d4319632d4615",
+          "live": true
+        }
+      ]
+    },
+    "revoke_cases": [
+      {
+        "name": "ambiguous selector writes nothing",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "selector": "v.1:k.project:s.P:l.L:to.github___2a:f.rule.family:sh.10d27f02299ba67fb3dd409a1d27eff431ec5dcf444778c1f6aef4b73fdd234c",
+            "expected_revision": 7
+          }
+        ],
+        "expected": {
+          "refused": "ambiguous",
+          "ids": [
+            "rule-a",
+            "rule-b"
+          ]
+        },
+        "live_after": [
+          "rule-a",
+          "rule-b",
+          "123e4567-e89b-42d3-a456-426614174000"
+        ]
+      },
+      {
+        "name": "explicit ID revokes only that rule",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "selector": "v.1:k.project:s.P:l.L:to.github___2a:f.rule.family:sh.10d27f02299ba67fb3dd409a1d27eff431ec5dcf444778c1f6aef4b73fdd234c",
+            "id": "rule-a",
+            "expected_revision": 7
+          }
+        ],
+        "expected": {
+          "revoked": "rule-a"
+        },
+        "live_after": [
+          "rule-b",
+          "123e4567-e89b-42d3-a456-426614174000"
+        ]
+      },
+      {
+        "name": "explicit ID with a conflicting selector",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "selector": "v.1:k.project:s.P:l.L:to.github__issues:f.rule.exact:sh.642fb0c6a12811da16120c7c06ac0a4b3e81f460af4524a4ac2d4319632d4615",
+            "id": "rule-a",
+            "expected_revision": 7
+          }
+        ],
+        "expected": {
+          "refused": "selector_id_mismatch"
+        },
+        "live_after": [
+          "rule-a",
+          "rule-b",
+          "123e4567-e89b-42d3-a456-426614174000"
+        ]
+      },
+      {
+        "name": "zero matches",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "selector": "v.1:k.project:s.P:l.L:to.github__delete:f.rule.exact:sh.46d7df933afb578330d7b011e33bea9d10c830d363e62385048082e1d14458c9",
+            "expected_revision": 7
+          }
+        ],
+        "expected": {
+          "refused": "no_match"
+        },
+        "live_after": [
+          "rule-a",
+          "rule-b",
+          "123e4567-e89b-42d3-a456-426614174000"
+        ]
+      },
+      {
+        "name": "one match",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "id": "rule-a",
+            "expected_revision": 7
+          },
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "selector": "v.1:k.project:s.P:l.L:to.github___2a:f.rule.family:sh.10d27f02299ba67fb3dd409a1d27eff431ec5dcf444778c1f6aef4b73fdd234c",
+            "expected_revision": 8
+          }
+        ],
+        "expected": {
+          "revoked": "rule-b"
+        },
+        "live_after": [
+          "123e4567-e89b-42d3-a456-426614174000"
+        ]
+      },
+      {
+        "name": "wrong scope",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "Q"
+            },
+            "selector": "v.1:k.project:s.P:l.L:to.github___2a:f.rule.family:sh.10d27f02299ba67fb3dd409a1d27eff431ec5dcf444778c1f6aef4b73fdd234c",
+            "expected_revision": 7
+          }
+        ],
+        "expected": {
+          "refused": "no_match"
+        },
+        "live_after": [
+          "rule-a",
+          "rule-b",
+          "123e4567-e89b-42d3-a456-426614174000"
+        ]
+      },
+      {
+        "name": "stale CAS even when another rule now matches uniquely",
+        "steps": [
+          {
+            "mutate": {
+              "id": "rule-a",
+              "set": {
+                "live": false
+              }
+            }
+          },
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "selector": "v.1:k.project:s.P:l.L:to.github___2a:f.rule.family:sh.10d27f02299ba67fb3dd409a1d27eff431ec5dcf444778c1f6aef4b73fdd234c",
+            "expected_revision": 7
+          }
+        ],
+        "expected": {
+          "refused": "stale_selection"
+        },
+        "live_after": [
+          "rule-b",
+          "123e4567-e89b-42d3-a456-426614174000"
+        ]
+      },
+      {
+        "name": "retry keeps the original choice",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "id": "rule-a",
+            "expected_revision": 7,
+            "idempotency": "op-1"
+          },
+          {
+            "mutate": {
+              "id": "123e4567-e89b-42d3-a456-426614174000",
+              "set": {
+                "live": true
+              }
+            }
+          },
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "selector": "v.1:k.project:s.P:l.L:to.github___2a:f.rule.family:sh.10d27f02299ba67fb3dd409a1d27eff431ec5dcf444778c1f6aef4b73fdd234c",
+            "expected_revision": 9,
+            "idempotency": "op-1"
+          }
+        ],
+        "expected": {
+          "revoked": "rule-a"
+        },
+        "live_after": [
+          "rule-b",
+          "123e4567-e89b-42d3-a456-426614174000"
+        ]
+      },
+      {
+        "name": "UUID revoke keeps legacy IDs",
+        "steps": [
+          {
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "id": "123e4567-e89b-42d3-a456-426614174000",
+            "expected_revision": 7
+          }
+        ],
+        "expected": {
+          "revoked": "123e4567-e89b-42d3-a456-426614174000"
+        },
+        "live_after": [
+          "rule-a",
+          "rule-b"
+        ]
+      }
+    ]
+  },
+  "durable_levels": {
+    "valid": [
+      {
+        "name": "lane-qualified Project rule",
+        "level": "always_project",
+        "scope": {
+          "project": "P",
+          "lane": "L"
+        },
+        "selector": "bash",
+        "expected_prefix": "v.1:k.project:s.P:l.L:to.bash:f.rule.exact"
+      },
+      {
+        "name": "Project-wide rule",
+        "level": "always_project",
+        "scope": {
+          "project": "P"
+        },
+        "selector": "bash",
+        "expected_prefix": "v.1:k.project:s.P:to.bash:f.rule.exact"
+      },
+      {
+        "name": "package and seam rule",
+        "level": "always_project",
+        "scope": {
+          "project": "P",
+          "package": "K",
+          "seam": "M"
+        },
+        "selector": "bash",
+        "expected_prefix": "v.1:k.project:s.P:pk.K:sm.M:to.bash:f.rule.exact"
+      },
+      {
+        "name": "Computer rule created from a Project",
+        "level": "always_computer",
+        "scope": {
+          "computer_kind": "server",
+          "computer_id": "S",
+          "project": "P"
+        },
+        "selector": "bash",
+        "expected_prefix": "v.1:k.application:ck.server:c.S:to.bash:f.rule.exact"
+      },
+      {
+        "name": "Computer rule at a Host and Environment",
+        "level": "always_computer",
+        "scope": {
+          "computer_kind": "execution_host",
+          "computer_id": "X",
+          "host": "H",
+          "environment": "E"
+        },
+        "selector": "bash",
+        "expected_prefix": "v.1:k.application:ck.execution__host:c.X:h.H:e.E:to.bash:f.rule.exact"
+      },
+      {
+        "name": "Everywhere rule",
+        "level": "always_everywhere",
+        "scope": {},
+        "selector": "bash",
+        "expected_prefix": "v.1:k.application:to.bash:f.rule.exact"
+      },
+      {
+        "name": "legacy global normalized to Everywhere",
+        "level": "legacy_global",
+        "scope": {},
+        "selector": "bash",
+        "expected_prefix": "v.1:k.application:to.bash:f.rule.exact"
+      },
+      {
+        "name": "family selector",
+        "level": "always_project",
+        "scope": {
+          "project": "P"
+        },
+        "selector": "github_*",
+        "expected_prefix": "v.1:k.project:s.P:to.github___2a:f.rule.family"
+      }
+    ],
+    "refused": [
+      {
+        "name": "Everywhere path pattern",
+        "level": "always_everywhere",
+        "scope": {},
+        "selector": "read",
+        "pattern": "~/secrets/**",
+        "code": "everywhere_path_pattern"
+      },
+      {
+        "name": "Everywhere with a Project",
+        "level": "always_everywhere",
+        "scope": {
+          "project": "P"
+        },
+        "selector": "bash",
+        "code": "everywhere_scope_qualifier"
+      },
+      {
+        "name": "rule with a thread",
+        "level": "always_project",
+        "scope": {
+          "project": "P",
+          "thread": "T"
+        },
+        "selector": "bash",
+        "code": "transient_member_on_rule"
+      },
+      {
+        "name": "rule with an account",
+        "level": "always_computer",
+        "scope": {
+          "computer_kind": "server",
+          "computer_id": "S",
+          "account": "U"
+        },
+        "selector": "bash",
+        "code": "transient_member_on_rule"
+      },
+      {
+        "name": "Computer rule without a Computer",
+        "level": "always_computer",
+        "scope": {
+          "computer_kind": "server"
+        },
+        "selector": "bash",
+        "code": "computer_level_without_computer"
+      },
+      {
+        "name": "Project rule without a Project",
+        "level": "always_project",
+        "scope": {},
+        "selector": "bash",
+        "code": "project_level_without_project"
+      },
+      {
+        "name": "session is not a durable level",
+        "level": "session",
+        "scope": {},
+        "selector": "bash",
+        "code": "unknown_level"
+      }
+    ]
+  },
+  "sessions": {
+    "cases": [
+      {
+        "name": "same chat next run",
+        "fresh_members": {
+          "r": "R9"
+        },
+        "expected": "reuse"
+      },
+      {
+        "name": "same run",
+        "expected": "reuse"
+      },
+      {
+        "name": "missing custody",
+        "fresh_members": {
+          "r": "R9"
+        },
+        "custody": [
+          "delete_grant_evidence"
+        ],
+        "expected": "custody_missing"
+      },
+      {
+        "name": "mismatched custody",
+        "custody": [
+          "corrupt_grant_digest"
+        ],
+        "expected": "custody_mismatch"
+      },
+      {
+        "name": "wrong owner",
+        "custody": [
+          "wrong_owner"
+        ],
+        "expected": "wrong_owner"
+      },
+      {
+        "name": "valid key with the wrong map",
+        "custody": [
+          "swap_grant_map"
+        ],
+        "expected": "key_map_mismatch"
+      },
+      {
+        "name": "changed target",
+        "fresh_members": {
+          "r": "R9"
+        },
+        "subject_edits": [
+          {
+            "kind": "fresh_target",
+            "value": [
+              "process",
+              "/bin/bash"
+            ]
+          }
+        ],
+        "expected": "key_mismatch"
+      },
+      {
+        "name": "lease drift",
+        "fresh": {
+          "lease": "lease-2"
+        },
+        "expected": "lease_drift"
+      },
+      {
+        "name": "retry drift",
+        "fresh": {
+          "lineage": "lineage-2"
+        },
+        "expected": "retry_drift"
+      },
+      {
+        "name": "restart",
+        "fresh": {
+          "epoch": 2
+        },
+        "fresh_members": {
+          "r": "R9"
+        },
+        "expected": "restart"
+      },
+      {
+        "name": "session ended",
+        "grant": {
+          "live": false
+        },
+        "expected": "session_ended"
+      },
+      {
+        "name": "other chat session",
+        "fresh": {
+          "chat": "chat-2"
+        },
+        "fresh_members": {
+          "r": "R9"
+        },
+        "expected": "key_mismatch"
+      },
+      {
+        "name": "parallel lane",
+        "fresh_members": {
+          "r": "R9",
+          "l": "L2"
+        },
+        "expected": "key_mismatch"
+      },
+      {
+        "name": "crossed account",
+        "fresh_members": {
+          "r": "R9",
+          "rb": "required",
+          "ra": "U2",
+          "eb": "B",
+          "ac": "U2"
+        },
+        "expected": "key_mismatch"
+      },
+      {
+        "name": "requested-only account change",
+        "grant_members": {
+          "rb": "required",
+          "ra": "U",
+          "eb": "B",
+          "ac": "U"
+        },
+        "fresh_members": {
+          "r": "R9",
+          "rb": "required",
+          "ra": "U2",
+          "eb": "B",
+          "ac": "U"
+        },
+        "expected": "key_mismatch"
+      },
+      {
+        "name": "once has no projection",
+        "grant": {
+          "level": "once"
+        },
+        "fresh_members": {
+          "r": "R9"
+        },
+        "expected": "key_mismatch"
+      },
+      {
+        "name": "root reordering",
+        "fresh_members": {
+          "r": "R9"
+        },
+        "subject_edits": [
+          {
+            "kind": "extra_root",
+            "value": {
+              "grant": [
+                "H",
+                "E",
+                "z",
+                "e0535b07ec672a529c84ff3052bd6bc5f4aea0a0eede044575e487f0d57ff66f",
+                "gz",
+                "chat_folder",
+                "2",
+                "change"
+              ],
+              "fresh": [
+                "H",
+                "E",
+                "z",
+                "e0535b07ec672a529c84ff3052bd6bc5f4aea0a0eede044575e487f0d57ff66f",
+                "gz",
+                "chat_folder",
+                "2",
+                "change"
+              ],
+              "reverse": true
+            }
+          }
+        ],
+        "expected": "reuse"
+      },
+      {
+        "name": "grant drift",
+        "fresh_members": {
+          "r": "R9"
+        },
+        "subject_edits": [
+          {
+            "kind": "extra_root",
+            "value": {
+              "grant": [
+                "H",
+                "E",
+                "z",
+                "e0535b07ec672a529c84ff3052bd6bc5f4aea0a0eede044575e487f0d57ff66f",
+                "gz",
+                "chat_folder",
+                "2",
+                "change"
+              ],
+              "fresh": [
+                "H",
+                "E",
+                "z",
+                "e0535b07ec672a529c84ff3052bd6bc5f4aea0a0eede044575e487f0d57ff66f",
+                "gz",
+                "chat_folder",
+                "3",
+                "change"
+              ]
+            }
+          }
+        ],
+        "expected": "key_mismatch"
+      },
+      {
+        "name": "approval target ref drift",
+        "fresh": {
+          "target_ref": "target-2"
+        },
+        "expected": "target_mismatch"
+      },
+      {
+        "name": "mode drift",
+        "fresh_members": {
+          "r": "R9",
+          "m": "plan"
+        },
+        "expected": "key_mismatch"
+      }
+    ]
+  },
+  "admission": {
+    "producers": {
+      "typed_application_chat": {
+        "required": [
+          "k",
+          "sv",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "t",
+          "r",
+          "ak",
+          "a",
+          "ro",
+          "sf",
+          "rm",
+          "m",
+          "to",
+          "f",
+          "sh"
+        ],
+        "conditional": [
+          "x",
+          "rb",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "rp",
+          "ep",
+          "pf",
+          "pi",
+          "ri",
+          "ei",
+          "hr",
+          "th",
+          "up"
+        ]
+      },
+      "project_blocked_tool": {
+        "required": [
+          "k",
+          "s",
+          "ak",
+          "a",
+          "r",
+          "n",
+          "to",
+          "f",
+          "sh"
+        ],
+        "conditional": [
+          "sv",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "t",
+          "x",
+          "l",
+          "pk",
+          "sm",
+          "ro",
+          "rb",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "rp",
+          "ep",
+          "pf",
+          "pi",
+          "ri",
+          "ei",
+          "hr",
+          "th",
+          "up",
+          "sf",
+          "rm",
+          "m"
+        ]
+      },
+      "executor_unit": {
+        "required": [
+          "k",
+          "s",
+          "ak",
+          "a",
+          "r",
+          "n",
+          "ro",
+          "rb",
+          "f",
+          "sh"
+        ],
+        "conditional": [
+          "sv",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "t",
+          "x",
+          "l",
+          "pk",
+          "sm",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "rp",
+          "ep",
+          "pf",
+          "pi",
+          "ri",
+          "ei",
+          "hr",
+          "th",
+          "up",
+          "sf",
+          "rm",
+          "m",
+          "to"
+        ]
+      },
+      "durable_rule": {
+        "required": [
+          "k",
+          "to",
+          "f",
+          "sh"
+        ],
+        "conditional": [
+          "s",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "l",
+          "pk",
+          "sm"
+        ]
+      }
+    },
+    "cases": [
+      {
+        "name": "E2 typed chat with proved absences",
+        "producer": "typed_application_chat",
+        "supplied": [
+          "a",
+          "ac",
+          "ak",
+          "c",
+          "ck",
+          "e",
+          "eb",
+          "ei",
+          "ep",
+          "f",
+          "h",
+          "k",
+          "m",
+          "pf",
+          "pi",
+          "r",
+          "ra",
+          "rb",
+          "ri",
+          "rm",
+          "ro",
+          "rp",
+          "sf",
+          "sv",
+          "t",
+          "to",
+          "x",
+          "sh"
+        ],
+        "proved_absent": [
+          "ap",
+          "hr",
+          "th",
+          "up"
+        ],
+        "expected": "admitted"
+      },
+      {
+        "name": "typed chat missing thread",
+        "producer": "typed_application_chat",
+        "supplied": [
+          "a",
+          "ac",
+          "ak",
+          "c",
+          "ck",
+          "e",
+          "eb",
+          "ei",
+          "ep",
+          "f",
+          "h",
+          "k",
+          "m",
+          "pf",
+          "pi",
+          "r",
+          "ra",
+          "rb",
+          "ri",
+          "rm",
+          "ro",
+          "rp",
+          "sf",
+          "sv",
+          "to",
+          "x",
+          "sh"
+        ],
+        "proved_absent": [
+          "ap",
+          "hr",
+          "th",
+          "up"
+        ],
+        "expected": "mandatory_member_missing"
+      },
+      {
+        "name": "typed chat unproved absence",
+        "producer": "typed_application_chat",
+        "supplied": [
+          "a",
+          "ac",
+          "ak",
+          "c",
+          "ck",
+          "e",
+          "eb",
+          "ei",
+          "ep",
+          "f",
+          "h",
+          "k",
+          "m",
+          "pf",
+          "pi",
+          "r",
+          "ra",
+          "rb",
+          "ri",
+          "rm",
+          "ro",
+          "rp",
+          "sf",
+          "sv",
+          "t",
+          "to",
+          "x",
+          "sh"
+        ],
+        "proved_absent": [
+          "hr",
+          "th",
+          "up"
+        ],
+        "expected": "applicability_unknown"
+      },
+      {
+        "name": "typed chat with a synthetic node",
+        "producer": "typed_application_chat",
+        "supplied": [
+          "a",
+          "ac",
+          "ak",
+          "c",
+          "ck",
+          "e",
+          "eb",
+          "ei",
+          "ep",
+          "f",
+          "h",
+          "k",
+          "m",
+          "pf",
+          "pi",
+          "r",
+          "ra",
+          "rb",
+          "ri",
+          "rm",
+          "ro",
+          "rp",
+          "sf",
+          "sv",
+          "t",
+          "to",
+          "x",
+          "sh",
+          "n"
+        ],
+        "proved_absent": [
+          "ap",
+          "hr",
+          "th",
+          "up"
+        ],
+        "expected": "member_not_applicable"
+      },
+      {
+        "name": "typed chat absence contradicted",
+        "producer": "typed_application_chat",
+        "supplied": [
+          "a",
+          "ac",
+          "ak",
+          "c",
+          "ck",
+          "e",
+          "eb",
+          "ei",
+          "ep",
+          "f",
+          "h",
+          "k",
+          "m",
+          "pf",
+          "pi",
+          "r",
+          "ra",
+          "rb",
+          "ri",
+          "rm",
+          "ro",
+          "rp",
+          "sf",
+          "sv",
+          "t",
+          "to",
+          "x",
+          "sh"
+        ],
+        "proved_absent": [
+          "ap",
+          "hr",
+          "th",
+          "up",
+          "x"
+        ],
+        "expected": "contradictory_applicability"
+      },
+      {
+        "name": "Executor none binding without thread or tool",
+        "producer": "executor_unit",
+        "supplied": [
+          "k",
+          "s",
+          "ak",
+          "a",
+          "r",
+          "n",
+          "ro",
+          "rb",
+          "f",
+          "sh"
+        ],
+        "proved_absent": [
+          "sv",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "t",
+          "x",
+          "l",
+          "pk",
+          "sm",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "rp",
+          "ep",
+          "pf",
+          "pi",
+          "ri",
+          "ei",
+          "hr",
+          "th",
+          "up",
+          "sf",
+          "rm",
+          "m",
+          "to"
+        ],
+        "expected": "admitted"
+      },
+      {
+        "name": "Executor missing role",
+        "producer": "executor_unit",
+        "supplied": [
+          "k",
+          "s",
+          "ak",
+          "a",
+          "r",
+          "n",
+          "rb",
+          "f",
+          "sh"
+        ],
+        "proved_absent": [
+          "sv",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "t",
+          "x",
+          "l",
+          "pk",
+          "sm",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "rp",
+          "ep",
+          "pf",
+          "pi",
+          "ri",
+          "ei",
+          "hr",
+          "th",
+          "up",
+          "sf",
+          "rm",
+          "m",
+          "to"
+        ],
+        "expected": "mandatory_member_missing"
+      },
+      {
+        "name": "E1 Project blocked episode",
+        "producer": "project_blocked_tool",
+        "supplied": [
+          "a",
+          "ak",
+          "c",
+          "ck",
+          "e",
+          "ei",
+          "ep",
+          "f",
+          "h",
+          "k",
+          "l",
+          "m",
+          "n",
+          "pk",
+          "r",
+          "rb",
+          "ri",
+          "rm",
+          "ro",
+          "rp",
+          "s",
+          "sf",
+          "sv",
+          "t",
+          "to",
+          "sh"
+        ],
+        "proved_absent": [
+          "x",
+          "sm",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "pf",
+          "pi",
+          "hr",
+          "th",
+          "up"
+        ],
+        "expected": "admitted"
+      },
+      {
+        "name": "Project blocked episode missing node",
+        "producer": "project_blocked_tool",
+        "supplied": [
+          "a",
+          "ak",
+          "c",
+          "ck",
+          "e",
+          "ei",
+          "ep",
+          "f",
+          "h",
+          "k",
+          "l",
+          "m",
+          "pk",
+          "r",
+          "rb",
+          "ri",
+          "rm",
+          "ro",
+          "rp",
+          "s",
+          "sf",
+          "sv",
+          "t",
+          "to",
+          "sh"
+        ],
+        "proved_absent": [
+          "x",
+          "sm",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "pf",
+          "pi",
+          "hr",
+          "th",
+          "up"
+        ],
+        "expected": "mandatory_member_missing"
+      },
+      {
+        "name": "durable rule",
+        "producer": "durable_rule",
+        "supplied": [
+          "k",
+          "s",
+          "l",
+          "to",
+          "f",
+          "sh"
+        ],
+        "proved_absent": [
+          "ck",
+          "c",
+          "h",
+          "e",
+          "pk",
+          "sm"
+        ],
+        "expected": "admitted"
+      },
+      {
+        "name": "durable rule with a transient run",
+        "producer": "durable_rule",
+        "supplied": [
+          "k",
+          "s",
+          "r",
+          "to",
+          "f",
+          "sh"
+        ],
+        "proved_absent": [
+          "l",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "pk",
+          "sm"
+        ],
+        "expected": "member_not_applicable"
+      },
+      {
+        "name": "durable rule with an account",
+        "producer": "durable_rule",
+        "supplied": [
+          "k",
+          "s",
+          "ra",
+          "to",
+          "f",
+          "sh"
+        ],
+        "proved_absent": [
+          "l",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "pk",
+          "sm"
+        ],
+        "expected": "member_not_applicable"
+      }
+    ]
+  },
+  "historical": {
+    "original_schema": "Plans/workflow_standard_source_contracts/inputs/Plans/execution_unit_context.schema.json",
+    "original_sha256": "95f1b6cfe5d5df747c972f8544acfeb131fca5d404b38844c3c32adaea498b25",
+    "value": "legacy approval scope 1"
+  },
+  "consumers": {
+    "files": {
+      "Plans/dt_event_contracts.schema.json": {
+        "required_K": 24
+      },
+      "Plans/execution_unit_context.schema.json": {
+        "required_K": 1
+      },
+      "Plans/shared_runtime_contracts.schema.json": {
+        "required_N": 1
+      },
+      "Plans/web_operation_contracts.schema.json": {
+        "optional_K": 1
+      },
+      "Plans/goal_lifecycle_host_contracts/schemas/contracts.schema.json": {
+        "required_K": 1
+      },
+      "Plans/event_payloads/w3f/discovery_backpressure.schema.json": {
+        "required_N": 1
+      },
+      "Plans/event_payloads/w3f/discovery_candidates_returned.schema.json": {
+        "required_N": 1
+      },
+      "Plans/event_payloads/w3f/discovery_disabled.schema.json": {
+        "required_N": 1
+      },
+      "Plans/event_payloads/w3f/discovery_fallback.schema.json": {
+        "required_N": 1
+      },
+      "Plans/event_payloads/w3f/discovery_invoked.schema.json": {
+        "required_N": 1
+      },
+      "Plans/event_payloads/w3f/discovery_selected.schema.json": {
+        "required_N": 1
+      },
+      "Plans/event_payloads/w3f/discovery_unsupported.schema.json": {
+        "required_N": 1
+      },
+      "Plans/event_payloads/w3f/discovery_verified.schema.json": {
+        "required_N": 1
+      },
+      "Plans/plugin_package_contracts.schema.json": {
+        "optional_N": 1
+      },
+      "Plans/runtime_artifact_hitl_approval.schema.json": {
+        "required_K": 1
+      },
+      "Plans/projects_refresh_fix_contracts.schema.json": {
+        "required_K": 1
+      },
+      "Plans/storage_value_registry.json": {
+        "optional_N": 1,
+        "required_N": 1,
+        "required_K": 18
+      }
+    },
+    "totals": {
+      "required_K": 46,
+      "required_N": 10,
+      "optional_K": 1,
+      "optional_N": 2
+    },
+    "accepted": [
+      "a",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "approval:1",
+      "scope-1",
+      "approval-scope:pnc019-certification",
+      "v.1:k.project:s.P:f.x:sh.0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    "refused": [
+      "",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "_a",
+      ".a",
+      "a b",
+      "a\n",
+      "a\r",
+      "a ",
+      true,
+      7,
+      [
+        "a"
+      ],
+      {}
+    ],
+    "definition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+      "not": {
+        "pattern": "[\r\n]"
+      }
+    },
+    "live_pins": [
+      "Plans/goal_lifecycle_host_contracts/resources.json",
+      "Plans/goal_created_reader_contracts/schema-dependencies.json"
+    ]
+  },
+  "evidence_companions": {
+    "edition": "pm.approval_scope_evidence.v1",
+    "permissions_unit": "PS-113",
+    "storage_unit": "SP-353",
+    "registrations": [
+      {
+        "id": "AS-EC-01",
+        "context": "project.blocked.tool",
+        "owner_writer": "Orchestrator blocked-episode writer for a tool use (PS-132)",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 Project blocked episode with the tool's section 2.3 family",
+        "source_key": "blocked_projection.v1:{project_id}:{node_id} with run_id, blocked_sequence, attempt_id and tool_use_id",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-01 readable, AS-EC-01 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from blocked_projection.v1 and attempt_record.v1",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-02",
+        "context": "project.blocked.approval",
+        "owner_writer": "Orchestrator blocked-episode writer for an owner approval (PS-132)",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 Project blocked episode with the section 2.3 owner effect",
+        "source_key": "blocked_projection.v1:{project_id}:{node_id} with run_id, blocked_sequence, attempt_id and approval request_id",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-02 readable, AS-EC-02 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from blocked_projection.v1 and attempt_record.v1",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-03",
+        "context": "project.blocked.deny_without_grant",
+        "owner_writer": "pre-dispatch admission writer for a deny with no prior grant",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 pre-dispatch admission identity of the attempted effect",
+        "source_key": "attempt_record.v1:{project_id}:{node_id}:{attempt_number} with snapshot_id",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-03 readable, AS-EC-03 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from attempt_record.v1 and the tool_denied source",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-04",
+        "context": "typed_chat.application.chat",
+        "owner_writer": "Assistant Chat typed tool request writer (CV-2301)",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 typed chat tool request",
+        "source_key": "chat_tool_approval.application.v1:{storage_instance_id}:{server_id}:{thread_id}:{request_id}",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-04 readable, AS-EC-04 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "application store of storage_instance_id and server_id",
+        "physical_binding": "chat_tool_approval_application request_source_ref and permission_snapshot_ref, then permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-05",
+        "context": "typed_chat.application.goal",
+        "owner_writer": "Goal typed tool request writer through the shared approval host",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 typed chat tool request",
+        "source_key": "chat_tool_approval.application.v1:{storage_instance_id}:{server_id}:{thread_id}:{request_id}",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-05 readable, AS-EC-05 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "application store of storage_instance_id and server_id",
+        "physical_binding": "chat_tool_approval_application request_source_ref and permission_snapshot_ref, then permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-06",
+        "context": "typed_chat.application.crew",
+        "owner_writer": "Crew typed tool request writer through the shared approval host",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 typed chat tool request",
+        "source_key": "chat_tool_approval.application.v1:{storage_instance_id}:{server_id}:{thread_id}:{request_id}",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-06 readable, AS-EC-06 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "application store of storage_instance_id and server_id",
+        "physical_binding": "chat_tool_approval_application request_source_ref and permission_snapshot_ref, then permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-07",
+        "context": "typed_chat.application.plan",
+        "owner_writer": "Plan and Deep Plan typed tool request writer through the shared approval host",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 typed chat tool request",
+        "source_key": "chat_tool_approval.application.v1:{storage_instance_id}:{server_id}:{thread_id}:{request_id}",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-07 readable, AS-EC-07 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "application store of storage_instance_id and server_id",
+        "physical_binding": "chat_tool_approval_application request_source_ref and permission_snapshot_ref, then permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-08",
+        "context": "typed_chat.application.scheduled",
+        "owner_writer": "scheduled task and scheduled message typed tool request writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 typed chat tool request",
+        "source_key": "chat_tool_approval.application.v1:{storage_instance_id}:{server_id}:{thread_id}:{request_id}",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-08 readable, AS-EC-08 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "application store of storage_instance_id and server_id",
+        "physical_binding": "chat_tool_approval_application request_source_ref and permission_snapshot_ref, then permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-09",
+        "context": "typed_chat.project",
+        "owner_writer": "Project chat typed tool request writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 typed chat tool request with its true Project counterpart",
+        "source_key": "chat_tool_approval_project record for project_id, thread_id and request_id",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-09 readable, AS-EC-09 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "chat_tool_approval_project request_source_ref and permission_snapshot_ref, then permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-10",
+        "context": "executor.unit",
+        "owner_writer": "Executor unit admission writer (Executor_Protocol)",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 Executor admission with the unit operation and unit target",
+        "source_key": "execution_unit_context_store record for run_id, node_id and attempt_id",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-10 readable, AS-EC-10 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from execution_unit_context_store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-11",
+        "context": "executor.host_command",
+        "owner_writer": "Executor host command admission writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 host command with Host, policy and target",
+        "source_key": "execution_unit_context_store record with the host command operation identity",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-11 readable, AS-EC-11 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from execution_unit_context_store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-12",
+        "context": "concern.decision",
+        "owner_writer": "concern decision writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 concern decision with the concern target and exact action",
+        "source_key": "concern_record for concern_id and action_id",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-12 readable, AS-EC-12 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from concern_record",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-13",
+        "context": "goal.approval_request",
+        "owner_writer": "Goal approval request writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 Goal approval with original actor, role, lane and account context",
+        "source_key": "Goal approval_provenance request for goal_id and request_id",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-13 readable, AS-EC-13 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from the Goal approval_provenance request",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-14",
+        "context": "domain.command_filesafe",
+        "owner_writer": "Command and FileSafe admission writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 command family",
+        "source_key": "executor_filesafe_invocation_binding with the invocation lease",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-14 readable, AS-EC-14 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from executor_filesafe_invocation_binding",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-15",
+        "context": "domain.file",
+        "owner_writer": "file admission writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 files family for a single file",
+        "source_key": "owner admission operation_id with the admitted root_ref",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-15 readable, AS-EC-15 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-16",
+        "context": "domain.directory",
+        "owner_writer": "directory admission writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 files family for a directory",
+        "source_key": "owner admission operation_id with the admitted root_ref",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-16 readable, AS-EC-16 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-17",
+        "context": "domain.scm",
+        "owner_writer": "source control admission writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 SCM family",
+        "source_key": "executor_source_control_preflight_receipt_source with repo, worktree and head",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-17 readable, AS-EC-17 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from executor_source_control_preflight_receipt_source",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-18",
+        "context": "domain.ci",
+        "owner_writer": "CI admission writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 actions family",
+        "source_key": "owner admission operation_id with workflow_id and external_run_id",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-18 readable, AS-EC-18 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-19",
+        "context": "domain.docker",
+        "owner_writer": "Docker admission writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 docker family",
+        "source_key": "owner admission operation_id with runtime and image_ref",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-19 readable, AS-EC-19 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-20",
+        "context": "domain.kubernetes",
+        "owner_writer": "Kubernetes admission writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 k8s family",
+        "source_key": "owner admission operation_id with kube_context and resource_ref",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-20 readable, AS-EC-20 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-21",
+        "context": "domain.direct_owner",
+        "owner_writer": "direct non-tool, threadless and mode-governed owner decision writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 owner effect",
+        "source_key": "owner admission decision_id",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-21 readable, AS-EC-21 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-22",
+        "context": "gate.remote",
+        "owner_writer": "remote gate writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 owner effect with the remote identity",
+        "source_key": "owner admission decision_id with the remote identity",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-22 readable, AS-EC-22 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-23",
+        "context": "gate.external_directory",
+        "owner_writer": "external_directory guard writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 files family outside the admitted roots",
+        "source_key": "owner admission decision_id with the external path commitment",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-23 readable, AS-EC-23 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-24",
+        "context": "denial.application_or_project",
+        "owner_writer": "application or Project denial writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 pre-dispatch admission identity",
+        "source_key": "owner admission decision_id",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-24 readable, AS-EC-24 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "application store of storage_instance_id and server_id",
+        "physical_binding": "permission_snapshot_record.application.v1 source_revisions entry to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-25",
+        "context": "cross_boundary.source",
+        "owner_writer": "cross-project or build source decision writer (PS-145, PS-147)",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 owner effect at the source",
+        "source_key": "source admission decision_id with the PS-145 or PS-147 grant ref",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-25 readable, AS-EC-25 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-26",
+        "context": "cross_boundary.receiver",
+        "owner_writer": "cross-project or build receiver decision writer (PS-145, PS-147)",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 owner effect at the receiver",
+        "source_key": "receiver admission decision_id with the PS-145 or PS-147 grant ref",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-26 readable, AS-EC-26 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-27",
+        "context": "route.discovery",
+        "owner_writer": "discover_paths admission writer (T-161)",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 discovery projection with protected leaves",
+        "source_key": "discovery request_id with the CV-1455 receipt kept source-side",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-27 readable, AS-EC-27 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-28",
+        "context": "route.web_invocation",
+        "owner_writer": "web tool admission writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 web family",
+        "source_key": "web invocation request_id with the approval_target_ref",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-28 readable, AS-EC-28 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-29",
+        "context": "route.web_session_declaration",
+        "owner_writer": "web session declaration writer (grant G and declaration C)",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.4 grant G and declaration C",
+        "source_key": "session grant ref with the immutable approved scope ref",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-29 readable, AS-EC-29 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-30",
+        "context": "route.plugin",
+        "owner_writer": "plugin permission admission writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 plugin route with permission axis and target",
+        "source_key": "plugin PermissionRequest request id with plugin_permission_override_operation",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-30 readable, AS-EC-30 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-31",
+        "context": "route.skill",
+        "owner_writer": "skill permission admission writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 skill route",
+        "source_key": "skill invocation request id",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-31 readable, AS-EC-31 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-32",
+        "context": "route.provider",
+        "owner_writer": "provider bridge admission writer",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 1.2 provider route with requested and effective route identity",
+        "source_key": "provider route admission id",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-32 readable, AS-EC-32 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-33",
+        "context": "route.a2a_bridge",
+        "owner_writer": "A2A bridge admission writer (PSMERA-024)",
+        "companion": "versioned companion pm.approval_scope_evidence.v1",
+        "owner_recipe": "PS-113 section 2.3 a2a target with target_hash",
+        "source_key": "A2A repair request with target_hash",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-33 readable, AS-EC-33 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-34",
+        "context": "durable.always_project",
+        "owner_writer": "Project rule writer through create_project_rule (PS-144 acceptance)",
+        "companion": "existing lossless owner source join",
+        "owner_recipe": "PS-113 section 1.3 always_project with the section 2.3 durable pattern",
+        "source_key": ".puppet-master/permissions.toml edition, revision, hash and entry order for project_id",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-34 readable, AS-EC-34 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "Project store of the admitted project_id",
+        "physical_binding": "Project rule source custody: accepted source edition and revision hash with rule_id where present; no stored selector companion",
+        "commit_order": "owner source edition and CAS revision before the key is published",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-35",
+        "context": "durable.always_computer",
+        "owner_writer": "Computer rule writer through create_computer_rule",
+        "companion": "existing lossless owner source join",
+        "owner_recipe": "PS-113 section 1.3 always_computer with the section 2.3 durable pattern",
+        "source_key": "permission_rule.computer.v1:{storage_instance_id}:{computer_domain}:{computer_id}:{rule_id}",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-35 readable, AS-EC-35 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "owning Server or Execution Host store",
+        "physical_binding": "permission_rule.computer.v1 record at its SP-353 key; its physical codec and writer registration is still pending in the Storage value registry, so minting refuses until it lands",
+        "commit_order": "owner source edition and CAS revision before the key is published",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      },
+      {
+        "id": "AS-EC-36",
+        "context": "durable.always_everywhere",
+        "owner_writer": "Everywhere rule writer through create_global_rule normalized to Everywhere",
+        "companion": "existing lossless owner source join",
+        "owner_recipe": "PS-113 section 1.3 always_everywhere with the section 2.3 durable pattern",
+        "source_key": "settings-home writer record for the Everywhere rule_id and revision",
+        "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
+        "recovery_reader": "PS-113 evidence reader at the bound edition",
+        "fixtures": "AS-EC-36 readable, AS-EC-36 overflow",
+        "activation": "companion, Storage binding, producer",
+        "storage_partition": "settings-home store of the Server",
+        "physical_binding": "settings-home writer record revision hash; the read-only user-config projection is never a writer",
+        "commit_order": "owner source edition and CAS revision before the key is published",
+        "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds"
+      }
+    ],
+    "producers": [
+      {
+        "producer": "section 1.2 new operation",
+        "registrations": [
+          "AS-EC-14",
+          "AS-EC-15",
+          "AS-EC-16",
+          "AS-EC-17",
+          "AS-EC-18",
+          "AS-EC-19",
+          "AS-EC-20",
+          "AS-EC-21",
+          "AS-EC-22",
+          "AS-EC-23",
+          "AS-EC-24",
+          "AS-EC-25",
+          "AS-EC-26"
+        ]
+      },
+      {
+        "producer": "section 1.2 Project blocked episode",
+        "registrations": [
+          "AS-EC-01",
+          "AS-EC-02",
+          "AS-EC-03"
+        ]
+      },
+      {
+        "producer": "section 1.2 Executor and host",
+        "registrations": [
+          "AS-EC-10",
+          "AS-EC-11"
+        ]
+      },
+      {
+        "producer": "section 1.2 typed chat tool request",
+        "registrations": [
+          "AS-EC-04",
+          "AS-EC-05",
+          "AS-EC-06",
+          "AS-EC-07",
+          "AS-EC-08",
+          "AS-EC-09"
+        ]
+      },
+      {
+        "producer": "section 1.2 concern and Goal",
+        "registrations": [
+          "AS-EC-12",
+          "AS-EC-13"
+        ]
+      },
+      {
+        "producer": "section 1.2 other tool and permission routes",
+        "registrations": [
+          "AS-EC-27",
+          "AS-EC-28",
+          "AS-EC-29",
+          "AS-EC-30",
+          "AS-EC-31",
+          "AS-EC-32",
+          "AS-EC-33"
+        ]
+      },
+      {
+        "producer": "section 1.3 durable rule core",
+        "registrations": [
+          "AS-EC-34",
+          "AS-EC-35",
+          "AS-EC-36"
+        ]
+      }
+    ],
+    "consumers": [
+      {
+        "consumer": "dt_event_contracts approval_requested and its source",
+        "source": "AS-EC-01"
+      },
+      {
+        "consumer": "dt_event_contracts approval_granted and its source",
+        "source": "AS-EC-01"
+      },
+      {
+        "consumer": "dt_event_contracts approval_denied and its source",
+        "source": "AS-EC-01"
+      },
+      {
+        "consumer": "dt_event_contracts approval_timeout and its source",
+        "source": "AS-EC-01"
+      },
+      {
+        "consumer": "dt_event_contracts tool_denied and its source",
+        "source": "AS-EC-03"
+      },
+      {
+        "consumer": "dt_event_contracts tool_denied_v2 and its application source",
+        "source": "AS-EC-24"
+      },
+      {
+        "consumer": "execution_unit_context approval_scope_key",
+        "source": "AS-EC-10"
+      },
+      {
+        "consumer": "shared_runtime_contracts permission_snapshot_record",
+        "source": "AS-EC-01"
+      },
+      {
+        "consumer": "web_operation_contracts WebPermissionDecision",
+        "source": "AS-EC-28"
+      },
+      {
+        "consumer": "goal_lifecycle_host_contracts approval_provenance",
+        "source": "AS-EC-13"
+      },
+      {
+        "consumer": "W3F discovery event payloads, eight families",
+        "source": "AS-EC-27"
+      },
+      {
+        "consumer": "plugin_package_contracts PermissionRequest",
+        "source": "AS-EC-30"
+      },
+      {
+        "consumer": "runtime_artifact_hitl_approval type_payload",
+        "source": "AS-EC-02"
+      },
+      {
+        "consumer": "projects_refresh_fix_contracts PermissionsReviewV3Request",
+        "source": "AS-EC-21"
+      },
+      {
+        "consumer": "Storage blocked_projection",
+        "source": "AS-EC-01"
+      },
+      {
+        "consumer": "Storage permission_snapshot_record and the six DT source mirrors",
+        "source": "AS-EC-01"
+      }
+    ]
+  },
+  "companion_vectors": {
+    "AS-EC-01": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "bash.exec",
+          "s": "P",
+          "r": "R1",
+          "to": "bash"
+        },
+        "subject": [
+          "effect.v1",
+          "bash.exec",
+          "bash.exec",
+          "fixture",
+          [
+            "fixture",
+            "project.blocked.tool"
+          ],
+          null,
+          null,
+          null,
+          [
+            "bash.exec",
+            [
+              "fields",
+              "fixture",
+              "project.blocked.tool",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.bash:f.bash.exec:sh.5e30a6958e93204048a11696377c46a24069d9cda42bb9dbcc130a828c23000e"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "bash.exec",
+          "s": "P",
+          "r": "R1",
+          "to": "bash"
+        },
+        "subject": [
+          "effect.v1",
+          "bash.exec",
+          "bash.exec",
+          "fixture",
+          [
+            "fixture",
+            "project.blocked.tool"
+          ],
+          null,
+          null,
+          null,
+          [
+            "bash.exec",
+            [
+              "fields",
+              "fixture",
+              "project.blocked.tool",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.7463111a44ccde851fc56cff7d1017484fd26caad86524d02e4eb85c0728dbe8"
+      }
+    },
+    "AS-EC-02": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "owner.approval",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "owner.approval",
+          "owner.approval",
+          "fixture",
+          [
+            "fixture",
+            "project.blocked.approval"
+          ],
+          null,
+          null,
+          null,
+          [
+            "owner.approval",
+            [
+              "fields",
+              "fixture",
+              "project.blocked.approval",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.owner.approval:sh.a8d31dfef59fba550540e1d64193a1d9e2652eb21ca907de7de10c39d10a2808"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "owner.approval",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "owner.approval",
+          "owner.approval",
+          "fixture",
+          [
+            "fixture",
+            "project.blocked.approval"
+          ],
+          null,
+          null,
+          null,
+          [
+            "owner.approval",
+            [
+              "fields",
+              "fixture",
+              "project.blocked.approval",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.01682212bdbf0d892c893789c0788af1a5c88632958665c4d60ff72acb0bfd45"
+      }
+    },
+    "AS-EC-03": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "bash.exec",
+          "s": "P",
+          "r": "R1",
+          "to": "bash"
+        },
+        "subject": [
+          "effect.v1",
+          "bash.exec",
+          "bash.exec",
+          "fixture",
+          [
+            "fixture",
+            "project.blocked.deny_without_grant"
+          ],
+          null,
+          null,
+          null,
+          [
+            "bash.exec",
+            [
+              "fields",
+              "fixture",
+              "project.blocked.deny_without_grant",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.bash:f.bash.exec:sh.74db75e86187e45ad749561d7de9a3a9a7ab9d65a279d70f64e9031d57dc3b3b"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "bash.exec",
+          "s": "P",
+          "r": "R1",
+          "to": "bash"
+        },
+        "subject": [
+          "effect.v1",
+          "bash.exec",
+          "bash.exec",
+          "fixture",
+          [
+            "fixture",
+            "project.blocked.deny_without_grant"
+          ],
+          null,
+          null,
+          null,
+          [
+            "bash.exec",
+            [
+              "fields",
+              "fixture",
+              "project.blocked.deny_without_grant",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.0f07d08c806bf85718bd4e0497ee9c22ba2831df1d8295500aa3af14070f6cd9"
+      }
+    },
+    "AS-EC-04": {
+      "readable": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "file.read",
+          "sv": "S",
+          "ck": "server",
+          "c": "S",
+          "t": "T",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "typed_chat.application.chat"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "typed_chat.application.chat",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:sv.S:ck.server:c.S:t.T:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.4e3af97921c9486d966497c20390f5168850987f4417836651e23bcb05a2aff1"
+      },
+      "overflow": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "file.read",
+          "sv": "S",
+          "ck": "server",
+          "c": "S",
+          "t": "T",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "typed_chat.application.chat"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "typed_chat.application.chat",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:rh.f7a26dad2a940f212ac22f14b549b54f0a4b2a91543df946b3961ba898a9f5a0"
+      }
+    },
+    "AS-EC-05": {
+      "readable": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "file.read",
+          "sv": "S",
+          "ck": "server",
+          "c": "S",
+          "t": "T",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "typed_chat.application.goal"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "typed_chat.application.goal",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:sv.S:ck.server:c.S:t.T:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.8343d262a3904ded31573010e541b7f168db92217de70e77fb19ec9ebaf89290"
+      },
+      "overflow": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "file.read",
+          "sv": "S",
+          "ck": "server",
+          "c": "S",
+          "t": "T",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "typed_chat.application.goal"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "typed_chat.application.goal",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:rh.7b10d57040e9cee1ea178e2c8ddb5c2a01264bea60c3af6ff2a288e3f0845b69"
+      }
+    },
+    "AS-EC-06": {
+      "readable": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "file.read",
+          "sv": "S",
+          "ck": "server",
+          "c": "S",
+          "t": "T",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "typed_chat.application.crew"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "typed_chat.application.crew",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:sv.S:ck.server:c.S:t.T:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.3aa7cfb96b386b753ccf990a88f38b215bb5bc1b959a3a46680105694652960a"
+      },
+      "overflow": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "file.read",
+          "sv": "S",
+          "ck": "server",
+          "c": "S",
+          "t": "T",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "typed_chat.application.crew"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "typed_chat.application.crew",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:rh.d4d10fd9abcb975c3ef163aa0003787f3b0c83fc03f3b24dac9af5e65f4dd432"
+      }
+    },
+    "AS-EC-07": {
+      "readable": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "file.read",
+          "sv": "S",
+          "ck": "server",
+          "c": "S",
+          "t": "T",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "typed_chat.application.plan"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "typed_chat.application.plan",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:sv.S:ck.server:c.S:t.T:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.bb035d5ede7bb7540e274da1713eab1140f3f74a2065a6d803d4567512f9b8c9"
+      },
+      "overflow": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "file.read",
+          "sv": "S",
+          "ck": "server",
+          "c": "S",
+          "t": "T",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "typed_chat.application.plan"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "typed_chat.application.plan",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:rh.51d2d6793240144226fc59e2dc7bfa3287ea2a07908cb83d571818e0a1206da5"
+      }
+    },
+    "AS-EC-08": {
+      "readable": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "file.read",
+          "sv": "S",
+          "ck": "server",
+          "c": "S",
+          "t": "T",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "typed_chat.application.scheduled"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "typed_chat.application.scheduled",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:sv.S:ck.server:c.S:t.T:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.fb1b1d8b6627af6e824c70cb71a77c6352235d5b597d4dd9f1fb5c2d6f5d626f"
+      },
+      "overflow": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "file.read",
+          "sv": "S",
+          "ck": "server",
+          "c": "S",
+          "t": "T",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "typed_chat.application.scheduled"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "typed_chat.application.scheduled",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:rh.b56a8363596220a2e23cba0fe7bd56d8fd21b5b8ee288df6aad5d8af17b3697b"
+      }
+    },
+    "AS-EC-09": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "file.read",
+          "s": "P",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "typed_chat.project"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "typed_chat.project",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.9cb81a952a3f832a3bf21ab269f2897f3d77ca9d8484dff7c630a72ff555bf56"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "file.read",
+          "s": "P",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "typed_chat.project"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "typed_chat.project",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.c8a5f1bb5abe02197f3965621feaa934e873d12e5eaf2407e3d0415ddbbcc0b0"
+      }
+    },
+    "AS-EC-10": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "unit.dispatch",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "unit.dispatch",
+          "unit.dispatch",
+          "fixture",
+          [
+            "fixture",
+            "executor.unit"
+          ],
+          null,
+          null,
+          null,
+          [
+            "unit.dispatch",
+            [
+              "fields",
+              "fixture",
+              "executor.unit",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.unit.dispatch:sh.460cd1804135cba70e10840d00dd6678eeedb7c902c5dde646bb0cb7ed6de84a"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "unit.dispatch",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "unit.dispatch",
+          "unit.dispatch",
+          "fixture",
+          [
+            "fixture",
+            "executor.unit"
+          ],
+          null,
+          null,
+          null,
+          [
+            "unit.dispatch",
+            [
+              "fields",
+              "fixture",
+              "executor.unit",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.bbeae56509214379c5545feb7098c6cc92116716df2e6da2a8bba41e3267b064"
+      }
+    },
+    "AS-EC-11": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "host.command",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "host.command",
+          "host.command",
+          "fixture",
+          [
+            "fixture",
+            "executor.host_command"
+          ],
+          null,
+          null,
+          null,
+          [
+            "host.command",
+            [
+              "fields",
+              "fixture",
+              "executor.host_command",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.host.command:sh.524ddda863ff9e0758e82b801f255ab02e2641ba1141fa276e20856e46e252a2"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "host.command",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "host.command",
+          "host.command",
+          "fixture",
+          [
+            "fixture",
+            "executor.host_command"
+          ],
+          null,
+          null,
+          null,
+          [
+            "host.command",
+            [
+              "fields",
+              "fixture",
+              "executor.host_command",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.5b3ada4e4e753948997796b78be39c2ffd99eee3dad197cfd3c5a329e56f70c0"
+      }
+    },
+    "AS-EC-12": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "concern.action",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "concern.action",
+          "concern.action",
+          "fixture",
+          [
+            "fixture",
+            "concern.decision"
+          ],
+          null,
+          null,
+          null,
+          [
+            "concern.action",
+            [
+              "fields",
+              "fixture",
+              "concern.decision",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.concern.action:sh.560dccfaf056fb7ab3e3246f4f5d38e0b1fa060ca647b42c7bf2b2d333b889ff"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "concern.action",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "concern.action",
+          "concern.action",
+          "fixture",
+          [
+            "fixture",
+            "concern.decision"
+          ],
+          null,
+          null,
+          null,
+          [
+            "concern.action",
+            [
+              "fields",
+              "fixture",
+              "concern.decision",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.e1e511302bb30468a0f10df887703531aee08fdc18344070179da04a39f3b586"
+      }
+    },
+    "AS-EC-13": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "goal.approve",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "goal.approve",
+          "goal.approve",
+          "fixture",
+          [
+            "fixture",
+            "goal.approval_request"
+          ],
+          null,
+          null,
+          null,
+          [
+            "goal.approve",
+            [
+              "fields",
+              "fixture",
+              "goal.approval_request",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.goal.approve:sh.88c4914e9b6f85161afa4b63c8dfe8ebf148268e1f39968cd8b7d0bf5c030a5c"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "goal.approve",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "goal.approve",
+          "goal.approve",
+          "fixture",
+          [
+            "fixture",
+            "goal.approval_request"
+          ],
+          null,
+          null,
+          null,
+          [
+            "goal.approve",
+            [
+              "fields",
+              "fixture",
+              "goal.approval_request",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.c8880ba2e41aa3057983f835575ba0c3a17567aa6fca42510f95a64392f028ee"
+      }
+    },
+    "AS-EC-14": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "bash.exec",
+          "s": "P",
+          "r": "R1",
+          "to": "bash"
+        },
+        "subject": [
+          "effect.v1",
+          "bash.exec",
+          "bash.exec",
+          "fixture",
+          [
+            "fixture",
+            "domain.command_filesafe"
+          ],
+          null,
+          null,
+          null,
+          [
+            "bash.exec",
+            [
+              "fields",
+              "fixture",
+              "domain.command_filesafe",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.bash:f.bash.exec:sh.75a5f91527e0da0e777e296df3d1c4e7b654a306c1c4f4939c62e6d6e3d205c5"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "bash.exec",
+          "s": "P",
+          "r": "R1",
+          "to": "bash"
+        },
+        "subject": [
+          "effect.v1",
+          "bash.exec",
+          "bash.exec",
+          "fixture",
+          [
+            "fixture",
+            "domain.command_filesafe"
+          ],
+          null,
+          null,
+          null,
+          [
+            "bash.exec",
+            [
+              "fields",
+              "fixture",
+              "domain.command_filesafe",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.577b5b66a2e217dc8ee74e7db6f43a35028532bacc126f2c4171ab04c1b67d9c"
+      }
+    },
+    "AS-EC-15": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "file.read",
+          "s": "P",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "domain.file"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "domain.file",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.bb509aa125c993781337e54abd4ea8ef89b911f7c1295b188a9eea14964c9d35"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "file.read",
+          "s": "P",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "file.read",
+          "fixture",
+          [
+            "fixture",
+            "domain.file"
+          ],
+          null,
+          null,
+          null,
+          [
+            "file.read",
+            [
+              "fields",
+              "fixture",
+              "domain.file",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.a07519b4af024a6d75ac0211fc1962c2233ffc12725ed1b36fa68555cda0d96b"
+      }
+    },
+    "AS-EC-16": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "directory.list",
+          "s": "P",
+          "r": "R1",
+          "to": "list"
+        },
+        "subject": [
+          "effect.v1",
+          "directory.list",
+          "directory.list",
+          "fixture",
+          [
+            "fixture",
+            "domain.directory"
+          ],
+          null,
+          null,
+          null,
+          [
+            "directory.list",
+            [
+              "fields",
+              "fixture",
+              "domain.directory",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.list:f.directory.list:sh.559445bbec8b07166db8e68b2418629a487c7a8745c1a6c0fad93d78a6d45857"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "directory.list",
+          "s": "P",
+          "r": "R1",
+          "to": "list"
+        },
+        "subject": [
+          "effect.v1",
+          "directory.list",
+          "directory.list",
+          "fixture",
+          [
+            "fixture",
+            "domain.directory"
+          ],
+          null,
+          null,
+          null,
+          [
+            "directory.list",
+            [
+              "fields",
+              "fixture",
+              "domain.directory",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.d9a1fddfa46dd1e4913278d171747d75b053d56530ca9c50c9305c49f92d27e1"
+      }
+    },
+    "AS-EC-17": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "scm.merge",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "scm.merge",
+          "scm.merge",
+          "fixture",
+          [
+            "fixture",
+            "domain.scm"
+          ],
+          null,
+          null,
+          null,
+          [
+            "scm.merge",
+            [
+              "fields",
+              "fixture",
+              "domain.scm",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.scm.merge:sh.c5bb5463b7f32f5e67908fb4e49fa44aad394a9f80e0d6971f822c03490f9802"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "scm.merge",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "scm.merge",
+          "scm.merge",
+          "fixture",
+          [
+            "fixture",
+            "domain.scm"
+          ],
+          null,
+          null,
+          null,
+          [
+            "scm.merge",
+            [
+              "fields",
+              "fixture",
+              "domain.scm",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.868b2deb890912b39645dce9bd102c1b502ceab8712659738c380ce5a37691c1"
+      }
+    },
+    "AS-EC-18": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "actions.dispatch",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "actions.dispatch",
+          "actions.dispatch",
+          "fixture",
+          [
+            "fixture",
+            "domain.ci"
+          ],
+          null,
+          null,
+          null,
+          [
+            "actions.dispatch",
+            [
+              "fields",
+              "fixture",
+              "domain.ci",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.actions.dispatch:sh.0df1fb67ef2a889bd1bc3529fa3c98f039d8422960ff8448ba25570a6861feb3"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "actions.dispatch",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "actions.dispatch",
+          "actions.dispatch",
+          "fixture",
+          [
+            "fixture",
+            "domain.ci"
+          ],
+          null,
+          null,
+          null,
+          [
+            "actions.dispatch",
+            [
+              "fields",
+              "fixture",
+              "domain.ci",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.afa77290f222691a482bd85249391db22c2166e9d85bd2e78e8ba00c7ada7d21"
+      }
+    },
+    "AS-EC-19": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "docker.run",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "docker.run",
+          "docker.run",
+          "fixture",
+          [
+            "fixture",
+            "domain.docker"
+          ],
+          null,
+          null,
+          null,
+          [
+            "docker.run",
+            [
+              "fields",
+              "fixture",
+              "domain.docker",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.docker.run:sh.1cbe14911081a93058688ba43c872dcd2bdd48d4e707db2eaae9ce573cbe4a1f"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "docker.run",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "docker.run",
+          "docker.run",
+          "fixture",
+          [
+            "fixture",
+            "domain.docker"
+          ],
+          null,
+          null,
+          null,
+          [
+            "docker.run",
+            [
+              "fields",
+              "fixture",
+              "domain.docker",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.183b564688098152f45dfb0918318d4f9d040455f58896ea6c24bb0fafc8955c"
+      }
+    },
+    "AS-EC-20": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "k8s.apply",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "k8s.apply",
+          "k8s.apply",
+          "fixture",
+          [
+            "fixture",
+            "domain.kubernetes"
+          ],
+          null,
+          null,
+          null,
+          [
+            "k8s.apply",
+            [
+              "fields",
+              "fixture",
+              "domain.kubernetes",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.k8s.apply:sh.861e0354bdb0e3a83f33e594acd5fa8c843df9e7913edae218b9973462bba621"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "k8s.apply",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "k8s.apply",
+          "k8s.apply",
+          "fixture",
+          [
+            "fixture",
+            "domain.kubernetes"
+          ],
+          null,
+          null,
+          null,
+          [
+            "k8s.apply",
+            [
+              "fields",
+              "fixture",
+              "domain.kubernetes",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.6404fc1c96275545ff1a8cc11e1ecde33c39a00216fea658af98d0be5e7360aa"
+      }
+    },
+    "AS-EC-21": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "owner.decision",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "owner.decision",
+          "owner.decision",
+          "fixture",
+          [
+            "fixture",
+            "domain.direct_owner"
+          ],
+          null,
+          null,
+          null,
+          [
+            "owner.decision",
+            [
+              "fields",
+              "fixture",
+              "domain.direct_owner",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.owner.decision:sh.8790f259d52a69c222443131d761a8373d5cc50361c5484748e48c7a42395397"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "owner.decision",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "owner.decision",
+          "owner.decision",
+          "fixture",
+          [
+            "fixture",
+            "domain.direct_owner"
+          ],
+          null,
+          null,
+          null,
+          [
+            "owner.decision",
+            [
+              "fields",
+              "fixture",
+              "domain.direct_owner",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.6aff87a6f0868e6794ecb93954887a959d95626f50904d6e89733ac4ffcc0baf"
+      }
+    },
+    "AS-EC-22": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "remote.connect",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "remote.connect",
+          "remote.connect",
+          "fixture",
+          [
+            "fixture",
+            "gate.remote"
+          ],
+          null,
+          null,
+          null,
+          [
+            "remote.connect",
+            [
+              "fields",
+              "fixture",
+              "gate.remote",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.remote.connect:sh.a9e400f966a833c61202e187cd25a302d4bb437d6c9a62e5b4fdd754a65f2f09"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "remote.connect",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "remote.connect",
+          "remote.connect",
+          "fixture",
+          [
+            "fixture",
+            "gate.remote"
+          ],
+          null,
+          null,
+          null,
+          [
+            "remote.connect",
+            [
+              "fields",
+              "fixture",
+              "gate.remote",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.7140a39fc104d81dfe545c3dc2f0168bc8143edde42ada499d195c98dd44b25e"
+      }
+    },
+    "AS-EC-23": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "external_directory",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "external_directory",
+          "external_directory",
+          "fixture",
+          [
+            "fixture",
+            "gate.external_directory"
+          ],
+          null,
+          null,
+          null,
+          [
+            "external_directory",
+            [
+              "fields",
+              "fixture",
+              "gate.external_directory",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.external__directory:sh.5a1b3e594c7c2645b3e2ede44503abdd62f0de7dc67fcffb1eb46b253d8de628"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "external_directory",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "external_directory",
+          "external_directory",
+          "fixture",
+          [
+            "fixture",
+            "gate.external_directory"
+          ],
+          null,
+          null,
+          null,
+          [
+            "external_directory",
+            [
+              "fields",
+              "fixture",
+              "gate.external_directory",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.b726e06765a246138b92669953a2fbc953d6ce17b6d1023875d7fa018521c52e"
+      }
+    },
+    "AS-EC-24": {
+      "readable": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "deny.decision",
+          "sv": "S",
+          "ck": "server",
+          "c": "S",
+          "t": "T",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "deny.decision",
+          "deny.decision",
+          "fixture",
+          [
+            "fixture",
+            "denial.application_or_project"
+          ],
+          null,
+          null,
+          null,
+          [
+            "deny.decision",
+            [
+              "fields",
+              "fixture",
+              "denial.application_or_project",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:sv.S:ck.server:c.S:t.T:r.R1:ak.assistant__agent:a.A:f.deny.decision:sh.c2109863fb8f44d850c0246c77d89274ba4c93b629d43c37b1ee8d313aff2069"
+      },
+      "overflow": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "deny.decision",
+          "sv": "S",
+          "ck": "server",
+          "c": "S",
+          "t": "T",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "deny.decision",
+          "deny.decision",
+          "fixture",
+          [
+            "fixture",
+            "denial.application_or_project"
+          ],
+          null,
+          null,
+          null,
+          [
+            "deny.decision",
+            [
+              "fields",
+              "fixture",
+              "denial.application_or_project",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:rh.002dedf0d20c48c504cc07fb00235dff40c7b3c4f93ed75091726d009be15d97"
+      }
+    },
+    "AS-EC-25": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "cross_project.send",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "cross_project.send",
+          "cross_project.send",
+          "fixture",
+          [
+            "fixture",
+            "cross_boundary.source"
+          ],
+          null,
+          null,
+          null,
+          [
+            "cross_project.send",
+            [
+              "fields",
+              "fixture",
+              "cross_boundary.source",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.cross__project.send:sh.36b140288e441e0b9119a1952666391a0836b49d48af35e20851ea0859bf25f6"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "cross_project.send",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "cross_project.send",
+          "cross_project.send",
+          "fixture",
+          [
+            "fixture",
+            "cross_boundary.source"
+          ],
+          null,
+          null,
+          null,
+          [
+            "cross_project.send",
+            [
+              "fields",
+              "fixture",
+              "cross_boundary.source",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.1d79b65ff8c68521faa6253b0cb4ad477c94fbe3b17945e93b8b554d7512d93c"
+      }
+    },
+    "AS-EC-26": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "cross_project.receive",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "cross_project.receive",
+          "cross_project.receive",
+          "fixture",
+          [
+            "fixture",
+            "cross_boundary.receiver"
+          ],
+          null,
+          null,
+          null,
+          [
+            "cross_project.receive",
+            [
+              "fields",
+              "fixture",
+              "cross_boundary.receiver",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.cross__project.receive:sh.9dad0858390fa50fd3dd1b9fc9a3fd5fae5d34fec6f0fffb4b3d9590c8310583"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "cross_project.receive",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "cross_project.receive",
+          "cross_project.receive",
+          "fixture",
+          [
+            "fixture",
+            "cross_boundary.receiver"
+          ],
+          null,
+          null,
+          null,
+          [
+            "cross_project.receive",
+            [
+              "fields",
+              "fixture",
+              "cross_boundary.receiver",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.38cb60132c1082371ecbb9bbe35922ba21491298d9e7d66727b460b278ec2ff8"
+      }
+    },
+    "AS-EC-27": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "discover_paths",
+          "s": "P",
+          "r": "R1",
+          "to": "discover_paths"
+        },
+        "subject": [
+          "effect.v1",
+          "discover_paths",
+          "discover_paths",
+          "fixture",
+          [
+            "fixture",
+            "route.discovery"
+          ],
+          null,
+          null,
+          null,
+          [
+            "discover_paths",
+            [
+              "fields",
+              "fixture",
+              "route.discovery",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.discover__paths:f.discover__paths:sh.5e8cb442094a18be09e4ecef0271eb53a0443b6f04235a3a1a79fe6688cd813a"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "discover_paths",
+          "s": "P",
+          "r": "R1",
+          "to": "discover_paths"
+        },
+        "subject": [
+          "effect.v1",
+          "discover_paths",
+          "discover_paths",
+          "fixture",
+          [
+            "fixture",
+            "route.discovery"
+          ],
+          null,
+          null,
+          null,
+          [
+            "discover_paths",
+            [
+              "fields",
+              "fixture",
+              "route.discovery",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.965dbfcf8b2f0ef5f9a02289ee05b552d0d17d0f1d0574d68c34b039c9ee3fb0"
+      }
+    },
+    "AS-EC-28": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "read",
+          "s": "P",
+          "r": "R1",
+          "to": "webfetch"
+        },
+        "subject": [
+          "effect.v1",
+          "read",
+          "read",
+          "fixture",
+          [
+            "fixture",
+            "route.web_invocation"
+          ],
+          null,
+          null,
+          null,
+          [
+            "read",
+            [
+              "fields",
+              "fixture",
+              "route.web_invocation",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.webfetch:f.read:sh.9a925abeff3192195358ecf9f9a009d6f1340a9f27df9662f5af9589e0c79c4a"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "read",
+          "s": "P",
+          "r": "R1",
+          "to": "webfetch"
+        },
+        "subject": [
+          "effect.v1",
+          "read",
+          "read",
+          "fixture",
+          [
+            "fixture",
+            "route.web_invocation"
+          ],
+          null,
+          null,
+          null,
+          [
+            "read",
+            [
+              "fields",
+              "fixture",
+              "route.web_invocation",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.c28fdca5a53886568f0af0df2c7ef2dfb609a104f1a1558a274f16b3336a8bef"
+      }
+    },
+    "AS-EC-29": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "read",
+          "s": "P",
+          "r": "R1",
+          "to": "batch_webfetch"
+        },
+        "subject": [
+          "effect.v1",
+          "read",
+          "read",
+          "fixture",
+          [
+            "fixture",
+            "route.web_session_declaration"
+          ],
+          null,
+          null,
+          null,
+          [
+            "read",
+            [
+              "fields",
+              "fixture",
+              "route.web_session_declaration",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.batch__webfetch:f.read:sh.a97c0cf787e168556a5383f53f07bac4a812a48fcb2b0807c9ae68c82eb55042"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "read",
+          "s": "P",
+          "r": "R1",
+          "to": "batch_webfetch"
+        },
+        "subject": [
+          "effect.v1",
+          "read",
+          "read",
+          "fixture",
+          [
+            "fixture",
+            "route.web_session_declaration"
+          ],
+          null,
+          null,
+          null,
+          [
+            "read",
+            [
+              "fields",
+              "fixture",
+              "route.web_session_declaration",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.ff4869a46fa8a7be19a27eff81fdbf7f0feff1c7ae2aee6b0ccb0c4d15abd735"
+      }
+    },
+    "AS-EC-30": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "plugin.permission",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "plugin.permission",
+          "plugin.permission",
+          "fixture",
+          [
+            "fixture",
+            "route.plugin"
+          ],
+          null,
+          null,
+          null,
+          [
+            "plugin.permission",
+            [
+              "fields",
+              "fixture",
+              "route.plugin",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.plugin.permission:sh.67801e8221d671efb6e588a085464aa54d25669da54c51dfe2532438329a6145"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "plugin.permission",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "plugin.permission",
+          "plugin.permission",
+          "fixture",
+          [
+            "fixture",
+            "route.plugin"
+          ],
+          null,
+          null,
+          null,
+          [
+            "plugin.permission",
+            [
+              "fields",
+              "fixture",
+              "route.plugin",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.29172b75f2d8352688639d4b92fbefba34df02157b9668f1f201588eb85de1ea"
+      }
+    },
+    "AS-EC-31": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "skill.invoke",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "skill.invoke",
+          "skill.invoke",
+          "fixture",
+          [
+            "fixture",
+            "route.skill"
+          ],
+          null,
+          null,
+          null,
+          [
+            "skill.invoke",
+            [
+              "fields",
+              "fixture",
+              "route.skill",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.skill.invoke:sh.daae84f4b63379769fedde43bcb9eb77a9345935e6874c65bb89c6c40c8be6fe"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "skill.invoke",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "skill.invoke",
+          "skill.invoke",
+          "fixture",
+          [
+            "fixture",
+            "route.skill"
+          ],
+          null,
+          null,
+          null,
+          [
+            "skill.invoke",
+            [
+              "fields",
+              "fixture",
+              "route.skill",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.d125eefd328eff686a10e8fe157fb26a19e6bdfd02902438a38daabf2dec5292"
+      }
+    },
+    "AS-EC-32": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "provider.route",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "provider.route",
+          "provider.route",
+          "fixture",
+          [
+            "fixture",
+            "route.provider"
+          ],
+          null,
+          null,
+          null,
+          [
+            "provider.route",
+            [
+              "fields",
+              "fixture",
+              "route.provider",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.provider.route:sh.a70b6ba44c175fe40b3a997a2fee64bd763e9eb1f7800757341b894406746af7"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "provider.route",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "provider.route",
+          "provider.route",
+          "fixture",
+          [
+            "fixture",
+            "route.provider"
+          ],
+          null,
+          null,
+          null,
+          [
+            "provider.route",
+            [
+              "fields",
+              "fixture",
+              "route.provider",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.bb8719722dbe3664b1aafa85bd921e46213f632d4b4def3798a7867ed9c21244"
+      }
+    },
+    "AS-EC-33": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "a2a.send",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "a2a.send",
+          "a2a.send",
+          "fixture",
+          [
+            "fixture",
+            "route.a2a_bridge"
+          ],
+          null,
+          null,
+          null,
+          [
+            "a2a.send",
+            [
+              "fields",
+              "fixture",
+              "route.a2a_bridge",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.a2a.send:sh.070c054afca2d50f1ac1a40585c26e15bb6f6798ec76b9192ea11ad9f0a27896"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "a2a.send",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "a2a.send",
+          "a2a.send",
+          "fixture",
+          [
+            "fixture",
+            "route.a2a_bridge"
+          ],
+          null,
+          null,
+          null,
+          [
+            "a2a.send",
+            [
+              "fields",
+              "fixture",
+              "route.a2a_bridge",
+              []
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.3ecd5e4fd07a89399bc8a903901e97694cba62ee90730de50824d5c5503f5d44"
+      }
+    },
+    "AS-EC-34": {
+      "readable": {
+        "record": {
+          "k": "project",
+          "s": "P",
+          "to": "github_*",
+          "f": "rule.family"
+        },
+        "subject": [
+          "rule.v1",
+          "rule.family",
+          [
+            "rule-axis.v1",
+            [
+              "tools"
+            ],
+            "family",
+            "github_*"
+          ],
+          null,
+          "allow",
+          null,
+          null
+        ],
+        "wire": "v.1:k.project:s.P:to.github___2a:f.rule.family:sh.d8292e63fa7069a82b6333dbeaa44884c8aa4d92700dd40b91edc735b9bc2e40"
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "s": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+          "to": "github_*",
+          "f": "rule.family"
+        },
+        "subject": [
+          "rule.v1",
+          "rule.family",
+          [
+            "rule-axis.v1",
+            [
+              "tools"
+            ],
+            "family",
+            "github_*"
+          ],
+          null,
+          "allow",
+          null,
+          null
+        ],
+        "wire": "v.1:k.project:rh.9f52a912c3eac0cf93d1faf1f6aef031e19a61f394cd27bcf20deb117c278427"
+      }
+    },
+    "AS-EC-35": {
+      "readable": {
+        "record": {
+          "k": "application",
+          "ck": "server",
+          "c": "S",
+          "to": "bash",
+          "f": "rule.exact"
+        },
+        "subject": [
+          "rule.v1",
+          "rule.exact",
+          [
+            "rule-axis.v1",
+            [
+              "tools"
+            ],
+            "exact",
+            "bash"
+          ],
+          null,
+          "allow",
+          null,
+          null
+        ],
+        "wire": "v.1:k.application:ck.server:c.S:to.bash:f.rule.exact:sh.6ca8eebb688142fb5b668307113c40cb19124e38e92bad67f64152e42d9978c6"
+      },
+      "overflow": {
+        "record": {
+          "k": "application",
+          "ck": "server",
+          "c": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+          "to": "bash",
+          "f": "rule.exact"
+        },
+        "subject": [
+          "rule.v1",
+          "rule.exact",
+          [
+            "rule-axis.v1",
+            [
+              "tools"
+            ],
+            "exact",
+            "bash"
+          ],
+          null,
+          "allow",
+          null,
+          null
+        ],
+        "wire": "v.1:k.application:rh.33e52ad57cf8a1d8b8503bcf6b413cd5028822036e38d2c95b04777d8f3bc21e"
+      }
+    },
+    "AS-EC-36": {
+      "readable": {
+        "record": {
+          "k": "application",
+          "to": "bash",
+          "f": "rule.exact"
+        },
+        "subject": [
+          "rule.v1",
+          "rule.exact",
+          [
+            "rule-axis.v1",
+            [
+              "tools"
+            ],
+            "exact",
+            "bash"
+          ],
+          null,
+          "allow",
+          null,
+          null
+        ],
+        "wire": "v.1:k.application:to.bash:f.rule.exact:sh.6ca8eebb688142fb5b668307113c40cb19124e38e92bad67f64152e42d9978c6"
+      },
+      "overflow": {
+        "record": {
+          "k": "application",
+          "to": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+          "f": "rule.exact"
+        },
+        "subject": [
+          "rule.v1",
+          "rule.exact",
+          [
+            "rule-axis.v1",
+            [
+              "tools"
+            ],
+            "exact",
+            "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"
+          ],
+          null,
+          "allow",
+          null,
+          null
+        ],
+        "wire": "v.1:k.application:rh.2b02b45722fb046ec1b70dfeff0331e030707023de81327959a02d4434a793a7"
+      }
+    }
+  }
+}
