@@ -555,12 +555,16 @@ REVISION_LANE_CASES = [
 ]
 
 
+LANE_SCRATCHES = []
+
+
 def run_revision_lane_scenarios(module, repo: Path = REPO):
     """Six actual registry/record states through each new revision lane's own function."""
     results = []
     sys.modules["pm_ea_admission_mode"] = module
     try:
         with tempfile.TemporaryDirectory(prefix="pm-ea-revision-lanes-", dir=temp_root()) as scratch:
+            LANE_SCRATCHES.append(Path(scratch))
             base = Path(scratch) / "base"
             for rel in admission_mode.inputs([c[2] for c in REVISION_LANE_CASES], repo):
                 (base / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -1012,6 +1016,24 @@ class LaneTempRoot(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="pm-ea-temp-root-") as scratch:
             with mock.patch.dict(os.environ, {TEMP_ROOT_ENV: scratch}):
                 self.assertEqual(Path(scratch), temp_root(needed=1))
+
+    def test_the_lane_trees_themselves_land_under_the_configured_root(self):
+        seen = []
+
+        def probe(checker, name, root, extra=None):
+            seen.append(Path(root))
+            raise RuntimeError("probe")
+
+        with tempfile.TemporaryDirectory(prefix="pm-ea-temp-root-") as chosen:
+            with mock.patch.dict(os.environ, {TEMP_ROOT_ENV: chosen}):
+                with mock.patch.object(sys.modules[__name__], "lane_function", probe):
+                    results = run_revision_lane_scenarios(admission_mode)
+                self.assertTrue(seen)
+                self.assertEqual({Path(chosen)}, {root.parent.parent for root in seen})
+                self.assertEqual({Path(chosen)}, {path.parent for path in LANE_SCRATCHES[-1:]})
+                self.assertTrue(LANE_SCRATCHES[-1].name.startswith("pm-ea-revision-lanes-"))
+        self.assertEqual(len(results), len(REVISION_LANE_CASES) * 6)
+        self.assertTrue(all(not result["ok"] for result in results))
 
 
 class SuiteGitTrust(unittest.TestCase):
