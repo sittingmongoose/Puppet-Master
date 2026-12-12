@@ -2,6 +2,7 @@
 
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 import importlib.util
 import io
 import json
@@ -1688,8 +1689,24 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
 
     def test_landing_rules_describe_the_remote_route_and_the_batch(self):
         repo = Path(__file__).resolve().parents[1]
-        sections = [path.read_text().split("### How to land on main\n")[1].split("### Never\n")[0]
-                    for path in (repo / "AGENTS.md", repo / ".claude/CLAUDE.md")]
+        starters = [(repo / path).read_text(encoding="utf-8").split("### How to land on main\n")[1]
+                    .split("<!-- pm-instructions: ")[0] for path in ("AGENTS.md", ".claude/CLAUDE.md", ".cursorrules")]
+        self.assertEqual(starters[0], starters[1])
+        self.assertEqual(starters[0].split("\n\n")[0], starters[2].split("\n\n")[0])
+        landing = (repo / "scripts/pm-rules/landing.md").read_bytes().replace(b"\r\n", b"\n")
+        self.assertEqual(len(landing), 20379)
+        digest = "4b30485e1d1f57d54778dc09014430cd88b4e25c70707d871e746636fd1f15d4"
+        self.assertEqual(sha256(landing).hexdigest(), digest)
+        for starter in starters:
+            self.assertIn("python3 -B scripts/pm-rules.py landing", starter)
+            self.assertIn("scripts/pm-rules/landing.md", starter)
+            self.assertIn(digest, starter)
+        command = [sys.executable, "-B", str(repo / "scripts/pm-rules.py")]
+        subprocess.run([*command, "--check"], check=True, capture_output=True)
+        delivery = subprocess.run([*command, "landing"], check=True, capture_output=True).stdout
+        pages = re.findall(rb"^START PM [^\n]+\n(.*?)\nEND PM [^\n]+\n", delivery, re.M | re.S)
+        self.assertGreater(len(pages), 1)
+        sections = [landing.decode(), b"".join(pages).decode()]
         self.assertEqual(sections[0], sections[1])
         for phrase in ("check <branch> --on <host>", "PM_LAND_SCRIPT", "verify --receipt", "--no-overwrite-ignore",
                        "default `nas1`", "verify` exiting 0 confirms only", "every 25 minutes",

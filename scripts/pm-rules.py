@@ -1,0 +1,137 @@
+import argparse
+from hashlib import sha256
+from pathlib import Path
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = "2026-12-12.1"
+START = f"<!-- pm-instructions: {VERSION} start -->"
+END = f"<!-- pm-instructions: {VERSION} end -->"
+ADAPTERS = (".claude/CLAUDE.md", ".cursorrules")
+PINS = {
+    "starter": "96199486755f4f02a391cbbcb06447389afde580a27c9191761de24dea4e1be4",
+    "author": "2a695dd8a64a78a9c44344a1c6a5b2d4092380852af2b1ce9dfe2e5b4b45434f",
+    "browser": "b3e1b964b15b2360e67baebe386cf8feaf22ba39db9765f444721fe97f282869",
+    "ledger": "3cc681e8649dd22a79a851a61a779fce58839024352f36118b344b2cf1303234",
+    "landing": "4b30485e1d1f57d54778dc09014430cd88b4e25c70707d871e746636fd1f15d4",
+}
+PAGE_BYTES = 4096
+
+
+def read_lf(path):
+    raw = path.read_bytes()
+    body = raw.replace(b"\r\n", b"\n")
+    if raw != body and raw != body.replace(b"\n", b"\r\n"):
+        raise ValueError(f"Mixed line endings in {path}")
+    return body
+
+
+def source(name):
+    path = ROOT / ("AGENTS.md" if name == "starter" else f"scripts/pm-rules/{name}.md")
+    body = read_lf(path)
+    if sha256(body).hexdigest() != PINS[name]:
+        raise ValueError(f"SHA-256 mismatch for {path} in release {VERSION}")
+    return body
+
+
+def adapter(starter, target):
+    text = starter.decode()
+    limits = text.split("## Limits\n\n", 1)[1].split("\n\n## Scope", 1)[0]
+    landing = text.split("### How to land on main\n\n", 1)[1].split(END, 1)[0]
+    if target == ".cursorrules":
+        landing = landing.split("\n\n", 1)[0] + "\n\n" + (
+            "Run `python3 scripts/pm-plans-verify.py run-gates` after governance or plan-support "
+            "changes. Follow `author` for timing and seal boundaries.\n")
+    return f"""\
+{START}
+# Puppet Master · generated {target}
+
+Use the complete root `AGENTS.md` once. If it is missing from this session or cut off, read every page of `python3 -B scripts/pm-rules.py starter` before acting. Match version {VERSION} and all start/end markers. Stop the affected action on missing, changed or incomplete rules. Read `Plans/00-plans-index.md` navigation first, then the applicable live Plans owners. Follow the starter's scope, ledger triggers, permissions and task guides.
+
+{limits}
+
+### How to land on main
+
+{landing}{END}
+""".encode()
+
+
+def verify_adapters(starter, require_all):
+    for target in ADAPTERS:
+        path = ROOT / target
+        if require_all or path.exists() or path.is_symlink():
+            if read_lf(path) != adapter(starter, target):
+                raise ValueError(f"{target} differs from its generated instructions for {VERSION}")
+
+
+def pages(body):
+    while len(body) > PAGE_BYTES:
+        for separator in (b"\n\n", b"\n", b". ", b" "):
+            boundary = body.rfind(separator, PAGE_BYTES // 2, PAGE_BYTES)
+            if boundary >= 0:
+                cut = boundary + len(separator)
+                break
+        else:
+            cut = PAGE_BYTES
+            while body[cut] & 192 == 128:
+                cut -= 1
+        yield body[:cut]
+        body = body[cut:]
+    yield body
+
+
+def render(name, body, page):
+    parts = list(pages(body))
+    count = len(parts)
+    if page is not None and not 1 <= page <= count:
+        raise ValueError(f"Choose a page from 1 to {count} for {name}")
+    size = len(body)
+    selection = "All pages" if page is None else f"Only page {page}"
+    header = f"PM {VERSION} {name} | {selection} of {count} | {size} LF bytes | SHA-256 {PINS[name]}\n"
+    output = [header.encode()]
+    for number, part in enumerate(parts, 1):
+        if page is None or number == page:
+            label = f"PM {VERSION} {name} {number}/{count}"
+            output.extend((f"START {label} | {len(part)} bytes | SHA-256 {sha256(part).hexdigest()}\n".encode(),
+                           part, f"\nEND {label}\n".encode()))
+    return b"".join(output)
+
+
+def run():
+    parser = argparse.ArgumentParser(
+        allow_abbrev=False,
+        description="Read a verified Puppet Master guide. Check each numbered start and end marker.",
+        epilog="For approved changes update the version, markers and LF pins, regenerate both adapters "
+               "from --emit-adapter output, then run --check from the full checkout.")
+    parser.add_argument("guide", choices=PINS, nargs="?")
+    parser.add_argument("--page", type=int, help="Recover a single page of the selected guide")
+    parser.add_argument("--check", action="store_true", help="Check all sources and adapters without displaying them")
+    parser.add_argument("--emit-adapter", choices=ADAPTERS, help="Print a generated adapter without writing files")
+    args = parser.parse_args()
+    if sum((args.guide is not None, args.check, args.emit_adapter is not None)) != 1:
+        parser.error("Choose one guide, --check or --emit-adapter")
+    if args.page is not None and not args.guide:
+        parser.error("--page requires a guide")
+    starter = source("starter")
+    if not starter.startswith((START + "\n").encode()) or not starter.endswith((END + "\n").encode()):
+        raise ValueError("The starter has the wrong release markers")
+    if args.check or args.emit_adapter:
+        for name in PINS:
+            source(name)
+        if args.emit_adapter:
+            return adapter(starter, args.emit_adapter)
+        verify_adapters(starter, require_all=True)
+        return f"PM {VERSION} sources and adapters match. No guides displayed.\n".encode()
+    verify_adapters(starter, require_all=False)
+    if args.guide == "landing":
+        source("author")
+    body = starter if args.guide == "starter" else source(args.guide)
+    return render(args.guide, body, args.page)
+
+
+if __name__ == "__main__":
+    try:
+        sys.stdout.buffer.write(run())
+    except (OSError, ValueError) as error:
+        sys.exit(f"Stop the affected action. {error}")
