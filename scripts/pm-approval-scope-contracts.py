@@ -509,7 +509,44 @@ class Web:
                 "domains": sorted({self.domains[h] for h in sites if h}), "tiers": list(tiers),
                 "arguments": {tool: K.sorted_pairs(pairs) for tool, pairs in declared.items()}}
 
+    def grant_origins(self, subject):
+        target = subject[4]
+        hosts = []
+        for _, _, host, _ in (target[1] if target[0] == "web-batch" else [target]):
+            if host not in hosts:
+                hosts.append(host)
+        return hosts
+
+    def declaration_mismatch(self, grant, subject, declaration):
+        tool = grant["to"]
+        if declaration.get("tool") != tool:
+            return "declaration_grant_mismatch"
+        if not set(declaration["allowed"]) <= set(self.follow_on.get(tool, ())):
+            return "follow_on_class_not_permitted"
+        origins = self.grant_origins(subject)
+        if declaration["origins"] != origins or declaration["domains"] != sorted({self.domains[h] for h in origins if h}):
+            return "declaration_grant_mismatch"
+        own = {name: value for name, value in subject[8][1][3] if name != "actions"}
+        if tool.startswith("batch_"):
+            batch = [[name, value] for name, value in own.items() if name in self.batch_only]
+            if declaration["arguments"].get("batch") != K.sorted_pairs(copy.deepcopy(batch)):
+                return "declaration_grant_mismatch"
+        if tool == "webcrawl":
+            declared = {name: value for name, value in declaration["arguments"].get("webcrawl", [])}
+            if any(declared.get(name) != own.get(name) for name in ("include_paths", "exclude_paths")):
+                return "declaration_grant_mismatch"
+        return None
+
     def issue(self, grant, declaration, chat="chat-1", epoch=1, lifetime="life-1"):
+        if not self.valid(grant):
+            raise K.Refused("grant_invalid", grant[0]["to"])
+        mismatch = self.declaration_mismatch(grant[0], grant[1], declaration)
+        if mismatch:
+            raise K.Refused(mismatch, declaration.get("tool"))
+        return self.session_of(grant, declaration, chat, epoch, lifetime)
+
+    @staticmethod
+    def session_of(grant, declaration, chat, epoch, lifetime):
         binding = {"map": grant[0], "key": K.key(grant[0])[2], "subject": grant[1], "ref": grant[2],
                    "declaration": declaration, "scope_ref": K.H(K.stored_bytes(declaration)),
                    "chat": chat, "epoch": epoch, "lifetime": lifetime}
@@ -538,6 +575,11 @@ class Web:
             return "declaration_unapproved"
         if live["declaration"] != declaration:
             return "declaration_drift"
+        if not self.valid((grant, binding["subject"], binding["ref"])):
+            return "grant_unverified"
+        mismatch = self.declaration_mismatch(grant, binding["subject"], declaration)
+        if mismatch:
+            return mismatch
         if (live["chat"], live["epoch"], live.get("lifetime")) != (binding["chat"], binding["epoch"], binding["lifetime"]):
             return "issuance_session_mismatch"
         if not live["live"]:
@@ -559,8 +601,6 @@ class Web:
         if binding["subject"][3:4] + binding["subject"][5:8] != s[3:4] + s[5:8]:
             return "context_mismatch"
         tool = m["to"]
-        if not set(declaration["allowed"]) <= set(self.follow_on.get(declaration["tool"], ())):
-            return "follow_on_class_not_permitted"
         if tool not in declaration["allowed"]:
             return "tool_not_declared"
         target = s[4]
@@ -576,7 +616,7 @@ class Web:
         expected = declaration["arguments"].get(base, []) + (declaration["arguments"].get("batch", []) if tool != base else [])
         if K.sorted_pairs([list(pair) for pair in pairs.items()]) != K.sorted_pairs(copy.deepcopy(expected)):
             return "limits_drift"
-        source = declaration["tool"]
+        source = grant["to"]
         if source == "webcrawl" and not self.crawl_scope_holds(binding["subject"], members):
             return "crawl_scope_mismatch"
         if (source.startswith("batch_") or source == "webcrawl") and base in ("webfetch", "webextract"):
@@ -757,16 +797,43 @@ def check_web_follow_on_scope(report, web, fx, current):
         stored["allowed"] = widened
         stored["arguments"] = dict(stored["arguments"], webcrawl=K.sorted_pairs(copy.deepcopy(web.args["webcrawl"])),
                                    webmap=K.sorted_pairs(copy.deepcopy(web.args["webmap"])))
-        session = web.issue(g, stored)
+        report.refused(lambda: web.issue(g, stored), "follow_on_class_not_permitted",
+                       label + " widened batch declaration refused at issuance")
+        session = web.session_of(g, stored, "chat-1", 1, "life-1")
         for follow in ("webcrawl", "webmap"):
             probe = web.invocation(follow, run, [site], "/next")
             report.ok(web.valid(probe), f"{label} schema-valid {follow} call")
             report.equal(web.coverage(session, current, probe, K.key(probe[0])[2]), "follow_on_class_not_permitted",
                          f"{label} {follow} outside the batch follow-on classes refused")
+        crawl_declaration = web.declaration("webcrawl", [site, org], ["webcrawl", "webmap", "webextract", "webfetch"])
+        report.refused(lambda: web.issue(g, crawl_declaration), "declaration_grant_mismatch",
+                       label + " F3-1 crawl declaration under a batch grant refused at issuance")
+        stored_crawl = web.session_of(g, crawl_declaration, "chat-1", 1, "life-1")
+        for follow in ("webcrawl", "webmap"):
+            probe = web.invocation(follow, run, [site], "/next")
+            report.ok(web.valid(probe), f"{label} F3-1 schema-valid {follow} call")
+            report.equal(web.coverage(stored_crawl, current, probe, K.key(probe[0])[2]), "declaration_grant_mismatch",
+                         f"{label} F3-1 {follow} under a stored crawl declaration for a batch grant refused")
+        for name, sites, change in (("one of two origins", [site], {}), ("an added origin", [site, org, away], {}),
+                                    ("reordered origins", [org, site], {}),
+                                    ("changed batch limits", [site, org], {"batch": [["max_urls", ["i", "999"]]]})):
+            other = web.declaration(source, sites, reads, arguments=change)
+            report.refused(lambda other=other: web.issue(g, other), "declaration_grant_mismatch",
+                           f"{label} F3-1 declaration with {name} refused at issuance")
+            plain = web.invocation("webextract", run, [site], "/next")
+            report.equal(web.coverage(web.session_of(g, other, "chat-1", 1, "life-1"), current, plain, K.key(plain[0])[2]),
+                         "declaration_grant_mismatch", f"{label} F3-1 stored declaration with {name} refused at read")
+        for name, forged in (("class-only grant", web.invocation(source, "R1", [site, org], "/start", override="write")),
+                             ("wrong-axis grant", web.invocation(source, "R1", [site, org], "/start", wrong=True))):
+            report.refused(lambda forged=forged: web.issue(forged, web.declaration(source, [site, org], reads)), "grant_invalid",
+                           f"{label} F3-1 {name} refused at issuance")
         clean = web.issue(g, web.declaration(source, [site, org], reads))
         for host in (site, org):
             plain = web.invocation("webextract", run, [host], "/next")
             report.equal(web.coverage(clean, current, plain, K.key(plain[0])[2]), "covered", f"{label} {host} plain extract control")
+            fetch = web.invocation("webfetch", run, [host], "/next")
+            report.equal(web.coverage(clean, current, fetch, K.key(fetch[0])[2]), "covered",
+                         f"{label} {host} F3-1 positive control: the grant's own batch declaration covers a fetch")
             for name, actions, expected in (
                     ("back with no recorded destination", [{"action_type": "back"}, {"action_type": "snapshot"}], "not_host_scoped_read"),
                     ("back to the member page after a same-host navigate",
