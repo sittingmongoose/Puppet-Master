@@ -930,6 +930,27 @@ def original_binding(original, server_id, owner_operation_id):
         return None
 
 
+def base_writer_manifest(row, edition):
+    if not approval_scope.shared_refs(load(row['payload_schema_ref'])):
+        return frozen_resource_manifest(row)
+    try:
+        graph = approval_scope.frozen_graph(approval_scope.HITL_GRAPH)
+    except approval_scope.SharedResourceRefused:
+        return None
+    if row['payload_schema_ref'] not in graph.documents or edition not in graph.editions:
+        return None
+    return graph.manifest
+
+
+def write_time_manifest(row, source, edition):
+    if not isinstance(source, dict):
+        return None
+    if 'recorded_resource_manifest' in source:
+        recorded = source['recorded_resource_manifest']
+        return recorded if type(recorded) is str and recorded else None
+    return base_writer_manifest(row, edition)
+
+
 class SourceOwner:
     """Static original owner: its authenticated read is the frozen source adapter.
 
@@ -944,8 +965,8 @@ class SourceOwner:
     def authenticated_original(self, original_ref):
         original = at(self.source, 'authenticated_original')
         edition = at(self.source, 'recorded_decoder')
-        recipe = (recipe_tuple(self.row, edition, at(self.source, 'recorded_resource_manifest'))
-                  if type(edition) is str and edition else None)
+        manifest = write_time_manifest(self.row, self.source, edition) if type(edition) is str and edition else None
+        recipe = recipe_tuple(self.row, edition, manifest) if manifest else None
         binding = original_binding(original, at(self.source, 'authenticated_server_id'),
                                    at(self.source, 'authenticated_owner_operation_id'))
         return OriginalCustody(binding=binding, recipe=recipe, record_bytes=value_bytes(original),
@@ -1650,12 +1671,33 @@ def pre_change_oracles(check, row, full, fixtures):
         return
     source = history_source_for(row, legacy['payload'], first)
     source['current_live_state'] = {'owner_active': False, 'status': 'deleted', 'revision': 999}
+    base_shaped = {name: value for name, value in source.items() if name != 'recorded_resource_manifest'}
     before = value_bytes(first)
-    check(event, 'S10_pre_change_original_retained', resolve_history(row, first, dict(source, recorded_resource_manifest=manifest), {})
+    check(event, 'S10_new_write_records_successor_binding', source['recorded_resource_manifest'] == frozen_resource_manifest(row)
+          != manifest)
+    check(event, 'S10_pre_change_original_retained', resolve_history(row, first, base_shaped, {})
           == 'metadata_and_authorized_refs' and value_bytes(first) == before)
+    check(event, 'S10_pre_change_original_explicit_predecessor_retained',
+          resolve_history(row, first, dict(source, recorded_resource_manifest=manifest), {}) == 'metadata_and_authorized_refs')
     check(event, 'S10_pre_change_original_under_current_resources_refused', resolve_history(row, first, source, {}) == 'unavailable')
     check(event, 'S10_pre_change_original_unknown_resources_refused',
           resolve_history(row, first, dict(source, recorded_resource_manifest='0' * 64), {}) == 'unavailable')
+    check(event, 'S10_pre_change_original_unknown_decoder_refused',
+          resolve_history(row, first, dict(base_shaped, recorded_decoder='unregistered-decoder'), {}) == 'unavailable')
+    current_full = copy.deepcopy(full)
+    current_first = AppendModel(row, {}, receipt, template).append(copy.deepcopy(current_full), admission=True)
+    current_source = history_source_for(row, current_full['payload'], current_first)
+    check(event, 'S10_new_write_retained_under_its_successor_binding',
+          isinstance(current_first, dict) and resolve_history(row, current_first, current_source, {}) == 'metadata_and_authorized_refs')
+    recorded = fixtures['base_writer_hitl_original']
+    untouched_source = dict(recorded['source'], current_live_state={'owner_active': False, 'status': 'deleted', 'revision': 999})
+    check(event, 'S10_untouched_base_source_records_only_its_decoder',
+          'recorded_resource_manifest' not in recorded['source'] and recorded['source']['recorded_decoder'] in graph.editions)
+    check(event, 'S10_untouched_base_original_retained',
+          resolve_history(row, recorded['original'], untouched_source, {}) == 'metadata_and_authorized_refs')
+    check(event, 'S10_untouched_base_original_under_current_resources_refused',
+          resolve_history(row, recorded['original'], dict(untouched_source, recorded_resource_manifest=frozen_resource_manifest(row)), {})
+          == 'unavailable')
     real = approval_scope.frozen_graph
     try:
         def swapped(name, root=approval_scope.ROOT, supplied=None, bank=None):
@@ -1665,6 +1707,8 @@ def pre_change_oracles(check, row, full, fixtures):
         approval_scope.frozen_graph = swapped
         check(event, 'S10_pre_change_swapped_resource_refused',
               resolve_history(row, first, dict(source, recorded_resource_manifest=manifest), {}) == 'unavailable')
+        check(event, 'S10_pre_change_base_shaped_swapped_resource_refused',
+              resolve_history(row, first, base_shaped, {}) == 'unavailable')
     finally:
         approval_scope.frozen_graph = real
 
@@ -1765,7 +1809,7 @@ def history_source_for(row, payload, authentic_original):
     """
     return dict(source_for(row,payload),authenticated_original=copy.deepcopy(authentic_original),
                 authenticated_server_id=STATIC_SERVER_ID, authenticated_owner_operation_id=STATIC_OWNER_OPERATION_ID,
-                recorded_decoder=HISTORICAL_V1)
+                recorded_decoder=HISTORICAL_V1, recorded_resource_manifest=frozen_resource_manifest(row))
 
 
 def rejected(action):

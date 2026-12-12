@@ -185,6 +185,7 @@ class FrozenGraph(NamedTuple):
     profiles: tuple
     editions: tuple
     successors: tuple = ()
+    recipes: tuple = ()
 
 
 def resource_manifest(members):
@@ -251,8 +252,12 @@ def build_frozen_graph(name, root=ROOT, supplied=None, bank=None):
     successors = tuple(graph.get('successor_editions', ()))
     if set(successors) & set(graph['write_time_editions']):
         raise SharedResourceRefused('a frozen graph names one edition as predecessor and successor: ' + name)
+    recipes = graph.get('recipe_identities', {})
+    if not isinstance(recipes, dict) or any(not isinstance(sha, str) or len(sha) != 64 for sha in recipes.values()):
+        raise SharedResourceRefused('a frozen graph names a malformed recipe identity: ' + name)
     return FrozenGraph(name, documents, data, retrieval, graph['resource_manifest_sha256'],
-                       tuple(graph['profiles']), tuple(graph['write_time_editions']), successors)
+                       tuple(graph['profiles']), tuple(graph['write_time_editions']), successors,
+                       tuple(sorted(recipes.items())))
 
 
 @lru_cache(maxsize=None)

@@ -12,6 +12,7 @@ import ast
 import base64
 import blake3
 import copy
+import dataclasses
 import hashlib
 import importlib
 import json
@@ -1296,6 +1297,27 @@ def current_bundle_bytes(shared_bytes=None):
     return data
 
 
+BASE_RECIPE = 'dt.frozen_bundle.rfc8785_document_array.v1'
+
+
+def predecessor_recipe_identities(graph):
+    identities = {}
+    for name, sha in graph.recipes:
+        if name != BASE_RECIPE:
+            raise A.SharedResourceRefused('unknown predecessor recipe identity: ' + name)
+        if hashlib.sha256(canonical([A.frozen_document(graph, path) for path in DT_BUNDLE_PATHS])).hexdigest() != sha:
+            raise A.SharedResourceRefused('predecessor recipe identity is not its verified bytes: ' + name)
+        identities[sha] = committed_bundle(graph)
+    return identities
+
+
+def install_recipes():
+    recipes = {recipe_for(c, scope, manifest): FrozenRecipe(frozen_verifier(c))
+               for c in _CUSTODY['contracts'].values() for scope in ('project', 'application')
+               for manifest in _CUSTODY['frozen']}
+    _CUSTODY['dispatcher'] = RetainedDispatcher(SealedOriginalOwner(), recipes)
+
+
 def committed_bundle(graph):
     receipt = A.frozen_document(graph, DT_BUNDLE_PATHS[2])
     return {'schemas': A.frozen_document(graph, DT_BUNDLE_PATHS[0])['$defs'],
@@ -1313,15 +1335,15 @@ def install_original_custody(contracts, fixtures, schema_document, event_schema,
     A.admit_bundle({A.SHARED_PATH: shared_bytes})
     frozen_sha256 = frozen_bundle_sha256(current_bundle_bytes(shared_bytes))
     graph = A.frozen_graph(A.DT_GRAPH)
+    predecessors = predecessor_recipe_identities(graph)
+    if len(predecessors) != 1 or frozen_sha256 in predecessors:
+        raise A.SharedResourceRefused('the DT predecessor graph needs exactly one registered base recipe identity')
     _CUSTODY['contracts'] = {c['event_type']: copy.deepcopy(c) for c in contracts}
     _CUSTODY['receipt_templates'] = {name: copy.deepcopy(f['first_append_receipt']) for name, f in fixtures.items()}
-    _CUSTODY['frozen'] = {frozen_sha256: frozen, graph.manifest: committed_bundle(graph)}
+    _CUSTODY['frozen'] = dict({frozen_sha256: frozen}, **predecessors)
     _CUSTODY['frozen_sha256'] = frozen_sha256
-    _CUSTODY['committed_sha256'] = graph.manifest
-    recipes = {recipe_for(c, scope, manifest): FrozenRecipe(frozen_verifier(c))
-               for c in _CUSTODY['contracts'].values() for scope in ('project', 'application')
-               for manifest in _CUSTODY['frozen']}
-    _CUSTODY['dispatcher'] = RetainedDispatcher(SealedOriginalOwner(), recipes)
+    _CUSTODY['committed_sha256'] = next(iter(predecessors))
+    install_recipes()
     # The committed base original of every family. Positive variants reuse the base
     # event identity with other closures (separate scenarios), so each is sealed in
     # its own world by the writer composition that reads it (retained_world).
@@ -1329,7 +1351,7 @@ def install_original_custody(contracts, fixtures, schema_document, event_schema,
     for c in contracts:
         f = fixtures[c['event_type']]
         seal_original(store, f['prepared_source'], f['completed_source'], f['event_record'], f['first_append_receipt'],
-                      manifest=graph.manifest)
+                      manifest=_CUSTODY['committed_sha256'])
     _CUSTODY['worlds'] = [store]
 
 
@@ -3123,12 +3145,14 @@ def legacy_closure(c, f, value):
 
 def committed_edition_checks(inputs, check):
     graph = A.frozen_graph(A.DT_GRAPH)
-    committed = _CUSTODY['frozen'].get(graph.manifest)
-    check(committed is not None and _CUSTODY['committed_sha256'] == graph.manifest != _CUSTODY['frozen_sha256'],
-          'approval scope: the pre-change DT bundle is installed beside the current one under its exact-byte manifest')
+    base = dict(graph.recipes).get(BASE_RECIPE)
+    committed = _CUSTODY['frozen'].get(base)
+    check(committed is not None and _CUSTODY['committed_sha256'] == base != _CUSTODY['frozen_sha256']
+          and graph.manifest not in _CUSTODY['frozen'],
+          'approval scope: the pre-change DT bundle is installed beside the current one under the base writer recipe identity only')
     check(committed is not None and committed['schemas'] == A.frozen_document(graph, DT_BUNDLE_PATHS[0])['$defs']
           and committed['shared'] is None, 'approval scope: the committed bundle carries the pre-change definitions unchanged')
-    check(all(custody.recipe.resource_manifest_sha256 == graph.manifest for custody in _CUSTODY['worlds'][0].values()),
+    check(all(custody.recipe.resource_manifest_sha256 == base for custody in _CUSTODY['worlds'][0].values()),
           'approval scope: every committed original records the pre-change bundle as its write-time resources')
     altered = graph.data[DT_BUNDLE_PATHS[0]] + b'\n'
     try:
@@ -3153,7 +3177,7 @@ def committed_edition_checks(inputs, check):
         for label, value in (('current-valid', f['completed_source']['payload']['approval_scope_key']),
                              ('legacy', 'legacy approval scope 1')):
             closure = legacy_closure(c, f, value)
-            for edition, manifest in (('committed', graph.manifest), ('current', None)):
+            for edition, manifest in (('committed', base), ('current', None)):
                 with retained_world(closure, manifest=manifest):
                     result = historical_read(c, *closure, inputs['schemas'], context)['result']
                 expected = 'unavailable' if (label, edition) == ('legacy', 'current') else 'retained'
@@ -3162,6 +3186,80 @@ def committed_edition_checks(inputs, check):
         legacy = legacy_closure(c, f, 'legacy approval scope 1')
         check(source_valid(c, *legacy, inputs['schemas']) != 'accepted',
               'approval scope: ' + c['event_type'] + ' a new write of the legacy value refuses')
+
+
+def untouched_custody(entry):
+    return OriginalCustody(binding=OriginalBinding(**entry['binding']), recipe=RecipeTuple(**entry['recipe']),
+                           record_bytes=base64.b64decode(entry['record_bytes']),
+                           result_bytes=base64.b64decode(entry['result_bytes']),
+                           receipt_bytes=base64.b64decode(entry['receipt_bytes']))
+
+
+class untouched_world:
+    def __init__(self, originals):
+        self.originals = originals
+
+    def __enter__(self):
+        _CUSTODY['worlds'].append(dict(self.originals))
+        return self
+
+    def __exit__(self, *exc):
+        _CUSTODY['worlds'].pop()
+
+
+class installed_frozen:
+    def __init__(self, frozen):
+        self.frozen = frozen
+
+    def __enter__(self):
+        self.saved = (_CUSTODY['frozen'], _CUSTODY['dispatcher'])
+        _CUSTODY['frozen'] = self.frozen
+        install_recipes()
+        return self
+
+    def __exit__(self, *exc):
+        _CUSTODY['frozen'], _CUSTODY['dispatcher'] = self.saved
+
+
+def base_writer_original_checks(inputs, check):
+    graph = A.frozen_graph(A.DT_GRAPH)
+    base = dict(graph.recipes).get(BASE_RECIPE)
+    recorded = load('Plans/dt_event_contract_fixtures.json')['base_writer_originals']
+    originals = {entry['original_ref']: untouched_custody(entry) for entry in recorded['originals']}
+    check(recorded['manifests'] == [base] and len(originals) == len(inputs['contracts']),
+          'base writer originals: every untouched base custody object records the registered base recipe identity')
+    check(originals == _CUSTODY['worlds'][0],
+          'base writer originals: the committed originals are byte-identical to the untouched base writer custody objects')
+    by_type = {custody.binding.event_type: (ref, custody) for ref, custody in originals.items()}
+    for c in inputs['contracts']:
+        f = inputs['fixtures'][c['event_type']]
+        ref, custody = by_type[c['event_type']]
+        context = dict(f['historical_reader_oracle']['context'],
+                       live_before=copy.deepcopy(f['historical_reader_oracle']['live_before']))
+        closure = [copy.deepcopy(f[key]) for key in ('prepared_source', 'completed_source', 'event_record')]
+
+        def read(world, frozen=None):
+            with installed_frozen(_CUSTODY['frozen'] if frozen is None else frozen), untouched_world(world):
+                return historical_read(c, *closure, inputs['schemas'], context)['result']
+        check(read({ref: custody}) == 'retained', 'base writer originals: ' + c['event_type'] + ' untouched base original reads retained')
+        unregistered = {sha: bundle for sha, bundle in _CUSTODY['frozen'].items() if sha != base}
+        check(read({ref: custody}, unregistered) == 'unavailable',
+              'base writer originals: ' + c['event_type'] + ' without the registered base recipe identity reads unavailable')
+        relabelled = dataclasses.replace(custody, recipe=dataclasses.replace(custody.recipe, resource_manifest_sha256='0' * 64))
+        check(read({ref: relabelled}) == 'unavailable',
+              'base writer originals: ' + c['event_type'] + ' under an unregistered recipe identity reads unavailable')
+        altered = dataclasses.replace(custody, record_bytes=custody.record_bytes[:-1] + bytes([custody.record_bytes[-1] ^ 1]))
+        check(read({ref: altered}) == 'unavailable',
+              'base writer originals: ' + c['event_type'] + ' with altered original bytes reads unavailable')
+    for label, recipes in (('a wrong base recipe identity', {BASE_RECIPE: '0' * 64}),
+                           ('an unknown recipe name', {'dt.unknown': base})):
+        bank = A.frozen_bank()
+        bank['graphs'][A.DT_GRAPH]['recipe_identities'] = recipes
+        try:
+            predecessor_recipe_identities(A.frozen_graph(A.DT_GRAPH, bank=bank))
+            check(False, 'base writer originals: ' + label + ' must refuse installation')
+        except A.SharedResourceRefused:
+            check(True, 'base writer originals: ' + label + ' refuses installation')
 
 
 def shared_checks(inputs, check, block=None):
@@ -3257,6 +3355,7 @@ def main():
     shared_checks(inputs, check)
     approval_scope_bundle_checks(inputs, check)
     committed_edition_checks(inputs, check)
+    base_writer_original_checks(inputs, check)
     print(json.dumps({'status': 'pass' if not failures else 'fail', 'families': len(contracts), 'checks': checks,
                       'per_family_checks': counts, 'standing_checks': standing, 'failures': failures, 'native_execution': 'NOT_RUN',
                       'boundary': 'original-owner and SP-278 authentication are assumed adapters; no native proof'}, indent=2))

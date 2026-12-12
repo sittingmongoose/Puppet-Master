@@ -40,7 +40,10 @@
      ]
     }
    ],
-   "resource_manifest_sha256": "837e055ba3580d1c4c73e3e57b854f338ca7d828c8f225aa77b6ff9fa3ec6474"
+   "resource_manifest_sha256": "837e055ba3580d1c4c73e3e57b854f338ca7d828c8f225aa77b6ff9fa3ec6474",
+   "recipe_identities": {
+    "dt.frozen_bundle.rfc8785_document_array.v1": "fcc7409b5383c17b9b5b698ca420082ab511a5ba8b49899bccf2cde06b2ce8aa"
+   }
   },
   "runtime_artifact.hitl_approval.pre_shared_key": {
    "reader": "scripts/pm-runtime-artifact-event-drafts.py retained original reads (SP-1101 recipe map)",
