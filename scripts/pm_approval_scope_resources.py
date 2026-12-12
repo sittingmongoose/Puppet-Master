@@ -1,7 +1,10 @@
 import copy
 import hashlib
 import json
+import struct
+from functools import lru_cache
 from pathlib import Path
+from typing import NamedTuple
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError
@@ -18,6 +21,14 @@ RETRIEVAL_NAMES = (LOGICAL_ID, HTTPS_ALIAS)
 SHARED_BYTE_LENGTH = 649
 SHARED_SHA256 = '130f95b7f3313d13db3a547c675cc417291cc313ea6604f074f3c2e62419ea66'
 MANIFEST = {SHARED_PATH: {'logical_id': LOGICAL_ID, 'byte_length': SHARED_BYTE_LENGTH, 'sha256': SHARED_SHA256}}
+FROZEN_PATH = 'Plans/approval_scope_frozen_resources.json'
+FROZEN_SCHEMA_ID = 'pm.approval_scope.frozen_resources.v1'
+DT_GRAPH = 'dt.pre_shared_key'
+HITL_GRAPH = 'runtime_artifact.hitl_approval.pre_shared_key'
+CONTEXT_GRAPH = 'executor.execution_unit_context.pre_shared_key'
+SNAPSHOT_GRAPH = 'shared_runtime.permission_snapshot.pre_shared_key'
+SNAPSHOT_PATH = 'Plans/shared_runtime_contracts.schema.json'
+SNAPSHOT_POINTER = '/$defs/permission_snapshot_record'
 
 
 class SharedResourceRefused(ValueError):
@@ -163,3 +174,123 @@ def shared_refs(schema):
                 visit(value)
     visit(schema)
     return found
+
+
+class FrozenGraph(NamedTuple):
+    name: str
+    documents: dict
+    data: dict
+    retrieval: dict
+    manifest: str
+    profiles: tuple
+    editions: tuple
+
+
+def resource_manifest(members):
+    digest = hashlib.sha256()
+    for path, data in members:
+        digest.update(struct.pack('>I', len(path)) + path.encode('utf-8') + struct.pack('>Q', len(data)) + data)
+    return digest.hexdigest()
+
+
+def pinned(data, member):
+    return (isinstance(data, (bytes, bytearray)) and len(data) == member['byte_length']
+            and hashlib.sha256(bytes(data)).hexdigest() == member['sha256'])
+
+
+def frozen_bank(root=ROOT, data=None):
+    try:
+        bank = json.loads((Path(root) / FROZEN_PATH).read_bytes() if data is None else data)
+    except (OSError, ValueError) as error:
+        raise SharedResourceRefused('frozen resource bank is unreadable') from error
+    if not isinstance(bank, dict) or bank.get('schema_id') != FROZEN_SCHEMA_ID:
+        raise SharedResourceRefused('frozen resource bank has the wrong identity')
+    return bank
+
+
+def frozen_member(member, bank, root, supplied):
+    path = member['path']
+    if supplied is not None and path in supplied:
+        data = supplied[path]
+    else:
+        target = Path(root) / path
+        data = target.read_bytes() if target.is_file() else b''
+        if not pinned(data, member):
+            held = bank.get('resources', {}).get(member['sha256'])
+            data = held['text'].encode('utf-8') if isinstance(held, dict) and held.get('path') == path else b''
+    if not pinned(data, member):
+        raise SharedResourceRefused('frozen resource bytes are not the pinned bytes: ' + path)
+    return bytes(data)
+
+
+def build_frozen_graph(name, root=ROOT, supplied=None, bank=None):
+    bank = frozen_bank(root) if bank is None else bank
+    graph = bank.get('graphs', {}).get(name)
+    if not isinstance(graph, dict):
+        raise SharedResourceRefused('no frozen graph is installed under ' + name)
+    members = graph['members']
+    paths = [member['path'] for member in members]
+    if len(set(paths)) != len(paths):
+        raise SharedResourceRefused('a frozen graph names one path twice: ' + name)
+    data = {member['path']: frozen_member(member, bank, root, supplied) for member in members}
+    if resource_manifest([(path, data[path]) for path in paths]) != graph['resource_manifest_sha256']:
+        raise SharedResourceRefused('frozen graph bytes are not its resource manifest: ' + name)
+    documents, retrieval = {}, {}
+    for member in members:
+        document = json.loads(data[member['path']])
+        names = member['retrieval_names']
+        if (not isinstance(document, dict) or document.get('$id') not in names
+                or 'https://puppetmaster.local/' + member['path'] not in names):
+            raise SharedResourceRefused('frozen resource identity is not its retrieval names: ' + member['path'])
+        for uri in names:
+            if uri in retrieval:
+                raise SharedResourceRefused('two frozen resources share one retrieval name: ' + uri)
+            retrieval[uri] = member['path']
+        documents[member['path']] = document
+    return FrozenGraph(name, documents, data, retrieval, graph['resource_manifest_sha256'],
+                       tuple(graph['profiles']), tuple(graph['write_time_editions']))
+
+
+@lru_cache(maxsize=None)
+def _cached_graph(name, root, stamp):
+    return build_frozen_graph(name, root)
+
+
+def frozen_graph(name, root=ROOT, supplied=None, bank=None):
+    if supplied is not None or bank is not None:
+        return build_frozen_graph(name, root, supplied, bank)
+    stamp = tuple((Path(root) / path).stat().st_mtime_ns if (Path(root) / path).is_file() else None
+                  for path in (FROZEN_PATH, SHARED_PATH, SNAPSHOT_PATH, 'Plans/dt_event_contracts.schema.json',
+                               'Plans/execution_unit_context.schema.json', 'Plans/runtime_artifact_hitl_approval.schema.json',
+                               'Plans/event_record.schema.json', 'Plans/event_append_receipt_contracts.schema.json'))
+    return _cached_graph(name, str(root), stamp)
+
+
+def frozen_document(graph, path):
+    if path not in graph.documents:
+        raise SharedResourceRefused('frozen graph ' + graph.name + ' holds no ' + path)
+    return copy.deepcopy(graph.documents[path])
+
+
+def frozen_registry(graph):
+    return Registry().with_resources(
+        (uri, Resource.from_contents(graph.documents[path], default_specification=DRAFT202012))
+        for uri, path in sorted(graph.retrieval.items())).crawl()
+
+
+def current_snapshot_manifest(root=ROOT):
+    return resource_manifest([(SNAPSHOT_PATH, (Path(root) / SNAPSHOT_PATH).read_bytes()), (SHARED_PATH, shared_bytes(root))])
+
+
+def snapshot_validator(write_manifest, root=ROOT, graph=None, pointer=SNAPSHOT_POINTER):
+    graph = frozen_graph(SNAPSHOT_GRAPH, root) if graph is None else graph
+    schema = {'$ref': 'https://puppetmaster.local/' + SNAPSHOT_PATH + '#' + pointer}
+    if write_manifest == graph.manifest:
+        return Draft202012Validator(schema, registry=frozen_registry(graph))
+    if write_manifest == current_snapshot_manifest(root):
+        document = json.loads((Path(root) / SNAPSHOT_PATH).read_bytes())
+        registry = with_shared(Registry().with_resources(
+            (uri, Resource.from_contents(document, default_specification=DRAFT202012))
+            for uri in (document['$id'], 'https://puppetmaster.local/' + SNAPSHOT_PATH)), root)
+        return Draft202012Validator(schema, registry=registry)
+    raise SharedResourceRefused('permission snapshot write edition has no installed graph')

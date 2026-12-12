@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 from jsonschema import Draft202012Validator
-from referencing import Resource
+from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -1242,6 +1242,177 @@ def check_sessions(report, fx, base, root):
               "original reader keeps the historical value")
     key_validator = Draft202012Validator({"$ref": resources.KEY_REF}, registry=resources.with_shared(root=root))
     report.ok(not key_validator.is_valid(historical["value"]), "a new write refuses the historical value")
+    check_frozen_graphs(report, fx, root)
+
+
+def key_pointers(node, path=""):
+    if isinstance(node, dict):
+        properties = node.get("properties")
+        if isinstance(properties, dict) and "approval_scope_key" in properties:
+            yield path + "/properties/approval_scope_key"
+        for name, child in node.items():
+            yield from key_pointers(child, path + "/" + name.replace("~", "~0").replace("/", "~1"))
+    elif isinstance(node, list):
+        for index, child in enumerate(node):
+            yield from key_pointers(child, path + "/" + str(index))
+
+
+def frozen_outcome(call):
+    try:
+        call()
+    except resources.SharedResourceRefused:
+        return "refused"
+    return "installed"
+
+
+def current_graph_registry(root, path):
+    document = json.loads((root / path).read_bytes())
+    pairs = [(document["$id"], Resource.from_contents(document, default_specification=resources.DRAFT202012)), ("https://puppetmaster.local/" + path, Resource.from_contents(document, default_specification=resources.DRAFT202012))]
+    return resources.with_shared(Registry().with_resources(pairs), root=root)
+
+
+def check_frozen_graphs(report, fx, root):
+    report.section("frozen_graphs")
+    spec = fx["frozen_graphs"]
+    value = fx["historical"]["value"]
+    bank = resources.frozen_bank(root)
+    report.equal(sorted(bank["graphs"]), sorted(spec["graphs"]), "the bank holds exactly the four pre-change graphs")
+    for name, expected in spec["graphs"].items():
+        graph = resources.frozen_graph(name, root)
+        report.equal(graph.manifest, expected["resource_manifest_sha256"], name + " resource manifest")
+        report.equal(sorted(graph.documents), sorted(expected["members"]), name + " members")
+        report.equal(list(graph.editions), expected["write_time_editions"], name + " write-time editions")
+        report.equal(list(graph.profiles), expected["profiles"], name + " profiles")
+        for path, data in graph.data.items():
+            report.equal([len(data), K.H(data)], expected["members"][path], name + " " + path + " exact bytes")
+        changed = expected["changed_member"]
+        report.ok(graph.data[changed] != (root / changed).read_bytes(), name + " keeps bytes the current file no longer holds")
+        frozen_doc = graph.documents[changed]
+        current_doc = json.loads((root / changed).read_bytes())
+        pointers = sorted(set(key_pointers(frozen_doc)))
+        report.equal(len(pointers), expected["key_properties"], name + " key properties")
+        report.equal(pointers, sorted(set(key_pointers(current_doc))), name + " key properties keep their places")
+        frozen_registry = resources.frozen_registry(graph)
+        current_registry = current_graph_registry(root, changed)
+        base_uri = "https://puppetmaster.local/" + changed + "#"
+        for pointer in pointers:
+            old = Draft202012Validator({"$ref": base_uri + pointer}, registry=frozen_registry)
+            new = Draft202012Validator({"$ref": base_uri + pointer}, registry=current_registry)
+            report.ok(old.is_valid(value), name + pointer + " pre-change grammar keeps the historical value")
+            report.ok(not new.is_valid(value), name + pointer + " current grammar refuses it for new writes")
+        report.equal(frozen_outcome(lambda: resources.frozen_graph(name, root, supplied={changed: graph.data[changed] + b"\n"})),
+                     "refused", name + " swapped same-URI resource")
+        tampered = copy.deepcopy(bank)
+        held = next(sha for sha, entry in tampered["resources"].items() if entry["path"] == changed)
+        tampered["resources"][held]["text"] += "\n"
+        report.equal(frozen_outcome(lambda: resources.frozen_graph(name, root, bank=tampered)), "refused",
+                     name + " banked bytes that differ from their pin")
+        tampered = copy.deepcopy(bank)
+        tampered["graphs"][name]["resource_manifest_sha256"] = "0" * 64
+        report.equal(frozen_outcome(lambda: resources.frozen_graph(name, root, bank=tampered)), "refused",
+                     name + " a manifest that is not its bytes")
+        tampered = copy.deepcopy(bank)
+        for member in tampered["graphs"][name]["members"]:
+            member["retrieval_names"] = [n for n in member["retrieval_names"] if not n.startswith("https://")]
+        report.equal(frozen_outcome(lambda: resources.frozen_graph(name, root, bank=tampered)), "refused",
+                     name + " a member without its retrieval alias")
+        tampered = copy.deepcopy(bank)
+        tampered["graphs"][name]["members"].append(copy.deepcopy(tampered["graphs"][name]["members"][0]))
+        report.equal(frozen_outcome(lambda: resources.frozen_graph(name, root, bank=tampered)), "refused",
+                     name + " a second same-URI member")
+    report.equal(frozen_outcome(lambda: resources.frozen_bank(root, b'{"schema_id": "pm.other.v1"}')), "refused",
+                 "a bank under another identity")
+    check_executor_retained(report, spec, value, root)
+    check_snapshot_retained(report, spec, value, root)
+
+
+def relabel_capture(E, capture, value, edition=None):
+    capture = copy.deepcopy(capture)
+    overrides = {}
+    for group in ("records", "dependencies"):
+        for held in capture[group].values():
+            if isinstance(held.get("body"), dict) and "approval_scope_key" in held["body"]:
+                old = held["sha256"]
+                entry = E.custody_entry(old)
+                held["body"]["approval_scope_key"] = value
+                with E.stored_rules(old):
+                    held["sha256"] = E.digest(held["body"])
+                overrides[held["sha256"]] = dict(entry, source_sha256=held["sha256"],
+                                                 **({"write_time_edition": edition} if edition else {}))
+    return capture, overrides
+
+
+def executor_read(E, contract, payload, capture, overrides):
+    try:
+        with E.custody_view(overrides):
+            E.validate_dependencies(contract, payload, capture)
+    except E.TableRefusal as refusal:
+        return "refused:" + refusal.phase
+    except resources.SharedResourceRefused:
+        return "refused:frozen"
+    return "accepted"
+
+
+def check_executor_retained(report, spec, value, root):
+    import pm_executor_event_semantics as E
+    reads = spec["executor"]
+    fixture = json.loads((root / "Plans/executor_event_semantic_fixtures.json").read_bytes())["families"][reads["family"]]
+    contract = next(c for c in json.loads((root / "Plans/executor_event_contracts.json").read_bytes())["families"]
+                    if c["event_type"] == reads["family"])
+    payload, capture = fixture["baseline"]["payload"], fixture["baseline"]["capture"]
+    report.equal(executor_read(E, contract, payload, capture, {}), "accepted", "Executor control read")
+    legacy, overrides = relabel_capture(E, capture, value)
+    report.equal(sorted(E.custody_entry(sha).get("write_time_edition") for sha in
+                        [held["sha256"] for group in ("records", "dependencies") for held in capture[group].values()
+                         if isinstance(held.get("body"), dict) and "approval_scope_key" in held["body"]]),
+                 reads["frozen_editions"], "Executor bodies carrying the key were written under pre-change editions")
+    report.equal(executor_read(E, contract, payload, legacy, overrides), "accepted",
+                 "Executor retained read of the historical value under its write-time edition")
+    newer, newer_overrides = relabel_capture(E, capture, value, reads["new_edition"])
+    report.equal(executor_read(E, contract, payload, newer, newer_overrides), "refused:dependency_schema",
+                 "Executor read of the historical value under a post-change edition")
+    report.equal(executor_read(E, contract, payload, legacy, {}), "refused:dependency_schema",
+                 "Executor current read of a newly supplied body with the historical value")
+    real = resources.frozen_graph
+    try:
+        def swapped(name, root=resources.ROOT, supplied=None, bank=None):
+            graph = real(name, root, supplied, bank)
+            path = next(iter(graph.data))
+            return real(name, root, {path: graph.data[path] + b"\n"})
+        resources.frozen_graph = swapped
+        report.equal(executor_read(E, contract, payload, legacy, overrides), "refused:frozen",
+                     "Executor retained read refuses a swapped same-URI context resource")
+    finally:
+        resources.frozen_graph = real
+    context = json.loads((root / reads["pnc_receipt"]).read_bytes())["artifact_receipts"]["execution_unit_context"]
+    context = dict(context, approval_scope_key=value)
+    graph = resources.frozen_graph(resources.CONTEXT_GRAPH, root)
+    for label, selected, expected in (("pre-change", graph, "accepted"), ("current", None, "refused")):
+        try:
+            E.schema_validate("Plans/execution_unit_context.schema.json", context, whole_schema_refs=False,
+                              phase="dependency_schema", profile=E.OTHER_OWNER_RFC3339, graph=selected)
+            outcome = "accepted"
+        except E.TableRefusal:
+            outcome = "refused"
+        report.equal(outcome, expected, "PNC execution context with the historical value under the " + label + " grammar")
+
+
+def check_snapshot_retained(report, spec, value, root):
+    graph = resources.frozen_graph(resources.SNAPSHOT_GRAPH, root)
+    pointer = resources.SNAPSHOT_POINTER + "/properties/approval_scope_key"
+    old = resources.snapshot_validator(graph.manifest, root, pointer=pointer)
+    new = resources.snapshot_validator(resources.current_snapshot_manifest(root), root, pointer=pointer)
+    report.ok(old.is_valid(value), "permission snapshot written before the change keeps the historical value")
+    report.ok(not new.is_valid(value), "permission snapshot written now refuses the historical value")
+    for good in ("scope-1", None):
+        report.ok(old.is_valid(good) and new.is_valid(good), f"permission snapshot keeps {good!r} in both editions")
+    report.equal(frozen_outcome(lambda: resources.snapshot_validator("0" * 64, root)), "refused",
+                 "permission snapshot under an unknown write edition")
+    swapped = resources.build_frozen_graph(resources.SNAPSHOT_GRAPH, root)
+    report.equal(frozen_outcome(lambda: resources.build_frozen_graph(
+        resources.SNAPSHOT_GRAPH, root, supplied={resources.SNAPSHOT_PATH: swapped.data[resources.SNAPSHOT_PATH] + b"\n"})),
+        "refused", "permission snapshot graph with a swapped same-URI resource")
+    report.equal(resources.current_snapshot_manifest(root) != graph.manifest, True, "the two snapshot editions differ")
 
 
 def join_record(kind, source, copied_key):

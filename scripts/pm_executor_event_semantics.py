@@ -18,6 +18,7 @@ from pathlib import Path
 
 import jsonschema
 from pm_executor_schema_refs import check_references, check_lane_schemas, preflight_shared, reference_cases, validator_for
+import pm_approval_scope_resources as A
 from blake3 import blake3
 # Shared number rule (NUMRULE, gated at 58c2816ff3): CV-1100 current tokens/slots and qualified JCS,
 # SP-1100 physical bytes, SP-1101 authenticated original dispatch, and CV-1101's shared date-time predicate
@@ -236,6 +237,12 @@ def datetime_edition(edition):
         yield
     finally:
         _DATETIME.reset(token)
+
+
+def context_graph(source_sha256):
+    edition = custody_entry(source_sha256).get('write_time_edition')
+    graph = A.frozen_graph(A.CONTEXT_GRAPH)
+    return graph if edition in graph.editions else None
 
 
 def stored_digest(value, source_sha256):
@@ -509,15 +516,20 @@ def strict_format_checker(profile=DX_OWNER):
     return checker
 
 
-def schema_validate(path, value, *, whole_schema_refs=True, phase='payload_schema', profile=DX_OWNER):
+def schema_validate(path, value, *, whole_schema_refs=True, phase='payload_schema', profile=DX_OWNER, graph=None):
     """Validate one value against its owner schema; the schema occurrence is one table row."""
-    schema = _load_schema(path)
+    schema = _load_schema(path) if graph is None else A.frozen_document(graph, path)
     if whole_schema_refs:
         check_references(schema, path)
     else:
         preflight_shared(schema, path)
     with exact_integer_text():
-        error = next(iter(validator_for(schema, strict_format_checker(profile)).iter_errors(value)), None)
+        if graph is None:
+            validator = validator_for(schema, strict_format_checker(profile))
+        else:
+            validator = jsonschema.Draft202012Validator(schema, format_checker=strict_format_checker(profile),
+                                                        registry=A.frozen_registry(graph))
+        error = next(iter(validator.iter_errors(value)), None)
         message = '' if error is None else ': ' + error.message
     refuse(phase, {'schema_valid': error is None}, message)
 
@@ -1064,7 +1076,8 @@ def validate_dependencies(contract, payload, capture):
             # profile). The body's date-time edition is the one its authenticated custody records.
             with stored_rules(dependency['sha256']), datetime_edition(record_rules()):
                 schema_validate('Plans/execution_unit_context.schema.json', dependency['body'],
-                                whole_schema_refs=False, phase='dependency_schema', profile=OTHER_OWNER_RFC3339)
+                                whole_schema_refs=False, phase='dependency_schema', profile=OTHER_OWNER_RFC3339,
+                                graph=context_graph(dependency['sha256']))
         if field in ('runtime_snapshot_ref', 'execution_unit_context_ref'):
             for key in ('project_id', 'run_id', 'thread_id', 'node_id', 'attempt_id'):
                 if key in dependency['body'] and key in payload:

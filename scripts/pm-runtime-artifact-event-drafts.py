@@ -695,7 +695,7 @@ def parse_pack_body(body):
     return facts, payload
 
 
-def decode(row, event, packs, *, validation=CURRENT_WRITER, raw_sources=None):
+def decode(row, event, packs, *, validation=CURRENT_WRITER, raw_sources=None, documents=None):
     """Validate actual fixture EventRecord and its resolved unchanged logical schema."""
     event_validator = EVENT_VALIDATOR if validation == CURRENT_WRITER else validator(EVENT_VALIDATOR.schema, validation=validation)
     refusal = event_validator.refusal(event)
@@ -725,7 +725,7 @@ def decode(row, event, packs, *, validation=CURRENT_WRITER, raw_sources=None):
             body_blake3=None if body is None else blake3(body).hexdigest(), ref_digest=digest))
         facts, payload = parse_pack_body(body)
         require('decode_pack_body', facts)
-    schema = load(row['payload_schema_ref'])
+    schema = payload_schema(row['payload_schema_ref'], documents)
     refusal = validator(schema, validation=validation).refusal(payload)
     if refusal is not None:
         raise TableRefusal(*refusal)
@@ -787,7 +787,7 @@ def codec_refusal_is_false(check):
 
 
 @codec_refusal_is_false
-def full_value_matches(candidate, original, result, custody, *, validation=CURRENT_WRITER):
+def full_value_matches(candidate, original, result, custody, *, validation=CURRENT_WRITER, documents=None):
     receipt_validator, custody_validator, result_validator = RECEIPT_VALIDATOR, CUSTODY_VALIDATOR, RESULT_VALIDATOR
     if validation != CURRENT_WRITER:
         receipt_validator = validator(RECEIPT_SCHEMA, 'AppendReceipt', validation=validation)
@@ -795,7 +795,8 @@ def full_value_matches(candidate, original, result, custody, *, validation=CURRE
         result_validator = validator(RECEIPT_SCHEMA, 'full_value_result', validation=validation)
     stored = at(original, 'event')
     receipt = at(result, 'first_append_receipt')
-    if (not stored_event_valid(candidate, validation=validation) or not stored_event_valid(stored, validation=validation)
+    if (not stored_event_valid(candidate, validation=validation, documents=documents)
+            or not stored_event_valid(stored, validation=validation, documents=documents)
             or not receipt_validator.is_valid(receipt) or not custody_validator.is_valid(custody)
             or not result_validator.is_valid(result) or not custody_validator.is_valid(at(original, 'custody'))
             or not result_validator.is_valid(at(original, 'result'))):
@@ -822,7 +823,7 @@ def full_value_matches(candidate, original, result, custody, *, validation=CURRE
         expected_semantic_digest=semantic_digest(candidate), custody_semantic_digest=custody['producer_semantic_digest'])) is None
 
 
-def stored_event_valid(event, *, validation=CURRENT_WRITER):
+def stored_event_valid(event, *, validation=CURRENT_WRITER, documents=None):
     """Lexical/schema validation of original copies, without changing hash domains."""
     event_validator = EVENT_VALIDATOR if validation == CURRENT_WRITER else validator(EVENT_VALIDATOR.schema, validation=validation)
     if not event_validator.is_valid(event):
@@ -841,7 +842,26 @@ def stored_event_valid(event, *, validation=CURRENT_WRITER):
         return False
     if route == 'packed':
         return True
-    return validator(load(dispatch['payload_schema_ref']), validation=validation).is_valid(event['payload'])
+    return validator(payload_schema(dispatch['payload_schema_ref'], documents), validation=validation).is_valid(event['payload'])
+
+
+def payload_schema(path, documents=None):
+    return load(path) if documents is None else copy.deepcopy(documents[path])
+
+
+def installed_graphs(row):
+    graphs = [(frozen_resource_manifest(row), None)]
+    try:
+        graph = approval_scope.frozen_graph(approval_scope.HITL_GRAPH)
+    except approval_scope.SharedResourceRefused:
+        return graphs
+    if row['payload_schema_ref'] in graph.documents:
+        graphs.append((graph.manifest, graph.documents))
+    return graphs
+
+
+def edition_documents(row, manifest):
+    return dict((recorded, documents) for recorded, documents in installed_graphs(row)).get(manifest)
 
 
 def frozen_resource_manifest(row):
@@ -863,7 +883,7 @@ def frozen_resource_manifest(row):
     return digest.hexdigest()
 
 
-def recipe_tuple(row, edition):
+def recipe_tuple(row, edition, manifest=None):
     """The SP-1101 recipe tuple a DR original records at write time, for one edition."""
     restore = row['event_type'] == 'runtime_artifact.restore_point'
     return RecipeTuple(
@@ -873,7 +893,7 @@ def recipe_tuple(row, edition):
         identity_recipe='ra-observation1' if restore else 'ra1', producer_recipe='CV-317 RFC 8785 producer projection',
         physical_profile=EVENT_VALUE, full_value_profile='pm.storage.original_event_value_commitment.v1',
         local_source_profile='none', payload_profile='pm.payload_pack.v1 application/json (SP-337)',
-        resource_manifest_sha256=frozen_resource_manifest(row))
+        resource_manifest_sha256=manifest or frozen_resource_manifest(row))
 
 
 # SP-1101 binds an original to its Server and original owner operation as well,
@@ -924,7 +944,8 @@ class SourceOwner:
     def authenticated_original(self, original_ref):
         original = at(self.source, 'authenticated_original')
         edition = at(self.source, 'recorded_decoder')
-        recipe = recipe_tuple(self.row, edition) if type(edition) is str and edition else None
+        recipe = (recipe_tuple(self.row, edition, at(self.source, 'recorded_resource_manifest'))
+                  if type(edition) is str and edition else None)
         binding = original_binding(original, at(self.source, 'authenticated_server_id'),
                                    at(self.source, 'authenticated_owner_operation_id'))
         return OriginalCustody(binding=binding, recipe=recipe, record_bytes=value_bytes(original),
@@ -932,7 +953,7 @@ class SourceOwner:
                                receipt_bytes=value_bytes(at(original, 'result', 'first_append_receipt')))
 
 
-def frozen_verifier(row, packs, edition):
+def frozen_verifier(row, packs, edition, documents=None):
     """The frozen recipe for one edition: verify the authenticated original with that edition's resources.
 
     It reads only the custody bytes (and the pack store), recomputes the
@@ -945,8 +966,9 @@ def frozen_verifier(row, packs, edition):
                 or custody.receipt_bytes != value_bytes(at(original, 'result', 'first_append_receipt'))):
             return False
         event = at(original, 'event')
-        decode(row, event, packs, validation=edition)
-        return full_value_matches(event, original, at(original, 'result'), at(original, 'custody'), validation=edition)
+        decode(row, event, packs, validation=edition, documents=documents)
+        return full_value_matches(event, original, at(original, 'result'), at(original, 'custody'), validation=edition,
+                                  documents=documents)
     return FrozenRecipe(verify_original=verify)
 
 
@@ -956,7 +978,8 @@ def dispatch_original(row, requested, source, packs, editions, recipe_override=N
     The recipe map is installed from this head's resources for the editions
     the route supports; the request never selects or overrides a recipe.
     """
-    recipes = {recipe_tuple(row, edition): frozen_verifier(row, packs, edition) for edition in editions}
+    recipes = {recipe_tuple(row, edition, manifest): frozen_verifier(row, packs, edition, documents)
+               for edition in editions for manifest, documents in installed_graphs(row)}
     dispatcher = RetainedDispatcher(SourceOwner(row, source), recipes)
     try:
         return dispatcher.resolve('dr-original', original_binding(requested, STATIC_SERVER_ID, STATIC_OWNER_OPERATION_ID),
@@ -981,10 +1004,11 @@ def resolve_history(row, original, source, packs, *, recipe_override=None):
         # Only a proof run that cuts a history row reaches here without custody;
         # it continues with the owner's recorded edition, exactly as before.
         edition = custody.recipe.owner_edition if custody is not None else at(source, 'recorded_decoder')
+        documents = edition_documents(row, custody.recipe.resource_manifest_sha256) if custody is not None else None
         event = at(original, 'event')
-        payload = decode(row, event, packs, validation=edition)
+        payload = decode(row, event, packs, validation=edition, documents=documents)
         if not full_value_matches(event, at(source, 'authenticated_original'), at(original, 'result'),
-                                  at(original, 'custody'), validation=edition):
+                                  at(original, 'custody'), validation=edition, documents=documents):
             return 'unavailable'
         return inspect(row, payload, source)
     except TableRefusal:
@@ -997,10 +1021,11 @@ def scope_partition(project_id):
 
 class AppendModel:
     """Hypothetical admitted append only; registry absence still refuses by default."""
-    def __init__(self, row, packs, receipt, custody, raw_sources=None):
+    def __init__(self, row, packs, receipt, custody, raw_sources=None, documents=None):
         self.row, self.packs = row, packs
         self.receipt, self.custody = receipt, custody
         self.raw_sources = raw_sources
+        self.documents = documents
         self.scoped, self.global_ids = {}, {}
 
     def append(self, event, admission=False, source_valid=True, dedupe_available=True):
@@ -1026,7 +1051,7 @@ class AppendModel:
         if scoped is not None:
             return scoped
         try:
-            decode(self.row, event, self.packs, raw_sources=self.raw_sources)
+            decode(self.row, event, self.packs, raw_sources=self.raw_sources, documents=self.documents)
             return self.issue(event, key, digest)
         except TableRefusal:
             # Includes an unavailable physical route (SP-1100): refused before effects.
@@ -1042,7 +1067,7 @@ class AppendModel:
                        first_append_receipt=receipt, original_event_value_commitment=commitment(event))
         result = {k: copy.deepcopy(custody[k]) for k in ('first_append_receipt', 'original_segment_ref', 'original_event_value_commitment')}
         original = dict(event=copy.deepcopy(event), result=result, custody=custody)
-        if not full_value_matches(event, original, result, custody):
+        if not full_value_matches(event, original, result, custody, documents=self.documents):
             return 'invalid'
         self.scoped[key] = original
         self.global_ids[event['event_id']] = digest
@@ -1594,6 +1619,56 @@ def reseal(original, event):
     return original
 
 
+def pre_change_oracles(check, row, full, fixtures):
+    graph = approval_scope.frozen_graph(approval_scope.HITL_GRAPH)
+    if row['payload_schema_ref'] not in graph.documents:
+        return
+    event = row['event_type']
+    manifest, documents = graph.manifest, graph.documents
+    receipt, template = fixtures['first_append_receipts'][event], fixtures['custody_template']
+    check(event, 'S10_pre_change_graph_installed', dict(installed_graphs(row)).get(manifest) == documents
+          and manifest != frozen_resource_manifest(row))
+
+    def relabel(node, value):
+        if isinstance(node, dict):
+            for name in node:
+                if name == 'approval_scope_key' and isinstance(node[name], str):
+                    node[name] = value
+                else:
+                    relabel(node[name], value)
+        elif isinstance(node, list):
+            for child in node:
+                relabel(child, value)
+    legacy = copy.deepcopy(full)
+    relabel(legacy, 'legacy approval scope 1')
+    first = AppendModel(row, {}, receipt, template, documents=documents).append(copy.deepcopy(legacy), admission=True)
+    check(event, 'S10_pre_change_writer_wrote_legacy_original', isinstance(first, dict))
+    current = AppendModel(row, {}, receipt, template)
+    check(event, 'S10_current_writer_refuses_legacy_value', current.append(copy.deepcopy(legacy), admission=True) == 'invalid'
+          and not current.scoped)
+    if not isinstance(first, dict):
+        return
+    source = history_source_for(row, legacy['payload'], first)
+    source['current_live_state'] = {'owner_active': False, 'status': 'deleted', 'revision': 999}
+    before = value_bytes(first)
+    check(event, 'S10_pre_change_original_retained', resolve_history(row, first, dict(source, recorded_resource_manifest=manifest), {})
+          == 'metadata_and_authorized_refs' and value_bytes(first) == before)
+    check(event, 'S10_pre_change_original_under_current_resources_refused', resolve_history(row, first, source, {}) == 'unavailable')
+    check(event, 'S10_pre_change_original_unknown_resources_refused',
+          resolve_history(row, first, dict(source, recorded_resource_manifest='0' * 64), {}) == 'unavailable')
+    real = approval_scope.frozen_graph
+    try:
+        def swapped(name, root=approval_scope.ROOT, supplied=None, bank=None):
+            graph = real(name, root, supplied, bank)
+            altered = graph.data[row['payload_schema_ref']] + b'\n'
+            return real(name, root, {row['payload_schema_ref']: altered})
+        approval_scope.frozen_graph = swapped
+        check(event, 'S10_pre_change_swapped_resource_refused',
+              resolve_history(row, first, dict(source, recorded_resource_manifest=manifest), {}) == 'unavailable')
+    finally:
+        approval_scope.frozen_graph = real
+
+
 def part2b_oracles(check, row, full, fixtures):
     """Sweep part 2B: CV-1101/CV-253 timestamps and CV-1100/SP-1100/SP-1101 numbers on complete routes."""
     from pm_runtime_artifact_round10_cases import BROAD_INVALID, BROAD_VALID, STORAGE_INVALID, STORAGE_VALID
@@ -1872,6 +1947,7 @@ def main(families=None):
             unresolved_families.add(event)
             continue  # Invalid positive inputs must produce a structured failure, never false success.
         standing_oracles(check, row, full, first, fixtures, references)
+        pre_change_oracles(check, row, full, fixtures)
         part2b_oracles(check, row, full, fixtures)
         replay = model.append(copy.deepcopy(full), admission=True)
         check(event, 'lost_ack_exact_result', first is replay and len(model.scoped) == 1)

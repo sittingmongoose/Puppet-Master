@@ -3768,6 +3768,111 @@
     "original_sha256": "95f1b6cfe5d5df747c972f8544acfeb131fca5d404b38844c3c32adaea498b25",
     "value": "legacy approval scope 1"
   },
+  "frozen_graphs": {
+    "graphs": {
+      "dt.pre_shared_key": {
+        "resource_manifest_sha256": "837e055ba3580d1c4c73e3e57b854f338ca7d828c8f225aa77b6ff9fa3ec6474",
+        "members": {
+          "Plans/dt_event_contracts.schema.json": [
+            1215916,
+            "ca7aa52feab9480b4e993e2b206e52a08cd5954bf2ca74fb812e7b3964c8754b"
+          ],
+          "Plans/event_record.schema.json": [
+            9344,
+            "bda87b247d841e058758136731734e515ae947f2261b5f90370015603d3bd353"
+          ],
+          "Plans/event_append_receipt_contracts.schema.json": [
+            15668,
+            "2f41d829ac0697998a9774267d44ccb10673df6b6ec26c8a0bbd5f552abf2cf3"
+          ]
+        },
+        "write_time_editions": [
+          "committed-original"
+        ],
+        "profiles": [
+          "dt@frozen-original",
+          "historical"
+        ],
+        "changed_member": "Plans/dt_event_contracts.schema.json",
+        "key_properties": 24
+      },
+      "runtime_artifact.hitl_approval.pre_shared_key": {
+        "resource_manifest_sha256": "a342d2e950561ce62b315b5d38f435ad7a9dde484076f9a20877823c769c9d43",
+        "members": {
+          "Plans/event_record.schema.json": [
+            9344,
+            "bda87b247d841e058758136731734e515ae947f2261b5f90370015603d3bd353"
+          ],
+          "Plans/event_append_receipt_contracts.schema.json": [
+            15668,
+            "2f41d829ac0697998a9774267d44ccb10673df6b6ec26c8a0bbd5f552abf2cf3"
+          ],
+          "Plans/runtime_artifact_hitl_approval.schema.json": [
+            3842,
+            "e78f52367c9eb63f88da47879446ae7c53f6bc1a72095343b56150cec3377ae7"
+          ]
+        },
+        "write_time_editions": [
+          "current-writer",
+          "historical-v1-before-provider-hash"
+        ],
+        "profiles": [
+          "current-writer",
+          "historical-v1-before-provider-hash"
+        ],
+        "changed_member": "Plans/runtime_artifact_hitl_approval.schema.json",
+        "key_properties": 1
+      },
+      "executor.execution_unit_context.pre_shared_key": {
+        "resource_manifest_sha256": "e5b3995adc8f4a4910593977be40d107fe7d56d68bf1a9965591cb877cd7669c",
+        "members": {
+          "Plans/execution_unit_context.schema.json": [
+            5909,
+            "79b7296860794b3671eb7a1b94d17c6504bd76f796c5ea73a493cc64fa5142b9"
+          ]
+        },
+        "write_time_editions": [
+          "DX-before-RFC8785-fix7",
+          "DX-before-format-calendar-fix8",
+          "DX-current-control",
+          "DX-sweep-p2a"
+        ],
+        "profiles": [
+          "executor-json-integer-v0",
+          "executor-jcs-binary64-v1"
+        ],
+        "changed_member": "Plans/execution_unit_context.schema.json",
+        "key_properties": 1
+      },
+      "shared_runtime.permission_snapshot.pre_shared_key": {
+        "resource_manifest_sha256": "c6c8a6566437cb7b6bfd07f36162922e9f5f6179b8d6a0058ff8afaa625a2b13",
+        "members": {
+          "Plans/shared_runtime_contracts.schema.json": [
+            79725,
+            "5c7949d255d5be479bbc92057b66305aa803f3396494c85efd6373b2e155a9e8"
+          ]
+        },
+        "write_time_editions": [
+          "permission_snapshot_record@1.0.0-before-shared-key"
+        ],
+        "profiles": [
+          "pm.storage_value.permission_snapshot_record.v1"
+        ],
+        "changed_member": "Plans/shared_runtime_contracts.schema.json",
+        "key_properties": 1
+      }
+    },
+    "executor": {
+      "family": "node.started",
+      "frozen_editions": [
+        "DX-before-RFC8785-fix7",
+        "DX-before-RFC8785-fix7",
+        "DX-before-format-calendar-fix8"
+      ],
+      "new_edition": "DX-approval-scope-shared-key",
+      "pnc_receipt": "Plans/.implementation_readiness/pnc019_certification_receipt.json"
+    }
+  },
   "consumers": {
     "files": {
       "Plans/dt_event_contracts.schema.json": {
