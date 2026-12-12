@@ -2242,6 +2242,11 @@ def companion_failures(inventory, ps_rows, sp_rows, required=REQUIRED_CONTEXTS, 
         for field in PS_FIELDS + SP_FIELDS:
             if not str(row.get(field, "")).strip():
                 failures.append(("registration_field_empty", name, field))
+        if registry is not None and row.get("status") == "enabled" and any(
+                partition["snapshot"] == OPERATION_SNAPSHOT for partition in row.get("partitions") or []):
+            state = operation_family_state(registry)
+            if state != "registered":
+                failures.append(("storage_family_" + state, name))
         pending = registry_pending(registry, row.get("physical_registry"))
         if (row.get("status") == "pending_physical_registration") != pending:
             failures.append(("physical_registration_status_mismatch", name))
@@ -2372,6 +2377,17 @@ def consumer_failures(inventory, copies, root, locations=None):
     return failures
 
 
+def operation_family_state(registry):
+    families = [family for family in registry["families"] if family.get("value_schema_id") == "pm.storage_value." + OPERATION_SNAPSHOT]
+    if len(families) != 1:
+        return "unregistered"
+    if families[0].get("status") != "materialized":
+        return "unmaterialized"
+    if not any("native adoption unavailable" in producer for producer in families[0].get("producer", [])):
+        return "adoption_overclaimed"
+    return "registered"
+
+
 def registry_pending(registry, disposition):
     if registry is None or disposition is None:
         return False
@@ -2485,7 +2501,7 @@ def tier_partition(row, tier):
 
 
 def partition_matches(partition, record):
-    if any(code not in record for code in partition.get("requires", ())):
+    if any(record.get(code) in (None, "") for code in partition.get("requires", ())):
         return False
     if any(code in record for code in partition.get("excludes", ())):
         return False
@@ -2810,12 +2826,18 @@ def operation_errors(registry, family, value):
     return sorted(error.message for error in Draft202012Validator(family["value_schema"], registry=registry).iter_errors(value))
 
 
-def operation_snapshot(row, full, digest, owner_operation_id, inventory, declared=None):
+def registration_active(inventory, name):
+    rows = [row for row in inventory["registrations"] if row["id"] == name]
+    events = [event for event, owner in inventory["activation_log"] if owner == name]
+    return len(rows) == 1 and rows[0]["status"] == "enabled" and events == ["companion", "storage_binding", "producer"]
+
+
+def operation_snapshot(row, full, digest, owner_operation_id, inventory, declared=None, snapshot_id=None):
     declared = inventory["operation_owners"][row["id"]] if declared is None else declared
     evidence = {"schema_id": inventory["edition"], "schema_version": "1", "owner_ref": row["id"],
                 "source_ref": EVIDENCE_REF + digest, "source_sha256": digest, "revision": 0, "generation": 0}
     record = {"schema_id": "pm.permissions.snapshot.project_operation.v1", "schema_version": "1.0.0",
-              "scope": workflow_scope("project", full["s"]), "snapshot_id": "PSO-" + row["id"], "registration": row["id"],
+              "scope": workflow_scope("project", full["s"]), "snapshot_id": snapshot_id or "PSO-" + row["id"], "registration": row["id"],
               "owner_namespace": declared["namespace"], "owner_kind": declared["kind"], "owner_operation_id": owner_operation_id, "thread_id": full.get("t"), "run_id": full.get("r"),
               "source_revisions": [evidence], "scope_stop_epoch": 0, "content_sha256": digest}
     return {"schema_id": "pm.storage_value.permission_snapshot_record.project_operation.v1", "schema_version": "1.0.0",
@@ -2829,17 +2851,35 @@ def operation_key(wrapper):
         record["owner_operation_id"], record["snapshot_id"])
 
 
+def store_operation(stores, wrapper, inventory):
+    if not registration_active(inventory, wrapper["record"]["registration"]):
+        raise K.Refused("registration_inactive", wrapper["record"]["registration"])
+    key = operation_key(wrapper)
+    stores["project"][key] = K.stored_bytes(wrapper)
+    return key
+
+
 def recover_operation(registry, family, inventory, stores, row, tier, project_id, owner_operation_id, snapshot_id=None, declared=None):
+    if not registration_active(inventory, row["id"]):
+        raise K.Refused("registration_inactive", row["id"])
     declared = inventory["operation_owners"][row["id"]] if declared is None else declared
     prefix = "permission_snapshot_record.project_operation.v1:" + hexed("SI1", project_id, declared["namespace"], declared["kind"])
-    found = [name for name in stores["project"] if name.startswith(prefix + ":") and
-             (owner_operation_id is None or name.split(":")[5] == hexed(owner_operation_id)) and
-             (snapshot_id is None or name.split(":")[6] == hexed(snapshot_id))]
-    if len(found) != 1:
+    if owner_operation_id is not None and snapshot_id is not None:
+        exact = prefix + ":" + hexed(owner_operation_id, snapshot_id)
+        found = [exact] if exact in stores["project"] else []
+    else:
+        found = [name for name in stores["project"] if name.startswith(prefix + ":") and
+                 (owner_operation_id is None or name.split(":")[5] == hexed(owner_operation_id)) and
+                 (snapshot_id is None or name.split(":")[6] == hexed(snapshot_id))]
+    if len(found) > 1:
+        raise K.Refused("snapshot_ambiguous", row["id"])
+    if not found:
         raise K.Refused("snapshot_missing", row["id"])
     wrapper = json.loads(stores["project"][found[0]])
     if operation_errors(registry, family, wrapper):
         raise K.Refused("snapshot_invalid", row["id"])
+    if operation_key(wrapper) != found[0]:
+        raise K.Refused("key_mismatch", row["id"])
     record = wrapper["record"]
     if (record["registration"] != row["id"] or record["scope"]["project_id"] != wrapper["project_id"]
             or (record["owner_namespace"], record["owner_kind"]) != (declared["namespace"], declared["kind"])):
@@ -2863,6 +2903,10 @@ def recover_operation(registry, family, inventory, stores, row, tier, project_id
 SNAPSHOT_REF = "pmref:" + "permission_snapshot_record.project_operation.v1" + ":"
 
 
+def snapshot_ref(wrapper):
+    return SNAPSHOT_REF + hexed(wrapper["record"]["owner_operation_id"]) + "/" + hexed(wrapper["record"]["snapshot_id"])
+
+
 def location_validator(registry, location):
     path, _, pointer = location.partition("#")
     return Draft202012Validator({"$ref": "https://puppetmaster.local/" + path + "#" + pointer}, registry=registry)
@@ -2872,9 +2916,11 @@ def recover_by_join(registry, family, inventory, stores, row, tier, project_id, 
     if not location_validator(registry, join["location"]).is_valid(value):
         raise K.Refused("owner_join_invalid", row["id"])
     if join["carries"] == "snapshot_ref":
-        if not value.startswith(SNAPSHOT_REF):
+        parts = value[len(SNAPSHOT_REF):].split("/") if value.startswith(SNAPSHOT_REF) else []
+        if len(parts) != 2 or not all(re.fullmatch(r"(?:[0-9a-f]{2})+", part) for part in parts):
             raise K.Refused("owner_join_invalid", row["id"])
-        return recover_operation(registry, family, inventory, stores, row, tier, project_id, None, value[len(SNAPSHOT_REF):])
+        owner_operation_id, snapshot_id = (bytes.fromhex(part).decode("utf-8") for part in parts)
+        return recover_operation(registry, family, inventory, stores, row, tier, project_id, owner_operation_id, snapshot_id)
     return recover_operation(registry, family, inventory, stores, row, tier, project_id, value)
 
 
@@ -2979,10 +3025,20 @@ def check_operation_joins(report, inventory, registry, family, vectors, rows):
         owner = "owner-" + name
         wrapper = operation_snapshot(row, full, digest, owner, inventory)
         stores = {"project": {operation_key(wrapper): K.stored_bytes(wrapper)}, "application": {}, "content": {digest: data}}
-        value = SNAPSHOT_REF + wrapper["record"]["snapshot_id"] if join["carries"] == "snapshot_ref" else owner
+        value = snapshot_ref(wrapper) if join["carries"] == "snapshot_ref" else owner
         report.equal(recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], join, value),
                      (full, K.key(full)[2]), f"{name} owner record's own field joins its node-free snapshot")
-        wrong = SNAPSHOT_REF + "PSO-other" if join["carries"] == "snapshot_ref" else "owner-other"
+        if join["carries"] == "snapshot_ref":
+            sibling = operation_snapshot(row, full, digest, owner + "-sibling", inventory)
+            beside = {"project": dict(stores["project"]), "application": {}, "content": stores["content"]}
+            store_operation(beside, sibling, inventory)
+            report.equal(recover_by_join(registry, family, inventory, beside, row, "operation.readable", full["s"], join, value),
+                         (full, K.key(full)[2]), f"{name} owner record's snapshot ref names its exact snapshot beside another "
+                                                 "operation's snapshot with the same snapshot id")
+            report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, beside, row, "operation.readable", full["s"],
+                                                               join, SNAPSHOT_REF + hexed(wrapper["record"]["snapshot_id"]))),
+                         "owner_join_invalid", f"{name} a snapshot ref without its operation id refuses")
+        wrong = SNAPSHOT_REF + hexed(owner) + "/" + hexed("PSO-other") if join["carries"] == "snapshot_ref" else "owner-other"
         report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"],
                                                            join, wrong)), "snapshot_missing",
                      f"{name} owner record naming another snapshot refuses")
@@ -2990,6 +3046,219 @@ def check_operation_joins(report, inventory, registry, family, vectors, rows):
                   f"{name} physical binding names the owner record's own join")
     report.equal(sorted(name for name, owner in inventory["operation_owners"].items() if owner.get("join")),
                  ["AS-EC-12", "AS-EC-13", "AS-EC-14", "AS-EC-17", "AS-EC-30"], "the five owner-record joins are kept")
+
+
+ORIGINAL_SNAPSHOT_CLAUSE = ("Original permission_snapshot_record.v1:{project_id}:{snapshot_id} and all original-permission-snapshot/"
+                            "cancellation/Goal source resources remain byte/hash exact.")
+FROZEN_RESOURCES = "Plans/approval_scope_frozen_resources.json"
+
+
+def frozen_snapshot_definition(root):
+    frozen = load_json(root, FROZEN_RESOURCES)["resources"]
+    texts = [(digest, item["text"]) for digest, item in frozen.items() if item["path"] == "Plans/shared_runtime_contracts.schema.json"]
+    if len(texts) != 1 or K.H(texts[0][1].encode("utf-8")) != texts[0][0]:
+        raise K.Refused("frozen_resource_unverified", "Plans/shared_runtime_contracts.schema.json")
+    return json.loads(texts[0][1])["$defs"]["permission_snapshot_record"]
+
+
+def snapshot_definition_drift(original, current):
+    drift = sorted(name for name in set(original["properties"]) | set(current["properties"])
+                   if original["properties"].get(name) != current["properties"].get(name))
+    return drift + sorted("/" + name for name in set(original) | set(current) if name != "properties" and original.get(name) != current.get(name))
+
+
+def project_snapshot(full, digest, wire, node_id="N1", attempt_id="A1"):
+    snapshot = {"schema_id": "pm.storage_value.permission_snapshot_record.v1", "schema_version": "1.0.0", "project_id": full["s"],
+                "snapshot_id": "PS-noded", "attempt_id": attempt_id, "node_id": node_id, "run_id": full.get("r"), "blocked_sequence": None,
+                "captured_at_utc": "2026-11-04T12:00:00Z", "approval_scope_key": wire, "approval_target_ref": None,
+                "requested_account_binding": None, "effective_account_binding": None, "account_switch_event_ref": None,
+                "permission_decision_context": {"decision_context_ref": EVIDENCE_REF + digest, "mode_override": None,
+                                                "preflight_snapshot_ref": None, "policy_source_ref": None},
+                "actor_surface_context": {"actor_kind": "system", "execution_role": None, "surface_id": None, "surface_route": None,
+                                          "project_id": None, "thread_id": None, "run_id": None},
+                "runtime_identity_context": {"requested_platform": "local", "effective_platform": "local", "provider_family_id": None,
+                                             "requested_runtime_identity": None, "effective_runtime_identity": None, "host_ref": None,
+                                             "transport_host_ref": None, "upstream_provider_ref": None, "repo_id": None, "worktree_id": None},
+                "resolved_permissions": {"filesystem.read": {"requested_permission_state": "allow", "effective_permission_state": "allow",
+                                                             "downgrade_reason": None, "resolution": "allow", "source": "preset",
+                                                             "effective_value": True}},
+                "source_event_ref": "event:permission-snapshot-noded", "redaction_profile": "default",
+                "integrity_sha256": digest, "integrity_ref": "integrity:permission-snapshot-noded"}
+    for field, value in (("node_id", node_id), ("attempt_id", attempt_id)):
+        if value is None:
+            snapshot.pop(field)
+    return snapshot
+
+
+def check_snapshot_custody(report, root, inventory, registry, family, vectors, rows):
+    original = frozen_snapshot_definition(root)
+    uri, pointer = SNAPSHOT_SCHEMAS["permission_snapshot_record.v1"]
+    current = registry.resolver().lookup(uri + "#" + pointer).contents
+    report.equal(snapshot_definition_drift(original, current), ["approval_scope_key"],
+                 "permission_snapshot_record.v1 keeps its pre-change record shape apart from the shared approval_scope_key")
+    report.ok({"node_id", "attempt_id"} <= set(current["required"]) and
+              all(current["properties"][field] == {"$ref": "#/$defs/non_empty_string"} for field in ("node_id", "attempt_id")),
+              "permission_snapshot_record.v1 still requires a non-empty node and attempt")
+    row = rows["AS-EC-15"]
+    vector = vectors["AS-EC-15"]["readable"]
+    full, data, digest = evidence_object(inventory, row, "project", vector)
+    report.ok(bool(full.get("n")), "AS-EC-15 node-bound admission carries a real node")
+    report.ok(partition_matches(tier_partition(row, "readable"), full) and
+              not partition_matches(tier_partition(row, "readable"), dict(full, n="")),
+              "the node-bound Project partition refuses an admission with an empty node")
+    report.equal(owner_errors(registry, uri, pointer, project_snapshot(full, digest, vector["wire"], node_id=full["n"])), [],
+                 "a node-bound admission's permission_snapshot_record.v1 with its real node and attempt is valid")
+    for label, node_id, attempt_id in (("an empty node", "", "A1"), ("no node", None, "A1"),
+                                       ("an empty attempt", full["n"], ""), ("no attempt", full["n"], None)):
+        report.ok(bool(owner_errors(registry, uri, pointer, project_snapshot(full, digest, vector["wire"], node_id, attempt_id))),
+                  f"permission_snapshot_record.v1 with {label} fails")
+    report.ok(ORIGINAL_SNAPSHOT_CLAUSE in " ".join(unit_text(root, STORAGE, "SP-353").split()),
+              "SP-353 keeps the original permission_snapshot_record.v1 bytes and hashes exact")
+    ofull, odata, odigest = evidence_object(inventory, row, "operation", vectors["AS-EC-15"]["operation.readable"])
+    wrapper = operation_snapshot(row, ofull, odigest, "op-1", inventory)
+    unscoped = copy.deepcopy(wrapper)
+    unscoped["scope"] = workflow_scope("application")
+    unscoped["record"]["scope"] = workflow_scope("application")
+    report.ok(bool(operation_errors(registry, family, unscoped)), "a node-free Project snapshot with application scope fails")
+    application = application_snapshot(ofull, odigest, "PSA-scope", "T-scope")
+    report.equal(owner_errors(registry, *SNAPSHOT_SCHEMAS["permission_snapshot_record.application.v1"], application), [],
+                 "the application snapshot keeps its own application scope")
+    projected = copy.deepcopy(application)
+    projected["scope"] = workflow_scope("project", ofull["s"])
+    projected["record"]["scope"] = workflow_scope("project", ofull["s"])
+    report.ok(bool(owner_errors(registry, *SNAPSHOT_SCHEMAS["permission_snapshot_record.application.v1"], projected)),
+              "an application snapshot given Project scope fails")
+
+
+def operation_triples(family):
+    return sorted((alternative["properties"]["registration"]["const"], alternative["properties"]["owner_namespace"]["const"],
+                   alternative["properties"]["owner_kind"]["const"])
+                  for alternative in family["value_schema"]["properties"]["record"].get("oneOf", []))
+
+
+def registered_triples(inventory):
+    return sorted((name, owner["namespace"], owner["kind"]) for name, owner in inventory["operation_owners"].items())
+
+
+def check_operation_typing(report, inventory, registry, family, vectors, rows):
+    report.equal(sorted(inventory["operation_owners"]), ["AS-EC-%02d" % number for number in range(12, 34)],
+                 "the 22 node-free registrations each declare their owner")
+    report.equal(operation_triples(family), registered_triples(inventory),
+                 "the node-free Project snapshot record admits exactly the 22 registered owner triples")
+    untyped = copy.deepcopy(family)
+    untyped["value_schema"]["properties"]["record"].pop("oneOf", None)
+    report.ok(operation_triples(untyped) != registered_triples(inventory),
+              "a node-free Project snapshot record without its owner triples is a generic map and fails")
+    widened = copy.deepcopy(family)
+    widened["value_schema"]["properties"]["record"].setdefault("oneOf", []).append(
+        {"properties": {"registration": {"const": "AS-EC-35"}, "owner_namespace": {"const": "computer"},
+                        "owner_kind": {"const": "permission_rule"}}})
+    report.ok(operation_triples(widened) != registered_triples(inventory),
+              "a node-free Project snapshot record admitting an unregistered owner fails")
+    row = rows["AS-EC-15"]
+    full, data, digest = evidence_object(inventory, row, "operation", vectors["AS-EC-15"]["operation.readable"])
+    wrapper = operation_snapshot(row, full, digest, "op-1", inventory)
+    report.equal(operation_errors(registry, family, wrapper), [], "AS-EC-15 own owner triple is admitted")
+    own = inventory["operation_owners"]["AS-EC-15"]
+
+    def other_value(field):
+        return sorted({owner[field] for owner in inventory["operation_owners"].values()} - {own[field]})[0]
+    for label, change in (
+            ("the pending Computer registration", lambda record: record.update(registration="AS-EC-35")),
+            ("another registration's namespace", lambda record: record.update(owner_namespace=other_value("namespace"))),
+            ("another registration's id kind", lambda record: record.update(owner_kind=other_value("kind"))),
+            ("an owner no registration declares", lambda record: record.update(owner_namespace="generic", owner_kind="any"))):
+        changed = copy.deepcopy(wrapper)
+        change(changed["record"])
+        report.ok(bool(operation_errors(registry, family, changed)), f"a node-free Project snapshot naming {label} fails")
+
+
+def rendered_key(family, wrapper):
+    fields = dict(wrapper, **wrapper["record"])
+    return re.sub(r"\{hex\((\w+)\)\}", lambda match: hexed(fields[match.group(1)]), family["key_shape"])
+
+
+def check_operation_exact_keys(report, root, inventory, registry, family, vectors, rows):
+    first, second = rows["AS-EC-15"], rows["AS-EC-16"]
+    stores = {"project": {}, "application": {}, "content": {}}
+    written = {}
+    for row, owner in ((first, "op-1"), (second, "op-1"), (first, "op-2")):
+        full, data, digest = evidence_object(inventory, row, "operation", vectors[row["id"]]["operation.readable"])
+        wrapper = operation_snapshot(row, full, digest, owner, inventory, snapshot_id="PSO-shared")
+        report.equal(rendered_key(family, wrapper), operation_key(wrapper),
+                     f"{row['id']} {owner} snapshot key is the registered key shape")
+        written[(row["id"], owner)] = (store_operation(stores, wrapper, inventory), (full, K.key(full)[2]))
+        stores["content"][digest] = data
+    project = json.loads(stores["project"][written[("AS-EC-15", "op-1")][0]])["project_id"]
+    report.equal(len({key for key, _ in written.values()}), 3,
+                 "one snapshot id under two owners and two operation ids writes three distinct snapshots")
+    for (name, owner), (key, result) in written.items():
+        report.equal(recover_operation(registry, family, inventory, stores, rows[name], "operation.readable", project, owner, "PSO-shared"),
+                     result, f"{name} {owner} recovers its own snapshot by its exact key")
+        report.equal(json.loads(stores["project"][key])["record"]["owner_operation_id"], owner,
+                     f"{name} {owner} exact key holds that operation's snapshot")
+    report.equal(route_outcome(lambda: recover_operation(registry, family, inventory, stores, first, "operation.readable", project,
+                                                         None, "PSO-shared")), "snapshot_ambiguous",
+                 "AS-EC-15 lookup by the shared snapshot id alone refuses as ambiguous")
+    removed = {"project": {k: v for k, v in stores["project"].items() if k != written[("AS-EC-15", "op-1")][0]},
+               "application": {}, "content": stores["content"]}
+    report.equal(route_outcome(lambda: recover_operation(registry, family, inventory, removed, first, "operation.readable", project,
+                                                         "op-1", "PSO-shared")), "snapshot_missing",
+                 "AS-EC-15 op-1 never falls back to op-2's snapshot with the same snapshot id")
+    report.equal(recover_operation(registry, family, inventory, removed, first, "operation.readable", project, "op-2", "PSO-shared"),
+                 written[("AS-EC-15", "op-2")][1], "AS-EC-15 op-2 still recovers after op-1 is gone")
+    swapped = {"project": dict(stores["project"]), "application": {}, "content": stores["content"]}
+    swapped["project"][written[("AS-EC-15", "op-1")][0]] = stores["project"][written[("AS-EC-15", "op-2")][0]]
+    report.equal(route_outcome(lambda: recover_operation(registry, family, inventory, swapped, first, "operation.readable", project,
+                                                         "op-1", "PSO-shared")), "key_mismatch",
+                 "a snapshot stored under another operation's key refuses")
+    persisted = json.dumps({name: {key: value.hex() for key, value in store.items()} for name, store in stores.items()}, sort_keys=True)
+    reopened = {name: {key: bytes.fromhex(value) for key, value in store.items()} for name, store in json.loads(persisted).items()}
+    fresh_registry = plan_schema_registry(root)
+    fresh_family = family_value_schema(root, OPERATION_FAMILY)
+    for (name, owner), (key, result) in written.items():
+        report.equal(operation_key(json.loads(reopened["project"][key])), key, f"{name} {owner} key recomputes after restart")
+        report.equal(recover_operation(fresh_registry, fresh_family, inventory, reopened, rows[name], "operation.readable", project, owner,
+                                       "PSO-shared"), result, f"{name} {owner} recovers the same snapshot after restart")
+
+
+def reordered_activation(inventory, name, order):
+    log = [event for event in inventory["activation_log"] if event[1] != name]
+    return log + [[step, name] for step in order]
+
+
+def check_operation_activation(report, inventory, registry, family, vectors, rows):
+    row = rows["AS-EC-15"]
+    full, data, digest = evidence_object(inventory, row, "operation", vectors["AS-EC-15"]["operation.readable"])
+    wrapper = operation_snapshot(row, full, digest, "op-1", inventory)
+    report.ok(registration_active(inventory, "AS-EC-15"), "AS-EC-15 is enabled after companion, Storage binding and producer")
+    report.ok(not registration_active(inventory, "AS-EC-35"), "the pending Computer registration is not active")
+    stored = {"project": {}, "application": {}, "content": {digest: data}}
+    key = store_operation(stored, wrapper, inventory)
+
+    def variant(change):
+        changed = copy.deepcopy(inventory)
+        change(changed)
+        return changed
+    variants = (
+        ("pending physical registration", variant(lambda inv: [r for r in inv["registrations"] if r["id"] == "AS-EC-15"][0].update(
+            status="pending_physical_registration"))),
+        ("no Storage binding", variant(lambda inv: inv.update(activation_log=reordered_activation(inv, "AS-EC-15",
+                                                                                                  ["companion", "producer"])))),
+        ("producer before Storage binding", variant(lambda inv: inv.update(activation_log=reordered_activation(
+            inv, "AS-EC-15", ["companion", "producer", "storage_binding"])))),
+        ("Storage binding before companion", variant(lambda inv: inv.update(activation_log=reordered_activation(
+            inv, "AS-EC-15", ["storage_binding", "companion", "producer"])))),
+    )
+    for label, changed in variants:
+        empty = {"project": {}, "application": {}, "content": {digest: data}}
+        report.equal(route_outcome(lambda: store_operation(empty, wrapper, changed)), "registration_inactive",
+                     f"AS-EC-15 with {label} refuses to write a node-free snapshot")
+        report.equal(empty["project"], {}, f"AS-EC-15 with {label} writes nothing")
+        report.equal(route_outcome(lambda: recover_operation(registry, family, changed, stored, row, "operation.readable", full["s"],
+                                                             "op-1", wrapper["record"]["snapshot_id"])), "registration_inactive",
+                     f"AS-EC-15 with {label} refuses to recover a node-free snapshot")
+    report.ok(key in stored["project"], "AS-EC-15 enabled registration writes its node-free snapshot")
 
 
 def check_project_operation_routes(report, fx, root, registry):
@@ -3007,6 +3276,10 @@ def check_project_operation_routes(report, fx, root, registry):
     check_operation_family(report, root, inventory, registry, family)
     check_operation_collisions(report, inventory, registry, family, vectors, rows)
     check_operation_joins(report, inventory, registry, family, vectors, rows)
+    check_snapshot_custody(report, root, inventory, registry, family, vectors, rows)
+    check_operation_typing(report, inventory, registry, family, vectors, rows)
+    check_operation_exact_keys(report, root, inventory, registry, family, vectors, rows)
+    check_operation_activation(report, inventory, registry, family, vectors, rows)
     for row in operation_rows:
         name = row["id"]
         report.equal([p.get("requires") for p in row["partitions"] if p["snapshot"] == "permission_snapshot_record.v1"], [["n"]],
@@ -3038,8 +3311,17 @@ def check_project_operation_routes(report, fx, root, registry):
                 change(altered)
                 return {"project": {operation_key(altered): K.stored_bytes(altered)}, "application": {}, "content": {digest: data}}
             other = "AS-EC-12" if name != "AS-EC-12" else "AS-EC-13"
+            typed_other = copy.deepcopy(wrapper)
+            typed_other["record"].update(registration=other, owner_namespace=inventory["operation_owners"][other]["namespace"],
+                                         owner_kind=inventory["operation_owners"][other]["kind"])
             cases = (
-                ("another registration", changed(lambda w: w["record"].update(registration=other)), owner, "registration_mismatch"),
+                ("another registration outside its typed owner triple", changed(lambda w: w["record"].update(registration=other)),
+                 owner, "snapshot_invalid"),
+                ("another registration's typed record under this owner's key",
+                 {"project": {operation_key(wrapper): K.stored_bytes(typed_other)}, "application": {}, "content": {digest: data}},
+                 owner, "key_mismatch"),
+                ("a record scoped to another Project", changed(lambda w: w["record"].update(scope=workflow_scope("project", "P-other"))),
+                 owner, "registration_mismatch"),
                 ("an added node field", changed(lambda w: w["record"].update(node_id="N1")), owner, "snapshot_invalid"),
                 ("no evidence entry", changed(lambda w: w["record"].update(source_revisions=[])), owner, "snapshot_invalid"),
                 ("an absent evidence object", changed(lambda w: w["record"]["source_revisions"][0].update(
@@ -3297,6 +3579,21 @@ def check_companions(report, fx, root):
     report.ok(("partition_unregistered", "AS-EC-24", "project") in
               companion_failures(inventory, ps_rows, application_only, registry=storage_registry),
               "AS-EC-24 without its SP-353 Project denial partition fails acceptance")
+    operation_names = sorted(row["id"] for row in inventory["registrations"] if any(
+        partition["snapshot"] == OPERATION_SNAPSHOT for partition in row["partitions"]))
+    for label, state, change in (
+            ("without the node-free Project snapshot family", "unregistered",
+             lambda reg: reg.update(families=[f for f in reg["families"] if f["family_id"] != OPERATION_FAMILY])),
+            ("with the node-free Project snapshot family not materialized", "unmaterialized",
+             lambda reg: [f for f in reg["families"] if f["family_id"] == OPERATION_FAMILY][0].update(status="planned")),
+            ("with the node-free Project snapshot family claiming native adoption", "adoption_overclaimed",
+             lambda reg: [f for f in reg["families"] if f["family_id"] == OPERATION_FAMILY][0].update(
+                 producer=["Plans/Permissions_System.md#PS-113 sole owner for node-free Project admissions"]))):
+        changed = copy.deepcopy(storage_registry)
+        change(changed)
+        report.equal(sorted(f[1] for f in companion_failures(inventory, ps_rows, sp_rows, registry=changed)
+                            if f[0] == "storage_family_" + state), operation_names,
+                     "every node-free registration " + label + " fails acceptance")
     no_project = copy.deepcopy(rows["AS-EC-24"])
     no_project["partitions"] = [p for p in no_project["partitions"] if p["scope"] != "project"]
     report.refused(lambda: tier_partition(no_project, "project.readable"), "partition_unregistered",
