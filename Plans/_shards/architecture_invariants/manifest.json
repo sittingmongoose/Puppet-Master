@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-09T00:04:12Z",
+  "generated_at_utc": "2026-12-12T04:58:09Z",
   "index_path": "Plans/_shards/architecture_invariants/00-index.md",
-  "index_sha256": "2af74ee55ff29b9e24793241c145c83996ff9c04b0d175fa3ec1d1b2f3425e84",
+  "index_sha256": "e38f412b87e2cb3c8347a353c42d42c516f037e0f82b3e299ad3f890f7e977d8",
   "manifest_path": "Plans/_shards/architecture_invariants/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/architecture_invariants/001-preamble.md",
-      "sha256": "621696c0691545f7b885220badf2e8c223d1b07c7608c88d7275d886883f9a65",
+      "sha256": "55ca7d7870895c4b15aeb78416c97b9db999669dcb30c70feba38b1a6f8c5e98",
       "shard_id": "001",
       "source_line_end": 13,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/architecture_invariants/002-0.-scope.md",
-      "sha256": "0ed3a1043183353784ad8ee94eb456a12fdce2d8d2b3630fe2d0df1b5753f92f",
+      "sha256": "e0dc2774370160465781d9048cea25493ae257b558b7e4d531aa8e2a3f99a6d9",
       "shard_id": "002",
       "source_line_end": 24,
       "source_line_start": 15,
@@ -26,7 +26,7 @@
     {
       "heading": "INV-001 -- Tool correlation integrity (normalized streams + persisted events)",
       "path": "Plans/_shards/architecture_invariants/003-inv-001-tool-correlation-integrity-normalized-streams-persisted-.md",
-      "sha256": "1503118cafb15a433a4592d45a8aae97227ca8620512c9e46dd9410c376f857a",
+      "sha256": "6cd91a4abe728c91f9f94225e5206fab96fd0ece642622c6aea89b41d5d6b554",
       "shard_id": "003",
       "source_line_end": 44,
       "source_line_start": 25,
@@ -35,7 +35,7 @@
     {
       "heading": "INV-002 -- No secrets in persistent storage",
       "path": "Plans/_shards/architecture_invariants/004-inv-002-no-secrets-in-persistent-storage.md",
-      "sha256": "4cd0f64833567b2ce7a0332b7ade6746fd8218ee9b07404882c2d3e350a273c0",
+      "sha256": "cbf5276776d4d2bdbb3f581f5c3a50e40ce1f2db1dfe52c8e695db0ad986fb9d",
       "shard_id": "004",
       "source_line_end": 56,
       "source_line_start": 45,
@@ -44,7 +44,7 @@
     {
       "heading": "INV-003 -- UI SSOT (no bespoke UI behavior)",
       "path": "Plans/_shards/architecture_invariants/005-inv-003-ui-ssot-no-bespoke-ui-behavior.md",
-      "sha256": "b249f6cf006afe4141c286c667107230f0766a04eb7883509b9f18b00eab84cb",
+      "sha256": "f4a463fa37576afbfe0d0509ed6900190ba6aa04490e8b201f01acd9eb71b527",
       "shard_id": "005",
       "source_line_end": 67,
       "source_line_start": 58,
@@ -53,7 +53,7 @@
     {
       "heading": "INV-004 -- UI command boundary (no business logic in UI)",
       "path": "Plans/_shards/architecture_invariants/006-inv-004-ui-command-boundary-no-business-logic-in-ui.md",
-      "sha256": "429a69b8651067330f7db6f9ce34c8b31cb522f7529a5fdb139eead8a4f02f04",
+      "sha256": "1c3e6103c981bd127182b1a5557ff3b15e761311605174714e2dc8fac65f3a02",
       "shard_id": "006",
       "source_line_end": 77,
       "source_line_start": 68,
@@ -62,7 +62,7 @@
     {
       "heading": "INV-005 -- Deterministic ordering from SSOT lists",
       "path": "Plans/_shards/architecture_invariants/007-inv-005-deterministic-ordering-from-ssot-lists.md",
-      "sha256": "1a7d46564f51809c3e347cd9559c33390d9f210326ff86363d738adaee0125d4",
+      "sha256": "5ade485afa70592d7def7bbb0027333e36a9f5404e34fe1d7d538c45ef676a93",
       "shard_id": "007",
       "source_line_end": 87,
       "source_line_start": 78,
@@ -71,7 +71,7 @@
     {
       "heading": "INV-006 -- Providers are storage-isolated",
       "path": "Plans/_shards/architecture_invariants/008-inv-006-providers-are-storage-isolated.md",
-      "sha256": "39ce466ea8330a6142fa508e7191496a589a4f020a23e6ee31e9a7bb090fad28",
+      "sha256": "8c558c091c70669d0298d18b38fee782a645d2ef90070ab967c0d57022f60564",
       "shard_id": "008",
       "source_line_end": 92,
       "source_line_start": 88,
@@ -80,7 +80,7 @@
     {
       "heading": "INV-007 -- No stringly-typed IDs outside SSOT",
       "path": "Plans/_shards/architecture_invariants/009-inv-007-no-stringly-typed-ids-outside-ssot.md",
-      "sha256": "77496a84c85f8f396e192b118476950e6fbe5979161e0efc5bb9691994d6c257",
+      "sha256": "5b7126fcd8fba7de2991223a7af925014a2c938e80e8621fb56522b10fe36827",
       "shard_id": "009",
       "source_line_end": 103,
       "source_line_start": 94,
@@ -89,7 +89,7 @@
     {
       "heading": "INV-008 -- GitHub operations are API-only",
       "path": "Plans/_shards/architecture_invariants/010-inv-008-github-operations-are-api-only.md",
-      "sha256": "285ba3fe83213c56c10ee114b3d46eb1a871fb63cd1cddafff682e8793cbb6a3",
+      "sha256": "a6a8ddfb8e8abac8f324e68c6cc485f5d6becfc3988f3b66dfe1bad8b8210bd5",
       "shard_id": "010",
       "source_line_end": 113,
       "source_line_start": 104,
@@ -98,7 +98,7 @@
     {
       "heading": "INV-009 -- Cursor transport is invisible to consumers",
       "path": "Plans/_shards/architecture_invariants/011-inv-009-cursor-transport-is-invisible-to-consumers.md",
-      "sha256": "a2bddfb95f2f3eafd6daad26010a0d52f7d571a678633e854f7816d9b6fefc4d",
+      "sha256": "c4f057ec020500537cc0d3d3e7c46283c582c1ac7238d65673b2da11ad11e884",
       "shard_id": "011",
       "source_line_end": 123,
       "source_line_start": 114,
@@ -107,7 +107,7 @@
     {
       "heading": "INV-010 -- Platform naming compliance",
       "path": "Plans/_shards/architecture_invariants/012-inv-010-platform-naming-compliance.md",
-      "sha256": "4a0612621bff5b8a243d448b1e8a9bcbb78f28844a5c41096359a60584b96cee",
+      "sha256": "50e66a7bf226d8d105c335248b29f6187ba2a3133e7651893e680f27f12531fc",
       "shard_id": "012",
       "source_line_end": 134,
       "source_line_start": 124,
@@ -116,7 +116,7 @@
     {
       "heading": "INV-011 -- UI command dispatch only (Rule 1)",
       "path": "Plans/_shards/architecture_invariants/013-inv-011-ui-command-dispatch-only-rule-1.md",
-      "sha256": "8ce2a26dfac43fc2d2d0d439f3fee3fe07a274b7386f5bd8136a92a8c3bac64a",
+      "sha256": "45c38877061fb8bcb8a5a3b54235e59450205e4ce398f2ebefaf0471885d31d3",
       "shard_id": "013",
       "source_line_end": 146,
       "source_line_start": 135,
@@ -125,7 +125,7 @@
     {
       "heading": "INV-012 -- Wiring matrix coverage (Rule 2)",
       "path": "Plans/_shards/architecture_invariants/014-inv-012-wiring-matrix-coverage-rule-2.md",
-      "sha256": "94f4e90b9c6aa2f6430937441b25469355b4cac351b14d10af5ed3c2833d5556",
+      "sha256": "e655dfb15b155f21648efc06291dedfe494816cf874658a7908c4c0a7b40b1d5",
       "shard_id": "014",
       "source_line_end": 153,
       "source_line_start": 147,
@@ -134,7 +134,7 @@
     {
       "heading": "INV-013 -- Pre-dispatch tool validation",
       "path": "Plans/_shards/architecture_invariants/015-inv-013-pre-dispatch-tool-validation.md",
-      "sha256": "bd82f49e2bee5ef426b1a3f4a402fa3504f16465b2bd09a1f2b03869bf00ba19",
+      "sha256": "7af0a517b2a58c43fef3743fe5a9d5398e0a2e4273c7fbd2e8b4cb1d737283b5",
       "shard_id": "015",
       "source_line_end": 163,
       "source_line_start": 154,
@@ -143,7 +143,7 @@
     {
       "heading": "INV-014 -- Shared mutable state requires RWMutex",
       "path": "Plans/_shards/architecture_invariants/016-inv-014-shared-mutable-state-requires-rwmutex.md",
-      "sha256": "c3fa57e523bacc95a17155f3e6c589b3bb54d801280b8f5d10022278131dc493",
+      "sha256": "9d9d7b5fa1644248c76452ecd70de419fe9b1857334bed85e6e9da40d0a0a6f9",
       "shard_id": "016",
       "source_line_end": 176,
       "source_line_start": 165,
@@ -152,7 +152,7 @@
     {
       "heading": "INV-015 -- Monetary values are integer microdollars",
       "path": "Plans/_shards/architecture_invariants/017-inv-015-monetary-values-are-integer-microdollars.md",
-      "sha256": "6c0d46f0fe31c82c388601fac43c647ee527054e6750d9c9d7b754e56e080fc7",
+      "sha256": "7111d2062e02e03d0cd8f9be1e32286d49e3c32b0bbfd7bd47130c00e91187d7",
       "shard_id": "017",
       "source_line_end": 189,
       "source_line_start": 177,
@@ -161,7 +161,7 @@
     {
       "heading": "INV-016 -- Token fields are never aggregated at storage layer",
       "path": "Plans/_shards/architecture_invariants/018-inv-016-token-fields-are-never-aggregated-at-storage-layer.md",
-      "sha256": "27aa54cc4332f379ce77b0a0ba7d46f1f70c383f09c56e780ea0d4437d54ca82",
+      "sha256": "d5210411a1f5c668cbca947adb61c9b22304864c4155b17fbe252aefef9e78e4",
       "shard_id": "018",
       "source_line_end": 201,
       "source_line_start": 190,
@@ -170,7 +170,7 @@
     {
       "heading": "INV-017 -- Durable atomic replacement and exact-replace recovery",
       "path": "Plans/_shards/architecture_invariants/019-inv-017-durable-atomic-replacement-and-exact-replace-recovery.md",
-      "sha256": "5aded1e030fc2f1de37a7b59f1e55bee784b6c953251dcdeea6bfbd55d79c349",
+      "sha256": "a1e1f95e1a568aad48308cb7e3c98610583fb5be1aed3497b8665d2e4742fc44",
       "shard_id": "019",
       "source_line_end": 212,
       "source_line_start": 202,
@@ -179,7 +179,7 @@
     {
       "heading": "INV-018 -- Seglog frame integrity and deterministic recovery are mandatory",
       "path": "Plans/_shards/architecture_invariants/020-inv-018-seglog-frame-integrity-and-deterministic-recovery-are-ma.md",
-      "sha256": "6cdc4b7af4c7bee452eb671f2513af9afddc4cec6c8e616c0c715d6cc7f4aac1",
+      "sha256": "98216734097c5f138e896772bb489325086cc1d43431eb8b980d1df6361b3b5c",
       "shard_id": "020",
       "source_line_end": 236,
       "source_line_start": 213,
@@ -188,7 +188,7 @@
     {
       "heading": "Contract-driven code generation (lightweight; DRY)",
       "path": "Plans/_shards/architecture_invariants/021-contract-driven-code-generation-lightweight-dry.md",
-      "sha256": "c20b8401b3d41108d32fd9b0273462b32989aa3d40b7326337476a554ba0086f",
+      "sha256": "e52dcce72d4ce52a6e82b804fff945c02e6a69fe1601f5a28699f4a509b372ad",
       "shard_id": "021",
       "source_line_end": 245,
       "source_line_start": 238,
@@ -197,7 +197,7 @@
     {
       "heading": "Validation (gated; autonomous)",
       "path": "Plans/_shards/architecture_invariants/022-validation-gated-autonomous.md",
-      "sha256": "b600912401e146d8e9a77f21340bb553bada55e33ec7a83f17355b745527458b",
+      "sha256": "0dfd3f09a7272fab30b2e8a03ede8d2db614a9c53d1096be43ce58937cfa0c3b",
       "shard_id": "022",
       "source_line_end": 262,
       "source_line_start": 247,
@@ -206,7 +206,7 @@
     {
       "heading": "Debug investigation invariants addendum (2026-03-23)",
       "path": "Plans/_shards/architecture_invariants/023-debug-investigation-invariants-addendum-2026-03-23.md",
-      "sha256": "7049ce273a533fca1127b2b1ada2e1d6951f24776edd40121db4c8c773e25ef7",
+      "sha256": "0e8922da2891a836453bba3e61b57c401c7c5fff36406e49bfa460267724ecc1",
       "shard_id": "023",
       "source_line_end": 286,
       "source_line_start": 264,
@@ -215,7 +215,7 @@
     {
       "heading": "INV-019 -- Runtime identity and blocked-policy continuity",
       "path": "Plans/_shards/architecture_invariants/024-inv-019-runtime-identity-and-blocked-policy-continuity.md",
-      "sha256": "98a97d24c95155f9bee5e686818631e6aa3f571794bbaf5ce0304552c83932e0",
+      "sha256": "f6ff741d55798bc0c4e11ad965cc3283e7066f31585d154f90b16619fd498bd9",
       "shard_id": "024",
       "source_line_end": 323,
       "source_line_start": 288,
@@ -224,7 +224,7 @@
     {
       "heading": "INV-020 -- Project-driven capability activation",
       "path": "Plans/_shards/architecture_invariants/025-inv-020-project-driven-capability-activation.md",
-      "sha256": "dd087f02d8c0f4a0cc0c1b494a8dd32855112d5cc06f1efd47c31c1534871315",
+      "sha256": "84eae3d2f5411ffb6012733b4f6b22d612aa06f0b986a672a80850113925b38b",
       "shard_id": "025",
       "source_line_end": 337,
       "source_line_start": 325,
@@ -233,7 +233,7 @@
     {
       "heading": "INV-021 -- Dependency-driven seam reconciliation order",
       "path": "Plans/_shards/architecture_invariants/026-inv-021-dependency-driven-seam-reconciliation-order.md",
-      "sha256": "6348bd0e93cb54fd3681e81e03eca46e7a9cbbaaf7e95a926ce5cfa56c824898",
+      "sha256": "081fd9ba1abe5753c92431f06f34862392b462b12a6fd5876398b6f8d60502a9",
       "shard_id": "026",
       "source_line_end": 349,
       "source_line_start": 339,
@@ -242,7 +242,7 @@
     {
       "heading": "INV-022 -- Service-bound native workbench architecture",
       "path": "Plans/_shards/architecture_invariants/027-inv-022-service-bound-native-workbench-architecture.md",
-      "sha256": "8297a7ed764bbd640a5f8d66845c5b8b1d73249f950e3dc53a4d5e8854cf9e1d",
+      "sha256": "ece60c62eb6eb0fbdf9469f08de848deda481b031d239e77c84738509c79733a",
       "shard_id": "027",
       "source_line_end": 374,
       "source_line_start": 351,
@@ -251,7 +251,7 @@
     {
       "heading": "INV-023 -- Investigation lifecycle budgets are typed",
       "path": "Plans/_shards/architecture_invariants/028-inv-023-investigation-lifecycle-budgets-are-typed.md",
-      "sha256": "ea2064cdbe55e4677a0dad03b434091a9a18a0b1cb6203c36dda64c745d07cc9",
+      "sha256": "10df8084d051878075d83e1f548aaf3c9af3457c9c8bb40f75f69da53853cf19",
       "shard_id": "028",
       "source_line_end": 386,
       "source_line_start": 376,
@@ -260,7 +260,7 @@
     {
       "heading": "INV-024 -- Debug Mode evidence planes stay explicit",
       "path": "Plans/_shards/architecture_invariants/029-inv-024-debug-mode-evidence-planes-stay-explicit.md",
-      "sha256": "2848337f659a7f0f1ae33a9d447b080cd86a1ffc264275baa5ee109ef003d844",
+      "sha256": "e4e2ec468d20e59ec165e16f8c55f745fc8a651443de3be74b92b938fab9a057",
       "shard_id": "029",
       "source_line_end": 403,
       "source_line_start": 388,
@@ -269,7 +269,7 @@
     {
       "heading": "INV-025 -- Provider profile isolation is not shared mutable state",
       "path": "Plans/_shards/architecture_invariants/030-inv-025-provider-profile-isolation-is-not-shared-mutable-state.md",
-      "sha256": "e18ed465041f9f7a5ee169ccba64143d8bf0f803fb0bab20f0558b5327681fd9",
+      "sha256": "b951bd6a024ef290ed01aabcf8fee1f1a724e7b7cac0de0866aad0bb98eb96d3",
       "shard_id": "030",
       "source_line_end": 412,
       "source_line_start": 405,
@@ -278,7 +278,7 @@
     {
       "heading": "INV-026 -- Web/provider recovery consumers defer to owner contracts",
       "path": "Plans/_shards/architecture_invariants/031-inv-026-web-provider-recovery-consumers-defer-to-owner-contracts.md",
-      "sha256": "f0895d271fd53c087f0aad2d2760786e66f65736b86b28a5b6b0cae1ddf33336",
+      "sha256": "a54982fe5321c78df31ffccecf7336b81b64aad78ff31b8b13691e67bd3c6457",
       "shard_id": "031",
       "source_line_end": 423,
       "source_line_start": 414,
@@ -287,7 +287,7 @@
     {
       "heading": "INV-027 -- Durable-state authority, scope, replay, and recovery remain explicit",
       "path": "Plans/_shards/architecture_invariants/032-inv-027-durable-state-authority-scope-replay-and-recovery-remain.md",
-      "sha256": "903e489902647408d748fa1288b65ceb4de82bf81fb16d3e304f71c076e1f038",
+      "sha256": "791b0de9618af59477dae56107431b9a23d7e47da55178d0d91000b5b2696dec",
       "shard_id": "032",
       "source_line_end": 437,
       "source_line_start": 425,
@@ -296,7 +296,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/architecture_invariants/033-owner-consumer-map.md",
-      "sha256": "7ec51565e09f5c3c29bf256fd6a90c95bf056d0f26290f32f91dc4ef41f56e28",
+      "sha256": "f29eb5819109711de43dec97c9faaca78ed44e3579aeac462155cce18b945650",
       "shard_id": "033",
       "source_line_end": 443,
       "source_line_start": 439,
@@ -305,7 +305,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/architecture_invariants/034-planunits.md",
-      "sha256": "4f1982d75a9b3d68a958100475cfbc66eece97341f5a74f4727c6acbbe7f03e2",
+      "sha256": "0023507077892a093bd0326caf244207ea9518e27ce14e1465d7943605d1264d",
       "shard_id": "034",
       "source_line_end": 4609,
       "source_line_start": 445,
@@ -314,7 +314,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/architecture_invariants/035-migration-coverage.md",
-      "sha256": "315ea5f25d5d7a44de4b41f933391d9ad04a650b6155ed2c44c04c1c597a605b",
+      "sha256": "1e642d6d89ed22189ee77301c55affc41b43b8cc19d047d24165c3765b5445ee",
       "shard_id": "035",
       "source_line_end": 4621,
       "source_line_start": 4611,
@@ -323,7 +323,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/architecture_invariants/036-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "32a4878d4907399ca1f0e3e0dc66d267825628d5267b289ae9c24b657b2c8791",
+      "sha256": "773585cd63ece5b140feb3e8981edb82e962ec4a4b0f315a244c6b39e475f010",
       "shard_id": "036",
       "source_line_end": 4757,
       "source_line_start": 4623,
@@ -332,16 +332,25 @@
     {
       "heading": "INV-028 -- Rust workspace builds stay fast and never name a build host",
       "path": "Plans/_shards/architecture_invariants/037-inv-028-rust-workspace-builds-stay-fast-and-never-name-a-build-h.md",
-      "sha256": "445c31e224d061a50f95699e309c49bb3c535dc792301a393f4cbe75d98614e0",
+      "sha256": "26999ad30c945aaf639898b2c824ddfc6b003f2e29dcb4fcfbbf72808e9a52fe",
       "shard_id": "037",
       "source_line_end": 4770,
       "source_line_start": 4759,
       "split_rule": "heading-##"
+    },
+    {
+      "heading": "Build practices addendum (DL-2615, 2026-12-02)",
+      "path": "Plans/_shards/architecture_invariants/038-build-practices-addendum-dl-2615-2026-12-02.md",
+      "sha256": "7366abc5523f6039dc475683e7e113f992dcfa1ab506e9299470aecf0a898bf5",
+      "shard_id": "038",
+      "source_line_end": 4822,
+      "source_line_start": 4772,
+      "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 4770,
+    "line_count": 4822,
     "path": "Plans/Architecture_Invariants.md",
-    "sha256": "c7874533fc47aea1f9a9481ed0ac7aecdb50ff8b43d5bda9d04ac332c1f569ba"
+    "sha256": "b1286e29774de57f0a7ca233645b256307f2a1bff8f397e036c6c4b5cdcbe37f"
   }
 }

@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-04T16:59:04Z",
+  "generated_at_utc": "2026-12-12T04:58:09Z",
   "index_path": "Plans/_shards/agent-rules-context/00-index.md",
-  "index_sha256": "dcc3c34981429afa2e205b8e5e2a659ffdcc1b6c2f82fd3a03c3c6e5166868c4",
+  "index_sha256": "1cd476bad040898a47e632fcf89f41b855883e50844241c22effa22f6bc3e06a",
   "manifest_path": "Plans/_shards/agent-rules-context/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/agent-rules-context/001-preamble.md",
-      "sha256": "a562dd6e3f04dd5f86cd412455f0c6ddfe165e7a29aa49cbe8e24a64ebfb201a",
+      "sha256": "02235a5c58557478ec0abd35e8843727666d9a9cdccaafd4eadea8aa4d292f66",
       "shard_id": "001",
       "source_line_end": 4,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Plan Document Status",
       "path": "Plans/_shards/agent-rules-context/002-plan-document-status.md",
-      "sha256": "c94c4c928682e9e71ad9703efe068a45150ccad1d137d73fc9c3d39dc77a9a63",
+      "sha256": "52bef64b7f3b00da1eb5ef66572de1e8d22abed634f87fa81f9e20720925d443",
       "shard_id": "002",
       "source_line_end": 14,
       "source_line_start": 7,
@@ -26,7 +26,7 @@
     {
       "heading": "Rewrite alignment (2026-02-21)",
       "path": "Plans/_shards/agent-rules-context/003-rewrite-alignment-2026-02-21.md",
-      "sha256": "bed898d2bc3407e26fec9c89d25784db4056abd6a18a2021620193307ba5b325",
+      "sha256": "2da823c71e639a8b9bb078d32e5fd529f1ff43b838554ec45aabad7930d64bca",
       "shard_id": "003",
       "source_line_end": 26,
       "source_line_start": 16,
@@ -35,7 +35,7 @@
     {
       "heading": "Executive Summary",
       "path": "Plans/_shards/agent-rules-context/004-executive-summary.md",
-      "sha256": "94ea15ae4fe978acdcd50ea660cb10dd82f45d2b907e6fd706628c2ffbc3ab93",
+      "sha256": "0d06c20a7d11d664c4d8f89a93252135d8e6d6c01a0a3d1477034a00228703d7",
       "shard_id": "004",
       "source_line_end": 37,
       "source_line_start": 28,
@@ -44,7 +44,7 @@
     {
       "heading": "Relationship to Other Plans",
       "path": "Plans/_shards/agent-rules-context/005-relationship-to-other-plans.md",
-      "sha256": "c276c86b45cbecc745d11fac11ef6fa95455b85cf4d96aaa5f47b2541137ebef",
+      "sha256": "bb7d4f252beb843cbeb541dc75093b754afa28a79222469ae81ad4a67b63cd89",
       "shard_id": "005",
       "source_line_end": 51,
       "source_line_start": 39,
@@ -53,7 +53,7 @@
     {
       "heading": "Rule Scope Model",
       "path": "Plans/_shards/agent-rules-context/006-rule-scope-model.md",
-      "sha256": "bf5ba26ea36bcce6e9524cd4bd3c41694231c33d5518c29062e475443b611654",
+      "sha256": "03ecf13481d2999bf53d0d9190eeca528f8ba1d61c7ec7474972dbf1eacdebe7",
       "shard_id": "006",
       "source_line_end": 73,
       "source_line_start": 52,
@@ -62,7 +62,7 @@
     {
       "heading": "Feeding Rules Into Every Agent",
       "path": "Plans/_shards/agent-rules-context/007-feeding-rules-into-every-agent.md",
-      "sha256": "c3a1ab6568f7f71d2417f12c4f3ef21efa0c5915809534cf94b1fc48aa2a947a",
+      "sha256": "c0a7b13f588a3efbd9844399edbcdb3af0c3fde1f1498d48086d428d0669286b",
       "shard_id": "007",
       "source_line_end": 93,
       "source_line_start": 75,
@@ -71,7 +71,7 @@
     {
       "heading": "Configuration and GUI (Planning Only)",
       "path": "Plans/_shards/agent-rules-context/008-configuration-and-gui-planning-only.md",
-      "sha256": "a7e688dc4ed071f8b0be675a0d3545b1a68388acff9f4c384d276d4793a28730",
+      "sha256": "93ef64f24364e522468142935bb44a15766b0262fc0c3461954624915a249d69",
       "shard_id": "008",
       "source_line_end": 110,
       "source_line_start": 95,
@@ -80,7 +80,7 @@
     {
       "heading": "Summary Table",
       "path": "Plans/_shards/agent-rules-context/009-summary-table.md",
-      "sha256": "4e82a98cda244362275beb9358771a86f53a4c59f3cf5d0888e5247ac49cc32f",
+      "sha256": "9511ec0921e6693d9015cc601b1a92a2d916e70169547c34b8067f8cbae52c9d",
       "shard_id": "009",
       "source_line_end": 117,
       "source_line_start": 112,
@@ -89,7 +89,7 @@
     {
       "heading": "Implementation Hooks (Planning Only)",
       "path": "Plans/_shards/agent-rules-context/010-implementation-hooks-planning-only.md",
-      "sha256": "20b5fed0653b8e2825c0645cfa8b834fc7a18d3c972bef8e5d6410b15e913033",
+      "sha256": "9fb0cc713dcdf5929d873ea5060312e36df60507ae1f5a200af54d61ac178b58",
       "shard_id": "010",
       "source_line_end": 127,
       "source_line_start": 119,
@@ -98,7 +98,7 @@
     {
       "heading": "Instruction Bundle Integration (Application + Project + Scoped `AGENTS.md`)",
       "path": "Plans/_shards/agent-rules-context/011-instruction-bundle-integration-application-project-scoped-agents.md",
-      "sha256": "00a2a39332da19ede84789a8520fb41d2d92284eaa6b5c3a542ce00775592d4c",
+      "sha256": "9c70b089533b8f0b7f66e54077d7ba71aad2035d95f69d72fbfca18524e0a14a",
       "shard_id": "011",
       "source_line_end": 149,
       "source_line_start": 129,
@@ -107,7 +107,7 @@
     {
       "heading": "Feature Spec (Verbatim)",
       "path": "Plans/_shards/agent-rules-context/012-feature-spec-verbatim.md",
-      "sha256": "a6fd66b3df75001ceb27b99fd204ad890fcb37423a1171349de0909002ee4c58",
+      "sha256": "512be37e9c0090590345be649801d0d9fa0c8c42a973b1d05eda21cdc72a588b",
       "shard_id": "012",
       "source_line_end": 214,
       "source_line_start": 150,
@@ -116,7 +116,7 @@
     {
       "heading": "Visibility examples (coordinating run \u2192 work package \u2192 node \u2192 attempt)",
       "path": "Plans/_shards/agent-rules-context/013-visibility-examples-coordinating-run-work-package-node-attempt.md",
-      "sha256": "849bb3d4749f8c4ca44241042d5491b53d8ef37fa1e70bbd6dc6ed3ab08b23a6",
+      "sha256": "9e6e00b4199f3125d2b59c3d9f0b7398655f809517979ec00095b779a0db4521",
       "shard_id": "013",
       "source_line_end": 236,
       "source_line_start": 215,
@@ -125,7 +125,7 @@
     {
       "heading": "Workspace & Storage (User-Project Facing Product Behavior)",
       "path": "Plans/_shards/agent-rules-context/014-workspace-storage-user-project-facing-product-behavior.md",
-      "sha256": "7d4b22f3d94a5c6138d8263c83fc30a173459fd066f6181c004f4a16458cd5ca",
+      "sha256": "b25a86bc79f26bc17c440f0335bc6e698585b2526bc7efdd3d0bf62ef4d7cdec",
       "shard_id": "014",
       "source_line_end": 246,
       "source_line_start": 237,
@@ -134,7 +134,7 @@
     {
       "heading": "GUI Requirements (Product)",
       "path": "Plans/_shards/agent-rules-context/015-gui-requirements-product.md",
-      "sha256": "4983effe17c2bd853fd4fe4f1ee5684bff0140852e4cdc68c7ea7ac1a6d60f98",
+      "sha256": "97cbfd1cefad02ea996aaf31c107d5f6faf79be4aad99ab9333b4d0707606749",
       "shard_id": "015",
       "source_line_end": 259,
       "source_line_start": 247,
@@ -143,7 +143,7 @@
     {
       "heading": "AGENTS.md Light Enforcement (Product)",
       "path": "Plans/_shards/agent-rules-context/016-agents.md-light-enforcement-product.md",
-      "sha256": "ad00778b65e165b8c2d3110e1fd5b3658b9490d21a85e3dec44e0fe9628c26cd",
+      "sha256": "3346cc5809ed9a27402ffd69bd88ac826a3c9ed2c5b73ef2257fae112509d1a5",
       "shard_id": "016",
       "source_line_end": 281,
       "source_line_start": 260,
@@ -152,7 +152,7 @@
     {
       "heading": "Acceptance Criteria (Testable)",
       "path": "Plans/_shards/agent-rules-context/017-acceptance-criteria-testable.md",
-      "sha256": "ce3635c596fbda0c3c2c642def2a36884b8ff24b5a0ce18d9b447365c1276574",
+      "sha256": "edd34068b1b591ffccf34bbe89d509723a430631998dda8767a8ea2da165bda1",
       "shard_id": "017",
       "source_line_end": 295,
       "source_line_start": 282,
@@ -161,7 +161,7 @@
     {
       "heading": "Route Context and Attention Destination Rules",
       "path": "Plans/_shards/agent-rules-context/018-route-context-and-attention-destination-rules.md",
-      "sha256": "05009439876bb7474c16b317320d57459d0bb32104b51eb073a069f0d7b2e7ed",
+      "sha256": "15035ea98020f083daae3c46525661c4632000c4bb3d90eb3491c61a40cc8935",
       "shard_id": "018",
       "source_line_end": 302,
       "source_line_start": 296,
@@ -170,7 +170,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/agent-rules-context/019-owner-consumer-map.md",
-      "sha256": "c306c56fd9d205e95de0f40c84317401a72a67adf20d7e8bc1efb23246cc0912",
+      "sha256": "327eebd9f85fdaf5757bcf9b0f68936e48deff23cb36dde76681aabe596aff0f",
       "shard_id": "019",
       "source_line_end": 308,
       "source_line_start": 304,
@@ -179,7 +179,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/agent-rules-context/020-planunits.md",
-      "sha256": "77593ea51cc1dba2ad743d0f1fe4603cb6786d4c121207c6eb326273a5e408b1",
+      "sha256": "402df221557cde159e20a77a9eddab25905cf4b756aaeaac7cdce79ee4815798",
       "shard_id": "020",
       "source_line_end": 2412,
       "source_line_start": 310,
@@ -188,7 +188,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/agent-rules-context/021-migration-coverage.md",
-      "sha256": "e8ad51a80603cac5a2034799beacac3dcdb8a2bed8b9db648be168c423f12a76",
+      "sha256": "d90c9d7e0082b51e0799a8284eeaf4e592994e51648fbd7325a57ea6e37cdc60",
       "shard_id": "021",
       "source_line_end": 2425,
       "source_line_start": 2415,
@@ -197,7 +197,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260627-001-feature-intake",
       "path": "Plans/_shards/agent-rules-context/022-ledger-compile-addendum-pldg-20260627-001-feature-intake.md",
-      "sha256": "b15dea13d795cd20718e6c91d35cce43baf2b015e266cfe93cec834059a28ca9",
+      "sha256": "0e2654c0b72fb4db4a9cd068f9980d2ceda6b0c54a32a4a0dba012bb472b248a",
       "shard_id": "022",
       "source_line_end": 2491,
       "source_line_start": 2427,
@@ -206,7 +206,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/agent-rules-context/023-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "2cb3dc4baf9c5cf88d14f65e5a37c842300d11cbb762382f09466ce87d88e24f",
+      "sha256": "f13778b2f7d753e0d66141e3e70e9bf34e270bcfae3a0fc2a8f1ab028cf2f5fc",
       "shard_id": "023",
       "source_line_end": 2501,
       "source_line_start": 2493,
@@ -215,16 +215,25 @@
     {
       "heading": "Working Notebook Integration Addendum (2026-09-05)",
       "path": "Plans/_shards/agent-rules-context/024-working-notebook-integration-addendum-2026-09-05.md",
-      "sha256": "e44c282ab67538f7c9ef4c6baf1c7b5cce29cafda19eee620183697fb3e1eeed",
+      "sha256": "dba453de093789b8e8f0aa6fc9c300e0bfde0a7b283532a19a3da1b3782e3742",
       "shard_id": "024",
       "source_line_end": 2538,
       "source_line_start": 2503,
       "split_rule": "heading-##"
+    },
+    {
+      "heading": "Build practices addendum (DL-2615, 2026-12-02)",
+      "path": "Plans/_shards/agent-rules-context/025-build-practices-addendum-dl-2615-2026-12-02.md",
+      "sha256": "bfbb399a68ad13206362fab635b0cfe9242018f99683477943a6d8e15319bef3",
+      "shard_id": "025",
+      "source_line_end": 2586,
+      "source_line_start": 2540,
+      "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 2538,
+    "line_count": 2586,
     "path": "Plans/agent-rules-context.md",
-    "sha256": "d9cfcf4c7165c0e47e4c7849b9879bd359b99be8fd7f5cb771b5b5874f004ea1"
+    "sha256": "d76a4d205303526da02eebd922259d26af800b37b7af143e4bc543f2922b8721"
   }
 }
