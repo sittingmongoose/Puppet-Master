@@ -470,6 +470,10 @@ If present:
 
 ContractRef: SchemaID:pm.project-plan-graph.v1, ContractName:Plans/Project_Output_Artifacts.md
 
+| Schema-id gap | Status |
+|---|---|
+| `SCHEMAID-GAP-PROJECT-PLAN-GRAPH-V1`: no schema file defines `pm.project-plan-graph.v1`, the optional monolithic export above (inlined `pm.project-plan-node.v1` node objects plus graph-level `graph_id`, `entrypoints` and `validation.targets`). It is not a stale spelling of a defined id: `pm.project-plan-graph-index.v1` (`Plans/project_plan_graph_index.schema.json`) is the sharded index with `nodes[].path` and `nodes[].sha256`, and `pm.plan_graph.schema.v1` (`Plans/plan_graph.schema.json`) is the Puppet Master self-build graph with `graph_scope` fixed to `puppet-master-repo-build`. | Open. The reference keeps its id until this owner defines the export schema (content check under decisions lead ruling 788a, 2026-12-12). |
+
 ## 8. Seglog canonical persistence contract (artifact events)
 
 

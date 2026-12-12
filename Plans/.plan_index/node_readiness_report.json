@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-12T00:48:24Z",
+  "generated_at_utc": "2026-12-12T00:53:30Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -30976,8 +30976,8 @@
         "source_location": {
           "heading": "POA-003 - Runtime Artifacts Boundary",
           "heading_level": 3,
-          "heading_line": 902,
-          "line": 904,
+          "heading_line": 906,
+          "line": 908,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -30987,8 +30987,8 @@
         "source_location": {
           "heading": "POA-005 - Identity-Native Artifact Opening And Navigation Boundary",
           "heading_level": 3,
-          "heading_line": 1012,
-          "line": 1014,
+          "heading_line": 1016,
+          "line": 1018,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -30998,8 +30998,8 @@
         "source_location": {
           "heading": "POA-009 - Optional GUI Artifact Pair Trigger",
           "heading_level": 3,
-          "heading_line": 1225,
-          "line": 1227,
+          "heading_line": 1229,
+          "line": 1231,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -31009,8 +31009,8 @@
         "source_location": {
           "heading": "POA-011 - Document Set Packaging Trigger And Pointer Stub",
           "heading_level": 3,
-          "heading_line": 1323,
-          "line": 1325,
+          "heading_line": 1327,
+          "line": 1329,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -31020,8 +31020,8 @@
         "source_location": {
           "heading": "POA-017 - Sharded-Only Plan Graph Root",
           "heading_level": 3,
-          "heading_line": 1629,
-          "line": 1631,
+          "heading_line": 1633,
+          "line": 1635,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -31031,8 +31031,8 @@
         "source_location": {
           "heading": "POA-020 - Canonical Plan Graph Index Requirements",
           "heading_level": 3,
-          "heading_line": 1774,
-          "line": 1776,
+          "heading_line": 1778,
+          "line": 1780,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -31042,8 +31042,8 @@
         "source_location": {
           "heading": "POA-025 - Canonical Project Plan Package Artifact Types",
           "heading_level": 3,
-          "heading_line": 2042,
-          "line": 2044,
+          "heading_line": 2046,
+          "line": 2048,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -31053,8 +31053,8 @@
         "source_location": {
           "heading": "POA-026 - Validator Graph Integrity And Headless Execution",
           "heading_level": 3,
-          "heading_line": 2098,
-          "line": 2100,
+          "heading_line": 2102,
+          "line": 2104,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -31064,8 +31064,8 @@
         "source_location": {
           "heading": "POA-027 - Validation Sweep Completeness And Post-Pass Finality",
           "heading_level": 3,
-          "heading_line": 2156,
-          "line": 2158,
+          "heading_line": 2160,
+          "line": 2162,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -31075,8 +31075,8 @@
         "source_location": {
           "heading": "POA-028 - Traceability And Quickstart Validator Integrity",
           "heading_level": 3,
-          "heading_line": 2216,
-          "line": 2218,
+          "heading_line": 2220,
+          "line": 2222,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -31086,8 +31086,8 @@
         "source_location": {
           "heading": "POA-029 - Auditor Cycle Report Lineage Bridge",
           "heading_level": 3,
-          "heading_line": 2265,
-          "line": 2267,
+          "heading_line": 2269,
+          "line": 2271,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -31097,8 +31097,8 @@
         "source_location": {
           "heading": "POA-046 - Project Artifact Open By Identity Consumer Boundary",
           "heading_level": 3,
-          "heading_line": 3197,
-          "line": 3199,
+          "heading_line": 3201,
+          "line": 3203,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -31108,8 +31108,8 @@
         "source_location": {
           "heading": "POA-049 - Planning Packs, Source Manifests, And Testing Evidence Artifacts",
           "heading_level": 3,
-          "heading_line": 3362,
-          "line": 3364,
+          "heading_line": 3366,
+          "line": 3368,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -31130,8 +31130,8 @@
         "source_location": {
           "heading": "POA-052 - Keep The Managed Project Plan Package Out Of Code Commits",
           "heading_level": 3,
-          "heading_line": 3586,
-          "line": 3588,
+          "heading_line": 3590,
+          "line": 3592,
           "path": "Plans/Project_Output_Artifacts.md"
         }
       },
@@ -48068,6 +48068,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Project_Output_Artifacts.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/settings_system_contracts.schema.json"
       },
       {
@@ -48085,7 +48089,7 @@
       {
         "edition_sha256": "dfe8cd1f8d9f413e23da0bfc0201368b5a8db15cb71b2ed6279237486826ced8",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "7e58cc505cc5350939e7929ff3e11d8a7a2f10a2bd2b64f2fa7977a4dbec1524"
+        "recomputed_sha256": "fce6e6bb40d2392b21d827a528d3f552591868970de740f13e184135221fc527"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49058,7 +49062,7 @@
         ]
       },
       {
-        "count": 1238,
+        "count": 1243,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {

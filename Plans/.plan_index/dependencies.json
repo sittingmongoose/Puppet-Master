@@ -167000,7 +167000,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-12T00:45:26Z",
+  "generated_at_utc": "2026-12-12T00:50:39Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -285536,8 +285536,8 @@
       "source_location": {
         "heading": "POA-001 - Project Output Artifacts Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 3086,
-        "line": 3088,
+        "heading_line": 3090,
+        "line": 3092,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "retired",
@@ -285553,8 +285553,8 @@
       "source_location": {
         "heading": "POA-002 - Project Plan Package SSOT And Anti-Duplication",
         "heading_level": 3,
-        "heading_line": 853,
-        "line": 855,
+        "heading_line": 857,
+        "line": 859,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285570,8 +285570,8 @@
       "source_location": {
         "heading": "POA-003 - Runtime Artifacts Boundary",
         "heading_level": 3,
-        "heading_line": 902,
-        "line": 904,
+        "heading_line": 906,
+        "line": 908,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285587,8 +285587,8 @@
       "source_location": {
         "heading": "POA-004 - Project Artifact Event Identity And Registration Gaps",
         "heading_level": 3,
-        "heading_line": 954,
-        "line": 956,
+        "heading_line": 958,
+        "line": 960,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285604,8 +285604,8 @@
       "source_location": {
         "heading": "POA-005 - Identity-Native Artifact Opening And Navigation Boundary",
         "heading_level": 3,
-        "heading_line": 1012,
-        "line": 1014,
+        "heading_line": 1016,
+        "line": 1018,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285621,8 +285621,8 @@
       "source_location": {
         "heading": "POA-006 - Export Trust, Aliasing, And Stable Artifact IDs",
         "heading_level": 3,
-        "heading_line": 1065,
-        "line": 1067,
+        "heading_line": 1069,
+        "line": 1071,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285638,8 +285638,8 @@
       "source_location": {
         "heading": "POA-007 - Seglog Canonical Persistence And Filesystem Staging",
         "heading_level": 3,
-        "heading_line": 1123,
-        "line": 1125,
+        "heading_line": 1127,
+        "line": 1129,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285655,8 +285655,8 @@
       "source_location": {
         "heading": "POA-008 - Required Project Plan Package Artifacts And Verification Outputs",
         "heading_level": 3,
-        "heading_line": 1171,
-        "line": 1173,
+        "heading_line": 1175,
+        "line": 1177,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285672,8 +285672,8 @@
       "source_location": {
         "heading": "POA-009 - Optional GUI Artifact Pair Trigger",
         "heading_level": 3,
-        "heading_line": 1225,
-        "line": 1227,
+        "heading_line": 1229,
+        "line": 1231,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285689,8 +285689,8 @@
       "source_location": {
         "heading": "POA-010 - Non-Canonical Execution Workspace Sidecar",
         "heading_level": 3,
-        "heading_line": 1271,
-        "line": 1273,
+        "heading_line": 1275,
+        "line": 1277,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285706,8 +285706,8 @@
       "source_location": {
         "heading": "POA-011 - Document Set Packaging Trigger And Pointer Stub",
         "heading_level": 3,
-        "heading_line": 1323,
-        "line": 1325,
+        "heading_line": 1327,
+        "line": 1329,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285723,8 +285723,8 @@
       "source_location": {
         "heading": "POA-012 - Packaged Document Set Canonical Members And No Recursion",
         "heading_level": 3,
-        "heading_line": 1370,
-        "line": 1372,
+        "heading_line": 1374,
+        "line": 1376,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285740,8 +285740,8 @@
       "source_location": {
         "heading": "POA-013 - Schema Alignment Exact Field Names",
         "heading_level": 3,
-        "heading_line": 1419,
-        "line": 1421,
+        "heading_line": 1423,
+        "line": 1425,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285757,8 +285757,8 @@
       "source_location": {
         "heading": "POA-014 - Platform And Project Contract Pack Index Layers",
         "heading_level": 3,
-        "heading_line": 1470,
-        "line": 1472,
+        "heading_line": 1474,
+        "line": 1476,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285774,8 +285774,8 @@
       "source_location": {
         "heading": "POA-015 - DRY Graph And Acceptance Cross-References",
         "heading_level": 3,
-        "heading_line": 1526,
-        "line": 1528,
+        "heading_line": 1530,
+        "line": 1532,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285791,8 +285791,8 @@
       "source_location": {
         "heading": "POA-016 - Autonomous Decision Logging Projection",
         "heading_level": 3,
-        "heading_line": 1580,
-        "line": 1582,
+        "heading_line": 1584,
+        "line": 1586,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285808,8 +285808,8 @@
       "source_location": {
         "heading": "POA-017 - Sharded-Only Plan Graph Root",
         "heading_level": 3,
-        "heading_line": 1629,
-        "line": 1631,
+        "heading_line": 1633,
+        "line": 1635,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285825,8 +285825,8 @@
       "source_location": {
         "heading": "POA-018 - Locked Plan Graph Entrypoint And Noncanonical Monolithic Export",
         "heading_level": 3,
-        "heading_line": 1676,
-        "line": 1678,
+        "heading_line": 1680,
+        "line": 1682,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285842,8 +285842,8 @@
       "source_location": {
         "heading": "POA-019 - Deterministic Node IDs",
         "heading_level": 3,
-        "heading_line": 1726,
-        "line": 1728,
+        "heading_line": 1730,
+        "line": 1732,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285859,8 +285859,8 @@
       "source_location": {
         "heading": "POA-020 - Canonical Plan Graph Index Requirements",
         "heading_level": 3,
-        "heading_line": 1774,
-        "line": 1776,
+        "heading_line": 1778,
+        "line": 1780,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285876,8 +285876,8 @@
       "source_location": {
         "heading": "POA-021 - Plan Graph Node Shard Required Fields",
         "heading_level": 3,
-        "heading_line": 1835,
-        "line": 1837,
+        "heading_line": 1839,
+        "line": 1841,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285893,8 +285893,8 @@
       "source_location": {
         "heading": "POA-022 - Optional Edges Consistency Artifact",
         "heading_level": 3,
-        "heading_line": 1895,
-        "line": 1897,
+        "heading_line": 1899,
+        "line": 1901,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285910,8 +285910,8 @@
       "source_location": {
         "heading": "POA-023 - Noncanonical Monolithic Graph Export",
         "heading_level": 3,
-        "heading_line": 1940,
-        "line": 1942,
+        "heading_line": 1944,
+        "line": 1946,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285927,8 +285927,8 @@
       "source_location": {
         "heading": "POA-024 - Seglog Artifact Event Persistence Fields",
         "heading_level": 3,
-        "heading_line": 1986,
-        "line": 1988,
+        "heading_line": 1990,
+        "line": 1992,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285944,8 +285944,8 @@
       "source_location": {
         "heading": "POA-025 - Canonical Project Plan Package Artifact Types",
         "heading_level": 3,
-        "heading_line": 2042,
-        "line": 2044,
+        "heading_line": 2046,
+        "line": 2048,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285961,8 +285961,8 @@
       "source_location": {
         "heading": "POA-026 - Validator Graph Integrity And Headless Execution",
         "heading_level": 3,
-        "heading_line": 2098,
-        "line": 2100,
+        "heading_line": 2102,
+        "line": 2104,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285978,8 +285978,8 @@
       "source_location": {
         "heading": "POA-027 - Validation Sweep Completeness And Post-Pass Finality",
         "heading_level": 3,
-        "heading_line": 2156,
-        "line": 2158,
+        "heading_line": 2160,
+        "line": 2162,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -285995,8 +285995,8 @@
       "source_location": {
         "heading": "POA-028 - Traceability And Quickstart Validator Integrity",
         "heading_level": 3,
-        "heading_line": 2216,
-        "line": 2218,
+        "heading_line": 2220,
+        "line": 2222,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286012,8 +286012,8 @@
       "source_location": {
         "heading": "POA-029 - Auditor Cycle Report Lineage Bridge",
         "heading_level": 3,
-        "heading_line": 2265,
-        "line": 2267,
+        "heading_line": 2269,
+        "line": 2271,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286029,8 +286029,8 @@
       "source_location": {
         "heading": "POA-030 - Traceability Outputs Classification",
         "heading_level": 3,
-        "heading_line": 2323,
-        "line": 2325,
+        "heading_line": 2327,
+        "line": 2329,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286046,8 +286046,8 @@
       "source_location": {
         "heading": "POA-031 - Requirements Quality Report Artifact",
         "heading_level": 3,
-        "heading_line": 2368,
-        "line": 2370,
+        "heading_line": 2372,
+        "line": 2374,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286063,8 +286063,8 @@
       "source_location": {
         "heading": "POA-032 - Requirements Coverage JSON And Requirement Extraction",
         "heading_level": 3,
-        "heading_line": 2412,
-        "line": 2414,
+        "heading_line": 2416,
+        "line": 2418,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286080,8 +286080,8 @@
       "source_location": {
         "heading": "POA-033 - Node Requirement Refs Coverage Mapping",
         "heading_level": 3,
-        "heading_line": 2462,
-        "line": 2464,
+        "heading_line": 2466,
+        "line": 2468,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286097,8 +286097,8 @@
       "source_location": {
         "heading": "POA-034 - Acceptance Manifest Requirement Mapping",
         "heading_level": 3,
-        "heading_line": 2505,
-        "line": 2507,
+        "heading_line": 2509,
+        "line": 2511,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286114,8 +286114,8 @@
       "source_location": {
         "heading": "POA-035 - Coverage Status And Uncovered Acceptance Rules",
         "heading_level": 3,
-        "heading_line": 2553,
-        "line": 2555,
+        "heading_line": 2557,
+        "line": 2559,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286131,8 +286131,8 @@
       "source_location": {
         "heading": "POA-036 - Requirements Coverage Summary Computation",
         "heading_level": 3,
-        "heading_line": 2600,
-        "line": 2602,
+        "heading_line": 2604,
+        "line": 2606,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286148,8 +286148,8 @@
       "source_location": {
         "heading": "POA-037 - Human-Readable Requirements Coverage Markdown",
         "heading_level": 3,
-        "heading_line": 2646,
-        "line": 2648,
+        "heading_line": 2650,
+        "line": 2652,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286165,8 +286165,8 @@
       "source_location": {
         "heading": "POA-038 - Traceability Verifier Integrity Checks",
         "heading_level": 3,
-        "heading_line": 2694,
-        "line": 2696,
+        "heading_line": 2698,
+        "line": 2700,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286182,8 +286182,8 @@
       "source_location": {
         "heading": "POA-039 - Traceability Outputs Seglog Persistence",
         "heading_level": 3,
-        "heading_line": 2747,
-        "line": 2749,
+        "heading_line": 2751,
+        "line": 2753,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286199,8 +286199,8 @@
       "source_location": {
         "heading": "POA-040 - Optional Quickstart Derived Convenience Contract",
         "heading_level": 3,
-        "heading_line": 2795,
-        "line": 2797,
+        "heading_line": 2799,
+        "line": 2801,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286216,8 +286216,8 @@
       "source_location": {
         "heading": "POA-041 - Quickstart Deterministic Generation Rules",
         "heading_level": 3,
-        "heading_line": 2839,
-        "line": 2841,
+        "heading_line": 2843,
+        "line": 2845,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286233,8 +286233,8 @@
       "source_location": {
         "heading": "POA-042 - Quickstart Validation Rules",
         "heading_level": 3,
-        "heading_line": 2885,
-        "line": 2887,
+        "heading_line": 2889,
+        "line": 2891,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286250,8 +286250,8 @@
       "source_location": {
         "heading": "POA-043 - Change Summary Source-Lineage Map",
         "heading_level": 3,
-        "heading_line": 2929,
-        "line": 2931,
+        "heading_line": 2933,
+        "line": 2935,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286267,8 +286267,8 @@
       "source_location": {
         "heading": "POA-044 - Runtime Evidence Projection Consumer Boundary",
         "heading_level": 3,
-        "heading_line": 2993,
-        "line": 2995,
+        "heading_line": 2997,
+        "line": 2999,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286284,8 +286284,8 @@
       "source_location": {
         "heading": "POA-045 - Validation Artifact Lineage Required Fields",
         "heading_level": 3,
-        "heading_line": 3038,
-        "line": 3040,
+        "heading_line": 3042,
+        "line": 3044,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286301,8 +286301,8 @@
       "source_location": {
         "heading": "POA-046 - Project Artifact Open By Identity Consumer Boundary",
         "heading_level": 3,
-        "heading_line": 3197,
-        "line": 3199,
+        "heading_line": 3201,
+        "line": 3203,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286318,8 +286318,8 @@
       "source_location": {
         "heading": "POA-047 - Plans-To-Code Receipt Artifact Families",
         "heading_level": 3,
-        "heading_line": 3247,
-        "line": 3249,
+        "heading_line": 3251,
+        "line": 3253,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286335,8 +286335,8 @@
       "source_location": {
         "heading": "POA-048 - GoalCompletionReceipt Artifact Contract",
         "heading_level": 3,
-        "heading_line": 3312,
-        "line": 3314,
+        "heading_line": 3316,
+        "line": 3318,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286352,8 +286352,8 @@
       "source_location": {
         "heading": "POA-049 - Planning Packs, Source Manifests, And Testing Evidence Artifacts",
         "heading_level": 3,
-        "heading_line": 3362,
-        "line": 3364,
+        "heading_line": 3366,
+        "line": 3368,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286386,8 +286386,8 @@
       "source_location": {
         "heading": "POA-051 - History Export Manifest Profiles",
         "heading_level": 3,
-        "heading_line": 3461,
-        "line": 3463,
+        "heading_line": 3465,
+        "line": 3467,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",
@@ -286403,8 +286403,8 @@
       "source_location": {
         "heading": "POA-052 - Keep The Managed Project Plan Package Out Of Code Commits",
         "heading_level": 3,
-        "heading_line": 3586,
-        "line": 3588,
+        "heading_line": 3590,
+        "line": 3592,
         "path": "Plans/Project_Output_Artifacts.md"
       },
       "status": "accepted",

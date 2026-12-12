@@ -18040,7 +18040,7 @@
         "future History export packages",
         "future artifact export/package system"
       ],
-      "line_count": 3650,
+      "line_count": 3654,
       "path": "Plans/Project_Output_Artifacts.md",
       "plan_unit_count": 52,
       "plan_unit_ids": [
@@ -18155,7 +18155,7 @@
         "validation_sweep_finality_drift",
         "validator_graph_integrity_drift"
       ],
-      "sha256": "3fbbff79e6d4bf7b41520147350b011d376cf2202c8d39b6265f92036a701f58",
+      "sha256": "ca468acd686163f79a28f8fbf8f3ff3610c484edd463b9059a39513202df82ac",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 51,
@@ -25408,7 +25408,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-12T00:45:27Z",
+  "generated_at_utc": "2026-12-12T00:50:39Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
