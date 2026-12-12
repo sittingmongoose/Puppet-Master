@@ -154,6 +154,9 @@
           "approved_item_ref": "pack:save-v3/save-note",
           "additional_observations": [],
           "fails_on_base_because": "The command does not save the note."
+        },
+        "test_cases": {
+          "test:put": "case:put"
         }
       },
       "read-note": {
@@ -179,6 +182,9 @@
           "approved_item_ref": "pack:save-v3/read-note",
           "additional_observations": [],
           "broken_copy": "Return text for another name."
+        },
+        "test_cases": {
+          "test:show": "case:show"
         }
       },
       "save-and-reopen": {
@@ -224,12 +230,71 @@
               "store"
             ]
           }
+        },
+        "test_cases": {
+          "test:journey": "case:journey",
+          "test:export": "case:export"
         }
       }
     },
     "project_ref": "proj-notes",
     "current_at_utc": "2026-01-01T00:00:05Z",
-    "testing_policy_overrides": {}
+    "testing_policy_overrides": {},
+    "binding_profiles": {
+      "store": {
+        "required_capability_refs": [],
+        "required_harnesses": [
+          "cli"
+        ],
+        "generated_test_ids": [],
+        "reused_test_ids": [],
+        "completion_commands": [],
+        "browser_session_required": false,
+        "emulator_required": false,
+        "visual_evidence_required": false,
+        "expected_artifacts": [],
+        "flake_policy": "no_flake_allowed",
+        "test_gap_policy": "block_completion",
+        "manual_only_acceptance_not_allowed": true
+      },
+      "read": {
+        "required_capability_refs": [],
+        "required_harnesses": [
+          "cli"
+        ],
+        "generated_test_ids": [],
+        "reused_test_ids": [],
+        "completion_commands": [],
+        "browser_session_required": false,
+        "emulator_required": false,
+        "visual_evidence_required": false,
+        "expected_artifacts": [],
+        "flake_policy": "no_flake_allowed",
+        "test_gap_policy": "block_completion",
+        "manual_only_acceptance_not_allowed": true
+      }
+    },
+    "criteria": {
+      "store": {
+        "save-note": {
+          "item_refs": [
+            "save-note"
+          ]
+        }
+      },
+      "read": {
+        "read-note": {
+          "item_refs": [
+            "read-note"
+          ]
+        },
+        "save-and-reopen": {
+          "item_refs": [
+            "save-and-reopen"
+          ]
+        }
+      }
+    }
   },
   "request_template": {
     "objective": "Verify note persistence from the command line.",
@@ -338,6 +403,99 @@
         "sequence": 2,
         "command": "notes --local",
         "passed": true
+      },
+      "feature_review": {
+        "round_ref": "round:1",
+        "feature_ref": "notes",
+        "build_ref": "read-v4",
+        "started_sequence": 19,
+        "reviewers_started_sequence": 22,
+        "verifier_session_ref": "verifier"
+      },
+      "prior_runs": {
+        "receipt:base-journey": {
+          "worknode_ref": "read",
+          "acceptance_item_ref": "save-and-reopen",
+          "check_id": "check:save-and-reopen",
+          "accepted_check_ref": "approval:journey",
+          "accepted_check_sha256": "84af89030e5692fd4b3ce760a953d49527d3c18b9e3179eba50f066abf14350d",
+          "baseline_ref": "baseline-1",
+          "driver_proof_ref": "probe:3",
+          "sequence": 6,
+          "kind": "unchanged",
+          "failure_reason": "The new process cannot reopen the saved note.",
+          "receipt": {
+            "test_level": "integration",
+            "automation_surface": "cli",
+            "verification_command": "check notes-journey",
+            "expected_artifacts": [
+              "log:journey",
+              "log:export"
+            ],
+            "result": "fail",
+            "evidence_refs": [
+              "log:base-journey"
+            ],
+            "visual_evidence_refs": [],
+            "flake_policy": "no_flake_allowed",
+            "test_gap_policy": "block_completion",
+            "manual_only_acceptance_not_allowed": true,
+            "handoff": {
+              "row_id": "H-012",
+              "transition": "test execution to automated evidence",
+              "source_artifact": "changed artifact refs plus test strategy",
+              "destination_artifact": "receipt and evidence",
+              "producer": "Verifier",
+              "consumer": "Auditor",
+              "owner": "testing",
+              "validator": "receipt join",
+              "receipt": "receipt:base-journey",
+              "schema_payload": [
+                "test_run_receipt"
+              ],
+              "retry_route": "run again",
+              "rollback_route": "restore build",
+              "user_escalation_condition": "authority required",
+              "evidence_refs": [
+                "log:base-journey"
+              ],
+              "plan_unit_refs": [
+                "notes-read"
+              ]
+            },
+            "receipt_id": "receipt:base-journey",
+            "test_strategy_ref": "strategy:3",
+            "test_case_refs": [
+              "case:journey",
+              "case:export"
+            ],
+            "generated_test_ids": [
+              "test:journey",
+              "test:export"
+            ],
+            "reused_test_ids": [],
+            "platform_dependent": false,
+            "test_run_id": "run:base-journey",
+            "adapter_id": "cli",
+            "test_kind": "integration",
+            "target_ref": "baseline-1",
+            "started_at_utc": "2025-12-31T23:59:55Z",
+            "ended_at_utc": "2025-12-31T23:59:58Z",
+            "status": "failed",
+            "passed_count": 0,
+            "failed_count": 1,
+            "error_count": 0,
+            "skipped_count": 0,
+            "log_artifact_refs": [
+              "log:base-journey"
+            ],
+            "failure_refs": [
+              "failure:cannot-reopen"
+            ],
+            "schema_version": "1",
+            "containerized_host": false
+          }
+        }
       }
     }
   },
@@ -376,7 +534,10 @@
           "sha256": "53bb26eade0a9e63e22792634eae3b25e1fca98d1530d3c26bc08160dd632fe0"
         }
       ]
-    }
+    },
+    "prior_receipt_refs": [
+      "receipt:base-journey"
+    ]
   },
   "receipt": {
     "test_level": "integration",
@@ -500,7 +661,11 @@
             "sha256": "53bb26eade0a9e63e22792634eae3b25e1fca98d1530d3c26bc08160dd632fe0"
           }
         ]
-      }
+      },
+      "prior_receipt_refs": [
+        "receipt:base-journey"
+      ],
+      "review_round_ref": "round:1"
     }
   }
 }

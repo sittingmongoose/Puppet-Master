@@ -603,12 +603,24 @@ def validate_bound_run(schema, requests, source, receipt, acceptance, builds):
     item = source["items"].get(execution["acceptance_item_ref"])
     if item is None:
         return ["unknown executed item"]
-    request = next(r for r in requests if r["unit_stage_card"]["worknode_ref"] == item["worknode_ref"])
-    return PRACTICES.proof_errors(receipt, request, item["binding"], acceptance, builds)
+    nodes = {r["unit_stage_card"]["worknode_ref"]: r for r in requests}
+    owner = nodes[item["worknode_ref"]]
+
+    for revision in PRACTICES.approval_chain(acceptance):
+        shape = revision.get("execution_inputs")
+        if (VERIFY.validate_schema(shape, schema["$defs"]["execution_inputs"], schema)
+                or PRACTICES.duplicates(row["ref"] for row in shape["helper_refs"])):
+            return ["invalid accepted check inputs"]
+
+    def validate_prior(record):
+        return validate_handoff_fixture(schema, "test_run_receipt", record)
+
+    return PRACTICES.proof_errors(receipt, owner, item["binding"], acceptance, builds, nodes, item, validate_prior)
 
 
 def project_bound_exception(schema, requests, source, node, builds, runs):
-    if validate_binding_set(schema, requests, source) or not PRACTICES.completed_build(builds.get(node), node):
+    if (not isinstance(builds, dict) or validate_binding_set(schema, requests, source)
+            or not PRACTICES.completed_build(builds.get(node), node)):
         return None
     request = next((r for r in requests if r["unit_stage_card"]["worknode_ref"] == node), None)
     if not request or request["status"] != "accepted_by_executor" or request.get("blocker_refs"):
@@ -621,28 +633,57 @@ def project_bound_exception(schema, requests, source, node, builds, runs):
             if not PRACTICES.resolves_exception(source, request, entry):
                 return None
             skipped[item] = entry["testing_policy_override_ref"]
-        else:
+        elif not entry.get("journey", {}).get("sibling_request_refs"):
             required.add(item)
     if not skipped:
         return None
     proven = set()
+    present = set()
     current = []
     for receipt, approval in runs:
-        if validate_bound_run(schema, requests, source, receipt, approval, builds):
+        if validate_handoff_fixture(schema, "test_run_receipt", receipt):
             return None
-        execution = receipt["check_execution"]
-        if execution["worknode_ref"] != node:
-            return None
-        proven.add(execution["acceptance_item_ref"])
+        if "not_run_binding" in receipt:
+            link = receipt["not_run_binding"]
+            item = link["acceptance_item_ref"]
+            if item not in skipped or item in present:
+                return None
+            expected = source["items"][item]["binding"]
+            if (link["worknode_ref"] != node or any(link[k] != expected[k] for k in ("check_id", "not_run_ref", "blocker_ref"))
+                    or link["not_run_ref"] not in receipt["evidence_refs"] or receipt["status"] != "blocked"
+                    or receipt["handoff"]["receipt"] != receipt["receipt_id"] or receipt["passed_count"]
+                    or receipt["target_ref"] != builds[node]["target_ref"]):
+                return None
+            present.add(item)
+        else:
+            if validate_bound_run(schema, requests, source, receipt, approval, builds):
+                return None
+            execution = receipt["check_execution"]
+            item = execution["acceptance_item_ref"]
+            if execution["worknode_ref"] != node or item in proven:
+                return None
+            proven.add(item)
         current.append((node, receipt))
-    if proven != required:
+    if not required <= proven:
         return None
     try:
-        PRACTICES.project_statuses(source, current)
+        views = PRACTICES.project_statuses(source, current)
     except ValueError:
         return None
-    return {"disposition": "completed_with_approved_verification_exception",
-            "not_run": skipped, "proven": sorted(proven)}
+    disposition = "completed_with_approved_verification_exception"
+    feature = request["unit_stage_card"]["feature_ref"]
+    journey = source["features"][feature]["journey_item_ref"]
+    group = [key for key, unit in source["units"].items() if unit["unit_stage_card"]["feature_ref"] == feature]
+    complete = all(PRACTICES.completed_build(builds.get(key), key) for key in group)
+    finished = complete and (journey is None or journey in proven or journey in skipped)
+    feature_result = disposition if finished else None
+    summary_result = feature_result if len(source["features"]) == 1 else None
+    outcomes = {"units": {node: disposition}, "features": {feature: feature_result}, "summary": summary_result}
+    for row in views["summary"]:
+        if row.get("item_ref") in skipped:
+            row["completion_disposition"] = disposition
+    return {"disposition": disposition, "not_run": skipped, "proven": sorted(proven),
+            "views": views, "completion": outcomes}
 
 
 def validate_build_practices(contract: dict[str, Any]) -> list[dict[str, Any]]:
@@ -665,11 +706,12 @@ def validate_build_practices(contract: dict[str, Any]) -> list[dict[str, Any]]:
     cards = {card["stage_id"]: " ".join(card["algorithm"]) for card in contract["plan_compile_runtime"]["stage_cards"]}
     for stage, tokens in {
         "split_merge_sizing": ("PNC-040", "completed prerequisites"),
-        "workgraph_construction": ("PNC-040", "journey owner", "driver proof"),
+        "workgraph_construction": ("PNC-040", "journey owner", "driver proof", "transitive ordering"),
         "worknode_request_construction": ("PNC-040", "unit_stage_card", "published API paths", "silencing switches",
                                            "check_entries", "unbound item", "PNC-039", "heavier testing"),
-        "final_compile_audit_repair": ("PNC-040", "acceptance"),
-        "executor_handoff_certification": ("PNC-040", "ATS-026", "ATS-027", "joined sibling"),
+        "final_compile_audit_repair": ("PNC-040", "acceptance", "frozen criteria"),
+        "executor_handoff_certification": ("PNC-040", "ATS-026", "ATS-027", "joined sibling", "first-driver",
+                                              "current review round", "approved exceptions"),
     }.items():
         for token in tokens:
             if token not in cards.get(stage, ""):
@@ -681,6 +723,23 @@ def validate_build_practices(contract: dict[str, Any]) -> list[dict[str, Any]]:
     del note["source"]["items"]["read-note"]["binding"]["still_works"]
     expect("auditor_note_only", validate_binding_set(schema, list(sample_build_requests(note).values()), note["source"]))
     expect("missing_sibling", prove(batch={"read": requests["read"]}), False)
+    bad = deepcopy(requests)
+    bad["store"]["status"] = "rejected"
+    expect("rejected_sibling", prove(batch=bad), False)
+    outputs = deepcopy(fixture["builds"])
+    outputs["read"].update(status="completed", completion={
+        "status": "completed", "worknode_ref": "read", "receipt_ref": "complete:read-v4", "build_ref": "read-v4",
+        "output_ref": "read-output-4", "sequence": 18})
+    expect("split_units_can_finish_before_feature", prove(outputs=outputs))
+    outputs["read"]["feature_review"]["round_ref"] = "restarted"
+    expect("obsolete_feature_replay", prove(outputs=outputs), False)
+    outputs = deepcopy(fixture["builds"])
+    outputs["read"]["prior_runs"] = {}
+    expect("absent_prior_run", prove(outputs=outputs), False)
+    missing = deepcopy(fixture)
+    del missing["source"]["items"]["read-note"]
+    partial = list(sample_build_requests(missing).values())
+    expect("missing_live_item", validate_binding_set(schema, partial, missing["source"]), False)
     for field in ("unit_stage_card", "feature_folder"):
         bad = deepcopy(requests)
         del bad["read"][field]

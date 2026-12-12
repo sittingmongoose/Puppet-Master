@@ -21,7 +21,7 @@ class Handoff(unittest.TestCase):
     def refresh(self):
         self.requests = V.sample_build_requests(self.fixture)
         self.read = self.requests["read"]
-        self.store = self.requests["store"]
+        self.store = self.requests.get("store")
         self.entries = self.read["test_binding"]["check_entries"]
 
     def prove(self):
@@ -153,7 +153,7 @@ class Handoff(unittest.TestCase):
             "kind":"prerequisite", "command":"notes --local", "driver_request_ref":"store"}
         self.refresh()
         self.assertTrue(self.check_batch())
-        units["store"]["unit_stage_card"]["driver"] = {"kind":"driver_unit","command":"notes --local"}
+        units["store"]["unit_stage_card"]["driver"] = {"kind":"driver_unit","command":"notes --local","proof_item_refs":["save-note"]}
         self.refresh()
         self.assertEqual(self.check_batch(), [])
         units["read"]["ordering"]["depends_on"] = []
@@ -283,8 +283,11 @@ class Handoff(unittest.TestCase):
             "status": "completed", "receipt_ref": "complete:read", "worknode_ref": "read",
             "build_ref": "read-v4", "output_ref": "read-output-4", "sequence": 24})
         result = self.disposition()
-        self.assertEqual(result, {"disposition": "completed_with_approved_verification_exception",
+        self.assertEqual({k: result[k] for k in ("disposition","not_run","proven")}, {
+                                  "disposition": "completed_with_approved_verification_exception",
                                   "not_run": {"read-note": "exception:read"}, "proven": ["save-and-reopen"]})
+        outcome = result["disposition"]
+        self.assertEqual(result["completion"], {"units":{"read":outcome},"features":{"notes":outcome},"summary":outcome})
         self.read["blocker_refs"] = ["other-item"]
         self.assertIsNone(self.disposition())
         self.read["blocker_refs"] = []
@@ -349,11 +352,13 @@ class Handoff(unittest.TestCase):
         units = self.source["units"]
         units["read"]["unit_stage_card"]["driver"] = {
             "kind": "prerequisite", "command": "notes --local", "driver_request_ref": "store"}
-        units["store"]["unit_stage_card"]["driver"] = {"kind": "driver_unit", "command": "notes --local"}
+        units["store"]["unit_stage_card"]["driver"] = {"kind": "driver_unit", "command": "notes --local", "proof_item_refs": ["save-note"]}
         self.refresh()
         self.builds["store"]["driver_proof"].update(sequence=11, build_ref="store-v3")
         self.assertTrue(self.prove())
         self.approval["accepted_sequence"] = 13
+        self.assertTrue(self.prove())
+        self.builds["read"]["prior_runs"]["receipt:base-journey"]["sequence"]=14
         self.assertEqual(self.prove(), [])
         self.builds["store"]["driver_proof"]["build_ref"] = "store-v2"
         self.assertTrue(self.prove())
@@ -377,6 +382,347 @@ class Handoff(unittest.TestCase):
             V.PRACTICES.project_statuses(self.source, [*runs, ("store", runs[0][1])])
         with self.assertRaises(ValueError):
             V.PRACTICES.project_statuses(self.source, [*runs, ("read", dict(runs[0][1], status="passed"))])
+
+    def complete_read(self, sequence=18):
+        self.builds["read"].update(status="completed", completion={
+            "status":"completed","receipt_ref":"complete:read","worknode_ref":"read","build_ref":"read-v4",
+            "output_ref":"read-output-4","sequence":sequence})
+
+    def test_rejected_sibling_and_impossible_start_cannot_supply_the_join(self):
+        self.store["status"]="rejected"
+        self.assertTrue(self.prove())
+        self.refresh()
+        self.source["units"]["read"]["ordering"]["required_before_start"]=["store"]
+        self.refresh()
+        self.builds["store"]["completion"]["sequence"]=18
+        self.assertTrue(self.prove())
+
+    def test_split_replay_verifies_the_feature_independently_of_unit_completion(self):
+        self.complete_read()
+        self.assertEqual(self.prove(),[])
+        self.builds["read"]["completion"]["sequence"]=21
+        self.assertEqual(self.prove(),[])
+        self.builds["read"]["completion"]["sequence"]=16
+        self.assertTrue(self.prove())
+
+    def test_fresh_review_after_same_revision_restart(self):
+        run=self.receipt["check_execution"]
+        self.assertEqual(self.prove(),[])
+        run["review_round_ref"]="earlier"
+        self.assertTrue(self.prove())
+        run["review_round_ref"]="round:2"
+        self.builds["read"]["feature_review"].update(round_ref="round:2",started_sequence=23,
+                                                     verifier_session_ref="next",reviewers_started_sequence=28)
+        self.assertTrue(self.prove())
+        run["replay_sequence"]=27
+        self.assertTrue(self.prove())
+        run["session_ref"]="next"
+        self.assertEqual(self.prove(),[])
+        run["replay_sequence"]=28
+        self.assertTrue(self.prove())
+
+    def test_driver_not_a_blanket_exemption(self):
+        self.source["units"]["read"]["unit_stage_card"]["driver"]={"kind":"driver_unit","command":"new"}
+        self.builds["read"].pop("driver_proof")
+        self.receipt["check_execution"]["driver_proof_ref"]=None
+        self.approval["driver_proof_ref"]=None
+        self.refresh()
+        self.assertTrue(self.prove())
+        driver=self.source["units"]["read"]["unit_stage_card"]["driver"]
+        for refs in (["save-and-reopen"],["unknown"],["read-note"]):
+            driver["proof_item_refs"]=refs
+            self.refresh()
+            self.assertTrue(self.prove(),refs)
+
+    def test_independent_source_and_enclosing_binding(self):
+        del self.source["items"]["read-note"]
+        self.refresh()
+        self.assertTrue(self.prove())
+        for name in ("required_harnesses","completion_commands","expected_artifacts","required_capability_refs"):
+            self.setUp()
+            binding=self.read["test_binding"]
+            if name=="required_harnesses":
+                binding[name]=[]
+            else:
+                binding[name].append("extra")
+            self.assertTrue(self.prove(),name)
+
+    def test_missing_and_unresolved_case_references(self):
+        for cases in ([],["unknown"],["case:journey"],["case:journey","case:journey"]):
+            self.approval["test_case_refs"]=self.receipt["test_case_refs"]=cases
+            self.assertTrue(self.prove(),cases)
+
+    def test_stale_approval_cannot_be_reissued_by_a_builder(self):
+        for reviewer in ("writer-A","writer-B","author"," "):
+            self.approval["reviewer_session_ref"]=reviewer
+            self.assertTrue(self.prove(),reviewer)
+
+    def test_legacy_receipt_display_is_separate_from_pass_credit(self):
+        for field in ("check_execution","test_run_id","adapter_id","test_kind","target_ref","started_at_utc",
+                      "ended_at_utc","status","passed_count","failed_count","error_count","skipped_count",
+                      "log_artifact_refs","failure_refs","schema_version","containerized_host"):
+            del self.receipt[field]
+        self.assertEqual(self.receipt_issues(),[])
+        result=V.PRACTICES.project_statuses(self.source,[("read",self.receipt)])
+        for row in (result["units"]["read"][0],result["features"]["notes"][0],result["summary"][0]):
+            self.assertIsNone(row["status"])
+            self.assertEqual(row["historical_result"],"pass")
+            self.assertFalse(row["terminal"])
+        self.assertTrue(self.prove())
+
+    def test_blocked_receipt_keeps_its_run_status_with_an_exception(self):
+        self.make_exception()
+        self.complete_read(sequence=24)
+        blocked=deepcopy(self.receipt)
+        del blocked["check_execution"]
+        blocked.update(status="blocked",result="blocked",receipt_id="blocked:read",test_run_id="no-driver",
+                       ended_at_utc=None,blocked_reason_code="missing_driver",allowed_action_ids=["retry","cancel"],
+                       passed_count=0,verification_command="notes show",evidence_refs=["record:unreachable"],
+                       generated_test_ids=[],reused_test_ids=[],test_case_refs=[],expected_artifacts=[])
+        blocked["handoff"].update(receipt="blocked:read",evidence_refs=["record:unreachable"])
+        blocked["not_run_binding"]={"worknode_ref":"read","acceptance_item_ref":"read-note","check_id":"check:read-note",
+                                   "not_run_ref":"record:unreachable","blocker_ref":"capability:read"}
+        def decision():
+            return V.project_bound_exception(SCHEMA,list(self.requests.values()),self.source,"read",self.builds,
+                                             [(self.receipt,self.approval),(blocked,None)])
+        result=decision()
+        self.assertIsNotNone(result)
+        views=result["views"]
+        for projection in (views["units"]["read"],views["features"]["notes"],views["summary"]):
+            self.assertEqual(sum(row["status"]=="passed" for row in projection),1)
+            row,=[r for r in projection if r["status"]=="blocked"]
+            self.assertEqual(row["item_ref"],"read-note")
+            self.assertEqual(row["completion_disposition"],"completed_with_approved_verification_exception")
+            self.assertFalse(row["terminal"])
+        for key in list(blocked["not_run_binding"]):
+            was=blocked["not_run_binding"][key]
+            blocked["not_run_binding"][key]="unrelated"
+            self.assertIsNone(decision())
+            blocked["not_run_binding"][key]=was
+        blocked["passed_count"]=1
+        self.assertIsNone(decision())
+
+    def rebind(self):
+        entry = self.source["items"][self.approval["item_ref"]]["binding"]
+        inputs = self.approval["execution_inputs"]
+        identity = V.PRACTICES.digest({"binding": entry, "execution_inputs": inputs})
+        self.approval.update(binding_sha256=V.PRACTICES.digest(entry), accepted_check_sha256=identity)
+        self.receipt["check_execution"].update(accepted_check_sha256=identity, execution_inputs=deepcopy(inputs),
+                                                accepted_check_ref=self.approval["accepted_check_ref"],
+                                                prior_receipt_refs=self.approval["prior_receipt_refs"][:])
+        for ref in self.approval["prior_receipt_refs"]:
+            self.builds["read"]["prior_runs"][ref].update(accepted_check_ref=self.approval["accepted_check_ref"],
+                                                          accepted_check_sha256=identity)
+        self.refresh()
+
+    def next_prior(self, name, sequence):
+        runs = self.builds["read"]["prior_runs"]
+        record = runs[name] = deepcopy(runs["receipt:base-journey"])
+        record["sequence"] = sequence
+        record["receipt"].update(receipt_id=name, test_run_id="run:" + name)
+        record["receipt"]["handoff"]["receipt"] = name
+        return record
+
+    def test_exact_prior_failure_before_change(self):
+        for field, value in (("sequence", 8), ("sequence", 5), ("failure_reason", "something else"),
+                             ("accepted_check_sha256", "0" * 64), ("kind", "broken_copy"),
+                             ("acceptance_item_ref", "save-note"), ("check_id", "unrelated"),
+                             ("accepted_check_ref", "earlier"), ("worknode_ref", None),
+                             ("receipt.test_case_refs", []), ("receipt.failed_count", 0),
+                             ("receipt.target_ref", "wrong baseline"), ("receipt.evidence_refs", []),
+                             ("receipt.failure_refs", []), ("receipt.receipt_id", "elsewhere"),
+                             ("receipt.test_run_id", self.receipt["test_run_id"])):
+            with self.subTest(field=field, value=value):
+                self.setUp()
+                record = self.builds["read"]["prior_runs"]["receipt:base-journey"]
+                for part in field.split(".")[:-1]:
+                    record = record[part]
+                record[field.split(".")[-1]] = value
+                self.assertTrue(self.prove())
+        self.setUp()
+        del self.approval["worknode_ref"]
+        self.assertTrue(self.prove())
+
+    def test_unchanged_and_deliberately_broken_before_build(self):
+        entry = self.source["items"]["save-and-reopen"]["binding"]
+        entry.update(loop_kind="stays", broken_copy="Swap two saved notes.")
+        del entry["fails_on_base_because"]
+        record = self.builds["read"]["prior_runs"]["receipt:base-journey"]
+        negative = self.next_prior("receipt:broken", 7)
+        negative.update(kind="broken_copy", broken_target_ref="broken:copy", failure_reason=entry["broken_copy"])
+        negative["receipt"]["target_ref"] = "broken:copy"
+        del record["failure_reason"]
+        record["receipt"].update(status="passed", result="pass", failed_count=0, passed_count=2, failure_refs=[])
+        self.rebind()
+        self.assertTrue(self.prove())
+        self.approval["prior_receipt_refs"].append("receipt:broken")
+        self.rebind()
+        self.assertEqual(self.prove(), [])
+        for field, value in (("sequence", 8), ("sequence", 6), ("kind", "unchanged"),
+                             ("broken_target_ref", "baseline-1"), ("failure_reason", "timeout")):
+            original = negative[field]
+            negative[field] = value
+            self.assertTrue(self.prove(), field)
+            negative[field] = original
+        record["receipt"]["passed_count"] = 1
+        self.assertTrue(self.prove())
+
+    def test_reaccept_changed_helper_during_build(self):
+        old = deepcopy(self.approval)
+        self.approval.update(prior_acceptance=old, replaces_ref=old["accepted_check_ref"],
+                             accepted_check_ref="approval:revision", accepted_sequence=16,
+                             reviewer_session_ref="reviewer-new", prior_receipt_refs=["receipt:revision"])
+        self.approval["execution_inputs"]["helper_refs"][0]["sha256"] = "a" * 64
+        self.builds["read"]["final_sequence"] = 19
+        evidence = self.next_prior("receipt:revision", 17)
+        self.rebind()
+        self.assertEqual(self.prove(), [])
+        for target, key, value in ((old, "accepted_sequence", 15), (old, "reviewer_session_ref", "writer-A"),
+                                   (old, "prior_receipt_refs", []), (old, "accepted_check_sha256", "a" * 64),
+                                   (self.approval, "reviewer_session_ref", "writer-B"),
+                                   (self.approval, "accepted_sequence", 20),
+                                   (self.approval, "replaces_ref", "unrelated"),
+                                   (self.approval, "prior_acceptance", None), (evidence, "sequence", 16)):
+            was = target[key]
+            target[key] = value
+            self.assertTrue(self.prove(), key)
+            target[key] = was
+        del self.approval["prior_acceptance"]
+        self.assertTrue(self.prove())
+
+    def test_one_override_may_cover_several_exact_items(self):
+        override = self.make_exception()
+        keys = ("worknode_ref", "source_plan_unit_ids", "acceptance_item_ref", "surface", "capability_ref",
+                "not_run_ref")
+        read = {k: override.pop(k) for k in keys}
+        store = dict(read, worknode_ref="store", source_plan_unit_ids=self.source["units"]["store"]["source_plan_unit_ids"],
+                     acceptance_item_ref="save-note", surface="notes put", capability_ref="capability:save",
+                     not_run_ref="record:store")
+        self.source["items"]["save-note"]["binding"] = dict(
+            self.source["items"]["read-note"]["binding"], check_id="check:save-note", surface=store["surface"],
+            approved_item_ref="pack:save-v3/save-note", acceptance_item_ref="save-note",
+            blocker_ref=store["capability_ref"], not_run_ref=store["not_run_ref"])
+        override["scope_entries"] = [read, store]
+        self.refresh()
+        self.assertEqual(self.check_batch(), [])
+        self.assertEqual(self.prove(), [])
+        override["scope_entries"] = [read]
+        self.assertTrue(self.check_batch())
+        override["scope_entries"] = [read, read, store]
+        self.assertTrue(self.check_batch())
+
+    def test_ordinary_journey_needs_no_sibling_join_and_precedes_unit_completion(self):
+        self.only_read()
+        self.assertEqual(self.prove(), [])
+        self.complete_read(21)
+        self.assertEqual(self.prove(), [])
+        self.complete_read(19)
+        self.assertTrue(self.prove())
+
+    def only_read(self):
+        for group in ("units", "criteria", "binding_profiles"):
+            del self.source[group]["store"]
+        del self.source["items"]["save-note"]
+        self.source["units"]["read"]["ordering"].update(depends_on=[], required_before_completion=[])
+        self.source["items"]["save-and-reopen"]["binding"]["journey"]["sibling_request_refs"] = []
+        self.receipt["check_execution"]["joined_outputs"] = []
+        del self.receipt["check_execution"]["review_round_ref"]
+        self.rebind()
+
+    def test_recorded_first_build_only_replaces_prior_run_for_driver_proof(self):
+        self.only_read()
+        ref = "save-and-reopen"
+        self.source["features"]["notes"]["journey_item_ref"] = None
+        del self.source["items"][ref]["binding"]["journey"]
+        driver = {"kind": "driver_unit", "command": "notes --local", "proof_item_refs": [ref]}
+        self.source["units"]["read"]["unit_stage_card"]["driver"] = driver
+        build = self.builds["read"]
+        proof = build["driver_proof"]
+        proof.update(sequence=20, build_ref="read-v4", first_build=True, item_refs=[ref],
+                     receipt_refs={ref: self.receipt["receipt_id"]})
+        build["no_prior_build"] = {"ref": "absence:1", "baseline_ref": "baseline-1", "sequence": 6}
+        del build["prior_runs"]
+        for obj in (self.receipt["check_execution"], self.approval):
+            obj.update(no_prior_build_ref="absence:1", driver_proof_ref=None, prior_receipt_refs=[])
+        self.rebind()
+        self.assertEqual(self.prove(), [])
+        for field, value in (("build_ref", "stale"), ("first_build", False), ("passed", False), ("sequence", 21),
+                             ("item_refs", ["read-note"]), ("receipt_refs", {ref: "older"})):
+            original = proof[field]
+            proof[field] = value
+            self.assertTrue(self.prove(), field)
+            proof[field] = original
+        build["no_prior_build"]["sequence"] = 15
+        self.assertTrue(self.prove())
+
+    def test_unit_exception_cannot_finish_a_feature_without_its_replay(self):
+        self.make_exception()
+        self.complete_read(18)
+        projection = V.project_bound_exception(SCHEMA, list(self.requests.values()), self.source,
+                                               "read", self.builds, [])
+        self.assertEqual(projection["disposition"], "completed_with_approved_verification_exception")
+        self.assertIsNone(projection["completion"]["features"]["notes"])
+        self.assertIsNone(projection["completion"]["summary"])
+        self.assertEqual(self.disposition()["completion"]["summary"], projection["disposition"])
+
+    def test_transitive_sibling_order_has_no_redundant_edge(self):
+        units = self.source["units"]
+        middle = deepcopy(units["store"])
+        units["middle"] = middle
+        middle.update(source_plan_unit_ids=["notes-middle"], source_acceptance_unit_ids=["middle-note"])
+        middle["unit_stage_card"].update(worknode_ref="middle", feature_map_entry_ref="map:middle",
+                                          rule_fixture_refs=[])
+        middle["ordering"].update(depends_on=["store"])
+        units["read"]["ordering"].update(depends_on=["middle"], required_before_completion=[])
+        units["store"]["ordering"].update(unblocks=["middle"])
+        self.source["criteria"]["middle"] = {"middle-note": {"item_refs": ["middle-note"]}}
+        self.source["binding_profiles"]["middle"] = deepcopy(self.source["binding_profiles"]["store"])
+        extra = deepcopy(self.source["items"]["save-note"])
+        extra.update(worknode_ref="middle", test_cases={"test:middle": "case:middle"})
+        extra["binding"].update(check_id="check:middle", acceptance_item_ref="middle-note",
+                                 approved_item_ref="pack:save-v3/middle-note", test_id="test:middle")
+        self.source["items"]["middle-note"] = extra
+        binding = self.source["items"]["save-and-reopen"]["binding"]
+        binding["journey"]["sibling_request_refs"].append("middle")
+        self.builds["store"]["completion"]["sequence"] = 11
+        build = self.builds["middle"] = deepcopy(self.builds["store"])
+        build.update(started_sequence=12, final_sequence=13, build_ref="middle-v1", target_ref="middle-v1",
+                     output_ref="middle-output", builder_sessions=["writer-C"])
+        completion = build["completion"]
+        completion.update(worknode_ref="middle", receipt_ref="complete:middle", build_ref=build["build_ref"],
+                          output_ref=build["output_ref"], sequence=14)
+        self.receipt["check_execution"]["joined_outputs"].append({
+            "worknode_ref": "middle", "completion_receipt_ref": completion["receipt_ref"],
+            "build_ref": build["build_ref"], "output_ref": build["output_ref"]})
+        self.rebind()
+        self.assertEqual(self.prove(), [])
+        build["started_sequence"] = 11
+        self.assertTrue(self.prove())
+        build["started_sequence"] = 12
+        middle["ordering"]["depends_on"] = []
+        self.refresh()
+        self.assertTrue(self.check_batch())
+
+    def test_partial_or_invalid_completion_is_never_an_ordering_event(self):
+        build = self.builds["read"]
+        build.update(completion=None)
+        self.assertEqual(self.prove(), [])
+        build["status"] = "completed"
+        self.assertTrue(self.prove())
+
+    def test_criterion_lineage_can_name_a_rule_or_an_open_deferral(self):
+        self.source["units"]["store"]["source_acceptance_unit_ids"].append("check-scope")
+        mapping = {"rule_refs": ["rule:scope"]}
+        self.source["criteria"]["store"]["check-scope"] = mapping
+        self.refresh()
+        self.assertEqual(self.check_batch(), [])
+        mapping["rule_refs"] = ["unknown"]
+        self.assertTrue(self.check_batch())
+        self.source["criteria"]["store"]["check-scope"] = {"deferral_ref": "wait:criterion"}
+        self.assertTrue(self.check_batch())
+        self.store.update(status="blocked", blocker_refs=["wait:criterion"])
+        self.assertEqual(self.check_batch(), [])
+        self.assertTrue(self.prove())
 
 
 if __name__ == "__main__":

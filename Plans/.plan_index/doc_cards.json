@@ -17107,7 +17107,7 @@
         "scripts/pm-prd-planning-runtime-validate.py",
         "scripts/pm_build_practice_contracts.py"
       ],
-      "line_count": 2776,
+      "line_count": 2799,
       "path": "Plans/Plan_To_Node_Compilation.md",
       "plan_unit_count": 30,
       "plan_unit_ids": [
@@ -17171,7 +17171,7 @@
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "6b604bb1783a0e18885a7f5807ed973acb8e504f68b5b40bc41162f756eb2afc",
+      "sha256": "f3cc53e7310b69854b28353269542f72bcf2097bfb5e0403fb8f1f636e370032",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 30
@@ -25413,7 +25413,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-12T03:25:15Z",
+  "generated_at_utc": "2026-12-12T04:31:56Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

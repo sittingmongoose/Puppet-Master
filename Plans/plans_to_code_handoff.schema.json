@@ -1546,8 +1546,12 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kind", "command"],
-          "properties": {"kind": {"enum": ["driver_unit"]}, "command": {"$ref": "#/$defs/binding_text"}}
+          "required": ["kind", "command", "proof_item_refs"],
+          "properties": {
+            "kind": {"enum": ["driver_unit"]},
+            "command": {"$ref": "#/$defs/binding_text"},
+            "proof_item_refs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/binding_text"}}
+          }
         },
         {
           "type": "object",
@@ -1782,6 +1786,18 @@
         "evidence_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "minItems": 1, "uniqueItems": true}
       }
     },
+    "not_run_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["worknode_ref", "acceptance_item_ref", "check_id", "not_run_ref", "blocker_ref"],
+      "properties": {
+        "worknode_ref": {"$ref": "#/$defs/binding_text"},
+        "acceptance_item_ref": {"$ref": "#/$defs/binding_text"},
+        "check_id": {"$ref": "#/$defs/binding_text"},
+        "not_run_ref": {"$ref": "#/$defs/binding_text"},
+        "blocker_ref": {"$ref": "#/$defs/binding_text"}
+      }
+    },
     "check_execution": {
       "type": "object",
       "additionalProperties": false,
@@ -1796,6 +1812,7 @@
         "execution_inputs",
         "replay_sequence",
         "baseline_ref",
+        "prior_receipt_refs",
         "driver_proof_ref",
         "joined_outputs",
         "observations"
@@ -1811,6 +1828,9 @@
         "execution_inputs": {"$ref": "#/$defs/execution_inputs"},
         "replay_sequence": {"type": "integer", "minimum": 0},
         "baseline_ref": {"$ref": "#/$defs/binding_text"},
+        "prior_receipt_refs": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/binding_text"}},
+        "no_prior_build_ref": {"$ref": "#/$defs/binding_text"},
+        "review_round_ref": {"$ref": "#/$defs/binding_text"},
         "driver_proof_ref": {"oneOf": [{"$ref": "#/$defs/binding_text"}, {"type": "null"}]},
         "joined_outputs": {"type": "array", "items": {"$ref": "#/$defs/joined_request_output"}, "uniqueItems": true},
         "observations": {"type": "array", "items": {"$ref": "#/$defs/observed_result"}, "uniqueItems": true}
@@ -2137,7 +2157,8 @@
         "cleanup_receipt_ref": {"$ref": "#/$defs/binding_text"},
         "blocked_reason_code": {"$ref": "#/$defs/binding_text"},
         "allowed_action_ids": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
-        "check_execution": {"$ref": "#/$defs/check_execution"}
+        "check_execution": {"$ref": "#/$defs/check_execution"},
+        "not_run_binding": {"$ref": "#/$defs/not_run_binding"}
       },
       "allOf": [{"if": {"properties": {"platform_dependent": {"const": true}}, "required": ["platform_dependent"]}, "then": {"required": ["actual_assurance"]}}, {"if": {"properties": {"result": {"const": "pass"}}, "required": ["result"]}, "then": {"properties": {"actual_assurance": {"properties": {"requirement_met": {"const": true}}}}}},
         {
@@ -2164,7 +2185,8 @@
               {"required": ["cleanup_receipt_ref"]},
               {"required": ["blocked_reason_code"]},
               {"required": ["allowed_action_ids"]},
-              {"required": ["check_execution"]}
+              {"required": ["check_execution"]},
+              {"required": ["not_run_binding"]}
             ]
           },
           "then": {
@@ -2187,6 +2209,13 @@
             ],
             "properties": {"receipt_id": {"$ref": "#/$defs/binding_text"}, "verification_command": {"$ref": "#/$defs/binding_text"}},
             "allOf": [
+              {
+                "if": {"required": ["not_run_binding"]},
+                "then": {
+                  "properties": {"status": {"const": "blocked"}, "passed_count": {"const": 0}},
+                  "not": {"required": ["check_execution"]}
+                }
+              },
               {
                 "if": {"required": ["status"], "properties": {"status": {"enum": ["queued", "running", "blocked"]}}},
                 "then": {"properties": {"ended_at_utc": {"type": "null"}}},

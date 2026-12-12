@@ -2,9 +2,9 @@
 
 Source: `Plans/Plan_To_Node_Compilation.md`
 
-Source lines: L2610-L2776
+Source lines: L2610-L2799
 
-Source SHA256: `6b604bb1783a0e18885a7f5807ed973acb8e504f68b5b40bc41162f756eb2afc`
+Source SHA256: `f3cc53e7310b69854b28353269542f72bcf2097bfb5e0403fb8f1f636e370032`
 
 ---
 
@@ -58,10 +58,12 @@ canonical_text: >-
   covers runs. When a feature with a journey compiles into one request, the journey becomes an ordinary check
   of that request. When the feature compiles into more than one request, use PNC-038's ownership rule for a
   check split across several nodes. Bind the journey to one designated request of the feature, whose
-  completion WorkGraph construction orders after every other request of the feature, and it counts only when it ran
+  completion WorkGraph construction orders after every other request of the feature by direct or transitive
+  executable ordering edges. Ownership records where to find the check. The split journey gates the feature's
+  final review and completion. No individual request, including the owner, waits for it. It counts only when it ran
   against that request's final build together with the completed outputs of every other request of the feature, all
-  named in its TestRunReceipt (Plans/Automated_Testing_System.md#ATS-401). It is part of no other request's
-  completion. When no request can be designated without making the graph cyclic or breaking its phase order, the
+  named in its TestRunReceipt (Plans/Automated_Testing_System.md#ATS-401).
+  When no request can be designated without making the graph cyclic or breaking its phase order, the
   journey goes through the WorkGraph construction stage's repair route (PNC-016), and if repair gives it no target,
   compile certification fails closed with a finding naming the journey.
 
@@ -83,6 +85,9 @@ canonical_text: >-
   or an empty test list cannot opt a request out. Report missing, duplicate, changed and extra bindings with the
   affected item or unit. PNC-039 still controls blocked drafts and deferred sources. A stub is lineage until
   the approved successor supplies real criteria. A test of a different item never releases that block.
+  Reconcile each source acceptance unit with its live items, PNC-038 rule tests or PNC-039 deferral lineage.
+  Resolve the approved test cases for each observation. Check the entire enclosing test binding against its
+  pinned requirements plus those assignments, including harnesses, capabilities, commands and artifacts.
 
   The request carries one logical check entry per assigned item in test_binding.check_entries. It preserves
   Action, any Still works line, loop_kind, surface, inputs, expected_result (Result and Second look), completion_command,
@@ -95,9 +100,13 @@ canonical_text: >-
   in agreement. A PWIZ-117 not-run binding names the item, surface, plan record and blocker without inventing a
   passing run. If the surface becomes reachable, replace it through the ordinary acceptance route. An approved
   ATS-005 exception preserves the not-run disposition and cannot stand in for passing evidence. Resolve its
-  testing_policy_override_ref against current durable user approval for the exact scope. This permits the
+  testing_policy_override_ref against current durable user approval for the exact scope. Where one approval
+  names several items, match each separately against its own scope entry. This permits the
   remaining checks to run. When all other work is complete, project completed_with_approved_verification_exception,
-  never full certification. Expiry, withdrawal or a reopen condition requires a fresh determination.
+  never full certification. A blocked receipt stays blocked. Join its not_run_binding by request, item,
+  check, plan record and blocker. Keep the exception disposition separate from run status at unit, feature
+  and summary levels. An exception for one item cannot excuse a missing feature replay or finish another
+  unit. Expiry, withdrawal or a reopen condition requires a fresh determination.
 
   The independent check acceptance covers the exact check and the helpers and harness it uses. A changed proof
   reopens acceptance. Bind the program and harness identities and digests and each helper identity and digest
@@ -107,7 +116,18 @@ canonical_text: >-
   The attempt records what the executor loaded. Treat a caller-supplied copy of the expected digest as
   insufficient. Compare against the independent acceptance record. Check the pre-build baseline and the
   coordinator's ordered events for driver proof, check acceptance, build start, final output, sibling completion
-  and replay. The driver unit's own checks need no earlier proof of that driver. Where a check claims
+  and replay. Preserve the original independent acceptance before building. Keep a linked acceptance for each
+  changed check, harness or helper, with its own independent approver and evidence before use. Neither the
+  check writer nor any affected builder may approve that revision.
+
+  Resolve prior_receipt_refs against the actual runs for that approved revision, baseline, cases and surface.
+  Before the initial build, show a changes check failing for the planned reason on the unchanged baseline.
+  For stays, show it passing there and failing on the distinct, deliberately broken copy for the stated reason.
+  Repeat the applicable proof for a changed revision before counting its result. Only the named items that
+  prove the driver itself need no earlier proof of that driver. On a first build without a prior build,
+  resolve no_prior_build_ref to the recorded absence and require those accepted items' passing driver proof
+  on the first build in place of prior runs. This exception never covers a dependent check or journey.
+  Where a check claims
   that one recorded fact decides the outcome, distinguish that fact
   from a duplicate in the setup and vary it independently with other applicable facts fixed. Keep the matching
   working case and the plan's joint cases. Check the observable effect and Second look. An imported binding needs the
@@ -116,8 +136,11 @@ canonical_text: >-
   For a journey spanning multiple requests, a fresh Verifier session that built none of the feature's units
   performs PWIZ-125's replay on the designated request after the final outputs are joined. Check the journey
   ID, final build and every completed sibling output against their independent records. Bind every joined
-  sibling's final build, output and completion receipt. Provisional outputs cannot count. A sibling cannot wait
-  on this journey. The Verifier may record the corresponding check as inapplicable only after confirming the
+  sibling's final build, output and completion receipt. Check every participant's Executor acceptance and actual
+  start and completion order against the graph. Provisional outputs cannot count. Bind the replay and its
+  Verifier to the current final review round and run it before that round's reviewers read. A changed build
+  or restarted final review requires fresh replay evidence, even at the same commit.
+  The Verifier may record the corresponding check as inapplicable only after confirming the
   plan declines the layout, the feature has no journey, or the accepted graph binds that journey elsewhere,
   as appropriate for the check. This records no test run. An applicable check that could not run remains
   a blocking non-pass for normal progression. A journey merged into one request follows the ordinary check loop.

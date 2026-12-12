@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from copy import deepcopy
 from datetime import datetime
 from graphlib import CycleError, TopologicalSorter
 import hashlib
@@ -48,12 +49,25 @@ def resolves_exception(source: Record, request: Record, entry: Record) -> bool:
         return False
     expected = {
         "project_ref": source.get("project_ref"), "plan_snapshot_ref": source["plan_snapshot_ref"],
+        "status": "active",
+    }
+    if not filled(expected["project_ref"]) or any(record.get(k) != v for k, v in expected.items()):
+        return False
+    scope = {
         "worknode_ref": request["unit_stage_card"]["worknode_ref"],
         "source_plan_unit_ids": request["source_plan_unit_ids"],
         "acceptance_item_ref": entry["acceptance_item_ref"], "surface": entry["surface"],
-        "capability_ref": entry["blocker_ref"], "not_run_ref": entry["not_run_ref"], "status": "active",
+        "capability_ref": entry["blocker_ref"], "not_run_ref": entry["not_run_ref"],
     }
-    if not filled(expected["project_ref"]) or any(record.get(k) != v for k, v in expected.items()):
+    if "scope_entries" in record:
+        entries = record["scope_entries"]
+        if (not isinstance(entries, list) or any(k in record for k in scope)
+                or any(not isinstance(row, dict) or set(row) != set(scope) for row in entries)):
+            return False
+        same_item = [row for row in entries if row["acceptance_item_ref"] == scope["acceptance_item_ref"]]
+        if same_item != [scope]:
+            return False
+    elif any(record.get(k) != v for k, v in scope.items()):
         return False
     if not all(filled(record.get(k)) for k in ("approver_ref", "reason", "risk", "redaction_profile_ref")):
         return False
@@ -134,11 +148,88 @@ def receipt_errors(receipt: Record) -> list[str]:
     return errors
 
 
+def roster_errors(source: Record, request: Record) -> list[str]:
+    card = request["unit_stage_card"]
+    node = card["worknode_ref"]
+    profile = source["binding_profiles"].get(node)
+    coverage = source["criteria"].get(node)
+    if not isinstance(profile, dict) or not isinstance(coverage, dict):
+        return [f"{node} missing approved test profile or criterion mapping"]
+    ids = request["source_acceptance_unit_ids"]
+    if set(ids) != set(coverage) or duplicates(ids):
+        return [f"{node} criteria differ from the accepted source"]
+    assigned = {k: v for k, v in source["items"].items() if v.get("worknode_ref") == node}
+    covered = set()
+    rules = set(card["rule_fixture_refs"]) | set(card.get("reused_oracle_refs", []))
+    for criterion, mapping in coverage.items():
+        if not isinstance(mapping, dict) or not mapping or not set(mapping) <= {"item_refs", "rule_refs", "deferral_ref"}:
+            return [f"{node} missing disposition for {criterion}"]
+        items, tests = mapping.get("item_refs", []), mapping.get("rule_refs", [])
+        if any(not isinstance(ids, list) or not all(map(filled, ids)) or duplicates(ids) for ids in (items, tests)):
+            return [f"{node} invalid references for {criterion}"]
+        blocked = mapping.get("deferral_ref")
+        if "deferral_ref" in mapping and (not filled(blocked) or request["status"] != "blocked"
+                                          or blocked not in request.get("blocker_refs", [])):
+            return [f"{node} unresolved deferral for {criterion}"]
+        if not (items or tests or blocked) or not set(tests) <= rules:
+            return [f"{node} incomplete criterion binding for {criterion}"]
+        covered.update(items)
+    if set(assigned) != covered:
+        return [f"{node} live acceptance items differ from frozen lineage"]
+    expected = deepcopy(profile)
+    lists = ("generated_test_ids", "reused_test_ids", "completion_commands", "expected_artifacts")
+    if any(not isinstance(expected.get(k), list) or not all(map(filled, expected[k])) for k in lists):
+        return [f"{node} incomplete approved test profile"]
+    expected["generated_test_ids"].extend(card["rule_fixture_refs"])
+    expected["reused_test_ids"].extend(card.get("reused_oracle_refs", []))
+    for item, assignment in assigned.items():
+        entry = assignment.get("binding")
+        if not isinstance(entry, dict) or entry.get("acceptance_item_ref") != item:
+            return [f"{item} incomplete approved binding"]
+        if "not_run_ref" in entry:
+            continue
+        tests = assignment.get("test_cases")
+        parts = observations(entry)
+        if (not isinstance(tests, dict) or set(tests) != {part["test_id"] for part in parts}
+                or not all(map(filled, tests.values()))):
+            return [f"{item} unresolved test cases"]
+        for part in parts:
+            if part["test_id"] not in expected["reused_test_ids"]:
+                expected["generated_test_ids"].append(part["test_id"])
+            expected["completion_commands"].append(part["completion_command"])
+            expected["expected_artifacts"].append(part["required_artifact"])
+    actual = {k: v for k, v in request["test_binding"].items() if k != "check_entries"}
+    for k in lists:
+        expected[k] = list(dict.fromkeys(expected[k]))
+        if k in actual:
+            actual[k] = sorted(actual[k])
+            expected[k].sort()
+    if actual != expected:
+        return [f"{node} enclosing test binding changed"]
+    return []
+
+
+def predecessors(edges: dict[str, set[str]], node: str) -> set[str]:
+    pending = [node]
+    visited = set()
+    while pending:
+        current = pending.pop()
+        if current not in visited:
+            visited.add(current)
+            pending.extend(edges.get(current, set()))
+    return visited - {node}
+
+
+def ordered_after(request: Record) -> set[str]:
+    order = request["ordering"]
+    return set(order["depends_on"]) | set(order["required_before_start"]) | set(order["required_before_completion"])
+
+
 def assignment_errors(requests: list[Record], source: Record, phases: list[str]) -> list[str]:
     errors = []
     if not isinstance(source, dict) or not filled(source.get("plan_snapshot_ref")):
         return ["missing approved source snapshot"]
-    for group in ("units", "items", "features"):
+    for group in ("units", "items", "features", "binding_profiles", "criteria"):
         records = source.get(group)
         if not isinstance(records, dict) or any(not filled(k) or not isinstance(v, dict) for k, v in records.items()):
             return [f"invalid approved {group} roster"]
@@ -199,6 +290,8 @@ def assignment_errors(requests: list[Record], source: Record, phases: list[str])
                 errors.append(f"{item} differs from accepted assignment or proof")
     if errors:
         return errors
+    for node, request in nodes.items():
+        errors.extend(roster_errors(source, request))
     edges = {}
     by_feature = {}
     journeys = {}
@@ -207,8 +300,15 @@ def assignment_errors(requests: list[Record], source: Record, phases: list[str])
         feature = card["feature_ref"]
         by_feature.setdefault(feature, set()).add(node)
         order = request["ordering"]
-        edges[node] = set(order["depends_on"]) | set(order["required_before_start"]) | set(order["required_before_completion"])
+        edges[node] = ordered_after(request)
+        if not edges[node] <= nodes.keys():
+            errors.append(f"{node} unresolved ordering reference")
         driver = card["driver"]
+        if driver["kind"] == "driver_unit":
+            eligible = {entry["acceptance_item_ref"] for entry in request["test_binding"]["check_entries"]
+                        if "journey" not in entry and "not_run_ref" not in entry}
+            if not set(driver["proof_item_refs"]) <= eligible:
+                errors.append(f"{node} driver proof must name its own runnable items")
         if driver["kind"] == "prerequisite":
             dep = driver["driver_request_ref"]
             if dep not in nodes or nodes[dep]["unit_stage_card"]["driver"]["kind"] != "driver_unit":
@@ -241,7 +341,7 @@ def assignment_errors(requests: list[Record], source: Record, phases: list[str])
             continue
         node, entry = assigned[0]
         siblings = group - {node}
-        if set(entry["journey"]["sibling_request_refs"]) != siblings or not siblings.issubset(edges[node]):
+        if set(entry["journey"]["sibling_request_refs"]) != siblings or not siblings.issubset(predecessors(edges, node)):
             errors.append(f"{expected} journey must follow every sibling")
         for sibling in siblings:
             before = nodes[sibling]["ordering"]["build_phase"]
@@ -252,6 +352,9 @@ def assignment_errors(requests: list[Record], source: Record, phases: list[str])
 
 
 def project_status(receipt: Record) -> Record:
+    if "status" not in receipt:
+        return {"receipt_id": receipt.get("receipt_id"), "test_run_id": None, "status": None,
+                "terminal": False, "historical_result": receipt.get("result"), "receipt_sha256": digest(receipt)}
     status = receipt["status"]
     return {"receipt_id": receipt["receipt_id"], "test_run_id": receipt["test_run_id"],
             "status": status, "terminal": status in TERMINAL,
@@ -266,15 +369,20 @@ def project_statuses(source: Record, current: list[tuple[str, Record]]) -> Recor
     receipt_ids = set()
     for unit, receipt in current:
         feature = source["units"][unit]["unit_stage_card"]["feature_ref"]
-        if receipt["status"] not in TERMINAL | {"queued", "running", "blocked"}:
+        if "status" in receipt and receipt["status"] not in TERMINAL | {"queued", "running", "blocked"}:
             raise ValueError("unknown run status")
         if receipt.get("check_execution", {}).get("worknode_ref", unit) != unit:
             raise ValueError("run belongs to another unit")
         row = dict(project_status(receipt), worknode_ref=unit, feature_ref=feature)
-        run = row["test_run_id"]
+        run = row["test_run_id"] or ("historical", row["receipt_id"] or row["receipt_sha256"])
+        if "not_run_binding" in receipt:
+            skipped = receipt["not_run_binding"]
+            if skipped["worknode_ref"] != unit or row["status"] != "blocked":
+                raise ValueError("wrong blocked item attribution")
+            row["item_ref"] = skipped["acceptance_item_ref"]
         if seen.get(run) == row:
             continue
-        if run in seen or row["receipt_id"] in receipt_ids:
+        if run in seen or row["receipt_id"] is not None and row["receipt_id"] in receipt_ids:
             raise ValueError("ambiguous current run or receipt identity")
         seen[run] = row
         receipt_ids.add(row["receipt_id"])
@@ -311,7 +419,7 @@ def completed_build(build: Any, node: str) -> bool:
 
 def driver_ready(driver: Record, node: str, accepted: Record, builds: Record) -> bool:
     kind = driver["kind"]
-    if kind in ("driver_unit", "not_applicable"):
+    if kind == "not_applicable" or (kind == "driver_unit" and accepted.get("item_ref") in driver["proof_item_refs"]):
         return "driver_proof_ref" in accepted and accepted["driver_proof_ref"] is None
     if kind not in ("prerequisite", "proven"):
         return False
@@ -333,47 +441,226 @@ def driver_ready(driver: Record, node: str, accepted: Record, builds: Record) ->
             < accepted["accepted_sequence"])
 
 
-def build_errors(card: Record, siblings: list[str], execution: Record, accepted: Record, builds: Record) -> list[str]:
-    node = card["worknode_ref"]
-    item = execution["acceptance_item_ref"]
-    driver = card["driver"]
-    if not sequence(accepted.get("accepted_sequence")) or not sequence(execution.get("replay_sequence")):
-        return [f"{item} missing ordered acceptance or replay"]
-    start = accepted["accepted_sequence"]
-    end = execution["replay_sequence"]
-    expected = {}
-    receipts = set()
-    for n in [node, *siblings]:
-        build = builds.get(n)
-        if not final_build(build):
-            return [f"{item} incomplete independent build record for {n}"]
-        if build["final_sequence"] >= end:
-            return [f"{item} replay precedes final build for {n}"]
-        if n != driver.get("driver_request_ref") and start >= build["started_sequence"]:
-            return [f"{item} late acceptance for {n}"]
-        if n == node:
-            if accepted.get("baseline_ref") != build["baseline_ref"]:
-                return [f"{item} baseline changed"]
-            if build["status"] == "completed" and (not completed_build(build, n) or end >= build["completion"]["sequence"]):
-                return [f"{item} owner completion not bound to this run"]
+def elapsed_edges(nodes: dict[str, Record], keys: list[str], builds: Record, end: int) -> list[str]:
+    errors = []
+    edges = {node: ordered_after(request) for node, request in nodes.items()}
+    required = set(keys).union(*(predecessors(edges, node) for node in keys))
+    for node in required:
+        if node not in nodes or nodes[node]["status"] != "accepted_by_executor":
+            errors.append(f"{node} not accepted by Executor")
             continue
-        if not completed_build(build, n) or build["completion"]["sequence"] >= end:
-            return [f"{item} sibling not complete before replay for {n}"]
-        receipt = build["completion"]["receipt_ref"]
-        if receipt in receipts:
-            return [f"{item} reused completion receipt for {n}"]
-        receipts.add(receipt)
-        expected[n] = {"output_ref": build["output_ref"], "build_ref": build["build_ref"],
-                       "worknode_ref": n, "completion_receipt_ref": receipt}
-    joined = execution["joined_outputs"]
-    if len(joined) != len(expected) or {row["worknode_ref"]: row for row in joined} != expected:
-        return [f"{item} joined outputs differ from completed builds"]
-    if not driver_ready(driver, node, accepted, builds):
-        return [f"{item} missing prior driver proof"]
+        build = builds.get(node)
+        if not final_build(build) or build["final_sequence"] >= end:
+            errors.append(f"{node} incomplete independent build before replay")
+            continue
+        if build["status"] == "completed" and not completed_build(build, node):
+            errors.append(f"{node} incomplete completion record")
+            continue
+        order = nodes[node]["ordering"]
+        early = set(order["depends_on"]) | set(order["required_before_start"])
+        for owner in edges[node]:
+            other = builds.get(owner)
+            if not completed_build(other, owner):
+                errors.append(f"{node} lacks a completed prerequisite {owner}")
+                continue
+            finish = build["completion"]["sequence"] if build["status"] == "completed" else end
+            limit = build["started_sequence"] if owner in early else min(end, finish)
+            if other["completion"]["sequence"] >= limit:
+                errors.append(f"{node} started or finished before prerequisite {owner}")
+    return errors
+
+
+def approval_chain(accepted: Record) -> list[Record]:
+    seen = set()
+    chain = []
+    while True:
+        if not isinstance(accepted, dict):
+            return []
+        key = accepted.get("accepted_check_ref")
+        if not filled(key) or key in seen:
+            return []
+        seen.add(key)
+        chain.append(accepted)
+        if "prior_acceptance" not in accepted:
+            return list(reversed(chain))
+        accepted = accepted["prior_acceptance"]
+
+
+def prior_errors(entry: Record, approved: Record, record: Record, build: Record, driver: Record,
+                 deadline: int, validate_receipt, used: set[str], used_runs: set[str], final_ref: str) -> list[str]:
+    item = entry["acceptance_item_ref"]
+    refs = record.get("prior_receipt_refs")
+    if not isinstance(refs, list) or not all(map(filled, refs)) or duplicates(refs):
+        return [f"{item} invalid prior receipt list"]
+    absence = record.get("no_prior_build_ref")
+    if "no_prior_build_ref" in record:
+        missing = build.get("no_prior_build")
+        proof = build.get("driver_proof")
+        if (not filled(absence) or refs or driver["kind"] != "driver_unit" or item not in driver["proof_item_refs"]
+                or not isinstance(missing, dict) or missing.get("ref") != absence
+                or missing.get("baseline_ref") != record["baseline_ref"]
+                or not sequence(missing.get("sequence")) or missing["sequence"] >= build["started_sequence"]
+                or not isinstance(proof, dict) or proof.get("passed") is not True or proof.get("command") != driver["command"]
+                or proof.get("build_ref") != build["build_ref"] or proof.get("first_build") is not True
+                or not filled(proof.get("proof_ref")) or not sequence(proof.get("sequence"))
+                or proof["sequence"] <= build["final_sequence"] or proof["sequence"] > deadline
+                or proof.get("item_refs") != driver["proof_item_refs"]
+                or not isinstance(proof.get("receipt_refs"), dict) or proof["receipt_refs"].get(item) != final_ref):
+            return [f"{item} invalid first-driver exception"]
+        return []
+    runs = build.get("prior_runs")
+    changes = entry["loop_kind"] == "changes"
+    pattern = [("unchanged", "failed")] if changes else [("unchanged", "passed"), ("broken_copy", "failed")]
+    if len(refs) != len(pattern) or not isinstance(runs, dict):
+        return [f"{item} missing prior evidence"]
+    previous = record["accepted_sequence"]
+    for ref, (kind, status) in zip(refs, pattern, strict=True):
+        evidence = runs.get(ref)
+        if ref in used or not isinstance(evidence, dict) or evidence.get("kind") != kind:
+            return [f"{item} wrong or repeated prior evidence"]
+        used.add(ref)
+        receipt = evidence.get("receipt")
+        if not isinstance(receipt, dict) or validate_receipt(receipt) or receipt.get("status") != status:
+            return [f"{item} missing valid {kind} {status} receipt"]
+        if any(k in receipt for k in ("check_execution", "not_run_binding")):
+            return [f"{item} prior evidence cannot also be a final or blocked proof"]
+        if (not sequence(evidence.get("sequence")) or not previous < evidence["sequence"] < deadline
+                or receipt["test_run_id"] in used_runs):
+            return [f"{item} prior run timing or identity differs"]
+        previous = evidence["sequence"]
+        used_runs.add(receipt["test_run_id"])
+        expected = {key: record[key] for key in ("worknode_ref", "accepted_check_ref", "accepted_check_sha256",
+                                                 "baseline_ref", "driver_proof_ref")}
+        expected.update(check_id=entry["check_id"], acceptance_item_ref=item)
+        if any(evidence.get(k) != value for k, value in expected.items()):
+            return [f"{item} prior evidence does not match the accepted check"]
+        target = record["baseline_ref"]
+        if kind == "broken_copy":
+            target = evidence.get("broken_target_ref")
+            if not filled(target) or target in (record["baseline_ref"], build["target_ref"]):
+                return [f"{item} no distinct broken copy"]
+        if (receipt["target_ref"] != target or receipt["receipt_id"] != ref or receipt["handoff"]["receipt"] != ref
+                or receipt["handoff"]["row_id"] != "H-012" or "test_run_receipt" not in receipt["handoff"]["schema_payload"]
+                or receipt["verification_command"] != entry["completion_command"] or not receipt["evidence_refs"]
+                or receipt["skipped_count"] or receipt["error_count"]):
+            return [f"{item} invalid prior target, receipt or evidence"]
+        if any(record.get(k) != receipt.get(k) for k in ("test_strategy_ref", "test_level", "test_case_refs",
+                                                          "automation_surface", "generated_test_ids", "reused_test_ids")):
+            return [f"{item} prior run has different tests or surface"]
+        if status == "failed":
+            reason = entry["fails_on_base_because"] if changes else entry["broken_copy"]
+            if not receipt["failed_count"] or not receipt["failure_refs"] or evidence.get("failure_reason") != reason:
+                return [f"{item} wrong failure on {kind}"]
+        elif receipt["failed_count"] or receipt["failure_refs"] or receipt["passed_count"] < len(approved["test_cases"]):
+            return [f"{item} missing unchanged pass"]
     return []
 
 
-def proof_errors(receipt: Record, request: Record, entry: Record, accepted: Record, builds: Record) -> list[str]:
+def approval_errors(accepted: Record, entry: Record, assignment: Record, build: Record, driver: Record, builders: set[str],
+                    start: int, receipt: Record, validate_receipt) -> list[str]:
+    item = entry["acceptance_item_ref"]
+    chain = approval_chain(accepted)
+    if not chain:
+        return [f"{item} no independent acceptance chain"]
+    current = receipt["check_execution"]
+    end = current["replay_sequence"]
+    used, used_runs = {receipt["receipt_id"]}, {receipt["test_run_id"]}
+    for index, record in enumerate(chain):
+        session = record.get("reviewer_session_ref")
+        writer = record.get("writer_session_ref")
+        if (not filled(session) or not filled(writer) or session == writer or session in builders
+                or record.get("accepted") is not True):
+            return [f"{item} approval is not independent"]
+        if (any(record.get(k) != accepted.get(k) for k in ("worknode_ref", "item_ref", "plan_snapshot_ref", "baseline_ref",
+                                                           "binding_sha256", "driver_proof_ref", "test_case_refs",
+                                                           "test_strategy_ref", "test_level", "automation_surface",
+                                                           "generated_test_ids", "reused_test_ids"))
+                or "driver_proof_ref" not in record):
+            return [f"{item} mismatched check approval history"]
+        inputs = record.get("execution_inputs")
+        if (not isinstance(inputs, dict) or not isinstance(inputs.get("helper_refs"), list)
+                or record.get("accepted_check_sha256") != digest({"binding": entry, "execution_inputs": inputs})):
+            return [f"{item} invalid accepted check revision"]
+        event = record.get("accepted_sequence")
+        if (not sequence(event) or event >= end or (not index and event >= start)
+                or (index and event <= chain[index - 1]["accepted_sequence"])):
+            return [f"{item} invalid approval order"]
+        if index and (record["accepted_check_sha256"] == chain[index - 1]["accepted_check_sha256"]
+                      or record.get("replaces_ref") != chain[index - 1]["accepted_check_ref"]):
+            return [f"{item} invalid successor"]
+        if not index and "replaces_ref" in record:
+            return [f"{item} missing original acceptance"]
+        limit = end if index or "no_prior_build_ref" in record else start
+        if index + 1 < len(chain):
+            successor = chain[index + 1].get("accepted_sequence")
+            if not sequence(successor):
+                return [f"{item} missing successor time"]
+            limit = min(limit, successor)
+        errors = prior_errors(entry, assignment, record, build, driver, limit, validate_receipt, used, used_runs,
+                              receipt["receipt_id"])
+        if errors:
+            return errors
+    if current["prior_receipt_refs"] != accepted["prior_receipt_refs"] or current.get("no_prior_build_ref") != accepted.get("no_prior_build_ref"):
+        return [f"{item} execution cites different prior evidence"]
+    return []
+
+
+def build_errors(card: Record, siblings: list[str], execution: Record, accepted: Record, builds: Record,
+                 nodes: dict[str, Record], receipt: Record, entry: Record, assignment: Record, validate_receipt) -> list[str]:
+    node = card["worknode_ref"]
+    item = execution["acceptance_item_ref"]
+    driver = card["driver"]
+    if not sequence(execution.get("replay_sequence")) or not sequence(accepted.get("accepted_sequence")):
+        return [f"{item} missing ordered acceptance or replay"]
+    end = execution["replay_sequence"]
+    batch = [node, *siblings]
+    timing = elapsed_edges(nodes, batch, builds, end)
+    if timing:
+        return timing
+    chain = approval_chain(accepted)
+    if not chain or not sequence(chain[0].get("accepted_sequence")):
+        return [f"{item} missing original acceptance"]
+    if not driver_ready(driver, node, chain[0], builds):
+        return [f"{item} missing prior driver proof"]
+    build = builds[node]
+    if accepted.get("baseline_ref") != build["baseline_ref"]:
+        return [f"{item} baseline changed"]
+    expected = {}
+    receipts = set()
+    if build["status"] == "completed":
+        receipts.add(build["completion"]["receipt_ref"])
+    for n in siblings:
+        other = builds[n]
+        if not completed_build(other, n) or other["completion"]["sequence"] >= end:
+            return [f"{item} sibling not complete before replay for {n}"]
+        reference = other["completion"]["receipt_ref"]
+        if reference in receipts:
+            return [f"{item} reused completion receipt for {n}"]
+        receipts.add(reference)
+        expected[n] = {"output_ref": other["output_ref"], "build_ref": other["build_ref"],
+                       "worknode_ref": n, "completion_receipt_ref": reference}
+    joined = execution["joined_outputs"]
+    if len(joined) != len(expected) or {row["worknode_ref"]: row for row in joined} != expected:
+        return [f"{item} joined outputs differ from completed builds"]
+    if siblings:
+        review = build.get("feature_review")
+        if (not isinstance(review, dict) or not filled(review.get("round_ref"))
+                or review["round_ref"] != execution.get("review_round_ref")
+                or review.get("build_ref") != build["build_ref"] or review.get("feature_ref") != card["feature_ref"]
+                or review.get("verifier_session_ref") != execution["session_ref"]
+                or not sequence(review.get("started_sequence")) or not review["started_sequence"] < end
+                or "reviewers_started_sequence" in review and (not sequence(review["reviewers_started_sequence"])
+                                                               or end >= review["reviewers_started_sequence"])):
+            return [f"{item} replay does not belong to this feature review"]
+    elif "review_round_ref" in execution or build["status"] == "completed" and end >= build["completion"]["sequence"]:
+        return [f"{item} ordinary check not bound to owner completion"]
+    start = min(builds[n]["started_sequence"] for n in batch if n != driver.get("driver_request_ref"))
+    builders = {session for n in batch for session in builds[n]["builder_sessions"]}
+    return approval_errors(accepted, entry, assignment, build, driver, builders, start, receipt, validate_receipt)
+
+
+def proof_errors(receipt: Record, request: Record, entry: Record, accepted: Record, builds: Record,
+                 nodes: dict[str, Record], assignment: Record, validate_receipt) -> list[str]:
     item = entry["acceptance_item_ref"]
     execution = receipt.get("check_execution")
     if "not_run_ref" in entry or not execution or receipt.get("status") != "passed":
@@ -387,7 +674,8 @@ def proof_errors(receipt: Record, request: Record, entry: Record, accepted: Reco
         errors.append(f"{item} request does not own this entry")
     if not isinstance(accepted, dict) or not isinstance(builds, dict):
         return [f"{item} incomplete acceptance or build record"]
-    if not all(filled(accepted.get(k)) for k in ("writer_session_ref", "reviewer_session_ref", "accepted_check_ref")):
+    if not all(filled(accepted.get(k)) for k in ("writer_session_ref", "reviewer_session_ref", "accepted_check_ref",
+                                                 "worknode_ref", "item_ref", "baseline_ref", "plan_snapshot_ref")):
         return [f"{item} missing acceptance authority"]
     sessions = (accepted["writer_session_ref"], accepted["reviewer_session_ref"])
     if sessions[0] == sessions[1] or accepted.get("accepted") is not True:
@@ -412,7 +700,13 @@ def proof_errors(receipt: Record, request: Record, entry: Record, accepted: Reco
         if not set(receipt[field]).issubset(request["test_binding"][field]):
             errors.append(f"{item} {field} provenance differs")
     siblings = entry.get("journey", {}).get("sibling_request_refs", [])
-    order_errors = build_errors(card, siblings, execution, accepted, builds)
+    cases = receipt["test_case_refs"]
+    if not cases or duplicates(cases) or set(cases) != set(assignment["test_cases"].values()):
+        errors.append(f"{item} test cases differ from approved observations")
+    if errors:
+        return errors
+    order_errors = build_errors(card, siblings, execution, accepted, builds, nodes, receipt, entry, assignment,
+                                validate_receipt)
     if order_errors:
         return errors + order_errors
     if receipt["target_ref"] != builds[node]["target_ref"]:
