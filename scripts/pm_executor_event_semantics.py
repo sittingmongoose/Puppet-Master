@@ -240,9 +240,16 @@ def datetime_edition(edition):
 
 
 def context_graph(source_sha256):
-    edition = custody_entry(source_sha256).get('write_time_edition')
+    entry = custody_entry(source_sha256)
+    if 'write_time_edition' not in entry:
+        return None
+    edition = entry['write_time_edition']
     graph = A.frozen_graph(A.CONTEXT_GRAPH)
-    return graph if edition in graph.editions else None
+    if edition in graph.editions:
+        return graph
+    if edition in graph.successors:
+        return None
+    refuse('dependency_schema', {'schema_valid': False}, ': write-time edition ' + repr(edition) + ' has no registered reader grammar')
 
 
 def stored_digest(value, source_sha256):

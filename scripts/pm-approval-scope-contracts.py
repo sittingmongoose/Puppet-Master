@@ -1442,6 +1442,7 @@ def check_frozen_graphs(report, fx, root):
         report.equal(graph.manifest, expected["resource_manifest_sha256"], name + " resource manifest")
         report.equal(sorted(graph.documents), sorted(expected["members"]), name + " members")
         report.equal(list(graph.editions), expected["write_time_editions"], name + " write-time editions")
+        report.equal(list(graph.successors), expected.get("successor_editions", []), name + " registered successor editions")
         report.equal(list(graph.profiles), expected["profiles"], name + " profiles")
         for path, data in graph.data.items():
             report.equal([len(data), K.H(data)], expected["members"][path], name + " " + path + " exact bytes")
@@ -1502,6 +1503,12 @@ def relabel_capture(E, capture, value, edition=None):
     return capture, overrides
 
 
+def reedition(E, capture, edition):
+    return {held["sha256"]: dict(E.custody_entry(held["sha256"]), write_time_edition=edition)
+            for group in ("records", "dependencies") for held in capture[group].values()
+            if isinstance(held.get("body"), dict) and "approval_scope_key" in held["body"]}
+
+
 def executor_read(E, contract, payload, capture, overrides):
     try:
         with E.custody_view(overrides):
@@ -1533,6 +1540,11 @@ def check_executor_retained(report, spec, value, root):
                  "Executor read of the historical value under a post-change edition")
     report.equal(executor_read(E, contract, payload, legacy, {}), "refused:dependency_schema",
                  "Executor current read of a newly supplied body with the historical value")
+    for edition, expected, label in ((reads["unknown_edition"], "refused:dependency_schema", "an unregistered"),
+                                     (reads["new_edition"], "accepted", "the registered successor"),
+                                     (reads["frozen_editions"][0], "accepted", "a predecessor")):
+        report.equal(executor_read(E, contract, payload, capture, reedition(E, capture, edition)), expected,
+                     "Executor read of the original key-bearing bodies relabelled to " + label + " write-time edition")
     real = resources.frozen_graph
     try:
         def swapped(name, root=resources.ROOT, supplied=None, bank=None):

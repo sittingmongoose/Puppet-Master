@@ -95,6 +95,9 @@
     "DX-current-control",
     "DX-sweep-p2a"
    ],
+   "successor_editions": [
+    "DX-approval-scope-shared-key"
+   ],
    "members": [
     {
      "path": "Plans/execution_unit_context.schema.json",

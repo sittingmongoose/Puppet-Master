@@ -4625,6 +4625,9 @@
           "DX-current-control",
           "DX-sweep-p2a"
         ],
+        "successor_editions": [
+          "DX-approval-scope-shared-key"
+        ],
         "profiles": [
           "executor-json-integer-v0",
           "executor-jcs-binary64-v1"
@@ -4658,6 +4661,7 @@
         "DX-before-format-calendar-fix8"
       ],
       "new_edition": "DX-approval-scope-shared-key",
+      "unknown_edition": "DX-unregistered-edition",
       "pnc_receipt": "Plans/.implementation_readiness/pnc019_certification_receipt.json"
     }
   },

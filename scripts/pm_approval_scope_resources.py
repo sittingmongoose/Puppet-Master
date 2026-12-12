@@ -184,6 +184,7 @@ class FrozenGraph(NamedTuple):
     manifest: str
     profiles: tuple
     editions: tuple
+    successors: tuple = ()
 
 
 def resource_manifest(members):
@@ -247,8 +248,11 @@ def build_frozen_graph(name, root=ROOT, supplied=None, bank=None):
                 raise SharedResourceRefused('two frozen resources share one retrieval name: ' + uri)
             retrieval[uri] = member['path']
         documents[member['path']] = document
+    successors = tuple(graph.get('successor_editions', ()))
+    if set(successors) & set(graph['write_time_editions']):
+        raise SharedResourceRefused('a frozen graph names one edition as predecessor and successor: ' + name)
     return FrozenGraph(name, documents, data, retrieval, graph['resource_manifest_sha256'],
-                       tuple(graph['profiles']), tuple(graph['write_time_editions']))
+                       tuple(graph['profiles']), tuple(graph['write_time_editions']), successors)
 
 
 @lru_cache(maxsize=None)
