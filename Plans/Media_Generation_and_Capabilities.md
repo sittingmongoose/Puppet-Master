@@ -624,6 +624,10 @@ ContractRef: ContractName:Plans/usage-feature.md, ContractName:Plans/Architectur
 
 ContractRef: ToolID:media.generate, SchemaID:pm.media.generate.result.v1, Primitive:ArtifactStore
 
+| Schema-id gap | Status |
+|---|---|
+| `SCHEMAID-GAP-MEDIA-GENERATE-RESULT-V1`: no schema file defines `pm.media.generate.result.v1`, and this section does not fully define the result. `success` and `kind` are typed only by the example, `meta` is open kind-specific metadata, the result record's `schema_version` value and `generated_at_utc` format are unstated, and `usage` is the UF-085 UsageRecord bridge, which has no schema of its own (`SCHEMAID-GAP-USAGE-RECORD-V1` in `Plans/usage-feature.md`). | Open. A schema is written only when this owner fully defines the result (decisions lead ruling 788a, 2026-12-11). |
+
 **Concurrent requests:** Multiple `media.generate` calls may execute concurrently as long as each uses its own `request_id`. No request may write into another request's result record or payload refs. Retry behavior MUST allocate a new `request_id` rather than mutating a previous result record. Identical output bytes are stored once and reference-counted by the payload store. Amended 2026-10-31 (DL-270): SP-337 removes per-request directories; the former wording was "own `request_id` directory", "No request may append into another request's directory" and "rather than mutating a previous manifest in place".
 
 ContractRef: ToolID:media.generate, Primitive:ArtifactStore

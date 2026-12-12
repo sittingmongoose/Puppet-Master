@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-12T00:42:06Z",
+  "generated_at_utc": "2026-12-12T00:48:24Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -26554,8 +26554,8 @@
         "source_location": {
           "heading": "MGAC-002 - Media SSOT Purpose And Naming",
           "heading_level": 3,
-          "heading_line": 1196,
-          "line": 1198,
+          "heading_line": 1200,
+          "line": 1202,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26565,8 +26565,8 @@
         "source_location": {
           "heading": "MGAC-003 - Media Owner Scope And DRY Anchoring",
           "heading_level": 3,
-          "heading_line": 1249,
-          "line": 1251,
+          "heading_line": 1253,
+          "line": 1255,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26576,8 +26576,8 @@
         "source_location": {
           "heading": "MGAC-005 - Capabilities Get Response Shape",
           "heading_level": 3,
-          "heading_line": 1387,
-          "line": 1389,
+          "heading_line": 1391,
+          "line": 1393,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26587,8 +26587,8 @@
         "source_location": {
           "heading": "MGAC-008 - Media Capability IDs",
           "heading_level": 3,
-          "heading_line": 1550,
-          "line": 1552,
+          "heading_line": 1554,
+          "line": 1556,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26598,8 +26598,8 @@
         "source_location": {
           "heading": "MGAC-014 - Capability Availability Refresh Visibility",
           "heading_level": 3,
-          "heading_line": 1878,
-          "line": 1880,
+          "heading_line": 1882,
+          "line": 1884,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26609,8 +26609,8 @@
         "source_location": {
           "heading": "MGAC-016 - Media Generate Request Envelope",
           "heading_level": 3,
-          "heading_line": 1976,
-          "line": 1978,
+          "heading_line": 1980,
+          "line": 1982,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26620,8 +26620,8 @@
         "source_location": {
           "heading": "MGAC-019 - Cursor Backend Routing",
           "heading_level": 3,
-          "heading_line": 2160,
-          "line": 2162,
+          "heading_line": 2164,
+          "line": 2166,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26631,8 +26631,8 @@
         "source_location": {
           "heading": "MGAC-021 - Gemini Usage Account Plan Labels",
           "heading_level": 3,
-          "heading_line": 2285,
-          "line": 2287,
+          "heading_line": 2289,
+          "line": 2291,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26642,8 +26642,8 @@
         "source_location": {
           "heading": "MGAC-026 - Media Generate Success Response",
           "heading_level": 3,
-          "heading_line": 2607,
-          "line": 2609,
+          "heading_line": 2611,
+          "line": 2613,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26653,8 +26653,8 @@
         "source_location": {
           "heading": "MGAC-030 - Failure Response And Cursor Error",
           "heading_level": 3,
-          "heading_line": 2876,
-          "line": 2878,
+          "heading_line": 2880,
+          "line": 2882,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26664,8 +26664,8 @@
         "source_location": {
           "heading": "MGAC-038 - Prefix Kind Detection Priority",
           "heading_level": 3,
-          "heading_line": 3309,
-          "line": 3311,
+          "heading_line": 3313,
+          "line": 3315,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26675,8 +26675,8 @@
         "source_location": {
           "heading": "MGAC-039 - Keyword Kind Detection",
           "heading_level": 3,
-          "heading_line": 3360,
-          "line": 3362,
+          "heading_line": 3364,
+          "line": 3366,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26686,8 +26686,8 @@
         "source_location": {
           "heading": "MGAC-040 - Verb Fallback Ambiguity Gate",
           "heading_level": 3,
-          "heading_line": 3409,
-          "line": 3411,
+          "heading_line": 3413,
+          "line": 3415,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26697,8 +26697,8 @@
         "source_location": {
           "heading": "MGAC-057 - Capability Picker Dropdown Items",
           "heading_level": 3,
-          "heading_line": 4297,
-          "line": 4299,
+          "heading_line": 4301,
+          "line": 4303,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26708,8 +26708,8 @@
         "source_location": {
           "heading": "MGAC-058 - Disabled Capability Presentation Accessibility",
           "heading_level": 3,
-          "heading_line": 4354,
-          "line": 4356,
+          "heading_line": 4358,
+          "line": 4360,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26719,8 +26719,8 @@
         "source_location": {
           "heading": "MGAC-059 - Missing Media Provider Footer Copy",
           "heading_level": 3,
-          "heading_line": 4410,
-          "line": 4412,
+          "heading_line": 4414,
+          "line": 4416,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26730,8 +26730,8 @@
         "source_location": {
           "heading": "MGAC-060 - Shared Missing Configuration Footer Pinning",
           "heading_level": 3,
-          "heading_line": 4465,
-          "line": 4467,
+          "heading_line": 4469,
+          "line": 4471,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26741,8 +26741,8 @@
         "source_location": {
           "heading": "MGAC-062 - Enabled Capability Click Prompt Insertion",
           "heading_level": 3,
-          "heading_line": 4577,
-          "line": 4579,
+          "heading_line": 4581,
+          "line": 4583,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26752,8 +26752,8 @@
         "source_location": {
           "heading": "MGAC-064 - Capability Picker Runtime Refresh",
           "heading_level": 3,
-          "heading_line": 4679,
-          "line": 4681,
+          "heading_line": 4683,
+          "line": 4685,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26763,8 +26763,8 @@
         "source_location": {
           "heading": "MGAC-065 - Capability Click Prompt Copy",
           "heading_level": 3,
-          "heading_line": 4739,
-          "line": 4741,
+          "heading_line": 4743,
+          "line": 4745,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26774,8 +26774,8 @@
         "source_location": {
           "heading": "MGAC-066 - Disabled Reason Message Copy",
           "heading_level": 3,
-          "heading_line": 4789,
-          "line": 4791,
+          "heading_line": 4793,
+          "line": 4795,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26785,8 +26785,8 @@
         "source_location": {
           "heading": "MGAC-074 - AC-MED07 Disabled Picker Display Acceptance",
           "heading_level": 3,
-          "heading_line": 5247,
-          "line": 5249,
+          "heading_line": 5251,
+          "line": 5253,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26796,8 +26796,8 @@
         "source_location": {
           "heading": "MGAC-075 - AC-MED08 Capability Click Prompt Acceptance",
           "heading_level": 3,
-          "heading_line": 5299,
-          "line": 5301,
+          "heading_line": 5303,
+          "line": 5305,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26807,8 +26807,8 @@
         "source_location": {
           "heading": "MGAC-081 - AC-MED13A Route Dependent Media Disclosure",
           "heading_level": 3,
-          "heading_line": 5618,
-          "line": 5620,
+          "heading_line": 5622,
+          "line": 5624,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26818,8 +26818,8 @@
         "source_location": {
           "heading": "MGAC-086 - AC-MED18 Picker Accessibility And Refresh Acceptance",
           "heading_level": 3,
-          "heading_line": 5908,
-          "line": 5910,
+          "heading_line": 5912,
+          "line": 5914,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26829,8 +26829,8 @@
         "source_location": {
           "heading": "MGAC-093 - Planning Visual Reference Artifact Consumers",
           "heading_level": 3,
-          "heading_line": 6435,
-          "line": 6437,
+          "heading_line": 6439,
+          "line": 6441,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26840,8 +26840,8 @@
         "source_location": {
           "heading": "MGAC-099 - Vision Bridge Media Capability Eligibility",
           "heading_level": 3,
-          "heading_line": 6487,
-          "line": 6489,
+          "heading_line": 6491,
+          "line": 6493,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26851,8 +26851,8 @@
         "source_location": {
           "heading": "MGAC-100 - P0-MULTIMODAL-INPUT-SETTLEMENT",
           "heading_level": 3,
-          "heading_line": 6615,
-          "line": 6617,
+          "heading_line": 6619,
+          "line": 6621,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26862,8 +26862,8 @@
         "source_location": {
           "heading": "MGAC-101 - P1-MULTIMODAL-FALLBACK-TRANSCRIPTION-POLICY",
           "heading_level": 3,
-          "heading_line": 6704,
-          "line": 6706,
+          "heading_line": 6708,
+          "line": 6710,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -41558,8 +41558,8 @@
         "source_location": {
           "heading": "UF-094 - Curated Room Defaults And Saved-Layout Migration",
           "heading_level": 3,
-          "heading_line": 6835,
-          "line": 6837,
+          "heading_line": 6839,
+          "line": 6841,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41569,8 +41569,8 @@
         "source_location": {
           "heading": "UF-095 - Usage Workspace Settled-State Persistence Consumer Contract",
           "heading_level": 3,
-          "heading_line": 6908,
-          "line": 6910,
+          "heading_line": 6912,
+          "line": 6914,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41580,8 +41580,8 @@
         "source_location": {
           "heading": "UF-096 - Polished Usage Widget Width Coverage Set",
           "heading_level": 3,
-          "heading_line": 6985,
-          "line": 6987,
+          "heading_line": 6989,
+          "line": 6991,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41591,8 +41591,8 @@
         "source_location": {
           "heading": "UF-097 - Full-Thread Usage Projection And Attempt Continuity",
           "heading_level": 3,
-          "heading_line": 6764,
-          "line": 6766,
+          "heading_line": 6768,
+          "line": 6770,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41602,8 +41602,8 @@
         "source_location": {
           "heading": "UF-098 - Public Gate, Authentication, Rate, And Quota Separation",
           "heading_level": 3,
-          "heading_line": 6803,
-          "line": 6805,
+          "heading_line": 6807,
+          "line": 6809,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41613,8 +41613,8 @@
         "source_location": {
           "heading": "UF-102 - Run-start attribution context reader",
           "heading_level": 3,
-          "heading_line": 7267,
-          "line": 7269,
+          "heading_line": 7271,
+          "line": 7273,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41624,8 +41624,8 @@
         "source_location": {
           "heading": "UF-103 - Browser Operational Attribution Without Synthetic Usage",
           "heading_level": 3,
-          "heading_line": 7222,
-          "line": 7224,
+          "heading_line": 7226,
+          "line": 7228,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41635,8 +41635,8 @@
         "source_location": {
           "heading": "UF-104 - Pre-Start Run Estimate",
           "heading_level": 3,
-          "heading_line": 7327,
-          "line": 7329,
+          "heading_line": 7331,
+          "line": 7333,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41646,8 +41646,8 @@
         "source_location": {
           "heading": "UF-105 - Live Run Cost From The Run Group",
           "heading_level": 3,
-          "heading_line": 7370,
-          "line": 7372,
+          "heading_line": 7374,
+          "line": 7376,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41657,8 +41657,8 @@
         "source_location": {
           "heading": "UF-106 - Live Run Cost Against The Run's Effective Limit",
           "heading_level": 3,
-          "heading_line": 7408,
-          "line": 7410,
+          "heading_line": 7412,
+          "line": 7414,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41668,8 +41668,8 @@
         "source_location": {
           "heading": "UF-107 - Redesigned Usage Page: One Provider Catalog, Every Account, Accounts In Place, Honest Pace And Live Readings",
           "heading_level": 3,
-          "heading_line": 7454,
-          "line": 7456,
+          "heading_line": 7458,
+          "line": 7460,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41679,8 +41679,8 @@
         "source_location": {
           "heading": "UF-108 - Usage Loads From Rollups And Keeps Its Daily Totals",
           "heading_level": 3,
-          "heading_line": 7696,
-          "line": 7698,
+          "heading_line": 7700,
+          "line": 7702,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -48063,9 +48063,29 @@
         "source_path": "Plans/Contracts_V0.md"
       },
       {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Media_Generation_and_Capabilities.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/settings_system_contracts.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/shared_runtime_contracts.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/storage-plan.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/usage-feature.md"
+      },
+      {
         "edition_sha256": "dfe8cd1f8d9f413e23da0bfc0201368b5a8db15cb71b2ed6279237486826ced8",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "5d46e11fd18f19d346f9c0a34383447e78e54000217676338f4ea1bae98dfcca"
+        "recomputed_sha256": "7e58cc505cc5350939e7929ff3e11d8a7a2f10a2bd2b64f2fa7977a4dbec1524"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -48093,7 +48113,12 @@
         "event_type": "attempt.completed",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48101,7 +48126,48 @@
         "event_type": "attempt.started",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "auth.github.device_code.issued",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "auth.github.disconnected",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "auth.github.failed",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "auth.github.token.polling",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48113,8 +48179,11 @@
           "closed_payload_schema",
           "scope_identity",
           "replay_idempotency",
+          "retention",
           "redaction_custody",
           "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
           "positive_negative_oracles"
         ]
       },
@@ -48125,6 +48194,9 @@
           "producer",
           "closed_payload_schema",
           "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
       },
@@ -48134,6 +48206,9 @@
         "non_pass": [
           "producer",
           "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
       },
@@ -48144,6 +48219,9 @@
           "producer",
           "closed_payload_schema",
           "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
       },
@@ -48154,6 +48232,9 @@
           "producer",
           "closed_payload_schema",
           "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
       },
@@ -48164,7 +48245,106 @@
           "producer",
           "closed_payload_schema",
           "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
           "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "coordination.agent_aborted",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "coordination.agent_crashed",
+        "non_pass": [
+          "owner_doc",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "coordination.agent_file_ownership_updated",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "coordination.agent_operation_updated",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "coordination.agent_status_updated",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "coordination.agent_unregistered",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
         ]
       },
       {
@@ -48176,6 +48356,7 @@
           "closed_payload_schema",
           "scope_identity",
           "replay_idempotency",
+          "retention",
           "redaction_custody",
           "transitions",
           "consumers_checkpoints",
@@ -48191,6 +48372,7 @@
           "closed_payload_schema",
           "scope_identity",
           "replay_idempotency",
+          "retention",
           "redaction_custody",
           "transitions",
           "consumers_checkpoints",
@@ -48339,7 +48521,24 @@
         "non_pass": [
           "closed_payload_schema",
           "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "consumers_checkpoints",
           "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "memory.prune_archive.completed",
+        "non_pass": [
+          "retention"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "memory.prune_archive.started",
+        "non_pass": [
+          "retention"
         ]
       },
       {
@@ -48347,7 +48546,12 @@
         "event_type": "node.blocked",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48355,7 +48559,12 @@
         "event_type": "node.completed",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48363,7 +48572,12 @@
         "event_type": "node.started",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48371,7 +48585,56 @@
         "event_type": "node.unblocked",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "persona.deleted",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "persona.exported",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "persona.imported",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "persona.selected",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "persona.updated",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48379,7 +48642,11 @@
         "event_type": "plan.decomposition_degraded",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48401,10 +48668,78 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
+        "event_type": "plugin.hook.error",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "plugin.hook.invoked",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "plugin.load_failed",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "plugin.loaded",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "plugin.permission.override",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "plugin.tool.collision",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "plugin.tool.registered",
+        "non_pass": [
+          "scope_identity",
+          "redaction_custody",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
         "event_type": "remediation.resolved",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48412,7 +48747,12 @@
         "event_type": "remediation.spawned",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48420,7 +48760,12 @@
         "event_type": "run.completed",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48445,7 +48790,12 @@
         "event_type": "run.graph_integrity_failed",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48453,7 +48803,12 @@
         "event_type": "run.node_backoff_expired",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48461,7 +48816,12 @@
         "event_type": "run.node_backoff_started",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48469,7 +48829,12 @@
         "event_type": "run.node_ready",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48477,7 +48842,12 @@
         "event_type": "run.node_retry_scheduled",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48485,7 +48855,12 @@
         "event_type": "scheduler.pass",
         "non_pass": [
           "owner_doc",
-          "closed_payload_schema"
+          "closed_payload_schema",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
         ]
       },
       {
@@ -48683,9 +49058,13 @@
         ]
       },
       {
-        "count": 465,
+        "count": 1238,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "active_generation.v1"
+          },
           {
             "detail": "stale pin: Plans/Contracts_V0.md",
             "exact_token": "all_writers.v8"
@@ -48699,72 +49078,68 @@
             "exact_token": "application.v1"
           },
           {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "application_automation_pause.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Media_Generation_and_Capabilities.md",
+            "exact_token": "artifact.tmp"
+          },
+          {
             "detail": "stale pin: Plans/Contracts_V0.md",
             "exact_token": "assistant.multi_agent.chat_room.pause_between_rounds"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "backend.detect"
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_chat.restore_point_application.v1"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "before.tool_use_id"
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_chat.restore_point_corruption.v1"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "before.web_request"
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_memory.redb"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "browser_event_payloads.schema.json"
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_memory_derived.redb"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "canonical_record.v1"
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_cancel_result.application.v1"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.browser.focus_browser_tab"
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_cancel_result.v1"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.chat.archive"
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_document_revision.application.v1"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.chat.memory.prune_archive"
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_record.application.v1"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.chat.open_working_notebook"
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_record.v1"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.editor.close_tab"
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_run.application.v1"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.jujutsu.git.clone"
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_plan_run.v1"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.nav"
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_turn_stop_outcome.v1"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.panel_tab.close"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.panel_tab.rename"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.project.add_existing"
-          },
-          {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "cmd.project.new_local"
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "auth_github_authenticated_operation.v1"
           }
         ]
       },

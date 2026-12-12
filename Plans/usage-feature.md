@@ -6761,6 +6761,10 @@ Rejected unauthenticated or rate-limited public ingress receives only the bounde
 
 ContractRef: ContractName:Plans/Shared_Integration_Runtime.md, SchemaID:pm.full_thread_runtime.contracts.v1, SchemaID:pm.usage_record.v1
 
+| Schema-id gap | Status |
+|---|---|
+| `SCHEMAID-GAP-USAGE-RECORD-V1`: no schema file defines `pm.usage_record.v1`, the UF-085 UsageRecord. The closed `usage.event@1.0.0` payload (`Plans/dt_event_contracts.schema.json#/$defs/usage_event`, `pm.event_payload.usage_event.v1`, CV-614) carries UsageRecord fields, but one `usage_record_id` spans several events whose adjustments replace earlier contributions, so that payload is not the record schema and the reference is not rewritten to it. | Open. No new schema is written in this batch (decisions lead ruling 788a, 2026-12-11). |
+
 ### UF-097 - Full-Thread Usage Projection And Attempt Continuity
 
 ```yaml

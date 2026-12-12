@@ -13307,7 +13307,7 @@
         "Plans/usage-feature.md",
         "future provider/model capability matrix"
       ],
-      "line_count": 6991,
+      "line_count": 6995,
       "path": "Plans/Media_Generation_and_Capabilities.md",
       "plan_unit_count": 101,
       "plan_unit_ids": [
@@ -13440,7 +13440,7 @@
         "p1_security_release_supply_chain_hardening",
         "retired_gemini_cli_nanobanana_resurrection"
       ],
-      "sha256": "78bd0d23abaac26fc8d5eb273ea44bbd097520c33122dd7f2ed2f60d1eaaec9a",
+      "sha256": "92ea02c836f458e9005de329c7e816d75478eeb505192292443dd58cdeebc359",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 101
@@ -22765,7 +22765,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+      "sha256": "8c22712cf467c21adf2b3abb3f65b94d21e421eb74594cc91e5862b99c3133f7",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -24524,7 +24524,7 @@
         "Plans/usage_run_estimate_contracts.schema.json",
         "future usage events"
       ],
-      "line_count": 7757,
+      "line_count": 7761,
       "path": "Plans/usage-feature.md",
       "plan_unit_count": 108,
       "plan_unit_ids": [
@@ -24679,7 +24679,7 @@
         "usage_workspace_state_orphan_or_preview_persistence",
         "vision_usage_attribution_gap"
       ],
-      "sha256": "bf8cb3f0a1e2fdf2306f99b4e5164396b5f6df024cccee1dd46e93ef0c92ffe8",
+      "sha256": "1aca7bef6195f2a0cdd5412e6f46a8fcbc7edbaed094f977f851e08c8d04b273",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 108
@@ -25408,7 +25408,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-12T00:39:13Z",
+  "generated_at_utc": "2026-12-12T00:45:27Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

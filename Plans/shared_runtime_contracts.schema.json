@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://puppetmaster.local/schemas/shared_runtime/1.0.0/shared_runtime_contracts.schema.json",
+  "x-schema-id": "pm.shared_runtime.contracts.v1",
   "title": "Puppet Master Shared Integration Runtime contracts",
   "description": "Closed pre-build shared-runtime value envelopes. These schemas define durable data and transition invariants only; they do not implement handlers, confer Event Authority, authorize WorkNodes, or certify runtime behavior.",
   "oneOf": [
