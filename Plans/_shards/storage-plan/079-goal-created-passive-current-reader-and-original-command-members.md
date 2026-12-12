@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L30376-L30622
+Source lines: L30377-L30672
 
-Source SHA256: `18dd979f49e7ab4e8920af402f7ebf9aeaaa6dd8aebe2e8af39461b1e40a1ce0`
+Source SHA256: `68ce970700f8fe23f7aed2ad66880d31c7f442942cb448a624c09c96548b063b`
 
 ---
 
@@ -147,29 +147,36 @@ unit_type: schema_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: |-
-  Newly authored canon-row owner for ruling F4-210: the closed reader shapes of Plans/goal_created_reader_contracts.schema.json that SP-298 binds without their content. This unit owns all thirteen $defs and the seven /oneOf formats; encoding, numeric ranges, budget bounds and every owner/publication rule stay in SP-298.
+  Newly authored canon-row owner for ruling F4-210: the closed reader shapes of Plans/goal_created_reader_contracts.schema.json that SP-298 binds without their content. This unit owns all thirteen $defs, the seven /oneOf formats and the closed const/enum values stated below; encoding, numeric ranges, budget bounds and every owner/publication rule stay in SP-298.
   The schema's canonical root $id is https://puppetmaster.local/schemas/goal_created_reader/1.0.0/schema.json and its $schema is https://json-schema.org/draft/2020-12/schema.
   /oneOf lists, in order, ReadRequestV1, ReadPageV1, ReadFailureV1, PrivateGoalCreatedCursorV1, MemberRequestV1, MemberSuccessV1, MemberFailureV1. The complete $defs set is ReadRequestV1, BudgetV1, ReadPageV1, ObservationV1, ReadFailureV1, PrivateGoalCreatedCursorV1, IssuedPrivateGoalCreatedCursorV1, OpaqueCursorV1, SP278ReadToken, SP278WholeLastFrame, MemberRequestV1, MemberSuccessV1, MemberFailureV1.
   ReadRequestV1 requires reader_binding, storage_instance_id, project_id, budget, cursor.
   BudgetV1 requires max_observations, max_examined_frames, max_source_bytes, max_decoded_value_bytes, max_response_bytes.
   ReadPageV1 requires reader_binding, storage_instance_id, project_id, observations, scan_complete, source_health, stop_reason, next_cursor, action_authority.
+  ReadPageV1 closes source_health to healthy or degraded and stop_reason to captured_boundary, observation_limit, frame_limit, source_byte_limit, decoded_value_byte_limit or response_byte_limit; scan_complete true fixes stop_reason to the const captured_boundary, and scan_complete false restricts it to the other five.
   ObservationV1 requires event_id, sequence_id, payload_schema_id, project_id, goal_id, thread_id, occurred_at_utc, creation_goal_revision.
+  ObservationV1 closes payload_schema_id to pm.goal_runtime_event.goal_created.schema.v2 or pm.goal_runtime_event.goal_created.schema.v3, and the v3 value requires creation_goal_revision 1.
   ReadFailureV1 requires reader_binding, storage_instance_id, project_id, status, reason, action_authority.
+  ReadFailureV1 closes reason to invalid_request, invalid_budget, invalid_cursor, permission_denied, reader_unavailable, cursor_unavailable, stale_cursor, budget_too_small, resource_unavailable, source_unavailable, unsupported_payload or original_value_proof_unavailable.
   PrivateGoalCreatedCursorV1 requires format_tag, reader_binding, contract_version, storage_instance_id, project_id, budget, installed_reader_map_sha256, route_contract_sha256, sp278_read_token, captured_source_last_frame, last_scanned_frame, last_scanned_source_value_sha256.
+  PrivateGoalCreatedCursorV1 fixes format_tag to the const pm.goal.created.cursor.v1.
   IssuedPrivateGoalCreatedCursorV1 declares no required list of its own.
   OpaqueCursorV1 declares no required list of its own.
   SP278ReadToken requires storage_instance_id, checkpoint_key, checkpoint_ref, generation_id, generation_anchor_sha256, frontier_revision, frontier_sha256, index_dataset_name, source_selection, redb_snapshot_id.
-  SP278WholeLastFrame declares no required list of its own.
+  SP278ReadToken's source_selection fixes current_ref to the const storage/seglog/CURRENT and manifest_ref to the const storage/seglog/manifest.v1.msgpack.
+  SP278WholeLastFrame is either null or an object requiring segment_generation, segment_name, byte_offset, frame_end_offset, last_sequence_id, last_event_id.
   MemberRequestV1 requires reader_binding, storage_instance_id, project_id, thread_id, command_instance_id, member_ref.
   MemberSuccessV1 requires status, member_ref, value, action_authority.
+  MemberSuccessV1 fixes status to the const resolved.
   MemberFailureV1 requires status, member_ref, reason, action_authority.
-  Every shape name, format and required entry above is copied from Plans/goal_created_reader_contracts.schema.json at /$defs and /oneOf; the unit adds no field the schema does not hold.
+  MemberFailureV1 closes reason to invalid_request, permission_denied, reader_unavailable, row_unavailable, member_pending, member_unavailable or invalid_original_custody.
+  Every shape name, format, required entry and closed value above is copied from Plans/goal_created_reader_contracts.schema.json at /$defs and /oneOf; the unit adds no field or value the schema does not hold.
 gui_related: false
 gui_classification_reason: Defines internal passive read formats without visual presentation.
 depends_on: [SP-278, SP-294]
 unblocks: [SP-298]
 acceptance_criteria:
-  - Every closed reader shape, its exact required list and all seven /oneOf formats are carried unchanged from the schema.
+  - Every closed reader shape, its exact required list, every closed const/enum value and all seven /oneOf formats are carried unchanged from the schema.
 negative_constraints:
   - Do not restate encodings, numeric ranges, budget bounds or any owner/publication rule owned by SP-298.
   - Do not grant Goal mutation, source issuance, event append, checkpoint publication or action authority from these shapes.
@@ -221,6 +228,16 @@ preserved_exact_tokens:
 - "stop_reason"
 - "next_cursor"
 - "action_authority"
+- "healthy"
+- "degraded"
+- "captured_boundary"
+- "observation_limit"
+- "frame_limit"
+- "source_byte_limit"
+- "decoded_value_byte_limit"
+- "response_byte_limit"
+- "true"
+- "false"
 - "event_id"
 - "sequence_id"
 - "payload_schema_id"
@@ -228,9 +245,25 @@ preserved_exact_tokens:
 - "thread_id"
 - "occurred_at_utc"
 - "creation_goal_revision"
+- "pm.goal_runtime_event.goal_created.schema.v2"
+- "pm.goal_runtime_event.goal_created.schema.v3"
+- "1"
 - "status"
 - "reason"
+- "invalid_request"
+- "invalid_budget"
+- "invalid_cursor"
+- "permission_denied"
+- "reader_unavailable"
+- "cursor_unavailable"
+- "stale_cursor"
+- "budget_too_small"
+- "resource_unavailable"
+- "source_unavailable"
+- "unsupported_payload"
+- "original_value_proof_unavailable"
 - "format_tag"
+- "pm.goal.created.cursor.v1"
 - "contract_version"
 - "installed_reader_map_sha256"
 - "route_contract_sha256"
@@ -247,9 +280,25 @@ preserved_exact_tokens:
 - "index_dataset_name"
 - "source_selection"
 - "redb_snapshot_id"
+- "current_ref"
+- "storage/seglog/CURRENT"
+- "manifest_ref"
+- "storage/seglog/manifest.v1.msgpack"
+- "null"
+- "segment_generation"
+- "segment_name"
+- "byte_offset"
+- "frame_end_offset"
+- "last_sequence_id"
+- "last_event_id"
 - "command_instance_id"
 - "member_ref"
 - "value"
+- "resolved"
+- "row_unavailable"
+- "member_pending"
+- "member_unavailable"
+- "invalid_original_custody"
 ```
 
 ContractRef: ContractName:Plans/goal_created_reader_contracts.schema.json, ContractName:Plans/storage-plan.md#SP-298
