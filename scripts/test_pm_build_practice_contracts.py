@@ -81,6 +81,11 @@ class Handoff(unittest.TestCase):
         }
         self.assertTrue(self.receipt_issues())
         self.receipt["cleanup_receipt_ref"] = "retained"
+        self.assertTrue(self.receipt_issues())
+        self.receipt["host"]["host_requirement_shape"] = {"kind": "container"}
+        self.assertEqual(self.receipt_issues(), [])
+        del self.receipt["host"]["host_requirement_shape"]
+        self.receipt["host"]["host_profile_id"] = "linux-v2"
         before = deepcopy(self.receipt)
         self.assertEqual(self.receipt_issues(), [])
         self.assertEqual(self.receipt, before)
@@ -217,6 +222,161 @@ class Handoff(unittest.TestCase):
         second["check_id"] = other["check_id"]
         self.refresh()
         self.assertIn("more than once", str(self.check_batch()))
+
+    def test_incomplete_approval_inputs_are_diagnosed(self):
+        for fields in (("items",), ("features",), ("units",), ("plan_snapshot_ref",),
+                       ("items", "read-note", "binding"), ("units", "read", "ordering", "depends_on"),
+                       ("units", "read", "feature_folder"), ("features", "notes", "journey_item_ref")):
+            with self.subTest(path=fields):
+                self.setUp()
+                owner = self.source
+                for field in fields[:-1]:
+                    owner = owner[field]
+                del owner[fields[-1]]
+                self.assertTrue(self.prove())
+
+    def test_auditor_note_does_not_invent_a_still_works_requirement(self):
+        del self.source["items"]["read-note"]["binding"]["still_works"]
+        self.refresh()
+        self.assertEqual(self.prove(), [])
+        self.entries[0]["still_works"] = "invented"
+        self.assertTrue(self.check_batch())
+
+    def test_existing_oracle_has_reused_provenance(self):
+        binding = self.read["test_binding"]
+        self.assertIn("oracle:read", binding["reused_test_ids"])
+        self.assertEqual(self.prove(), [])
+        binding["reused_test_ids"].clear()
+        binding["generated_test_ids"].append("oracle:read")
+        self.assertTrue(self.check_batch())
+
+    def make_exception(self):
+        item = self.source["items"]["read-note"]
+        item["binding"] = {
+            "check_id": "check:read-note", "acceptance_item_ref": "read-note", "approved_item_ref": "pack:save-v3/read-note",
+            "surface": "notes show", "not_run_ref": "record:unreachable", "blocker_ref": "capability:read",
+            "testing_policy_override_ref": "exception:read",
+        }
+        override = {
+            "project_ref": "proj-notes", "plan_snapshot_ref": "pack:save-v3", "worknode_ref": "read",
+            "source_plan_unit_ids": ["notes-read"], "acceptance_item_ref": "read-note", "surface": "notes show",
+            "capability_ref": "capability:read", "not_run_ref": "record:unreachable",
+            "reason": "no display", "risk": "display behavior unverified", "approved_by_user": True,
+            "approver_ref": "operator:1", "approved_at_utc": "2025-12-31T12:45:00Z",
+            "evidence_refs": ["receipt:consent"], "redaction_profile_ref": "local",
+            "expires_at_utc": "2026-01-03T12:45:00Z", "status": "active",
+        }
+        self.source["testing_policy_overrides"]["exception:read"] = override
+        self.refresh()
+        return override
+
+    def disposition(self):
+        return V.project_bound_exception(SCHEMA, list(self.requests.values()), self.source, "read", self.builds,
+                                         [(self.receipt, self.approval)])
+
+    def test_override_releases_only_the_named_block(self):
+        self.make_exception()
+        self.assertEqual(self.read["status"], "accepted_by_executor")
+        self.assertEqual(self.prove(), [])
+        self.assertIsNone(self.disposition())
+        self.builds["read"].update(status="completed", completion={
+            "status": "completed", "receipt_ref": "complete:read", "worknode_ref": "read",
+            "build_ref": "read-v4", "output_ref": "read-output-4", "sequence": 24})
+        result = self.disposition()
+        self.assertEqual(result, {"disposition": "completed_with_approved_verification_exception",
+                                  "not_run": {"read-note": "exception:read"}, "proven": ["save-and-reopen"]})
+        self.read["blocker_refs"] = ["other-item"]
+        self.assertIsNone(self.disposition())
+        self.read["blocker_refs"] = []
+        self.receipt["check_execution"]["acceptance_item_ref"] = "read-note"
+        self.assertTrue(self.prove())
+        self.assertIsNone(self.disposition())
+
+    def test_policy_reopen_and_approval_provenance(self):
+        for key, wrong in [
+            ("project_ref", "another"), ("plan_snapshot_ref", "old"), ("worknode_ref", "store"),
+            ("source_plan_unit_ids", ["notes-store"]), ("acceptance_item_ref", "save-note"),
+            ("surface", "another"), ("not_run_ref", "other"), ("capability_ref", "other"), ("reason", ""),
+            ("risk", ""), ("approved_by_user", 1), ("approver_ref", ""), ("evidence_refs", []),
+            ("redaction_profile_ref", " "), ("approved_at_utc", "2027-01-01T00:00:00Z"),
+            ("expires_at_utc", "2026-01-01T00:00:05Z"), ("status", "reopened"),
+        ]:
+            with self.subTest(key=key):
+                self.make_exception()[key] = wrong
+                self.assertTrue(self.prove())
+        override = self.make_exception()
+        del override["expires_at_utc"]
+        self.assertTrue(self.prove())
+        override["reopen_condition_ref"] = "available:display"
+        self.assertEqual(self.prove(), [])
+        self.source["testing_policy_overrides"].clear()
+        self.assertTrue(self.prove())
+
+    def test_program_and_harness_identity_recomputed(self):
+        for field, wrong in (("check_sha256", "d" * 64), ("harness_ref", "alternate"),
+                             ("harness_sha256", "e" * 64), ("helper_refs", []),
+                             ("helper_refs", [{"ref": "notes-export-1", "sha256": "0" * 64}])):
+            with self.subTest(field=field):
+                self.setUp()
+                run = self.receipt["check_execution"]
+                self.approval["execution_inputs"][field] = wrong
+                self.assertTrue(self.prove())
+                run["execution_inputs"][field] = wrong
+                self.assertTrue(self.prove())
+
+    def test_acceptance_cannot_float_across_builds(self):
+        for scope, key, value in [
+            ("approval", "baseline_ref", "baseline-0"), ("approval", "accepted_sequence", 8),
+            ("approval", "accepted_sequence", True), ("approval", "accepted_sequence", 1),
+            ("approval", "driver_proof_ref", "old"), ("read", "driver_proof", None),
+            ("driver", "sequence", 5), ("driver", "proof_ref", "probe:2"), ("driver", "passed", False),
+            ("driver", "command", "another"), ("read", "status", "provisional"),
+            ("store", "status", "provisional"), ("store", "started_sequence", 4),
+            ("store", "completion", None), ("completed", "sequence", 9), ("completed", "sequence", 21),
+            ("completed", "build_ref", "store-v1"), ("completed", "status", "provisional"),
+            ("completed", "worknode_ref", "read"), ("completed", "output_ref", "stale"),
+            ("completed", "receipt_ref", "changed"), ("execution", "replay_sequence", 15),
+            ("execution", "baseline_ref", "foreign"), ("execution", "driver_proof_ref", "other"),
+        ]:
+            with self.subTest(scope=scope, key=key, value=value):
+                self.setUp()
+                target = {**self.builds, "approval": self.approval, "driver": self.builds["read"]["driver_proof"],
+                          "completed": self.builds["store"]["completion"], "execution": self.receipt["check_execution"]}
+                target[scope][key] = value
+                self.assertTrue(self.prove())
+
+    def test_driver_built_first_with_independent_completed_proof(self):
+        units = self.source["units"]
+        units["read"]["unit_stage_card"]["driver"] = {
+            "kind": "prerequisite", "command": "notes --local", "driver_request_ref": "store"}
+        units["store"]["unit_stage_card"]["driver"] = {"kind": "driver_unit", "command": "notes --local"}
+        self.refresh()
+        self.builds["store"]["driver_proof"].update(sequence=11, build_ref="store-v3")
+        self.assertTrue(self.prove())
+        self.approval["accepted_sequence"] = 13
+        self.assertEqual(self.prove(), [])
+        self.builds["store"]["driver_proof"]["build_ref"] = "store-v2"
+        self.assertTrue(self.prove())
+
+    def test_counts_and_failure_evidence(self):
+        self.receipt["passed_count"] = 1
+        self.assertTrue(self.prove())
+        self.receipt["passed_count"] = 2
+        self.receipt["failure_refs"] = ["failure:export"]
+        self.assertTrue(self.prove())
+
+    def test_preserves_all_run_statuses_at_three_levels(self):
+        statuses = ["queued", "running", "passed", "failed", "blocked", "skipped", "inconclusive", "cancelled"]
+        runs = [("read", dict(self.receipt, receipt_id=f"r{i}", test_run_id=f"t{i}", status=s))
+                for i, s in enumerate(statuses)]
+        result = V.PRACTICES.project_statuses(self.source, [*runs, runs[0]])
+        for level in (result["units"]["read"], result["features"]["notes"], result["summary"]):
+            self.assertEqual([r["status"] for r in level], statuses)
+            self.assertEqual(sum(r["status"] == "passed" for r in level), 1)
+        with self.assertRaises(ValueError):
+            V.PRACTICES.project_statuses(self.source, [*runs, ("store", runs[0][1])])
+        with self.assertRaises(ValueError):
+            V.PRACTICES.project_statuses(self.source, [*runs, ("read", dict(runs[0][1], status="passed"))])
 
 
 if __name__ == "__main__":

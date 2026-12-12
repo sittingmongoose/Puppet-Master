@@ -1595,7 +1595,8 @@
         "silencing_switch_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
         "heavier_testing_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
         "rule_fixture_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
-        "recording_recipe_ref": {"$ref": "#/$defs/binding_text"}
+        "recording_recipe_ref": {"$ref": "#/$defs/binding_text"},
+        "reused_oracle_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true}
       }
     },
     "approved_expectation": {
@@ -1648,7 +1649,6 @@
         "action",
         "inputs",
         "expected_result",
-        "still_works",
         "completion_command",
         "required_artifact",
         "test_id",
@@ -1694,7 +1694,8 @@
         "surface": {"$ref": "#/$defs/binding_text"},
         "not_run_ref": {"$ref": "#/$defs/binding_text"},
         "blocker_ref": {"$ref": "#/$defs/binding_text"},
-        "journey": {"$ref": "#/$defs/journey_assignment"}
+        "journey": {"$ref": "#/$defs/journey_assignment"},
+        "testing_policy_override_ref": {"$ref": "#/$defs/binding_text"}
       }
     },
     "receipt_host": {
@@ -1727,18 +1728,46 @@
         "host_instance_id": {"$ref": "#/$defs/binding_text"},
         "host_assignment_ref": {"$ref": "#/$defs/binding_text"},
         "host_assignment_id": {"$ref": "#/$defs/binding_text"},
-        "compose_scenario_ref": {"$ref": "#/$defs/binding_text"}
+        "compose_scenario_ref": {"$ref": "#/$defs/binding_text"},
+        "host_profile_id": {"$ref": "#/$defs/binding_text"},
+        "host_requirement_shape": {"type": "object", "minProperties": 1}
       },
       "allOf": [
         {"anyOf": [{"required": ["host_instance_ref"]}, {"required": ["host_instance_id"]}]},
-        {"anyOf": [{"required": ["host_assignment_ref"]}, {"required": ["host_assignment_id"]}]}
+        {"anyOf": [{"required": ["host_assignment_ref"]}, {"required": ["host_assignment_id"]}]},
+        {"anyOf": [{"required": ["host_profile_id"]}, {"required": ["host_requirement_shape"]}]}
       ]
     },
     "joined_request_output": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["worknode_ref", "output_ref"],
-      "properties": {"worknode_ref": {"$ref": "#/$defs/binding_text"}, "output_ref": {"$ref": "#/$defs/binding_text"}}
+      "required": ["worknode_ref", "output_ref", "build_ref", "completion_receipt_ref"],
+      "properties": {
+        "worknode_ref": {"$ref": "#/$defs/binding_text"},
+        "output_ref": {"$ref": "#/$defs/binding_text"},
+        "build_ref": {"$ref": "#/$defs/binding_text"},
+        "completion_receipt_ref": {"$ref": "#/$defs/binding_text"}
+      }
+    },
+    "execution_inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["check_sha256", "harness_ref", "harness_sha256", "helper_refs"],
+      "properties": {
+        "check_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "harness_ref": {"$ref": "#/$defs/binding_text"},
+        "harness_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "helper_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ref", "sha256"],
+            "properties": {"ref": {"$ref": "#/$defs/binding_text"}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+          },
+          "uniqueItems": true
+        }
+      }
     },
     "observed_result": {
       "type": "object",
@@ -1764,6 +1793,10 @@
         "accepted_check_sha256",
         "session_ref",
         "build_ref",
+        "execution_inputs",
+        "replay_sequence",
+        "baseline_ref",
+        "driver_proof_ref",
         "joined_outputs",
         "observations"
       ],
@@ -1775,6 +1808,10 @@
         "accepted_check_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
         "session_ref": {"$ref": "#/$defs/binding_text"},
         "build_ref": {"$ref": "#/$defs/binding_text"},
+        "execution_inputs": {"$ref": "#/$defs/execution_inputs"},
+        "replay_sequence": {"type": "integer", "minimum": 0},
+        "baseline_ref": {"$ref": "#/$defs/binding_text"},
+        "driver_proof_ref": {"oneOf": [{"$ref": "#/$defs/binding_text"}, {"type": "null"}]},
         "joined_outputs": {"type": "array", "items": {"$ref": "#/$defs/joined_request_output"}, "uniqueItems": true},
         "observations": {"type": "array", "items": {"$ref": "#/$defs/observed_result"}, "uniqueItems": true}
       }

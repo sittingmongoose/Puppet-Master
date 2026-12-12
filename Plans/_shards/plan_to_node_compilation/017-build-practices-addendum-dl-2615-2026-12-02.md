@@ -2,9 +2,9 @@
 
 Source: `Plans/Plan_To_Node_Compilation.md`
 
-Source lines: L2610-L2759
+Source lines: L2610-L2776
 
-Source SHA256: `7cc9fecfa702a687e54333c370e4b66e17add4445a294b99caae68f9c1aeafe8`
+Source SHA256: `6b604bb1783a0e18885a7f5807ed973acb8e504f68b5b40bc41162f756eb2afc`
 
 ---
 
@@ -36,7 +36,8 @@ canonical_text: >-
   expected result from the approved Result and Second look, the completion command and the required artifact.
   An observed outcome cannot supply the expectation. Preserve generated_test_ids, reused_test_ids,
   completion_commands, browser_session_required, emulator_required, visual_evidence_required and
-  expected_artifacts. The tests PNC-038 binds for the same contracts keep their own entries. Its fixture
+  expected_artifacts. The tests PNC-038 binds for the same contracts keep their own entries. List
+  fixture IDs as generated tests and existing reused oracles as reused tests. Its fixture
   and recorded-gap companion remains a separate prerequisite wherever PNC-038 applies.
 
   A request is not ready while an acceptance item it proves has no bound check on the surface its Action names. A
@@ -84,32 +85,46 @@ canonical_text: >-
   the approved successor supplies real criteria. A test of a different item never releases that block.
 
   The request carries one logical check entry per assigned item in test_binding.check_entries. It preserves
-  Action and Still works, loop_kind, surface, inputs, expected_result (Result and Second look), completion_command,
-  required_artifact, test identity and oracle. Preserve the reason a changes check fails on the base or the broken
+  Action, any Still works line, loop_kind, surface, inputs, expected_result (Result and Second look), completion_command,
+  required_artifact, test identity and oracle. A missing Still works line is an Auditor note under PWIZ-113
+  and never a reason to block. Preserve the reason a changes check fails on the base or the broken
   copy that demonstrates a stays check can fail (PWIZ-124). If one check needs several observations, bind each
   additional one by its own ID under that entry, with its surface, inputs, expectation, oracle, test, command and
   evidence. Do not collapse equal outputs, discard a secondary surface or count a partial observation as the
   item's proof. Keep the generated and reused test IDs, commands and required artifacts in the enclosing binding
   in agreement. A PWIZ-117 not-run binding names the item, surface, plan record and blocker without inventing a
   passing run. If the surface becomes reachable, replace it through the ordinary acceptance route. An approved
-  ATS-005 exception preserves the not-run disposition and cannot stand in for passing evidence.
+  ATS-005 exception preserves the not-run disposition and cannot stand in for passing evidence. Resolve its
+  testing_policy_override_ref against current durable user approval for the exact scope. This permits the
+  remaining checks to run. When all other work is complete, project completed_with_approved_verification_exception,
+  never full certification. Expiry, withdrawal or a reopen condition requires a fresh determination.
 
   The independent check acceptance covers the exact check and the helpers and harness it uses. A changed proof
-  reopens acceptance. Where a check claims that one recorded fact decides the outcome, distinguish that fact
+  reopens acceptance. Bind the program and harness identities and digests and each helper identity and digest
+  to the entry. Recompute accepted_check_sha256 from the accepted binding and actual execution inputs at the
+  evidence join. Hash a JSON object with keys binding and execution_inputs. Use compact UTF-8 JSON, sort
+  object keys by Unicode code point, preserve arrays in order and leave non-ASCII characters unescaped.
+  The attempt records what the executor loaded. Treat a caller-supplied copy of the expected digest as
+  insufficient. Compare against the independent acceptance record. Check the pre-build baseline and the
+  coordinator's ordered events for driver proof, check acceptance, build start, final output, sibling completion
+  and replay. The driver unit's own checks need no earlier proof of that driver. Where a check claims
+  that one recorded fact decides the outcome, distinguish that fact
   from a duplicate in the setup and vary it independently with other applicable facts fixed. Keep the matching
   working case and the plan's joint cases. Check the observable effect and Second look. An imported binding needs the
   same approved source, complete observations and independent acceptance before it can count. Static fixtures and old result summaries cannot establish that the behaviour ran.
 
   For a journey spanning multiple requests, a fresh Verifier session that built none of the feature's units
   performs PWIZ-125's replay on the designated request after the final outputs are joined. Check the journey
-  ID, final build and every completed sibling output against their independent records. A sibling cannot wait
+  ID, final build and every completed sibling output against their independent records. Bind every joined
+  sibling's final build, output and completion receipt. Provisional outputs cannot count. A sibling cannot wait
   on this journey. The Verifier may record the corresponding check as inapplicable only after confirming the
   plan declines the layout, the feature has no journey, or the accepted graph binds that journey elsewhere,
   as appropriate for the check. This records no test run. An applicable check that could not run remains
   a blocking non-pass for normal progression. A journey merged into one request follows the ordinary check loop.
 
   Carry the complete TestRunReceipt (Plans/Automated_Testing_System.md#ATS-026) with its ATS-027 status through
-  Executor handoff and every projection. For a bound run, check_execution identifies the request, acceptance
+  Executor handoff and every projection. A containerized run carries the host profile ID or the required host
+  shape and the other conditional ATS-026 host fields. For a bound run, check_execution identifies the request, acceptance
   item, accepted check and revision, session, final build, observation evidence and any joined outputs. Check
   these against the accepted records. Preserve counts, artifacts and the cleanup or retention receipt on
   cancellation. Preserve the blocked reason and ordered allowed actions while blocked. Keep queued, running,
@@ -131,6 +146,8 @@ acceptance_criteria:
   - "A journey of a feature compiled into more than one request binds to one designated request ordered after every other request of the feature and counts only on a run against the joined final builds. It is in no other request's completion."
   - "Recheck the independent item and observation roster on restart or repair. Dropping a secondary surface, substituting an observed result or stripping the card fails certification."
   - "An inapplicable sibling replay records no test. The designated replay rejects a missing or stale joined output and any session that built a unit of the feature."
+  - "A changed check program, harness, helper, baseline, premature acceptance or provisional sibling output cannot satisfy the binding. A prerequisite driver is proven first."
+  - "A user-approved testing exception releases only the covered block. The other checks can run, the exception remains visible and the affected item never counts as passed."
   - "All eight ATS-027 statuses survive the handoff. Cancelled, failed, skipped, blocked and inconclusive remain distinct, and only an independently accepted check with complete evidence and passed status can count."
 validation_surfaces:
   - python3 scripts/pm-prd-planning-runtime-validate.py

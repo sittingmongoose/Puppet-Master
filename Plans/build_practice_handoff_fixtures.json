@@ -104,7 +104,10 @@
           "heavier_testing_refs": [
             "reopen-matrix"
           ],
-          "rule_fixture_refs": []
+          "rule_fixture_refs": [],
+          "reused_oracle_refs": [
+            "oracle:read"
+          ]
         },
         "ordering": {
           "build_phase": "features",
@@ -223,7 +226,10 @@
           }
         }
       }
-    }
+    },
+    "project_ref": "proj-notes",
+    "current_at_utc": "2026-01-01T00:00:05Z",
+    "testing_policy_overrides": {}
   },
   "request_template": {
     "objective": "Verify note persistence from the command line.",
@@ -296,7 +302,25 @@
       "builder_sessions": [
         "writer-A"
       ],
-      "target_ref": "store-v3"
+      "target_ref": "store-v3",
+      "status": "completed",
+      "baseline_ref": "baseline-1",
+      "started_sequence": 8,
+      "final_sequence": 10,
+      "driver_proof": {
+        "proof_ref": "probe:3",
+        "sequence": 2,
+        "command": "notes --local",
+        "passed": true
+      },
+      "completion": {
+        "worknode_ref": "store",
+        "receipt_ref": "finished:store-v3",
+        "build_ref": "store-v3",
+        "output_ref": "store-output-3",
+        "sequence": 12,
+        "status": "completed"
+      }
     },
     "read": {
       "build_ref": "read-v4",
@@ -304,7 +328,17 @@
       "builder_sessions": [
         "writer-B"
       ],
-      "target_ref": "read-v4"
+      "target_ref": "read-v4",
+      "status": "final",
+      "baseline_ref": "baseline-1",
+      "started_sequence": 15,
+      "final_sequence": 16,
+      "driver_proof": {
+        "proof_ref": "probe:3",
+        "sequence": 2,
+        "command": "notes --local",
+        "passed": true
+      }
     }
   },
   "acceptance": {
@@ -312,7 +346,7 @@
     "reviewer_session_ref": "reviewer",
     "accepted": true,
     "accepted_check_ref": "approval:journey",
-    "accepted_check_sha256": "780108b7925822c591fe835c921c7c8542c96ceac28d3d9fd8c980bfea07faf6",
+    "accepted_check_sha256": "84af89030e5692fd4b3ce760a953d49527d3c18b9e3179eba50f066abf14350d",
     "binding_sha256": "7efedce89352e007e49ee31006e4db42236332cd742f8bcb5838b4a602b18f26",
     "test_strategy_ref": "strategy:3",
     "automation_surface": "cli",
@@ -329,10 +363,20 @@
     "plan_snapshot_ref": "pack:save-v3",
     "worknode_ref": "read",
     "item_ref": "save-and-reopen",
-    "harness_ref": "notes-driver-3",
-    "helper_refs": [
-      "notes-export-1"
-    ]
+    "accepted_sequence": 5,
+    "baseline_ref": "baseline-1",
+    "driver_proof_ref": "probe:3",
+    "execution_inputs": {
+      "check_sha256": "2ca0bbe7ac6dbcb0a9e9c4bb0ce70029fac9ae4da3ec3a66cf289ac175f837f0",
+      "harness_ref": "notes-driver-3",
+      "harness_sha256": "ac5efb6b2b9058f7c94bfaf6d9080bb51b6170cad3efc46b237f3a60239ccde4",
+      "helper_refs": [
+        {
+          "ref": "notes-export-1",
+          "sha256": "53bb26eade0a9e63e22792634eae3b25e1fca98d1530d3c26bc08160dd632fe0"
+        }
+      ]
+    }
   },
   "receipt": {
     "test_level": "integration",
@@ -410,13 +454,15 @@
       "check_id": "check:save-and-reopen",
       "acceptance_item_ref": "save-and-reopen",
       "accepted_check_ref": "approval:journey",
-      "accepted_check_sha256": "780108b7925822c591fe835c921c7c8542c96ceac28d3d9fd8c980bfea07faf6",
+      "accepted_check_sha256": "84af89030e5692fd4b3ce760a953d49527d3c18b9e3179eba50f066abf14350d",
       "session_ref": "verifier",
       "build_ref": "read-v4",
       "joined_outputs": [
         {
           "worknode_ref": "store",
-          "output_ref": "store-output-3"
+          "output_ref": "store-output-3",
+          "completion_receipt_ref": "finished:store-v3",
+          "build_ref": "store-v3"
         }
       ],
       "observations": [
@@ -440,7 +486,21 @@
             "log:export"
           ]
         }
-      ]
+      ],
+      "driver_proof_ref": "probe:3",
+      "baseline_ref": "baseline-1",
+      "replay_sequence": 20,
+      "execution_inputs": {
+        "check_sha256": "2ca0bbe7ac6dbcb0a9e9c4bb0ce70029fac9ae4da3ec3a66cf289ac175f837f0",
+        "harness_ref": "notes-driver-3",
+        "harness_sha256": "ac5efb6b2b9058f7c94bfaf6d9080bb51b6170cad3efc46b237f3a60239ccde4",
+        "helper_refs": [
+          {
+            "ref": "notes-export-1",
+            "sha256": "53bb26eade0a9e63e22792634eae3b25e1fca98d1530d3c26bc08160dd632fe0"
+          }
+        ]
+      }
     }
   }
 }

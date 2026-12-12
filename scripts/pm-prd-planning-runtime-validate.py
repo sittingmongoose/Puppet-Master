@@ -563,6 +563,7 @@ def sample_build_requests(fixture: dict[str, Any]) -> dict[str, Any]:
         request["dependency_refs"] = list(request["ordering"]["depends_on"])
         binding = request["test_binding"]
         binding["generated_test_ids"] = list(spec["unit_stage_card"]["rule_fixture_refs"])
+        binding["reused_test_ids"] = list(spec["unit_stage_card"].get("reused_oracle_refs", []))
         binding["check_entries"] = []
         for item in source["items"].values():
             if item["worknode_ref"] != node:
@@ -570,8 +571,9 @@ def sample_build_requests(fixture: dict[str, Any]) -> dict[str, Any]:
             entry = deepcopy(item["binding"])
             binding["check_entries"].append(entry)
             if "not_run_ref" in entry:
-                request["status"] = "blocked"
-                request.setdefault("blocker_refs", []).append(entry["blocker_ref"])
+                if not PRACTICES.resolves_exception(source, request, entry):
+                    request["status"] = "blocked"
+                    request.setdefault("blocker_refs", []).append(entry["blocker_ref"])
                 continue
             for part in PRACTICES.observations(entry):
                 binding["generated_test_ids"].append(part["test_id"])
@@ -603,6 +605,44 @@ def validate_bound_run(schema, requests, source, receipt, acceptance, builds):
         return ["unknown executed item"]
     request = next(r for r in requests if r["unit_stage_card"]["worknode_ref"] == item["worknode_ref"])
     return PRACTICES.proof_errors(receipt, request, item["binding"], acceptance, builds)
+
+
+def project_bound_exception(schema, requests, source, node, builds, runs):
+    if validate_binding_set(schema, requests, source) or not PRACTICES.completed_build(builds.get(node), node):
+        return None
+    request = next((r for r in requests if r["unit_stage_card"]["worknode_ref"] == node), None)
+    if not request or request["status"] != "accepted_by_executor" or request.get("blocker_refs"):
+        return None
+    skipped = {}
+    required = set()
+    for entry in request["test_binding"]["check_entries"]:
+        item = entry["acceptance_item_ref"]
+        if "not_run_ref" in entry:
+            if not PRACTICES.resolves_exception(source, request, entry):
+                return None
+            skipped[item] = entry["testing_policy_override_ref"]
+        else:
+            required.add(item)
+    if not skipped:
+        return None
+    proven = set()
+    current = []
+    for receipt, approval in runs:
+        if validate_bound_run(schema, requests, source, receipt, approval, builds):
+            return None
+        execution = receipt["check_execution"]
+        if execution["worknode_ref"] != node:
+            return None
+        proven.add(execution["acceptance_item_ref"])
+        current.append((node, receipt))
+    if proven != required:
+        return None
+    try:
+        PRACTICES.project_statuses(source, current)
+    except ValueError:
+        return None
+    return {"disposition": "completed_with_approved_verification_exception",
+            "not_run": skipped, "proven": sorted(proven)}
 
 
 def validate_build_practices(contract: dict[str, Any]) -> list[dict[str, Any]]:
@@ -637,6 +677,9 @@ def validate_build_practices(contract: dict[str, Any]) -> list[dict[str, Any]]:
                                  "error": "missing_build_practice_rule", "detail": token})
 
     expect("assigned_checks_and_joined_build", prove())
+    note = deepcopy(fixture)
+    del note["source"]["items"]["read-note"]["binding"]["still_works"]
+    expect("auditor_note_only", validate_binding_set(schema, list(sample_build_requests(note).values()), note["source"]))
     expect("missing_sibling", prove(batch={"read": requests["read"]}), False)
     for field in ("unit_stage_card", "feature_folder"):
         bad = deepcopy(requests)
@@ -682,10 +725,13 @@ def validate_build_practices(contract: dict[str, Any]) -> list[dict[str, Any]]:
 
     statuses = ("queued", "running", "passed", "failed", "skipped", "cancelled", "blocked", "inconclusive")
     projections = []
+    current = []
     for status in statuses:
         run = deepcopy(receipt)
         run.pop("result")
         run["status"] = status
+        run["receipt_id"] = run["handoff"]["receipt"] = f"receipt:{status}"
+        run["test_run_id"] = f"run:{status}"
         if status not in ("passed", "failed", "skipped", "cancelled", "inconclusive"):
             run["ended_at_utc"] = None
         if status == "cancelled":
@@ -696,6 +742,7 @@ def validate_build_practices(contract: dict[str, Any]) -> list[dict[str, Any]]:
         if status in ("failed", "skipped"):
             run[status + "_count"] = 1
         expect("lossless_" + status, validate_handoff_fixture(schema, "test_run_receipt", run))
+        current.append(("read", deepcopy(run)))
         projected = PRACTICES.project_status(run)
         projections.append(projected["status"])
         if projected["terminal"] != (run["ended_at_utc"] is not None):
@@ -704,6 +751,10 @@ def validate_build_practices(contract: dict[str, Any]) -> list[dict[str, Any]]:
         if status != "passed":
             run["result"] = "pass"
             expect("misleading_pass_" + status, validate_handoff_fixture(schema, "test_run_receipt", run), False)
+    views = PRACTICES.project_statuses(source, current)
+    for rows in (views["units"]["read"], views["features"]["notes"], views["summary"]):
+        if tuple(row["status"] for row in rows) != statuses:
+            expect("status_rollup", ["status lost"])
     if tuple(projections) != statuses:
         expect("receipt_projection", ["status lost"])
     return failures
