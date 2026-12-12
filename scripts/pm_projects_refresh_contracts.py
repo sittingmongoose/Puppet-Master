@@ -19,6 +19,8 @@ from urllib.parse import urldefrag, urljoin
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+import pm_approval_scope_resources as shared_scope
+
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = (
     'Plans/assistant_chat_contract_fixtures.json',
@@ -178,14 +180,21 @@ class Corpus:
         if graph_path.exists():
             paths += [self.path(r['path']) for r in load(graph_path)['resources']]
         for path in dict.fromkeys(paths):
-            document = self.document(path.relative_to(self.root).as_posix())
-            if not isinstance(document, dict) or '$schema' not in document:
-                continue
-            resource = Resource.from_contents(document)
-            uris = ['https://puppetmaster.local/' + path.relative_to(self.root).as_posix()]
-            if document.get('$id'):
-                uris.append(document['$id'])
-            for uri in uris:
+            relative = path.relative_to(self.root).as_posix()
+            if relative == shared_scope.SHARED_PATH:
+                document = shared_scope.shared_document(self.root)
+                self.documents[relative] = document
+                named = shared_scope.shared_resources(self.root, document)
+            else:
+                document = self.document(relative)
+                if not isinstance(document, dict) or '$schema' not in document:
+                    continue
+                resource = Resource.from_contents(document)
+                uris = ['https://puppetmaster.local/' + relative]
+                if document.get('$id'):
+                    uris.append(document['$id'])
+                named = [(uri, resource) for uri in uris]
+            for uri, resource in named:
                 if uri in self.uri_paths and self.uri_paths[uri] != path:
                     raise ValueError('duplicate offline resource URI: ' + uri)
                 self.uri_paths[uri] = path

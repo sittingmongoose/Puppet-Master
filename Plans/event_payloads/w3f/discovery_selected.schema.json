@@ -285,13 +285,7 @@
     "approval_scope_key": {
       "anyOf": [
         {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
-          "not": {
-            "pattern": "[\r\n]"
-          }
+          "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
         },
         {
           "type": "null"

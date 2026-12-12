@@ -12,11 +12,15 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pm_approval_scope_resources as approval_scope  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +78,7 @@ def schema_failures(value: Any, definition_name: str, schema: dict[str, Any]) ->
     validator = Draft202012Validator(
         {**definition, "$defs": schema["$defs"]},
         format_checker=FormatChecker(),
+        registry=approval_scope.with_shared(),
     )
     return [
         {

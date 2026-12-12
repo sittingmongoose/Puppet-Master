@@ -436,7 +436,7 @@
         "invocation": {"$ref": "#/$defs/InvocationProvenance"},
         "invocation_ref": {"type": "string"},
         "tool_use_id": {"type": "string"},
-        "approval_scope_key": {"type": "string"},
+        "approval_scope_key": {"$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"},
         "denial_reason_code": {"type": "string"},
         "allowed_action_ids": {"type": "array", "items": {"type": "string"}},
         "headless_denied": {"type": "boolean"}

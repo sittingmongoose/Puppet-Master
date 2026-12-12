@@ -883,6 +883,7 @@ _AGGREGATE_NAME_TO_COMMAND = {
     "validate_gui_asset_policy": "validate-gui-asset-policy",
     "validate_web_capability_contracts": "validate-web-capability-contracts",
     "validate_new_contracts": "validate-new-contracts",
+    "validate_approval_scope_contracts": "validate-approval-scope-contracts",
     "validate_settings_layering": "validate-settings-layering",
     "validate_projects_refresh_contracts": "validate-projects-refresh-contracts",
     "validate_forge_backup_acceptance": "validate-forge-backup-acceptance",
@@ -947,6 +948,7 @@ _AGGREGATE_NAMES_WITH_TIMEOUT_ARG = {
     "validate_prd_planning_runtime_contracts",
     "prd_planning_runtime_contracts",
     "validate_new_contracts",
+    "validate_approval_scope_contracts",
     "validate_server_command_gap",
     "server_command_gap",
     "validate_forge_backup_acceptance",
@@ -1014,7 +1016,19 @@ def json_type_matches(instance: Any, expected: str) -> bool:
     return True
 
 
+def approval_scope_resources():
+    scripts_dir = str(Path(__file__).resolve().parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import pm_approval_scope_resources
+
+    return pm_approval_scope_resources
+
+
 def resolve_ref(ref: str, root_schema: dict[str, Any]) -> Any:
+    shared = approval_scope_resources()
+    if shared.is_shared_ref(ref):
+        return shared.external_target(ref)
     if not ref.startswith("#/"):
         raise ValueError(f"unsupported ref {ref}")
     target: Any = root_schema
@@ -1080,6 +1094,8 @@ def validate_schema(instance: Any, schema: Any, root_schema: dict[str, Any] | No
     if isinstance(instance, str):
         if "minLength" in schema and len(instance) < schema["minLength"]:
             errors.append(f"{path}: shorter than minLength {schema['minLength']}")
+        if "maxLength" in schema and len(instance) > schema["maxLength"]:
+            errors.append(f"{path}: longer than maxLength {schema['maxLength']}")
         if "pattern" in schema and not re.search(schema["pattern"], instance):
             errors.append(f"{path}: does not match pattern {schema['pattern']}")
         if schema.get("format") == "date-time" and not re.match(
@@ -7166,6 +7182,24 @@ def cmd_validate_new_contracts(args: argparse.Namespace) -> dict[str, Any]:
     )
 
 
+def cmd_validate_approval_scope_contracts(args: argparse.Namespace) -> dict[str, Any]:
+    validator = ROOT / "scripts" / "pm-approval-scope-contracts.py"
+    timeout_seconds = int(getattr(args, "subcheck_timeout_seconds", 0) or 0)
+    proc, timeout_report = run_validator_subprocess(
+        "validate-approval-scope-contracts",
+        [sys.executable, str(validator)],
+        timeout_seconds=timeout_seconds,
+        extra_failure_fields={"path": rel(validator)},
+    )
+    if timeout_report is not None:
+        return timeout_report
+    return parse_validator_json(
+        "validate-approval-scope-contracts",
+        proc,
+        extra_failure_fields={"path": rel(validator)},
+    )
+
+
 def cmd_validate_forge_backup_acceptance(args: argparse.Namespace) -> dict[str, Any]:
     """Validate exact packet acceptance custody without claiming scenario execution."""
     validator = ROOT / "scripts" / "pm-forge-backup-acceptance-verify.py"
@@ -7620,6 +7654,7 @@ def run_gates_check_specs(timeout_seconds: int) -> list[tuple[str, Any, argparse
         ("validate_plans_to_code_handoff_schema", cmd_validate_plans_to_code_handoff_schema, argparse.Namespace()),
         ("validate_prd_planning_runtime_contracts", cmd_validate_prd_planning_runtime_contracts, argparse.Namespace()),
         ("validate_new_contracts", cmd_validate_new_contracts, argparse.Namespace(subcheck_timeout_seconds=timeout_seconds)),
+        ("validate_approval_scope_contracts", cmd_validate_approval_scope_contracts, argparse.Namespace(subcheck_timeout_seconds=timeout_seconds)),
         ("validate_settings_layering", cmd_validate_settings_layering, argparse.Namespace(subcheck_timeout_seconds=timeout_seconds)),
         ("validate_projects_refresh_contracts", cmd_validate_projects_refresh_contracts, argparse.Namespace(subcheck_timeout_seconds=timeout_seconds)),
         ("validate_forge_backup_acceptance", cmd_validate_forge_backup_acceptance, argparse.Namespace(subcheck_timeout_seconds=timeout_seconds)),
@@ -7782,6 +7817,7 @@ COMMANDS = {
     "validate-plans-to-code-handoff-schema": cmd_validate_plans_to_code_handoff_schema,
     "validate-prd-planning-runtime-contracts": cmd_validate_prd_planning_runtime_contracts,
     "validate-new-contracts": cmd_validate_new_contracts,
+    "validate-approval-scope-contracts": cmd_validate_approval_scope_contracts,
     "validate-settings-layering": cmd_validate_settings_layering,
     "validate-projects-refresh-contracts": cmd_validate_projects_refresh_contracts,
     "validate-forge-backup-acceptance": cmd_validate_forge_backup_acceptance,
@@ -7824,6 +7860,7 @@ def main() -> int:
         "check-shards",
         "validate-prd-planning-runtime-contracts",
         "validate-new-contracts",
+        "validate-approval-scope-contracts",
         "validate-settings-layering",
         "validate-projects-refresh-contracts",
         "validate-forge-backup-acceptance",

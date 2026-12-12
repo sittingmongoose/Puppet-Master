@@ -203,6 +203,7 @@ RESOURCE_FILES = (
     'projects_refresh_fix_contracts.schema.json', 'assistant_memory_contracts.schema.json',
     'collaborative_workflows_contracts.schema.json', 'coordination_projection_contracts.schema.json',
     'cross_project_access_contracts.schema.json', 'goal_body_custody.schema.json',
+    'approval_scope_contracts.schema.json',
 )
 PLANS_URI = 'https://puppetmaster.local/Plans/'
 

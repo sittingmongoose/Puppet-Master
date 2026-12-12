@@ -2,9 +2,9 @@
 
 Source: `Plans/Provider_Stream_Mapping_External_Reference_A2A.md`
 
-Source lines: L2217-L2227
+Source lines: L2218-L2228
 
-Source SHA256: `281e7b001c7e38ace10c9d55c3ad85e5715a17cfb1bcaf3161f26b589377a82a`
+Source SHA256: `fdadc0b628cf8f0b0ba8416b69cd593bb1fe4f45aa8c27e00b2820430c1bd326`
 
 ---
 

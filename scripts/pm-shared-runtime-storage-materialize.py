@@ -15,12 +15,16 @@ import copy
 import hashlib
 import json
 import os
+import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from jsonschema import Draft202012Validator
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pm_approval_scope_resources as approval_scope  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -396,6 +400,36 @@ def validate_registry_semantics(registry: dict[str, Any]) -> None:
             raise ValueError(f"derived family {spec.family_id} has canonical disposition")
 
 
+APPROVAL_SCOPE_SOURCE_MIRRORS = (
+    "approval_requested_source",
+    "approval_granted_source",
+    "approval_denied_source",
+    "approval_timeout_source",
+    "tool_denied_source",
+    "tool_denied_application_source",
+)
+
+
+def approval_scope_row_failures(registry: dict[str, Any]) -> list[str]:
+    rows = {row["family_id"]: row for row in registry["families"]}
+    nullable = {"anyOf": [{"$ref": approval_scope.KEY_REF}, {"type": "null"}]}
+    failures = []
+    blocked = rows.get("blocked_projection", {}).get("value_schema", {})
+    if blocked.get("properties", {}).get("approval_scope_key") != nullable:
+        failures.append("blocked_projection approval_scope_key is not the nullable shared key")
+    if "approval_scope_key" in blocked.get("required", []):
+        failures.append("blocked_projection approval_scope_key became required")
+    dt_schema = read_json(ROOT / "Plans/dt_event_contracts.schema.json")
+    for name in APPROVAL_SCOPE_SOURCE_MIRRORS:
+        row = rows.get("dt_" + name, {})
+        if row.get("value_schema_ref") != "Plans/dt_event_contracts.schema.json#/$defs/" + name:
+            failures.append(f"dt_{name} no longer names its exact DT source definition")
+        elif row.get("value_schema") != dt_schema["$defs"][name]:
+            failures.append(f"dt_{name} value_schema differs from its DT source definition")
+    approval_scope.key_definition()
+    return failures
+
+
 def expected_registry(registry: dict[str, Any]) -> dict[str, Any]:
     registry = copy.deepcopy(registry)
     registry_schema = read_json(REGISTRY_SCHEMA_PATH)
@@ -433,6 +467,9 @@ def expected_registry(registry: dict[str, Any]) -> dict[str, Any]:
     for spec in FAMILY_SPECS:
         Draft202012Validator.check_schema(replacements[spec.family_id]["value_schema"])
     validate_registry_semantics(registry)
+    approval_scope_failures = approval_scope_row_failures(registry)
+    if approval_scope_failures:
+        raise ValueError("; ".join(approval_scope_failures))
     return registry
 
 

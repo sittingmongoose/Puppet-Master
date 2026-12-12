@@ -9,6 +9,8 @@ import copy
 import hashlib
 import json
 
+import pm_approval_scope_resources as A
+
 ASSERTIONS = frozenset(('type', 'const', 'enum', 'required', 'additionalProperties',
     'minLength', 'maxLength', 'pattern', 'format', 'minimum', 'maximum',
     'minItems', 'maxItems', 'uniqueItems', 'anyOf', 'oneOf', 'allOf', 'not',
@@ -89,6 +91,8 @@ def representative(dt, rule, resource, seed=None, depth=0):
         return copy.deepcopy(seed)
     if '$ref' in rule:
         ref = rule['$ref']
+        if A.is_shared_ref(ref):
+            return representative(dt, A.external_target(ref), resource, seed, depth + 1)
         if ref.startswith('#/'):
             target = resource
             for key in ref[2:].split('/'):

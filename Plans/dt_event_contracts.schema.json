@@ -38,9 +38,7 @@
           "maximum": 18446744073709551615
         },
         "approval_scope_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
         },
         "ts": {
           "type": "string",
@@ -339,9 +337,7 @@
           "maximum": 18446744073709551615
         },
         "approval_scope_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
         },
         "ts": {
           "type": "string",
@@ -638,9 +634,7 @@
           "maximum": 18446744073709551615
         },
         "approval_scope_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
         },
         "ts": {
           "type": "string",
@@ -931,9 +925,7 @@
           "maximum": 18446744073709551615
         },
         "approval_scope_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
         },
         "ts": {
           "type": "string",
@@ -3208,9 +3200,7 @@
           "maximum": 18446744073709551615
         },
         "approval_scope_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
         },
         "action_available": {
           "type": "boolean"
@@ -3660,9 +3650,7 @@
           "maximum": 18446744073709551615
         },
         "approval_scope_key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
         },
         "action_available": {
           "type": "boolean"
@@ -9182,9 +9170,7 @@
               "maximum": 18446744073709551615
             },
             "approval_scope_key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
             }
           }
         },
@@ -9298,9 +9284,7 @@
                   "maximum": 18446744073709551615
                 },
                 "approval_scope_key": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 256
+                  "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
                 },
                 "ts": {
                   "type": "string",
@@ -9574,9 +9558,7 @@
                     "maximum": 18446744073709551615
                   },
                   "approval_scope_key": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 256
+                    "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
                   },
                   "ts": {
                     "type": "string",
@@ -9736,9 +9718,7 @@
               "maximum": 18446744073709551615
             },
             "approval_scope_key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
             }
           }
         },
@@ -9872,9 +9852,7 @@
                   "maximum": 18446744073709551615
                 },
                 "approval_scope_key": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 256
+                  "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
                 },
                 "ts": {
                   "type": "string",
@@ -10152,9 +10130,7 @@
                     "maximum": 18446744073709551615
                   },
                   "approval_scope_key": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 256
+                    "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
                   },
                   "ts": {
                     "type": "string",
@@ -10316,9 +10292,7 @@
               "maximum": 18446744073709551615
             },
             "approval_scope_key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
             }
           }
         },
@@ -10428,9 +10402,7 @@
                   "maximum": 18446744073709551615
                 },
                 "approval_scope_key": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 256
+                  "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
                 },
                 "ts": {
                   "type": "string",
@@ -10694,9 +10666,7 @@
                     "maximum": 18446744073709551615
                   },
                   "approval_scope_key": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 256
+                    "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
                   },
                   "ts": {
                     "type": "string",
@@ -10846,9 +10816,7 @@
               "maximum": 18446744073709551615
             },
             "approval_scope_key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
             }
           }
         },
@@ -10962,9 +10930,7 @@
                   "maximum": 18446744073709551615
                 },
                 "approval_scope_key": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 256
+                  "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
                 },
                 "ts": {
                   "type": "string",
@@ -11216,9 +11182,7 @@
                     "maximum": 18446744073709551615
                   },
                   "approval_scope_key": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 256
+                    "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
                   },
                   "ts": {
                     "type": "string",
@@ -15196,9 +15160,7 @@
               "maximum": 18446744073709551615
             },
             "approval_scope_key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
             },
             "denial_origin": {
               "enum": [
@@ -15293,9 +15255,7 @@
                   "maximum": 18446744073709551615
                 },
                 "approval_scope_key": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 256
+                  "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
                 },
                 "action_available": {
                   "type": "boolean"
@@ -16071,9 +16031,7 @@
                     "maximum": 18446744073709551615
                   },
                   "approval_scope_key": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 256
+                    "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
                   },
                   "action_available": {
                     "type": "boolean"
@@ -28408,9 +28366,7 @@
               "maximum": 18446744073709551615
             },
             "approval_scope_key": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
             },
             "denial_origin": {
               "enum": [
@@ -28505,9 +28461,7 @@
                   "maximum": 18446744073709551615
                 },
                 "approval_scope_key": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 256
+                  "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
                 },
                 "action_available": {
                   "type": "boolean"
@@ -29409,9 +29363,7 @@
                     "maximum": 18446744073709551615
                   },
                   "approval_scope_key": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 256
+                    "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
                   },
                   "action_available": {
                     "type": "boolean"

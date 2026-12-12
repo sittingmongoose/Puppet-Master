@@ -2,9 +2,9 @@
 
 Source: `Plans/Crosswalk.md`
 
-Source lines: L568-L3241
+Source lines: L568-L3243
 
-Source SHA256: `65ab746e99f51d25f6040a0ca54411b57ad7998eb9541dabce8246e902311de7`
+Source SHA256: `7d5355c8c4417b5a48ef64c7cefc7aeed5c32496b0dbcdf247802f6db2a81e34`
 
 ---
 
@@ -702,9 +702,10 @@ owner_doc: Plans/Crosswalk.md
 canonical_text: >-
   Permissions_System owns permission precedence, rule persistence,
   approval-scope derivation, durable-rule authoring, and permission-caused
-  blocked outcomes; Contracts_V0 owns canonical blocked payload shapes,
-  approval_scope_key, and action-id fields; human-in-the-loop owns approval
-  interaction semantics.
+  blocked outcomes, and PS-113 owns approval_scope_key derivation,
+  serialization, projection and schema; Contracts_V0 owns canonical blocked
+  payload shapes, the approval_scope_key carrying fields, and action-id fields;
+  human-in-the-loop owns approval interaction semantics.
 gui_related: false
 gui_classification_reason: This unit defines permission and payload ownership routing.
 split_recommended: false
@@ -713,6 +714,7 @@ unblocks: [C-028]
 acceptance_criteria:
   - "Permissions_System owns permission precedence and approval-scope derivation."
   - "Contracts_V0 owns blocked payload shape, approval_scope_key, and action-id field names."
+  - "PS-113 owns approval_scope_key derivation, serialization, projection and the shared schema definition; Contracts_V0 owns its carrying fields and payload shapes, and no consumer redefines the key."
   - "Consumer docs may name required keys or blocked triggers but do not redefine approval-scope contracts."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

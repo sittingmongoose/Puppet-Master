@@ -11,6 +11,8 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable, NoSuchResource
 from referencing.jsonschema import DRAFT202012
 
+import pm_approval_scope_resources as A
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -60,14 +62,7 @@ def _check_local_references_cached(text, schema_path):
     return _check_reference_graph(text, schema_path)
 
 
-def _check_reference_graph(text, schema_path):
-    from pm_executor_event_semantics import refuse
-    schema = json.loads(text)
-    _check_schema_text(text)
-    if not list(_references(schema)):
-        return 0
-    pending = [(schema, (ROOT / schema_path).resolve().as_uri())]
-    loaded = {pending[0][1]}
+def _offline_retriever(on_load):
     by_id = None
     retrieved = {}
 
@@ -91,14 +86,35 @@ def _check_reference_graph(text, schema_path):
             raise NoSuchResource(ref=uri)
         document = json.loads(path.read_text())
         jsonschema.Draft202012Validator.check_schema(document)
-        if uri not in loaded:
-            loaded.add(uri)
-            pending.append((document, uri))
+        on_load(document, uri)
         retrieved[uri] = Resource.from_contents(document, default_specification=DRAFT202012)
         return retrieved[uri]
 
+    return retrieve
+
+
+def _refuse_reference(schema_path, location, ref, resolves, target):
+    from pm_executor_event_semantics import refuse
+    refuse('schema_reference', {'resolves': resolves, 'target_type': type(target).__name__ if resolves else None},
+           message={'SR02_ref_resolves': f'unresolved schema $ref at {schema_path}{location}: {ref}',
+                    'SR03_ref_target': f'non-schema $ref target at {schema_path}{location}: {ref}'})
+
+
+def _check_reference_graph(text, schema_path):
+    schema = json.loads(text)
+    _check_schema_text(text)
+    if not list(_references(schema)):
+        return 0
+    pending = [(schema, (ROOT / schema_path).resolve().as_uri())]
+    loaded = {pending[0][1]}
+
+    def on_load(document, uri):
+        if uri not in loaded:
+            loaded.add(uri)
+            pending.append((document, uri))
+
     resource = Resource.from_contents(schema, default_specification=DRAFT202012)
-    registry = Registry(retrieve=retrieve).with_resource(pending[0][1], resource).crawl()
+    registry = Registry(retrieve=_offline_retriever(on_load)).with_resource(pending[0][1], resource).crawl()
     count = 0
     while pending:
         document, uri = pending.pop()
@@ -117,9 +133,7 @@ def _check_reference_graph(text, schema_path):
                         target, resolves = resolver.lookup(ref).contents, True
                     except Unresolvable:
                         target, resolves = None, False
-                    refuse('schema_reference', {'resolves': resolves, 'target_type': type(target).__name__ if resolves else None},
-                           message={'SR02_ref_resolves': f'unresolved schema $ref at {schema_path}{location}: {ref}',
-                                    'SR03_ref_target': f'non-schema $ref target at {schema_path}{location}: {ref}'})
+                    _refuse_reference(schema_path, location, ref, resolves, target)
                     count += 1
                 for key, child in value.items():
                     walk(child, resolver, location + '/' + key.replace('~', '~0').replace('/', '~1'))
@@ -131,14 +145,132 @@ def _check_reference_graph(text, schema_path):
     return count
 
 
-def check_lane_schemas(contracts):
+def check_dependency_references(schema, schema_path):
+    text = json.dumps(schema, sort_keys=True)
+    _check_schema_text(text)
+    root_uri = (ROOT / schema_path).resolve().as_uri()
+    registry = Registry(retrieve=_offline_retriever(lambda document, uri: None)).with_resource(
+        root_uri, Resource.from_contents(schema, default_specification=DRAFT202012)).crawl()
+    visited = set()
+    count = 0
+    stack = [(schema, registry.resolver(root_uri), '')]
+    while stack:
+        value, resolver, location = stack.pop()
+        if isinstance(value, dict):
+            if id(value) in visited:
+                continue
+            visited.add(id(value))
+            if isinstance(value.get('$id'), str):
+                resolver = resolver.in_subresource(Resource.from_contents(value, default_specification=DRAFT202012))
+            if '$ref' in value:
+                ref = value['$ref']
+                try:
+                    resolved = resolver.lookup(ref)
+                    target, resolves = resolved.contents, True
+                except Unresolvable:
+                    resolved, target, resolves = None, None, False
+                _refuse_reference(schema_path, location, ref, resolves, target)
+                count += 1
+                stack.append((target, resolved.resolver, location + ' -> ' + ref))
+            stack.extend((child, resolver, location + '/' + key.replace('~', '~0').replace('/', '~1'))
+                         for key, child in value.items())
+        elif isinstance(value, list):
+            stack.extend((child, resolver, location + '/' + str(index)) for index, child in enumerate(value))
+    return count
+
+
+DEPENDENCY_SCHEMAS = ('Plans/execution_unit_context.schema.json',)
+
+
+def check_local_references(schema, schema_path):
+    from pm_executor_event_semantics import refuse
+    count = 0
+    for location, ref in _located_refs(schema, ''):
+        if isinstance(ref, str) and not ref.startswith('#'):
+            continue
+        try:
+            target, resolves = A.pointer_target(schema, ref[1:]), True
+        except (A.SharedResourceRefused, TypeError):
+            target, resolves = None, False
+        refuse('schema_reference', {'resolves': resolves, 'target_type': type(target).__name__ if resolves else None},
+               message={'SR02_ref_resolves': f'unresolved schema $ref at {schema_path}{location}: {ref}',
+                        'SR03_ref_target': f'non-schema $ref target at {schema_path}{location}: {ref}'})
+        count += 1
+    return count
+
+
+def _located_refs(value, location):
+    if isinstance(value, dict):
+        if '$ref' in value:
+            yield location, value['$ref']
+        for key, child in value.items():
+            yield from _located_refs(child, location + '/' + key.replace('~', '~0').replace('/', '~1'))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            yield from _located_refs(child, location + '/' + str(index))
+
+
+def preflight_shared(schema, schema_path):
+    from pm_executor_event_semantics import refuse
+    check_local_references(schema, schema_path)
+    refs = A.shared_refs(schema)
+    if not refs:
+        return 0
+    try:
+        document = A.shared_document()
+    except (OSError, ValueError):
+        document = None
+    if document is not None and A.shared_sha256() != A.SHARED_SHA256:
+        document = None
+    if document is not None:
+        check_document(document)
+    for ref in refs:
+        try:
+            target, resolves = (A.external_target(ref, document=document), True) if document is not None else (None, False)
+        except A.SharedResourceRefused:
+            target, resolves = None, False
+        refuse('schema_reference', {'resolves': resolves, 'target_type': type(target).__name__ if resolves else None},
+               message={'SR02_ref_resolves': f'unresolved schema $ref at {schema_path}: {ref}',
+                        'SR03_ref_target': f'non-schema $ref target at {schema_path}: {ref}'})
+    return len(refs)
+
+
+def install_dependency_schema(schema, schema_path):
+    check_dependency_references(schema, schema_path)
+    return preflight_shared(schema, schema_path)
+
+
+@lru_cache(maxsize=8)
+def _shared_registry(digest):
+    document = A.shared_document()
+    if A.shared_sha256() != digest or digest != A.SHARED_SHA256:
+        raise A.SharedResourceRefused('shared approval scope resource changed while installing')
+    return A.with_shared(document=document)
+
+
+def validator_for(schema, format_checker):
+    if not A.shared_refs(schema):
+        return jsonschema.Draft202012Validator(schema, format_checker=format_checker)
+    return jsonschema.Draft202012Validator(schema, format_checker=format_checker, registry=_shared_registry(A.shared_sha256()))
+
+
+def load_plan_schema(path):
+    return json.loads((ROOT / path).read_text())
+
+
+def check_lane_schemas(contracts, load=load_plan_schema):
     """Schema defects fail the complete CLI before expected-negative fixtures run."""
     paths = [contract['schema_ref'] for contract in contracts]
     paths.append('Plans/executor_event_source_proofs.schema.json')
     failures = []
     for path in paths:
         try:
-            check_references(json.loads((ROOT / path).read_text()), path)
+            check_references(load(path), path)
+        except (ValueError, jsonschema.SchemaError) as error:
+            failures.append([path, str(error)])
+    for path in DEPENDENCY_SCHEMAS:
+        try:
+            install_dependency_schema(load(path), path)
         except (ValueError, jsonschema.SchemaError) as error:
             failures.append([path, str(error)])
     return failures

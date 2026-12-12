@@ -1,54 +1,54 @@
 # Shard Index: Plans/Tools.md
 
-Generated: 2026-12-10T07:59:35Z
+Generated: 2026-12-12T02:09:45Z
 
-Source SHA256: `099561b09e9a136f7c4b9838d5b41e59d1bff94b93a8605a66430ec16963524e`
+Source SHA256: `3f2eeda7939671b5d16df54d7f1c16c62da57cc642b257ba1e00694bbf6ec717`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L6 `4ea9998d9535f3924dbd1a4fbd280d971a93685cc95a4522792323ed3b446539`
-- [002 - SSOT references (DRY)](002-ssot-references-dry.md) L8-L17 `e28aa927cf096e79df765ca6e6451546b1180a1c9a28621359b9738e6bca2964`
-- [003 - 1. Purpose and scope](003-1.-purpose-and-scope.md) L19-L70 `f9d71a3bd8463c89f7c21ae3c789bf3a85d8a2e1ebf8f2627345d2e6a8cd7211`
-- [004 - 2. Permission model](004-2.-permission-model.md) L72-L200 `2b5237ee4b3430e20e60f4473cb2c60c738f392eda79cb684e9d7c773023e141`
-- [005 - 3. Built-in tools (target set)](005-3.-built-in-tools-target-set.md) L202-L1076 `c3910714858c7a63f89952e752f1bef3ea8c9aa82923fe00cc78e3d4e8e7fe26`
-- [006 - 4. Custom tools](006-4.-custom-tools.md) L1078-L1116 `fa90b64c0ea8bd9b9564346f4b9203a3e77dfa9752669d15a2e361b9b507e027`
-- [007 - 5. MCP integration (in scope)](007-5.-mcp-integration-in-scope.md) L1118-L1130 `a7ce71c6fff9fd6a1a348c3eacf720256421a78c4ecbc6e5790415ddc16fd695`
-- [008 - 6. Ways to add tools (implementation angles)](008-6.-ways-to-add-tools-implementation-angles.md) L1131-L1148 `38e83ad10791b3f087f6c36580c9ae087b5d3dfb1deb84fa4bc9431f159e64bf`
-- [009 - 7. Per-platform MCP and tool config (reference)](009-7.-per-platform-mcp-and-tool-config-reference.md) L1150-L1166 `9507b2f373276a489e8f4b7a12902827066606f833f2a14b49d21a32dce9b6f4`
-- [010 - 8. Implementation details and technical notes](010-8.-implementation-details-and-technical-notes.md) L1168-L1389 `28d36b2d201c116499c1b476383fb2146d9abbee7802c5cecc7abcc004a453e7`
-- [011 - 10. Implementation plan: permissions (spec for implementers)](011-10.-implementation-plan-permissions-spec-for-implementers.md) L1391-L1486 `0c98e43b43c19694fdf3f01894887d96eb2aeaed5d92257f63a7841eb5f78dc8`
-- [012 - 11. Relationship to other plans](012-11.-relationship-to-other-plans.md) L1487-L1503 `a0300b17d705487d8fbbd70c914cb25a1d070fe43ee68648cb9e703acae66c28`
-- [013 - 12. Implementation checklist (ordered for implementation plan)](013-12.-implementation-checklist-ordered-for-implementation-plan.md) L1505-L1527 `f28ec3a85295fb608f340f1a90da0bed34e0a54bd50f9188faf77a530f8400dc`
-- [014 - 13. References](014-13.-references.md) L1529-L1545 `7b132f67b093c8dc21484af1a0a69cc2b83415d9585fca5a6178c99afb1d09c4`
-- [015 - Tool Policy Outcome Taxonomy Addendum (2026-03-08)](015-tool-policy-outcome-taxonomy-addendum-2026-03-08.md) L1547-L1577 `21cf44783cc7abcfe7cb75c8781d314d6e2501091d744cb2a881994a78ba7981`
-- [016 - Tool Denial / Runtime Taxonomy Alignment Addendum (2026-03-09)](016-tool-denial-runtime-taxonomy-alignment-addendum-2026-03-09.md) L1578-L1592 `b6b11786e48e85c840efcd5943f185c450914f8e256940c2efee1356881747d9`
-- [017 - Tool Denial and Runtime Action Canonical Alignment (2026-03-09)](017-tool-denial-and-runtime-action-canonical-alignment-2026-03-09.md) L1593-L1604 `5c4f691ec25d64fb0850165727999dc82377d9539210f365a6670be4f10785d7`
-- [018 - Tool Denial Runtime Blocked Payload Consolidation Addendum (2026-03-09)](018-tool-denial-runtime-blocked-payload-consolidation-addendum-2026-.md) L1605-L1626 `dd9fdf0c24dc8cfec7365ff03dcdf470ad603e89479f1012bbc3aa703420895b`
-- [019 - Tool Field Name and Taxonomy Alignment](019-tool-field-name-and-taxonomy-alignment.md) L1628-L1648 `827d02d17cff825cb17d45838d8eec37b6ad1d58a2b6ef8f60f7348d9152d1c8`
-- [020 - 10. Firecrawl provider integration](020-10.-firecrawl-provider-integration.md) L1650-L2036 `f0bc33c0574e175cc1e478631e7a6f07baebe54a8f754dce7ad292e68211f6cd`
-- [021 - 11. Provider capability matrix](021-11.-provider-capability-matrix.md) L2037-L2158 `82eea1bdc7032c90cd2bbc0f926fd2d435a494fc3684c4ab361694c927395f78`
-- [022 - 12. Web tool routing algorithm](022-12.-web-tool-routing-algorithm.md) L2159-L2234 `9df13749462ea3b597f324fce98906f482d2c197b269e87d948ae7a84a9b84e3`
-- [023 - 13. Batch operations](023-13.-batch-operations.md) L2235-L2292 `93dfd6bab3c6ed91b7f6942d2a3d19cf9dd7fa07c38b098a956c33314e86a46b`
-- [024 - 14. Web content caching layer](024-14.-web-content-caching-layer.md) L2293-L2340 `5268ed2b717a0a35741cf5159182a4e52f3d44745acda130066882bdf4ca1f09`
-- [025 - 15. Assistant collaboration, To-Do proposal, and read-only advisor tool boundaries](025-15.-assistant-collaboration-to-do-proposal-and-read-only-advisor.md) L2341-L2453 `9cc4778b1c78039e9044030ef613e364fb75f8d94103096d6620327768dbd7db`
-- [026 - Canonical owner and consumer reconciliation](026-canonical-owner-and-consumer-reconciliation.md) L2456-L2486 `baff6aaa7aa9304312c9eb41cd3803a9a0afb0b636818df3317f0c916c573d7d`
-- [027 - Owner / Consumer Map](027-owner-consumer-map.md) L2488-L2492 `d7aa5ec3a337ce0c0ebf3d132183c892894e49c3c9079b7f7cb6139fd7c45688`
-- [028 - PlanUnits](028-planunits.md) L2494-L2553 `90b9e27ddd18a3850e46e23427296d31829278c8c700714965b4f8813b5d66a6`
-- [029 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](029-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L2555-L2634 `65590dcdc72045cea9570d4875bfd4700ff0802dd450508b7575971186f3d157`
-- [030 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](030-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L2636-L11180 `2e96147d8b8f105be7f9d1fd936c04760f0df8c8baeeae1e10385566fe88c1b3`
-- [031 - Migration Coverage](031-migration-coverage.md) L11182-L11192 `f77b4fe2dd75c4b67dae46183703fc6fe465f27d52a9cfb96264160c65fc3c19`
-- [032 - Ledger Compile Addendum - pldg-20260614-001](032-ledger-compile-addendum-pldg-20260614-001.md) L11194-L11233 `674eca84d86d2726062ee8b4f01bf44586131c7b4688cab3759032e3a7a23854`
-- [033 - Ledger Compile Addendum - pldg-20260615-001](033-ledger-compile-addendum-pldg-20260615-001.md) L11235-L11320 `a8a2bef92cd7fb6179871055ecd2626bf76da1afa9c25b008e28f73d6298eb8b`
-- [034 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](034-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L11322-L11375 `1c876b3c9dc0e4775f4922136a6cc5420c24849330e12aa85e86dc33576227b3`
-- [035 - Ledger Compile Addendum - pldg-20260622-001-fff](035-ledger-compile-addendum-pldg-20260622-001-fff.md) L11377-L11570 `ca91278bb0c5309928e55d995de956502e835414218516c67bdb3deab3a479e9`
-- [036 - Ledger Compile Addendum - pldg-20260626-001-feature-name](036-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L11573-L11746 `bf49e7aac610de4ff0a4f49e40fa8b6bcd5cc15f42ce4844574d0810947cd693`
-- [037 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](037-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L11748-L12457 `7949f236edbf2d64d6082515e8d64f941cf73b0b064ff3b84c1446bc882667b4`
-- [038 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](038-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L12459-L12735 `e7012c9762bf00d60d893f8ad29bf2d0bfecfce920a28d6ff400254c817d28a8`
-- [039 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](039-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L12736-L12743 `3747501a6c97d1910fa1fb87cdec162704a4d644bd2119de46b64f21aa07b5eb`
-- [040 - Remaining Runtime Integration Addendum - 2026-08-13](040-remaining-runtime-integration-addendum-2026-08-13.md) L12745-L12929 `1f97e641fc27ed4c7268fd4b80eb917dd51957f37c068149ca2a7dec1df1cb19`
-- [041 - Assistant Redesign Consumer Addendum - 2026-09-03](041-assistant-redesign-consumer-addendum-2026-09-03.md) L12931-L13165 `afb3d1c464d6fe6179d1b05289181fad48c25ce8f7a9c83bb6446b3438c044ba`
-- [042 - Working Notebook And Exact History Read Tool Addendum (2026-09-05)](042-working-notebook-and-exact-history-read-tool-addendum-2026-09-05.md) L13167-L13256 `77295c905bf0227ff7562d6ef84eadee8ac1669eed62fb3d78e6f8f8cd0f2b22`
-- [043 - DL-042 — Historical TODO Event Migration Consumer Boundary (2026-09-11)](043-dl-042-historical-todo-event-migration-consumer-boundary-2026-09.md) L13259-L13630 `45bfec61cc13faa7d0c51c890eb9c0fb4deaab3822d928306a2811a1b30ade20`
-- [044 - Code Mode Tool Calling Addendum - 2026-11-15](044-code-mode-tool-calling-addendum-2026-11-15.md) L13632-L14108 `194e4ea7a88c8413bc01f736f5242200ad6ac64b85ecbaae4fbb03358f011154`
+- [001 - Preamble](001-preamble.md) L1-L6 `34343d773ccea4373c0634b9ba0fd6dd5ca15a969d5f505808cd7f349c8ca116`
+- [002 - SSOT references (DRY)](002-ssot-references-dry.md) L8-L17 `290375da7229c81eebcc8d216a4cde68a70eb67d7fdef490cd634c3255d7f5b0`
+- [003 - 1. Purpose and scope](003-1.-purpose-and-scope.md) L19-L70 `28b5738ef23e5ed92d505a87647074622c7247ca4cc471d2e26635319fc7178f`
+- [004 - 2. Permission model](004-2.-permission-model.md) L72-L200 `d8be084e0b4c911d3c7c316bd41ff24a7f8de3279b84fd8954a4e7ed41d3f724`
+- [005 - 3. Built-in tools (target set)](005-3.-built-in-tools-target-set.md) L202-L1076 `08e51b0d426c7ac3d92f7c5f4f746bfa252bc10220fbaf147e2144cdee2cf206`
+- [006 - 4. Custom tools](006-4.-custom-tools.md) L1078-L1116 `3f2ca3314a5a5b31b77231d209de7655b2f9d65f622a992bd196f0b918e68477`
+- [007 - 5. MCP integration (in scope)](007-5.-mcp-integration-in-scope.md) L1118-L1130 `a8cb8df4c31d8b4c1d25cda7c8fb1fcbaa96fdb4aa665f5dbb92138056269c37`
+- [008 - 6. Ways to add tools (implementation angles)](008-6.-ways-to-add-tools-implementation-angles.md) L1131-L1148 `e98c555fdaf13b6af178283b3725a1836a589f0622308cfe32eafc7dcc81095a`
+- [009 - 7. Per-platform MCP and tool config (reference)](009-7.-per-platform-mcp-and-tool-config-reference.md) L1150-L1166 `22dc8cb014a648183ad4f32776ebc9730eff9bb857079231f7f76f9b15f3a572`
+- [010 - 8. Implementation details and technical notes](010-8.-implementation-details-and-technical-notes.md) L1168-L1389 `30a8521ebf361c3e013b9cef0b4c26ce62295d2efaefb8de882a264498a21d27`
+- [011 - 10. Implementation plan: permissions (spec for implementers)](011-10.-implementation-plan-permissions-spec-for-implementers.md) L1391-L1486 `a87f7f502071046dfe8ec26712bf33c4dd0b56720c9284f1d0985343d5f0613c`
+- [012 - 11. Relationship to other plans](012-11.-relationship-to-other-plans.md) L1487-L1503 `9c1a3534c3797c9efbaa28aebf07145bc324fc36edef9aa7f6d42195c3f918d2`
+- [013 - 12. Implementation checklist (ordered for implementation plan)](013-12.-implementation-checklist-ordered-for-implementation-plan.md) L1505-L1527 `edf3ee6e72dd14ea0ca01adae1a9e4546982fb9fbfb403a07f7855eda18824e1`
+- [014 - 13. References](014-13.-references.md) L1529-L1545 `89b8def932164462ef0c896cb762ba7d4b9b13842102165371a427d3d6b5ba82`
+- [015 - Tool Policy Outcome Taxonomy Addendum (2026-03-08)](015-tool-policy-outcome-taxonomy-addendum-2026-03-08.md) L1547-L1577 `b92b6941fce40a8357df06b229c399b0d02f27842d2e9c7672d440284947b612`
+- [016 - Tool Denial / Runtime Taxonomy Alignment Addendum (2026-03-09)](016-tool-denial-runtime-taxonomy-alignment-addendum-2026-03-09.md) L1578-L1592 `ad68fac210d3be5839a7150d3eca6265ce678891190176ee2054f805e1d48005`
+- [017 - Tool Denial and Runtime Action Canonical Alignment (2026-03-09)](017-tool-denial-and-runtime-action-canonical-alignment-2026-03-09.md) L1593-L1604 `4afa0dac1137609e03436f43b686cde69f6cd20836a9d99211bb7d88893639eb`
+- [018 - Tool Denial Runtime Blocked Payload Consolidation Addendum (2026-03-09)](018-tool-denial-runtime-blocked-payload-consolidation-addendum-2026-.md) L1605-L1626 `5d2d7494b8cb458b6e36828f7743c339ed044a99ab3fedc831fe4fcfc543d6e7`
+- [019 - Tool Field Name and Taxonomy Alignment](019-tool-field-name-and-taxonomy-alignment.md) L1628-L1648 `1570431ff58e9b2af947c2f5209efc5695f52097c7168fe70e0756918a17b808`
+- [020 - 10. Firecrawl provider integration](020-10.-firecrawl-provider-integration.md) L1650-L2036 `cab47d72738cc9579b44e2b235d852ed4ac40675a22f4c7a8989d03b8711f9d2`
+- [021 - 11. Provider capability matrix](021-11.-provider-capability-matrix.md) L2037-L2158 `25eab3dbe0ce39c026532c3edb90141515fd77792a1e619f447da8b22ea3131d`
+- [022 - 12. Web tool routing algorithm](022-12.-web-tool-routing-algorithm.md) L2159-L2234 `f2a93908e10168ca7a00d829646cb33733ca314c58a47a8ff497f79b0c23c921`
+- [023 - 13. Batch operations](023-13.-batch-operations.md) L2235-L2292 `12411e949ae67dd18e0177e6502f40b87967f2d78e1e75e87ea665c244bd1130`
+- [024 - 14. Web content caching layer](024-14.-web-content-caching-layer.md) L2293-L2340 `68afb6cd6f818f9631a0d3092c3c0975f59f4cd25dc5cac1221a6951ef8295b7`
+- [025 - 15. Assistant collaboration, To-Do proposal, and read-only advisor tool boundaries](025-15.-assistant-collaboration-to-do-proposal-and-read-only-advisor.md) L2341-L2453 `c7fc7bf1b59bbf14dfb0bbb30155e0b0411d19f6f792971097083fdd0e13159d`
+- [026 - Canonical owner and consumer reconciliation](026-canonical-owner-and-consumer-reconciliation.md) L2456-L2486 `29d6fd4e3cc3a01bd32cca8444ba5dcf6857a0238cc17bdf5a08f086a1fec29d`
+- [027 - Owner / Consumer Map](027-owner-consumer-map.md) L2488-L2492 `9eb72c5cd9af1bb58985fd8d5c61ae5d2d886829d133575c694edb87165bfcc8`
+- [028 - PlanUnits](028-planunits.md) L2494-L2553 `fffe495f8321cb8968d42dbee46957662fda2dbd3add1cc83052f5f4779f5e6a`
+- [029 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](029-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L2555-L2634 `832c756fb91c72e86a74c93c606c4dc8872f5b2f66421d8786968867a2fa3f00`
+- [030 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](030-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L2636-L11180 `668047bf3b5ca53e022e71666837c507b33c478bdbf2c8ef24db7c20a8d584c4`
+- [031 - Migration Coverage](031-migration-coverage.md) L11182-L11192 `29ee5f4b7fa26853f976174f0c8e703516eacc64f208c2b57fc4c1b1fc09bbf2`
+- [032 - Ledger Compile Addendum - pldg-20260614-001](032-ledger-compile-addendum-pldg-20260614-001.md) L11194-L11233 `ecc5ed126613cb745000bbdf6915fc9b5142949e82081082ae04aa1a20d7a439`
+- [033 - Ledger Compile Addendum - pldg-20260615-001](033-ledger-compile-addendum-pldg-20260615-001.md) L11235-L11320 `c9bf0870442c183a53f3c18357c1919decef8ec40de1bb80c739e285d173ddcd`
+- [034 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](034-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L11322-L11375 `ac3e31926e1f7e9aadce84b47997d4ce8e26fc0e5e69ca06d4df96fc88664c52`
+- [035 - Ledger Compile Addendum - pldg-20260622-001-fff](035-ledger-compile-addendum-pldg-20260622-001-fff.md) L11377-L11571 `e0a38ce18e1f4ad8d1f7c4b897d7ed1a7483ca4b8dddda442ecb32f32a731b5d`
+- [036 - Ledger Compile Addendum - pldg-20260626-001-feature-name](036-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L11574-L11747 `9c4a9f51365d939e7e260460ce868efc84d2d7dadeb09eedb55d6cef20842a08`
+- [037 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](037-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L11749-L12458 `de40532c12dced972f281942fc97486bbfeea7bbee78390197ff9e1ac79f9a1d`
+- [038 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](038-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L12460-L12736 `22be078d3301d6e27b5b3739c9bd36e587d44c0a9e130e173cff25c24c5af502`
+- [039 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](039-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L12737-L12744 `ac0dfe3fad277dcc32d0d9a57c430f05945ea945b892c352d9781ac4daf49071`
+- [040 - Remaining Runtime Integration Addendum - 2026-08-13](040-remaining-runtime-integration-addendum-2026-08-13.md) L12746-L12930 `e3f7385551b83638987b4d1fc01e82b5667960edb411a685ebaa4afe52c88ba2`
+- [041 - Assistant Redesign Consumer Addendum - 2026-09-03](041-assistant-redesign-consumer-addendum-2026-09-03.md) L12932-L13166 `98206e2d445b6bf427a47c5b05c702cbd3a9406f412f5b745d9d0d275ee7ffc8`
+- [042 - Working Notebook And Exact History Read Tool Addendum (2026-09-05)](042-working-notebook-and-exact-history-read-tool-addendum-2026-09-05.md) L13168-L13257 `7848c74e218c80ae2c5a05652c756d870efceabb57e475cc24cf4c2467c45110`
+- [043 - DL-042 — Historical TODO Event Migration Consumer Boundary (2026-09-11)](043-dl-042-historical-todo-event-migration-consumer-boundary-2026-09.md) L13260-L13631 `190a8e9e6ca1b99e387338e0a963a2edeaad8de87b5d5f22b7b3f64707dd789e`
+- [044 - Code Mode Tool Calling Addendum - 2026-11-15](044-code-mode-tool-calling-addendum-2026-11-15.md) L13633-L14109 `26cc2ad065d522f45d2f2b7a5f0b5044f281ee5abc74f0cfb8f11b4fdf71373f`

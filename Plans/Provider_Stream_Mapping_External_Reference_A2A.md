@@ -1990,6 +1990,7 @@ acceptance_criteria:
   - "An OpenCode or A2A session identifier moves to a provider-native correlation field, and canonical thread_id stays the thread key."
   - "approval_scope_key and the bridge-only correlation fields survive permissions, HITL, doom-loop protection and session approval caching, so a cached session approval keeps its scope."
   - "A provider session ID does not replace canonical thread_id in the stored record for the run."
+  - "Provider-native correlation preserves the exact approval_scope_key that Permissions derived under PS-113 across permissions, HITL, doom-loop protection and session approval caching; a provider session or bridge correlation field never mints, projects or substitutes for it."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2232,4 +2233,4 @@ This addendum repairs non-runtime provider-stream rows without creating WorkNode
 
 - Repairs `sfk-bbe24dbaee588f11b4a55c4d`: reserved diagnostic categories now consume the versioned `ProviderDiagnosticDetailsV1` schema slot, exposing runtime `attempt_id` and provider continuity fields without adding V0 event types.
 - Repairs `sfk-e98bc6a59c457b5cf85d8d99`: raw P5 continuity/recovery audit prose has been converted into normative provider-stream continuity requirements tied to `ProviderDiagnosticDetailsV1`.
-- Repairs `sfk-f343634c482c449df4c8d04f`: `approval_scope_key` format is `approval:{project_id}:{policy_axis}:{target_hash}:{operation_class}`. `target_hash` is lowercase hex SHA-256 over the normalized target identity. Keys are recomputed when project, policy axis, target, or operation class changes.
+- Repairs `sfk-f343634c482c449df4c8d04f`: `approval_scope_key` is the PS-113 approval scope key (`Plans/Permissions_System.md` PS-113), which supersedes the earlier spelling `approval:{project_id}:{policy_axis}:{target_hash}:{operation_class}`. The real Project, operation class and policy axis are the `s`, `f` and subject-axis members, and the normalized target identity enters the lowercase hex SHA-256 subject digest `sh`, so the key changes when project, policy axis, target, or operation class changes. Provider bridges carry the key Permissions derived and never compute one themselves.

@@ -298,7 +298,9 @@ def const_fingerprint(definition: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def select_definition(schema: dict[str, Any], case: dict[str, Any], value: Any, *, require_valid: bool) -> tuple[str, dict[str, Any]]:
+def select_definition(
+    schema: dict[str, Any], case: dict[str, Any], value: Any, *, require_valid: bool, registry: Registry | None = None,
+) -> tuple[str, dict[str, Any]]:
     defs = schema.get("$defs", {})
     explicit = case.get("definition")
     schema_ref = case.get("schema_ref")
@@ -317,7 +319,9 @@ def select_definition(schema: dict[str, Any], case: dict[str, Any], value: Any, 
     candidates = root_definition_names(schema)
     if not candidates:
         return "<root>", schema
-    validators = [(name, Draft202012Validator({**schema, "$ref": f"#/$defs/{name}"})) for name in candidates]
+    if registry is None:
+        registry = offline_schema_registry()
+    validators = [(name, Draft202012Validator({**schema, "$ref": f"#/$defs/{name}"}, registry=registry)) for name in candidates]
     passing = [name for name, validator in validators if validator.is_valid(value)]
     if require_valid:
         if len(passing) != 1:
@@ -347,12 +351,13 @@ def select_negative_definition(
     case: dict[str, Any],
     value: Any,
     selected_by_name: dict[str, str],
+    registry: Registry | None = None,
 ) -> tuple[str, dict[str, Any]]:
     if "definition" not in case and "schema_ref" not in case:
         base_name = case.get("base_valid", case.get("left_valid"))
         if base_name in selected_by_name:
             case = {**case, "definition": selected_by_name[base_name]}
-    return select_definition(schema, case, value, require_valid=False)
+    return select_definition(schema, case, value, require_valid=False, registry=registry)
 
 
 def validator_for(
@@ -373,20 +378,20 @@ def validator_for(
     return Draft202012Validator(definition_schema, registry=registry)
 
 
-def offline_schema_registry() -> Registry:
+def offline_schema_registry(root: Path = ROOT) -> Registry:
     """Register every closed-manifest schema by $id; never retrieve remotely."""
 
     # The refresh adds exact app sibling/source and path-URI references. The
     # shared corpus resolves those resources offline without promoting nested
     # historical banks or widening this gate's authored fixture denominator.
     from pm_projects_refresh_contracts import Corpus
-    registry = Corpus(ROOT).registry
+    registry = Corpus(root).registry
     for schema_rel, _ in CONTRACT_PAIRS:
-        schema = load_json(ROOT / schema_rel)
+        schema = load_json(root / schema_rel)
         schema_uri = schema.get("$id")
         if isinstance(schema_uri, str) and schema_uri:
             registry = registry.with_resource(schema_uri, Resource.from_contents(schema))
-    expansion_schema = load_json(ROOT / EXPANSION_SCHEMA_REL)
+    expansion_schema = load_json(root / EXPANSION_SCHEMA_REL)
     expansion_uri = expansion_schema.get("$id")
     if not isinstance(expansion_uri, str) or not expansion_uri:
         raise ValueError("shared integration expansion schema has no canonical $id")
@@ -1927,7 +1932,7 @@ def main() -> int:
             value = case.get("value", case.get("record", case.get("instance")))
             positive_by_name[name] = value
             try:
-                definition_name, selected = select_definition(schema, case, value, require_valid=True)
+                definition_name, selected = select_definition(schema, case, value, require_valid=True, registry=schema_registry)
                 selected_by_name[name] = definition_name
                 errors = list(validator_for(schema, selected, schema_registry).iter_errors(value))
                 if errors:
@@ -2004,7 +2009,7 @@ def main() -> int:
             try:
                 is_git_pair = (schema_rel, fixture_rel) == ("Plans/git_adapter_command_contracts.schema.json", "Plans/git_adapter_command_contract_fixtures.json")
                 value = git_apply_case(positive_by_name[case["base_valid"]], case) if is_git_pair else materialize_invalid(case, positive_by_name)
-                definition_name, selected = select_negative_definition(schema, case, value, selected_by_name)
+                definition_name, selected = select_negative_definition(schema, case, value, selected_by_name, schema_registry)
                 accepted = validator_for(schema, selected, schema_registry).is_valid(value)
                 semantic_rule = case.get("semantic_rule")
                 if is_git_pair and case.get("rejection_layer") == "semantic":

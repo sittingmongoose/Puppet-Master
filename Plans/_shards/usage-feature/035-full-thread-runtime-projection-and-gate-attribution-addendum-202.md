@@ -2,9 +2,9 @@
 
 Source: `Plans/usage-feature.md`
 
-Source lines: L6717-L7092
+Source lines: L6717-L7096
 
-Source SHA256: `bf8cb3f0a1e2fdf2306f99b4e5164396b5f6df024cccee1dd46e93ef0c92ffe8`
+Source SHA256: `1aca7bef6195f2a0cdd5412e6f46a8fcbc7edbaed094f977f851e08c8d04b273`
 
 ---
 
@@ -54,6 +54,10 @@ Rejected unauthenticated or rate-limited public ingress receives only the bounde
 | public auth/rate rejection | `PublicIngressGateDecision` | pre-hydration owner gate, bounded redaction, operational-only attribution, null UsageRecord ref |
 
 ContractRef: ContractName:Plans/Shared_Integration_Runtime.md, SchemaID:pm.full_thread_runtime.contracts.v1, SchemaID:pm.usage_record.v1
+
+| Schema-id gap | Status |
+|---|---|
+| `SCHEMAID-GAP-USAGE-RECORD-V1`: no schema file defines `pm.usage_record.v1`, the UF-085 UsageRecord. The closed `usage.event@1.0.0` payload (`Plans/dt_event_contracts.schema.json#/$defs/usage_event`, `pm.event_payload.usage_event.v1`, CV-614) carries UsageRecord fields, but one `usage_record_id` spans several events whose adjustments replace earlier contributions, so that payload is not the record schema and the reference is not rewritten to it. | Open. No new schema is written in this batch (decisions lead ruling 788a, 2026-12-11). |
 
 ### UF-097 - Full-Thread Usage Projection And Attempt Continuity
 

@@ -12,6 +12,7 @@ import ast
 import base64
 import blake3
 import copy
+import dataclasses
 import hashlib
 import importlib
 import json
@@ -26,6 +27,7 @@ from pm_event_numbers import (
     APP_PHYSICAL, EVENT_VALUE, UINT64_MAX, FrozenRecipe, JsonNumber, OriginalBinding, OriginalCustody, RecipeTuple,
     Refusal, RetainedDispatcher, current_integer, decode_storage_value, storage_uint64, storage_value_bytes)
 import pm_event_numbers
+import pm_approval_scope_resources as A
 from pm_event_datetime import EVENT_RECORD, STORAGE_UTC_Z, date_time, format_checker
 from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
@@ -369,6 +371,8 @@ def schema_reference_errors(documents, mirrors=()):
         registry = registry.with_resource(uri, value)
         if value.id():
             registry = registry.with_resource(value.id(), value)
+        if path == A.SHARED_PATH and value.id() == A.LOGICAL_ID:
+            registry = registry.with_resource(A.HTTPS_ALIAS, value)
         pending.append((path, value, uri))
     registry = registry.crawl()
     for label, schema, source_ref in mirrors:
@@ -554,6 +558,20 @@ def set_path(value, path, replacement):
     value[path[-1]] = replacement
 
 
+def shared_document(path=A.SHARED_PATH):
+    if path != A.SHARED_PATH:
+        raise A.SharedResourceRefused('shared approval scope resource is installed only from its registered path')
+    return A.shared_document()
+
+
+def resolved_definitions(schema_document, shared):
+    return A.inline_shared(copy.deepcopy(schema_document['$defs']), document=shared)
+
+
+def shared_key_rule(rule):
+    return rule == A.key_definition(document=shared_document())
+
+
 def identifier_checks(c, f, schemas, check):
     """F7: mutate every populated effective owner constraint, including the source-selector profile."""
     schemas = {key: checkpoint_source_constraints(value) for key, value in schemas.items()}
@@ -567,7 +585,8 @@ def identifier_checks(c, f, schemas, check):
         validator = lane_validator(schemas[definition])
         for path, identifier, rule in patterned_values(schemas[definition], value):
             exact = rule.get('minLength') == rule.get('maxLength') and 'maxLength' in rule
-            check(exact or rule['pattern'].endswith(r'(?![\s\S])'), name + ': full-string identifier guard ' + definition + str(path))
+            check(exact or rule['pattern'].endswith(r'(?![\s\S])') or shared_key_rule(rule),
+                  name + ': full-string identifier guard ' + definition + str(path))
             bad = copy.deepcopy(value); set_path(bad, path, identifier + '\n')
             check(not schema_accepts(validator, bad), name + ': trailing-LF identifier refused ' + definition + str(path))
     # Keep all token witnesses coherent, so schema grammar alone must refuse.
@@ -1075,7 +1094,8 @@ def recovery_flow(c, f, case, schemas, *, verified_attempt_facts=()):
                          'admitted_type': type_name(admitted), 'admitted': admitted})
     flags = ['source_present', 'owner_proven', 'backup_coherent', 'permission', 'deleted']
     require('rec_custody', dict({'nonbool_flags': nonbool(case, flags)}, **{k: case[k] for k in flags}))
-    schemas = load('Plans/dt_event_contracts.schema.json')['$defs'] if schemas is None else schemas
+    if schemas is None:
+        schemas = resolved_definitions(load('Plans/dt_event_contracts.schema.json'), shared_document())
     prepared, completed, event = (f[key] for key in ['prepared_source', 'completed_source', 'event_record'])
     original = f['recovery_original']  # Frozen owner/Storage adapter observations.
     require('rec_commit', {'committed_type': type_name(case['outcome_committed']), 'outcome_committed': case['outcome_committed'],
@@ -1233,7 +1253,7 @@ def frozen_verifier(contract):
     return verify
 
 
-def seal_original(store, prepared, completed, event, receipt=_WRITER_RECEIPT):
+def seal_original(store, prepared, completed, event, receipt=_WRITER_RECEIPT, manifest=None):
     """Writer composition only: seal one original the lane's writer built, at its seglog ref."""
     contract = _CUSTODY['contracts'][event['event_type']]
     if receipt is _WRITER_RECEIPT:
@@ -1243,7 +1263,7 @@ def seal_original(store, prepared, completed, event, receipt=_WRITER_RECEIPT):
         receipt = copy.deepcopy(_CUSTODY['receipt_templates'][event['event_type']])
         receipt['event_id'] = event['event_id']
         receipt['sequence_id'] = event['sequence_id']
-    recipe = recipe_for(contract, completed['envelope_context']['scope_kind'], _CUSTODY['frozen_sha256'])
+    recipe = recipe_for(contract, completed['envelope_context']['scope_kind'], manifest or _CUSTODY['frozen_sha256'])
     store[original_ref(completed, event)] = OriginalCustody(
         binding=original_binding(completed, event), recipe=recipe,
         record_bytes=storage_value_bytes(event, profile=EVENT_VALUE),
@@ -1262,39 +1282,90 @@ class SealedOriginalOwner:
         return original
 
 
-def install_original_custody(contracts, fixtures, schema_document, event_schema):
+DT_BUNDLE_PATHS = ('Plans/dt_event_contracts.schema.json', 'Plans/event_record.schema.json',
+                   'Plans/event_append_receipt_contracts.schema.json')
+
+
+def frozen_bundle_sha256(data):
+    paths = DT_BUNDLE_PATHS + ((A.SHARED_PATH,) if A.SHARED_PATH in data else ())
+    return A.resource_manifest([(path, data[path]) for path in paths])
+
+
+def current_bundle_bytes(shared_bytes=None):
+    data = {path: (ROOT / path).read_bytes() for path in DT_BUNDLE_PATHS}
+    data[A.SHARED_PATH] = A.shared_bytes() if shared_bytes is None else shared_bytes
+    return data
+
+
+BASE_RECIPE = 'dt.frozen_bundle.rfc8785_document_array.v1'
+
+
+def predecessor_recipe_identities(graph):
+    identities = {}
+    for name, sha in graph.recipes:
+        if name != BASE_RECIPE:
+            raise A.SharedResourceRefused('unknown predecessor recipe identity: ' + name)
+        if hashlib.sha256(canonical([A.frozen_document(graph, path) for path in DT_BUNDLE_PATHS])).hexdigest() != sha:
+            raise A.SharedResourceRefused('predecessor recipe identity is not its verified bytes: ' + name)
+        identities[sha] = committed_bundle(graph)
+    return identities
+
+
+def install_recipes():
+    recipes = {recipe_for(c, scope, manifest): FrozenRecipe(frozen_verifier(c))
+               for c in _CUSTODY['contracts'].values() for scope in ('project', 'application')
+               for manifest in _CUSTODY['frozen']}
+    _CUSTODY['dispatcher'] = RetainedDispatcher(SealedOriginalOwner(), recipes)
+
+
+def committed_bundle(graph):
+    receipt = A.frozen_document(graph, DT_BUNDLE_PATHS[2])
+    return {'schemas': A.frozen_document(graph, DT_BUNDLE_PATHS[0])['$defs'],
+            'event_schema': A.frozen_document(graph, DT_BUNDLE_PATHS[1]),
+            'receipt_schema': receipt['$defs']['AppendReceipt'], 'shared': None}
+
+
+def install_original_custody(contracts, fixtures, schema_document, event_schema, shared=None):
     """Composition, outside request data: frozen resources, recipe map and the committed originals."""
     receipt_document = load('Plans/event_append_receipt_contracts.schema.json')
-    frozen = {'schemas': copy.deepcopy(schema_document['$defs']), 'event_schema': copy.deepcopy(event_schema),
-              'receipt_schema': copy.deepcopy(receipt_document['$defs']['AppendReceipt'])}
-    frozen_sha256 = hashlib.sha256(canonical([schema_document, event_schema, receipt_document])).hexdigest()
+    shared = shared_document() if shared is None else shared
+    frozen = {'schemas': resolved_definitions(schema_document, shared), 'event_schema': copy.deepcopy(event_schema),
+              'receipt_schema': copy.deepcopy(receipt_document['$defs']['AppendReceipt']), 'shared': copy.deepcopy(shared)}
+    shared_bytes = A.shared_bytes()
+    A.admit_bundle({A.SHARED_PATH: shared_bytes})
+    frozen_sha256 = frozen_bundle_sha256(current_bundle_bytes(shared_bytes))
+    graph = A.frozen_graph(A.DT_GRAPH)
+    predecessors = predecessor_recipe_identities(graph)
+    if len(predecessors) != 1 or frozen_sha256 in predecessors:
+        raise A.SharedResourceRefused('the DT predecessor graph needs exactly one registered base recipe identity')
     _CUSTODY['contracts'] = {c['event_type']: copy.deepcopy(c) for c in contracts}
     _CUSTODY['receipt_templates'] = {name: copy.deepcopy(f['first_append_receipt']) for name, f in fixtures.items()}
-    _CUSTODY['frozen'] = {frozen_sha256: frozen}
+    _CUSTODY['frozen'] = dict({frozen_sha256: frozen}, **predecessors)
     _CUSTODY['frozen_sha256'] = frozen_sha256
-    recipes = {recipe_for(c, scope, frozen_sha256): FrozenRecipe(frozen_verifier(c))
-               for c in _CUSTODY['contracts'].values() for scope in ('project', 'application')}
-    _CUSTODY['dispatcher'] = RetainedDispatcher(SealedOriginalOwner(), recipes)
+    _CUSTODY['committed_sha256'] = next(iter(predecessors))
+    install_recipes()
     # The committed base original of every family. Positive variants reuse the base
     # event identity with other closures (separate scenarios), so each is sealed in
     # its own world by the writer composition that reads it (retained_world).
     store = {}
     for c in contracts:
         f = fixtures[c['event_type']]
-        seal_original(store, f['prepared_source'], f['completed_source'], f['event_record'], f['first_append_receipt'])
+        seal_original(store, f['prepared_source'], f['completed_source'], f['event_record'], f['first_append_receipt'],
+                      manifest=_CUSTODY['committed_sha256'])
     _CUSTODY['worlds'] = [store]
 
 
 class retained_world:
     """Writer composition for one read: the committed originals plus these writer-built originals."""
 
-    def __init__(self, *closures):
+    def __init__(self, *closures, manifest=None):
         self.closures = closures
+        self.manifest = manifest
 
     def __enter__(self):
         store = dict(_CUSTODY['worlds'][0])
         for closure in self.closures:
-            seal_original(store, *closure)
+            seal_original(store, *closure, manifest=self.manifest)
         _CUSTODY['worlds'].append(store)
         return self
 
@@ -2647,14 +2718,16 @@ def checker_inputs():
     contracts = load('Plans/dt_event_contracts.json')['families']
     fixtures = {f['event_type']: f for f in load('Plans/dt_event_contract_fixtures.json')['families']}
     # SP-1101 composition happens here, before any read and outside request data.
-    install_original_custody(contracts, fixtures, schema_document, event_schema)
+    shared = shared_document()
+    install_original_custody(contracts, fixtures, schema_document, event_schema, shared)
     return {'contracts': contracts, 'schema_document': schema_document,
-            'schemas': schema_document['$defs'],
+            'schemas': resolved_definitions(schema_document, shared), 'shared_document': shared,
             'fixtures': fixtures,
             'registered': {f['event_type'] for f in load('Plans/event_family_registry.json')['families']},
             'storage_schemas': storage_schemas, 'event_schema': event_schema,
             'event_validator': EventRecordValidator(event_schema),
-            'documents': {'Plans/dt_event_contracts.schema.json': schema_document, 'Plans/event_record.schema.json': event_schema},
+            'documents': {'Plans/dt_event_contracts.schema.json': schema_document, 'Plans/event_record.schema.json': event_schema,
+                          A.SHARED_PATH: shared},
             'mirrors': [(row['family_id'], row['value_schema'], ref) for ref, row in storage_schemas.items()
                         if ref.startswith('Plans/dt_event_contracts.schema.json#')]}
 
@@ -2667,7 +2740,8 @@ def family_checks(c, inputs, check):
     for definition in [slug + '_checkpoint', slug + '_source', slug + '_application_source']:
         if definition in schemas:
             ref = 'Plans/dt_event_contracts.schema.json#/$defs/' + definition
-            check(storage_schemas[ref]['value_schema'] == schemas[definition], name + ': exact Storage schema mirror ' + definition)
+            check(storage_schemas[ref]['value_schema'] == inputs['schema_document']['$defs'][definition],
+                  name + ': exact Storage schema mirror ' + definition)
     identifier_checks(c, f, schemas, check)
     technical_checks(c, f, schemas, check)
     round6_checks(c, f, schemas, check)
@@ -2995,6 +3069,199 @@ def usage_event_successor_checks(schemas, historical_payload, successor, check):
 SHARED_BLOCKS = ('shared/source_codec', 'shared/messagepack', 'tool.denied', 'tool.invoked', 'usage.event')
 
 
+def approval_scope_bundle_checks(inputs, check):
+    documents, shared = inputs['documents'], inputs['shared_document']
+    keyed = sorted(name for name, schema in inputs['schema_document']['$defs'].items() if A.shared_refs(schema))
+    check(len(keyed) == 12, 'approval scope: twelve DT definitions name the shared key, found ' + str(len(keyed)))
+    missing = {k: v for k, v in documents.items() if k != A.SHARED_PATH}
+    check(any('approval_scope_key' in e for e in schema_reference_errors(missing, inputs['mirrors'])),
+          'approval scope: a bundle without the shared resource leaves its references unresolved')
+    renamed = dict(documents, **{A.SHARED_PATH: dict(shared, **{'$id': 'pm.approval_scope_contracts.v0'})})
+    check(any('approval_scope_key' in e for e in schema_reference_errors(renamed)),
+          'approval scope: a resource at the shared path under another identity is never bound to the alias')
+    hollow = copy.deepcopy(shared)
+    del hollow['$defs']['approval_scope_key']
+    check(any('approval_scope_key' in e for e in schema_reference_errors(dict(documents, **{A.SHARED_PATH: hollow}))),
+          'approval scope: a shared resource without the key definition fails the reference walk')
+    try:
+        resolved_definitions(inputs['schema_document'], hollow)
+        check(False, 'approval scope: resolving against a shared resource without the key definition must refuse')
+    except A.SharedResourceRefused:
+        check(True, 'approval scope: resolving against a hollow shared resource refuses')
+    replaced = copy.deepcopy(shared)
+    replaced['$defs']['approval_scope_key']['maxLength'] = 512
+    current = frozen_bundle_sha256(current_bundle_bytes())
+    swapped = frozen_bundle_sha256(current_bundle_bytes(json.dumps(replaced, indent=2).encode()))
+    check(current == _CUSTODY['frozen_sha256'] and swapped != current and swapped not in _CUSTODY['frozen'],
+          'approval scope: a replaced same-URI shared resource selects no installed frozen bundle')
+    frozen = _CUSTODY['frozen'][_CUSTODY['frozen_sha256']]
+    check(frozen['shared'] == shared and frozen['schemas'] == inputs['schemas'],
+          'approval scope: the frozen bundle carries its own shared resource and resolves the key from it')
+    key = A.key_definition(document=shared)
+
+    def key_rules(node, path):
+        if isinstance(node, dict):
+            if isinstance(node.get('properties'), dict) and 'approval_scope_key' in node['properties']:
+                yield path, node['properties']['approval_scope_key']
+            for name, child in node.items():
+                yield from key_rules(child, path + '/' + name)
+        elif isinstance(node, list):
+            for index, child in enumerate(node):
+                yield from key_rules(child, path + '/' + str(index))
+    rules = [found for definition in keyed for found in key_rules(inputs['schemas'][definition], definition)]
+    check(len(rules) == 24, 'approval scope: 24 DT approval_scope_key properties resolve, found ' + str(len(rules)))
+    for definition, rule in rules:
+        check(rule == key, 'approval scope: ' + definition + ' resolves the exact shared key definition')
+        validator = lane_validator({'type': 'object', 'properties': {'k': rule}, 'required': ['k']})
+        for good in ('a', 'A' * 256, 'v.1:k.x_2d1', 'scope-1'):
+            check(schema_valid(validator, {'k': good}), 'approval scope: ' + definition + ' accepts ' + repr(good[:16]))
+        for bad in ('', 'A' * 257, '_a', 'a b', 'a\r', 'a\n', 'a\u2028', True, 7, ['a'], None):
+            check(not schema_valid(validator, {'k': bad}), 'approval scope: ' + definition + ' refuses ' + repr(bad)[:20])
+
+
+def legacy_closure(c, f, value):
+    prepared, completed, event = (copy.deepcopy(f[key]) for key in ('prepared_source', 'completed_source', 'event_record'))
+
+    def relabel(node):
+        if isinstance(node, dict):
+            for name in node:
+                if name == 'approval_scope_key' and isinstance(node[name], str):
+                    node[name] = value
+                else:
+                    relabel(node[name])
+        elif isinstance(node, list):
+            for child in node:
+                relabel(child)
+    for part in (prepared, completed, event):
+        relabel(part)
+    if 'approval_scope_key' in c['identity_fields']:
+        partition = completed['scope_partition']
+        key, eid = identity(c, completed['payload'], partition, completed if partition == 'app' else None)
+        for part in (prepared, completed, event):
+            part['idempotency_key'], part['event_id'] = key, eid
+    completed['prepared_sha256'] = source_digest(prepared)
+    return prepared, completed, event
+
+
+def committed_edition_checks(inputs, check):
+    graph = A.frozen_graph(A.DT_GRAPH)
+    base = dict(graph.recipes).get(BASE_RECIPE)
+    committed = _CUSTODY['frozen'].get(base)
+    check(committed is not None and _CUSTODY['committed_sha256'] == base != _CUSTODY['frozen_sha256']
+          and graph.manifest not in _CUSTODY['frozen'],
+          'approval scope: the pre-change DT bundle is installed beside the current one under the base writer recipe identity only')
+    check(committed is not None and committed['schemas'] == A.frozen_document(graph, DT_BUNDLE_PATHS[0])['$defs']
+          and committed['shared'] is None, 'approval scope: the committed bundle carries the pre-change definitions unchanged')
+    check(all(custody.recipe.resource_manifest_sha256 == base for custody in _CUSTODY['worlds'][0].values()),
+          'approval scope: every committed original records the pre-change bundle as its write-time resources')
+    altered = graph.data[DT_BUNDLE_PATHS[0]] + b'\n'
+    try:
+        A.frozen_graph(A.DT_GRAPH, supplied={DT_BUNDLE_PATHS[0]: altered})
+        check(False, 'approval scope: a swapped same-URI pre-change DT resource must refuse')
+    except A.SharedResourceRefused:
+        check(True, 'approval scope: a swapped same-URI pre-change DT resource refuses')
+    bank = A.frozen_bank()
+    held = next(sha for sha, entry in bank['resources'].items() if entry['path'] == DT_BUNDLE_PATHS[0])
+    bank['resources'][held]['text'] += '\n'
+    try:
+        A.frozen_graph(A.DT_GRAPH, bank=bank)
+        check(False, 'approval scope: banked pre-change DT bytes that differ from their pin must refuse')
+    except A.SharedResourceRefused:
+        check(True, 'approval scope: banked pre-change DT bytes that differ from their pin refuse')
+    for c in inputs['contracts']:
+        f = inputs['fixtures'][c['event_type']]
+        if 'approval_scope_key' not in f['completed_source'].get('payload', {}):
+            continue
+        context = dict(f['historical_reader_oracle']['context'],
+                       live_before=copy.deepcopy(f['historical_reader_oracle']['live_before']))
+        for label, value in (('current-valid', f['completed_source']['payload']['approval_scope_key']),
+                             ('legacy', 'legacy approval scope 1')):
+            closure = legacy_closure(c, f, value)
+            for edition, manifest in (('committed', base), ('current', None)):
+                with retained_world(closure, manifest=manifest):
+                    result = historical_read(c, *closure, inputs['schemas'], context)['result']
+                expected = 'unavailable' if (label, edition) == ('legacy', 'current') else 'retained'
+                check(result == expected, 'approval scope: ' + c['event_type'] + ' ' + label + ' original written under the '
+                      + edition + ' bundle reads ' + expected)
+        legacy = legacy_closure(c, f, 'legacy approval scope 1')
+        check(source_valid(c, *legacy, inputs['schemas']) != 'accepted',
+              'approval scope: ' + c['event_type'] + ' a new write of the legacy value refuses')
+
+
+def untouched_custody(entry):
+    return OriginalCustody(binding=OriginalBinding(**entry['binding']), recipe=RecipeTuple(**entry['recipe']),
+                           record_bytes=base64.b64decode(entry['record_bytes']),
+                           result_bytes=base64.b64decode(entry['result_bytes']),
+                           receipt_bytes=base64.b64decode(entry['receipt_bytes']))
+
+
+class untouched_world:
+    def __init__(self, originals):
+        self.originals = originals
+
+    def __enter__(self):
+        _CUSTODY['worlds'].append(dict(self.originals))
+        return self
+
+    def __exit__(self, *exc):
+        _CUSTODY['worlds'].pop()
+
+
+class installed_frozen:
+    def __init__(self, frozen):
+        self.frozen = frozen
+
+    def __enter__(self):
+        self.saved = (_CUSTODY['frozen'], _CUSTODY['dispatcher'])
+        _CUSTODY['frozen'] = self.frozen
+        install_recipes()
+        return self
+
+    def __exit__(self, *exc):
+        _CUSTODY['frozen'], _CUSTODY['dispatcher'] = self.saved
+
+
+def base_writer_original_checks(inputs, check):
+    graph = A.frozen_graph(A.DT_GRAPH)
+    base = dict(graph.recipes).get(BASE_RECIPE)
+    recorded = load('Plans/dt_event_contract_fixtures.json')['base_writer_originals']
+    originals = {entry['original_ref']: untouched_custody(entry) for entry in recorded['originals']}
+    check(recorded['manifests'] == [base] and len(originals) == len(inputs['contracts']),
+          'base writer originals: every untouched base custody object records the registered base recipe identity')
+    check(originals == _CUSTODY['worlds'][0],
+          'base writer originals: the committed originals are byte-identical to the untouched base writer custody objects')
+    by_type = {custody.binding.event_type: (ref, custody) for ref, custody in originals.items()}
+    for c in inputs['contracts']:
+        f = inputs['fixtures'][c['event_type']]
+        ref, custody = by_type[c['event_type']]
+        context = dict(f['historical_reader_oracle']['context'],
+                       live_before=copy.deepcopy(f['historical_reader_oracle']['live_before']))
+        closure = [copy.deepcopy(f[key]) for key in ('prepared_source', 'completed_source', 'event_record')]
+
+        def read(world, frozen=None):
+            with installed_frozen(_CUSTODY['frozen'] if frozen is None else frozen), untouched_world(world):
+                return historical_read(c, *closure, inputs['schemas'], context)['result']
+        check(read({ref: custody}) == 'retained', 'base writer originals: ' + c['event_type'] + ' untouched base original reads retained')
+        unregistered = {sha: bundle for sha, bundle in _CUSTODY['frozen'].items() if sha != base}
+        check(read({ref: custody}, unregistered) == 'unavailable',
+              'base writer originals: ' + c['event_type'] + ' without the registered base recipe identity reads unavailable')
+        relabelled = dataclasses.replace(custody, recipe=dataclasses.replace(custody.recipe, resource_manifest_sha256='0' * 64))
+        check(read({ref: relabelled}) == 'unavailable',
+              'base writer originals: ' + c['event_type'] + ' under an unregistered recipe identity reads unavailable')
+        altered = dataclasses.replace(custody, record_bytes=custody.record_bytes[:-1] + bytes([custody.record_bytes[-1] ^ 1]))
+        check(read({ref: altered}) == 'unavailable',
+              'base writer originals: ' + c['event_type'] + ' with altered original bytes reads unavailable')
+    for label, recipes in (('a wrong base recipe identity', {BASE_RECIPE: '0' * 64}),
+                           ('an unknown recipe name', {'dt.unknown': base})):
+        bank = A.frozen_bank()
+        bank['graphs'][A.DT_GRAPH]['recipe_identities'] = recipes
+        try:
+            predecessor_recipe_identities(A.frozen_graph(A.DT_GRAPH, bank=bank))
+            check(False, 'base writer originals: ' + label + ' must refuse installation')
+        except A.SharedResourceRefused:
+            check(True, 'base writer originals: ' + label + ' refuses installation')
+
+
 def shared_checks(inputs, check, block=None):
     """Cross-case oracles; block selects one of SHARED_BLOCKS (None runs all)."""
     fixtures = inputs['fixtures']
@@ -3086,6 +3353,9 @@ def main():
         standing[c['event_type']] = family_checks(c, inputs, check)
         counts[c['event_type']] = checks - start
     shared_checks(inputs, check)
+    approval_scope_bundle_checks(inputs, check)
+    committed_edition_checks(inputs, check)
+    base_writer_original_checks(inputs, check)
     print(json.dumps({'status': 'pass' if not failures else 'fail', 'families': len(contracts), 'checks': checks,
                       'per_family_checks': counts, 'standing_checks': standing, 'failures': failures, 'native_execution': 'NOT_RUN',
                       'boundary': 'original-owner and SP-278 authentication are assumed adapters; no native proof'}, indent=2))

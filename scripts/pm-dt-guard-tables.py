@@ -49,7 +49,8 @@ def main():
         suites.ROOT/'scripts/pm_guard_isolation.py', suites.ROOT/'scripts/pm_event_numbers.py',
         suites.ROOT/'scripts/pm_event_datetime.py', *suites.ROOT.glob('Plans/dt*.json'),
         suites.ROOT/'Plans/storage_value_registry.json', suites.ROOT/'Plans/event_record.schema.json',
-        suites.ROOT/'Plans/event_append_receipt_contracts.schema.json', suites.ROOT/'Plans/event_number_recipe_corpus.json']
+        suites.ROOT/'Plans/event_append_receipt_contracts.schema.json', suites.ROOT/'Plans/event_number_recipe_corpus.json',
+        suites.ROOT/'Plans/approval_scope_contracts.schema.json', suites.ROOT/'scripts/pm_approval_scope_resources.py']
     pins = {str(p.relative_to(suites.ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(set(sources))}
     collection = args.load_collection or (args.out / '.collection.pickle')
     if collection.exists():

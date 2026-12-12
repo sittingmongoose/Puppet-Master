@@ -136,7 +136,7 @@
       "uniqueItems": true
     },
     "approval_scope_key": {
-      "$ref": "#/$defs/non_empty_string"
+      "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
     },
     "permission_snapshot_id": {
       "$ref": "#/$defs/nullable_non_empty_string"

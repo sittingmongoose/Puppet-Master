@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://puppetmaster.local/schemas/settings-system/1.0.0/settings_system_contracts.schema.json",
+  "x-schema-id": "pm.settings_system.contracts.v1",
   "title": "Puppet Master Settings System contracts",
   "description": "Strict Plans-only contracts for project Settings snapshots, transaction preview/apply/rollback/export, exact Settings routes and returns, manager/owner projections, Doctor projection boundaries, migration previews, appearance previews, UI action availability. These schemas and fixtures are not runtime or certification evidence. Includes a read-only exact-ID Settings Transfer draft preview and post-confirmation rebind to a real Project; no Project or Settings mutation is granted by a draft preview. Q22, Jared 2026-10-30 (DL-257): five families and ten variants; the independent NieR setting is retired.",
   "oneOf": [

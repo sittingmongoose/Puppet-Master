@@ -41,7 +41,8 @@ def main():
     root = suites.ROOT
     sources = (sorted(root.glob('scripts/pm_executor*.py')) + sorted(root.glob('scripts/pm-executor*.py'))
                + [root / 'scripts/pm_guard_isolation.py'] + sorted(root.glob('Plans/executor_event_*.json'))
-               + [root / 'Plans/executor_event_contracts.json'])
+               + [root / 'Plans/executor_event_contracts.json', root / 'Plans/execution_unit_context.schema.json',
+                  root / 'Plans/approval_scope_contracts.schema.json', root / 'scripts/pm_approval_scope_resources.py'])
     inputs = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(set(sources))}
     if args.load_collection:
         saved = pickle.loads(args.load_collection.read_bytes())

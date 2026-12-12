@@ -7652,9 +7652,7 @@
           "pattern": "^[^\\r\\n]+$"
         },
         "approval_scope_key": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^[^\\r\\n]+$"
+          "$ref": "https://puppetmaster.local/Plans/approval_scope_contracts.schema.json#/$defs/approval_scope_key"
         }
       }
     },

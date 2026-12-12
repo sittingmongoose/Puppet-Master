@@ -16921,5 +16921,280 @@
         "original_bytes_sha256": "21f3317fd063ce43d12b22d6c90d9509fff6a91029939bc0550e9a3b2cf8848a"
       }
     ]
+  },
+  "base_writer_hitl_original": {
+    "writer": "scripts/pm-runtime-artifact-event-drafts.py at 2aa946d205f27450031d0a9f020e0931532a2db4",
+    "event_type": "runtime_artifact.hitl_approval",
+    "approval_scope_key": "legacy approval scope 1",
+    "original": {
+      "event": {
+        "schema_id": "pm.event.v0",
+        "schema_version": "2.0.0",
+        "scope_kind": "project",
+        "event_id": "dr-fixture-10",
+        "event_type": "runtime_artifact.hitl_approval",
+        "project_id": "fixture-project",
+        "thread_id": null,
+        "run_id": "run-001",
+        "node_id": null,
+        "attempt_id": "attempt-001",
+        "actor_ref": "actor:fixture-producer",
+        "requested_account_ref": null,
+        "effective_account_ref": null,
+        "occurred_at_utc": "2026-07-02T00:00:00Z",
+        "observed_at_utc": "2026-07-02T00:00:01Z",
+        "persisted_at_utc": "2026-07-02T00:00:02Z",
+        "sequence_id": 27,
+        "producer_sequence_id": null,
+        "correlation_id": "correlation:dr-10",
+        "causation_event_id": null,
+        "parent_event_id": null,
+        "idempotency_key": "ra1:795dd1247e7d8458d660861cc050639bfd8dc78b247a6ccfaef6e66c89c0a82f",
+        "payload_schema_id": "pm.runtime_artifact.hitl_approval.schema.v1",
+        "payload": {
+          "schema_id": "pm.runtime_artifact.hitl_approval.schema.v1",
+          "artifact_id": "artifact-hitl-approval-001",
+          "artifact_type": "hitl_approval",
+          "project_id": "fixture-project",
+          "run_id": "run-001",
+          "attempt_id": "attempt-001",
+          "receipt_refs": [
+            "receipt-hitl-001"
+          ],
+          "created_at_utc": "2026-07-02T00:00:00Z",
+          "projection_freshness": "current",
+          "projection_health": "healthy",
+          "retention_class": "governed",
+          "routing_refs": [
+            "artifact:artifact-hitl-approval-001"
+          ],
+          "type_payload": {
+            "approval_scope_key": "legacy approval scope 1",
+            "decision": "approved"
+          }
+        },
+        "payload_ref": null,
+        "redaction_profile": "no_secrets",
+        "replay_policy": "dedupe_by_idempotency_key",
+        "migration": {
+          "migrated_from_schema_id": null,
+          "migrated_from_schema_version": null,
+          "migration_id": null,
+          "compatibility_event_type": null
+        }
+      },
+      "result": {
+        "first_append_receipt": {
+          "event_id": "dr-fixture-10",
+          "sequence_id": 27,
+          "segment_generation": 1,
+          "segment_name": "seg-000001-00000000000000000051.active",
+          "byte_offset": 0,
+          "commit_group_id": "fixture-group-11",
+          "durability_class": "barrier",
+          "durable_end_offset": 1310,
+          "durability_state": "synced",
+          "manifest_generation": 11,
+          "acknowledged_at_utc": "2026-09-11T22:00:00Z"
+        },
+        "original_segment_ref": "segment:fixture-original-1",
+        "original_event_value_commitment": {
+          "schema_id": "pm.storage.original_event_value_commitment.v1",
+          "schema_version": "1.0.0",
+          "codec": "pm.seglog_frame_v2.event_value.canonical_msgpack.v1",
+          "domain": "pm.storage.original_event_value_commitment.v1",
+          "event_schema_id": "pm.event.v0",
+          "event_schema_version": "2.0.0",
+          "sha256": "d79d3f2341ff8ab2f7bd3a8f53d6c44f196836d91a57980ce02599af20eaf95e"
+        }
+      },
+      "custody": {
+        "schema_id": "pm.storage_value.event_append_receipt_custody.v2",
+        "schema_version": "2.0.0",
+        "original_event_value_commitment": {
+          "schema_id": "pm.storage.original_event_value_commitment.v1",
+          "schema_version": "1.0.0",
+          "codec": "pm.seglog_frame_v2.event_value.canonical_msgpack.v1",
+          "domain": "pm.storage.original_event_value_commitment.v1",
+          "event_schema_id": "pm.event.v0",
+          "event_schema_version": "2.0.0",
+          "sha256": "d79d3f2341ff8ab2f7bd3a8f53d6c44f196836d91a57980ce02599af20eaf95e"
+        },
+        "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+        "event_id": "dr-fixture-10",
+        "scope_partition": "project~Zml4dHVyZS1wcm9qZWN0",
+        "event_type": "runtime_artifact.hitl_approval",
+        "idempotency_key": "ra1:795dd1247e7d8458d660861cc050639bfd8dc78b247a6ccfaef6e66c89c0a82f",
+        "producer_semantic_digest": "8de7119ab943a6e02c7fe870e575e3890de690785ab860c52ab5895ddc2be6f7",
+        "group_digest": "a27ffdba8d938352b45c685d7aa77e9fe8becb8f36a2e128215adc4727350adb",
+        "first_append_receipt": {
+          "event_id": "dr-fixture-10",
+          "sequence_id": 27,
+          "segment_generation": 1,
+          "segment_name": "seg-000001-00000000000000000051.active",
+          "byte_offset": 0,
+          "commit_group_id": "fixture-group-11",
+          "durability_class": "barrier",
+          "durable_end_offset": 1310,
+          "durability_state": "synced",
+          "manifest_generation": 11,
+          "acknowledged_at_utc": "2026-09-11T22:00:00Z"
+        },
+        "redaction_profile": "no_secrets",
+        "original_segment_ref": "segment:fixture-original-1"
+      }
+    },
+    "source": {
+      "project_id": "fixture-project",
+      "event_type": "runtime_artifact.hitl_approval",
+      "original_payload": {
+        "schema_id": "pm.runtime_artifact.hitl_approval.schema.v1",
+        "artifact_id": "artifact-hitl-approval-001",
+        "artifact_type": "hitl_approval",
+        "project_id": "fixture-project",
+        "run_id": "run-001",
+        "attempt_id": "attempt-001",
+        "receipt_refs": [
+          "receipt-hitl-001"
+        ],
+        "created_at_utc": "2026-07-02T00:00:00Z",
+        "projection_freshness": "current",
+        "projection_health": "healthy",
+        "retention_class": "governed",
+        "routing_refs": [
+          "artifact:artifact-hitl-approval-001"
+        ],
+        "type_payload": {
+          "approval_scope_key": "legacy approval scope 1",
+          "decision": "approved"
+        }
+      },
+      "authorized": true,
+      "source_valid": true,
+      "receipt_valid": true,
+      "withdrawn": false,
+      "body_deleted": false,
+      "authenticated_original": {
+        "event": {
+          "schema_id": "pm.event.v0",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "event_id": "dr-fixture-10",
+          "event_type": "runtime_artifact.hitl_approval",
+          "project_id": "fixture-project",
+          "thread_id": null,
+          "run_id": "run-001",
+          "node_id": null,
+          "attempt_id": "attempt-001",
+          "actor_ref": "actor:fixture-producer",
+          "requested_account_ref": null,
+          "effective_account_ref": null,
+          "occurred_at_utc": "2026-07-02T00:00:00Z",
+          "observed_at_utc": "2026-07-02T00:00:01Z",
+          "persisted_at_utc": "2026-07-02T00:00:02Z",
+          "sequence_id": 27,
+          "producer_sequence_id": null,
+          "correlation_id": "correlation:dr-10",
+          "causation_event_id": null,
+          "parent_event_id": null,
+          "idempotency_key": "ra1:795dd1247e7d8458d660861cc050639bfd8dc78b247a6ccfaef6e66c89c0a82f",
+          "payload_schema_id": "pm.runtime_artifact.hitl_approval.schema.v1",
+          "payload": {
+            "schema_id": "pm.runtime_artifact.hitl_approval.schema.v1",
+            "artifact_id": "artifact-hitl-approval-001",
+            "artifact_type": "hitl_approval",
+            "project_id": "fixture-project",
+            "run_id": "run-001",
+            "attempt_id": "attempt-001",
+            "receipt_refs": [
+              "receipt-hitl-001"
+            ],
+            "created_at_utc": "2026-07-02T00:00:00Z",
+            "projection_freshness": "current",
+            "projection_health": "healthy",
+            "retention_class": "governed",
+            "routing_refs": [
+              "artifact:artifact-hitl-approval-001"
+            ],
+            "type_payload": {
+              "approval_scope_key": "legacy approval scope 1",
+              "decision": "approved"
+            }
+          },
+          "payload_ref": null,
+          "redaction_profile": "no_secrets",
+          "replay_policy": "dedupe_by_idempotency_key",
+          "migration": {
+            "migrated_from_schema_id": null,
+            "migrated_from_schema_version": null,
+            "migration_id": null,
+            "compatibility_event_type": null
+          }
+        },
+        "result": {
+          "first_append_receipt": {
+            "event_id": "dr-fixture-10",
+            "sequence_id": 27,
+            "segment_generation": 1,
+            "segment_name": "seg-000001-00000000000000000051.active",
+            "byte_offset": 0,
+            "commit_group_id": "fixture-group-11",
+            "durability_class": "barrier",
+            "durable_end_offset": 1310,
+            "durability_state": "synced",
+            "manifest_generation": 11,
+            "acknowledged_at_utc": "2026-09-11T22:00:00Z"
+          },
+          "original_segment_ref": "segment:fixture-original-1",
+          "original_event_value_commitment": {
+            "schema_id": "pm.storage.original_event_value_commitment.v1",
+            "schema_version": "1.0.0",
+            "codec": "pm.seglog_frame_v2.event_value.canonical_msgpack.v1",
+            "domain": "pm.storage.original_event_value_commitment.v1",
+            "event_schema_id": "pm.event.v0",
+            "event_schema_version": "2.0.0",
+            "sha256": "d79d3f2341ff8ab2f7bd3a8f53d6c44f196836d91a57980ce02599af20eaf95e"
+          }
+        },
+        "custody": {
+          "schema_id": "pm.storage_value.event_append_receipt_custody.v2",
+          "schema_version": "2.0.0",
+          "original_event_value_commitment": {
+            "schema_id": "pm.storage.original_event_value_commitment.v1",
+            "schema_version": "1.0.0",
+            "codec": "pm.seglog_frame_v2.event_value.canonical_msgpack.v1",
+            "domain": "pm.storage.original_event_value_commitment.v1",
+            "event_schema_id": "pm.event.v0",
+            "event_schema_version": "2.0.0",
+            "sha256": "d79d3f2341ff8ab2f7bd3a8f53d6c44f196836d91a57980ce02599af20eaf95e"
+          },
+          "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+          "event_id": "dr-fixture-10",
+          "scope_partition": "project~Zml4dHVyZS1wcm9qZWN0",
+          "event_type": "runtime_artifact.hitl_approval",
+          "idempotency_key": "ra1:795dd1247e7d8458d660861cc050639bfd8dc78b247a6ccfaef6e66c89c0a82f",
+          "producer_semantic_digest": "8de7119ab943a6e02c7fe870e575e3890de690785ab860c52ab5895ddc2be6f7",
+          "group_digest": "a27ffdba8d938352b45c685d7aa77e9fe8becb8f36a2e128215adc4727350adb",
+          "first_append_receipt": {
+            "event_id": "dr-fixture-10",
+            "sequence_id": 27,
+            "segment_generation": 1,
+            "segment_name": "seg-000001-00000000000000000051.active",
+            "byte_offset": 0,
+            "commit_group_id": "fixture-group-11",
+            "durability_class": "barrier",
+            "durable_end_offset": 1310,
+            "durability_state": "synced",
+            "manifest_generation": 11,
+            "acknowledged_at_utc": "2026-09-11T22:00:00Z"
+          },
+          "redaction_profile": "no_secrets",
+          "original_segment_ref": "segment:fixture-original-1"
+        }
+      },
+      "authenticated_server_id": "dr-static-server",
+      "authenticated_owner_operation_id": "dr-static-owner-operation",
+      "recorded_decoder": "historical-v1-before-provider-hash"
+    }
   }
 }

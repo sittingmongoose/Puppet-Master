@@ -253,7 +253,8 @@ def main():
     cases.append(('S12_remove_shared_datetime_check',12,cut('S08_date_time'),None))
     cases.append(('S12_stock_format_checker_skips_date_time',12,lambda m:setattr(m,'shared_datetime_validator',
                   lambda base, definition: m.Draft202012Validator(dict(base, **{'$ref': '#/$defs/' + definition}) if definition else base,
-                                                                  format_checker=m.FormatChecker())),None))
+                                                                  format_checker=m.FormatChecker(),
+                                                                  **m.shared_registry_kwargs(base))),None))
     cases.append(('S10_remove_integer_slot_rule',10,cut('N01_integer_slots'),None))
     cases.append(('S10_remove_producer_jcs_qualification',10,cut('A08_producer_jcs','F14_producer_jcs'),None))
     # Both SP-1101 trials target every family: efbeecc654 gave the provider-hash

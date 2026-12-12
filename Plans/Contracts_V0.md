@@ -249,7 +249,7 @@ Allowed `ConcernRecord.status` values are `active`, `acknowledged`, `resolved`, 
 
 ### Concern action policy and authority model
 
-Concern actions are authorized by `approval_scope_key`, `actor_ref`, `permission_snapshot_id`, and `allowed_action_ids[]`. User-visible actions such as acknowledge, resolve, dismiss, reopen, or link evidence must produce a typed command response and cannot mutate a concern record by editing projections directly. Decided 2026-11-28 (DL-2607, Jared, registry line 1467): acknowledge and dismiss are the two commands `cmd.concern.acknowledge` and `cmd.concern.dismiss`, each writing a concern history event; dismiss requires a non-empty reason, and both ask for confirmation first on a serious or blocking concern. Their catalog rows and wiring wait for the held `Plans/event_family_registry.json` and `Plans/Orchestrator_Page.md` (OP-004, OP-005), and admission of concern.acknowledged and concern.dismissed is Event Authority's decision after S11; until then no catalog row or wiring entry names them.
+Concern actions are authorized by `approval_scope_key`, `actor_ref`, `permission_snapshot_id`, and `allowed_action_ids[]`. Permissions derives a new concern decision's `approval_scope_key` from the actor ref, the concern target and the exact action (PS-113 section 1.2); the current snapshot and the allowed action are verified separately, because the key alone conveys no authority. User-visible actions such as acknowledge, resolve, dismiss, reopen, or link evidence must produce a typed command response and cannot mutate a concern record by editing projections directly. Decided 2026-11-28 (DL-2607, Jared, registry line 1467): acknowledge and dismiss are the two commands `cmd.concern.acknowledge` and `cmd.concern.dismiss`, each writing a concern history event; dismiss requires a non-empty reason, and both ask for confirmation first on a serious or blocking concern. Their catalog rows and wiring wait for the held `Plans/event_family_registry.json` and `Plans/Orchestrator_Page.md` (OP-004, OP-005), and admission of concern.acknowledged and concern.dismissed is Event Authority's decision after S11; until then no catalog row or wiring entry names them.
 
 ### Concern linkage to adjacent families
 
@@ -281,7 +281,7 @@ Runtime attribution uses `package_id`, `run_id`, `node_id`, `attempt_id`, `execu
 
 ### Approval scope key and approver identity
 
-`approval_scope_key` is a stable string composed as `scope_kind:scope_id:action_family:normalized_subject_hash`. The approver identity is stored as `approver_identity`, with optional `approval_lease_id`, `permission_snapshot_id`, and `expires_at`. Approval keys are not reusable across different normalized command identities, projects, worktrees, or purpose strings.
+`approval_scope_key` is the PS-113 approval scope key: a string valid under the shared `approval_scope_key` definition in `Plans/approval_scope_contracts.schema.json` and serialized as `v.1:` followed by `code.escaped_value` pairs in PS-113 order (PS-113 section 3.1). PS-113 owns its derivation, serialization, projection and schema; this section owns the carrying fields and payload shapes, and no consumer redefines the key. It supersedes the earlier four-segment spelling `scope_kind:scope_id:action_family:normalized_subject_hash`, which had no independent run or identity pairs for the chat-session projection: scope, the real Project ID, the action family and the subject digest are now the `k s f sh` pairs. The approver identity is stored as `approver_identity`, with optional `approval_lease_id`, `permission_snapshot_id`, and `expires_at`. Approval keys are not reusable across different normalized command identities, projects, worktrees, or purpose strings.
 
 ### Concern update heuristics
 
@@ -7004,7 +7004,7 @@ Permission carry-through:
 
 Rules:
 - approvals bind to canonical runtime identity first: `run_id`, `node_id`, `blocked_sequence`, and `attempt_id?`
-- a blocked-episode approval does not imply a broader policy approval unless the `approval_scope_key` says so explicitly
+- a blocked-episode approval does not imply a broader policy approval; broader reuse requires an explicit governing `approval_scope_level`, scoped key coverage and permission-class policy, and the `approval_scope_key` alone conveys no authority (PS-113)
 - unresolved blocked episodes survive restart and are rehydrated rather than reminted opportunistically
 - a failed approval attempt or failed switch of recovery action remains historically material and must persist in records/history
 
@@ -16255,7 +16255,7 @@ depends_on: [CV-155]
 unblocks: [CV-158]
 acceptance_criteria:
   - "Approvals bind to run_id, node_id, blocked_sequence, and attempt_id?."
-  - "A blocked-episode approval does not imply broader policy approval unless approval_scope_key says so explicitly."
+  - "A blocked-episode approval does not imply broader policy approval; broader reuse requires an explicit governing approval_scope_level, scoped key coverage and permission-class policy, and approval_scope_key alone conveys no authority (PS-113)."
   - "Unresolved blocked episodes survive restart and are rehydrated rather than reminted opportunistically."
   - "Failed approval attempts or failed recovery-action switches persist in records/history."
 validation_surfaces:
@@ -20806,7 +20806,7 @@ split_recommended: false
 depends_on: [CV-241]
 unblocks: [CV-249, CV-255]
 acceptance_criteria:
-  - "blocked_reason_code preserves all listed values, including permission_denied, user_declined, headless_ask_denied, filesafe_blocked, external_side_effect_blocked, network_blocked_by_policy, host_unreachable, host_untrusted, replan_required, waiting_approval, clarification_blocked, worktree_conflict, dirty_worktree, plugin_hook_blocked, validation_blocked, and remediation_ceiling_exceeded."
+  - "blocked_reason_code preserves all listed values, including permission_denied, auth_required, user_declined, headless_ask_denied, filesafe_blocked, external_side_effect_blocked, network_blocked_by_policy, host_unreachable, host_untrusted, replan_required, waiting_approval, clarification_blocked, worktree_conflict, dirty_worktree, plugin_hook_blocked, validation_blocked, and remediation_ceiling_exceeded."
   - "Consumers do not replace the enum with shorter local lists."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -20824,6 +20824,7 @@ source_lineage:
 preserved_exact_tokens:
   - "`blocked_reason_code`"
   - "`permission_denied`"
+  - "`auth_required`"
   - "`user_declined`"
   - "`headless_ask_denied`"
   - "`filesafe_blocked`"
@@ -22845,7 +22846,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
-  Contracts_V0 owns durable concern identity, concern lifecycle fields, route/open primitives, approval_scope_key, blocked episode
+  Contracts_V0 owns durable concern identity, concern lifecycle fields, route/open primitives, the approval_scope_key carrying fields and payload shapes (PS-113 owns its derivation, serialization, projection and schema), blocked episode
   identity, approver identity fields, and promotion-class contract boundaries. TODO-style owner sections such as Define concern_id/project_id/run
   and scope refs must compile into contract-level fields or explicit source-lineage dispositions; they must not remain imperative instructions
   masquerading as contract prose.
@@ -22857,6 +22858,7 @@ acceptance_criteria:
   - Concern record family, concern lifecycle, approval scope, and approver identity language is contract-level, not TODO imperative prose.
   - Residual source-token bank material remains quarantined under CV-001 unless a source-backed field contract exists.
   - Route/open compatibility material maps to existing RouteTarget/OpenSubject contract primitives.
+  - "approval_scope_key fields reference the shared PS-113 definition in Plans/approval_scope_contracts.schema.json, keep their own presence and nullability, and are never redefined by a consumer; CV-304, CV-600 and CV-610 carry the key unchanged with no new event field or admission."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260614-001-part-2-cleanup-fable-audit
@@ -23748,6 +23750,7 @@ acceptance_criteria:
   - Receipt payloads use post-policy candidate counts and opaque selected_result_ids.
   - SSH/remote trust and credential fields carry references only and never secret material.
   - T-161 consumes this registry for discover_paths behavior; it is not a prerequisite for defining the canonical exact values.
+  - "The approval_scope_key carried by discovery requests, results and receipts is derived by PS-113: the protected query leaf is committed at the authorized capture before discard (PS-113 sections 2.3 and 3.2), and that derivation evidence stays distinct from the discovery identity and receipt minima defined here."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py run-gates
@@ -25311,7 +25314,8 @@ depends_on: [CV-002, CV-087, CV-088]
 unblocks: []
 acceptance_criteria:
   - The full-envelope byte representation routes to Storage Case L-2, SP-026 and SP-236 while schema, semantic and digest authority remain unchanged.
-  - Contracts_V0 contains canonical section 1.2 EventRecord for pm.event.v0.
+  - Contracts_V0 section 1.2 EventRecord (field-contract table and Rules, lines 999-1037 on f893af87) is owned by this unit for pm.event.v0; producer docs reference Contracts_V0.md#EventRecord and define no local envelope field list.
+  - Section 1.2.1's governed 3.0.0 body-reference successor is adopted family by family only (CV-332, SP-273/SP-337); this unit owns no successor adoption itself.
   - Plans/event_record.schema.json is Draft 2020-12, top-level closed, requires schema_version and scope_kind, and enforces application-null/project-nonempty project_id.
   - EventRecord uses event_type as the persisted field name; type remains compatibility-only.
   - EventRecord forbids raw secrets and stores account-sensitive values only by reference.
@@ -25337,6 +25341,7 @@ node_compile_hint:
   create_nodeseeds: false
 source_lineage:
   - chat:2026-07-06-tier-0c-1-eventrecord-envelope
+  - Plans/Contracts_V0.md#1.2 EventRecord (section text; no span_map span — S0033 is 1.1, S0034 is 1.3)
 preserved_exact_tokens:
   - "`EventRecord`"
   - "`pm.event.v0`"
@@ -25360,6 +25365,7 @@ preserved_exact_tokens:
   - "`payload_schema_id`"
   - "`redaction_profile`"
   - "`replay_policy`"
+  - "`1.2 EventRecord`"
 negative_constraints:
   - Do not persist `type` as a second top-level EventRecord field.
   - Do not store raw secrets, tokens, passwords, credentials, API keys, OAuth values, or local machine secrets in EventRecord.
@@ -53303,6 +53309,7 @@ acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
 - The exact family `discovery.invoked@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-568; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- "query_digest stays the RFC 8785 [request_id, exact query_text] receipt commitment over the original authorized request and is distinct from the request-independent PS-113 protected query leaf; the PS-113 derivation evidence, the original discovery identity and this receipt are retained separately, and event bytes, app root minima and publication ordering are unchanged."
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json

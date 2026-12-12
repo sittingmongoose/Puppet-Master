@@ -21,7 +21,7 @@ def original_resolved(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard("original_custody_event", g.Invariant("/storage/event", "frozen w3f@1 verifier: the original custody and receipt name the original event"), "original_verification", original_custody_event),
+        g.Guard("original_custody_event", g.Invariant("/storage/event", "frozen recipe verifier: the original custody and receipt name the original event"), "original_verification", original_custody_event),
         g.Guard("original_resolved", g.Invariant("/storage/event", "the shared dispatcher resolves the original or refuses for a reason an earlier row owns (an original Storage cannot hand out as canonical SP-236 bytes is unavailable, never accepted)"), "original_unavailable", original_resolved),
     ])
 
