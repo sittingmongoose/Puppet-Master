@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 PIN = "9f741f9de39447a11b2cc2a13ea3fef5a4dde463"
@@ -17,6 +18,8 @@ EXCLUSIONS = "pm_event_datetime_exclusions.json"
 
 
 class DchCheckpointPhysicalFirstTests(unittest.TestCase):
+    pinned_ref = PIN
+
     @classmethod
     def setUpClass(cls):
         cls.scratch = Path(tempfile.mkdtemp(prefix="dch-physical-"))
@@ -45,7 +48,7 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
     @classmethod
     def _checkout(cls, name="tree", repo=None, ref=None):
         repo = REPO if repo is None else Path(repo)
-        ref = PIN if ref is None else ref
+        ref = cls.pinned_ref if ref is None else ref
         dest = cls.scratch / name
         argv = ["git", "-c", "safe.directory=" + str(repo), "-C", str(repo),
                 "worktree", "add", "--detach", str(dest), ref]
@@ -164,7 +167,10 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
         self._git(fake, *identity, "commit", "--quiet", "-m", "two")
         moved = self._git(fake, "rev-parse", "HEAD")
         self._git(fake, "update-ref", "refs/remotes/origin/main", moved)
-        built = self._checkout("moved-main-tree", repo=fake, ref=first)
+        with mock.patch.object(type(self), "pinned_ref", first):
+            built = self._checkout("moved-main-tree", repo=fake)
+        self.assertEqual(first, self.git_argvs["moved-main-tree"][-1])
+        self.assertNotIn("origin/main", self.git_argvs["moved-main-tree"])
         self.assertEqual((first, moved), (self._git(built, "rev-parse", "HEAD"),
                                           self._git(fake, "rev-parse", "origin/main")))
 
