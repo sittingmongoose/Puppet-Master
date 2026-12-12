@@ -313894,7 +313894,295 @@
                 "type": "string",
                 "pattern": "^[0-9a-f]{64}$"
               }
-            }
+            },
+            "oneOf": [
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-12"
+                  },
+                  "owner_namespace": {
+                    "const": "concern"
+                  },
+                  "owner_kind": {
+                    "const": "concern_action"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-13"
+                  },
+                  "owner_namespace": {
+                    "const": "goal"
+                  },
+                  "owner_kind": {
+                    "const": "approval_request"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-14"
+                  },
+                  "owner_namespace": {
+                    "const": "executor.filesafe"
+                  },
+                  "owner_kind": {
+                    "const": "invocation"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-15"
+                  },
+                  "owner_namespace": {
+                    "const": "files"
+                  },
+                  "owner_kind": {
+                    "const": "admission_operation"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-16"
+                  },
+                  "owner_namespace": {
+                    "const": "directories"
+                  },
+                  "owner_kind": {
+                    "const": "admission_operation"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-17"
+                  },
+                  "owner_namespace": {
+                    "const": "executor.source_control"
+                  },
+                  "owner_kind": {
+                    "const": "preflight_operation"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-18"
+                  },
+                  "owner_namespace": {
+                    "const": "ci"
+                  },
+                  "owner_kind": {
+                    "const": "admission_operation"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-19"
+                  },
+                  "owner_namespace": {
+                    "const": "docker"
+                  },
+                  "owner_kind": {
+                    "const": "admission_operation"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-20"
+                  },
+                  "owner_namespace": {
+                    "const": "kubernetes"
+                  },
+                  "owner_kind": {
+                    "const": "admission_operation"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-21"
+                  },
+                  "owner_namespace": {
+                    "const": "direct_owner"
+                  },
+                  "owner_kind": {
+                    "const": "admission_decision"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-22"
+                  },
+                  "owner_namespace": {
+                    "const": "gate.remote"
+                  },
+                  "owner_kind": {
+                    "const": "admission_decision"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-23"
+                  },
+                  "owner_namespace": {
+                    "const": "gate.external_directory"
+                  },
+                  "owner_kind": {
+                    "const": "admission_decision"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-24"
+                  },
+                  "owner_namespace": {
+                    "const": "denial.project"
+                  },
+                  "owner_kind": {
+                    "const": "admission_decision"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-25"
+                  },
+                  "owner_namespace": {
+                    "const": "cross_boundary.source"
+                  },
+                  "owner_kind": {
+                    "const": "admission_decision"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-26"
+                  },
+                  "owner_namespace": {
+                    "const": "cross_boundary.receiver"
+                  },
+                  "owner_kind": {
+                    "const": "admission_decision"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-27"
+                  },
+                  "owner_namespace": {
+                    "const": "discovery"
+                  },
+                  "owner_kind": {
+                    "const": "request"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-28"
+                  },
+                  "owner_namespace": {
+                    "const": "web.invocation"
+                  },
+                  "owner_kind": {
+                    "const": "request"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-29"
+                  },
+                  "owner_namespace": {
+                    "const": "web.session"
+                  },
+                  "owner_kind": {
+                    "const": "grant"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-30"
+                  },
+                  "owner_namespace": {
+                    "const": "plugin"
+                  },
+                  "owner_kind": {
+                    "const": "permission_request"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-31"
+                  },
+                  "owner_namespace": {
+                    "const": "skill"
+                  },
+                  "owner_kind": {
+                    "const": "invocation_request"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-32"
+                  },
+                  "owner_namespace": {
+                    "const": "provider"
+                  },
+                  "owner_kind": {
+                    "const": "route_admission"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "registration": {
+                    "const": "AS-EC-33"
+                  },
+                  "owner_namespace": {
+                    "const": "a2a"
+                  },
+                  "owner_kind": {
+                    "const": "repair_request"
+                  }
+                }
+              }
+            ]
           }
         }
       },
