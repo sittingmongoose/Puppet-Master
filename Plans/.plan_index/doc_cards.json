@@ -18156,7 +18156,7 @@
         "validation_sweep_finality_drift",
         "validator_graph_integrity_drift"
       ],
-      "sha256": "ca468acd686163f79a28f8fbf8f3ff3610c484edd463b9059a39513202df82ac",
+      "sha256": "74f1da382f56e8d1321fe837615ad5c6abc213acaeba2ef4583d22e79a1a59f2",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 51,
@@ -25410,7 +25410,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-12T02:10:50Z",
+  "generated_at_utc": "2026-12-12T03:03:10Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
