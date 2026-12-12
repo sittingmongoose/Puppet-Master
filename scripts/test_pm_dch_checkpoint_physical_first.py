@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
@@ -15,6 +16,19 @@ PIN = "9f741f9de39447a11b2cc2a13ea3fef5a4dde463"
 FAMILY = "bundle.selection_forward_blocked"
 INVENTORY = "event_datetime_inventory.json"
 EXCLUSIONS = "pm_event_datetime_exclusions.json"
+TEMP_ROOT_ENV = "PM_KIT_TEMP_ROOT"
+TEMP_ROOT_DEFAULT = Path.home() / ".cache" / "pm-worknode-temp"
+TEMP_TREES_BYTES = 6 * 1024 ** 3
+
+
+def temp_root(needed=TEMP_TREES_BYTES):
+    root = Path(os.environ.get(TEMP_ROOT_ENV) or TEMP_ROOT_DEFAULT)
+    root.mkdir(parents=True, exist_ok=True)
+    free = shutil.disk_usage(root).free
+    if free < needed:
+        raise RuntimeError("%s has %d bytes free but these classes build about %d bytes of trees; set %s to a "
+                           "folder on local disk" % (root, free, needed, TEMP_ROOT_ENV))
+    return root
 
 
 class DchCheckpointPhysicalFirstTests(unittest.TestCase):
@@ -22,7 +36,7 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.scratch = Path(tempfile.mkdtemp(prefix="dch-physical-"))
+        cls.scratch = Path(tempfile.mkdtemp(prefix="dch-physical-", dir=temp_root()))
         cls.addClassCleanup(shutil.rmtree, cls.scratch, ignore_errors=True)
         cls.saved_modules, cls.saved_paths = dict(sys.modules), list(sys.path)
         cls.addClassCleanup(cls._restore_modules)
@@ -128,6 +142,10 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
         row, case = self._fixture()
         self.assertTrue(self.events.checkpoint_joins(case["valid"], case["source"], row, case["key"]))
 
+    def test_the_tree_is_under_the_configured_temp_root(self):
+        self.assertTrue(Path(self.scratch).is_dir())
+        self.assertEqual(temp_root(), Path(self.scratch).parent)
+
     def test_the_class_hands_the_landing_modules_back(self):
         root = self.root.resolve()
         self.assertIs(self.events, sys.modules.get("pm_dch_events"))
@@ -182,15 +200,49 @@ LANDER_ORDER = ("test_pm_dch_case_expectations.CaseExpectations",
 
 
 class SharedProcessCheckout(unittest.TestCase):
-    def test_the_lander_order_passes_in_one_process(self):
-        scratch = Path(tempfile.mkdtemp(prefix="dch-physical-shared-"))
+    def _scratch(self):
+        scratch = Path(tempfile.mkdtemp(prefix="dch-physical-shared-", dir=temp_root()))
         self.addCleanup(shutil.rmtree, scratch, ignore_errors=True)
+        return scratch
+
+    def test_the_shared_scratch_is_under_the_configured_temp_root(self):
+        self.assertEqual(temp_root(), self._scratch().parent)
+
+    def test_the_lander_order_passes_in_one_process(self):
+        scratch = self._scratch()
         env = dict(os.environ)
         env.update({"TMPDIR": str(scratch), "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory",
                     "GIT_CONFIG_VALUE_0": "*"})
         proc = subprocess.run([sys.executable, "-B", "-m", "unittest", *LANDER_ORDER],
                               cwd=str(REPO / "scripts"), capture_output=True, text=True, timeout=7200, env=env)
         self.assertEqual(0, proc.returncode, proc.stderr[-6000:])
+
+
+class TempRoot(unittest.TestCase):
+    def test_the_setting_chooses_the_root(self):
+        with tempfile.TemporaryDirectory(prefix="dch-physical-setting-") as scratch:
+            chosen = Path(scratch) / "trees"
+            with mock.patch.dict(os.environ, {TEMP_ROOT_ENV: str(chosen)}):
+                root = temp_root(needed=1)
+                made = Path(tempfile.mkdtemp(prefix="dch-physical-probe-", dir=root))
+                self.addCleanup(shutil.rmtree, made, ignore_errors=True)
+            self.assertEqual(chosen, root)
+            self.assertEqual(chosen, made.parent)
+
+    def test_the_default_root_is_the_local_disk_folder(self):
+        env = {key: value for key, value in os.environ.items() if key != TEMP_ROOT_ENV}
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertEqual(TEMP_ROOT_DEFAULT, temp_root(needed=1))
+        self.assertEqual(Path.home() / ".cache" / "pm-worknode-temp", TEMP_ROOT_DEFAULT)
+
+    def test_a_root_without_the_space_refuses_with_a_message(self):
+        with tempfile.TemporaryDirectory(prefix="dch-physical-quota-") as scratch:
+            with mock.patch.dict(os.environ, {TEMP_ROOT_ENV: scratch}), \
+                    mock.patch("shutil.disk_usage", return_value=SimpleNamespace(total=4, used=3, free=1024)):
+                with self.assertRaises(RuntimeError) as caught:
+                    temp_root(needed=10 * 1024 ** 3)
+        self.assertIn(TEMP_ROOT_ENV, str(caught.exception))
+        self.assertIn("1024", str(caught.exception))
 
 
 if __name__ == "__main__":
