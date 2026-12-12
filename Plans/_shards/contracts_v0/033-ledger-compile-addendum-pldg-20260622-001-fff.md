@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L23730-L23883
+Source lines: L23732-L23886
 
-Source SHA256: `ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0`
+Source SHA256: `4531a095a325bf9778338966593e4da6baf8ae363e0fbb058b922a6d8ae520b4`
 
 ---
 
@@ -29,6 +29,7 @@ acceptance_criteria:
   - Receipt payloads use post-policy candidate counts and opaque selected_result_ids.
   - SSH/remote trust and credential fields carry references only and never secret material.
   - T-161 consumes this registry for discover_paths behavior; it is not a prerequisite for defining the canonical exact values.
+  - "The approval_scope_key carried by discovery requests, results and receipts is derived by PS-113: the protected query leaf is committed at the authorized capture before discard (PS-113 sections 2.3 and 3.2), and that derivation evidence stays distinct from the discovery identity and receipt minima defined here."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py run-gates

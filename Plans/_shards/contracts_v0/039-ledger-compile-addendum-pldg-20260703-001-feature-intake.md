@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L25047-L25628
+Source lines: L25050-L25634
 
-Source SHA256: `ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0`
+Source SHA256: `4531a095a325bf9778338966593e4da6baf8ae363e0fbb058b922a6d8ae520b4`
 
 ---
 
@@ -275,7 +275,8 @@ depends_on: [CV-002, CV-087, CV-088]
 unblocks: []
 acceptance_criteria:
   - The full-envelope byte representation routes to Storage Case L-2, SP-026 and SP-236 while schema, semantic and digest authority remain unchanged.
-  - Contracts_V0 contains canonical section 1.2 EventRecord for pm.event.v0.
+  - Contracts_V0 section 1.2 EventRecord (field-contract table and Rules, lines 999-1037 on f893af87) is owned by this unit for pm.event.v0; producer docs reference Contracts_V0.md#EventRecord and define no local envelope field list.
+  - Section 1.2.1's governed 3.0.0 body-reference successor is adopted family by family only (CV-332, SP-273/SP-337); this unit owns no successor adoption itself.
   - Plans/event_record.schema.json is Draft 2020-12, top-level closed, requires schema_version and scope_kind, and enforces application-null/project-nonempty project_id.
   - EventRecord uses event_type as the persisted field name; type remains compatibility-only.
   - EventRecord forbids raw secrets and stores account-sensitive values only by reference.
@@ -301,6 +302,7 @@ node_compile_hint:
   create_nodeseeds: false
 source_lineage:
   - chat:2026-07-06-tier-0c-1-eventrecord-envelope
+  - Plans/Contracts_V0.md#1.2 EventRecord (section text; no span_map span — S0033 is 1.1, S0034 is 1.3)
 preserved_exact_tokens:
   - "`EventRecord`"
   - "`pm.event.v0`"
@@ -324,6 +326,7 @@ preserved_exact_tokens:
   - "`payload_schema_id`"
   - "`redaction_profile`"
   - "`replay_policy`"
+  - "`1.2 EventRecord`"
 negative_constraints:
   - Do not persist `type` as a second top-level EventRecord field.
   - Do not store raw secrets, tokens, passwords, credentials, API keys, OAuth values, or local machine secrets in EventRecord.

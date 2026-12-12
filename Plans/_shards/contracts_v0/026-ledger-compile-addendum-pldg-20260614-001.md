@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L22838-L22916
+Source lines: L22839-L22918
 
-Source SHA256: `ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0`
+Source SHA256: `4531a095a325bf9778338966593e4da6baf8ae363e0fbb058b922a6d8ae520b4`
 
 ---
 
@@ -18,7 +18,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
-  Contracts_V0 owns durable concern identity, concern lifecycle fields, route/open primitives, approval_scope_key, blocked episode
+  Contracts_V0 owns durable concern identity, concern lifecycle fields, route/open primitives, the approval_scope_key carrying fields and payload shapes (PS-113 owns its derivation, serialization, projection and schema), blocked episode
   identity, approver identity fields, and promotion-class contract boundaries. TODO-style owner sections such as Define concern_id/project_id/run
   and scope refs must compile into contract-level fields or explicit source-lineage dispositions; they must not remain imperative instructions
   masquerading as contract prose.
@@ -30,6 +30,7 @@ acceptance_criteria:
   - Concern record family, concern lifecycle, approval scope, and approver identity language is contract-level, not TODO imperative prose.
   - Residual source-token bank material remains quarantined under CV-001 unless a source-backed field contract exists.
   - Route/open compatibility material maps to existing RouteTarget/OpenSubject contract primitives.
+  - "approval_scope_key fields reference the shared PS-113 definition in Plans/approval_scope_contracts.schema.json, keep their own presence and nullability, and are never redefined by a consumer; CV-304, CV-600 and CV-610 carry the key unchanged with no new event field or admission."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260614-001-part-2-cleanup-fable-audit

@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L52812-L54130
+Source lines: L52818-L54137
 
-Source SHA256: `ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0`
+Source SHA256: `4531a095a325bf9778338966593e4da6baf8ae363e0fbb058b922a6d8ae520b4`
 
 ---
 
@@ -502,6 +502,7 @@ acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
 - The exact family `discovery.invoked@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-568; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- "query_digest stays the RFC 8785 [request_id, exact query_text] receipt commitment over the original authorized request and is distinct from the request-independent PS-113 protected query leaf; the PS-113 derivation evidence, the original discovery identity and this receipt are retained separately, and event bytes, app root minima and publication ordering are unchanged."
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
