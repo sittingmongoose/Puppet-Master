@@ -1321,8 +1321,17 @@
           },
           "then": {
             "required": ["feature_folder", "unit_stage_card", "test_binding"],
-            "properties": {"test_binding": {"required": ["check_entries"]}},
+            "properties": {
+              "test_binding": {
+                "required": ["check_entries"],
+                "properties": {"generated_test_ids": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true}, "reused_test_ids": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true}}
+              }
+            },
             "allOf": [
+              {
+                "if": {"properties": {"status": {"enum": ["intake_pending", "accepted_by_executor"]}}},
+                "then": {"properties": {"blocker_refs": {"maxItems": 0}}}
+              },
               {
                 "if": {"properties": {"status": {"enum": ["request_draft", "intake_pending", "accepted_by_executor"]}}},
                 "then": {"properties": {"test_binding": {"properties": {"check_entries": {"minItems": 1}}}}}
@@ -1349,26 +1358,8 @@
                         }
                       },
                       "anyOf": [
-                        {
-                          "properties": {
-                            "generated_test_ids": {
-                              "type": "array",
-                              "items": {"$ref": "#/$defs/binding_text"},
-                              "minItems": 1,
-                              "uniqueItems": true
-                            }
-                          }
-                        },
-                        {
-                          "properties": {
-                            "reused_test_ids": {
-                              "type": "array",
-                              "items": {"$ref": "#/$defs/binding_text"},
-                              "minItems": 1,
-                              "uniqueItems": true
-                            }
-                          }
-                        }
+                        {"properties": {"generated_test_ids": {"minItems": 1}}},
+                        {"properties": {"reused_test_ids": {"minItems": 1}}}
                       ]
                     }
                   }
@@ -1489,10 +1480,10 @@
         }
       }
     },
-    "binding_text": {"type": "string", "pattern": "\\S"},
+    "binding_text": {"type": "string", "pattern": "^\\S(?:[\\s\\S]*\\S)?(?![\\s\\S])"},
     "project_relative_path": {
       "type": "string",
-      "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*[\\r\\n])(?=.*\\S).+$"
+      "pattern": "^(?![A-Za-z]:)(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*[\\r\\n])\\S(?:.*\\S)?(?![\\s\\S])"
     },
     "feature_layout": {
       "oneOf": [
@@ -1682,8 +1673,8 @@
       "allOf": [
         {
           "if": {"required": ["loop_kind"], "properties": {"loop_kind": {"enum": ["changes"]}}},
-          "then": {"required": ["fails_on_base_because"]},
-          "else": {"required": ["broken_copy"]}
+          "then": {"required": ["fails_on_base_because"], "not": {"required": ["broken_copy"]}},
+          "else": {"required": ["broken_copy"], "not": {"required": ["fails_on_base_because"]}}
         }
       ]
     },
@@ -1834,7 +1825,9 @@
         "driver_proof_ref": {"oneOf": [{"$ref": "#/$defs/binding_text"}, {"type": "null"}]},
         "joined_outputs": {"type": "array", "items": {"$ref": "#/$defs/joined_request_output"}, "uniqueItems": true},
         "observations": {"type": "array", "items": {"$ref": "#/$defs/observed_result"}, "uniqueItems": true}
-      }
+      },
+      "if": {"required": ["no_prior_build_ref"]},
+      "then": {"properties": {"prior_receipt_refs": {"maxItems": 0}}}
     },
     "test_binding": {
       "type": "object",
@@ -1888,6 +1881,7 @@
           "$ref": "#/$defs/test_gap_policy"
         },
         "manual_only_acceptance_not_allowed": {
+          "type": "boolean",
           "const": true
         },
         "reused_test_ids": {
@@ -2110,26 +2104,21 @@
           "$ref": "#/$defs/test_gap_policy"
         },
         "manual_only_acceptance_not_allowed": {
+          "type": "boolean",
           "const": true
         },
         "handoff": {
           "$ref": "#/$defs/handoff_row"
         },
-        "receipt_id": {
-          "type": "string"
-        },
+        "receipt_id": {"$ref": "#/$defs/binding_text"},
         "test_strategy_ref": {
           "$ref": "#/$defs/ref"
         },
         "test_case_refs": {
           "$ref": "#/$defs/ref_list"
         },
-        "generated_test_ids": {
-          "$ref": "#/$defs/ref_list"
-        },
-        "reused_test_ids": {
-          "$ref": "#/$defs/ref_list"
-        },
+        "generated_test_ids": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
+        "reused_test_ids": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
         "actual_assurance": {
           "$ref": "#/$defs/test_assurance_result"
         },
@@ -2156,7 +2145,7 @@
         "host": {"$ref": "#/$defs/receipt_host"},
         "cleanup_receipt_ref": {"$ref": "#/$defs/binding_text"},
         "blocked_reason_code": {"$ref": "#/$defs/binding_text"},
-        "allowed_action_ids": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
+        "allowed_action_ids": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
         "check_execution": {"$ref": "#/$defs/check_execution"},
         "not_run_binding": {"$ref": "#/$defs/not_run_binding"}
       },

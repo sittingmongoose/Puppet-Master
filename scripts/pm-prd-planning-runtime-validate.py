@@ -561,9 +561,9 @@ def sample_build_requests(fixture: dict[str, Any]) -> dict[str, Any]:
         request = deepcopy({**fixture["request_template"], **spec})
         request["model_routing"]["source_plan_unit_ids"] = list(request["source_plan_unit_ids"])
         request["dependency_refs"] = list(request["ordering"]["depends_on"])
-        binding = request["test_binding"]
-        binding["generated_test_ids"] = list(spec["unit_stage_card"]["rule_fixture_refs"])
-        binding["reused_test_ids"] = list(spec["unit_stage_card"].get("reused_oracle_refs", []))
+        binding = request["test_binding"] = deepcopy(source["binding_profiles"][node])
+        binding["generated_test_ids"].extend(spec["unit_stage_card"]["rule_fixture_refs"])
+        binding["reused_test_ids"].extend(spec["unit_stage_card"].get("reused_oracle_refs", []))
         binding["check_entries"] = []
         for item in source["items"].values():
             if item["worknode_ref"] != node:
@@ -576,9 +576,12 @@ def sample_build_requests(fixture: dict[str, Any]) -> dict[str, Any]:
                     request.setdefault("blocker_refs", []).append(entry["blocker_ref"])
                 continue
             for part in PRACTICES.observations(entry):
-                binding["generated_test_ids"].append(part["test_id"])
+                if part["test_id"] not in binding["reused_test_ids"]:
+                    binding["generated_test_ids"].append(part["test_id"])
                 binding["completion_commands"].append(part["completion_command"])
                 binding["expected_artifacts"].append(part["required_artifact"])
+        for key in ("generated_test_ids", "reused_test_ids", "completion_commands", "expected_artifacts"):
+            binding[key] = list(dict.fromkeys(binding[key]))
         requests[node] = request
     return requests
 
@@ -613,7 +616,10 @@ def validate_bound_run(schema, requests, source, receipt, acceptance, builds):
             return ["invalid accepted check inputs"]
 
     def validate_prior(record):
-        return validate_handoff_fixture(schema, "test_run_receipt", record)
+        problems = validate_handoff_fixture(schema, "test_run_receipt", record)
+        if problems or "status" not in record:
+            return problems or ["prior receipt requires a run status"]
+        return PRACTICES.receipt_binding_errors(record, owner)
 
     return PRACTICES.proof_errors(receipt, owner, item["binding"], acceptance, builds, nodes, item, validate_prior)
 
@@ -622,8 +628,9 @@ def project_bound_exception(schema, requests, source, node, builds, runs):
     if (not isinstance(builds, dict) or validate_binding_set(schema, requests, source)
             or not PRACTICES.completed_build(builds.get(node), node)):
         return None
-    request = next((r for r in requests if r["unit_stage_card"]["worknode_ref"] == node), None)
-    if not request or request["status"] != "accepted_by_executor" or request.get("blocker_refs"):
+    nodes = {r["unit_stage_card"]["worknode_ref"]: r for r in requests}
+    request = nodes.get(node)
+    if not request or PRACTICES.elapsed_edges(nodes, [node], builds, builds[node]["completion"]["sequence"]):
         return None
     skipped = {}
     required = set()
@@ -651,7 +658,7 @@ def project_bound_exception(schema, requests, source, node, builds, runs):
             expected = source["items"][item]["binding"]
             if (link["worknode_ref"] != node or any(link[k] != expected[k] for k in ("check_id", "not_run_ref", "blocker_ref"))
                     or link["not_run_ref"] not in receipt["evidence_refs"] or receipt["status"] != "blocked"
-                    or receipt["handoff"]["receipt"] != receipt["receipt_id"] or receipt["passed_count"]
+                    or PRACTICES.receipt_binding_errors(receipt, request, blocked=True)
                     or not PRACTICES.recorded_receipt(builds[node], receipt)
                     or receipt["target_ref"] != builds[node]["target_ref"]):
                 return None
@@ -675,7 +682,9 @@ def project_bound_exception(schema, requests, source, node, builds, runs):
     feature = request["unit_stage_card"]["feature_ref"]
     journey = source["features"][feature]["journey_item_ref"]
     group = [key for key, unit in source["units"].items() if unit["unit_stage_card"]["feature_ref"] == feature]
-    complete = all(PRACTICES.completed_build(builds.get(key), key) for key in group)
+    complete = all(PRACTICES.completed_build(builds.get(key), key)
+                   and not PRACTICES.elapsed_edges(nodes, [key], builds, builds[key]["completion"]["sequence"])
+                   for key in group)
     finished = complete and (journey is None or journey in proven or journey in skipped)
     feature_result = disposition if finished else None
     summary_result = feature_result if len(source["features"]) == 1 else None
