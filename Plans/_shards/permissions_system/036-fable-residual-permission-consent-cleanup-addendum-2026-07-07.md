@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L9466-L9719
+Source lines: L9671-L9925
 
-Source SHA256: `3bbe137a543dc8749e6b67d8fd339dd2f5aadb2bff6c0e49302b79d67db0763f`
+Source SHA256: `ea74ecfb127c663de50005e30ceb10b2be3c898b50fa8cf60109f124dbf10b4a`
 
 ---
 
@@ -35,6 +35,7 @@ acceptance_criteria:
   - "`cmd.permissions.revoke` remains the canonical revocation command for durable rules and must receive rule_id or approval_scope_key plus scope."
   - Approval leases bind to normalized invocation identity, cwd, env digest, namespace, purpose, project/worktree, and retry lineage.
   - Headless ask denial returns a blocked outcome with allowed remediation actions instead of silently failing.
+  - "A revoke by approval_scope_key plus scope resolves the exact stored scope_key inside one bound owner scope and revision. More than one live match reports ambiguity and requires selection by rule_id, a supplied rule_id selects exactly that rule and must agree with any supplied key, and retries stay bound to the original choice (PS-113 section 1.3)."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py lint-contractrefs

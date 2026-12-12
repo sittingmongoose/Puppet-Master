@@ -11455,6 +11455,7 @@ acceptance_criteria:
   - discover_paths requests/results use discovery-local enum values from the CV-291 canonical exact value registry.
   - Result payloads always carry freshness_state, fallback_state, policy_decision, provenance, and requires_exact_verification.
   - Ambient invocation is bounded to materially useful repo/source-location tasks and skipped for exact verified paths, pure chat, user denial, policy blocks, disabled/unsupported, or backpressure states.
+  - "discover_paths approval_scope_key derivation follows PS-113 sections 2.3 and 3.2: the protected query leaf comes from the same authorized capture as the CV-1455 receipt, and the PS-113 derivation evidence is retained apart from the original discovery identity and receipt."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py run-gates

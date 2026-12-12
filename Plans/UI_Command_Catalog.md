@@ -11348,7 +11348,7 @@ Adopted verbatim from `Plans/Permissions_System.md` (Permissions UI Commands And
 | `cmd.permissions.delete_rule` | Delete Permission Rule | Removes a rule with atomic TOML persistence and write-conflict detection. | `rule_exists && permission_config_writable` | `domain_action` |
 | `cmd.permissions.validate_rule` | Validate Permission Rule | Validates a rule draft and surfaces validation errors without persisting. | `rule_draft_present` | `domain_action` |
 | `cmd.permissions.review_request` | Review Permission Request | Opens the canonical approval/settings path with `approval_scope_key` and `requesting_context`. | `approval_request_present` | `navigation_wrapper` |
-| `cmd.permissions.revoke` | Revoke Durable Approval | Revokes a durable rule; requires `rule_id` or `approval_scope_key` plus scope. | `revocable_rule_exists` | `domain_action` |
+| `cmd.permissions.revoke` | Revoke Durable Approval | Revokes a durable rule; requires `rule_id` or `approval_scope_key` plus scope. An `approval_scope_key` resolves the exact stored rule `scope_key` inside one bound owner scope and revision; zero matches change nothing, more than one live match reports ambiguity and requires the explicit `rule_id` route, and the one resolved `rule_id` with its original revision and hash goes into the closed write request (PS-113 section 1.3). | `revocable_rule_exists` | `domain_action` |
 | `cmd.permissions.pick_external_directory` | Pick External Directory | Opens the native directory picker and adds the chosen path; duplicate path error `external_directory_duplicate_path`, invalid glob error `external_directory_invalid_glob`. | `picker_available` | `domain_action` |
 
 ContractRef: ContractName:Plans/Permissions_System.md, ContractName:Plans/Contracts_V0.md
@@ -11780,6 +11780,7 @@ acceptance_criteria:
   - Rule mutations persist through the atomic TOML write contract with loaded_config_hash conflict detection.
   - review_request opens the approval path without deciding it; approval decisions remain runtime HITL commands.
   - pick_external_directory surfaces duplicate-path and invalid-glob errors by their canonical codes.
+  - "cmd.permissions.revoke by approval_scope_key plus scope resolves the exact stored scope_key in one bound owner scope and revision, never a projected or presenting invocation key; more than one live match reports ambiguity and requires selection by rule_id, a stale selection fails at the owner's CAS, and retries stay bound to the original choice (PS-113 section 1.3)."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py validate-wiring-matrix

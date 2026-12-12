@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L11291-L11484
 
-Source SHA256: `f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e`
+Source SHA256: `2b7d950884bfee5456db4f4cfa14070d2ec8cc77447941305c4afe53e2a0e8aa`
 
 ---
 
@@ -68,7 +68,7 @@ Adopted verbatim from `Plans/Permissions_System.md` (Permissions UI Commands And
 | `cmd.permissions.delete_rule` | Delete Permission Rule | Removes a rule with atomic TOML persistence and write-conflict detection. | `rule_exists && permission_config_writable` | `domain_action` |
 | `cmd.permissions.validate_rule` | Validate Permission Rule | Validates a rule draft and surfaces validation errors without persisting. | `rule_draft_present` | `domain_action` |
 | `cmd.permissions.review_request` | Review Permission Request | Opens the canonical approval/settings path with `approval_scope_key` and `requesting_context`. | `approval_request_present` | `navigation_wrapper` |
-| `cmd.permissions.revoke` | Revoke Durable Approval | Revokes a durable rule; requires `rule_id` or `approval_scope_key` plus scope. | `revocable_rule_exists` | `domain_action` |
+| `cmd.permissions.revoke` | Revoke Durable Approval | Revokes a durable rule; requires `rule_id` or `approval_scope_key` plus scope. An `approval_scope_key` resolves the exact stored rule `scope_key` inside one bound owner scope and revision; zero matches change nothing, more than one live match reports ambiguity and requires the explicit `rule_id` route, and the one resolved `rule_id` with its original revision and hash goes into the closed write request (PS-113 section 1.3). | `revocable_rule_exists` | `domain_action` |
 | `cmd.permissions.pick_external_directory` | Pick External Directory | Opens the native directory picker and adds the chosen path; duplicate path error `external_directory_duplicate_path`, invalid glob error `external_directory_invalid_glob`. | `picker_available` | `domain_action` |
 
 ContractRef: ContractName:Plans/Permissions_System.md, ContractName:Plans/Contracts_V0.md

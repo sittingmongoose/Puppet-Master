@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L9781-L9946
+Source lines: L9987-L10153
 
-Source SHA256: `3bbe137a543dc8749e6b67d8fd339dd2f5aadb2bff6c0e49302b79d67db0763f`
+Source SHA256: `ea74ecfb127c663de50005e30ceb10b2be3c898b50fa8cf60109f124dbf10b4a`
 
 ---
 
@@ -85,6 +85,7 @@ acceptance_criteria:
   admission requirement.
 - Blocked, recovery, preserved-run, audit, and legal holds outlive ordinary snapshot age or current Settings
   changes.
+- "Each newly minted approval_scope_key binds its immutable derivation evidence through this snapshot's existing join, Project permission_decision_context.decision_context_ref or the application source_revisions entry, under PS-113 section 3.2 and SP-353. The original Project snapshot reader stays separate and reads historical values, including nonempty strings outside the shared key definition, unchanged."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - future RSP-REGISTRY-001 and permission-snapshot custody fixtures

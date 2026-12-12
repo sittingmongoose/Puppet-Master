@@ -2,9 +2,9 @@
 
 Source: `Plans/Release_Supply_Chain.md`
 
-Source lines: L1380-L1479
+Source lines: L1380-L1480
 
-Source SHA256: `f0129a34cb64fb7f74882078c007542fa8e846267b11af93d3270034ab279d42`
+Source SHA256: `d036b6bb289c09c875c3b26e3e5ea40f892db1318074935eac241dc940b514d9`
 
 ---
 
@@ -42,7 +42,7 @@ The exact canonical resource locations are:
 | `schemas/pm.goal_start_command_custody.schema.v1` | `Plans/goal_start_command_custody.schema.json` |
 | `contracts/pm.goal.start.command_member_mapping.v1` | `Plans/goal_created_reader_contracts/command-members.json` |
 
-The metadata and artifact schemas and their constant rows are contract material, not additional map bindings. `schema-dependencies.json` maps seven exact selected transitive assets to canonical repository paths. Its current Goal-runtime dependency includes CV-342's additive update definitions and descriptive root metadata, while all original start definitions and every selected Goal-created reader validation object remain exact. The dependency pin follows the actual complete canonical bytes; all other dependency bytes and all seven leaf bindings remain unchanged. This coordinated package-template change grants no installed role and does not relabel the earlier ordinary capture as a run of the updated dependency graph. The exact retrieval metadata and its adjacent closed schema preserve the active resource's original relative `$id`. All metadata, artifact schemas and transitive resources must be covered by the actual verified package graph. The support-map template is `Plans/goal_created_reader_contracts/support-map.json`; changing its role bits never supplies implementation or admission.
+The metadata and artifact schemas and their constant rows are contract material, not additional map bindings. `schema-dependencies.json` is the exact current transitive manifest: it maps every selected transitive asset to its canonical repository path, now 20 resource rows plus three embedded entries, including `Plans/approval_scope_contracts.schema.json`, which the shared runtime contracts reference for `approval_scope_key` (PS-113). The earlier count of seven transitive assets described an earlier graph; that graph's scope, receipt and original role evidence stay as recorded, and adding the shared schema creates no new leaf binding or installed role. Its current Goal-runtime dependency includes CV-342's additive update definitions and descriptive root metadata, while all original start definitions and every selected Goal-created reader validation object remain exact. The dependency pin follows the actual complete canonical bytes; all other dependency bytes and all seven leaf bindings remain unchanged. This coordinated package-template change grants no installed role and does not relabel the earlier ordinary capture as a run of the updated dependency graph. The exact retrieval metadata and its adjacent closed schema preserve the active resource's original relative `$id`. All metadata, artifact schemas and transitive resources must be covered by the actual verified package graph. The support-map template is `Plans/goal_created_reader_contracts/support-map.json`; changing its role bits never supplies implementation or admission.
 
 ### RSC-018 - Goal Reader Resource Graph And Installation Authority
 
@@ -75,6 +75,7 @@ acceptance_criteria:
   the route unavailable; static support bits and analogous Platform evidence do not fill the gap.
 - No durable selector, package archive, cursor table, TTL, storage version, migration edge, retention
   policy or native readiness is added.
+- "The selected transitive graph is the exact current manifest in schema-dependencies.json, not a fixed asset count; the shared approval scope schema it includes adds no leaf binding or installed role, and the seven leaf bindings stay unchanged."
 validation_surfaces:
 - Plans/goal_created_reader_support_map.schema.json
 - Plans/goal_created_reader_contracts/resource-bindings.json

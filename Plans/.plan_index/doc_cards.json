@@ -5287,7 +5287,7 @@
         "scripts/pm_event_numbers.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 58224,
+      "line_count": 58227,
       "path": "Plans/Contracts_V0.md",
       "plan_unit_count": 785,
       "plan_unit_ids": [
@@ -6472,7 +6472,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "9f42fc67eed7d47bd2d3d4efc7700704905e51add257753afb46d0a3849e5da6",
+      "sha256": "b8be3225217a06afb3a154c95256582575b300a3227afd4039e1f12786d78057",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -6863,7 +6863,7 @@
         "Plans/touch_closure.schema.json",
         "Plans/usage-feature.md"
       ],
-      "line_count": 3645,
+      "line_count": 3647,
       "path": "Plans/Crosswalk.md",
       "plan_unit_count": 53,
       "plan_unit_ids": [
@@ -6980,7 +6980,7 @@
         "usage_attention_acknowledged_semantics_drift",
         "wrapper_command_navigation_drift"
       ],
-      "sha256": "65ab746e99f51d25f6040a0ca54411b57ad7998eb9541dabce8246e902311de7",
+      "sha256": "7d5355c8c4417b5a48ef64c7cefc7aeed5c32496b0dbcdf247802f6db2a81e34",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 53
@@ -16439,7 +16439,7 @@
         "future notification credential custody",
         "future permission settings"
       ],
-      "line_count": 11603,
+      "line_count": 11812,
       "path": "Plans/Permissions_System.md",
       "plan_unit_count": 151,
       "plan_unit_ids": [
@@ -16636,7 +16636,7 @@
         "visualizer_sandbox_escape",
         "wholesale_browser_state_or_auth_export"
       ],
-      "sha256": "3bbe137a543dc8749e6b67d8fd339dd2f5aadb2bff6c0e49302b79d67db0763f",
+      "sha256": "ea74ecfb127c663de50005e30ceb10b2be3c898b50fa8cf60109f124dbf10b4a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 151
@@ -16698,6 +16698,7 @@
         "future provider authorization/effect matrix",
         "future stale/missing/corrupt snapshot negative fixtures",
         "git diff --check",
+        "python3 scripts/pm-approval-scope-contracts.py",
         "python3 scripts/pm-audit-closure.py validate --audit-dir Plans/.audits/fable-20260706 --require-closure-matrix --require-effective-status",
         "python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260614-002-part-3-fable-cleanup",
         "python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard",
@@ -18757,7 +18758,7 @@
       "implementation_surfaces": [
         "Plans/Provider_Stream_Mapping_External_Reference_A2A.md"
       ],
-      "line_count": 2235,
+      "line_count": 2236,
       "path": "Plans/Provider_Stream_Mapping_External_Reference_A2A.md",
       "plan_unit_count": 25,
       "plan_unit_ids": [
@@ -18795,7 +18796,7 @@
         "provider_stream_schema_gap",
         "residual_bridge_overreach"
       ],
-      "sha256": "281e7b001c7e38ace10c9d55c3ad85e5715a17cfb1bcaf3161f26b589377a82a",
+      "sha256": "fdadc0b628cf8f0b0ba8416b69cd593bb1fe4f45aa8c27e00b2820430c1bd326",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 24,
@@ -18851,7 +18852,7 @@
         "future Release artifact verifier",
         "future release/supply-chain receipt contracts"
       ],
-      "line_count": 1554,
+      "line_count": 1555,
       "path": "Plans/Release_Supply_Chain.md",
       "plan_unit_count": 20,
       "plan_unit_ids": [
@@ -18900,7 +18901,7 @@
         "unproved_or_incompatible_reader_installation",
         "untrusted_wsl_image_or_cross_owner_repair"
       ],
-      "sha256": "f0129a34cb64fb7f74882078c007542fa8e846267b11af93d3270034ab279d42",
+      "sha256": "d036b6bb289c09c875c3b26e3e5ea40f892db1318074935eac241dc940b514d9",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 20
@@ -21776,7 +21777,7 @@
         "scripts/pm_home_layout_v2_slot_receipt.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 80069,
+      "line_count": 80112,
       "path": "Plans/storage-plan.md",
       "plan_unit_count": 804,
       "plan_unit_ids": [
@@ -22765,7 +22766,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "8c22712cf467c21adf2b3abb3f65b94d21e421eb74594cc91e5862b99c3133f7",
+      "sha256": "fb18001fdadcd6b1b67e521786e79c65d5b7f1ab9153d30458577141307556b1",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -23244,6 +23245,7 @@
         "reports/event-authority-20261105/W3B-oracle-plan.json",
         "reports/event-authority-20261105/W3H-oracle-plan.json",
         "reports/event-authority-20261114/decision-E8-5-application.json",
+        "scripts/pm-approval-scope-contracts.py",
         "scripts/pm-dg6b-event-contracts.py",
         "scripts/pm-new-contracts-verify.py",
         "scripts/pm-plan-index.py",
@@ -23492,7 +23494,7 @@
         "future tool registry and shell/integration command dispatch",
         "future vision_bridge tool"
       ],
-      "line_count": 14108,
+      "line_count": 14109,
       "path": "Plans/Tools.md",
       "plan_unit_count": 191,
       "plan_unit_ids": [
@@ -23769,7 +23771,7 @@
         "workflow_local_tool_registry_drift",
         "write_atomicity_drift"
       ],
-      "sha256": "099561b09e9a136f7c4b9838d5b41e59d1bff94b93a8605a66430ec16963524e",
+      "sha256": "3f2eeda7939671b5d16df54d7f1c16c62da57cc642b257ba1e00694bbf6ec717",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 190,
@@ -23893,7 +23895,7 @@
         "scripts/pm-command-payload-defs-check.py",
         "scripts/pm-prd-planning-runtime-validate.py"
       ],
-      "line_count": 22405,
+      "line_count": 22406,
       "path": "Plans/UI_Command_Catalog.md",
       "plan_unit_count": 199,
       "plan_unit_ids": [
@@ -24180,7 +24182,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e",
+      "sha256": "2b7d950884bfee5456db4f4cfa14070d2ec8cc77447941305c4afe53e2a0e8aa",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -25408,7 +25410,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-12T01:56:22Z",
+  "generated_at_utc": "2026-12-12T02:10:50Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

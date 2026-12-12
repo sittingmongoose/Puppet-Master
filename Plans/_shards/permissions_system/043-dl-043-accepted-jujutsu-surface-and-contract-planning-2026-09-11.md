@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L10435-L11454
+Source lines: L10642-L11663
 
-Source SHA256: `3bbe137a543dc8749e6b67d8fd339dd2f5aadb2bff6c0e49302b79d67db0763f`
+Source SHA256: `ea74ecfb127c663de50005e30ceb10b2be3c898b50fa8cf60109f124dbf10b4a`
 
 ---
 
@@ -304,6 +304,7 @@ acceptance_criteria:
   entries never become Everywhere.
 - Profile/rule whole-copy descriptors retain declared switches and owner readback/rollback without copying
   trust, installation, protected built-ins or child/plugin/receiver authority.
+- "Durable rule loads parse the authenticated owner source with the parser registered for its grammar and edition (PS-113 section 2.3). A live edit invalidates cached matches, an unmappable legacy allow or ask needs a fresh visible ask, an unmappable or unbounded deny keeps denying across its broadest plausible match set, and every existing live rule keeps its match set, decision, order, scope, rule_id and key across reload."
 validation_surfaces:
 - scripts/pm-projects-refresh-contracts.py
 - scripts/pm-plan-index.py
@@ -578,6 +579,7 @@ acceptance_criteria:
   substitutes a Plan/account, borrows a grant or repeats a source occurrence.
 - Closed T-186 tools refuse wrong app/window/controller/observation, unsupported namespace or protected capture/input;
   Stop/double Esc fences only the admitted session.
+- "Application approval keys use k=application without s and bind the real thread, run, Computer, Host, Environment and roots (PS-113 sections 1.1, 1.2 and 2.2). Typed chat asks keep their own owner and bind evidence under AS-EC-04 to AS-EC-09, and an account-bound target stays exact and changes under another account."
 validation_surfaces:
 - scripts/pm-projects-refresh-contracts.py
 - scripts/pm-plan-index.py

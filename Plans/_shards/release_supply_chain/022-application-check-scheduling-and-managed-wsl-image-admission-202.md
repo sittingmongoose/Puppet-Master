@@ -2,9 +2,9 @@
 
 Source: `Plans/Release_Supply_Chain.md`
 
-Source lines: L1481-L1554
+Source lines: L1482-L1555
 
-Source SHA256: `f0129a34cb64fb7f74882078c007542fa8e846267b11af93d3270034ab279d42`
+Source SHA256: `d036b6bb289c09c875c3b26e3e5ea40f892db1318074935eac241dc940b514d9`
 
 ---
 

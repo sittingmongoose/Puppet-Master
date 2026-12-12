@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L313-L452
+Source lines: L315-L455
 
-Source SHA256: `3bbe137a543dc8749e6b67d8fd339dd2f5aadb2bff6c0e49302b79d67db0763f`
+Source SHA256: `ea74ecfb127c663de50005e30ceb10b2be3c898b50fa8cf60109f124dbf10b4a`
 
 ---
 
@@ -141,6 +141,7 @@ Session-approval rules:
 - `For Session` for `websearch` and `webresearch` shows "Approve this tool for the rest of the current session" with suggested pattern `*`; this wildcard-only, tool-wide session behavior is tool-scoped and does not permit unrelated file/shell/network mutation tools.
 - `For Session` for `webfetch` and `webextract` shows "Approve this host/site for the rest of the current session" and approves the normalized host/domain, while `webcrawl` and `webmap` approve the normalized root host/domain; the user-facing pattern suggestion uses host-scoped forms such as `https://host.example/*` or `https://docs.example.com/*`. For example, approving `webcrawl` For Session on `https://docs.example.com/start` approves later crawl/map/extract/fetch calls only when they match the same allowed host pattern and same tool-key semantics.
 - The `/crawl/map/fetch` follow-on family shares the same normalized host/site matching rule when a `webcrawl` session approval grants follow-on read operations.
+- Session web coverage verifies two real records independently (PS-113 section 2.4): the live session entry resolves back to its original granting admission and the person-approved declaration, which stay bound to their issuance map, and each follow-on carries only its own pre-dispatch admission with its own full key, target, tool, class and derived axis. Coverage compares the current context with the grant and tests the follow-on's actual effect against the declaration; it never projects two dissimilar tool keys to equality. Batch coverage, and a crawl declaration's covered reads, also require an affirmative owner classification of the full current effect, ordered browser actions included, as a host-scoped read. A non-read or unclassified effect is refused that coverage and goes through its normal authority checks, and the browser action tier stays an independent dispatch requirement.
 - Always shows Create durable permission rule, lets the person explicitly choose This project/This computer/Everywhere without preselection and uses the selected canonical owner. No-project hides Project; paths never offer Everywhere; YOLO never creates Always.
 - `Deny` shows "Reject this invocation" and invokes the `reject-all-pending` cascade: reject this invocation and reject any other pending asks in the same approval batch/session that share the same approval ask.
 

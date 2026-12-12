@@ -250,8 +250,8 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/orc
 
 
 Canonical permission ownership is:
-- `Permissions_System.md` owns permission precedence, rule persistence, approval-scope derivation, durable-rule authoring, and blocked-family expectations for permission-caused outcomes
-- `Contracts_V0.md` owns canonical blocked payload shapes, `approval_scope_key`, and action-id field names
+- `Permissions_System.md` owns permission precedence, rule persistence, approval-scope derivation, durable-rule authoring, and blocked-family expectations for permission-caused outcomes; PS-113 owns `approval_scope_key` derivation, serialization, projection and its schema definition in `Plans/approval_scope_contracts.schema.json`
+- `Contracts_V0.md` owns canonical blocked payload shapes, the `approval_scope_key` carrying fields and payload shapes, and action-id field names
 - `human-in-the-loop.md` owns approval interaction semantics, not rule persistence
 - consumer docs may name required permission keys or blocked triggers but MUST NOT redefine the approval-scope contract
 
@@ -1259,9 +1259,10 @@ owner_doc: Plans/Crosswalk.md
 canonical_text: >-
   Permissions_System owns permission precedence, rule persistence,
   approval-scope derivation, durable-rule authoring, and permission-caused
-  blocked outcomes; Contracts_V0 owns canonical blocked payload shapes,
-  approval_scope_key, and action-id fields; human-in-the-loop owns approval
-  interaction semantics.
+  blocked outcomes, and PS-113 owns approval_scope_key derivation,
+  serialization, projection and schema; Contracts_V0 owns canonical blocked
+  payload shapes, the approval_scope_key carrying fields, and action-id fields;
+  human-in-the-loop owns approval interaction semantics.
 gui_related: false
 gui_classification_reason: This unit defines permission and payload ownership routing.
 split_recommended: false
@@ -1270,6 +1271,7 @@ unblocks: [C-028]
 acceptance_criteria:
   - "Permissions_System owns permission precedence and approval-scope derivation."
   - "Contracts_V0 owns blocked payload shape, approval_scope_key, and action-id field names."
+  - "PS-113 owns approval_scope_key derivation, serialization, projection and the shared schema definition; Contracts_V0 owns its carrying fields and payload shapes, and no consumer redefines the key."
   - "Consumer docs may name required keys or blocked triggers but do not redefine approval-scope contracts."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L79728-L79782
+Source lines: L79770-L79825
 
-Source SHA256: `8c22712cf467c21adf2b3abb3f65b94d21e421eb74594cc91e5862b99c3133f7`
+Source SHA256: `fb18001fdadcd6b1b67e521786e79c65d5b7f1ab9153d30458577141307556b1`
 
 ---
 
@@ -32,6 +32,7 @@ unblocks: []
 acceptance_criteria:
 - One record per Project chat-tool request, written only by the shared approval host, pending then exactly one terminal decision.
 - The Project edition events join this record exactly as the application editions join chat_tool_approval_application.
+- "A newly minted approval_scope_key on a Project chat-tool record binds its derivation evidence under registration AS-EC-09 through request_source_ref, permission_snapshot_ref and the Project permission snapshot record (PS-113 section 3.2, SP-353); the record's closed fields, key and single writer stay unchanged."
 validation_surfaces:
 - python3 scripts/pm-s2-dl300-event-contracts.py
 - python3 scripts/pm-plan-index.py validate

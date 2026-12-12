@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L2608-L2645
 
-Source SHA256: `8c22712cf467c21adf2b3abb3f65b94d21e421eb74594cc91e5862b99c3133f7`
+Source SHA256: `fb18001fdadcd6b1b67e521786e79c65d5b7f1ab9153d30458577141307556b1`
 
 ---
 
@@ -43,6 +43,6 @@ safe_point.sp:{run_id}:{node_id}:{attempt_id}:{safe_point_id}
 
 Canonical note:
 - `blocked_projection.{run_id}.{node_id}.{blocked_sequence}` is superseded by canonical `blocked_projection.v1:{project_id}:{node_id}`
-- canonical blocked-projection values include `{ blocked_reason_code, blocked_at, blocked_family, approval_scope_key?, allowed_action_ids[] }`
+- canonical blocked-projection values include `{ blocked_reason_code, blocked_at, blocked_family, approval_scope_key?, allowed_action_ids[] }`; the projection copies the exact PS-113 key and never mints or re-derives one
 
 ContractRef: ContractName:Plans/Contracts_V0.md, ContractName:Plans/Executor_Protocol.md

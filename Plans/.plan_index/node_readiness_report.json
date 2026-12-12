@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-12T01:59:14Z",
+  "generated_at_utc": "2026-12-12T02:14:09Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -6314,8 +6314,8 @@
         "source_location": {
           "heading": "C-017 - Remediation Lifecycle Ownership",
           "heading_level": 3,
-          "heading_line": 1302,
-          "line": 1304,
+          "heading_line": 1304,
+          "line": 1306,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6325,8 +6325,8 @@
         "source_location": {
           "heading": "C-019 - Event Record Terminal Identity Ownership",
           "heading_level": 3,
-          "heading_line": 1407,
-          "line": 1409,
+          "heading_line": 1409,
+          "line": 1411,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6336,8 +6336,8 @@
         "source_location": {
           "heading": "C-020 - Provider Pressure Effort And Repair Routing",
           "heading_level": 3,
-          "heading_line": 1469,
-          "line": 1471,
+          "heading_line": 1471,
+          "line": 1473,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6347,8 +6347,8 @@
         "source_location": {
           "heading": "C-022 - Storage Project And Surface State Routing",
           "heading_level": 3,
-          "heading_line": 1595,
-          "line": 1597,
+          "heading_line": 1597,
+          "line": 1599,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6358,8 +6358,8 @@
         "source_location": {
           "heading": "C-024 - Route Open Normalization Boundary",
           "heading_level": 3,
-          "heading_line": 1709,
-          "line": 1711,
+          "heading_line": 1711,
+          "line": 1713,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6369,8 +6369,8 @@
         "source_location": {
           "heading": "C-025 - Source Control Lane Worktree Historical Routing",
           "heading_level": 3,
-          "heading_line": 1769,
-          "line": 1771,
+          "heading_line": 1771,
+          "line": 1773,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6380,8 +6380,8 @@
         "source_location": {
           "heading": "C-026 - Orchestrator Tab IA And Cross Tab Navigation",
           "heading_level": 3,
-          "heading_line": 1824,
-          "line": 1826,
+          "heading_line": 1826,
+          "line": 1828,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6391,8 +6391,8 @@
         "source_location": {
           "heading": "C-027 - Wrapper Commands And Command Palette Route Consumption",
           "heading_level": 3,
-          "heading_line": 1883,
-          "line": 1885,
+          "heading_line": 1885,
+          "line": 1887,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6402,8 +6402,8 @@
         "source_location": {
           "heading": "C-028 - Permissioned Interview Chat Approval Routing",
           "heading_level": 3,
-          "heading_line": 1939,
-          "line": 1941,
+          "heading_line": 1941,
+          "line": 1943,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6413,8 +6413,8 @@
         "source_location": {
           "heading": "C-030 - Artifact Runtime Operational Identity Routing",
           "heading_level": 3,
-          "heading_line": 2046,
-          "line": 2048,
+          "heading_line": 2048,
+          "line": 2050,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6424,8 +6424,8 @@
         "source_location": {
           "heading": "C-031 - Usage Attention Help Labels And Acknowledged Semantics",
           "heading_level": 3,
-          "heading_line": 2105,
-          "line": 2107,
+          "heading_line": 2107,
+          "line": 2109,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6435,8 +6435,8 @@
         "source_location": {
           "heading": "C-032 - Durable Route Identity Across History Surfaces",
           "heading_level": 3,
-          "heading_line": 2157,
-          "line": 2159,
+          "heading_line": 2159,
+          "line": 2161,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6446,8 +6446,8 @@
         "source_location": {
           "heading": "C-033 - Tier Bound Identity Replacement",
           "heading_level": 3,
-          "heading_line": 2213,
-          "line": 2215,
+          "heading_line": 2215,
+          "line": 2217,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6457,8 +6457,8 @@
         "source_location": {
           "heading": "C-034 - Document Inline Notes Annotation Boundary",
           "heading_level": 3,
-          "heading_line": 2270,
-          "line": 2272,
+          "heading_line": 2272,
+          "line": 2274,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6468,8 +6468,8 @@
         "source_location": {
           "heading": "C-035 - Targeted Revision Pass Boundary",
           "heading_level": 3,
-          "heading_line": 2330,
-          "line": 2332,
+          "heading_line": 2332,
+          "line": 2334,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6479,8 +6479,8 @@
         "source_location": {
           "heading": "C-037 - Recovery Terminology Distinction",
           "heading_level": 3,
-          "heading_line": 2448,
-          "line": 2450,
+          "heading_line": 2450,
+          "line": 2452,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6490,8 +6490,8 @@
         "source_location": {
           "heading": "C-038 - Runtime Scheduler Recovery Ownership Precedence",
           "heading_level": 3,
-          "heading_line": 2501,
-          "line": 2503,
+          "heading_line": 2503,
+          "line": 2505,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6501,8 +6501,8 @@
         "source_location": {
           "heading": "C-039 - Source Control Operations Ownership",
           "heading_level": 3,
-          "heading_line": 2569,
-          "line": 2571,
+          "heading_line": 2571,
+          "line": 2573,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6512,8 +6512,8 @@
         "source_location": {
           "heading": "C-040 - Source Control Worktree Identity Cleanup Gates",
           "heading_level": 3,
-          "heading_line": 2627,
-          "line": 2629,
+          "heading_line": 2629,
+          "line": 2631,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6523,8 +6523,8 @@
         "source_location": {
           "heading": "C-041 - Git Diff Commands And Chat Recovery Boundary",
           "heading_level": 3,
-          "heading_line": 2688,
-          "line": 2690,
+          "heading_line": 2690,
+          "line": 2692,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6534,8 +6534,8 @@
         "source_location": {
           "heading": "C-042 - Cross Surface Panel Context Receipt Boundary",
           "heading_level": 3,
-          "heading_line": 2749,
-          "line": 2751,
+          "heading_line": 2751,
+          "line": 2753,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6545,8 +6545,8 @@
         "source_location": {
           "heading": "C-043 - GitHub Actions Surface Identity Boundary",
           "heading_level": 3,
-          "heading_line": 2818,
-          "line": 2820,
+          "heading_line": 2820,
+          "line": 2822,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6556,8 +6556,8 @@
         "source_location": {
           "heading": "C-046 - Feature Owner Precedence And Action ID Compatibility",
           "heading_level": 3,
-          "heading_line": 3005,
-          "line": 3007,
+          "heading_line": 3007,
+          "line": 3009,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6567,8 +6567,8 @@
         "source_location": {
           "heading": "C-048 - Secondary Consumer Cleanup UI State Resolution",
           "heading_level": 3,
-          "heading_line": 3127,
-          "line": 3129,
+          "heading_line": 3129,
+          "line": 3131,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6578,8 +6578,8 @@
         "source_location": {
           "heading": "C-049 - Boundary Stub And Route Open Fallback Recovery",
           "heading_level": 3,
-          "heading_line": 3257,
-          "line": 3259,
+          "heading_line": 3259,
+          "line": 3261,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6589,8 +6589,8 @@
         "source_location": {
           "heading": "C-050 - PRD Builder And Planning Wizard Term Routing",
           "heading_level": 3,
-          "heading_line": 3299,
-          "line": 3301,
+          "heading_line": 3301,
+          "line": 3303,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6600,8 +6600,8 @@
         "source_location": {
           "heading": "C-051 - Touch Closure Authority And Consumer Routing",
           "heading_level": 3,
-          "heading_line": 3380,
-          "line": 3382,
+          "heading_line": 3382,
+          "line": 3384,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -6611,8 +6611,8 @@
         "source_location": {
           "heading": "C-052 - Forge/Backup/tsnet Owner Precedence And Exact Route Context",
           "heading_level": 3,
-          "heading_line": 3456,
-          "line": 3458,
+          "heading_line": 3458,
+          "line": 3460,
           "path": "Plans/Crosswalk.md"
         }
       },
@@ -8745,8 +8745,8 @@
         "source_location": {
           "heading": "CV-1461 - session_prompt.admitted Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53077,
-          "line": 53079,
+          "heading_line": 53080,
+          "line": 53082,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8756,8 +8756,8 @@
         "source_location": {
           "heading": "CV-1462 - session_prompt.cancelled Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53165,
-          "line": 53167,
+          "heading_line": 53168,
+          "line": 53170,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8767,8 +8767,8 @@
         "source_location": {
           "heading": "CV-1463 - session_prompt.expired Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53253,
-          "line": 53255,
+          "heading_line": 53256,
+          "line": 53258,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8778,8 +8778,8 @@
         "source_location": {
           "heading": "CV-1464 - session_prompt.rejected Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53341,
-          "line": 53343,
+          "heading_line": 53344,
+          "line": 53346,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9097,8 +9097,8 @@
         "source_location": {
           "heading": "CV-290 - Planning Runtime Events, Packs, Records, And Exceptions",
           "heading_level": 3,
-          "heading_line": 23515,
-          "line": 23517,
+          "heading_line": 23516,
+          "line": 23518,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9108,8 +9108,8 @@
         "source_location": {
           "heading": "CV-306 - P0-WEBSOCKET-SECURITY-BOUNDARIES",
           "heading_level": 3,
-          "heading_line": 25052,
-          "line": 25054,
+          "heading_line": 25054,
+          "line": 25056,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9119,8 +9119,8 @@
         "source_location": {
           "heading": "CV-307 - P0-RUNTIME-SURFACE-READINESS-PROBE",
           "heading_level": 3,
-          "heading_line": 25127,
-          "line": 25129,
+          "heading_line": 25129,
+          "line": 25131,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9130,8 +9130,8 @@
         "source_location": {
           "heading": "CV-308 - prompt_admission_execution",
           "heading_level": 3,
-          "heading_line": 25208,
-          "line": 25210,
+          "heading_line": 25210,
+          "line": 25212,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9141,8 +9141,8 @@
         "source_location": {
           "heading": "CV-314 - FABLE Residual Contracts Feature Boundary",
           "heading_level": 3,
-          "heading_line": 25638,
-          "line": 25640,
+          "heading_line": 25640,
+          "line": 25642,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9152,8 +9152,8 @@
         "source_location": {
           "heading": "CV-316 - GUI Usage Route Subject Payload Contract",
           "heading_level": 3,
-          "heading_line": 26167,
-          "line": 26169,
+          "heading_line": 26169,
+          "line": 26171,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9163,8 +9163,8 @@
         "source_location": {
           "heading": "CV-320 - Case L Restore Outcomes And Restore-Point Events",
           "heading_level": 3,
-          "heading_line": 26488,
-          "line": 26490,
+          "heading_line": 26490,
+          "line": 26492,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9174,8 +9174,8 @@
         "source_location": {
           "heading": "CV-3200 — config.validation.passed: saved tier-start setup-check history (E8-6 B)",
           "heading_level": 3,
-          "heading_line": 57968,
-          "line": 57990,
+          "heading_line": 57971,
+          "line": 57993,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9185,8 +9185,8 @@
         "source_location": {
           "heading": "CV-3201 — config.validation.warning: saved tier-start setup-check history (E8-6 B)",
           "heading_level": 3,
-          "heading_line": 58031,
-          "line": 58053,
+          "heading_line": 58034,
+          "line": 58056,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9196,8 +9196,8 @@
         "source_location": {
           "heading": "CV-321 - Case L Storage Compatibility And Migration Status Envelope",
           "heading_level": 3,
-          "heading_line": 26540,
-          "line": 26542,
+          "heading_line": 26542,
+          "line": 26544,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9207,8 +9207,8 @@
         "source_location": {
           "heading": "CV-322 - Case L Fallback Divergence Command Envelopes",
           "heading_level": 3,
-          "heading_line": 26597,
-          "line": 26599,
+          "heading_line": 26599,
+          "line": 26601,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9229,8 +9229,8 @@
         "source_location": {
           "heading": "CV-326 - Touch Closure Registry And Static Production-Intent Boundary",
           "heading_level": 3,
-          "heading_line": 26787,
-          "line": 26789,
+          "heading_line": 26789,
+          "line": 26791,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9240,8 +9240,8 @@
         "source_location": {
           "heading": "CV-327 - Cross-Owner Route Scope, Immutable Selection, And Provenance Binding",
           "heading_level": 3,
-          "heading_line": 26847,
-          "line": 26849,
+          "heading_line": 26849,
+          "line": 26851,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9251,8 +9251,8 @@
         "source_location": {
           "heading": "CV-360 - Placement Fields On Every Open Route",
           "heading_level": 3,
-          "heading_line": 32600,
-          "line": 32602,
+          "heading_line": 32602,
+          "line": 32604,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9262,8 +9262,8 @@
         "source_location": {
           "heading": "CV-361 - The workspace.layout_changed 2.0.0 Payload",
           "heading_level": 3,
-          "heading_line": 32691,
-          "line": 32693,
+          "heading_line": 32693,
+          "line": 32695,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9273,8 +9273,8 @@
         "source_location": {
           "heading": "CV-362 - The Terminal's Attribution, Write Grant And Refusal Fields",
           "heading_level": 3,
-          "heading_line": 32792,
-          "line": 32794,
+          "heading_line": 32794,
+          "line": 32796,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9284,8 +9284,8 @@
         "source_location": {
           "heading": "CV-676 — Preview subject UI versioned value",
           "heading_level": 3,
-          "heading_line": 42240,
-          "line": 42242,
+          "heading_line": 42242,
+          "line": 42244,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -31504,8 +31504,8 @@
         "source_location": {
           "heading": "PS-002 - Permission SSOT Authority And Compatibility Header",
           "heading_level": 3,
-          "heading_line": 1306,
-          "line": 1308,
+          "heading_line": 1311,
+          "line": 1313,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31515,8 +31515,8 @@
         "source_location": {
           "heading": "PS-003 - Permission SSOT Reference Catalog",
           "heading_level": 3,
-          "heading_line": 1361,
-          "line": 1363,
+          "heading_line": 1366,
+          "line": 1368,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31526,8 +31526,8 @@
         "source_location": {
           "heading": "PS-007 - Runtime Artifact Drill Through And Permission State Hooks",
           "heading_level": 3,
-          "heading_line": 1590,
-          "line": 1592,
+          "heading_line": 1595,
+          "line": 1597,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31537,8 +31537,8 @@
         "source_location": {
           "heading": "PS-010 - Provider Gap And Requested Effective Disclosure",
           "heading_level": 3,
-          "heading_line": 1769,
-          "line": 1771,
+          "heading_line": 1774,
+          "line": 1776,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31548,8 +31548,8 @@
         "source_location": {
           "heading": "PS-011 - Permission Trust And Projection Health Disclosure",
           "heading_level": 3,
-          "heading_line": 1819,
-          "line": 1821,
+          "heading_line": 1824,
+          "line": 1826,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31559,8 +31559,8 @@
         "source_location": {
           "heading": "PS-012 - Route Search And Target Approval Facts",
           "heading_level": 3,
-          "heading_line": 1873,
-          "line": 1875,
+          "heading_line": 1878,
+          "line": 1880,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31570,8 +31570,8 @@
         "source_location": {
           "heading": "PS-013 - Compact Permission Surface Terminology",
           "heading_level": 3,
-          "heading_line": 1928,
-          "line": 1930,
+          "heading_line": 1933,
+          "line": 1935,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31581,8 +31581,8 @@
         "source_location": {
           "heading": "PS-022 - Requested Vs Effective Capability Disclosure",
           "heading_level": 3,
-          "heading_line": 2505,
-          "line": 2507,
+          "heading_line": 2510,
+          "line": 2512,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31592,8 +31592,8 @@
         "source_location": {
           "heading": "PS-027 - Always Approval Pattern Suggestions",
           "heading_level": 3,
-          "heading_line": 2806,
-          "line": 2808,
+          "heading_line": 2811,
+          "line": 2813,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31603,8 +31603,8 @@
         "source_location": {
           "heading": "PS-029 - Web Operation Approval Visibility",
           "heading_level": 3,
-          "heading_line": 2924,
-          "line": 2926,
+          "heading_line": 2929,
+          "line": 2931,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31614,8 +31614,8 @@
         "source_location": {
           "heading": "PS-030 - Web Approval Summary Templates",
           "heading_level": 3,
-          "heading_line": 2982,
-          "line": 2984,
+          "heading_line": 2987,
+          "line": 2989,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31625,8 +31625,8 @@
         "source_location": {
           "heading": "PS-031 - Web Session Approval Semantics",
           "heading_level": 3,
-          "heading_line": 3029,
-          "line": 3031,
+          "heading_line": 3034,
+          "line": 3036,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31636,8 +31636,8 @@
         "source_location": {
           "heading": "PS-032 - Browser Capture And Auth Session Permission Boundary",
           "heading_level": 3,
-          "heading_line": 3088,
-          "line": 3090,
+          "heading_line": 3094,
+          "line": 3096,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31647,8 +31647,8 @@
         "source_location": {
           "heading": "PS-037 - External Publish Approval And Failure Presentation",
           "heading_level": 3,
-          "heading_line": 3400,
-          "line": 3402,
+          "heading_line": 3406,
+          "line": 3408,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31658,8 +31658,8 @@
         "source_location": {
           "heading": "PS-038 - Tool Permission Key Taxonomy",
           "heading_level": 3,
-          "heading_line": 3473,
-          "line": 3475,
+          "heading_line": 3479,
+          "line": 3481,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31669,8 +31669,8 @@
         "source_location": {
           "heading": "PS-039 - Ask Flow Web Summary Ownership",
           "heading_level": 3,
-          "heading_line": 3537,
-          "line": 3539,
+          "heading_line": 3543,
+          "line": 3545,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31680,8 +31680,8 @@
         "source_location": {
           "heading": "PS-040 - Ask Flow Preset Carry Through",
           "heading_level": 3,
-          "heading_line": 3588,
-          "line": 3590,
+          "heading_line": 3594,
+          "line": 3596,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31691,8 +31691,8 @@
         "source_location": {
           "heading": "PS-041 - Approval Ladder Durable Always Path",
           "heading_level": 3,
-          "heading_line": 3646,
-          "line": 3648,
+          "heading_line": 3652,
+          "line": 3654,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31702,8 +31702,8 @@
         "source_location": {
           "heading": "PS-042 - Blocked Recovery Payload Routing",
           "heading_level": 3,
-          "heading_line": 3718,
-          "line": 3720,
+          "heading_line": 3725,
+          "line": 3727,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31713,8 +31713,8 @@
         "source_location": {
           "heading": "PS-043 - Permission Evidence Audit Visibility",
           "heading_level": 3,
-          "heading_line": 3777,
-          "line": 3779,
+          "heading_line": 3784,
+          "line": 3786,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31724,8 +31724,8 @@
         "source_location": {
           "heading": "PS-045 - Batch Web Approval Inputs And Timeout",
           "heading_level": 3,
-          "heading_line": 3891,
-          "line": 3893,
+          "heading_line": 3898,
+          "line": 3900,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31735,8 +31735,8 @@
         "source_location": {
           "heading": "PS-046 - HITL Approval Scope Fields And Labels",
           "heading_level": 3,
-          "heading_line": 3947,
-          "line": 3949,
+          "heading_line": 3955,
+          "line": 3957,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31746,8 +31746,8 @@
         "source_location": {
           "heading": "PS-048 - Permission Settings Web Rows And Provider Help",
           "heading_level": 3,
-          "heading_line": 4068,
-          "line": 4070,
+          "heading_line": 4076,
+          "line": 4078,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31757,8 +31757,8 @@
         "source_location": {
           "heading": "PS-054 - Cleanup Sensitive Retention Approval Gate",
           "heading_level": 3,
-          "heading_line": 4431,
-          "line": 4433,
+          "heading_line": 4439,
+          "line": 4441,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31768,8 +31768,8 @@
         "source_location": {
           "heading": "PS-059 - Effective State Disclosure And Stale Projection Gate",
           "heading_level": 3,
-          "heading_line": 4741,
-          "line": 4743,
+          "heading_line": 4749,
+          "line": 4751,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31779,8 +31779,8 @@
         "source_location": {
           "heading": "PS-060 - Debug Automation Profile Disclosure",
           "heading_level": 3,
-          "heading_line": 4810,
-          "line": 4812,
+          "heading_line": 4818,
+          "line": 4820,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31790,8 +31790,8 @@
         "source_location": {
           "heading": "PS-062 - Debug Profile Target Binding And Verification Disclosure",
           "heading_level": 3,
-          "heading_line": 4930,
-          "line": 4932,
+          "heading_line": 4938,
+          "line": 4940,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31801,8 +31801,8 @@
         "source_location": {
           "heading": "PS-063 - Dedicated Permissions Settings Tab",
           "heading_level": 3,
-          "heading_line": 4989,
-          "line": 4991,
+          "heading_line": 4997,
+          "line": 4999,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31812,8 +31812,8 @@
         "source_location": {
           "heading": "PS-064 - Global Defaults And Per Tool Overrides UI",
           "heading_level": 3,
-          "heading_line": 5034,
-          "line": 5036,
+          "heading_line": 5042,
+          "line": 5044,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31823,8 +31823,8 @@
         "source_location": {
           "heading": "PS-065 - Granular Rule Editor UI",
           "heading_level": 3,
-          "heading_line": 5094,
-          "line": 5096,
+          "heading_line": 5102,
+          "line": 5104,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31834,8 +31834,8 @@
         "source_location": {
           "heading": "PS-066 - Permission Preset Approval Contract",
           "heading_level": 3,
-          "heading_line": 5150,
-          "line": 5152,
+          "heading_line": 5158,
+          "line": 5160,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31845,8 +31845,8 @@
         "source_location": {
           "heading": "PS-067 - Read Only And Full Preset Key Matrix",
           "heading_level": 3,
-          "heading_line": 5206,
-          "line": 5208,
+          "heading_line": 5214,
+          "line": 5216,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31856,8 +31856,8 @@
         "source_location": {
           "heading": "PS-068 - External Directory Allowlist Manager UI",
           "heading_level": 3,
-          "heading_line": 5266,
-          "line": 5268,
+          "heading_line": 5274,
+          "line": 5276,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31867,8 +31867,8 @@
         "source_location": {
           "heading": "PS-069 - Doom Loop Policy Display Config",
           "heading_level": 3,
-          "heading_line": 5322,
-          "line": 5324,
+          "heading_line": 5330,
+          "line": 5332,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31878,8 +31878,8 @@
         "source_location": {
           "heading": "PS-070 - Per Persona Override Editor",
           "heading_level": 3,
-          "heading_line": 5377,
-          "line": 5379,
+          "heading_line": 5385,
+          "line": 5387,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31889,8 +31889,8 @@
         "source_location": {
           "heading": "PS-071 - Permission Scope Selector UI",
           "heading_level": 3,
-          "heading_line": 5430,
-          "line": 5432,
+          "heading_line": 5438,
+          "line": 5440,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31900,8 +31900,8 @@
         "source_location": {
           "heading": "PS-073 - Permissions ELI5 Expert Copy Modes",
           "heading_level": 3,
-          "heading_line": 5561,
-          "line": 5563,
+          "heading_line": 5569,
+          "line": 5571,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31911,8 +31911,8 @@
         "source_location": {
           "heading": "PS-082 - Approval Persistence And GUI Acceptance Group",
           "heading_level": 3,
-          "heading_line": 6104,
-          "line": 6106,
+          "heading_line": 6113,
+          "line": 6115,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31922,8 +31922,8 @@
         "source_location": {
           "heading": "PS-086 - Exact Publish Action Approval UI Examples",
           "heading_level": 3,
-          "heading_line": 6370,
-          "line": 6372,
+          "heading_line": 6379,
+          "line": 6381,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31933,8 +31933,8 @@
         "source_location": {
           "heading": "PS-091 - Approval Surface Action Semantics",
           "heading_level": 3,
-          "heading_line": 6691,
-          "line": 6693,
+          "heading_line": 6700,
+          "line": 6702,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31944,8 +31944,8 @@
         "source_location": {
           "heading": "PS-095 - Stable Target Revalidation Refresh",
           "heading_level": 3,
-          "heading_line": 6942,
-          "line": 6944,
+          "heading_line": 6951,
+          "line": 6953,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31955,8 +31955,8 @@
         "source_location": {
           "heading": "PS-096 - Indeterminate Remote Outcome Recovery",
           "heading_level": 3,
-          "heading_line": 6998,
-          "line": 7000,
+          "heading_line": 7007,
+          "line": 7009,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31966,8 +31966,8 @@
         "source_location": {
           "heading": "PS-099 - Snapshot Requested Effective Display Rules",
           "heading_level": 3,
-          "heading_line": 7174,
-          "line": 7176,
+          "heading_line": 7184,
+          "line": 7186,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31977,8 +31977,8 @@
         "source_location": {
           "heading": "PS-104 - Partial Auth Requested Effective Disclosure",
           "heading_level": 3,
-          "heading_line": 7505,
-          "line": 7507,
+          "heading_line": 7517,
+          "line": 7519,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31988,8 +31988,8 @@
         "source_location": {
           "heading": "PS-106 - Redaction Profile View Export Evidence",
           "heading_level": 3,
-          "heading_line": 7626,
-          "line": 7628,
+          "heading_line": 7638,
+          "line": 7640,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -31999,8 +31999,8 @@
         "source_location": {
           "heading": "PS-108 - Sensitive Metadata Export Masking",
           "heading_level": 3,
-          "heading_line": 7761,
-          "line": 7763,
+          "heading_line": 7773,
+          "line": 7775,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32010,8 +32010,8 @@
         "source_location": {
           "heading": "PS-112 - Secret Rendering And ConfigMap Redaction",
           "heading_level": 3,
-          "heading_line": 7996,
-          "line": 7998,
+          "heading_line": 8008,
+          "line": 8010,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32021,8 +32021,8 @@
         "source_location": {
           "heading": "PS-117 - Planning Setup Authority, Remote Context, Secrets, And Testing Permissions",
           "heading_level": 3,
-          "heading_line": 8512,
-          "line": 8514,
+          "heading_line": 8716,
+          "line": 8718,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32032,8 +32032,8 @@
         "source_location": {
           "heading": "PS-119 - Provider Secret Custody And Route Permission Boundaries",
           "heading_level": 3,
-          "heading_line": 317,
-          "line": 319,
+          "heading_line": 319,
+          "line": 321,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32043,8 +32043,8 @@
         "source_location": {
           "heading": "PS-120 - History Permission Redaction And Authority Gates",
           "heading_level": 3,
-          "heading_line": 8670,
-          "line": 8672,
+          "heading_line": 8875,
+          "line": 8877,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32054,8 +32054,8 @@
         "source_location": {
           "heading": "PS-121 - Vision Bridge Image Disclosure Permission",
           "heading_level": 3,
-          "heading_line": 8783,
-          "line": 8785,
+          "heading_line": 8988,
+          "line": 8990,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32065,8 +32065,8 @@
         "source_location": {
           "heading": "PS-122 - Teach Guided Mutation Confirmation Gates",
           "heading_level": 3,
-          "heading_line": 8941,
-          "line": 8943,
+          "heading_line": 9146,
+          "line": 9148,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32076,8 +32076,8 @@
         "source_location": {
           "heading": "PS-127 - P0-PLAN-ACT-PERMISSION-BOUNDARY",
           "heading_level": 3,
-          "heading_line": 9382,
-          "line": 9384,
+          "heading_line": 9587,
+          "line": 9589,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32087,8 +32087,8 @@
         "source_location": {
           "heading": "PS-128 - P0-PROVIDER-EGRESS-HTTP-POLICY",
           "heading_level": 3,
-          "heading_line": 9532,
-          "line": 9534,
+          "heading_line": 9738,
+          "line": 9740,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32098,8 +32098,8 @@
         "source_location": {
           "heading": "PS-129 - P0-COMMAND-APPROVAL-LEASE",
           "heading_level": 3,
-          "heading_line": 9607,
-          "line": 9609,
+          "heading_line": 9813,
+          "line": 9815,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32109,8 +32109,8 @@
         "source_location": {
           "heading": "PS-130 - PS-130",
           "heading_level": 3,
-          "heading_line": 9672,
-          "line": 9674,
+          "heading_line": 9878,
+          "line": 9880,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32120,8 +32120,8 @@
         "source_location": {
           "heading": "PS-131 - Invocation-Time Consent Bridge",
           "heading_level": 3,
-          "heading_line": 9470,
-          "line": 9472,
+          "heading_line": 9675,
+          "line": 9677,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32131,8 +32131,8 @@
         "source_location": {
           "heading": "PS-133 - Case L Denial Scope And Recovery Gate Composition",
           "heading_level": 3,
-          "heading_line": 9894,
-          "line": 9896,
+          "heading_line": 10101,
+          "line": 10103,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32142,8 +32142,8 @@
         "source_location": {
           "heading": "PS-135 - Browser State Minimum Export Boundary",
           "heading_level": 3,
-          "heading_line": 10030,
-          "line": 10032,
+          "heading_line": 10237,
+          "line": 10239,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32153,8 +32153,8 @@
         "source_location": {
           "heading": "PS-138 - Forge And Repository Automation Effect Authorization",
           "heading_level": 3,
-          "heading_line": 10162,
-          "line": 10164,
+          "heading_line": 10369,
+          "line": 10371,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32164,8 +32164,8 @@
         "source_location": {
           "heading": "PS-139 - Backup Recovery And Connector Protected Effects",
           "heading_level": 3,
-          "heading_line": 10241,
-          "line": 10243,
+          "heading_line": 10448,
+          "line": 10450,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32175,8 +32175,8 @@
         "source_location": {
           "heading": "PS-144 - Computer Rules, Safety Defaults And Repository-Origin Acceptance",
           "heading_level": 3,
-          "heading_line": 10617,
-          "line": 10619,
+          "heading_line": 10824,
+          "line": 10826,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32186,8 +32186,8 @@
         "source_location": {
           "heading": "PS-145 - Application Permission Evidence, Roots And Cross-Project Requests",
           "heading_level": 3,
-          "heading_line": 10790,
-          "line": 10792,
+          "heading_line": 10998,
+          "line": 11000,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32197,8 +32197,8 @@
         "source_location": {
           "heading": "PS-1450 - Autonomy Ceiling Receipt Event Adoption",
           "heading_level": 3,
-          "heading_line": 11518,
-          "line": 11520,
+          "heading_line": 11727,
+          "line": 11729,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32208,8 +32208,8 @@
         "source_location": {
           "heading": "PS-146 - YOLO Publication And Y1 Leased Force-Push",
           "heading_level": 3,
-          "heading_line": 11095,
-          "line": 11097,
+          "heading_line": 11304,
+          "line": 11306,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32219,8 +32219,8 @@
         "source_location": {
           "heading": "PS-147 - Plan-Bound Hands-Off Orchestrator Build Grant",
           "heading_level": 3,
-          "heading_line": 11200,
-          "line": 11202,
+          "heading_line": 11409,
+          "line": 11411,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32285,8 +32285,8 @@
         "source_location": {
           "heading": "PSMERA-025 - Provider-Stream Continuity Schema Gaps And Stale Routing Dispositions",
           "heading_level": 3,
-          "heading_line": 2035,
-          "line": 2037,
+          "heading_line": 2036,
+          "line": 2038,
           "path": "Plans/Provider_Stream_Mapping_External_Reference_A2A.md"
         }
       },
@@ -33671,8 +33671,8 @@
         "source_location": {
           "heading": "Application check scheduling and managed WSL image admission — 2026-09-27",
           "heading_level": 2,
-          "heading_line": 1481,
-          "line": 1487,
+          "heading_line": 1482,
+          "line": 1488,
           "path": "Plans/Release_Supply_Chain.md"
         }
       },
@@ -36861,8 +36861,8 @@
         "source_location": {
           "heading": "SP-656 — Preview subject UI and runtime identity mapping",
           "heading_level": 3,
-          "heading_line": 51252,
-          "line": 51254,
+          "heading_line": 51294,
+          "line": 51296,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -38610,8 +38610,8 @@
         "source_location": {
           "heading": "T-163 - Discovery Rollout Scheduler And Backpressure Guardrails",
           "heading_level": 3,
-          "heading_line": 11530,
-          "line": 11532,
+          "heading_line": 11531,
+          "line": 11533,
           "path": "Plans/Tools.md"
         }
       },
@@ -38621,8 +38621,8 @@
         "source_location": {
           "heading": "T-165 - PM Native Vision Bridge Tool Contract",
           "heading_level": 3,
-          "heading_line": 11577,
-          "line": 11579,
+          "heading_line": 11578,
+          "line": 11580,
           "path": "Plans/Tools.md"
         }
       },
@@ -38632,8 +38632,8 @@
         "source_location": {
           "heading": "T-167 - P0-TOOL-RESULT-SETTLEMENT",
           "heading_level": 3,
-          "heading_line": 11752,
-          "line": 11754,
+          "heading_line": 11753,
+          "line": 11755,
           "path": "Plans/Tools.md"
         }
       },
@@ -38643,8 +38643,8 @@
         "source_location": {
           "heading": "T-169 - P0-TOOL-CALL-MALFORMATION-GATE",
           "heading_level": 3,
-          "heading_line": 11912,
-          "line": 11914,
+          "heading_line": 11913,
+          "line": 11915,
           "path": "Plans/Tools.md"
         }
       },
@@ -38654,8 +38654,8 @@
         "source_location": {
           "heading": "T-170 - P1-PROGRESSIVE-DISCLOSURE-TOOLS-SKILLS",
           "heading_level": 3,
-          "heading_line": 11998,
-          "line": 12000,
+          "heading_line": 11999,
+          "line": 12001,
           "path": "Plans/Tools.md"
         }
       },
@@ -38665,8 +38665,8 @@
         "source_location": {
           "heading": "T-171 - P0-COMMAND-INVOCATION-CONTRACT",
           "heading_level": 3,
-          "heading_line": 12084,
-          "line": 12086,
+          "heading_line": 12085,
+          "line": 12087,
           "path": "Plans/Tools.md"
         }
       },
@@ -38676,8 +38676,8 @@
         "source_location": {
           "heading": "T-172 - P0-SESSION-TOOL-NAMESPACE-ACTIVATION",
           "heading_level": 3,
-          "heading_line": 12159,
-          "line": 12161,
+          "heading_line": 12160,
+          "line": 12162,
           "path": "Plans/Tools.md"
         }
       },
@@ -38687,8 +38687,8 @@
         "source_location": {
           "heading": "T-173 - P0-TOOL-RESULT-TRUTHFULNESS-GATE",
           "heading_level": 3,
-          "heading_line": 12247,
-          "line": 12249,
+          "heading_line": 12248,
+          "line": 12250,
           "path": "Plans/Tools.md"
         }
       },
@@ -38698,8 +38698,8 @@
         "source_location": {
           "heading": "T-175 - tool_heartbeat",
           "heading_level": 3,
-          "heading_line": 12388,
-          "line": 12390,
+          "heading_line": 12389,
+          "line": 12391,
           "path": "Plans/Tools.md"
         }
       },
@@ -38709,8 +38709,8 @@
         "source_location": {
           "heading": "T-179 - To-Do Tool Proposal Semantics And Receipted Item Transitions",
           "heading_level": 3,
-          "heading_line": 12933,
-          "line": 12935,
+          "heading_line": 12934,
+          "line": 12936,
           "path": "Plans/Tools.md"
         }
       },
@@ -38720,8 +38720,8 @@
         "source_location": {
           "heading": "T-180 - Canonical Read-Only Tool Profile For Advisors And Reviewers",
           "heading_level": 3,
-          "heading_line": 12999,
-          "line": 13001,
+          "heading_line": 13000,
+          "line": 13002,
           "path": "Plans/Tools.md"
         }
       },
@@ -38731,8 +38731,8 @@
         "source_location": {
           "heading": "T-181 - Collaborative Participant Tool Dispatch Without A Workflow Registry",
           "heading_level": 3,
-          "heading_line": 13053,
-          "line": 13055,
+          "heading_line": 13054,
+          "line": 13056,
           "path": "Plans/Tools.md"
         }
       },
@@ -38742,8 +38742,8 @@
         "source_location": {
           "heading": "T-182 - Research Capability Requests, Provider-Native Tool Order, And Browser Capture Dispatch",
           "heading_level": 3,
-          "heading_line": 13107,
-          "line": 13109,
+          "heading_line": 13108,
+          "line": 13110,
           "path": "Plans/Tools.md"
         }
       },
@@ -38753,8 +38753,8 @@
         "source_location": {
           "heading": "T-185 - Explicit Project Reads And One Coverage Contract",
           "heading_level": 3,
-          "heading_line": 13265,
-          "line": 13267,
+          "heading_line": 13266,
+          "line": 13268,
           "path": "Plans/Tools.md"
         }
       },
@@ -38764,8 +38764,8 @@
         "source_location": {
           "heading": "T-186 - Computer Use Admission, Disclosure And Targeted Stop",
           "heading_level": 3,
-          "heading_line": 13362,
-          "line": 13364,
+          "heading_line": 13363,
+          "line": 13365,
           "path": "Plans/Tools.md"
         }
       },
@@ -38775,8 +38775,8 @@
         "source_location": {
           "heading": "T-188 - Code Mode Is The Default Tool-Calling Mode For Every Provider",
           "heading_level": 3,
-          "heading_line": 13642,
-          "line": 13644,
+          "heading_line": 13643,
+          "line": 13645,
           "path": "Plans/Tools.md"
         }
       },
@@ -38786,8 +38786,8 @@
         "source_location": {
           "heading": "T-191 - Code Mode Can Be Turned Off In Settings",
           "heading_level": 3,
-          "heading_line": 14000,
-          "line": 14002,
+          "heading_line": 14001,
+          "line": 14003,
           "path": "Plans/Tools.md"
         }
       },
@@ -39941,8 +39941,8 @@
         "source_location": {
           "heading": "UCC-114 - Testing Panel Command Rows",
           "heading_level": 3,
-          "heading_line": 11823,
-          "line": 11825,
+          "heading_line": 11824,
+          "line": 11826,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -39952,8 +39952,8 @@
         "source_location": {
           "heading": "UCC-115 - Terminal Rule Coverage Completion Rows",
           "heading_level": 3,
-          "heading_line": 11886,
-          "line": 11888,
+          "heading_line": 11887,
+          "line": 11889,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -39963,8 +39963,8 @@
         "source_location": {
           "heading": "UCC-116 - Account Provider Route And Usage Projection Commands",
           "heading_level": 3,
-          "heading_line": 11977,
-          "line": 11979,
+          "heading_line": 11978,
+          "line": 11980,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -39974,8 +39974,8 @@
         "source_location": {
           "heading": "UCC-117 - Browser Pane Navigation Commands",
           "heading_level": 3,
-          "heading_line": 12042,
-          "line": 12044,
+          "heading_line": 12043,
+          "line": 12045,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -39985,8 +39985,8 @@
         "source_location": {
           "heading": "UCC-118 - Projects List Lifecycle Commands",
           "heading_level": 3,
-          "heading_line": 12094,
-          "line": 12096,
+          "heading_line": 12095,
+          "line": 12097,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -39996,8 +39996,8 @@
         "source_location": {
           "heading": "UCC-119 - Chat Composer Selector Queue And Web Operation Commands",
           "heading_level": 3,
-          "heading_line": 12164,
-          "line": 12166,
+          "heading_line": 12165,
+          "line": 12167,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40007,8 +40007,8 @@
         "source_location": {
           "heading": "UCC-120 - Settings Route And Transaction Composition",
           "heading_level": 3,
-          "heading_line": 12243,
-          "line": 12245,
+          "heading_line": 12244,
+          "line": 12246,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40018,8 +40018,8 @@
         "source_location": {
           "heading": "UCC-121 - Docker Container Start And Unraid Template Commands",
           "heading_level": 3,
-          "heading_line": 12362,
-          "line": 12364,
+          "heading_line": 12363,
+          "line": 12365,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40029,8 +40029,8 @@
         "source_location": {
           "heading": "UCC-122 - Forge Review Commands And Source Control Compatibility",
           "heading_level": 3,
-          "heading_line": 12416,
-          "line": 12418,
+          "heading_line": 12417,
+          "line": 12419,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40040,8 +40040,8 @@
         "source_location": {
           "heading": "UCC-123 - Case L Storage Access Root And Navigation Commands",
           "heading_level": 3,
-          "heading_line": 12476,
-          "line": 12478,
+          "heading_line": 12477,
+          "line": 12479,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40051,8 +40051,8 @@
         "source_location": {
           "heading": "UCC-124 - Case L Retention Hold Compaction And Deletion Commands",
           "heading_level": 3,
-          "heading_line": 12559,
-          "line": 12561,
+          "heading_line": 12560,
+          "line": 12562,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40062,8 +40062,8 @@
         "source_location": {
           "heading": "UCC-125 - Case L Exact Baseline And Restore Command Contract",
           "heading_level": 3,
-          "heading_line": 12672,
-          "line": 12674,
+          "heading_line": 12673,
+          "line": 12675,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40073,8 +40073,8 @@
         "source_location": {
           "heading": "UCC-126 - Case L Chat Revert And Conversation Restore Point Commands",
           "heading_level": 3,
-          "heading_line": 12749,
-          "line": 12751,
+          "heading_line": 12750,
+          "line": 12752,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40084,8 +40084,8 @@
         "source_location": {
           "heading": "UCC-127 - Cozy Shelves Reconciliation Adoption And Namespace Reservations",
           "heading_level": 3,
-          "heading_line": 13121,
-          "line": 13123,
+          "heading_line": 13122,
+          "line": 13124,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40095,8 +40095,8 @@
         "source_location": {
           "heading": "UCC-128 - GitHub Actions Namespace Promotion And Open-In-GitHub Adjudication",
           "heading_level": 3,
-          "heading_line": 13171,
-          "line": 13173,
+          "heading_line": 13172,
+          "line": 13174,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40106,8 +40106,8 @@
         "source_location": {
           "heading": "UCC-129 - Agents Panel Navigation Command Family",
           "heading_level": 3,
-          "heading_line": 13227,
-          "line": 13229,
+          "heading_line": 13228,
+          "line": 13230,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40117,8 +40117,8 @@
         "source_location": {
           "heading": "UCC-130 - Runtime Artifacts Panel Command Rows",
           "heading_level": 3,
-          "heading_line": 13276,
-          "line": 13278,
+          "heading_line": 13277,
+          "line": 13279,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40128,8 +40128,8 @@
         "source_location": {
           "heading": "UCC-131 - Source Control Branch Stash And Commit Rows",
           "heading_level": 3,
-          "heading_line": 13327,
-          "line": 13329,
+          "heading_line": 13328,
+          "line": 13330,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40139,8 +40139,8 @@
         "source_location": {
           "heading": "UCC-132 - Project-Scope Worktree Merge Lock Unlock And GitHub PR Create",
           "heading_level": 3,
-          "heading_line": 13385,
-          "line": 13387,
+          "heading_line": 13386,
+          "line": 13388,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40150,8 +40150,8 @@
         "source_location": {
           "heading": "UCC-133 - Search Result Navigation Scope And Flag Toggle Rows",
           "heading_level": 3,
-          "heading_line": 13442,
-          "line": 13444,
+          "heading_line": 13443,
+          "line": 13445,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40161,8 +40161,8 @@
         "source_location": {
           "heading": "UCC-134 - Testing Quarantine Rows And Run Session Scope Split",
           "heading_level": 3,
-          "heading_line": 13496,
-          "line": 13498,
+          "heading_line": 13497,
+          "line": 13499,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40172,8 +40172,8 @@
         "source_location": {
           "heading": "UCC-135 - File Manager Editor And Chat Navigation Rows",
           "heading_level": 3,
-          "heading_line": 13545,
-          "line": 13547,
+          "heading_line": 13546,
+          "line": 13548,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40183,8 +40183,8 @@
         "source_location": {
           "heading": "UCC-136 - Docker Container Lifecycle Adjudication Image And Cleanup Rows",
           "heading_level": 3,
-          "heading_line": 13636,
-          "line": 13638,
+          "heading_line": 13637,
+          "line": 13639,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40194,8 +40194,8 @@
         "source_location": {
           "heading": "UCC-137 - Docker Compose Group Verbs Scenario Aliases And Context Adjudication",
           "heading_level": 3,
-          "heading_line": 13703,
-          "line": 13705,
+          "heading_line": 13704,
+          "line": 13706,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40205,8 +40205,8 @@
         "source_location": {
           "heading": "UCC-138 - Panel Switch Destination Vocabulary Undock Alias And Terminal Focus Adjudication",
           "heading_level": 3,
-          "heading_line": 13761,
-          "line": 13763,
+          "heading_line": 13762,
+          "line": 13764,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40216,8 +40216,8 @@
         "source_location": {
           "heading": "UCC-139 - Run & Debug Family Catalog Registration",
           "heading_level": 3,
-          "heading_line": 13980,
-          "line": 13982,
+          "heading_line": 13981,
+          "line": 13983,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40227,8 +40227,8 @@
         "source_location": {
           "heading": "UCC-140 - Orchestrator Run-Control Trio Catalog Registration",
           "heading_level": 3,
-          "heading_line": 14257,
-          "line": 14259,
+          "heading_line": 14258,
+          "line": 14260,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40238,8 +40238,8 @@
         "source_location": {
           "heading": "UCC-141 - Debug Family Wiring Re-Home Record",
           "heading_level": 3,
-          "heading_line": 14315,
-          "line": 14317,
+          "heading_line": 14316,
+          "line": 14318,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40249,8 +40249,8 @@
         "source_location": {
           "heading": "UCC-142 - Debug Investigation Verification and Cleanup Catalog Registration",
           "heading_level": 3,
-          "heading_line": 14374,
-          "line": 14376,
+          "heading_line": 14375,
+          "line": 14377,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40260,8 +40260,8 @@
         "source_location": {
           "heading": "UCC-143 - Chat Open Alias Adjudication",
           "heading_level": 3,
-          "heading_line": 14443,
-          "line": 14445,
+          "heading_line": 14444,
+          "line": 14446,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40271,8 +40271,8 @@
         "source_location": {
           "heading": "UCC-144 - Home Workspace Command Routing And Leaf Semantics",
           "heading_level": 3,
-          "heading_line": 14578,
-          "line": 14580,
+          "heading_line": 14579,
+          "line": 14581,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40282,8 +40282,8 @@
         "source_location": {
           "heading": "UCC-145 - Shared Runtime Command Catalog Registration",
           "heading_level": 3,
-          "heading_line": 14708,
-          "line": 14710,
+          "heading_line": 14709,
+          "line": 14711,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40293,8 +40293,8 @@
         "source_location": {
           "heading": "UCC-146 - Usage Forecast Command Registration And Settings Destination Identity",
           "heading_level": 3,
-          "heading_line": 14832,
-          "line": 14834,
+          "heading_line": 14833,
+          "line": 14835,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40304,8 +40304,8 @@
         "source_location": {
           "heading": "UCC-147 - PMConcept7 Existing Command Census And View-Local Dispositions",
           "heading_level": 3,
-          "heading_line": 14944,
-          "line": 14946,
+          "heading_line": 14945,
+          "line": 14947,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40315,8 +40315,8 @@
         "source_location": {
           "heading": "UCC-148 - Exact owner command rows and reverse consumer routes",
           "heading_level": 3,
-          "heading_line": 14215,
-          "line": 14217,
+          "heading_line": 14216,
+          "line": 14218,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40326,8 +40326,8 @@
         "source_location": {
           "heading": "UCC-149 - Agent plugin command rows and reverse consumers",
           "heading_level": 3,
-          "heading_line": 14127,
-          "line": 14129,
+          "heading_line": 14128,
+          "line": 14130,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40337,8 +40337,8 @@
         "source_location": {
           "heading": "UCC-150 - Guided Tour focus route is catalog-external local presentation",
           "heading_level": 3,
-          "heading_line": 14054,
-          "line": 14056,
+          "heading_line": 14055,
+          "line": 14057,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40348,8 +40348,8 @@
         "source_location": {
           "heading": "UCC-151 - Exact Server And Egolite Catalog Rows",
           "heading_level": 3,
-          "heading_line": 15285,
-          "line": 15287,
+          "heading_line": 15286,
+          "line": 15288,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40359,8 +40359,8 @@
         "source_location": {
           "heading": "UCC-152 - Remaining Touch Reverse-GUI Closure",
           "heading_level": 3,
-          "heading_line": 15608,
-          "line": 15610,
+          "heading_line": 15609,
+          "line": 15611,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40370,8 +40370,8 @@
         "source_location": {
           "heading": "UCC-153 - ConnectionDraft Activation Catalog And Reverse Coverage",
           "heading_level": 3,
-          "heading_line": 15707,
-          "line": 15709,
+          "heading_line": 15708,
+          "line": 15710,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40381,8 +40381,8 @@
         "source_location": {
           "heading": "UCC-154 - Post-Integration Auth Alias Reverse Coverage",
           "heading_level": 3,
-          "heading_line": 15752,
-          "line": 15754,
+          "heading_line": 15753,
+          "line": 15755,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40392,8 +40392,8 @@
         "source_location": {
           "heading": "UCC-155 - Neutral Source-Control Concrete Catalog And Reverse Coverage",
           "heading_level": 3,
-          "heading_line": 15796,
-          "line": 15798,
+          "heading_line": 15797,
+          "line": 15799,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40403,8 +40403,8 @@
         "source_location": {
           "heading": "UCC-156 - Assistant Redesign Command Registration And Alias Census",
           "heading_level": 3,
-          "heading_line": 16075,
-          "line": 16077,
+          "heading_line": 16076,
+          "line": 16078,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40414,8 +40414,8 @@
         "source_location": {
           "heading": "UCC-157 - Assistant Redesign Retired Command Surfaces",
           "heading_level": 3,
-          "heading_line": 16135,
-          "line": 16137,
+          "heading_line": 16136,
+          "line": 16138,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40425,8 +40425,8 @@
         "source_location": {
           "heading": "Working Notebook Command Rows Addendum (2026-09-05)",
           "heading_level": 2,
-          "heading_line": 16240,
-          "line": 16244,
+          "heading_line": 16241,
+          "line": 16245,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40436,8 +40436,8 @@
         "source_location": {
           "heading": "15. UI Command Catalog Dispositions and Exact Reuse Rules (APR-023)",
           "heading_level": 3,
-          "heading_line": 16324,
-          "line": 16348,
+          "heading_line": 16325,
+          "line": 16349,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40447,8 +40447,8 @@
         "source_location": {
           "heading": "UCC-160 - Accepted Terminal Action Contracts",
           "heading_level": 3,
-          "heading_line": 16420,
-          "line": 16422,
+          "heading_line": 16421,
+          "line": 16423,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40458,8 +40458,8 @@
         "source_location": {
           "heading": "UCC-161 — Research Decision Review",
           "heading_level": 3,
-          "heading_line": 16521,
-          "line": 16523,
+          "heading_line": 16522,
+          "line": 16524,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40469,8 +40469,8 @@
         "source_location": {
           "heading": "UCC-162 — Jujutsu Accepted Action Planning And Admission Boundary",
           "heading_level": 3,
-          "heading_line": 16664,
-          "line": 16666,
+          "heading_line": 16665,
+          "line": 16667,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40480,8 +40480,8 @@
         "source_location": {
           "heading": "UCC-163 — Jujutsu Consumer Action Inventory And Return Context",
           "heading_level": 3,
-          "heading_line": 16769,
-          "line": 16771,
+          "heading_line": 16770,
+          "line": 16772,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40491,8 +40491,8 @@
         "source_location": {
           "heading": "UCC-164 - Consume The Central Command Response Contract",
           "heading_level": 3,
-          "heading_line": 16589,
-          "line": 16591,
+          "heading_line": 16590,
+          "line": 16592,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40502,8 +40502,8 @@
         "source_location": {
           "heading": "UCC-165 - Project Recovery And Forge Delete/CI Central Admission",
           "heading_level": 3,
-          "heading_line": 16828,
-          "line": 16830,
+          "heading_line": 16829,
+          "line": 16831,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40513,8 +40513,8 @@
         "source_location": {
           "heading": "UCC-166 - Commands Shortcuts Central Consumers",
           "heading_level": 3,
-          "heading_line": 16975,
-          "line": 16977,
+          "heading_line": 16976,
+          "line": 16978,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40524,8 +40524,8 @@
         "source_location": {
           "heading": "UCC-167 - Git Adapter Command Mapping And Availability",
           "heading_level": 3,
-          "heading_line": 17082,
-          "line": 17084,
+          "heading_line": 17083,
+          "line": 17085,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40535,8 +40535,8 @@
         "source_location": {
           "heading": "UCC-168 - Chat Busy Send Steer Command And Reused Chat Controls",
           "heading_level": 3,
-          "heading_line": 17135,
-          "line": 17137,
+          "heading_line": 17136,
+          "line": 17138,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40546,8 +40546,8 @@
         "source_location": {
           "heading": "UCC-169 - Wand Module Source Surfaces And Catalog Revisions",
           "heading_level": 3,
-          "heading_line": 17268,
-          "line": 17270,
+          "heading_line": 17269,
+          "line": 17271,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40557,8 +40557,8 @@
         "source_location": {
           "heading": "UCC-170 - Wand Module Command Census",
           "heading_level": 3,
-          "heading_line": 17423,
-          "line": 17727,
+          "heading_line": 17424,
+          "line": 17728,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40568,8 +40568,8 @@
         "source_location": {
           "heading": "UCC-171 - Wand Module New Command Rows",
           "heading_level": 3,
-          "heading_line": 17848,
-          "line": 17881,
+          "heading_line": 17849,
+          "line": 17882,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40579,8 +40579,8 @@
         "source_location": {
           "heading": "UCC-172 - Wand Module Surfaces And Row Revisions After The Owner's Answers",
           "heading_level": 3,
-          "heading_line": 17991,
-          "line": 18019,
+          "heading_line": 17992,
+          "line": 18020,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40590,8 +40590,8 @@
         "source_location": {
           "heading": "UCC-173 - Wand Module Labels",
           "heading_level": 3,
-          "heading_line": 18129,
-          "line": 18150,
+          "heading_line": 18130,
+          "line": 18151,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40601,8 +40601,8 @@
         "source_location": {
           "heading": "UCC-174 - Wand Module Closure Command Rows",
           "heading_level": 3,
-          "heading_line": 18236,
-          "line": 18273,
+          "heading_line": 18237,
+          "line": 18274,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40612,8 +40612,8 @@
         "source_location": {
           "heading": "UCC-175 - ELI5 Sheet Surface And The ELI5 Setting Command",
           "heading_level": 3,
-          "heading_line": 18385,
-          "line": 18413,
+          "heading_line": 18386,
+          "line": 18414,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40623,8 +40623,8 @@
         "source_location": {
           "heading": "UCC-176 - Open Plan And A Bound Goal's Open Exact Plan · Vn Open One Exact Plan Version",
           "heading_level": 3,
-          "heading_line": 18653,
-          "line": 18655,
+          "heading_line": 18654,
+          "line": 18656,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40634,8 +40634,8 @@
         "source_location": {
           "heading": "UCC-188 - 5.6 Pro Chat Round Command Census And Subagent Open Reuse",
           "heading_level": 3,
-          "heading_line": 18560,
-          "line": 18562,
+          "heading_line": 18561,
+          "line": 18563,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40645,8 +40645,8 @@
         "source_location": {
           "heading": "UCC-200 - Panel Tab And Layout Commands, Menus, Lists And Open Routes",
           "heading_level": 3,
-          "heading_line": 19012,
-          "line": 19014,
+          "heading_line": 19013,
+          "line": 19015,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40656,8 +40656,8 @@
         "source_location": {
           "heading": "UCC-201 - Terminal Commands Re-Scoped To One Session Per Tab",
           "heading_level": 3,
-          "heading_line": 19399,
-          "line": 19401,
+          "heading_line": 19400,
+          "line": 19402,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40667,8 +40667,8 @@
         "source_location": {
           "heading": "UCC-202 - Duplicate Command Ids Settled",
           "heading_level": 3,
-          "heading_line": 19550,
-          "line": 19552,
+          "heading_line": 19551,
+          "line": 19553,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40678,8 +40678,8 @@
         "source_location": {
           "heading": "UCC-203 - The Chat Column's Commands And The Retired Chat Docking Rows",
           "heading_level": 3,
-          "heading_line": 19650,
-          "line": 19652,
+          "heading_line": 19651,
+          "line": 19653,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40689,8 +40689,8 @@
         "source_location": {
           "heading": "UCC-204 - Editor Appearance And Shared Control Dispatch",
           "heading_level": 3,
-          "heading_line": 19739,
-          "line": 19741,
+          "heading_line": 19740,
+          "line": 19742,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40700,8 +40700,8 @@
         "source_location": {
           "heading": "UCC-205 - Check It Across The Three Collaborative Kinds",
           "heading_level": 3,
-          "heading_line": 19859,
-          "line": 19861,
+          "heading_line": 19860,
+          "line": 19862,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40711,8 +40711,8 @@
         "source_location": {
           "heading": "UCC-206 - Grilling Controls Reuse The Question Host",
           "heading_level": 3,
-          "heading_line": 19942,
-          "line": 19944,
+          "heading_line": 19943,
+          "line": 19945,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40722,8 +40722,8 @@
         "source_location": {
           "heading": "UCC-207 - Chat Room Pause Switch And User Next Round",
           "heading_level": 3,
-          "heading_line": 20022,
-          "line": 20024,
+          "heading_line": 20023,
+          "line": 20025,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40733,8 +40733,8 @@
         "source_location": {
           "heading": "UCC-208 - Hosted Chat Producers Keep Their Existing Commands",
           "heading_level": 3,
-          "heading_line": 20100,
-          "line": 20102,
+          "heading_line": 20101,
+          "line": 20103,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40744,8 +40744,8 @@
         "source_location": {
           "heading": "UCC-209 - Project Box Command And Shortcut Producers",
           "heading_level": 3,
-          "heading_line": 20233,
-          "line": 20235,
+          "heading_line": 20234,
+          "line": 20236,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40755,8 +40755,8 @@
         "source_location": {
           "heading": "UCC-210 - Work Commands And Navigation",
           "heading_level": 3,
-          "heading_line": 20289,
-          "line": 20291,
+          "heading_line": 20290,
+          "line": 20292,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40766,8 +40766,8 @@
         "source_location": {
           "heading": "UCC-211 - Pip Editor And Settings Hosts",
           "heading_level": 3,
-          "heading_line": 20389,
-          "line": 20391,
+          "heading_line": 20390,
+          "line": 20392,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40777,8 +40777,8 @@
         "source_location": {
           "heading": "UCC-212 - DL-270 Chat Load-Older Command And Storage Dispositions",
           "heading_level": 3,
-          "heading_line": 20466,
-          "line": 20468,
+          "heading_line": 20467,
+          "line": 20469,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40788,8 +40788,8 @@
         "source_location": {
           "heading": "UCC-213 — Free Models route disable command",
           "heading_level": 3,
-          "heading_line": 20571,
-          "line": 20573,
+          "heading_line": 20572,
+          "line": 20574,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40799,8 +40799,8 @@
         "source_location": {
           "heading": "UCC-214 - Projects Refresh Settings",
           "heading_level": 3,
-          "heading_line": 20701,
-          "line": 20703,
+          "heading_line": 20702,
+          "line": 20704,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40810,8 +40810,8 @@
         "source_location": {
           "heading": "UCC-215 - Projects Refresh Projects",
           "heading_level": 3,
-          "heading_line": 20885,
-          "line": 20887,
+          "heading_line": 20886,
+          "line": 20888,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40821,8 +40821,8 @@
         "source_location": {
           "heading": "UCC-216 - Projects Refresh No Project",
           "heading_level": 3,
-          "heading_line": 21256,
-          "line": 21258,
+          "heading_line": 21257,
+          "line": 21259,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40832,8 +40832,8 @@
         "source_location": {
           "heading": "UCC-217 - Projects Refresh Automation",
           "heading_level": 3,
-          "heading_line": 21693,
-          "line": 21695,
+          "heading_line": 21694,
+          "line": 21696,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40843,8 +40843,8 @@
         "source_location": {
           "heading": "UCC-218 - Projects Refresh Goal Crew",
           "heading_level": 3,
-          "heading_line": 21853,
-          "line": 21855,
+          "heading_line": 21854,
+          "line": 21856,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40854,8 +40854,8 @@
         "source_location": {
           "heading": "UCC-219 - Projects Refresh Plan Schedule",
           "heading_level": 3,
-          "heading_line": 22014,
-          "line": 22016,
+          "heading_line": 22015,
+          "line": 22017,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -48043,7 +48043,7 @@
       {
         "actual": "7d367ebea0998317236a8b34c63774f7b70a14970c21128679a505577146f34a",
         "error": "pnc019_source_hash_stale",
-        "expected": "f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e",
+        "expected": "2b7d950884bfee5456db4f4cfa14070d2ec8cc77447941305c4afe53e2a0e8aa",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
@@ -48076,11 +48076,35 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Crosswalk.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Media_Generation_and_Capabilities.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Permissions_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Project_Output_Artifacts.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Provider_Stream_Mapping_External_Reference_A2A.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Release_Supply_Chain.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Tools.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48153,7 +48177,7 @@
       {
         "edition_sha256": "dfe8cd1f8d9f413e23da0bfc0201368b5a8db15cb71b2ed6279237486826ced8",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "24b1525cb13fc59e965ca87af1900cd5c69234b12838cba9d840fcf85a84cb1c"
+        "recomputed_sha256": "68532821a2d4c934d5cd562c411d0fabb1df8c3528d9d24058b2329bba257d36"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49126,12 +49150,16 @@
         ]
       },
       {
-        "count": 1280,
+        "count": 1439,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
             "detail": "stale pin: Plans/storage-plan.md",
             "exact_token": "active_generation.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Provider_Stream_Mapping_External_Reference_A2A.md",
+            "exact_token": "actual.usages"
           },
           {
             "detail": "stale pin: Plans/Contracts_V0.md",
@@ -49148,6 +49176,14 @@
           {
             "detail": "stale pin: Plans/storage-plan.md",
             "exact_token": "application_automation_pause.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Provider_Stream_Mapping_External_Reference_A2A.md",
+            "exact_token": "artifact.artifact_id"
+          },
+          {
+            "detail": "stale pin: Plans/Provider_Stream_Mapping_External_Reference_A2A.md",
+            "exact_token": "artifact.name"
           },
           {
             "detail": "stale pin: Plans/Media_Generation_and_Capabilities.md",
@@ -49196,18 +49232,6 @@
           {
             "detail": "stale pin: Plans/storage-plan.md",
             "exact_token": "assistant_plan_run.application.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_plan_run.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_turn_stop_outcome.v1"
-          },
-          {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "auth_github_authenticated_operation.v1"
           }
         ]
       },

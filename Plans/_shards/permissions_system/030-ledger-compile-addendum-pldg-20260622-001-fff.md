@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L8622-L8663
+Source lines: L8826-L8868
 
-Source SHA256: `3bbe137a543dc8749e6b67d8fd339dd2f5aadb2bff6c0e49302b79d67db0763f`
+Source SHA256: `ea74ecfb127c663de50005e30ceb10b2be3c898b50fa8cf60109f124dbf10b4a`
 
 ---
 
@@ -27,6 +27,7 @@ acceptance_criteria:
   - Discovery never stores or displays secret material in permission fields, cache keys, receipts, diagnostics, or prompts.
   - SSH known-host/auth/passphrase/remote-command failures are explicit policy states, not fresh local successes.
   - Receipts preserve permission snapshots and redaction profiles sufficient for audit without leaking protected paths or credentials.
+  - "The discovery approval_scope_key commits the protected query leaf at the authorized capture before discard (PS-113 sections 2.3 and 3.2, registration AS-EC-27). That derivation evidence stays separate from the original discovery identity and the request-bound CV-1455 receipt, and event bytes, app root minima and publication ordering stay as CV-291 and CV-1455 define them."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - Future permission-gated discovery tests.

@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L11486-L12867
+Source lines: L11486-L12868
 
-Source SHA256: `f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e`
+Source SHA256: `2b7d950884bfee5456db4f4cfa14070d2ec8cc77447941305c4afe53e2a0e8aa`
 
 ---
 
@@ -305,6 +305,7 @@ acceptance_criteria:
   - Rule mutations persist through the atomic TOML write contract with loaded_config_hash conflict detection.
   - review_request opens the approval path without deciding it; approval decisions remain runtime HITL commands.
   - pick_external_directory surfaces duplicate-path and invalid-glob errors by their canonical codes.
+  - "cmd.permissions.revoke by approval_scope_key plus scope resolves the exact stored scope_key in one bound owner scope and revision, never a projected or presenting invocation key; more than one live match reports ambiguity and requires selection by rule_id, a stale selection fails at the owner's CAS, and retries stay bound to the original choice (PS-113 section 1.3)."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py validate-wiring-matrix

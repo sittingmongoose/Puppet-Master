@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L1304-L8213
+Source lines: L1309-L8225
 
-Source SHA256: `3bbe137a543dc8749e6b67d8fd339dd2f5aadb2bff6c0e49302b79d67db0763f`
+Source SHA256: `ea74ecfb127c663de50005e30ceb10b2be3c898b50fa8cf60109f124dbf10b4a`
 
 ---
 
@@ -1758,6 +1758,7 @@ acceptance_criteria:
 - "For a webcrawl session approval limited to a single normalized host, a follow-on crawl, map, extract or fetch is covered only if both the host pattern and tool-key semantics match. A second unapproved domain falls outside that grant."
 - "Denying a web invocation rejects it and a second pending member of the same approval ask in its batch or session, with the same blocked episode and exact approval_scope_key. A separate pending ask with a different scope key is unaffected by that denial."
 - "For an eligible web pattern, Always requires the person to choose the pattern and one offered scope without preselection. The resulting durable rule is revocable at the chosen owner."
+- "A web session follow-on is covered only after the original grant and the follow-on's own pre-dispatch admission are verified independently and the follow-on's actual effect is tested against the approved declaration, alongside ordinary equality on every other member (PS-113 section 2.4). Once stays exact and reject cascade stays within the original ask and full key."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2381,6 +2382,7 @@ acceptance_criteria:
 - "Always requires a person's explicit pattern and a non-preselected This project, This computer or Everywhere scope, and a path rule never offers or writes Everywhere."
 - "The Always decision writes a revocable owner record through create_project_rule, create_computer_rule or create_global_rule."
 - "Always is never inferred from YOLO, and a no-project context hides This project."
+- "The Always decision records the explicit level beside the selected rule's scope_key, which serializes under PS-113 sections 1.3 and 3.1, and the approval UI keeps the PS-056 durable metadata consistent with it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2617,6 +2619,7 @@ acceptance_criteria:
 - "The batch timeout is individual_timeout times min(url_count, 5), capped at 600 seconds."
 - "The batch timeout formula is locked and is not silently replaced."
 - "When For Session is chosen on a batch web approval, all listed domains in the batch are granted for that session."
+- "A For Session batch grant covers a later single webfetch read or webextract extract on each listed domain, or a later batch only when every actual member qualifies. Each member's class and derived axis are checked independently, and a member whose full current effect, ordered browser actions included, is not affirmatively classified as a host-scoped read is refused batch coverage and goes through its normal authority checks (PS-113 section 2.4, T-149)."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3275,7 +3278,7 @@ canonical_text: create_project_rule, create_computer_rule and create_global_rule
   explicit Project, tagged Computer or Everywhere owner with rule_id, tool_pattern, action, scope_key, created_at
   and created_by_thread_id plus issuer/origin/acceptance and revision metadata. Legacy global command spelling
   targets Everywhere after normalization. Current owner revision CAS and canonical revoke/update by rule_id
-  apply; projection files do not become writers and no path rule may target Everywhere. rule_id is a lowercase hyphenated RFC 9562 UUID, generated once at create (by the request or else by the owner), unique at its owner, never derived from tool_pattern and never reused; a rule created before this form keeps its original rule_id, which update, reorder, delete and revoke still accept unchanged.
+  apply; projection files do not become writers and no path rule may target Everywhere. rule_id is a lowercase hyphenated RFC 9562 UUID, generated once at create (by the request or else by the owner), unique at its owner, never derived from tool_pattern and never reused; a rule created before this form keeps its original rule_id, which update, reorder, delete and revoke still accept unchanged. A newly minted scope_key serializes under PS-113 sections 1.3 and 3.1, and the level, rule_id, creation actor, audit, revision, issuer and origin metadata above stay outside the key.
 gui_related: false
 gui_classification_reason: This unit defines backend/runtime, policy, security, storage, dispatch, compatibility,
   or governance behavior rather than visual presentation.
@@ -3337,7 +3340,7 @@ plan_unit_id: PS-057
 unit_type: reference
 status: accepted
 owner_doc: Plans/Permissions_System.md
-canonical_text: "Permissions TOML format shows separate examples for simple per-tool scalar permissions, granular tool tables, scalar guard actions, and the external directory allowlist and doom loop threshold using default guard actions."
+canonical_text: "Permissions TOML format shows separate examples for simple per-tool scalar permissions, granular tool tables, scalar guard actions, and the external directory allowlist and doom loop threshold using default guard actions. Each load parses the accepted TOML with the owner parser registered for its edition, a live edit invalidates cached matches, and an unmappable legacy entry falls back conservatively (PS-113 section 2.3)."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, compatibility, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -4574,6 +4577,7 @@ acceptance_criteria:
 - "For an interactive read-only or Plan run using the unmodified network-enabled preset, webfetch has an ask posture when no matching rule, approval or higher restriction applies. A strict no-network preset can deny it."
 - "A batch For Session grant for host-scoped web reads covers the unique domains approved in that batch. A new domain outside those scopes is not covered by that grant."
 - "An interactive web ask that is eligible for a durable rule offers Deny, Once, For session and Always."
+- "That batch grant covers only members whose class, derived axis and full current effect, ordered browser actions included, independently qualify as host-scoped reads on a listed domain and approved pattern. A sibling host outside the pattern, a non-read, crawl or map member, a freshly rebuilt key with the wrong class, or an unclassified effect is refused that coverage (PS-113 section 2.4)."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5840,6 +5844,7 @@ acceptance_criteria:
 - "A permission snapshot keeps requested_account_binding and effective_account_binding as two distinct bindings rather than one."
 - "resolved_permissions on a snapshot carries requested_permission_state, effective_permission_state, downgrade_reason, source and the effective value."
 - "A consumer that indexes the decision-context refs does not collapse them into the runtime_identity_context block."
+- "A newly minted approval_scope_key on a snapshot follows PS-113 sections 1.2 and 3.1 and binds its immutable derivation evidence through the snapshot's existing join under PS-113 section 3.2. Requested and effective account values enter the key independently as rb ap ra and eb ac, and the original snapshot reader stays separate and reads historical values unchanged."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5957,6 +5962,7 @@ acceptance_criteria:
 - "A permission snapshot carries a blocked-episode anchor of run_id, node_id and blocked_sequence with attempt_id when applicable, together with execution_entity_id, lane_id, package_id and account_id."
 - "allowed_action_ids carry through the snapshot in their recorded order."
 - "A permission snapshot does not separate the blocked-episode identity from the scoped approval dimensions, so the two travel in one record."
+- "The blocked-episode approval_scope_key is copied whole across the request, resolution, timeout, HITL, recovery and doom-loop joins, with run_id, node_id, blocked_sequence and attempt_id? kept beside it (PS-113 section 1.2), and its derivation evidence binds under registrations AS-EC-01 to AS-EC-03 of PS-113 section 3.2."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6082,6 +6088,7 @@ acceptance_criteria:
 - "Static policy and a cheap preflight come before any human prompt is shown for the operation."
 - "Final execution revalidates the current target, the expected remote head or lease, the grant generation, the ownership manifest, the permission generation and the Stop/revocation epoch."
 - "A changed target identity or a lost lease refuses the operation without any remote effect."
+- "Each SCM, CI, Docker and Kubernetes admission derives its approval_scope_key subject from the PS-113 section 2.3 targets and binds its own evidence registration (AS-EC-17 to AS-EC-20). A session match never extends an invocation lease or a FileSafe lease."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

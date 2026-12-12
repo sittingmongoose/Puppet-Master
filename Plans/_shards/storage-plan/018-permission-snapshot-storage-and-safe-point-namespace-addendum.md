@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L2737-L2769
 
-Source SHA256: `8c22712cf467c21adf2b3abb3f65b94d21e421eb74594cc91e5862b99c3133f7`
+Source SHA256: `fb18001fdadcd6b1b67e521786e79c65d5b7f1ab9153d30458577141307556b1`
 
 ---
 
@@ -18,7 +18,7 @@ Source SHA256: `8c22712cf467c21adf2b3abb3f65b94d21e421eb74594cc91e5862b99c3133f7
 **Canonical storage binding:**
 - durable family: `permission_snapshot_record.v1:{project_id}:{snapshot_id}`
 - immutable link from attempt state: `attempt_record.permission_snapshot_id`
-- projector/query fields MAY cache `blocked_family`, `approval_scope_key`, `approval_target_ref`, and `revalidation_required` for indexing, but they MUST NOT redefine the nested snapshot schema locally
+- projector/query fields MAY cache `blocked_family`, `approval_scope_key`, `approval_target_ref`, and `revalidation_required` for indexing, but they MUST NOT redefine the nested snapshot schema locally; a cached `approval_scope_key` is an exact copy for indexing and never authorizes reuse without the PS-113 section 3.3 source verification
 
 **Rules:**
 1. The snapshot record is written before the corresponding attempt becomes durable/dispatchable.

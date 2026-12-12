@@ -2,9 +2,9 @@
 
 Source: `Plans/Provider_Stream_Mapping_External_Reference_A2A.md`
 
-Source lines: L407-L2215
+Source lines: L407-L2216
 
-Source SHA256: `281e7b001c7e38ace10c9d55c3ad85e5715a17cfb1bcaf3161f26b589377a82a`
+Source SHA256: `fdadc0b628cf8f0b0ba8416b69cd593bb1fe4f45aa8c27e00b2820430c1bd326`
 
 ---
 
@@ -1594,6 +1594,7 @@ acceptance_criteria:
   - "An OpenCode or A2A session identifier moves to a provider-native correlation field, and canonical thread_id stays the thread key."
   - "approval_scope_key and the bridge-only correlation fields survive permissions, HITL, doom-loop protection and session approval caching, so a cached session approval keeps its scope."
   - "A provider session ID does not replace canonical thread_id in the stored record for the run."
+  - "Provider-native correlation preserves the exact approval_scope_key that Permissions derived under PS-113 across permissions, HITL, doom-loop protection and session approval caching; a provider session or bridge correlation field never mints, projects or substitutes for it."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"

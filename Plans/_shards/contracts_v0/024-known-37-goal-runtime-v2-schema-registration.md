@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L8836-L22825
 
-Source SHA256: `9f42fc67eed7d47bd2d3d4efc7700704905e51add257753afb46d0a3849e5da6`
+Source SHA256: `b8be3225217a06afb3a154c95256582575b300a3227afd4039e1f12786d78057`
 
 ---
 
@@ -7430,7 +7430,7 @@ depends_on: [CV-155]
 unblocks: [CV-158]
 acceptance_criteria:
   - "Approvals bind to run_id, node_id, blocked_sequence, and attempt_id?."
-  - "A blocked-episode approval does not imply broader policy approval unless approval_scope_key says so explicitly."
+  - "A blocked-episode approval does not imply broader policy approval; broader reuse requires an explicit governing approval_scope_level, scoped key coverage and permission-class policy, and approval_scope_key alone conveys no authority (PS-113)."
   - "Unresolved blocked episodes survive restart and are rehydrated rather than reminted opportunistically."
   - "Failed approval attempts or failed recovery-action switches persist in records/history."
 validation_surfaces:

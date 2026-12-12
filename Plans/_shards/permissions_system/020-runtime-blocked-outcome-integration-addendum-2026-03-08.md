@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L1094-L1268
+Source lines: L1099-L1273
 
-Source SHA256: `3bbe137a543dc8749e6b67d8fd339dd2f5aadb2bff6c0e49302b79d67db0763f`
+Source SHA256: `ea74ecfb127c663de50005e30ceb10b2be3c898b50fa8cf60109f124dbf10b4a`
 
 ---
 
@@ -126,7 +126,7 @@ After any approval, policy, mode, or project change, a retry creates a new permi
 **Rules:**
 1. The snapshot is created before `attempt.started` becomes durable; when a run has no narrower attempt record yet, the effective permission snapshot is frozen before run start becomes durable.
 2. The snapshot is immutable after creation; later approval, policy, mode, project, account, target, or runtime-identity changes create a new snapshot and a new attempt/run lineage entry before retry or resume.
-3. Approval reuse is valid only while `approval_scope_key`, `approval_target_ref`, and the relevant runtime identity context still match. For an eligible Assistant Chat session grant in a new run of the same chat, `approval_scope_key` matches through the chat-session reuse projection (section 6.1), which removes only run; every other member still must match. Drift invalidates the prior approval instead of silently reusing it.
+3. Approval reuse is valid only while `approval_scope_key`, `approval_target_ref`, and the relevant runtime identity context still match. For an eligible Assistant Chat session grant in a new run of the same chat, `approval_scope_key` matches through the chat-session reuse projection (section 6.1), which removes only run; every other member still must match. Both source joins are verified and each full key is reserialized before that comparison (PS-113 section 3.3), and declared web session coverage follows PS-113 section 2.4. Drift invalidates the prior approval instead of silently reusing it.
 4. Historical run, attempt, chat, and audit views show the frozen permission snapshot that governed that execution; current Settings state must not be presented as historical effective permission state.
 5. Requested and effective permission states are both preserved per permission key. `requested_permission_state` records the state before clamping by mode, role, account, FileSafe, headless posture, or runtime capability; `effective_permission_state` records the state actually enforced. When the effective state is narrower than requested, `downgrade_reason` records the canonical reason code or policy source that caused the clamp.
 6. `actor_surface_context` identifies the actor and surface that requested the snapshot so approval, blocked, and audit surfaces can distinguish Assistant, Interviewer, builder, Orchestrator, subagent, user, and system requests without inferring that context from prose.
