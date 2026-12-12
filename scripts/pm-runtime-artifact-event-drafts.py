@@ -1673,7 +1673,7 @@ def pre_change_oracles(check, row, full, fixtures):
     source['current_live_state'] = {'owner_active': False, 'status': 'deleted', 'revision': 999}
     base_shaped = {name: value for name, value in source.items() if name != 'recorded_resource_manifest'}
     before = value_bytes(first)
-    check(event, 'S10_new_write_records_successor_binding', source['recorded_resource_manifest'] == frozen_resource_manifest(row)
+    check(event, 'S10_new_write_records_successor_binding', source.get('recorded_resource_manifest') == frozen_resource_manifest(row)
           != manifest)
     check(event, 'S10_pre_change_original_retained', resolve_history(row, first, base_shaped, {})
           == 'metadata_and_authorized_refs' and value_bytes(first) == before)
