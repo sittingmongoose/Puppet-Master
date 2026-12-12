@@ -19,15 +19,15 @@ Use a fresh local worktree and branch from current `origin/main`. Fetch before b
 git config --global --add safe.directory ~/pm-worktrees/<name>-<date>
 git -C /mnt/Cursor/PuppetMaster fetch origin
 git -C /mnt/Cursor/PuppetMaster worktree add --no-checkout -b <kind>/<name>-<date> ~/pm-worktrees/<name>-<date> origin/main
-cd ~/pm-worktrees/<name>-<date> && git sparse-checkout set Plans scripts reports Concepts && git checkout <kind>/<name>-<date>
+cd ~/pm-worktrees/<name>-<date> && git sparse-checkout set Plans scripts reports Concepts .claude && git checkout <kind>/<name>-<date>
 ```
 
-Use `research/`, `audit/`, `concept/`, `plans/` or `fix/`. Substitute the placeholders. Drop unneeded sparse directories while keeping access to applicable instructions. Landing checks require a full tree.
+Use `research/`, `audit/`, `concept/`, `plans/` or `fix/`. Substitute the placeholders. Keep `scripts` and `.claude` for the reader and adapters. Drop other directories only when unneeded. Landing checks require a full tree.
 
 ## Verification and commits
 
-1. **During design or conversion**, keep governance frozen. Do not regenerate shards during a ledger conversation, prose drafting, a conversion pass or a standalone index run. Use the ledger guide for any ledger work. Apply step 2 when a draft or conversion changes a top-level document.
-2. **After every top-level `Plans/*.md` edit**, including retired and lineage-only documents, regenerate derived files for commit in this order and verify shard bodies and paths. The first command rebuilds `Plans/_shards/`. Preserve unrelated work before running it. The second produces `Plans/.plan_index/` including `node_readiness_report.json`. These are ordinary derived files. Never hand-edit or hand-merge them. If regeneration changes files for documents you did not edit, stop and report.
+1. **During design, drafting or conversion**, keep governance frozen. Do not regenerate shards during a ledger conversation, prose drafting, a conversion pass or a standalone index run. Follow `ledger` on ledger tasks. Finish drafting or conversion before preparing the commit.
+2. **Before committing.** After every top-level `Plans/*.md` edit, including retired and lineage-only documents, regenerate derived files in this order and verify shard bodies and paths. Include the results with the edit, even for a finished draft or conversion. The first command rebuilds `Plans/_shards/`. Preserve unrelated work before running it. The second produces `Plans/.plan_index/` including `node_readiness_report.json`. These are ordinary derived files. Never hand-edit or hand-merge them. If regeneration changes files for documents you did not edit, stop and report.
 
 ```sh
 python3 scripts/pm-shard-plans.py --generate --config Plans/sharding_config.json
@@ -35,13 +35,13 @@ python3 scripts/pm-plan-index.py generate
 python3 scripts/pm-shard-plans.py --check
 ```
 
-3. **Verification.** Use `python3 scripts/pm-plans-verify.py run-gates` for the standard plan-governance check. Follow the active adapter's trigger for standalone checks. Keep aggregate checks outside per-plan seals. Required landing checks apply to every agent under the full landing procedure. Report the actual results, any checks skipped and why. Never refresh a baseline to pass a check.
+3. **Verification.** Without an active adapter, Codex and other agents run `python3 scripts/pm-plans-verify.py run-gates` when performing the standard plan-governance check. For shard body and path verification use `python3 scripts/pm-shard-plans.py --check`, including step 2 before committing any top-level edit. Claude and Cursor use their own adapter's trigger for standalone gates. Keep aggregate checks outside per-plan seals. Required landing checks apply to every agent under the full landing procedure. Report the actual results, any checks skipped and why. Never refresh a baseline to pass a check.
 4. **Review** under the global review guide. On unconfigured hosts read `Agent-Guides/review-rounds.md` on the Cursor share. Apply project-specific review rules where given, including the ledger compile review. Respect budget, account restrictions and reservations before starting a model. Follow `Agent-Guides/test-tool-bar.md` for test tools. Record review outcomes with `agent-report` under `Agent-Guides/agent-reports.md` and disclose every new check-silencing switch and affected check.
 5. **Commit only your changes** by explicit path, including applicable regenerated files, with a message naming the changes. Never use `git add -A` or `git add .`. Never include another thread's work or bypass hooks. Push your branch after every landing-sized step. A branch push needs no landing lock. Follow explicit handoff limits, including any worker instruction to leave the push to the lead.
 
 ## Project instructions
 
-For explicitly requested changes, keep the starter in `AGENTS.md` and each procedure in `scripts/pm-rules/`. Update the release markers and the reader's version and SHA-256 pins using LF bytes. Use `python3 -B scripts/pm-rules.py --emit-adapter <path>` for `.claude/CLAUDE.md` and `.cursorrules`. Compare before replacing either file. Run `python3 -B scripts/pm-rules.py --check` in the full checkout. For a sparse checkout use the same-commit recovery in the starter.
+For explicitly requested changes, keep the starter in `AGENTS.md` and each procedure in `scripts/pm-rules/`. Update the machine markers, visible START and END lines, reader version and SHA-256 pins using LF bytes. Use `python3 -B scripts/pm-rules.py --emit-adapter <path>` for `.claude/CLAUDE.md` and `.cursorrules`. Compare before replacing either file. Run `python3 -B scripts/pm-rules.py --check` in the full checkout. For a sparse checkout use the same-commit recovery in the starter. Preserve local edits and coordinate deletions with the branch owner. `AGENTS.append.md` is the old ledger section retained for lineage. Follow the live starter and `ledger` guide.
 
 ## Governance
 

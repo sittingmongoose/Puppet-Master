@@ -1,3 +1,7 @@
+## Compatibility copy for older manual installs
+
+Puppet Master already loads this workflow through its project instructions. In a checkout with `scripts/pm-rules.py`, use `python3 -B scripts/pm-rules.py ledger` for the current workflow. Do not append this file to a routed starter. The text below stays available for older installation packages without the reader.
+
 ## PM Bootstrap Planning Ledger and PlanUnit workflow
 Use this workflow when Jared asks to start, continue, spec, design, compile, standardize, index, audit, or seal through the PM ledger system.
 

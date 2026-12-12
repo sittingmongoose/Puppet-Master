@@ -1687,10 +1687,59 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
                 else:
                     note_path.write_text("base note\n", encoding="utf-8")
 
+    def test_pm_instruction_visible_edition_and_page_seals(self):
+        repo = Path(__file__).resolve().parents[1]
+        edition = "2026-12-12.1"
+        for path in ("AGENTS.md", ".claude/CLAUDE.md", ".cursorrules"):
+            raw = (repo / path).read_text(encoding="utf-8")
+            lines = raw.splitlines()
+            self.assertEqual(lines[0], f"<!-- pm-instructions: {edition} start -->")
+            self.assertEqual(lines[-1], f"<!-- pm-instructions: {edition} end -->")
+            shown = re.sub(r"<!--.*?-->", "", raw, flags=re.S).strip().splitlines()
+            self.assertEqual(shown, lines[1:-1])
+            self.assertEqual(shown[0], f"PM {edition} {path} START")
+            self.assertEqual(shown[-1], f"PM {edition} {path} END")
+            visible = "\n".join(shown)
+            self.assertIn("Check visible START and END lines", visible)
+            self.assertIn("After a context summary, reread the guides needed for the current task", visible)
+            self.assertIn("## Scope", visible)
+            self.assertIn("## Task routes", visible)
+            self.assertIn("Changes to `AGENTS.md`, `.cursorrules`, `.claude/**`, `.cursor/**` or `.gitignore` require explicit request", visible)
+            for guide in ("`author`", "`browser`", "`ledger`", "scripts/pm-rules.py landing"):
+                self.assertIn(guide, visible)
+            if path != "AGENTS.md":
+                name = "claude" if path == ".claude/CLAUDE.md" else "cursor"
+                self.assertEqual(visible.count(f"python3 -B scripts/pm-rules.py starter --adapter {name}"), 1)
+                self.assertIn("skip the second read", visible)
+        command = [sys.executable, "-B", str(repo / "scripts/pm-rules.py")]
+        for guide, source in (("starter", "AGENTS.md"), ("landing", "scripts/pm-rules/landing.md")):
+            expected = (repo / source).read_bytes().replace(b"\r\n", b"\n")
+            if guide == "landing":
+                expected = expected[:20379]
+            data = subprocess.run([*command, guide], check=True, capture_output=True).stdout
+            header, _, payload = data.partition(b"\n")
+            pages = re.findall(rb"^START PM ([^\n]+?) \| ([0-9]+) bytes \| SHA-256 ([0-9a-f]{64})\n"
+                               rb"(.*?)\nEND PM \1\n", payload, re.M | re.S)
+            self.assertEqual(header, (f"PM {edition} {guide} | All pages of {len(pages)} | {len(expected)} LF bytes | "
+                                      f"SHA-256 {sha256(expected).hexdigest()}").encode())
+            self.assertEqual(b"".join(part for _, _, _, part in pages), expected)
+            for number, (label, size, seal, part) in enumerate(pages, 1):
+                self.assertEqual(label, f"{edition} {guide} {number}/{len(pages)}".encode())
+                self.assertEqual(int(size), len(part))
+                self.assertLessEqual(len(part), 4096)
+                self.assertEqual(seal, sha256(part).hexdigest().encode())
+
     def test_landing_rules_describe_the_remote_route_and_the_batch(self):
         repo = Path(__file__).resolve().parents[1]
-        starters = [(repo / path).read_text(encoding="utf-8").split("### How to land on main\n")[1]
-                    .split("<!-- pm-instructions: ")[0] for path in ("AGENTS.md", ".claude/CLAUDE.md", ".cursorrules")]
+        starters = []
+        for path in ("AGENTS.md", ".claude/CLAUDE.md", ".cursorrules"):
+            raw = (repo / path).read_text(encoding="utf-8")
+            section = raw.split("### How to land on main\n", 1)[1].split("<!-- pm-instructions: ", 1)[0]
+            body, ending = section.rsplit("PM ", 1)
+            self.assertTrue(body.endswith("\n\n"))
+            self.assertEqual(ending, f"2026-12-12.1 {path} END\n")
+            self.assertIn("“as the next bullet says” points to “On the shared-checkout route” on page 5", body)
+            starters.append(body)
         self.assertEqual(starters[0], starters[1])
         self.assertEqual(starters[0].split("\n\n")[0], starters[2].split("\n\n")[0])
         document = (repo / "scripts/pm-rules/landing.md").read_bytes().replace(b"\r\n", b"\n")
