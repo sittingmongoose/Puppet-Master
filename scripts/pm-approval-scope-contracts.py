@@ -4051,6 +4051,26 @@ def check_chat_request_binding(report, registry, inventory, chat, tier, stores, 
     report.ok("Q1" not in K.key(full)[2] and "request_id" not in json.dumps(full), label + " the request ID stays out of the key")
 
 
+ROUND_TWO_UNIT_WIRES = {
+    "application.readable": ("v.1:k.application:r.R1:ak.assistant__agent:a.A:n.N1:ro.node__worker:rb.none:f.unit.dispatch:"
+                             "sh.293b22b04f9087db88284c4e3380907dcf29b3db5c22efe679dda56c74a5faf8"),
+    "application.overflow": "v.1:k.application:rh.49f01eab3a01d7c1af090786e1cb3662d3d7b9bc9d44bea74eb29ae7570d0791"}
+
+
+def round_two_unit_vector(vector):
+    shipped = copy.deepcopy(vector)
+    for codes, proof in ((("l", "pk", "sm"), "l pk sm n ro"), (("h", "e"), "sv ck c h e")):
+        for code in codes:
+            shipped["record"].pop(code)
+            shipped["inapplicable"][code] = proof
+    shipped["subject"][4] = ["executor.unit", "unit:U1"]
+    shipped["subject"][6] = None
+    shipped["subject"][8] = ["unit.dispatch", ["fields", "executor.unit", "unit.dispatch",
+                                               [["role", ["s", "node_worker"]], ["target", ["s", "unit:U1"]]]]]
+    shipped["subject_inapplicable"] = ["repo_id", "worktree_id", "root_frame"]
+    return shipped
+
+
 def check_unit_applicability(report, fx, root, registry, unit, tier, vector):
     inventory = fx["evidence_companions"]
     label = f"AS-EC-10 {tier} F3-6"
@@ -4080,6 +4100,16 @@ def check_unit_applicability(report, fx, root, registry, unit, tier, vector):
             ("changed execution unit ID only", dict(context, execution_unit_id="unit-002"), "unit_mismatch"),
             ("a lane the key does not carry", dict(context, lane_id=None), "applicability_mismatch")):
         report.equal(outcome(changed), code, f"{label} {name} refuses")
+    shipped = round_two_unit_vector(vector)
+    sfull, sdata, sdigest = evidence_object(inventory, unit, "application", shipped)
+    report.equal(K.key(sfull)[2], ROUND_TWO_UNIT_WIRES[tier], label + " the round-two shipped vector is rebuilt byte for byte (its shipped key wire)")
+    scontext = executor_context(root, sfull, K.key(sfull)[2], "PSA1")
+    ssnapshot = application_snapshot(sfull, sdigest, "PSA1", "T-admitting")
+    for name, changed in (("its own node.started capture", scontext), ("the lane changed only", dict(scontext, lane_id="lane-002")),
+                          ("the worktree changed only", dict(scontext, worktree_id="worktree-002")),
+                          ("the execution unit ID changed only", dict(scontext, execution_unit_id="unit-002"))):
+        report.equal(outcome(changed, ssnapshot, sdata, sdigest), "applicability_mismatch",
+                     f"{label} the round-two shipped vector with {name} refuses")
     moved = dict(snapshot, record=dict(snapshot["record"], execution_host_id="H2"))
     report.equal(outcome(context, moved), "location_mismatch", label + " a selecting snapshot on another Host refuses")
     stores = {"project": {}, "application": {}, "content": {digest: data}}
