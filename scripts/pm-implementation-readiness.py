@@ -822,20 +822,20 @@ STORAGE_VALUE_REGISTRY_SCHEMA_URI = (
 # = 735 unique families, every added row materialized later_gui_or_feature_projection: 647 + 57 = 704
 # materialized, 30 deferred, 1 alias; 79 tier-0, 589 + 57 = 646 later, 10 migration-only. All 41 retention
 # policies are unchanged. No event admission follows from this census re-pin.
-STORAGE_VALUE_REGISTRY_EXPECTED_FAMILY_COUNT = 735
+STORAGE_VALUE_REGISTRY_EXPECTED_FAMILY_COUNT = 736
 # Re-pinned 2026-11-05 (DL-401, DL-415..DL-421): telemetry plus six independent no-project
 # policies are materialized; existing policies and every family/status/tier count remain unchanged.
 # Re-pinned 2026-11-05 (DL-454, DL-455, DL-457, DL-460, DL-463, DL-464): six further independent
 # application policies are materialized; existing policies and every family/status/tier count remain unchanged.
 STORAGE_VALUE_REGISTRY_EXPECTED_RETENTION_POLICY_COUNT = 41
 STORAGE_VALUE_REGISTRY_EXPECTED_STATUS_COUNTS = {
-    "materialized": 704,
+    "materialized": 705,
     "deferred_not_build_blocking": 30,
     "compatibility_alias": 1,
 }
 STORAGE_VALUE_REGISTRY_EXPECTED_TIER_COUNTS = {
     "tier_0_launch_critical": 79,
-    "later_gui_or_feature_projection": 646,
+    "later_gui_or_feature_projection": 647,
     "migration_only": 10,
 }
 STORAGE_VALUE_REQUIRED_LAUNCH_FAMILIES = [
