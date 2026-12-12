@@ -5257,10 +5257,10 @@
         "source_key": "concern_record for concern_id and action_id",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-12 readable, AS-EC-12 overflow",
+        "fixtures": "AS-EC-12 readable, AS-EC-12 overflow, AS-EC-12 operation.readable, AS-EC-12 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from concern_record",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from concern_record; the owner record's own permission_snapshot_ref carries the snapshot ref",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5268,7 +5268,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5283,10 +5294,10 @@
         "source_key": "Goal approval_provenance request for goal_id and request_id",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-13 readable, AS-EC-13 overflow",
+        "fixtures": "AS-EC-13 readable, AS-EC-13 overflow, AS-EC-13 operation.readable, AS-EC-13 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from the Goal approval_provenance request",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from the Goal approval_provenance request; the owner record's own permission_posture carries the snapshot ref",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5294,7 +5305,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5309,10 +5331,10 @@
         "source_key": "executor_filesafe_invocation_binding with the invocation lease",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-14 readable, AS-EC-14 overflow",
+        "fixtures": "AS-EC-14 readable, AS-EC-14 overflow, AS-EC-14 operation.readable, AS-EC-14 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from executor_filesafe_invocation_binding",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from executor_filesafe_invocation_binding; the owner record's own original_admission_transaction_id carries the owner id that keys the snapshot",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5320,7 +5342,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5335,10 +5368,10 @@
         "source_key": "owner admission operation_id with the admitted root_ref",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-15 readable, AS-EC-15 overflow",
+        "fixtures": "AS-EC-15 readable, AS-EC-15 overflow, AS-EC-15 operation.readable, AS-EC-15 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5346,7 +5379,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5361,10 +5405,10 @@
         "source_key": "owner admission operation_id with the admitted root_ref",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-16 readable, AS-EC-16 overflow",
+        "fixtures": "AS-EC-16 readable, AS-EC-16 overflow, AS-EC-16 operation.readable, AS-EC-16 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5372,7 +5416,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5387,10 +5442,10 @@
         "source_key": "executor_source_control_preflight_receipt_source with repo, worktree and head",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-17 readable, AS-EC-17 overflow",
+        "fixtures": "AS-EC-17 readable, AS-EC-17 overflow, AS-EC-17 operation.readable, AS-EC-17 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from executor_source_control_preflight_receipt_source",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from executor_source_control_preflight_receipt_source; the owner record's own original_operation_id carries the owner id that keys the snapshot",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5398,7 +5453,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5413,10 +5479,10 @@
         "source_key": "owner admission operation_id with workflow_id and external_run_id",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-18 readable, AS-EC-18 overflow",
+        "fixtures": "AS-EC-18 readable, AS-EC-18 overflow, AS-EC-18 operation.readable, AS-EC-18 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5424,7 +5490,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5439,10 +5516,10 @@
         "source_key": "owner admission operation_id with runtime and image_ref",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-19 readable, AS-EC-19 overflow",
+        "fixtures": "AS-EC-19 readable, AS-EC-19 overflow, AS-EC-19 operation.readable, AS-EC-19 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5450,7 +5527,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5465,10 +5553,10 @@
         "source_key": "owner admission operation_id with kube_context and resource_ref",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-20 readable, AS-EC-20 overflow",
+        "fixtures": "AS-EC-20 readable, AS-EC-20 overflow, AS-EC-20 operation.readable, AS-EC-20 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5476,7 +5564,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5491,10 +5590,10 @@
         "source_key": "owner admission decision_id",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-21 readable, AS-EC-21 overflow",
+        "fixtures": "AS-EC-21 readable, AS-EC-21 overflow, AS-EC-21 operation.readable, AS-EC-21 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5502,7 +5601,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5517,10 +5627,10 @@
         "source_key": "owner admission decision_id with the remote identity",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-22 readable, AS-EC-22 overflow",
+        "fixtures": "AS-EC-22 readable, AS-EC-22 overflow, AS-EC-22 operation.readable, AS-EC-22 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5528,7 +5638,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5543,10 +5664,10 @@
         "source_key": "owner admission decision_id with the external path commitment",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-23 readable, AS-EC-23 overflow",
+        "fixtures": "AS-EC-23 readable, AS-EC-23 overflow, AS-EC-23 operation.readable, AS-EC-23 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5554,7 +5675,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5569,10 +5701,10 @@
         "source_key": "owner admission decision_id in the application store or the Project store of the denial",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-24 readable, AS-EC-24 overflow, AS-EC-24 project.readable, AS-EC-24 project.overflow",
+        "fixtures": "AS-EC-24 readable, AS-EC-24 overflow, AS-EC-24 project.readable, AS-EC-24 project.overflow, AS-EC-24 operation.readable, AS-EC-24 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "application store of storage_instance_id and server_id for an application denial; Project store of the admitted project_id for a Project denial",
-        "physical_binding": "permission_snapshot_record.application.v1 source_revisions entry for an application denial, or permission_snapshot_record.v1 permission_decision_context.decision_context_ref for a Project denial, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.application.v1 source_revisions entry for an application denial, or permission_snapshot_record.v1 permission_decision_context.decision_context_ref for a Project denial owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the denial's decision_id for a node-free Project denial, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5585,7 +5717,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5600,10 +5743,10 @@
         "source_key": "source admission decision_id with the PS-145 or PS-147 grant ref",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-25 readable, AS-EC-25 overflow",
+        "fixtures": "AS-EC-25 readable, AS-EC-25 overflow, AS-EC-25 operation.readable, AS-EC-25 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5611,7 +5754,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5626,10 +5780,10 @@
         "source_key": "receiver admission decision_id with the PS-145 or PS-147 grant ref",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-26 readable, AS-EC-26 overflow",
+        "fixtures": "AS-EC-26 readable, AS-EC-26 overflow, AS-EC-26 operation.readable, AS-EC-26 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5637,7 +5791,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5652,10 +5817,10 @@
         "source_key": "discovery request_id with the CV-1455 receipt kept source-side",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-27 readable, AS-EC-27 overflow",
+        "fixtures": "AS-EC-27 readable, AS-EC-27 overflow, AS-EC-27 operation.readable, AS-EC-27 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5663,7 +5828,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5678,10 +5854,10 @@
         "source_key": "web invocation request_id with the approval_target_ref",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-28 readable, AS-EC-28 overflow",
+        "fixtures": "AS-EC-28 readable, AS-EC-28 overflow, AS-EC-28 operation.readable, AS-EC-28 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5689,7 +5865,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5704,10 +5891,10 @@
         "source_key": "session grant ref with the immutable approved scope ref",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-29 readable, AS-EC-29 overflow",
+        "fixtures": "AS-EC-29 readable, AS-EC-29 overflow, AS-EC-29 operation.readable, AS-EC-29 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5715,7 +5902,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5730,10 +5928,10 @@
         "source_key": "plugin PermissionRequest request id with plugin_permission_override_operation",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-30 readable, AS-EC-30 overflow",
+        "fixtures": "AS-EC-30 readable, AS-EC-30 overflow, AS-EC-30 operation.readable, AS-EC-30 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store; the owner record's own operation_id carries the owner id that keys the snapshot",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5741,7 +5939,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5756,10 +5965,10 @@
         "source_key": "skill invocation request id",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-31 readable, AS-EC-31 overflow",
+        "fixtures": "AS-EC-31 readable, AS-EC-31 overflow, AS-EC-31 operation.readable, AS-EC-31 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5767,7 +5976,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5782,10 +6002,10 @@
         "source_key": "provider route admission id",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-32 readable, AS-EC-32 overflow",
+        "fixtures": "AS-EC-32 readable, AS-EC-32 overflow, AS-EC-32 operation.readable, AS-EC-32 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5793,7 +6013,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5808,10 +6039,10 @@
         "source_key": "A2A repair request with target_hash",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-33 readable, AS-EC-33 overflow",
+        "fixtures": "AS-EC-33 readable, AS-EC-33 overflow, AS-EC-33 operation.readable, AS-EC-33 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5819,7 +6050,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "permission_snapshot_record.project_operation.v1",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -6080,22 +6322,22 @@
       {
         "consumer": "web_operation_contracts WebPermissionDecision",
         "source": "AS-EC-28",
-        "partition": "project"
+        "partition": "project, operation"
       },
       {
         "consumer": "goal_lifecycle_host_contracts approval_provenance",
         "source": "AS-EC-13",
-        "partition": "project"
+        "partition": "project, operation"
       },
       {
         "consumer": "W3F discovery event payloads, eight families",
         "source": "AS-EC-27",
-        "partition": "project"
+        "partition": "project, operation"
       },
       {
         "consumer": "plugin_package_contracts PermissionRequest",
         "source": "AS-EC-30",
-        "partition": "project"
+        "partition": "project, operation"
       },
       {
         "consumer": "runtime_artifact_hitl_approval type_payload",
@@ -6105,7 +6347,7 @@
       {
         "consumer": "projects_refresh_fix_contracts PermissionsReviewV3Request",
         "source": "AS-EC-21",
-        "partition": "project"
+        "partition": "project, operation"
       },
       {
         "consumer": "Storage blocked_projection",
@@ -6570,30 +6812,117 @@
         "ak": "Plans/execution_unit_context.schema.json#/$defs/operational_identity/properties/identity_kind"
       }
     },
-    "snapshot_node_open": [
-      "AS-EC-12",
-      "AS-EC-13",
-      "AS-EC-14",
-      "AS-EC-15",
-      "AS-EC-16",
-      "AS-EC-17",
-      "AS-EC-18",
-      "AS-EC-19",
-      "AS-EC-20",
-      "AS-EC-21",
-      "AS-EC-22",
-      "AS-EC-23",
-      "AS-EC-24",
-      "AS-EC-25",
-      "AS-EC-26",
-      "AS-EC-27",
-      "AS-EC-28",
-      "AS-EC-29",
-      "AS-EC-30",
-      "AS-EC-31",
-      "AS-EC-32",
-      "AS-EC-33"
-    ]
+    "snapshot_node_open": [],
+    "operation_owners": {
+      "AS-EC-12": {
+        "namespace": "concern",
+        "kind": "concern_action",
+        "join": {
+          "location": "Plans/concern_created_contracts/concern_created_operation.schema.json#/properties/original_command/properties/permission_snapshot_ref",
+          "carries": "snapshot_ref"
+        }
+      },
+      "AS-EC-13": {
+        "namespace": "goal",
+        "kind": "approval_request",
+        "join": {
+          "location": "Plans/goal_lifecycle_host_contracts/schemas/contracts.schema.json#/$defs/approval_provenance/properties/permission_posture",
+          "carries": "snapshot_ref"
+        }
+      },
+      "AS-EC-14": {
+        "namespace": "executor.filesafe",
+        "kind": "invocation",
+        "join": {
+          "location": "Plans/executor_cancellation_contracts/schemas/filesafe-injective-key-sources.v1.schema.json#/$defs/FileSafeInvocationBinding/properties/original_admission_transaction_id",
+          "carries": "owner_operation_id"
+        }
+      },
+      "AS-EC-15": {
+        "namespace": "files",
+        "kind": "admission_operation"
+      },
+      "AS-EC-16": {
+        "namespace": "directories",
+        "kind": "admission_operation"
+      },
+      "AS-EC-17": {
+        "namespace": "executor.source_control",
+        "kind": "preflight_operation",
+        "join": {
+          "location": "Plans/workflow_activation_contracts/schemas/source-control-receipt-custody.v1.schema.json#/$defs/OriginalPublicationIdentity/properties/original_operation_id",
+          "carries": "owner_operation_id"
+        }
+      },
+      "AS-EC-18": {
+        "namespace": "ci",
+        "kind": "admission_operation"
+      },
+      "AS-EC-19": {
+        "namespace": "docker",
+        "kind": "admission_operation"
+      },
+      "AS-EC-20": {
+        "namespace": "kubernetes",
+        "kind": "admission_operation"
+      },
+      "AS-EC-21": {
+        "namespace": "direct_owner",
+        "kind": "admission_decision"
+      },
+      "AS-EC-22": {
+        "namespace": "gate.remote",
+        "kind": "admission_decision"
+      },
+      "AS-EC-23": {
+        "namespace": "gate.external_directory",
+        "kind": "admission_decision"
+      },
+      "AS-EC-24": {
+        "namespace": "denial.project",
+        "kind": "admission_decision"
+      },
+      "AS-EC-25": {
+        "namespace": "cross_boundary.source",
+        "kind": "admission_decision"
+      },
+      "AS-EC-26": {
+        "namespace": "cross_boundary.receiver",
+        "kind": "admission_decision"
+      },
+      "AS-EC-27": {
+        "namespace": "discovery",
+        "kind": "request"
+      },
+      "AS-EC-28": {
+        "namespace": "web.invocation",
+        "kind": "request"
+      },
+      "AS-EC-29": {
+        "namespace": "web.session",
+        "kind": "grant"
+      },
+      "AS-EC-30": {
+        "namespace": "plugin",
+        "kind": "permission_request",
+        "join": {
+          "location": "Plans/dg6b_event_contracts.schema.json#/$defs/plugin_permission_override_operation/oneOf/0/properties/payload/properties/operation_id",
+          "carries": "owner_operation_id"
+        }
+      },
+      "AS-EC-31": {
+        "namespace": "skill",
+        "kind": "invocation_request"
+      },
+      "AS-EC-32": {
+        "namespace": "provider",
+        "kind": "route_admission"
+      },
+      "AS-EC-33": {
+        "namespace": "a2a",
+        "kind": "repair_request"
+      }
+    }
   },
   "companion_vectors": {
     "AS-EC-01": {
@@ -8628,6 +8957,84 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "concern.action",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "concern.action",
+          "concern.action",
+          "admit",
+          [
+            "concern",
+            "concern:C1/action:resolve"
+          ],
+          null,
+          null,
+          null,
+          [
+            "concern.action",
+            [
+              "fields",
+              "concern",
+              "concern.action",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "concern:C1/action:resolve"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.concern.action:sh.6f84a22168f04b3b562c579ed6910c973de936ffed5962cba5bec7f24c01aeab",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "concern.action",
           "s": "P",
           "r": "R1"
@@ -8702,6 +9109,84 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "concern.action",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "concern.action",
+          "concern.action",
+          "admit",
+          [
+            "concern",
+            "concern:C1/action:resolve"
+          ],
+          null,
+          null,
+          null,
+          [
+            "concern.action",
+            [
+              "fields",
+              "concern",
+              "concern.action",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "concern:C1/action:resolve"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.54e3b623a3b19bac885f6f7b8b930dcf3d5ef785dbf458f2f055081d7bb76a84",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -8786,6 +9271,84 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "goal.approve",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "goal.approve",
+          "goal.approve",
+          "admit",
+          [
+            "goal",
+            "goal:G1/operation:approve"
+          ],
+          null,
+          null,
+          null,
+          [
+            "goal.approve",
+            [
+              "fields",
+              "goal",
+              "goal.approve",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "goal:G1/operation:approve"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.goal.approve:sh.7afeffbfb98807f35a631cfe6989812bb62c16b5d33e84a689021c27421884b9",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "goal.approve",
           "s": "P",
           "r": "R1"
@@ -8860,6 +9423,84 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "goal.approve",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "goal.approve",
+          "goal.approve",
+          "admit",
+          [
+            "goal",
+            "goal:G1/operation:approve"
+          ],
+          null,
+          null,
+          null,
+          [
+            "goal.approve",
+            [
+              "fields",
+              "goal",
+              "goal.approve",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "goal:G1/operation:approve"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.618277873c10e5840b3602104149e25e05609700c545ead0640ee2b816cdf79f",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -8940,6 +9581,91 @@
     },
     "AS-EC-14": {
       "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "n": "N1",
+          "f": "bash.exec",
+          "s": "P",
+          "r": "R1",
+          "to": "bash"
+        },
+        "subject": [
+          "effect.v1",
+          "bash.exec",
+          "bash",
+          "agent_tool",
+          [
+            "process",
+            "/bin/bash"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "cmd",
+            "argv",
+            "/bin/bash",
+            "c655248b4d69e4cb7a101707f0bb6e68b4567e77056406c9d3321698bf9c330e",
+            [
+              "make as-ec-14"
+            ],
+            [],
+            "/work/repo",
+            "15293b0d384deb102bfe7af729616c3d8745d95f366deeeaa4b52a6e54d924de",
+            "host"
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.bash:f.bash.exec:sh.38f94e53794d47a142d4a0d70a554ac2b2faa14bedd30d656ce0e96d7d6df476",
+        "subject_inapplicable": [],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m"
+        }
+      },
+      "operation.readable": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -9025,6 +9751,91 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "bash.exec",
+          "s": "P",
+          "r": "R1",
+          "to": "bash"
+        },
+        "subject": [
+          "effect.v1",
+          "bash.exec",
+          "bash",
+          "agent_tool",
+          [
+            "process",
+            "/bin/bash"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "cmd",
+            "argv",
+            "/bin/bash",
+            "c655248b4d69e4cb7a101707f0bb6e68b4567e77056406c9d3321698bf9c330e",
+            [
+              "make as-ec-14"
+            ],
+            [],
+            "/work/repo",
+            "15293b0d384deb102bfe7af729616c3d8745d95f366deeeaa4b52a6e54d924de",
+            "host"
+          ]
+        ],
+        "wire": "v.1:k.project:rh.daf4c153c09ad62fddf5d0ffa90b90bef064e026db60adac8af873aa93e02140",
+        "subject_inapplicable": [],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -9116,6 +9927,82 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "file.read",
+          "s": "P",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "read",
+          "agent_tool",
+          [
+            "file",
+            "p",
+            "/work/repo/docs/as-ec-15.md"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "read"
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.read:f.file.read:sh.2e4af28523c72f65c858c30302e4f40061ed0c27062913e031ce37a61ab61b22",
+        "subject_inapplicable": [],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "file.read",
           "s": "P",
           "r": "R1",
@@ -9188,6 +10075,82 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "file.read",
+          "s": "P",
+          "r": "R1",
+          "to": "read"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "read",
+          "agent_tool",
+          [
+            "file",
+            "p",
+            "/work/repo/docs/as-ec-15.md"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "read"
+          ]
+        ],
+        "wire": "v.1:k.project:rh.8c5871c62bfa532033579342a7ec7241ee89958956dbb486d0c21708e880a91b",
+        "subject_inapplicable": [],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -9266,6 +10229,96 @@
     },
     "AS-EC-16": {
       "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "n": "N1",
+          "f": "directory.list",
+          "s": "P",
+          "r": "R1",
+          "to": "list"
+        },
+        "subject": [
+          "effect.v1",
+          "directory.list",
+          "list",
+          "agent_tool",
+          [
+            "directory",
+            "p",
+            "/work/repo/src"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "list",
+            [
+              "fields",
+              "files",
+              "list",
+              [
+                [
+                  "depth",
+                  [
+                    "i",
+                    "1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.list:f.directory.list:sh.6c968b801c65022f6dcfe8a40ff76e5b26ab08a076adf859dafefba3c6bbc4c0",
+        "subject_inapplicable": [],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m"
+        }
+      },
+      "operation.readable": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -9356,6 +10409,96 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "directory.list",
+          "s": "P",
+          "r": "R1",
+          "to": "list"
+        },
+        "subject": [
+          "effect.v1",
+          "directory.list",
+          "list",
+          "agent_tool",
+          [
+            "directory",
+            "p",
+            "/work/repo/src"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "list",
+            [
+              "fields",
+              "files",
+              "list",
+              [
+                [
+                  "depth",
+                  [
+                    "i",
+                    "1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.ac95bc8bb0aeb5d8d2691f6f58aa1be4c5658495420c73a4a315d4f29d7a18be",
+        "subject_inapplicable": [],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -9452,6 +10595,92 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "scm.merge",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "scm.merge",
+          "scm",
+          "merge",
+          [
+            "scm",
+            "repo",
+            "wt",
+            "wt-context",
+            "main",
+            "c0ffee"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "merge",
+            [
+              "owner",
+              "pm.scm.merge_effect.v1",
+              "1",
+              "rfc8785.v1",
+              "201b2e21d145f5d76bd492ad45651b7131804f708f14074176ed47a8b9c08737"
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.scm.merge:sh.5a8d373da581c6c5a073d0401e18828f294611331629da36cab41a3c4b18f5ff",
+        "subject_inapplicable": [],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "scm.merge",
           "s": "P",
           "r": "R1"
@@ -9534,6 +10763,92 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "scm.merge",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "scm.merge",
+          "scm",
+          "merge",
+          [
+            "scm",
+            "repo",
+            "wt",
+            "wt-context",
+            "main",
+            "c0ffee"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "merge",
+            [
+              "owner",
+              "pm.scm.merge_effect.v1",
+              "1",
+              "rfc8785.v1",
+              "201b2e21d145f5d76bd492ad45651b7131804f708f14074176ed47a8b9c08737"
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.b737284a3fb8bc9e4b2ee385b7c40db3293b3ec35183c73d2852f2e43f3fc43c",
+        "subject_inapplicable": [],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -9626,6 +10941,86 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "actions.dispatch",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "actions.dispatch",
+          "actions",
+          "dispatch",
+          [
+            "actions",
+            "https://github.com/o/r",
+            "ci.yml",
+            "run-77",
+            "production"
+          ],
+          "repo",
+          null,
+          null,
+          [
+            "dispatch",
+            [
+              "fields",
+              "actions",
+              "dispatch",
+              [
+                [
+                  "ref",
+                  [
+                    "s",
+                    "main"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.actions.dispatch:sh.64cfcc9c96bcf7448eef415c55a8cdb2265f1cc9212b46e6cc18bfee65ec606d",
+        "subject_inapplicable": [
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "actions.dispatch",
           "s": "P",
           "r": "R1"
@@ -9702,6 +11097,86 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "actions.dispatch",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "actions.dispatch",
+          "actions",
+          "dispatch",
+          [
+            "actions",
+            "https://github.com/o/r",
+            "ci.yml",
+            "run-77",
+            "production"
+          ],
+          "repo",
+          null,
+          null,
+          [
+            "dispatch",
+            [
+              "fields",
+              "actions",
+              "dispatch",
+              [
+                [
+                  "ref",
+                  [
+                    "s",
+                    "main"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.441fb5050f414a3e729fc45dc2a0621d561ddaa9f0aec3498baf74bf2c6fc556",
+        "subject_inapplicable": [
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -9788,6 +11263,88 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "docker.run",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "docker.run",
+          "docker",
+          "run",
+          [
+            "docker",
+            "docker",
+            "registry.example",
+            "team",
+            "app",
+            "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          null,
+          null,
+          null,
+          [
+            "run",
+            [
+              "fields",
+              "docker",
+              "run",
+              [
+                [
+                  "command",
+                  [
+                    "s",
+                    "serve"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.docker.run:sh.25b1a00b9811ba945cfa2acf72fb04eb9bb0f12fe6a82ecbeb71548a7f7c8a88",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "docker.run",
           "s": "P",
           "r": "R1"
@@ -9866,6 +11423,88 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "docker.run",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "docker.run",
+          "docker",
+          "run",
+          [
+            "docker",
+            "docker",
+            "registry.example",
+            "team",
+            "app",
+            "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          null,
+          null,
+          null,
+          [
+            "run",
+            [
+              "fields",
+              "docker",
+              "run",
+              [
+                [
+                  "command",
+                  [
+                    "s",
+                    "serve"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.35b2f0a8ca76f6f05f6ddae2ff98f2ae8e7f8dd96fa31dc130471dc3ec28ac4d",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -9954,6 +11593,87 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "k8s.apply",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "k8s.apply",
+          "k8s",
+          "apply",
+          [
+            "k8s",
+            "prod",
+            "default",
+            "deploy/app",
+            "apps/v1/Deployment/app"
+          ],
+          null,
+          null,
+          null,
+          [
+            "apply",
+            [
+              "fields",
+              "k8s",
+              "apply",
+              [
+                [
+                  "manifest_sha256",
+                  [
+                    "s",
+                    "05b3abf2579a5eb66403cd78be557fd860633a1fe2103c7642030defe32c657f"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.k8s.apply:sh.4eb50dce7e64cc1261d4e6614e428a9ba2e61821f834f99299dd0f7ad7e9cd35",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "k8s.apply",
           "s": "P",
           "r": "R1"
@@ -10031,6 +11751,87 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "k8s.apply",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "k8s.apply",
+          "k8s",
+          "apply",
+          [
+            "k8s",
+            "prod",
+            "default",
+            "deploy/app",
+            "apps/v1/Deployment/app"
+          ],
+          null,
+          null,
+          null,
+          [
+            "apply",
+            [
+              "fields",
+              "k8s",
+              "apply",
+              [
+                [
+                  "manifest_sha256",
+                  [
+                    "s",
+                    "05b3abf2579a5eb66403cd78be557fd860633a1fe2103c7642030defe32c657f"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.dfaa7621923d124eb66f1303d0e2a5a91ddc0814f39e367f020e5f951ac5dfdb",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -10118,6 +11919,84 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "owner.decision",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "owner.decision",
+          "owner.decision",
+          "admit",
+          [
+            "owner",
+            "decision:D1"
+          ],
+          null,
+          null,
+          null,
+          [
+            "owner.decision",
+            [
+              "fields",
+              "owner",
+              "owner.decision",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "decision:D1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.owner.decision:sh.1451a500b39006773676bc6073971cf580a6057981e1179ff1ca2c1239559474",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "owner.decision",
           "s": "P",
           "r": "R1"
@@ -10192,6 +12071,84 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "owner.decision",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "owner.decision",
+          "owner.decision",
+          "admit",
+          [
+            "owner",
+            "decision:D1"
+          ],
+          null,
+          null,
+          null,
+          [
+            "owner.decision",
+            [
+              "fields",
+              "owner",
+              "owner.decision",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "decision:D1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.c26ab75354a92e0c7960a0062a9cc18bff06eae258632a4a210b311600cff1cc",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -10276,6 +12233,84 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "remote.connect",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "remote.connect",
+          "remote.connect",
+          "admit",
+          [
+            "remote",
+            "remote:ssh://build.example"
+          ],
+          null,
+          null,
+          null,
+          [
+            "remote.connect",
+            [
+              "fields",
+              "remote",
+              "remote.connect",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "remote:ssh://build.example"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.remote.connect:sh.c802d95b1377177b298db8ff2b844b4f67a991dba51d33d4d154a0aaefe387ea",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "remote.connect",
           "s": "P",
           "r": "R1"
@@ -10350,6 +12385,84 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "remote.connect",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "remote.connect",
+          "remote.connect",
+          "admit",
+          [
+            "remote",
+            "remote:ssh://build.example"
+          ],
+          null,
+          null,
+          null,
+          [
+            "remote.connect",
+            [
+              "fields",
+              "remote",
+              "remote.connect",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "remote:ssh://build.example"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.9855e37db4d05110893dd10fe9d7fffd92cee2df5562c9a75f4785ad021952c7",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -10430,6 +12543,96 @@
     },
     "AS-EC-23": {
       "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "n": "N1",
+          "f": "external_directory",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "external_directory",
+          "external_directory",
+          "agent_tool",
+          [
+            "directory",
+            null,
+            "/srv/outside"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "list",
+            [
+              "fields",
+              "files",
+              "external_list",
+              [
+                [
+                  "depth",
+                  [
+                    "i",
+                    "1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.external__directory:sh.a4e5d20dd781950503911ee90ee5921547a967a0d1c105505155115cdb169751",
+        "subject_inapplicable": [],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -10520,6 +12723,96 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "external_directory",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "external_directory",
+          "external_directory",
+          "agent_tool",
+          [
+            "directory",
+            null,
+            "/srv/outside"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "list",
+            [
+              "fields",
+              "files",
+              "external_list",
+              [
+                [
+                  "depth",
+                  [
+                    "i",
+                    "1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.711ef0ed96a289b2a1233a242c939a78d5e7fbb1bf8509c3a14fd4e83921218c",
+        "subject_inapplicable": [],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -10770,6 +13063,84 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "deny.decision",
+          "r": "R1",
+          "s": "P"
+        },
+        "subject": [
+          "effect.v1",
+          "deny.decision",
+          "deny.decision",
+          "admit",
+          [
+            "denial",
+            "decision:D2"
+          ],
+          null,
+          null,
+          null,
+          [
+            "deny.decision",
+            [
+              "fields",
+              "denial",
+              "deny.decision",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "decision:D2"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.deny.decision:sh.dd2e973efe2af06c7d55a48e4e42e064690f94aeb480153c157a8f1a2d646186",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "deny.decision",
           "r": "R1",
           "s": "P"
@@ -10844,6 +13215,84 @@
         }
       },
       "project.overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "deny.decision",
+          "r": "R1",
+          "s": "P"
+        },
+        "subject": [
+          "effect.v1",
+          "deny.decision",
+          "deny.decision",
+          "admit",
+          [
+            "denial",
+            "decision:D2"
+          ],
+          null,
+          null,
+          null,
+          [
+            "deny.decision",
+            [
+              "fields",
+              "denial",
+              "deny.decision",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "decision:D2"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.1848eac05ed9c9bcdc48da5a64f692a268bc47f8293a365d2c491a9f7a982d88",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -10928,6 +13377,84 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "cross_project.send",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "cross_project.send",
+          "cross_project.send",
+          "admit",
+          [
+            "cross_project",
+            "project:P2/artifact:A1"
+          ],
+          null,
+          null,
+          null,
+          [
+            "cross_project.send",
+            [
+              "fields",
+              "cross_project",
+              "cross_project.send",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "project:P2/artifact:A1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.cross__project.send:sh.0d1011eeb5216cedfcdb2e3044cfdaffd097b0095b880421e0abb0c9c9525fb3",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "cross_project.send",
           "s": "P",
           "r": "R1"
@@ -11002,6 +13529,84 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "cross_project.send",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "cross_project.send",
+          "cross_project.send",
+          "admit",
+          [
+            "cross_project",
+            "project:P2/artifact:A1"
+          ],
+          null,
+          null,
+          null,
+          [
+            "cross_project.send",
+            [
+              "fields",
+              "cross_project",
+              "cross_project.send",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "project:P2/artifact:A1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.78b5f4bf462ba021421242b058753c0ccf3e1514fce2eadc40a518122044ceb3",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -11086,6 +13691,84 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "cross_project.receive",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "cross_project.receive",
+          "cross_project.receive",
+          "admit",
+          [
+            "cross_project",
+            "project:P1/artifact:A1"
+          ],
+          null,
+          null,
+          null,
+          [
+            "cross_project.receive",
+            [
+              "fields",
+              "cross_project",
+              "cross_project.receive",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "project:P1/artifact:A1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.cross__project.receive:sh.47997646aa305e8ef3c39e6907eea60977ac268e1f7ee20643664e452e46d9bf",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "cross_project.receive",
           "s": "P",
           "r": "R1"
@@ -11160,6 +13843,84 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "cross_project.receive",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "cross_project.receive",
+          "cross_project.receive",
+          "admit",
+          [
+            "cross_project",
+            "project:P1/artifact:A1"
+          ],
+          null,
+          null,
+          null,
+          [
+            "cross_project.receive",
+            [
+              "fields",
+              "cross_project",
+              "cross_project.receive",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "project:P1/artifact:A1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.bbfce4f12eb6282b76206c0b60d2c5d80cc49e1a743d5a2fe645c2faeb945ba5",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -11240,6 +14001,173 @@
     },
     "AS-EC-27": {
       "readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "n": "N1",
+          "f": "discover_paths",
+          "s": "P",
+          "r": "R1",
+          "to": "discover_paths"
+        },
+        "subject": [
+          "effect.v1",
+          "discover_paths",
+          "discover_paths",
+          "verify",
+          [
+            "discovery",
+            null,
+            null,
+            "file"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "discover_paths",
+            "client",
+            "agent_tool",
+            [
+              "protected.v1",
+              "discover_paths",
+              [
+                "query_text"
+              ],
+              "fields.v1",
+              "315f9c51a6b0048c4d5109ae65faa69a2b10e3897486075079645a7a90a82303"
+            ],
+            "verification",
+            [
+              "i",
+              "5"
+            ],
+            [
+              "i",
+              "50"
+            ],
+            [
+              "fields",
+              "discovery",
+              "current_context",
+              [
+                [
+                  "path",
+                  [
+                    "protected.v1",
+                    "discover_paths",
+                    [
+                      "current_context",
+                      "path"
+                    ],
+                    "fields.v1",
+                    "2320c7d4cbb9941cf6e992ce3a4aa30de6073c216f153e10c492f5046ccfc5aa"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "fields",
+              "discovery",
+              "policy_context",
+              [
+                [
+                  "policy",
+                  [
+                    "s",
+                    "default"
+                  ]
+                ]
+              ]
+            ],
+            "redacted"
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.discover__paths:f.discover__paths:sh.3273434ffa1732ccfc7b7dce367a0d9b2d8999ce1201cd1a09054ecce73e51f9",
+        "subject_inapplicable": [],
+        "attestations": [
+          {
+            "leaf": [
+              "protected.v1",
+              "discover_paths",
+              [
+                "query_text"
+              ],
+              "fields.v1",
+              "315f9c51a6b0048c4d5109ae65faa69a2b10e3897486075079645a7a90a82303"
+            ],
+            "recipe": "fields.v1",
+            "owner_revision": "3",
+            "source": "discover_paths.admission",
+            "request_id": "req-27",
+            "integrity": "37be68d92fcfa4030c83464a1471e467f8e0690342af888ddd70c6e6c08eb1a1"
+          },
+          {
+            "leaf": [
+              "protected.v1",
+              "discover_paths",
+              [
+                "current_context",
+                "path"
+              ],
+              "fields.v1",
+              "2320c7d4cbb9941cf6e992ce3a4aa30de6073c216f153e10c492f5046ccfc5aa"
+            ],
+            "recipe": "fields.v1",
+            "owner_revision": "3",
+            "source": "discover_paths.admission",
+            "request_id": "req-27",
+            "integrity": "043c0a651ef7cda9db69fc5f2351bdf3383740c00fe880561ba6d0a98d9a002e"
+          }
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m"
+        }
+      },
+      "operation.readable": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -11407,6 +14335,173 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "discover_paths",
+          "s": "P",
+          "r": "R1",
+          "to": "discover_paths"
+        },
+        "subject": [
+          "effect.v1",
+          "discover_paths",
+          "discover_paths",
+          "verify",
+          [
+            "discovery",
+            null,
+            null,
+            "file"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "discover_paths",
+            "client",
+            "agent_tool",
+            [
+              "protected.v1",
+              "discover_paths",
+              [
+                "query_text"
+              ],
+              "fields.v1",
+              "315f9c51a6b0048c4d5109ae65faa69a2b10e3897486075079645a7a90a82303"
+            ],
+            "verification",
+            [
+              "i",
+              "5"
+            ],
+            [
+              "i",
+              "50"
+            ],
+            [
+              "fields",
+              "discovery",
+              "current_context",
+              [
+                [
+                  "path",
+                  [
+                    "protected.v1",
+                    "discover_paths",
+                    [
+                      "current_context",
+                      "path"
+                    ],
+                    "fields.v1",
+                    "2320c7d4cbb9941cf6e992ce3a4aa30de6073c216f153e10c492f5046ccfc5aa"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "fields",
+              "discovery",
+              "policy_context",
+              [
+                [
+                  "policy",
+                  [
+                    "s",
+                    "default"
+                  ]
+                ]
+              ]
+            ],
+            "redacted"
+          ]
+        ],
+        "wire": "v.1:k.project:rh.f9c7e88f9912c6fbb9209b104ddc4a851eea8e0d96d7044f33ef45255805a1b5",
+        "subject_inapplicable": [],
+        "attestations": [
+          {
+            "leaf": [
+              "protected.v1",
+              "discover_paths",
+              [
+                "query_text"
+              ],
+              "fields.v1",
+              "315f9c51a6b0048c4d5109ae65faa69a2b10e3897486075079645a7a90a82303"
+            ],
+            "recipe": "fields.v1",
+            "owner_revision": "3",
+            "source": "discover_paths.admission",
+            "request_id": "req-27",
+            "integrity": "37be68d92fcfa4030c83464a1471e467f8e0690342af888ddd70c6e6c08eb1a1"
+          },
+          {
+            "leaf": [
+              "protected.v1",
+              "discover_paths",
+              [
+                "current_context",
+                "path"
+              ],
+              "fields.v1",
+              "2320c7d4cbb9941cf6e992ce3a4aa30de6073c216f153e10c492f5046ccfc5aa"
+            ],
+            "recipe": "fields.v1",
+            "owner_revision": "3",
+            "source": "discover_paths.admission",
+            "request_id": "req-27",
+            "integrity": "043c0a651ef7cda9db69fc5f2351bdf3383740c00fe880561ba6d0a98d9a002e"
+          }
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -11580,6 +14675,86 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "read",
+          "s": "P",
+          "r": "R1",
+          "to": "webfetch"
+        },
+        "subject": [
+          "effect.v1",
+          "read",
+          "webfetch",
+          "agent_tool",
+          [
+            "web",
+            "example.com",
+            "https://example.com",
+            "https://example.com/a"
+          ],
+          null,
+          null,
+          null,
+          [
+            "read",
+            [
+              "fields",
+              "web",
+              "read",
+              [
+                [
+                  "format",
+                  [
+                    "s",
+                    "markdown"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.webfetch:f.read:sh.56064f7acd2f81231225b5883de2f1e73ef954437ab965077930628a40fc642a",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "read",
           "s": "P",
           "r": "R1",
@@ -11656,6 +14831,86 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "read",
+          "s": "P",
+          "r": "R1",
+          "to": "webfetch"
+        },
+        "subject": [
+          "effect.v1",
+          "read",
+          "webfetch",
+          "agent_tool",
+          [
+            "web",
+            "example.com",
+            "https://example.com",
+            "https://example.com/a"
+          ],
+          null,
+          null,
+          null,
+          [
+            "read",
+            [
+              "fields",
+              "web",
+              "read",
+              [
+                [
+                  "format",
+                  [
+                    "s",
+                    "markdown"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.2b350fd5578e402923e5cee18719cfd2f2226a64d54e573015d639fba7301bf9",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -11742,6 +14997,86 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "read",
+          "s": "P",
+          "r": "R1",
+          "to": "batch_webfetch"
+        },
+        "subject": [
+          "effect.v1",
+          "read",
+          "batch_webfetch",
+          "agent_tool",
+          [
+            "web",
+            "example.com",
+            "https://example.com",
+            "https://example.com/a"
+          ],
+          null,
+          null,
+          null,
+          [
+            "read",
+            [
+              "fields",
+              "web",
+              "read",
+              [
+                [
+                  "format",
+                  [
+                    "s",
+                    "markdown"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.batch__webfetch:f.read:sh.c31aeac403bb465a471ffa88192a09226896ad75e0833fe5cb74e7357b902c99",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "read",
           "s": "P",
           "r": "R1",
@@ -11818,6 +15153,86 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "read",
+          "s": "P",
+          "r": "R1",
+          "to": "batch_webfetch"
+        },
+        "subject": [
+          "effect.v1",
+          "read",
+          "batch_webfetch",
+          "agent_tool",
+          [
+            "web",
+            "example.com",
+            "https://example.com",
+            "https://example.com/a"
+          ],
+          null,
+          null,
+          null,
+          [
+            "read",
+            [
+              "fields",
+              "web",
+              "read",
+              [
+                [
+                  "format",
+                  [
+                    "s",
+                    "markdown"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.e39a11d121774294761713421b4c47e6c8faef64f6cf80e270e397a5fcc9a56f",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -11904,6 +15319,84 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "plugin.permission",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "plugin.permission",
+          "plugin.permission",
+          "admit",
+          [
+            "plugin",
+            "plugin:p1/permission:network"
+          ],
+          null,
+          null,
+          null,
+          [
+            "plugin.permission",
+            [
+              "fields",
+              "plugin",
+              "plugin.permission",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "plugin:p1/permission:network"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.plugin.permission:sh.b94fbff9da2e63559ac26fbdd0ea1329b5e0f41e8bc34d5470cb74127518248a",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "plugin.permission",
           "s": "P",
           "r": "R1"
@@ -11978,6 +15471,84 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "plugin.permission",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "plugin.permission",
+          "plugin.permission",
+          "admit",
+          [
+            "plugin",
+            "plugin:p1/permission:network"
+          ],
+          null,
+          null,
+          null,
+          [
+            "plugin.permission",
+            [
+              "fields",
+              "plugin",
+              "plugin.permission",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "plugin:p1/permission:network"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.836edb1de627796638c3e0ca72619091f17e0606921b1b1bcd77be69d76143ff",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -12062,6 +15633,84 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "skill.invoke",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "skill.invoke",
+          "skill.invoke",
+          "admit",
+          [
+            "skill",
+            "skill:s1"
+          ],
+          null,
+          null,
+          null,
+          [
+            "skill.invoke",
+            [
+              "fields",
+              "skill",
+              "skill.invoke",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "skill:s1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.skill.invoke:sh.b6f46203a6d98d4b183f19129b7bc2f02e8a86db62954e124cb169c990424f1d",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "skill.invoke",
           "s": "P",
           "r": "R1"
@@ -12136,6 +15785,84 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "skill.invoke",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "skill.invoke",
+          "skill.invoke",
+          "admit",
+          [
+            "skill",
+            "skill:s1"
+          ],
+          null,
+          null,
+          null,
+          [
+            "skill.invoke",
+            [
+              "fields",
+              "skill",
+              "skill.invoke",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "skill:s1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.9671e869026d382501c55332104201930f169bd007b94e414818e4fc9257792b",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -12220,6 +15947,84 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "provider.route",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "provider.route",
+          "provider.route",
+          "admit",
+          [
+            "provider",
+            "route:anthropic/default"
+          ],
+          null,
+          null,
+          null,
+          [
+            "provider.route",
+            [
+              "fields",
+              "provider",
+              "provider.route",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "route:anthropic/default"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.provider.route:sh.007d4d0837b17bceaa5bf5fb3ba8a235af240f85f1e36d6d868f4a4c3da85524",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "provider.route",
           "s": "P",
           "r": "R1"
@@ -12294,6 +16099,84 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "provider.route",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "provider.route",
+          "provider.route",
+          "admit",
+          [
+            "provider",
+            "route:anthropic/default"
+          ],
+          null,
+          null,
+          null,
+          [
+            "provider.route",
+            [
+              "fields",
+              "provider",
+              "provider.route",
+              [
+                [
+                  "target",
+                  [
+                    "s",
+                    "route:anthropic/default"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.72ab2ffda2ca66aca3cc640701862fa0301bf9701051d0c235494709d331bae8",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -12378,6 +16261,85 @@
           "k": "project",
           "ak": "assistant_agent",
           "a": "A",
+          "n": "N1",
+          "f": "a2a.send",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "a2a.send",
+          "a2a.send",
+          "send",
+          [
+            "a2a",
+            "agent.example/peer",
+            "27f09eb96266de6929b94cd254e1ec03d7e49dc37e0f522b55b6425d39f595bd"
+          ],
+          null,
+          null,
+          null,
+          [
+            "send",
+            [
+              "fields",
+              "a2a",
+              "send",
+              [
+                [
+                  "method",
+                  [
+                    "s",
+                    "message/send"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.a2a.send:sh.72498aa6427dfa965302bc3606a99e3bb422cb6545c77a3f1a37f9ce6b439571",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
           "f": "a2a.send",
           "s": "P",
           "r": "R1"
@@ -12453,6 +16415,85 @@
         }
       },
       "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "n": "N1",
+          "f": "a2a.send",
+          "s": "P",
+          "r": "R1"
+        },
+        "subject": [
+          "effect.v1",
+          "a2a.send",
+          "a2a.send",
+          "send",
+          [
+            "a2a",
+            "agent.example/peer",
+            "27f09eb96266de6929b94cd254e1ec03d7e49dc37e0f522b55b6425d39f595bd"
+          ],
+          null,
+          null,
+          null,
+          [
+            "send",
+            [
+              "fields",
+              "a2a",
+              "send",
+              [
+                [
+                  "method",
+                  [
+                    "s",
+                    "message/send"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.project:rh.45d42b5d2e03b17e7ef5badc6885722d55b09fc6ecaf65bc9298bc0b0a0d3878",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ro": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",

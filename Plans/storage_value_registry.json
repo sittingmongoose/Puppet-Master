@@ -313718,6 +313718,217 @@
           }
         }
       }
+    },
+    {
+      "family_id": "permission_snapshot_record_project_operation",
+      "storage_kind": "redb",
+      "status": "materialized",
+      "tier": "later_gui_or_feature_projection",
+      "key_shape": "permission_snapshot_record.project_operation.v1:{hex(storage_instance_id)}:{hex(project_id)}:{hex(owner_namespace)}:{hex(owner_kind)}:{hex(owner_operation_id)}:{hex(snapshot_id)}",
+      "value_schema_id": "pm.storage_value.permission_snapshot_record.project_operation.v1",
+      "value_schema_ref": "Plans/storage_value_registry.json#/families/permission_snapshot_record_project_operation/value_schema",
+      "owner_doc": "Plans/storage-plan.md#SP-353",
+      "producer": [
+        "Plans/Permissions_System.md#PS-113 sole owner for node-free Project admissions; native adoption unavailable"
+      ],
+      "consumers": [
+        "Plans/Permissions_System.md#PS-113",
+        "Plans/storage-plan.md#SP-353"
+      ],
+      "schema_version": "1.0.0",
+      "encoding": "messagepack_canonical",
+      "required_fields": [
+        "schema_id",
+        "schema_version",
+        "storage_instance_id",
+        "project_id",
+        "scope",
+        "record"
+      ],
+      "optional_fields": [],
+      "nullable_fields": [],
+      "replay_behavior": "Exact original-result read only; no current source recapture, scope substitution or effect.",
+      "migration": "Explicit new Project family for node-free admissions; permission_snapshot_record.v1 resource, key and hash unchanged.",
+      "retention_compaction": "Canonical immutable Permissions audit; existing indefinite policy and independent source/Stop/recovery/backup/legal holds; chat Undo expiry has no effect.",
+      "redaction_no_secret_rule": "Protected credential/screen/private cross-thread data never exposed; SP-337 refs for values above 16 KiB.",
+      "legacy_canonical_crosswalk_status": "Newly authored for PS-113 node-free Project admissions; native unavailable until complete adoption.",
+      "value_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_id",
+          "schema_version",
+          "storage_instance_id",
+          "project_id",
+          "scope",
+          "record"
+        ],
+        "properties": {
+          "schema_id": {
+            "const": "pm.storage_value.permission_snapshot_record.project_operation.v1"
+          },
+          "schema_version": {
+            "const": "1.0.0"
+          },
+          "storage_instance_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+              },
+              {
+                "properties": {
+                  "scope_kind": {
+                    "const": "project"
+                  }
+                }
+              }
+            ]
+          },
+          "record": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "schema_id",
+              "schema_version",
+              "scope",
+              "snapshot_id",
+              "registration",
+              "owner_namespace",
+              "owner_kind",
+              "owner_operation_id",
+              "thread_id",
+              "run_id",
+              "source_revisions",
+              "scope_stop_epoch",
+              "content_sha256"
+            ],
+            "properties": {
+              "schema_id": {
+                "const": "pm.permissions.snapshot.project_operation.v1"
+              },
+              "schema_version": {
+                "const": "1.0.0"
+              },
+              "scope": {
+                "allOf": [
+                  {
+                    "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+                  },
+                  {
+                    "properties": {
+                      "scope_kind": {
+                        "const": "project"
+                      }
+                    }
+                  }
+                ]
+              },
+              "snapshot_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "registration": {
+                "type": "string",
+                "pattern": "^AS-EC-[0-9]{2}$"
+              },
+              "owner_namespace": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+              },
+              "owner_kind": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+              },
+              "owner_operation_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "thread_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "run_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source_revisions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/OwnerEvidenceRefV1"
+                }
+              },
+              "scope_stop_epoch": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "content_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      },
+      "compatibility_key_shapes": [],
+      "recovery_disposition": {
+        "authority_class": "canonical_non_rebuildable",
+        "strategy": "restore_from_mandatory_backup",
+        "source_family_ids": [],
+        "source_refs": [
+          "Plans/storage-plan.md#SP-353"
+        ],
+        "backup_required": true,
+        "data_loss_if_unavailable": true,
+        "user_disclosure_required": true
+      },
+      "migration_disposition": {
+        "mode": "current_schema",
+        "canonical_write_key_only": true,
+        "compatibility_keys_read_only": false,
+        "ambiguity_policy": "not_applicable",
+        "source_refs": [
+          "Plans/storage-plan.md#SP-353"
+        ]
+      },
+      "restore_disposition": {
+        "mode": "mandatory_backup",
+        "transaction_family_id": null,
+        "outcome_owner_ref": null,
+        "mutation_fence_on_unresolved": true,
+        "source_refs": [
+          "Plans/storage-plan.md#SP-353"
+        ]
+      },
+      "retention_policy_ref": "RP-AUTHORITY-INDEFINITE"
     }
   ],
   "storage_profile": {
