@@ -1375,26 +1375,30 @@ def identifier_paths(value, schema):
     Includes local $defs and patternProperties; const/enum joins are still
     checked independently. Unselected application definitions supply no values.
     """
-    def values(node, selected, path=()):
+    def values(node, selected, path=(), root=schema):
         if not isinstance(selected, dict):
             return
         if '$ref' in selected:
-            target = schema
-            for key in selected['$ref'].removeprefix('#/').split('/'):
-                target = target[key.replace('~1','/').replace('~0','~')]
-            yield from values(node, target, path)
+            if approval_scope.is_shared_ref(selected['$ref']):
+                root = approval_scope.shared_document()
+                target = approval_scope.external_target(selected['$ref'], document=root)
+            else:
+                target = root
+                for key in selected['$ref'].removeprefix('#/').split('/'):
+                    target = target[key.replace('~1','/').replace('~0','~')]
+            yield from values(node, target, path, root)
         if isinstance(node, str) and 'pattern' in selected and re.fullmatch(selected['pattern'], node):
             yield path
         if isinstance(node, dict):
             for key, child in node.items():
                 if key in selected.get('properties', {}):
-                    yield from values(child, selected['properties'][key], path + (key,))
+                    yield from values(child, selected['properties'][key], path + (key,), root)
                 for pattern, child_schema in selected.get('patternProperties', {}).items():
-                    if re.fullmatch(pattern, key): yield from values(child, child_schema, path + (key,))
+                    if re.fullmatch(pattern, key): yield from values(child, child_schema, path + (key,), root)
         if isinstance(node, list) and 'items' in selected:
-            for key, child in enumerate(node): yield from values(child, selected['items'], path + (key,))
+            for key, child in enumerate(node): yield from values(child, selected['items'], path + (key,), root)
         for keyword in ('allOf', 'anyOf', 'oneOf'):
-            for child_schema in selected.get(keyword, []): yield from values(node, child_schema, path)
+            for child_schema in selected.get(keyword, []): yield from values(node, child_schema, path, root)
     return sorted(set(values(value, schema)), key=str)
 
 
