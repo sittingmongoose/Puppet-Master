@@ -2053,6 +2053,21 @@ def check_owner_installs(report, root):
     dangling.setdefault("$defs", {})["unused_branch"] = {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/absent_resource"}]}
     report.equal(install_outcome(lambda: R.preflight_shared(dangling, context_path)).split(":")[0], "refused",
                  "Executor context install unused definition with a missing local target")
+    report.equal(install_outcome(lambda: R.install_dependency_schema(copy.deepcopy(context), context_path)), "installed",
+                 "Executor dependency install positive under the offline dependency walk")
+    for label, ref, expected in (("an unbound repository-local HTTPS", "https://puppetmaster.local/Plans/absent_dependency.schema.json", "refused"),
+                                 ("an unbound relative", "absent_dependency.schema.json#/$defs/x", "refused"),
+                                 ("a missing pointer in a bound", "https://puppetmaster.local/Plans/event_record.schema.json#/$defs/absent_definition", "refused"),
+                                 ("a bound target whose own reference dangles in a", "https://puppetmaster.local/schemas/application-workflows/1.0.0/contracts.schema.json#/$defs/Goal_storage_body_application_v1", "refused"),
+                                 ("a bound repository-local HTTPS", "https://puppetmaster.local/Plans/event_record.schema.json", "installed")):
+        external = copy.deepcopy(context)
+        external.setdefault("$defs", {})["unused_external"] = {"$ref": ref}
+        report.equal(install_outcome(lambda external=external: R.install_dependency_schema(external, context_path)).split(":")[0],
+                     expected, "Executor dependency install unused definition with " + label + " reference")
+        lane_failures = R.check_lane_schemas([], load=lambda path, external=external: external if path == context_path else R.load_plan_schema(path))
+        report.equal([path for path, _ in lane_failures], [] if expected == "installed" else [context_path],
+                     "Executor lane installation with " + label + " reference in an unused context definition")
+    report.equal(R.check_lane_schemas([]), [], "Executor lane installation positive on the stored context")
     for name, bundle in bundles.items():
         if set(bundle) - {resources.SHARED_PATH}:
             continue
