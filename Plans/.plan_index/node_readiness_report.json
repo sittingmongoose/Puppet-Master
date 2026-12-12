@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3303,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-12T00:34:46Z",
+  "generated_at_utc": "2026-12-12T00:42:06Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -8745,8 +8745,8 @@
         "source_location": {
           "heading": "CV-1461 - session_prompt.admitted Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53074,
-          "line": 53076,
+          "heading_line": 53077,
+          "line": 53079,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8756,8 +8756,8 @@
         "source_location": {
           "heading": "CV-1462 - session_prompt.cancelled Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53162,
-          "line": 53164,
+          "heading_line": 53165,
+          "line": 53167,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8767,8 +8767,8 @@
         "source_location": {
           "heading": "CV-1463 - session_prompt.expired Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53250,
-          "line": 53252,
+          "heading_line": 53253,
+          "line": 53255,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8778,8 +8778,8 @@
         "source_location": {
           "heading": "CV-1464 - session_prompt.rejected Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53338,
-          "line": 53340,
+          "heading_line": 53341,
+          "line": 53343,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9141,8 +9141,8 @@
         "source_location": {
           "heading": "CV-314 - FABLE Residual Contracts Feature Boundary",
           "heading_level": 3,
-          "heading_line": 25635,
-          "line": 25637,
+          "heading_line": 25638,
+          "line": 25640,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9152,8 +9152,8 @@
         "source_location": {
           "heading": "CV-316 - GUI Usage Route Subject Payload Contract",
           "heading_level": 3,
-          "heading_line": 26164,
-          "line": 26166,
+          "heading_line": 26167,
+          "line": 26169,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9163,8 +9163,8 @@
         "source_location": {
           "heading": "CV-320 - Case L Restore Outcomes And Restore-Point Events",
           "heading_level": 3,
-          "heading_line": 26485,
-          "line": 26487,
+          "heading_line": 26488,
+          "line": 26490,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9174,8 +9174,8 @@
         "source_location": {
           "heading": "CV-3200 — config.validation.passed: saved tier-start setup-check history (E8-6 B)",
           "heading_level": 3,
-          "heading_line": 57965,
-          "line": 57987,
+          "heading_line": 57968,
+          "line": 57990,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9185,8 +9185,8 @@
         "source_location": {
           "heading": "CV-3201 — config.validation.warning: saved tier-start setup-check history (E8-6 B)",
           "heading_level": 3,
-          "heading_line": 58028,
-          "line": 58050,
+          "heading_line": 58031,
+          "line": 58053,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9196,8 +9196,8 @@
         "source_location": {
           "heading": "CV-321 - Case L Storage Compatibility And Migration Status Envelope",
           "heading_level": 3,
-          "heading_line": 26537,
-          "line": 26539,
+          "heading_line": 26540,
+          "line": 26542,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9207,8 +9207,8 @@
         "source_location": {
           "heading": "CV-322 - Case L Fallback Divergence Command Envelopes",
           "heading_level": 3,
-          "heading_line": 26594,
-          "line": 26596,
+          "heading_line": 26597,
+          "line": 26599,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9229,8 +9229,8 @@
         "source_location": {
           "heading": "CV-326 - Touch Closure Registry And Static Production-Intent Boundary",
           "heading_level": 3,
-          "heading_line": 26784,
-          "line": 26786,
+          "heading_line": 26787,
+          "line": 26789,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9240,8 +9240,8 @@
         "source_location": {
           "heading": "CV-327 - Cross-Owner Route Scope, Immutable Selection, And Provenance Binding",
           "heading_level": 3,
-          "heading_line": 26844,
-          "line": 26846,
+          "heading_line": 26847,
+          "line": 26849,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9251,8 +9251,8 @@
         "source_location": {
           "heading": "CV-360 - Placement Fields On Every Open Route",
           "heading_level": 3,
-          "heading_line": 32597,
-          "line": 32599,
+          "heading_line": 32600,
+          "line": 32602,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9262,8 +9262,8 @@
         "source_location": {
           "heading": "CV-361 - The workspace.layout_changed 2.0.0 Payload",
           "heading_level": 3,
-          "heading_line": 32688,
-          "line": 32690,
+          "heading_line": 32691,
+          "line": 32693,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9273,8 +9273,8 @@
         "source_location": {
           "heading": "CV-362 - The Terminal's Attribution, Write Grant And Refusal Fields",
           "heading_level": 3,
-          "heading_line": 32789,
-          "line": 32791,
+          "heading_line": 32792,
+          "line": 32794,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9284,8 +9284,8 @@
         "source_location": {
           "heading": "CV-676 — Preview subject UI versioned value",
           "heading_level": 3,
-          "heading_line": 42237,
-          "line": 42239,
+          "heading_line": 42240,
+          "line": 42242,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -48065,7 +48065,7 @@
       {
         "edition_sha256": "dfe8cd1f8d9f413e23da0bfc0201368b5a8db15cb71b2ed6279237486826ced8",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "c630818f210e91fdd7e2ee4785b39095194906dc0221258b7200fedddd7260ec"
+        "recomputed_sha256": "5d46e11fd18f19d346f9c0a34383447e78e54000217676338f4ea1bae98dfcca"
       },
       {
         "error": "event_authority_closure_depth_incomplete",

@@ -5287,7 +5287,7 @@
         "scripts/pm_event_numbers.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 58221,
+      "line_count": 58224,
       "path": "Plans/Contracts_V0.md",
       "plan_unit_count": 785,
       "plan_unit_ids": [
@@ -6472,7 +6472,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "892a9878ab669ff1fa69fe0346050f55ae9976f35a86cf294f71fa1b65aee515",
+      "sha256": "9f42fc67eed7d47bd2d3d4efc7700704905e51add257753afb46d0a3849e5da6",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -25408,7 +25408,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-12T00:31:47Z",
+  "generated_at_utc": "2026-12-12T00:39:13Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
