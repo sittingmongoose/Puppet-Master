@@ -21785,7 +21785,7 @@
         "scripts/pm_home_layout_v2_slot_receipt.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 80244,
+      "line_count": 80294,
       "path": "Plans/storage-plan.md",
       "plan_unit_count": 806,
       "plan_unit_ids": [
@@ -22776,7 +22776,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "18dd979f49e7ab4e8920af402f7ebf9aeaaa6dd8aebe2e8af39461b1e40a1ce0",
+      "sha256": "68ce970700f8fe23f7aed2ad66880d31c7f442942cb448a624c09c96548b063b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 785,
@@ -25420,7 +25420,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-12T03:36:46Z",
+  "generated_at_utc": "2026-12-12T03:40:50Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

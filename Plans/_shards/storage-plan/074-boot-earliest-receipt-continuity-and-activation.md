@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L29815-L29976
+Source lines: L29815-L29977
 
-Source SHA256: `18dd979f49e7ab4e8920af402f7ebf9aeaaa6dd8aebe2e8af39461b1e40a1ce0`
+Source SHA256: `68ce970700f8fe23f7aed2ad66880d31c7f442942cb448a624c09c96548b063b`
 
 ---
 
@@ -119,20 +119,20 @@ unit_type: schema_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: |-
-  Newly authored canon-row owner for ruling F4-201: the activation binding of the control schema object Plans/storage_boot_recovery_control.schema.json that SP-292 names by its root $id only. The aggregate shape, its capture/publish contract and every control field stay with SP-291; this unit carries no aggregate field.
+  Newly authored canon-row owner for ruling F4-201: the activation binding of the control schema object Plans/storage_boot_recovery_control.schema.json that SP-292 names by its root $id only. The aggregate shape, its capture/publish contract and every control field stay with SP-291.
   The schema's canonical root $id is https://puppetmaster.local/schemas/storage_boot_recovery_control/1.0.0 and its $schema is https://json-schema.org/draft/2020-12/schema.
-  For activation, that object's schema_sha256 map key is boot-control, and the value is the whole-object hash of the complete installed canonical schema object, never a single field, the aggregate or a raw-file digest; the map's other three keys and every installation predicate stay in SP-292.
+  For activation, that object's schema_sha256 map key is boot-control, and the value is the whole-object hash: it hashes the canonical MessagePack representation of the complete installed canonical schema object, never a single field, the aggregate or a raw-file digest; the map's other three keys and every installation predicate stay in SP-292.
   $defs/selection requires storage_instance_id, root_generation, logical_root_fingerprint, actual_recovery_occurrence_ref, actual_recovery_occurrence_sha256, recovery_epoch.
   $defs/issued requires first_append_receipt, original_segment_ref, original_event_value_commitment, observed_at_utc, persisted_at_utc, sequence_id.
-  The $id, $schema and both required sets above are copied from Plans/storage_boot_recovery_control.schema.json at the root, /$defs/selection and /$defs/issued. The digest itself is computed at installation from the installed object and is no canon literal, so this unit fixes the binding and the hashing rule, not a value that would age with the file.
+  Those two required lists are restated only as the ruling's quoted shapes; SP-291 stays their owner as the aggregate's own selection and issued fields, and this unit owns no other aggregate field. The $id, $schema and both required sets above are copied from Plans/storage_boot_recovery_control.schema.json at the root, /$defs/selection and /$defs/issued. The digest itself is computed at installation from the installed object and is no canon literal, so this unit fixes the binding and the hashing rule, not a value that would age with the file.
 gui_related: false
 gui_classification_reason: Internal schema-object binding and continuity custody without visual presentation.
 depends_on: [SP-236, SP-286]
 unblocks: [SP-292]
 acceptance_criteria:
-  - The control schema root $id, the boot-control map key, the whole-object hash rule and both named required sets are carried unchanged, with no aggregate field.
+  - The control schema root $id, the boot-control map key, the canonical MessagePack whole-object hash rule and both quoted required sets are carried unchanged, with no other aggregate field.
 negative_constraints:
-  - Do not restate or reinterpret the aggregate fields, the other three schema_sha256 keys or any installation predicate owned by SP-291 and SP-292.
+  - Do not restate or reinterpret any aggregate field beyond the two quoted required lists, the other three schema_sha256 keys or any installation predicate owned by SP-291 and SP-292.
   - Do not pin a computed digest, alias, proposal hash or repaired record as current admission.
 validation_surfaces:
   - Plans/storage_boot_recovery_control.schema.json
@@ -155,6 +155,7 @@ preserved_exact_tokens:
 - "https://json-schema.org/draft/2020-12/schema"
 - "boot-control"
 - "schema_sha256"
+- "canonical MessagePack representation"
 - "storage_instance_id"
 - "root_generation"
 - "logical_root_fingerprint"

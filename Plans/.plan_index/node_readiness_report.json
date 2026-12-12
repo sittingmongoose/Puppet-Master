@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3314,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-12T03:39:40Z",
+  "generated_at_utc": "2026-12-12T03:43:44Z",
   "gui_related_units": {
     "count": 3959,
     "units": [
@@ -36773,8 +36773,8 @@
         "source_location": {
           "heading": "SP-330 - The v2 Home Layout Record, Its Transaction And The Migration From v1",
           "heading_level": 3,
-          "heading_line": 34624,
-          "line": 34626,
+          "heading_line": 34674,
+          "line": 34676,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36784,8 +36784,8 @@
         "source_location": {
           "heading": "SP-331 - Terminal Appearance Storage",
           "heading_level": 3,
-          "heading_line": 34789,
-          "line": 34791,
+          "heading_line": 34839,
+          "line": 34841,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36795,8 +36795,8 @@
         "source_location": {
           "heading": "SP-332 - Terminal Records Re-Scoped To One Session Per Tab, And Saved Scrollback",
           "heading_level": 3,
-          "heading_line": 34911,
-          "line": 34913,
+          "heading_line": 34961,
+          "line": 34963,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36806,8 +36806,8 @@
         "source_location": {
           "heading": "SP-333 - Editor Appearance And Wallpaper Settings Levels",
           "heading_level": 3,
-          "heading_line": 35010,
-          "line": 35012,
+          "heading_line": 35060,
+          "line": 35062,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36817,8 +36817,8 @@
         "source_location": {
           "heading": "SP-338 - Render-Ready Chat Pages And The Open-Path Gate",
           "heading_level": 3,
-          "heading_line": 35383,
-          "line": 35385,
+          "heading_line": 35433,
+          "line": 35435,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36828,8 +36828,8 @@
         "source_location": {
           "heading": "SP-339 - No Always-On JSON Copies; Dump, Inspect, Tail And Export",
           "heading_level": 3,
-          "heading_line": 35449,
-          "line": 35451,
+          "heading_line": 35499,
+          "line": 35501,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36839,8 +36839,8 @@
         "source_location": {
           "heading": "SP-340 - redb Value Limits, Two Files, Quick Repair And Scheduled Compaction",
           "heading_level": 3,
-          "heading_line": 35523,
-          "line": 35525,
+          "heading_line": 35573,
+          "line": 35575,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36850,8 +36850,8 @@
         "source_location": {
           "heading": "SP-341 - Parquet Archive, DuckDB On Demand And Kept Usage History",
           "heading_level": 3,
-          "heading_line": 35576,
-          "line": 35578,
+          "heading_line": 35626,
+          "line": 35628,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36861,8 +36861,8 @@
         "source_location": {
           "heading": "SP-656 — Preview subject UI and runtime identity mapping",
           "heading_level": 3,
-          "heading_line": 51427,
-          "line": 51429,
+          "heading_line": 51477,
+          "line": 51479,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -48069,7 +48069,7 @@
       {
         "edition_sha256": "dfe8cd1f8d9f413e23da0bfc0201368b5a8db15cb71b2ed6279237486826ced8",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "ca25e62bb30e78438ac274e829a0e7faef9d0149ab489f040e48b720547762eb"
+        "recomputed_sha256": "ce638a074faf4dffa710115f031cc6256f1e0c0ed91e5ac86f5620389e4b4cfe"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
