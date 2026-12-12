@@ -3021,6 +3021,69 @@
           "r": null
         },
         "expected": "key_mismatch"
+      },
+      {
+        "name": "executor surface without chat, next run",
+        "grant": {
+          "chat": null,
+          "surface": "executor"
+        },
+        "fresh": {
+          "chat": null,
+          "surface": "executor"
+        },
+        "fresh_members": {
+          "r": "R9"
+        },
+        "expected": "key_mismatch"
+      },
+      {
+        "name": "executor surface without chat, same run",
+        "grant": {
+          "chat": null,
+          "surface": "executor"
+        },
+        "fresh": {
+          "chat": null,
+          "surface": "executor"
+        },
+        "expected": "reuse"
+      },
+      {
+        "name": "assistant chat surface with absent chat ids, next run",
+        "grant": {
+          "chat": null
+        },
+        "fresh": {
+          "chat": null
+        },
+        "fresh_members": {
+          "r": "R9"
+        },
+        "expected": "key_mismatch"
+      },
+      {
+        "name": "executor surface sharing a chat id, next run",
+        "grant": {
+          "surface": "executor"
+        },
+        "fresh": {
+          "surface": "executor"
+        },
+        "fresh_members": {
+          "r": "R9"
+        },
+        "expected": "key_mismatch"
+      },
+      {
+        "name": "grant evidence relabelled to another surface",
+        "custody": [
+          "grant_evidence_other_surface"
+        ],
+        "fresh_members": {
+          "r": "R9"
+        },
+        "expected": "chat_unauthenticated"
       }
     ],
     "joins": {

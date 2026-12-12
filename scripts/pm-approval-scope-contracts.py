@@ -506,13 +506,15 @@ class Web:
                 "domains": sorted({self.domains[h] for h in sites if h}), "tiers": list(tiers),
                 "arguments": {tool: K.sorted_pairs(pairs) for tool, pairs in declared.items()}}
 
-    def issue(self, grant, declaration, chat="chat-1", epoch=1):
+    def issue(self, grant, declaration, chat="chat-1", epoch=1, lifetime="life-1"):
         binding = {"map": grant[0], "key": K.key(grant[0])[2], "subject": grant[1], "ref": grant[2],
-                   "declaration": declaration, "scope_ref": K.H(K.stored_bytes(declaration))}
+                   "declaration": declaration, "scope_ref": K.H(K.stored_bytes(declaration)),
+                   "chat": chat, "epoch": epoch, "lifetime": lifetime}
         record = K.stored_bytes(binding)
         digest = K.H(record)
         approvals = {binding["key"]: binding["scope_ref"]}
-        live = {"issuance": digest, "chat": chat, "epoch": epoch, "live": True, "declaration": copy.deepcopy(declaration)}
+        live = {"issuance": digest, "chat": chat, "epoch": epoch, "lifetime": lifetime, "live": True,
+                "declaration": copy.deepcopy(declaration)}
         return {"store": {digest: record}, "approvals": approvals, "live": live}
 
     def coverage(self, session, current, inv, wire=None):
@@ -533,6 +535,8 @@ class Web:
             return "declaration_unapproved"
         if live["declaration"] != declaration:
             return "declaration_drift"
+        if (live["chat"], live["epoch"], live.get("lifetime")) != (binding["chat"], binding["epoch"], binding["lifetime"]):
+            return "issuance_session_mismatch"
         if not live["live"]:
             return "session_ended"
         if current["chat"] != live["chat"]:
@@ -810,6 +814,12 @@ def check_web_session_changes(report, web, session, current, good, label):
     report.equal(web.coverage(session, dict(current, chat="chat-2"), good, wire), "chat_mismatch",
                  label + " other live chat refused")
     report.equal(web.coverage(session, dict(current, epoch=2), good, wire), "restart", label + " restart refused")
+    moved = dict(session, live=dict(session["live"], chat="chat-2", epoch=2))
+    report.equal(web.coverage(moved, dict(current, chat="chat-2", epoch=2), good, wire), "issuance_session_mismatch",
+                 label + " live chat and epoch moved after issuance refused")
+    relived = dict(session, live=dict(session["live"], lifetime="life-2"))
+    report.equal(web.coverage(relived, current, good, wire), "issuance_session_mismatch",
+                 label + " live session lifetime replaced after issuance refused")
     ended = dict(session, live=dict(session["live"], live=False))
     report.equal(web.coverage(ended, current, good, wire), "session_ended", label + " ended session refused")
     audit = web.audit(session, current, good, wire)
@@ -1601,16 +1611,16 @@ def session_outcome(case, e1, s1, p, vectors):
 
     grant_map = K.bind(members(case.get("grant_members", {})), grant_subject)
     fresh_map = K.bind(members(case.get("fresh_members", {})), fresh_subject)
-    grant = {"level": "session", "chat": "chat-1", "evidence": "g", "key": K.key(grant_map)[2],
+    grant = {"level": "session", "chat": "chat-1", "surface": "assistant_chat", "evidence": "g", "key": K.key(grant_map)[2],
              "target_ref": "target-1", "lease": "lease-1", "lineage": "lineage-1", "epoch": 1, "live": True}
-    fresh = {"chat": "chat-1", "evidence": "f", "key": K.key(fresh_map)[2], "target_ref": "target-1", "lease": "lease-1",
-             "lineage": "lineage-1", "epoch": 1}
+    fresh = {"chat": "chat-1", "surface": "assistant_chat", "evidence": "f", "key": K.key(fresh_map)[2],
+             "target_ref": "target-1", "lease": "lease-1", "lineage": "lineage-1", "epoch": 1}
     grant.update(case.get("grant", {}))
     fresh.update(case.get("fresh", {}))
     store = {"g": {"owner": "PS-113", "map": grant_map, "subject": grant_subject, "chat": grant["chat"],
-                   "lifetime": "life-1"},
+                   "surface": grant["surface"], "lifetime": "life-1"},
              "f": {"owner": "PS-113", "map": fresh_map, "subject": fresh_subject, "chat": fresh["chat"],
-                   "lifetime": "life-1"}}
+                   "surface": fresh["surface"], "lifetime": "life-1"}}
     for row in store.values():
         row["digest"] = evidence_digest(row)
     fresh_key = case.get("fresh_key", {})
@@ -1637,6 +1647,9 @@ def session_outcome(case, e1, s1, p, vectors):
             row = store["f" if action.startswith("fresh") else "g"]
             row["chat"] = row["chat"] + "-other"
             row["digest"] = evidence_digest(row)
+        elif action == "grant_evidence_other_surface":
+            store["g"]["surface"] = "executor"
+            store["g"]["digest"] = evidence_digest(store["g"])
         elif action == "fresh_evidence_other_lifetime":
             store["f"]["lifetime"] = "life-2"
             store["f"]["digest"] = evidence_digest(store["f"])
@@ -1649,7 +1662,7 @@ def session_outcome(case, e1, s1, p, vectors):
 
 
 def evidence_digest(row):
-    return K.H(K.stored_bytes([row["map"], row["subject"], row["chat"], row["lifetime"]]))
+    return K.H(K.stored_bytes([row["map"], row["subject"], row["chat"], row["surface"], row["lifetime"]]))
 
 
 def resolve_evidence(store, name):
@@ -1672,13 +1685,16 @@ def reuse(store, grant, fresh):
     if not fresh.get("key"):
         raise K.Refused("fresh_key_missing")
     current = K.verify(current_row["map"], fresh["key"])
-    if original_row["chat"] != grant["chat"] or current_row["chat"] != fresh["chat"]:
+    if (original_row["chat"], original_row["surface"]) != (grant["chat"], grant["surface"]) or \
+            (current_row["chat"], current_row["surface"]) != (fresh["chat"], fresh["surface"]):
         raise K.Refused("chat_unauthenticated")
     if not grant["live"]:
         raise K.Refused("session_ended")
     if grant["epoch"] != fresh["epoch"]:
         raise K.Refused("restart")
-    eligible = grant["level"] == "session" and grant["chat"] == fresh["chat"] and "r" in original and "r" in current
+    live_chat = (grant["surface"] == fresh["surface"] == "assistant_chat" and isinstance(grant["chat"], str)
+                 and bool(grant["chat"]) and grant["chat"] == fresh["chat"])
+    eligible = grant["level"] == "session" and live_chat and "r" in original and "r" in current
     if eligible:
         reduced_original, reduced_current = K.drop_run(original), K.drop_run(current)
         same = reduced_original == reduced_current and K.key(reduced_original) == K.key(reduced_current)
