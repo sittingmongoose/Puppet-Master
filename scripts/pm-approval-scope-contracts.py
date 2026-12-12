@@ -618,6 +618,9 @@ class Policy:
         level = scope["level"]
         if level == "everywhere":
             return True
+        for qualifier in ("host", "environment", "roots"):
+            if qualifier in scope and context.get(qualifier) != scope[qualifier]:
+                return False
         if level == "computer":
             return (scope["computer_kind"], scope["computer_id"]) == (context.get("computer_kind"), context.get("computer_id"))
         if scope.get("project") != context.get("project"):
@@ -652,11 +655,6 @@ class Policy:
         return current, False
 
     def decide(self, context, invocation):
-        if self.persona:
-            hit = [rule for rule in self.persona["rules"] if self.selector_matches(rule, invocation)
-                   and self.pattern_matches(rule.get("pattern"), invocation.get("argument", ""))]
-            if hit:
-                return {"decision": hit[-1]["action"], "rule": hit[-1].get("id"), "layer": "persona", "visible": False}
         scoped = [rule for rule in self.rules if rule.get("live", True) and self.covers_scope(rule["scope"], context)]
         for rule in scoped:
             if rule.get("mappable", True) is False and rule.get("bounded", True) is False and rule["action"] == "deny":
@@ -664,6 +662,15 @@ class Policy:
         for rule in scoped:
             if rule.get("mappable", True) is False and rule["action"] == "deny" and self.selector_matches(rule, invocation):
                 return {"decision": "deny", "rule": rule.get("id"), "layer": "unmappable", "visible": True}
+        if self.persona:
+            hit = [rule for rule in self.persona["rules"] if self.selector_matches(rule, invocation)
+                   and self.pattern_matches(rule.get("pattern"), invocation.get("argument", ""))]
+            if hit:
+                fresh_ask = [rule for rule in scoped if rule.get("mappable", True) is False
+                             and self.selector_matches(rule, invocation)]
+                if hit[-1]["action"] == "allow" and fresh_ask:
+                    return {"decision": "ask", "rule": fresh_ask[-1].get("id"), "layer": "unmappable", "visible": True}
+                return {"decision": hit[-1]["action"], "rule": hit[-1].get("id"), "layer": "persona", "visible": False}
         for level in self.SPECIFICITY:
             group = [rule for rule in scoped if rule["scope"]["level"] == level and self.selector_matches(rule, invocation)
                      and (rule.get("mappable", True) is False
@@ -776,7 +783,7 @@ def check_policy(report, fx, base):
     report.section("owner_vectors")
     owner = fx["owner_vectors"]
     for case in owner["scope_cases"]:
-        policy = Policy(case["rules"], defaults=owner["defaults"])
+        policy = Policy(case["rules"], persona=case.get("persona"), defaults=owner["defaults"])
         for probe in case["probes"]:
             got = policy.decide(probe["context"], probe["invocation"])
             report.equal({k: got[k] for k in probe["expected"]}, probe["expected"], case["name"] + " " + probe["name"])

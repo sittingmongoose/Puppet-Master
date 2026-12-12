@@ -1451,6 +1451,270 @@
             }
           }
         ]
+      },
+      {
+        "name": "Computer rule at a Host, Environment and roots",
+        "rules": [
+          {
+            "id": "computer-allow",
+            "selector": "bash",
+            "pattern": null,
+            "action": "allow",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "computer",
+              "computer_kind": "execution_host",
+              "computer_id": "X",
+              "host": "H",
+              "environment": "E",
+              "roots": [
+                "/srv/work"
+              ]
+            }
+          }
+        ],
+        "probes": [
+          {
+            "name": "same Host, Environment and roots",
+            "context": {
+              "computer_kind": "execution_host",
+              "computer_id": "X",
+              "host": "H",
+              "environment": "E",
+              "roots": [
+                "/srv/work"
+              ]
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "allow",
+              "rule": "computer-allow"
+            }
+          },
+          {
+            "name": "restart with unchanged authority",
+            "context": {
+              "computer_kind": "execution_host",
+              "computer_id": "X",
+              "host": "H",
+              "environment": "E",
+              "roots": [
+                "/srv/work"
+              ],
+              "restarted": true
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "allow",
+              "rule": "computer-allow"
+            }
+          },
+          {
+            "name": "changed Environment only",
+            "context": {
+              "computer_kind": "execution_host",
+              "computer_id": "X",
+              "host": "H",
+              "environment": "E2",
+              "roots": [
+                "/srv/work"
+              ]
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "changed Host only",
+            "context": {
+              "computer_kind": "execution_host",
+              "computer_id": "X",
+              "host": "H2",
+              "environment": "E",
+              "roots": [
+                "/srv/work"
+              ]
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "restart with a changed root binding",
+            "context": {
+              "computer_kind": "execution_host",
+              "computer_id": "X",
+              "host": "H",
+              "environment": "E",
+              "roots": [
+                "/srv/other"
+              ],
+              "restarted": true
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          },
+          {
+            "name": "unqualified Computer context",
+            "context": {
+              "computer_kind": "execution_host",
+              "computer_id": "X"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "bash"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": null
+            }
+          }
+        ]
+      },
+      {
+        "name": "conservative deny before a Persona allow",
+        "rules": [
+          {
+            "id": "unbounded",
+            "selector": "[unparsed",
+            "pattern": null,
+            "action": "deny",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "P"
+            },
+            "mappable": false,
+            "bounded": false
+          },
+          {
+            "id": "u-deny",
+            "selector": "github_*",
+            "pattern": null,
+            "action": "deny",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "R"
+            },
+            "mappable": false
+          },
+          {
+            "id": "u-allow",
+            "selector": "github_*",
+            "pattern": null,
+            "action": "allow",
+            "namespace": [
+              "tools"
+            ],
+            "scope": {
+              "level": "project",
+              "project": "S"
+            },
+            "mappable": false
+          }
+        ],
+        "persona": {
+          "rules": [
+            {
+              "selector": "github_*",
+              "pattern": null,
+              "action": "allow",
+              "namespace": [
+                "tools"
+              ]
+            }
+          ]
+        },
+        "probes": [
+          {
+            "name": "unbounded deny in scope",
+            "context": {
+              "project": "P"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "github_issues"
+            },
+            "expected": {
+              "decision": "deny",
+              "rule": "unbounded",
+              "visible": true
+            }
+          },
+          {
+            "name": "unmappable family deny in scope",
+            "context": {
+              "project": "R"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "github_issues"
+            },
+            "expected": {
+              "decision": "deny",
+              "rule": "u-deny",
+              "visible": true
+            }
+          },
+          {
+            "name": "unmappable allow still asks",
+            "context": {
+              "project": "S"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "github_issues"
+            },
+            "expected": {
+              "decision": "ask",
+              "rule": "u-allow",
+              "visible": true
+            }
+          },
+          {
+            "name": "Persona allow outside the boundary",
+            "context": {
+              "project": "Q"
+            },
+            "invocation": {
+              "namespace": "tools",
+              "name": "github_issues"
+            },
+            "expected": {
+              "decision": "allow",
+              "layer": "persona"
+            }
+          }
+        ]
       }
     ],
     "persona": {
