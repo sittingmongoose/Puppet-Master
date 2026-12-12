@@ -3865,7 +3865,6 @@
       "executor_unit": {
         "required": [
           "k",
-          "s",
           "ak",
           "a",
           "r",
@@ -3875,6 +3874,7 @@
           "f",
           "sh"
         ],
+        "s_iff_project": true,
         "conditional": [
           "sv",
           "ck",
@@ -4346,7 +4346,8 @@
           "m",
           "to"
         ],
-        "expected": "admitted"
+        "expected": "admitted",
+        "scope": "project"
       },
       {
         "name": "Executor missing role",
@@ -4391,7 +4392,147 @@
           "m",
           "to"
         ],
-        "expected": "mandatory_member_missing"
+        "expected": "mandatory_member_missing",
+        "scope": "project"
+      },
+      {
+        "name": "Executor application unit with no Project link",
+        "producer": "executor_unit",
+        "supplied": [
+          "k",
+          "ak",
+          "a",
+          "r",
+          "n",
+          "ro",
+          "rb",
+          "f",
+          "sh"
+        ],
+        "proved_absent": [
+          "sv",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "t",
+          "x",
+          "l",
+          "pk",
+          "sm",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "rp",
+          "ep",
+          "pf",
+          "pi",
+          "ri",
+          "ei",
+          "hr",
+          "th",
+          "up",
+          "sf",
+          "rm",
+          "m",
+          "to"
+        ],
+        "expected": "admitted",
+        "scope": "application"
+      },
+      {
+        "name": "Executor application unit carrying s",
+        "producer": "executor_unit",
+        "supplied": [
+          "k",
+          "s",
+          "ak",
+          "a",
+          "r",
+          "n",
+          "ro",
+          "rb",
+          "f",
+          "sh"
+        ],
+        "proved_absent": [
+          "sv",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "t",
+          "x",
+          "l",
+          "pk",
+          "sm",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "rp",
+          "ep",
+          "pf",
+          "pi",
+          "ri",
+          "ei",
+          "hr",
+          "th",
+          "up",
+          "sf",
+          "rm",
+          "m",
+          "to"
+        ],
+        "expected": "member_not_applicable",
+        "scope": "application"
+      },
+      {
+        "name": "Executor Project unit without s",
+        "producer": "executor_unit",
+        "supplied": [
+          "k",
+          "ak",
+          "a",
+          "r",
+          "n",
+          "ro",
+          "rb",
+          "f",
+          "sh"
+        ],
+        "proved_absent": [
+          "sv",
+          "ck",
+          "c",
+          "h",
+          "e",
+          "t",
+          "x",
+          "l",
+          "pk",
+          "sm",
+          "ap",
+          "ra",
+          "eb",
+          "ac",
+          "rp",
+          "ep",
+          "pf",
+          "pi",
+          "ri",
+          "ei",
+          "hr",
+          "th",
+          "up",
+          "sf",
+          "rm",
+          "m",
+          "to"
+        ],
+        "expected": "mandatory_member_missing",
+        "scope": "project"
       },
       {
         "name": "E1 Project blocked episode",
@@ -4810,7 +4951,10 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -4836,7 +4980,10 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -4862,7 +5009,10 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5007,10 +5157,10 @@
         "source_key": "chat_tool_approval_project record for project_id, thread_id and request_id",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-09 readable, AS-EC-09 overflow",
+        "fixtures": "AS-EC-09 readable, AS-EC-09 overflow, AS-EC-09 operation.readable, AS-EC-09 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "chat_tool_approval_project request_source_ref and permission_snapshot_ref, then permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "chat_tool_approval_project request_source_ref and permission_snapshot_ref, then permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an ask from a run node, or chat_tool_approval_project request_source_ref alone for a node-free ask, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "typed_project_chat",
@@ -5018,7 +5168,18 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "operation",
+            "store": "Project store",
+            "snapshot": "chat_tool_approval_project request_source_ref alone",
+            "excludes": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5033,10 +5194,10 @@
         "source_key": "execution_unit_context_store record for run_id, node_id and attempt_id",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
-        "fixtures": "AS-EC-10 readable, AS-EC-10 overflow",
+        "fixtures": "AS-EC-10 readable, AS-EC-10 overflow, AS-EC-10 application.readable, AS-EC-10 application.overflow",
         "activation": "companion, Storage binding, producer",
-        "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from execution_unit_context_store",
+        "storage_partition": "Project store of the admitted project_id for a Project-linked unit; application store of storage_instance_id and server_id for an application-scoped unit",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for a Project-linked unit, or the permission_snapshot_record.application.v1 named by the unit's permission_snapshot_id, through its source_revisions entry, for an application-scoped unit, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from execution_unit_context_store",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "executor_unit",
@@ -5044,7 +5205,15 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
+          },
+          {
+            "scope": "application",
+            "store": "application store",
+            "snapshot": "permission_snapshot_record.application.v1"
           }
         ],
         "status": "enabled",
@@ -5070,7 +5239,10 @@
           {
             "scope": "project",
             "store": "Project store",
-            "snapshot": "permission_snapshot_record.v1"
+            "snapshot": "permission_snapshot_record.v1",
+            "requires": [
+              "n"
+            ]
           }
         ],
         "status": "enabled",
@@ -5898,7 +6070,7 @@
       {
         "consumer": "execution_unit_context approval_scope_key",
         "source": "AS-EC-10",
-        "partition": "project"
+        "partition": "project, application"
       },
       {
         "consumer": "shared_runtime_contracts permission_snapshot_record",
@@ -6397,7 +6569,31 @@
         "rb": "Plans/execution_unit_context.schema.json#/properties/requested_account_binding",
         "ak": "Plans/execution_unit_context.schema.json#/$defs/operational_identity/properties/identity_kind"
       }
-    }
+    },
+    "snapshot_node_open": [
+      "AS-EC-12",
+      "AS-EC-13",
+      "AS-EC-14",
+      "AS-EC-15",
+      "AS-EC-16",
+      "AS-EC-17",
+      "AS-EC-18",
+      "AS-EC-19",
+      "AS-EC-20",
+      "AS-EC-21",
+      "AS-EC-22",
+      "AS-EC-23",
+      "AS-EC-24",
+      "AS-EC-25",
+      "AS-EC-26",
+      "AS-EC-27",
+      "AS-EC-28",
+      "AS-EC-29",
+      "AS-EC-30",
+      "AS-EC-31",
+      "AS-EC-32",
+      "AS-EC-33"
+    ]
   },
   "companion_vectors": {
     "AS-EC-01": {
@@ -7631,6 +7827,158 @@
           "f": "file.read",
           "s": "P",
           "r": "R1",
+          "n": "N1",
+          "to": "read",
+          "t": "T",
+          "ro": "assistant",
+          "sf": "project_chat",
+          "rm": "default",
+          "m": "default"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "read",
+          "agent_tool",
+          [
+            "file",
+            "p",
+            "/work/repo/docs/as-ec-09.md"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "read"
+          ]
+        ],
+        "wire": "v.1:k.project:s.P:t.T:r.R1:ak.assistant__agent:a.A:n.N1:ro.assistant:sf.project__chat:rm.default:m.default:to.read:f.file.read:sh.b5c22fe69c946fa6911a2d1c2cef48affd70ee7d7304e97a410cb79f8e7275e9",
+        "subject_inapplicable": [],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up"
+        }
+      },
+      "overflow": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "file.read",
+          "s": "P",
+          "r": "R1",
+          "n": "N1",
+          "to": "read",
+          "t": "T",
+          "ro": "assistant",
+          "sf": "project_chat",
+          "rm": "default",
+          "m": "default"
+        },
+        "subject": [
+          "effect.v1",
+          "file.read",
+          "read",
+          "agent_tool",
+          [
+            "file",
+            "p",
+            "/work/repo/docs/as-ec-09.md"
+          ],
+          "repo",
+          "wt",
+          [
+            "roots.v1",
+            "11",
+            [
+              [
+                "H",
+                "E",
+                "p",
+                "a4f197740ec4a513619990aec52b8806dd0e96c7d72c291622d55b566414211c",
+                "gp",
+                "project_root",
+                "7",
+                "change"
+              ]
+            ]
+          ],
+          [
+            "read"
+          ]
+        ],
+        "wire": "v.1:k.project:rh.4f0e5232e9e1ab735df1550bbf862ca944ba94144c14dab96f6296b654a11cf3",
+        "subject_inapplicable": [],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "rb": "rb ap ra eb ac",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up"
+        }
+      },
+      "operation.readable": {
+        "record": {
+          "k": "project",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "file.read",
+          "s": "P",
+          "r": "R1",
           "to": "read",
           "t": "T",
           "ro": "assistant",
@@ -7699,7 +8047,7 @@
           "up": "rp ep pf pi ri ei hr th up"
         }
       },
-      "overflow": {
+      "operation.overflow": {
         "record": {
           "k": "project",
           "ak": "assistant_agent",
@@ -7912,6 +8260,174 @@
           ]
         ],
         "wire": "v.1:k.project:rh.76d76a2782403bddf8bbf9a092bdf7006da1adc062b6815dac7d1e2208fe7799",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "application.readable": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "A",
+          "f": "unit.dispatch",
+          "r": "R1",
+          "n": "N1",
+          "ro": "node_worker",
+          "rb": "none"
+        },
+        "subject": [
+          "effect.v1",
+          "unit.dispatch",
+          "unit.dispatch",
+          "admit",
+          [
+            "executor.unit",
+            "unit:U1"
+          ],
+          null,
+          null,
+          null,
+          [
+            "unit.dispatch",
+            [
+              "fields",
+              "executor.unit",
+              "unit.dispatch",
+              [
+                [
+                  "role",
+                  [
+                    "s",
+                    "node_worker"
+                  ]
+                ],
+                [
+                  "target",
+                  [
+                    "s",
+                    "unit:U1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:r.R1:ak.assistant__agent:a.A:n.N1:ro.node__worker:rb.none:f.unit.dispatch:sh.293b22b04f9087db88284c4e3380907dcf29b3db5c22efe679dda56c74a5faf8",
+        "subject_inapplicable": [
+          "repo_id",
+          "worktree_id",
+          "root_frame"
+        ],
+        "inapplicable": {
+          "sv": "sv ck c h e",
+          "ck": "sv ck c h e",
+          "c": "sv ck c h e",
+          "h": "sv ck c h e",
+          "e": "sv ck c h e",
+          "t": "t r ak a x",
+          "x": "t r ak a x",
+          "l": "l pk sm n ro",
+          "pk": "l pk sm n ro",
+          "sm": "l pk sm n ro",
+          "ap": "rb ap ra eb ac",
+          "ra": "rb ap ra eb ac",
+          "eb": "rb ap ra eb ac",
+          "ac": "rb ap ra eb ac",
+          "rp": "rp ep pf pi ri ei hr th up",
+          "ep": "rp ep pf pi ri ei hr th up",
+          "pf": "rp ep pf pi ri ei hr th up",
+          "pi": "rp ep pf pi ri ei hr th up",
+          "ri": "rp ep pf pi ri ei hr th up",
+          "ei": "rp ep pf pi ri ei hr th up",
+          "hr": "rp ep pf pi ri ei hr th up",
+          "th": "rp ep pf pi ri ei hr th up",
+          "up": "rp ep pf pi ri ei hr th up",
+          "sf": "sf rm m",
+          "rm": "sf rm m",
+          "m": "sf rm m",
+          "to": "to f sh"
+        }
+      },
+      "application.overflow": {
+        "record": {
+          "k": "application",
+          "ak": "assistant_agent",
+          "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "f": "unit.dispatch",
+          "r": "R1",
+          "n": "N1",
+          "ro": "node_worker",
+          "rb": "none"
+        },
+        "subject": [
+          "effect.v1",
+          "unit.dispatch",
+          "unit.dispatch",
+          "admit",
+          [
+            "executor.unit",
+            "unit:U1"
+          ],
+          null,
+          null,
+          null,
+          [
+            "unit.dispatch",
+            [
+              "fields",
+              "executor.unit",
+              "unit.dispatch",
+              [
+                [
+                  "role",
+                  [
+                    "s",
+                    "node_worker"
+                  ]
+                ],
+                [
+                  "target",
+                  [
+                    "s",
+                    "unit:U1"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "wire": "v.1:k.application:rh.49f01eab3a01d7c1af090786e1cb3662d3d7b9bc9d44bea74eb29ae7570d0791",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",

@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 import yaml
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
+from referencing.exceptions import NoSuchResource
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -1387,7 +1388,7 @@ def check_sessions(report, fx, base, root):
         report.equal(execution_drift(a4, drifted), "execution_drift:" + code, "execution drift on " + code)
     report.section("admission")
     for case in fx["admission"]["cases"]:
-        spec = fx["admission"]["producers"][case["producer"]]
+        spec = scoped_spec(fx["admission"]["producers"][case["producer"]], case.get("scope") == "project")
         try:
             admit(spec, case["supplied"], set(case.get("proved_absent", [])))
             outcome = "admitted"
@@ -1629,6 +1630,11 @@ def execution_drift(admitted, bindings):
         if admitted.get(code) != bindings.get(code):
             return "execution_drift:" + code
     return None
+
+
+def scoped_spec(spec, project):
+    required = list(spec["required"]) + (["s"] if spec.get("s_iff_project") and project else [])
+    return {"required": required, "conditional": list(spec["conditional"])}
 
 
 def admit(spec, supplied, proved_absent):
@@ -2266,7 +2272,7 @@ def companion_failures(inventory, ps_rows, sp_rows, required=REQUIRED_CONTEXTS, 
             failures.append(("unclassified_consumer_source", consumer["consumer"]))
         elif source["status"] != "enabled":
             failures.append(("consumer_source_not_enabled", consumer["consumer"]))
-        elif consumer.get("partition") not in [p["scope"] for p in source["partitions"]]:
+        elif not set(consumer_partitions(consumer)) <= {p["scope"] for p in source["partitions"]}:
             failures.append(("consumer_partition_unregistered", consumer["consumer"]))
     failures.extend(activation_failures(inventory))
     return failures
@@ -2341,7 +2347,7 @@ def consumer_failures(inventory, copies, root, locations=None):
         if (consumer, source, partition) not in listed:
             failures.append(("consumer_row_missing", consumer))
         row = rows.get(source)
-        if row is None or row["status"] != "enabled" or partition not in [p["scope"] for p in row["partitions"]]:
+        if row is None or row["status"] != "enabled" or not set(partition.split(", ")) <= {p["scope"] for p in row["partitions"]}:
             failures.append(("consumer_source_not_enabled", consumer))
     if len(set(canon)) != len(canon) or len(by_name) != len(copies):
         failures.append(("consumer_row_duplicated",))
@@ -2409,19 +2415,11 @@ def member_dictionary(text):
 
 
 def admit_record(specs, row, record, inapplicable, dictionary):
-    spec = specs[row["admission"]]
     supplied = list(record) + ["sh"]
-    required = list(spec["required"])
-    conditional = list(spec["conditional"])
-    if spec.get("s_iff_project"):
-        if record.get("k") == "project":
-            required.append("s")
-        elif "s" in record:
-            raise K.Refused("member_not_applicable", "s")
     for code, proof in (inapplicable or {}).items():
         if code not in dictionary.get(proof, ()):
             raise K.Refused("inapplicable_proof", code)
-    return admit({"required": required, "conditional": conditional}, supplied, set(inapplicable or {}))
+    return admit(scoped_spec(specs[row["admission"]], record.get("k") == "project"), supplied, set(inapplicable or {}))
 
 
 def member_owner_failures(root, owners, row, record):
@@ -2487,8 +2485,12 @@ def tier_partition(row, tier):
 
 
 def partition_matches(partition, record):
+    if any(code not in record for code in partition.get("requires", ())):
+        return False
+    if any(code in record for code in partition.get("excludes", ())):
+        return False
     scope = partition["scope"]
-    if scope == "project":
+    if scope in ("project", "operation"):
         return record.get("k") == "project" and "s" in record
     if scope == "application":
         return record.get("k") == "application" and "s" not in record
@@ -2567,17 +2569,344 @@ def resolve_companion(inventory, joins, row, tier):
     return full, owner["key"]
 
 
-def resolve_copy(inventory, joins, consumer, copied_key, tier="readable"):
+def consumer_partitions(consumer):
+    return consumer["partition"].split(", ")
+
+
+def partition_tier(row, partition, tier="readable"):
+    return tier if partition == row["partitions"][0]["scope"] else partition + "." + tier
+
+
+def resolve_copy(inventory, joins, consumer, copied_key, tier="readable", partition=None):
     rows = {row["id"]: row for row in inventory["registrations"]}
     row = rows.get(consumer["source"])
     if row is None:
         raise K.Refused("unclassified_consumer_source", consumer["consumer"])
-    partition = consumer["partition"]
-    chosen = tier if partition == row["partitions"][0]["scope"] else partition + "." + tier
-    _, key = resolve_companion(inventory, joins, row, chosen)
+    partition = consumer_partitions(consumer)[0] if partition is None else partition
+    if partition not in consumer_partitions(consumer):
+        raise K.Refused("consumer_partition_unregistered", consumer["consumer"])
+    _, key = resolve_companion(inventory, joins, row, partition_tier(row, partition, tier))
     if copied_key != key:
         raise K.Refused("copy_mismatch", consumer["consumer"])
     return key
+
+
+SNAPSHOT_SCHEMAS = {
+    "permission_snapshot_record.v1": ("https://puppetmaster.local/Plans/shared_runtime_contracts.schema.json",
+                                      "/$defs/permission_snapshot_record"),
+    "permission_snapshot_record.application.v1": ("https://puppetmaster.local/Plans/application_workflow_contracts.schema.json",
+                                                  "/$defs/PermissionSnapshotRecordStorageApplicationV1"),
+}
+SNAPSHOT_NODE = {"node_id": "n"}
+CHAT_PROJECT_SCHEMA = "https://puppetmaster.local/Plans/event_payloads/s2/chat_tool_approval_project.schema.json"
+EXECUTOR_SCHEMA = "https://puppetmaster.local/Plans/execution_unit_context.schema.json"
+EVIDENCE_REF = "sp337:"
+
+
+def plan_schema_registry(root):
+    index = {}
+    for candidate in sorted((root / "Plans").glob("*.schema.json")) + sorted((root / "Plans/event_payloads").rglob("*.schema.json")):
+        document = json.loads(candidate.read_bytes())
+        if isinstance(document, dict) and isinstance(document.get("$id"), str):
+            index[document["$id"].rstrip("#")] = candidate
+
+    def retrieve(uri):
+        prefix = "https://puppetmaster.local/Plans/"
+        path = root / "Plans" / uri[len(prefix):] if uri.startswith(prefix) else index.get(uri)
+        if path is None or not path.is_file():
+            raise NoSuchResource(ref=uri)
+        return Resource.from_contents(json.loads(path.read_bytes()), default_specification=resources.DRAFT202012)
+
+    return resources.with_shared(Registry(retrieve=retrieve), root=root)
+
+
+def owner_errors(registry, uri, pointer, value):
+    return sorted(error.message for error in Draft202012Validator({"$ref": uri + "#" + pointer}, registry=registry).iter_errors(value))
+
+
+def snapshot_node_codes(registry, snapshot):
+    if snapshot not in SNAPSHOT_SCHEMAS:
+        return []
+    uri, pointer = SNAPSHOT_SCHEMAS[snapshot]
+    target = registry.resolver().lookup(uri + "#" + pointer).contents
+    return sorted(code for field, code in SNAPSHOT_NODE.items() if field in target.get("required", []))
+
+
+def snapshot_node_failures(registry, inventory, vectors):
+    failures, unbound = [], set()
+    for row in inventory["registrations"]:
+        for partition in row["partitions"]:
+            needed = snapshot_node_codes(registry, partition["snapshot"])
+            tiers = [vector for tier, vector in vectors[row["id"]].items() if tier_partition(row, tier) is partition]
+            if not set(needed) <= set(partition.get("requires", ())) or any(
+                    code not in vector["record"] for vector in tiers for code in needed):
+                unbound.add(row["id"])
+    if sorted(unbound) != sorted(inventory.get("snapshot_node_open", [])):
+        failures.append(("snapshot_node_unbound", sorted(unbound)))
+    return failures
+
+
+def hexed(*parts):
+    return ":".join(part.encode("utf-8").hex() for part in parts)
+
+
+def evidence_object(inventory, row, partition, vector):
+    full = K.bind(vector["record"], vector["subject"])
+    data = K.stored_bytes({"edition": inventory["edition"], "registration": row["id"], "partition": partition,
+                           "map": full, "subject": vector["subject"], "attestations": vector.get("attestations", [])})
+    return full, data, K.H(data)
+
+
+def workflow_scope(kind, project=None):
+    if kind == "application":
+        return {"schema_id": "pm.workflow_scope.v2", "schema_version": "2.0.0", "scope_kind": "application",
+                "scope_partition": "app", "project_id": None, "project_home_server_id": None, "named_plan_id": None,
+                "server_id": "S1"}
+    return {"schema_id": "pm.workflow_scope.v2", "schema_version": "2.0.0", "scope_kind": "project",
+            "scope_partition": "project~" + project, "project_id": project, "project_home_server_id": "S1",
+            "named_plan_id": None, "server_id": "S1"}
+
+
+def recovered_joins(name, tier, partition, snapshot, data, digest, key):
+    snapshot_record = {"record": snapshot, "registration": name, "partition": partition, "evidence_ref": digest}
+    return {"store": {digest: data}, "snapshots": {(name, tier): snapshot_record},
+            "owners": {(name, tier): {"registration": name, "snapshot_ref": K.H(K.stored_bytes(snapshot_record)), "key": key}},
+            "log": [["evidence", name, tier], ["snapshot", name, tier], ["owner", name, tier]]}
+
+
+def chat_ask_record(full, digest):
+    record = {"schema_id": "pm.approval.chat_tool.project.v1", "schema_version": "1.0.0",
+              "scope": workflow_scope("project", full["s"]), "thread_id": full["t"], "run_id": full["r"],
+              "request_id": "Q1", "tool_id": full["to"], "target_ref": "/work/repo/docs/as-ec-09.md",
+              "target_sha256": K.H(b"/work/repo/docs/as-ec-09.md"), "permission_snapshot_ref": "permission-snapshot-Q1",
+              "scope_stop_epoch": 0, "task_stop_epoch": 0, "request_source_ref": EVIDENCE_REF + digest,
+              "resolution_ref": None, "decision": "pending"}
+    return {"schema_id": "pm.storage_value.chat_tool_approval.project.v1", "schema_version": "1.0.0",
+            "storage_instance_id": "SI1", "project_id": full["s"], "scope": workflow_scope("project", full["s"]),
+            "record": record}
+
+
+def store_chat_ask(stores, wrapper):
+    record = wrapper["record"]
+    key = "chat_tool_approval.project.v1:" + hexed(wrapper["storage_instance_id"], wrapper["project_id"],
+                                                    record["thread_id"], record["request_id"])
+    stores["project"][key] = K.stored_bytes(wrapper)
+    return key
+
+
+def recover_chat_ask(registry, inventory, stores, row, tier, key):
+    wrapper = json.loads(stores["project"][key])
+    if owner_errors(registry, CHAT_PROJECT_SCHEMA, "/$defs/ChatToolApprovalStorageProjectV1", wrapper):
+        raise K.Refused("owner_record_invalid", row["id"])
+    record = wrapper["record"]
+    if not record["request_source_ref"].startswith(EVIDENCE_REF):
+        raise K.Refused("evidence_ref_unbound", row["id"])
+    digest = record["request_source_ref"][len(EVIDENCE_REF):]
+    data = stores["content"].get(digest)
+    if data is None:
+        raise K.Refused("evidence_missing", row["id"])
+    partition = tier_partition(row, tier)
+    full = json.loads(data)["map"]
+    joined = {"s": wrapper["project_id"], "t": record["thread_id"], "r": record["run_id"], "to": record["tool_id"]}
+    if any(full.get(code) != value for code, value in joined.items()) or record["scope"]["project_id"] != wrapper["project_id"]:
+        raise K.Refused("owner_join_mismatch", row["id"])
+    joins = recovered_joins(row["id"], tier, partition["scope"], partition["snapshot"], data, digest, K.key(full)[2])
+    return resolve_companion(inventory, joins, row, tier)
+
+
+def executor_context(root, full, key, snapshot_id):
+    fixtures = load_json(root, "Plans/executor_event_semantic_fixtures.json")
+    body = copy.deepcopy(fixtures["families"]["node.started"]["baseline"]["capture"]["dependencies"]
+                         ["execution_unit_context_ref-001"]["body"])
+    for link in ("project_id", "thread_id", "requested_account_id", "effective_account_id"):
+        body.pop(link, None)
+    body.update(run_id=full["r"], node_id=full["n"], execution_role=full["ro"], requested_account_binding=full["rb"],
+                operational_identity={"identity_id": full["a"], "identity_kind": full["ak"]},
+                approval_scope_key=key, permission_snapshot_id=snapshot_id)
+    return body
+
+
+def application_snapshot(full, digest, snapshot_id, thread_id):
+    evidence = {"schema_id": "pm.approval_scope_evidence.v1", "schema_version": "1", "owner_ref": "AS-EC-10",
+                "source_ref": EVIDENCE_REF + digest, "source_sha256": digest, "revision": 0, "generation": 0}
+    record = {"schema_id": "pm.permissions.snapshot.application.v1", "schema_version": "1.0.0",
+              "scope": workflow_scope("application"), "snapshot_id": snapshot_id, "thread_id": thread_id,
+              "run_id": full["r"], "execution_host_id": "H1", "execution_environment_id": "E1", "root_refs": [],
+              "parent_ceiling_ref": None, "resolved_rules_ref": "rules-" + snapshot_id, "source_revisions": [evidence],
+              "scope_stop_epoch": 0, "created_at_utc": "2026-11-04T12:00:00Z", "content_sha256": digest}
+    return {"schema_id": "pm.storage_value.permission_snapshot_record.application.v1", "schema_version": "1.0.0",
+            "storage_instance_id": "SI1", "server_id": "S1", "scope": workflow_scope("application"), "record": record}
+
+
+def store_executor_unit(stores, context, snapshot):
+    stores["application"]["execution_unit:" + context["execution_unit_id"]] = K.stored_bytes(context)
+    if snapshot is not None:
+        record = snapshot["record"]
+        key = "permission_snapshot_record.application.v1:" + hexed(snapshot["storage_instance_id"], snapshot["server_id"],
+                                                                    record["thread_id"], record["snapshot_id"])
+        stores["application"][key] = K.stored_bytes(snapshot)
+    return "execution_unit:" + context["execution_unit_id"]
+
+
+def recover_executor_unit(registry, inventory, stores, row, tier, key):
+    context = json.loads(stores["application"][key])
+    if owner_errors(registry, EXECUTOR_SCHEMA, "", context):
+        raise K.Refused("owner_record_invalid", row["id"])
+    if context.get("project_id") is not None:
+        raise K.Refused("project_linked_unit", row["id"])
+    prefix = "permission_snapshot_record.application.v1:" + hexed("SI1", "S1") + ":"
+    suffix = ":" + hexed(context.get("permission_snapshot_id") or "")
+    found = [name for name in stores["application"] if name.startswith(prefix) and name.endswith(suffix)]
+    if len(found) != 1:
+        raise K.Refused("scope_unselected", row["id"])
+    snapshot = json.loads(stores["application"][found[0]])
+    if owner_errors(registry, *SNAPSHOT_SCHEMAS["permission_snapshot_record.application.v1"], snapshot):
+        raise K.Refused("snapshot_invalid", row["id"])
+    if snapshot["record"]["run_id"] != context["run_id"]:
+        raise K.Refused("owner_join_mismatch", row["id"])
+    entries = [entry for entry in snapshot["record"]["source_revisions"]
+               if entry["schema_id"] == inventory["edition"] and entry["owner_ref"] == row["id"]]
+    if len(entries) != 1:
+        raise K.Refused("evidence_ref_unbound", row["id"])
+    digest = entries[0]["source_sha256"]
+    data = stores["content"].get(digest)
+    if data is None:
+        raise K.Refused("evidence_missing", row["id"])
+    full = json.loads(data)["map"]
+    joined = {"r": context["run_id"], "n": context["node_id"], "ro": context["execution_role"],
+              "rb": context["requested_account_binding"], "ak": context["operational_identity"]["identity_kind"],
+              "a": context["operational_identity"]["identity_id"]}
+    if any(full.get(code) != value for code, value in joined.items()):
+        raise K.Refused("owner_join_mismatch", row["id"])
+    partition = tier_partition(row, tier)
+    joins = recovered_joins(row["id"], tier, partition["scope"], partition["snapshot"], data, digest, context["approval_scope_key"])
+    return resolve_companion(inventory, joins, row, tier)
+
+
+def route_outcome(call):
+    try:
+        call()
+    except K.Refused as error:
+        return error.code
+    return "resolved"
+
+
+def check_owner_record_routes(report, fx, root):
+    inventory = fx["evidence_companions"]
+    rows = {row["id"]: row for row in inventory["registrations"]}
+    vectors = fx["companion_vectors"]
+    registry = plan_schema_registry(root)
+    report.equal(snapshot_node_failures(registry, inventory, vectors), [],
+                 "every node-requiring snapshot partition binds n, outside the listed open rows")
+    report.equal(snapshot_node_codes(registry, "permission_snapshot_record.v1"), ["n"],
+                 "the Project permission snapshot record requires a node")
+    unbound = copy.deepcopy(inventory)
+    for row in unbound["registrations"]:
+        if row["id"] == "AS-EC-09":
+            row["partitions"][0].pop("requires")
+    report.ok(bool(snapshot_node_failures(registry, unbound, vectors)), "AS-EC-09 snapshot partition without its node requirement fails")
+    chat, unit = rows["AS-EC-09"], rows["AS-EC-10"]
+    for tier in ("operation.readable", "operation.overflow"):
+        vector = vectors["AS-EC-09"][tier]
+        stores = {"project": {}, "application": {}, "content": {}}
+        full, data, digest = evidence_object(inventory, chat, "operation", vector)
+        stores["content"][digest] = data
+        wrapper = chat_ask_record(full, digest)
+        report.equal(owner_errors(registry, CHAT_PROJECT_SCHEMA, "/$defs/ChatToolApprovalStorageProjectV1", wrapper), [],
+                     f"AS-EC-09 {tier} node-free ask is a valid chat_tool_approval_project record")
+        report.ok("n" not in full and "node_id" not in json.dumps(wrapper), f"AS-EC-09 {tier} ask carries no node")
+        uri, pointer = SNAPSHOT_SCHEMAS["permission_snapshot_record.v1"]
+        required = registry.resolver().lookup(uri + "#" + pointer).contents["required"]
+        report.ok({"node_id", "attempt_id"} <= set(required),
+                  f"AS-EC-09 {tier} the Project permission snapshot record cannot hold the node-free ask")
+        key = store_chat_ask(stores, wrapper)
+        report.equal(recover_chat_ask(registry, inventory, stores, chat, tier, key), (full, K.key(full)[2]),
+                     f"AS-EC-09 {tier} node-free ask stores and recovers through request_source_ref")
+        project_tier = tier.split(".")[1]
+        joins = recovered_joins("AS-EC-09", project_tier, "project", "permission_snapshot_record.v1",
+                                *evidence_object(inventory, chat, "project", vector)[1:], K.key(full)[2])
+        report.refused(lambda: resolve_companion(inventory, joins, chat, project_tier), "partition_mismatch",
+                       f"AS-EC-09 {tier} node-free ask through the node-bound snapshot partition refuses")
+        noded = dict(vector, record=dict(vector["record"], n="N1"))
+        nfull, ndata, ndigest = evidence_object(inventory, chat, "operation", noded)
+        report.refused(lambda: resolve_companion(inventory, recovered_joins("AS-EC-09", tier, "operation",
+                                                 chat["partitions"][1]["snapshot"], ndata, ndigest, K.key(nfull)[2]),
+                                                 chat, tier), "partition_mismatch",
+                       f"AS-EC-09 {tier} an ask carrying a node refuses the operation partition")
+        for label, change, code in (
+                ("request_source_ref to an absent object", lambda w: w["record"].update(request_source_ref=EVIDENCE_REF + "0" * 64), "evidence_missing"),
+                ("another thread", lambda w: w["record"].update(thread_id="T9"), "owner_join_mismatch"),
+                ("a record missing its request source", lambda w: w["record"].pop("request_source_ref"), "owner_record_invalid"),
+                ("an added node field on the closed record", lambda w: w["record"].update(node_id="N1"), "owner_record_invalid")):
+            changed = copy.deepcopy(wrapper)
+            change(changed)
+            moved = {"project": {}, "application": {}, "content": dict(stores["content"])}
+            moved["project"][key] = K.stored_bytes(changed)
+            report.equal(route_outcome(lambda: recover_chat_ask(registry, inventory, moved, chat, tier, key)), code,
+                         f"AS-EC-09 {tier} {label} refuses")
+    for tier in ("application.readable", "application.overflow"):
+        vector = vectors["AS-EC-10"][tier]
+        full, data, digest = evidence_object(inventory, unit, "application", vector)
+        key = K.key(full)[2]
+        context = executor_context(root, full, key, "PSA1")
+        report.equal(owner_errors(registry, EXECUTOR_SCHEMA, "", context), [],
+                     f"AS-EC-10 {tier} unit without Project or thread link is a valid execution_unit_context")
+        report.equal(admit_record(fx["admission"]["producers"], unit, vector["record"], vector.get("inapplicable"),
+                                  member_dictionary(unit_text(root, PERMISSIONS, inventory["permissions_unit"]))),
+                     list(vector["record"]) + ["sh"], f"AS-EC-10 {tier} application unit admits without s")
+        snapshot = application_snapshot(full, digest, "PSA1", "T-admitting")
+        report.equal(owner_errors(registry, *SNAPSHOT_SCHEMAS["permission_snapshot_record.application.v1"], snapshot), [],
+                     f"AS-EC-10 {tier} selecting snapshot is a valid permission_snapshot_record.application.v1")
+        stores = {"project": {}, "application": {}, "content": {digest: data}}
+        unit_key = store_executor_unit(stores, context, snapshot)
+        report.equal(recover_executor_unit(registry, inventory, stores, unit, tier, unit_key), (full, key),
+                     f"AS-EC-10 {tier} application unit stores and recovers through its selecting snapshot")
+        report.ok(partition_matches(tier_partition(unit, tier), full) and
+                  not partition_matches(unit["partitions"][0], full), f"AS-EC-10 {tier} matches only the application partition")
+        cases = (
+            ("an unlinked unit with no selecting snapshot", dict(context, permission_snapshot_id=None), None, "scope_unselected"),
+            ("an unlinked unit beside a snapshot it does not name", dict(context, permission_snapshot_id=None), snapshot, "scope_unselected"),
+            ("a Project-linked unit", dict(context, project_id="P"), snapshot, "project_linked_unit"),
+            ("a snapshot of another run", context, dict(snapshot, record=dict(snapshot["record"], run_id="R9")), "owner_join_mismatch"),
+            ("a snapshot naming no evidence", context, dict(snapshot, record=dict(snapshot["record"], source_revisions=[])), "evidence_ref_unbound"),
+            ("a Project-scoped snapshot", context, dict(snapshot, scope=workflow_scope("project", "P"),
+                                                       record=dict(snapshot["record"], scope=workflow_scope("project", "P"))), "snapshot_invalid"),
+            ("a unit of another role", dict(context, execution_role="reviewer"), snapshot, "owner_join_mismatch"),
+            ("a unit whose key differs", dict(context, approval_scope_key=vectors["AS-EC-10"]["readable"]["wire"]), snapshot, "key_map_mismatch"),
+        )
+        for label, changed_context, changed_snapshot, code in cases:
+            moved = {"project": {}, "application": {}, "content": {digest: data}}
+            moved_key = store_executor_unit(moved, changed_context, changed_snapshot)
+            report.equal(route_outcome(lambda: recover_executor_unit(registry, inventory, moved, unit, tier, moved_key)), code,
+                         f"AS-EC-10 {tier} {label} refuses")
+        with_s = dict(vector["record"], s="P")
+        report.refused(lambda: admit_record(fx["admission"]["producers"], unit, with_s, vector.get("inapplicable"),
+                                            member_dictionary(unit_text(root, PERMISSIONS, inventory["permissions_unit"]))),
+                       "member_not_applicable", f"AS-EC-10 {tier} application unit carrying s refuses")
+    project_record = dict(vectors["AS-EC-10"]["readable"]["record"])
+    project_record.pop("s")
+    report.refused(lambda: admit_record(fx["admission"]["producers"], unit, project_record, vectors["AS-EC-10"]["readable"].get("inapplicable"),
+                                        member_dictionary(unit_text(root, PERMISSIONS, inventory["permissions_unit"]))),
+                   "mandatory_member_missing", "AS-EC-10 Project unit without s refuses")
+
+
+def check_copy_partition(report, inventory, joins, consumer, source, partition, label):
+    chosen = partition_tier(source, partition)
+    key = joins["owners"][(source["id"], chosen)]["key"]
+    report.equal(resolve_copy(inventory, joins, consumer, key, partition=partition), key,
+                 label + " resolves to its exact source key")
+    full = resolve_companion(inventory, joins, source, chosen)[0]
+    report.refused(lambda: resolve_copy(inventory, joins, consumer, K.key(K.drop_run(full))[2] if "r" in full
+                                        else key + "x", partition=partition), "copy_mismatch", label + " refuses a projected copy")
+    other = [r for r in inventory["registrations"] if r["id"] != source["id"] and r["status"] == "enabled"][0]
+    report.refused(lambda: resolve_copy(inventory, joins, consumer, joins["owners"][(other["id"], "readable")]["key"],
+                                        partition=partition), "copy_mismatch", label + " refuses another source's key")
+    pending = dict(consumer, source="AS-EC-35", partition="computer")
+    report.refused(lambda: resolve_copy(inventory, joins, pending, key), "registration_pending",
+                   label + " repointed to the pending Computer registration refuses")
+    for other_partition in [p["scope"] for p in source["partitions"] if p["scope"] not in consumer_partitions(consumer)]:
+        report.refused(lambda: resolve_copy(inventory, joins, consumer, key, partition=other_partition),
+                       "consumer_partition_unregistered", label + " refuses an unlisted " + other_partition + " partition")
 
 
 def check_companions(report, fx, root):
@@ -2596,6 +2925,7 @@ def check_companions(report, fx, root):
     dictionary = member_dictionary(unit_text(root, PERMISSIONS, inventory["permissions_unit"]))
     owners = inventory["member_owners"]
     check_vector_refusals(report, fx, root, specs, dictionary, owners)
+    check_owner_record_routes(report, fx, root)
     rows = {row["id"]: row for row in inventory["registrations"]}
     for row in inventory["registrations"]:
         name = row["id"]
@@ -2671,29 +3001,19 @@ def check_companions(report, fx, root):
             report.ok(bool(companion_failures(moved, ps_rows, sp_rows, registry=storage_registry)),
                       f"{producer['producer']} repointed to {target} fails acceptance")
     for consumer in inventory["consumers"]:
-        label = "copy " + consumer["consumer"]
         source = rows.get(consumer["source"])
-        if not report.ok(source is not None and source["status"] == "enabled"
-                         and consumer["partition"] in [p["scope"] for p in source["partitions"]],
-                         label + " traces to an enabled source in a registered partition"):
-            continue
-        chosen = "readable" if consumer["partition"] == source["partitions"][0]["scope"] else consumer["partition"] + ".readable"
-        key = joins["owners"][(source["id"], chosen)]["key"]
-        report.equal(resolve_copy(inventory, joins, consumer, key), key, label + " resolves to its exact source key")
-        full = resolve_companion(inventory, joins, source, chosen)[0]
-        report.refused(lambda: resolve_copy(inventory, joins, consumer, K.key(K.drop_run(full))[2] if "r" in full
-                                            else key + "x"), "copy_mismatch", label + " refuses a projected copy")
-        other = [r for r in inventory["registrations"] if r["id"] != source["id"] and r["status"] == "enabled"][0]
-        report.refused(lambda: resolve_copy(inventory, joins, consumer, joins["owners"][(other["id"], "readable")]["key"]),
-                       "copy_mismatch", label + " refuses another source's key")
-        pending = dict(consumer, source="AS-EC-35", partition="computer")
-        report.refused(lambda: resolve_copy(inventory, joins, pending, key), "registration_pending",
-                       label + " repointed to the pending Computer registration refuses")
+        for partition in consumer_partitions(consumer):
+            label = "copy " + consumer["consumer"] + " (" + partition + ")"
+            if not report.ok(source is not None and source["status"] == "enabled"
+                             and partition in [p["scope"] for p in source["partitions"]],
+                             label + " traces to an enabled source in a registered partition"):
+                continue
+            check_copy_partition(report, inventory, joins, consumer, source, partition, label)
         repointed = copy.deepcopy(inventory)
         [c for c in repointed["consumers"] if c["consumer"] == consumer["consumer"]][0].update(source="AS-EC-35",
                                                                                            partition="computer")
         report.ok(bool(companion_failures(repointed, ps_rows, sp_rows, registry=storage_registry)),
-                  label + " repointed to the pending Computer registration fails acceptance")
+                  "copy " + consumer["consumer"] + " repointed to the pending Computer registration fails acceptance")
     unpending = copy.deepcopy(inventory)
     [r for r in unpending["registrations"] if r["id"] == "AS-EC-35"][0]["status"] = "enabled"
     report.ok(bool(companion_failures(unpending, ps_rows, sp_rows, registry=storage_registry)),
