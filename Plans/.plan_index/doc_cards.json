@@ -16636,7 +16636,7 @@
         "visualizer_sandbox_escape",
         "wholesale_browser_state_or_auth_export"
       ],
-      "sha256": "362cb2d3870d5cae31a2b31b722170e4bb6e0a6a02c580bea2a135eb84930f2f",
+      "sha256": "6ef3ef42d3b3f256bce35821e6e3e45c6bebb6823852d756814837625376636a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 151
@@ -25410,7 +25410,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-12T15:31:18Z",
+  "generated_at_utc": "2026-12-12T18:24:25Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

@@ -6316,7 +6316,7 @@
       },
       {
         "consumer": "shared_runtime_contracts permission_snapshot_record",
-        "source": "AS-EC-01",
+        "source": "the node-bound snapshot join",
         "partition": "project"
       },
       {
@@ -6356,7 +6356,7 @@
       },
       {
         "consumer": "Storage permission_snapshot_record and the four DT approval source mirrors",
-        "source": "AS-EC-01",
+        "source": "the node-bound snapshot join for permission_snapshot_record; AS-EC-01 for dt_approval_requested_source, dt_approval_granted_source, dt_approval_denied_source and dt_approval_timeout_source",
         "partition": "project"
       },
       {

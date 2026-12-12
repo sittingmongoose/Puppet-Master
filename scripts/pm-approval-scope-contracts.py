@@ -2571,13 +2571,18 @@ def companion_failures(inventory, ps_rows, sp_rows, required=REQUIRED_CONTEXTS, 
         if len(routed.get(name, [])) != 1:
             failures.append(("registration_route_count", name, len(routed.get(name, []))))
     for consumer in inventory["consumers"]:
-        source = expected.get(consumer["source"])
-        if source is None:
-            failures.append(("unclassified_consumer_source", consumer["consumer"]))
-        elif source["status"] != "enabled":
-            failures.append(("consumer_source_not_enabled", consumer["consumer"]))
-        elif not set(consumer_partitions(consumer)) <= {p["scope"] for p in source["partitions"]}:
-            failures.append(("consumer_partition_unregistered", consumer["consumer"]))
+        for name, _ in source_clauses(consumer["source"]):
+            if name == NODE_SNAPSHOT_JOIN:
+                if consumer_partitions(consumer) != ["project"] or not snapshot_join_sources(inventory):
+                    failures.append(("consumer_partition_unregistered", consumer["consumer"]))
+                continue
+            source = expected.get(name)
+            if source is None:
+                failures.append(("unclassified_consumer_source", consumer["consumer"]))
+            elif source["status"] != "enabled":
+                failures.append(("consumer_source_not_enabled", consumer["consumer"]))
+            elif not set(consumer_partitions(consumer)) <= {p["scope"] for p in source["partitions"]}:
+                failures.append(("consumer_partition_unregistered", consumer["consumer"]))
     failures.extend(activation_failures(inventory))
     return failures
 
@@ -2647,12 +2652,23 @@ def consumer_failures(inventory, copies, root, locations=None):
             failures.append(("consumer_not_in_owner_table", consumer))
         elif (consumer, source, partition) not in canon:
             failures.append(("consumer_source_mismatch", consumer))
+    eligible = snapshot_join_sources(inventory)
     for consumer, source, partition in canon:
         if (consumer, source, partition) not in listed:
             failures.append(("consumer_row_missing", consumer))
-        row = rows.get(source)
-        if row is None or row["status"] != "enabled" or not set(partition.split(", ")) <= {p["scope"] for p in row["partitions"]}:
-            failures.append(("consumer_source_not_enabled", consumer))
+        for name, _ in source_clauses(source):
+            if name == NODE_SNAPSHOT_JOIN:
+                if partition != "project" or not eligible:
+                    failures.append(("consumer_source_not_enabled", consumer))
+                continue
+            row = rows.get(name)
+            if row is None or row["status"] != "enabled" or not set(partition.split(", ")) <= {p["scope"] for p in row["partitions"]}:
+                failures.append(("consumer_source_not_enabled", consumer))
+        for location in by_name[consumer]["owners"]:
+            try:
+                location_source(by_name[consumer], location)
+            except K.Refused:
+                failures.append(("consumer_source_clause_unbound", consumer, location))
     if len(set(canon)) != len(canon) or len(by_name) != len(copies):
         failures.append(("consumer_row_duplicated",))
     owned = []
@@ -2884,6 +2900,36 @@ def resolve_companion(inventory, joins, row, tier):
     return full, owner["key"]
 
 
+NODE_SNAPSHOT_JOIN = "the node-bound snapshot join"
+
+
+def snapshot_join_sources(inventory):
+    return [row["id"] for row in inventory["registrations"] if row["status"] == "enabled" and any(
+        p["scope"] == "project" and p["snapshot"] == "permission_snapshot_record.v1" and "n" in p.get("requires", ())
+        for p in row["partitions"])]
+
+
+def source_clauses(source):
+    clauses = []
+    for clause in source.split("; "):
+        name, _, covered = clause.partition(" for ")
+        clauses.append((name, re.split(r", | and ", covered) if covered else None))
+    return clauses
+
+
+def location_source(consumer, location=None):
+    clauses = source_clauses(consumer["source"])
+    if location is None:
+        if len(clauses) != 1 or clauses[0][1] is not None:
+            raise K.Refused("consumer_location_required", consumer["consumer"])
+        return clauses[0][0]
+    matched = [name for name, covered in clauses
+               if covered is None or any(location.endswith("family:" + item) or location.endswith("/" + item) for item in covered)]
+    if len(matched) != 1:
+        raise K.Refused("consumer_location_unbound", consumer["consumer"])
+    return matched[0]
+
+
 def consumer_partitions(consumer):
     return consumer["partition"].split(", ")
 
@@ -2892,16 +2938,40 @@ def partition_tier(row, partition, tier="readable"):
     return tier if partition == row["partitions"][0]["scope"] else partition + "." + tier
 
 
-def resolve_copy(inventory, joins, consumer, copied_key, tier="readable", partition=None):
+def resolve_copy(inventory, joins, consumer, copied_key, tier="readable", partition=None, location=None, snapshot=None):
     rows = {row["id"]: row for row in inventory["registrations"]}
-    row = rows.get(consumer["source"])
-    if row is None:
-        raise K.Refused("unclassified_consumer_source", consumer["consumer"])
+    source = location_source(consumer, location)
     partition = consumer_partitions(consumer)[0] if partition is None else partition
     if partition not in consumer_partitions(consumer):
         raise K.Refused("consumer_partition_unregistered", consumer["consumer"])
+    if source == NODE_SNAPSHOT_JOIN:
+        return resolve_snapshot_copy(inventory, joins, consumer, copied_key, tier, partition, snapshot)
+    row = rows.get(source)
+    if row is None:
+        raise K.Refused("unclassified_consumer_source", consumer["consumer"])
     _, key = resolve_companion(inventory, joins, row, partition_tier(row, partition, tier))
     if copied_key != key:
+        raise K.Refused("copy_mismatch", consumer["consumer"])
+    return key
+
+
+def resolve_snapshot_copy(inventory, joins, consumer, copied_key, tier, partition, snapshot):
+    if not isinstance(snapshot, dict):
+        raise K.Refused("snapshot_join_missing", consumer["consumer"])
+    reference = (snapshot.get("permission_decision_context") or {}).get("decision_context_ref") or ""
+    digest = reference[len(EVIDENCE_REF):] if reference.startswith(EVIDENCE_REF) else ""
+    data = joins["store"].get(digest)
+    if data is None or K.H(data) != digest:
+        raise K.Refused("snapshot_join_unresolved", consumer["consumer"])
+    name = json.loads(data)["registration"]
+    if partition != "project" or name not in snapshot_join_sources(inventory):
+        raise K.Refused("copy_source_ineligible", consumer["consumer"])
+    row = {row["id"]: row for row in inventory["registrations"]}[name]
+    chosen = partition_tier(row, "project", tier)
+    if joins["snapshots"].get((name, chosen), {}).get("evidence_ref") != digest:
+        raise K.Refused("snapshot_join_unresolved", consumer["consumer"])
+    _, key = resolve_companion(inventory, joins, row, chosen)
+    if snapshot.get("approval_scope_key") != key or copied_key != key:
         raise K.Refused("copy_mismatch", consumer["consumer"])
     return key
 
@@ -4145,23 +4215,69 @@ def check_owner_record_routes(report, fx, root):
                    "mandatory_member_missing", "AS-EC-10 Project unit without s refuses")
 
 
-def check_copy_partition(report, inventory, joins, consumer, source, partition, label):
+def check_copy_partition(report, inventory, joins, consumer, source, partition, label, location=None):
     chosen = partition_tier(source, partition)
     key = joins["owners"][(source["id"], chosen)]["key"]
-    report.equal(resolve_copy(inventory, joins, consumer, key, partition=partition), key,
+    report.equal(resolve_copy(inventory, joins, consumer, key, partition=partition, location=location), key,
                  label + " resolves to its exact source key")
     full = resolve_companion(inventory, joins, source, chosen)[0]
     report.refused(lambda: resolve_copy(inventory, joins, consumer, K.key(K.drop_run(full))[2] if "r" in full
-                                        else key + "x", partition=partition), "copy_mismatch", label + " refuses a projected copy")
+                                        else key + "x", partition=partition, location=location), "copy_mismatch",
+                   label + " refuses a projected copy")
     other = [r for r in inventory["registrations"] if r["id"] != source["id"] and r["status"] == "enabled"][0]
     report.refused(lambda: resolve_copy(inventory, joins, consumer, joins["owners"][(other["id"], "readable")]["key"],
-                                        partition=partition), "copy_mismatch", label + " refuses another source's key")
+                                        partition=partition, location=location), "copy_mismatch", label + " refuses another source's key")
     pending = dict(consumer, source="AS-EC-35", partition="computer")
     report.refused(lambda: resolve_copy(inventory, joins, pending, key), "registration_pending",
                    label + " repointed to the pending Computer registration refuses")
     for other_partition in [p["scope"] for p in source["partitions"] if p["scope"] not in consumer_partitions(consumer)]:
-        report.refused(lambda: resolve_copy(inventory, joins, consumer, key, partition=other_partition),
+        report.refused(lambda: resolve_copy(inventory, joins, consumer, key, partition=other_partition, location=location),
                        "consumer_partition_unregistered", label + " refuses an unlisted " + other_partition + " partition")
+
+
+def check_snapshot_join_copies(report, inventory, joins, consumer, location, row):
+    rows = {r["id"]: r for r in inventory["registrations"]}
+    eligible = snapshot_join_sources(inventory)
+    label = "copy " + consumer["consumer"] + ("" if location is None else " at " + location)
+    report.ok(len(eligible) > 1 and "AS-EC-01" in eligible and "AS-EC-15" in eligible,
+              label + " F3-8 selects among every registration with a node-bound permission_snapshot_record.v1 partition")
+    for name in eligible:
+        for tier in ("readable", "overflow"):
+            chosen = partition_tier(rows[name], "project", tier)
+            key = joins["owners"][(name, chosen)]["key"]
+            full = resolve_companion(inventory, joins, rows[name], chosen)[0]
+            snapshot = project_snapshot(full, joins["snapshots"][(name, chosen)]["evidence_ref"], key)
+            report.equal(resolve_copy(inventory, joins, consumer, key, tier=tier, location=location, snapshot=snapshot), key,
+                         f"{label} F3-8 {name} {tier} actual node-bound snapshot round-trips")
+            writer = "AS-EC-01" if name != "AS-EC-01" else "AS-EC-02"
+            foreign = joins["owners"][(writer, partition_tier(rows[writer], "project", tier))]["key"]
+            report.refused(lambda snapshot=snapshot, foreign=foreign: resolve_copy(
+                inventory, joins, consumer, foreign, tier=tier, location=location, snapshot=dict(snapshot, approval_scope_key=foreign)),
+                "copy_mismatch", f"{label} F3-8 {name} {tier} another writer's key on the same join refuses")
+            report.refused(lambda snapshot=snapshot, foreign=foreign: resolve_copy(
+                inventory, joins, consumer, foreign, tier=tier, location=location, snapshot=snapshot),
+                "copy_mismatch", f"{label} F3-8 {name} {tier} a copy that differs from its snapshot refuses")
+            report.refused(lambda snapshot=snapshot, foreign=foreign, key=key: resolve_copy(
+                inventory, joins, consumer, key, tier=tier, location=location, snapshot=dict(snapshot, approval_scope_key=foreign)),
+                "copy_mismatch", f"{label} F3-8 {name} {tier} a snapshot carrying another writer's key refuses")
+    ineligible = [r["id"] for r in inventory["registrations"] if r["status"] == "enabled" and r["id"] not in eligible][0]
+    tier = partition_tier(rows[ineligible], rows[ineligible]["partitions"][0]["scope"])
+    key = joins["owners"][(ineligible, tier)]["key"]
+    snapshot = project_snapshot({"s": "P", "r": "R1"}, joins["snapshots"][(ineligible, tier)]["evidence_ref"], key)
+    report.refused(lambda: resolve_copy(inventory, joins, consumer, key, location=location, snapshot=snapshot), "copy_source_ineligible",
+                   f"{label} F3-8 a snapshot joined to {ineligible}, which has no node-bound snapshot partition, refuses")
+    report.refused(lambda: resolve_copy(inventory, joins, consumer, key, location=location), "snapshot_join_missing",
+                   label + " F3-8 a copy with no authenticated snapshot join refuses")
+    unresolved = project_snapshot({"s": "P", "r": "R1"}, "0" * 64, key)
+    report.refused(lambda: resolve_copy(inventory, joins, consumer, key, location=location, snapshot=unresolved), "snapshot_join_unresolved",
+                   label + " F3-8 a snapshot whose decision context names no evidence object refuses")
+    for mirror in [item for item in row["owners"] if "dt_approval_" in item]:
+        first = joins["owners"][("AS-EC-01", "readable")]["key"]
+        report.equal(resolve_copy(inventory, joins, consumer, first, location=mirror), first,
+                     f"{label} F3-8 the DT mirror {mirror.rsplit(':', 1)[1]} stays restricted to AS-EC-01")
+        other = joins["owners"][("AS-EC-15", "readable")]["key"]
+        report.refused(lambda mirror=mirror, other=other: resolve_copy(inventory, joins, consumer, other, location=mirror),
+                       "copy_mismatch", f"{label} F3-8 the DT mirror {mirror.rsplit(':', 1)[1]} refuses AS-EC-15's node-bound key")
 
 
 def resolve_web_companion(inventory, web, joins, row, tier):
@@ -4308,15 +4424,23 @@ def check_companions(report, fx, root):
             entry["registrations"] = [target] + entry["registrations"][1:]
             report.ok(bool(companion_failures(moved, ps_rows, sp_rows, registry=storage_registry)),
                       f"{producer['producer']} repointed to {target} fails acceptance")
+    copies = {row["consumer"]: row for row in copy_rows(unit_text(root, PERMISSIONS, inventory["permissions_unit"]))}
     for consumer in inventory["consumers"]:
-        source = rows.get(consumer["source"])
-        for partition in consumer_partitions(consumer):
-            label = "copy " + consumer["consumer"] + " (" + partition + ")"
-            if not report.ok(source is not None and source["status"] == "enabled"
-                             and partition in [p["scope"] for p in source["partitions"]],
-                             label + " traces to an enabled source in a registered partition"):
+        clauses = source_clauses(consumer["source"])
+        for clause, covered in clauses:
+            location = None if covered is None else next(item for item in copies[consumer["consumer"]]["owners"]
+                                                         if item.endswith("family:" + covered[0]) or item.endswith("/" + covered[0]))
+            if clause == NODE_SNAPSHOT_JOIN:
+                check_snapshot_join_copies(report, inventory, joins, consumer, location, copies[consumer["consumer"]])
                 continue
-            check_copy_partition(report, inventory, joins, consumer, source, partition, label)
+            source = rows.get(clause)
+            for partition in consumer_partitions(consumer):
+                label = "copy " + consumer["consumer"] + " (" + partition + ")" + ("" if location is None else " at " + location)
+                if not report.ok(source is not None and source["status"] == "enabled"
+                                 and partition in [p["scope"] for p in source["partitions"]],
+                                 label + " traces to an enabled source in a registered partition"):
+                    continue
+                check_copy_partition(report, inventory, joins, consumer, source, partition, label, location)
         repointed = copy.deepcopy(inventory)
         [c for c in repointed["consumers"] if c["consumer"] == consumer["consumer"]][0].update(source="AS-EC-35",
                                                                                            partition="computer")
