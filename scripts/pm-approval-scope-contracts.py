@@ -1083,22 +1083,27 @@ class Policy:
     SPECIFICITY = ("lane", "seam", "package", "project", "computer", "everywhere")
     LOOSENESS = {"deny": 0, "ask": 1, "allow": 2}
 
-    def __init__(self, rules, persona=None, defaults=None):
+    def __init__(self, rules, persona=None, defaults=None, versioning=None):
         self.rules = rules
         self.persona = persona
         self.defaults = defaults or {}
+        self.versioning = versioning or {}
 
     @staticmethod
-    def root_frame(roots):
-        if not isinstance(roots, dict) or set(roots) != {"set_revision", "tuples"}:
-            return None
-        try:
-            return K.roots(roots["set_revision"], copy.deepcopy(roots["tuples"]))
-        except K.Refused:
-            return None
+    def root_frame(roots, versioning=None):
+        if not isinstance(roots, dict) or set(roots) - {"versioning"} != {"set_revision", "tuples"}:
+            raise K.Refused("root_frame_shape")
+        set_only = False
+        if "versioning" in roots:
+            fact = (versioning or {}).get(roots["versioning"])
+            if (not isinstance(fact, dict) or set(fact) != {"scheme", "set_revision"}
+                    or fact["scheme"] not in ("set_only", "per_grant") or fact["set_revision"] != roots["set_revision"]):
+                raise K.Refused("root_versioning_unverified", str(roots["versioning"]))
+            set_only = fact["scheme"] == "set_only"
+        return K.roots(roots["set_revision"], copy.deepcopy(roots["tuples"]), set_only=set_only)
 
     @classmethod
-    def covers_scope(cls, scope, context):
+    def covers_scope(cls, scope, context, versioning=None):
         level = scope["level"]
         if level == "everywhere":
             return True
@@ -1106,8 +1111,8 @@ class Policy:
             if qualifier in scope and context.get(qualifier) != scope[qualifier]:
                 return False
         if "roots" in scope:
-            bound = cls.root_frame(scope["roots"])
-            if bound is None or cls.root_frame(context.get("roots")) != bound:
+            bound = cls.root_frame(scope["roots"], versioning)
+            if context.get("roots") is None or cls.root_frame(context["roots"], versioning) != bound:
                 return False
         if level == "computer":
             return (scope["computer_kind"], scope["computer_id"]) == (context.get("computer_kind"), context.get("computer_id"))
@@ -1143,8 +1148,31 @@ class Policy:
             return accepted["action"], True
         return current, False
 
+    def scoped_rules(self, context, invocation):
+        scoped, unverified = [], []
+        for rule in self.rules:
+            if not rule.get("live", True):
+                continue
+            try:
+                if self.covers_scope(rule["scope"], context, self.versioning):
+                    scoped.append(rule)
+            except K.Refused:
+                if self.selector_matches(rule, invocation):
+                    unverified.append(rule)
+        return scoped, unverified
+
     def decide(self, context, invocation):
-        scoped = [rule for rule in self.rules if rule.get("live", True) and self.covers_scope(rule["scope"], context)]
+        scoped, unverified = self.scoped_rules(context, invocation)
+        result = self.decide_scoped(scoped, context, invocation)
+        if unverified:
+            denials = [rule for rule in unverified if rule["action"] == "deny"]
+            ceiling = "deny" if denials else "ask"
+            if self.LOOSENESS[result["decision"]] > self.LOOSENESS[ceiling]:
+                return {"decision": ceiling, "rule": (denials or unverified)[-1].get("id"), "layer": "unverified_roots",
+                        "visible": True}
+        return result
+
+    def decide_scoped(self, scoped, context, invocation):
         for rule in scoped:
             if rule.get("mappable", True) is False and rule.get("bounded", True) is False and rule["action"] == "deny":
                 return {"decision": "deny", "rule": rule.get("id"), "layer": "unbounded", "visible": True}
@@ -1345,9 +1373,70 @@ def check_policy(report, fx, base):
         for probe in case["probes"]:
             got = policy.decide(probe["context"], probe["invocation"])
             report.equal({k: got[k] for k in probe["expected"]}, probe["expected"], case["name"] + " " + probe["name"])
+    check_set_only_roots(report, owner)
     check_persona_cache(report, owner["persona"])
     check_revoke(report, fx, ef)
     check_levels(report, fx)
+
+
+def check_set_only_roots(report, owner):
+    case = next(case for case in owner["scope_cases"] if case["name"] == "Computer rule at a Host, Environment and roots")
+    rule = copy.deepcopy(case["rules"][0])
+    probe = next(probe for probe in case["probes"] if probe["name"] == "same Host, Environment and roots")
+    proof = {"owner-set-only": {"scheme": "set_only", "set_revision": "11"},
+             "owner-per-grant": {"scheme": "per_grant", "set_revision": "11"},
+             "owner-other-revision": {"scheme": "set_only", "set_revision": "12"}}
+
+    def set_only(roots, versioning="owner-set-only", revisions=None):
+        out = copy.deepcopy(roots)
+        for item in out["tuples"]:
+            item[6] = revisions
+        if versioning is not None:
+            out["versioning"] = versioning
+        return out
+
+    bound, current = rule["scope"]["roots"], probe["context"]["roots"]
+    for action, default, expected in (("deny", "allow", "deny"), ("allow", "ask", "allow")):
+        label = f"F3-9 set-only {action} rule under a {default} default"
+        scoped = dict(rule, action=action, scope=dict(rule["scope"], roots=set_only(bound)))
+        context = dict(probe["context"], roots=set_only(current))
+        invocation = probe["invocation"]
+        defaults = {invocation["name"]: default}
+        got = Policy([scoped], defaults=defaults, versioning=proof).decide(context, invocation)
+        report.equal([got["decision"], got["rule"], got["layer"]], [expected, rule["id"], "computer"],
+                     label + " matches under proved set-only versioning")
+        cold = structured_edition_parse(K.stored_bytes([scoped]).decode("utf-8"), "computer")
+        restarted = Policy(cold, defaults=defaults, versioning=copy.deepcopy(proof)).decide(dict(context, restarted=True), invocation)
+        report.equal([restarted["decision"], restarted["rule"], restarted["layer"]], [expected, rule["id"], "computer"],
+                     label + " still matches after restart")
+        reordered = dict(context, roots=dict(context["roots"], tuples=list(reversed(context["roots"]["tuples"]))))
+        report.equal(Policy([scoped], defaults=defaults, versioning=proof).decide(reordered, invocation)["decision"], expected,
+                     label + " ignores tuple order")
+        closed = "deny" if action == "deny" else "ask"
+        for name, rule_roots, context_roots, versioning in (
+                ("nulls with no versioning proof", set_only(bound, None), set_only(current, None), proof),
+                ("an unknown versioning authority", set_only(bound, "owner-unknown"), set_only(current, "owner-unknown"), proof),
+                ("a proof table without the authority", set_only(bound), set_only(current), {}),
+                ("per-grant versioning with null revisions", set_only(bound, "owner-per-grant"), set_only(current, "owner-per-grant"),
+                 proof),
+                ("set-only proof for another set revision", set_only(bound, "owner-other-revision"),
+                 set_only(current, "owner-other-revision"), proof),
+                ("set-only proof with per-grant revisions kept", set_only(bound, revisions="7"), set_only(current, revisions="7"), proof),
+                ("a current frame without its proof", set_only(bound), set_only(current, None), proof),
+                ("a bound frame without its proof", set_only(bound, None), set_only(current), proof)):
+            unverified = [dict(scoped, scope=dict(scoped["scope"], roots=rule_roots))]
+            loose = Policy(unverified, defaults={invocation["name"]: "allow"}, versioning=versioning)
+            decision = loose.decide(dict(context, roots=context_roots), invocation)
+            report.equal([decision["decision"], decision["layer"]], [closed, "unverified_roots"],
+                         f"{label}: {name} fails closed under an allow default")
+            strict = Policy(unverified, defaults=defaults, versioning=versioning).decide(dict(context, roots=context_roots), invocation)
+            report.equal(strict["decision"], closed, f"{label}: {name} never loosens the decision")
+        for name, changed in (("changed set revision", dict(set_only(current, "owner-other-revision"), set_revision="12")),
+                              ("missing second root", dict(set_only(current), tuples=set_only(current)["tuples"][:1]))):
+            decision = Policy([scoped], defaults=defaults, versioning=proof).decide(dict(context, roots=changed), invocation)
+            report.equal([decision["decision"], decision["rule"]], [default, None], f"{label}: {name} does not match")
+    per_grant = Policy([dict(rule, action="deny")], defaults={"bash": "allow"}).decide(probe["context"], probe["invocation"])
+    report.equal(per_grant["decision"], "deny", "F3-9 positive control: per-grant revisions still match without a versioning proof")
 
 
 def parse_guards(source, defaults, home):
