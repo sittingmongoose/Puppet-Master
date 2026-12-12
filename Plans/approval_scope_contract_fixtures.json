@@ -8633,7 +8633,12 @@
           "r": "R1",
           "n": "N1",
           "ro": "node_worker",
-          "rb": "none"
+          "rb": "none",
+          "l": "lane-001",
+          "pk": "package-001",
+          "sm": "seam-001",
+          "h": "H1",
+          "e": "E1"
         },
         "subject": [
           "effect.v1",
@@ -8642,10 +8647,10 @@
           "admit",
           [
             "executor.unit",
-            "unit:U1"
+            "unit:unit-001"
           ],
           null,
-          null,
+          "worktree-001",
           null,
           [
             "unit.dispatch",
@@ -8665,30 +8670,24 @@
                   "target",
                   [
                     "s",
-                    "unit:U1"
+                    "unit:unit-001"
                   ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.application:r.R1:ak.assistant__agent:a.A:n.N1:ro.node__worker:rb.none:f.unit.dispatch:sh.293b22b04f9087db88284c4e3380907dcf29b3db5c22efe679dda56c74a5faf8",
+        "wire": "v.1:k.application:h.H1:e.E1:r.R1:ak.assistant__agent:a.A:l.lane-001:pk.package-001:sm.seam-001:n.N1:ro.node__worker:rb.none:f.unit.dispatch:sh.d4c43de0624e08f139a7abea92575f5b3fbc5719587ed906eefc192c77b647ba",
         "subject_inapplicable": [
           "repo_id",
-          "worktree_id",
           "root_frame"
         ],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
-          "l": "l pk sm n ro",
-          "pk": "l pk sm n ro",
-          "sm": "l pk sm n ro",
           "ap": "rb ap ra eb ac",
           "ra": "rb ap ra eb ac",
           "eb": "rb ap ra eb ac",
@@ -8717,7 +8716,12 @@
           "r": "R1",
           "n": "N1",
           "ro": "node_worker",
-          "rb": "none"
+          "rb": "none",
+          "l": "lane-001",
+          "pk": "package-001",
+          "sm": "seam-001",
+          "h": "H1",
+          "e": "E1"
         },
         "subject": [
           "effect.v1",
@@ -8726,10 +8730,10 @@
           "admit",
           [
             "executor.unit",
-            "unit:U1"
+            "unit:unit-001"
           ],
           null,
-          null,
+          "worktree-001",
           null,
           [
             "unit.dispatch",
@@ -8749,30 +8753,24 @@
                   "target",
                   [
                     "s",
-                    "unit:U1"
+                    "unit:unit-001"
                   ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.application:rh.49f01eab3a01d7c1af090786e1cb3662d3d7b9bc9d44bea74eb29ae7570d0791",
+        "wire": "v.1:k.application:rh.56c2dd716bd32088664724930ef0b90f644053ff2c1fe3d10a65b8e000d485be",
         "subject_inapplicable": [
           "repo_id",
-          "worktree_id",
           "root_frame"
         ],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
-          "l": "l pk sm n ro",
-          "pk": "l pk sm n ro",
-          "sm": "l pk sm n ro",
           "ap": "rb ap ra eb ac",
           "ra": "rb ap ra eb ac",
           "eb": "rb ap ra eb ac",

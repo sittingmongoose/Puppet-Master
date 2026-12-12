@@ -3179,20 +3179,49 @@ def application_snapshot(full, digest, snapshot_id, thread_id):
             "storage_instance_id": "SI1", "server_id": "S1", "scope": workflow_scope("application"), "record": record}
 
 
+def unit_context_key(context):
+    return "execution_unit_context:" + hexed(context["run_id"], context["node_id"], context["attempt_id"])
+
+
+UNIT_APPLICABILITY = (("l", "lane_id"), ("pk", "package_id"), ("sm", "seam_id"))
+
+
+def unit_applicability_failure(full, subject, context, snapshot):
+    for code, field in UNIT_APPLICABILITY:
+        present = context.get(field) is not None
+        if present != (code in full) or (present and full[code] != context[field]):
+            return "applicability_mismatch"
+    if subject[6] != context.get("worktree_id"):
+        return "applicability_mismatch"
+    unit = "unit:" + context["execution_unit_id"]
+    fields = dict(subject[8][1][3]) if isinstance(subject[8], list) and subject[8][1][0] == "fields" else {}
+    if subject[4] != ["executor.unit", unit] or fields.get("target") != ["s", unit]:
+        return "unit_mismatch"
+    record = snapshot["record"]
+    for code, field in (("h", "execution_host_id"), ("e", "execution_environment_id")):
+        if record.get(field) != full.get(code):
+            return "location_mismatch"
+    return None
+
+
 def store_executor_unit(stores, context, snapshot):
-    stores["application"]["execution_unit:" + context["execution_unit_id"]] = K.stored_bytes(context)
+    stores["application"][unit_context_key(context)] = K.stored_bytes(context)
     if snapshot is not None:
         record = snapshot["record"]
         key = "permission_snapshot_record.application.v1:" + hexed(snapshot["storage_instance_id"], snapshot["server_id"],
                                                                     record["thread_id"], record["snapshot_id"])
         stores["application"][key] = K.stored_bytes(snapshot)
-    return "execution_unit:" + context["execution_unit_id"]
+    return unit_context_key(context)
 
 
 def recover_executor_unit(registry, inventory, stores, row, tier, key):
+    if key not in stores["application"]:
+        raise K.Refused("unit_missing", row["id"])
     context = json.loads(stores["application"][key])
     if owner_errors(registry, EXECUTOR_SCHEMA, "", context):
         raise K.Refused("owner_record_invalid", row["id"])
+    if unit_context_key(context) != key:
+        raise K.Refused("key_mismatch", row["id"])
     if context.get("project_id") is not None:
         raise K.Refused("project_linked_unit", row["id"])
     prefix = "permission_snapshot_record.application.v1:" + hexed("SI1", "S1") + ":"
@@ -3216,12 +3245,16 @@ def recover_executor_unit(registry, inventory, stores, row, tier, key):
     data = stores["content"].get(digest)
     if data is None:
         raise K.Refused("evidence_missing", row["id"])
-    full = json.loads(data)["map"]
+    evidence = json.loads(data)
+    full = evidence["map"]
     joined = {"r": context["run_id"], "n": context["node_id"], "ro": context["execution_role"],
               "rb": context["requested_account_binding"], "ak": context["operational_identity"]["identity_kind"],
               "a": context["operational_identity"]["identity_id"]}
     if any(full.get(code) != value for code, value in joined.items()):
         raise K.Refused("owner_join_mismatch", row["id"])
+    failure = unit_applicability_failure(full, evidence["subject"], context, snapshot)
+    if failure:
+        raise K.Refused(failure, row["id"])
     partition = tier_partition(row, tier)
     joins = recovered_joins(row["id"], tier, partition["scope"], partition["snapshot"], data, digest, context["approval_scope_key"])
     return resolve_companion(inventory, joins, row, tier)
@@ -3948,6 +3981,66 @@ def check_chat_request_binding(report, registry, inventory, chat, tier, stores, 
     report.ok("Q1" not in K.key(full)[2] and "request_id" not in json.dumps(full), label + " the request ID stays out of the key")
 
 
+def check_unit_applicability(report, fx, root, registry, unit, tier, vector):
+    inventory = fx["evidence_companions"]
+    label = f"AS-EC-10 {tier} F3-6"
+    capture = load_json(root, "Plans/executor_event_semantic_fixtures.json")["families"]["node.started"]["baseline"]["capture"][
+        "dependencies"]["execution_unit_context_ref-001"]["body"]
+    full, data, digest = evidence_object(inventory, unit, "application", vector)
+    key = K.key(full)[2]
+    context = executor_context(root, full, key, "PSA1")
+    snapshot = application_snapshot(full, digest, "PSA1", "T-admitting")
+    report.equal([full.get("l"), full.get("pk"), full.get("sm"), vector["subject"][6], vector["subject"][4][1]],
+                 [capture["lane_id"], capture["package_id"], capture["seam_id"], capture["worktree_id"], "unit:" + capture["execution_unit_id"]],
+                 label + " the key binds the capture's lane, package, seam, worktree and unit")
+    report.equal([full.get("h"), full.get("e")], [snapshot["record"]["execution_host_id"], snapshot["record"]["execution_environment_id"]],
+                 label + " the key binds the selecting snapshot's execution Host and Environment")
+
+    def outcome(changed_context, changed_snapshot=snapshot, use_data=data, use_digest=digest):
+        stores = {"project": {}, "application": {}, "content": {use_digest: use_data}}
+        stored = store_executor_unit(stores, changed_context, changed_snapshot)
+        return route_outcome(lambda: recover_executor_unit(registry, inventory, stores, unit, tier, stored))
+
+    report.equal(outcome(context), "resolved", label + " positive control: the capture's own unit resolves")
+    for name, changed, code in (
+            ("changed lane only", dict(context, lane_id="lane-002"), "applicability_mismatch"),
+            ("changed package only", dict(context, package_id="package-002"), "applicability_mismatch"),
+            ("changed seam only", dict(context, seam_id="seam-002"), "applicability_mismatch"),
+            ("changed worktree only", dict(context, worktree_id="worktree-002"), "applicability_mismatch"),
+            ("changed execution unit ID only", dict(context, execution_unit_id="unit-002"), "unit_mismatch"),
+            ("a lane the key does not carry", dict(context, lane_id=None), "applicability_mismatch")):
+        report.equal(outcome(changed), code, f"{label} {name} refuses")
+    moved = dict(snapshot, record=dict(snapshot["record"], execution_host_id="H2"))
+    report.equal(outcome(context, moved), "location_mismatch", label + " a selecting snapshot on another Host refuses")
+    stores = {"project": {}, "application": {}, "content": {digest: data}}
+    stored = store_executor_unit(stores, context, snapshot)
+    stores["application"][stored] = K.stored_bytes(dict(context, attempt_id="attempt_id-002"))
+    report.equal(route_outcome(lambda: recover_executor_unit(registry, inventory, stores, unit, tier, stored)), "key_mismatch",
+                 label + " a unit record whose attempt differs from its run, node and attempt key refuses")
+    report.equal(route_outcome(lambda: recover_executor_unit(registry, inventory, stores, unit, tier,
+                                                             unit_context_key(dict(context, attempt_id="attempt_id-003")))),
+                 "unit_missing", label + " another attempt's key finds no unit")
+    absent = copy.deepcopy(vector)
+    for code in ("l", "pk", "sm"):
+        absent["record"].pop(code)
+        absent["inapplicable"][code] = "l pk sm n ro"
+    absent["subject"][6] = None
+    absent["subject_inapplicable"] = sorted(set(absent["subject_inapplicable"]) | {"worktree_id"})
+    report.equal(admit_record(fx["admission"]["producers"], unit, absent["record"], absent["inapplicable"],
+                              member_dictionary(unit_text(root, PERMISSIONS, inventory["permissions_unit"]))),
+                 list(absent["record"]) + ["sh"], label + " an honestly absent lane, package, seam and worktree admits")
+    afull, adata, adigest = evidence_object(inventory, unit, "application", absent)
+    bare = {name: value for name, value in executor_context(root, afull, K.key(afull)[2], "PSA1").items()
+            if name not in ("lane_id", "package_id", "seam_id", "worktree_id")}
+    report.equal(owner_errors(registry, EXECUTOR_SCHEMA, "", bare), [], label + " a unit context without lane, package, seam or worktree is valid")
+    absent_snapshot = application_snapshot(afull, adigest, "PSA1", "T-admitting")
+    report.equal(outcome(bare, absent_snapshot, adata, adigest), "resolved", label + " an honestly absent capture resolves")
+    report.equal(outcome(dict(bare, lane_id="lane-001"), absent_snapshot, adata, adigest), "applicability_mismatch",
+                 label + " a capture with a lane the honestly absent key lacks refuses")
+    report.equal(outcome(context, absent_snapshot, adata, adigest), "applicability_mismatch",
+                 label + " the full capture against the honestly absent key refuses")
+
+
 def check_owner_record_routes(report, fx, root):
     inventory = fx["evidence_companions"]
     rows = {row["id"]: row for row in inventory["registrations"]}
@@ -4040,6 +4133,7 @@ def check_owner_record_routes(report, fx, root):
             moved_key = store_executor_unit(moved, changed_context, changed_snapshot)
             report.equal(route_outcome(lambda: recover_executor_unit(registry, inventory, moved, unit, tier, moved_key)), code,
                          f"AS-EC-10 {tier} {label} refuses")
+        check_unit_applicability(report, fx, root, registry, unit, tier, vector)
         with_s = dict(vector["record"], s="P")
         report.refused(lambda: admit_record(fx["admission"]["producers"], unit, with_s, vector.get("inapplicable"),
                                             member_dictionary(unit_text(root, PERMISSIONS, inventory["permissions_unit"]))),
