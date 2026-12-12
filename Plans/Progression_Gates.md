@@ -3762,3 +3762,160 @@ owner_hints:
   - Plans/Decision_Policy.md
   - Plans/assistant-chat-design.md
 ```
+
+## Build practices addendum (DL-2615, 2026-12-02)
+
+DL-2615 makes the build practices defaults for what Puppet Master builds in a user's project. This addendum defines the gate for walls, independent replay, the diff audit, comments and documents, and evidence for blocking findings. It creates no WorkNodes, NodeSeeds or build tasks.
+
+### PG-062 - User-project build practice gate
+
+```yaml
+plan_unit_id: PG-062
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Progression_Gates.md
+canonical_text: >-
+  The Verifier runs this gate on work Puppet Master builds for a user, within PG-017's scope boundary. Checks 1, 3,
+  4 and 5 govern the applicable WorkNode's completion. The diff audit runs before the Verifier accepts TestRunReceipts
+  for the change. Check 2 applies when the feature's PWIZ-114 journey crosses more than one compiled WorkNode. It runs on the joined
+  build before the feature is marked done. The WorkNode selected under Plans/Plan_To_Node_Compilation.md
+  carries the journey binding and its evidence. Evaluate the replay's PASS or non-pass at feature completion only.
+  Each individual WorkNode can finish from its own checks independently of that replay. When compilation merges
+  the journey into one WorkNode, check 2 is inapplicable and the journey remains an accepted check of that
+  WorkNode, with its assertions unchanged, counts for that WorkNode's completion and needs no separate replay. Use EP-101, EP-104 and EP-106
+  for the existing verification
+  handoff. Its result is available to package, seam and lane progression (PG-021, PG-022 and PG-023). The
+  feature-seam overseer still judges cross-package integration. GATE-005 (PG-028) still owns completion evidence,
+  GATE-010 (PG-031) still owns wiring validation, and GATE-011 (PG-033) still owns traceability. A green repo-local
+  run-gates result supplies no result for this gate.
+
+  The gate records a separate machine-readable state for each of its five checks, with the evidence or the reason
+  the plan makes that part inapplicable. The Verifier applies PG-018: only PASS allows normal progression. The
+  wall check can pass as inapplicable when the Verifier confirms the plan declines the layout. At feature
+  completion, check 2 can pass as inapplicable only when the accepted compile places the feature, or its journey,
+  in one WorkNode, where a former journey is an ordinary check of that unit. A feature spanning multiple compiled
+  WorkNodes needs its required journey and, while that journey crosses more than one compiled WorkNode, its
+  joined-build replay. If either is missing, check 2 stays non-passing for that feature. A sibling that does not carry the binding can record replay as inapplicable for its own WorkNode.
+  The Verifier records each reason for inapplicability. This records no test run. An applicable check that could
+  not run remains a blocking non-pass for normal progression.
+
+  1. Wall check. Apply PWIZ-118's recorded layout, limited to new and touched features in an existing project. The
+  shared place holds only types and contracts and imports neither side, and both sides may import it. An import
+  into the shared place from either side fails. An import straight across the wall fails, direct or passed along
+  through a re-export, types included. Each failure names the right owner. A unit that needs something across the
+  wall goes through the shared place or asks at run time; the plan records that decision and its reason, and the
+  record grants no import.
+  Each wall check ships with the failing example and legal neighbour the plan names. For each action the plan
+  says runs away from the part that draws, drive it and observe where its handler ran: a handler placed on the
+  drawing part on purpose fails, and an allowed call across the wall still passes. Where features are found by
+  reserved file names, a missing piece or a name used twice fails the build with a message. A hot-path file fails
+  on the slow things the plan's check bans there. Check the single writer for each piece of saved or shared state. When the project has earlier saved data or
+  a prior persisted format, load that data or a representative prior-format fixture and record the result. When none
+  exists, record that reason for this compatibility check and continue the applicable wall checks. A handful of scripts or simple command-line tool for which the plan declines the layout gets no wall
+  machinery.
+
+  2. Independent replay. Run PWIZ-125's independent replay on the single WorkNode that carries the PWIZ-114
+  feature journey's compiled check binding under Plans/Plan_To_Node_Compilation.md. A fresh Verifier session that
+  built none of the feature's units runs it on that WorkNode's final build after the builders finish and the
+  completed outputs of all sibling WorkNodes of that feature are joined. It runs before the final review's reviewers
+  read, again after any later change to that build, and whenever the final review starts over, even on the same
+  commit. The TestRunReceipt identifies the journey check, the final build by its commit, or by the fixed identity PWIZ-128 gives a project not under Git, and every joined sibling
+  output. A replay of an earlier build or an earlier review supplies no pass. Cover the plan's relevant roles, failure paths, retries
+  and timing, or the journey's own action, result and second look when the plan names none. The feature summary records when the fresh session used the same model because only one model was
+  available. Author self-checks and green unit checks alone cannot pass. If a required capability is truly absent,
+  record ATS-004's test capability blocker and the non-terminal blocked result under ATS-027, and keep both for
+  normal progression. An exact ATS-005 exception, as PWIZ-117 and PWIZ-125 specify, may settle the affected work
+  only through the owning exception path once the rest of the work is done, with EP-1120 for a Goal-bound
+  Workflow, and supplies no passing receipt, passing replay or ordinary verified transition.
+
+  3. Diff audit. Deterministically check every builder change before accepting test receipts. Fail an edit to a
+  protected test harness or helper, meaning a file the plan names that PWIZ-124's accepted checks run through, an
+  assertion weakened or skipped, an error check disabled, or a new silencing switch. A lint suppression, type-checker
+  ignore, compiler warning allowance, test skip or expected-failure marker is a silencing switch; a formatter switch
+  is not. A planned change of this kind passes only when the frozen plan names the change, its affected check
+  and its place under PWIZ-119. The PWIZ-124 session that accepts checks must be independent of the builder
+  and approve the change before the build. For a planned silencing switch, also match the unit's named line or
+  setting to the frozen entry for its file or path and scope. A change the plan named that this session did not
+  approve still fails. If a listed
+  silencing switch is refused before the build, remove it from the unit through a successor version under PWIZ-119
+  before building the unit and fix the code. If a switch asked for during the build is refused, remove the line and
+  fix the code. A change asked for during the build passes only when the session that accepts checks under PWIZ-124,
+  not the builder, accepts the exact change
+  before receipts are accepted, and the receipt records who accepted it. Any change to what an accepted check
+  proves, including through its harness or helper, goes through that acceptance again. A silencing switch also
+  needs that session's decision that the rule it silences is faulty, pedantic or style-only at that place. For a
+  planned switch the decision is made where the plan's checks are accepted, and the plan says why the rule is wrong
+  there. Naming a switch alone admits nothing, and a switch that hides a real fault, such as an unawaited save, is
+  refused. A during-build approval is recorded with its unit and the feature's summary, and the frozen list stays
+  unchanged. Bound rule fixtures keep ATS-401's protection. The Verifier consumes the existing successor-plan route
+  for that fixture. Changes that leave
+  the checks intact pass.
+
+  4. Comment and document check. Judge what the build adds to the user's project under PWIZ-121 and SSYS-078. In
+  the default mode apply the kept kinds, with no public API doc comment kept. A legal or license header stays whole,
+  and a one-line copyright notice is a legal header. A comment on behaviour forced by an outside dependency,
+  platform, vendor or protocol, or an issue or RFC link explaining a constraint, stays only when it carries an http
+  or https link to a source outside the project's repository, and only the sentence that carries the link stays.
+  The project's own files, issues and pull requests are not outside sources. A second sentence beside a linked
+  comment is an ordinary comment, and a surprise in the project's own code is never a kept kind. Tool-read lines,
+  such as a formatter switch, text the program prints and strings are not comments. A file the comment check cannot
+  read is recorded as not checked, never as clean, and the check does not pass. In the published-API mode, also allow doc comments
+  that define a public function's API contract, only inside the project's declared published-API paths. In off mode
+  skip the comment inspection for that project. The document check and the diff audit, including silencing
+  switches, apply in all three modes. Leave the user's
+  pre-existing comments alone unless the work order asks for cleanup. A requested cleanup passes only when a listing
+  of the whole scope the user asked to clean shows nothing more to remove and no code file in that scope is left
+  unchecked or skipped. Fail a change that adds a document file its
+  unit does not name under PWIZ-121. A unit names only feature-map entries and driver files under PWIZ-117 and
+  ATS-402 and documents the user's request asks for as part of the product, never Puppet Master's own planning and
+  run records.
+
+  5. Evidence presence. Before an Auditor finding can block or start a repair loop, check that it carries one of
+  MS-200's three evidence kinds. Exclude a claim without evidence from blocking and repair. This check passes when
+  unsupported claims have been excluded from blocking and repair. The role that accepts findings into the repair loop
+  decides whether the evidence shows the claimed consequence, as MS-200 specifies.
+gui_related: false
+gui_classification_reason: The gate produces machine-readable verification evidence and defines no visual surface.
+depends_on: ["DL-2615", "PG-017", "PG-018", "PG-021", "PG-022", "PG-023", "PG-028", "PG-031", "PG-033", "PWIZ-114", "PWIZ-117", "PWIZ-118", "PWIZ-119", "PWIZ-121", "PWIZ-123", "PWIZ-125", "PWIZ-126", "ATS-004", "ATS-005", "ATS-027", "ATS-401", "SSYS-078", "EP-1120", "PWIZ-124", "PWIZ-128"]
+unblocks: []
+acceptance_criteria:
+  - "Register a second app feature through the framework route, or through reserved names in a fixture with no framework route. The wall evidence passes an import from the shared place, fails direct and re-exported cross-wall imports of values and types and an import into the shared place from either side, and names the owner in each failure. Each wall check has a failing example and a legal neighbour."
+  - "Drive the same heavy action with its handler on the drawing thread and on the allowed worker. Its wall evidence fails the first run and passes the second. Verify one writer per piece of saved or shared state and read old saved data, or a representative prior-format fixture, through the build. In a new product with no earlier data, the evidence records why that comparison does not apply."
+  - "Run the gate on a simple CLI whose plan declines the layout and on an existing app with an untouched legacy feature. The wall evidence gives the CLI's reason and shows no wall machinery was added, and confines the existing-app check to new and touched features."
+  - "Join two separately green units with a broken integration. The independent replay catches the break on the joined build and keeps the feature open while both units keep their own results, including a re-open and a two-client case that reads the expected state on the second client and detects wrong routing, stale state or duplicate effects."
+  - "Before enabling independent replay by default, demonstrate both paths in an ordinary user project. With one model, run the journey in a fresh session after the build and verify the feature summary identifies the same model. Remove a required capability and verify the ATS-004 blocker and non-pass. An ATS-005 verification exception never produces a passing receipt or passing replay."
+  - "Submit new lint-off, test-skip and expected-failure lines, a weakened assertion, a disabled error check and a protected helper edit. The diff audit rejects each before accepting receipts. It fails a switch the plan named that the check-accepting session did not approve, refuses a named switch that hides an unawaited save, does not flag a formatter switch, accepts a switch whose silenced rule the check-accepting session judged faulty, pedantic or style-only at that place, in the frozen plan or during the build with that session's identity recorded, and accepts ordinary code changes that leave checks intact. A switch added during the build without non-builder approval fails."
+  - "Run a normal build with a planted disallowed comment and a notes file its unit does not name. Check both failures, then check the clean build, a requested README or plan export its unit names and the named feature-map and driver files. Each allowed file passes. Confirm pre-existing comments are left alone and the stored plan remains available."
+  - "On work bound to the default rule, add a constraint comment linking an outside RFC, one linking the project's own issue, a one-line copyright notice and an unnamed notes file. The gate keeps the RFC sentence and the copyright notice and rejects the own-issue comment and notes file. Set the project rule to off and repeat the same changes on work bound to that choice. Observe the Verifier skip comment inspection, reject the notes file in the document check and run the diff audit."
+  - "Give the gate a blocking claim without evidence on an otherwise clean candidate. Check that no repair begins, check 5 records PASS and the candidate progresses. Give it a claim with an unrelated command result and verify that the presence check lets the judge examine it and the MS-200 judge rejects it. With a clean audited change, verify no blocking finding is produced."
+  - "Observe the five machine-readable states for a passing candidate and a candidate with an applicable non-PASS check. The Verifier progresses the first and blocks the second while preserving that check's state."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: progression_gate_drift
+reasoning_tier: high
+context_scope: progression_gates
+implementation_surfaces: ["Plans/Progression_Gates.md"]
+node_compile_hint: {mode: constraint, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "Plans/Decision_Log.md#DL-2615"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A items A4, A6, A7, A11 and A8"
+  - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
+preserved_exact_tokens:
+  - "PASS"
+  - "TestRunReceipts"
+  - "joined build"
+  - "legal neighbour"
+  - "test capability blocker"
+  - "blocked"
+  - "silencing switch"
+  - "published-API paths"
+  - "Evidence presence"
+negative_constraints:
+  - "Do not count a required replay that did not run as passed."
+  - "Do not use a builder's own run as the independent replay."
+  - "Do not accept a builder's self-approval for a diff-audit exception."
+  - "Do not let an unsupported Auditor claim block or start repair."
+owner_hints: ["Plans/Progression_Gates.md", "Plans/Executor_Protocol.md", "Plans/Automated_Testing_System.md", "Plans/Models_System.md", "Plans/Settings_System.md"]
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Progression_Gates.md#PG-017, ContractName:Plans/Progression_Gates.md#PG-018, ContractName:Plans/Progression_Gates.md#PG-021, ContractName:Plans/Progression_Gates.md#PG-022, ContractName:Plans/Progression_Gates.md#PG-023, ContractName:Plans/Progression_Gates.md#PG-028, ContractName:Plans/Progression_Gates.md#PG-031, ContractName:Plans/Progression_Gates.md#PG-033, ContractName:Plans/Progression_Gates.md#GATE-005, ContractName:Plans/Progression_Gates.md#GATE-010, ContractName:Plans/Progression_Gates.md#GATE-011, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-114, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Planning_Wizard.md#PWIZ-123, ContractName:Plans/Planning_Wizard.md#PWIZ-125, ContractName:Plans/Planning_Wizard.md#PWIZ-126, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-401, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Models_System.md#MS-200, ContractName:Plans/Settings_System.md#SSYS-078, ContractName:Plans/Executor_Protocol.md#EP-1120, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-128
