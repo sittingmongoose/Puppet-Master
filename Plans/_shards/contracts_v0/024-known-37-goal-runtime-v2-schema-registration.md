@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L8836-L22824
+Source lines: L8836-L22825
 
-Source SHA256: `d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb`
+Source SHA256: `892a9878ab669ff1fa69fe0346050f55ae9976f35a86cf294f71fa1b65aee515`
 
 ---
 
@@ -11981,7 +11981,7 @@ split_recommended: false
 depends_on: [CV-241]
 unblocks: [CV-249, CV-255]
 acceptance_criteria:
-  - "blocked_reason_code preserves all listed values, including permission_denied, user_declined, headless_ask_denied, filesafe_blocked, external_side_effect_blocked, network_blocked_by_policy, host_unreachable, host_untrusted, replan_required, waiting_approval, clarification_blocked, worktree_conflict, dirty_worktree, plugin_hook_blocked, validation_blocked, and remediation_ceiling_exceeded."
+  - "blocked_reason_code preserves all listed values, including permission_denied, auth_required, user_declined, headless_ask_denied, filesafe_blocked, external_side_effect_blocked, network_blocked_by_policy, host_unreachable, host_untrusted, replan_required, waiting_approval, clarification_blocked, worktree_conflict, dirty_worktree, plugin_hook_blocked, validation_blocked, and remediation_ceiling_exceeded."
   - "Consumers do not replace the enum with shorter local lists."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -11999,6 +11999,7 @@ source_lineage:
 preserved_exact_tokens:
   - "`blocked_reason_code`"
   - "`permission_denied`"
+  - "`auth_required`"
   - "`user_declined`"
   - "`headless_ask_denied`"
   - "`filesafe_blocked`"
