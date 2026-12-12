@@ -167131,7 +167131,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-12T03:40:50Z",
+  "generated_at_utc": "2026-12-12T03:44:51Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -303653,8 +303653,8 @@
       "source_location": {
         "heading": "SP-1110 - Original goal_run.stopped operation custody and reference route",
         "heading_level": 3,
-        "heading_line": 57613,
-        "line": 57615,
+        "heading_line": 57619,
+        "line": 57621,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303670,8 +303670,8 @@
       "source_location": {
         "heading": "SP-1111 - Original goal_run.blocked operation custody and reference route",
         "heading_level": 3,
-        "heading_line": 57679,
-        "line": 57681,
+        "heading_line": 57685,
+        "line": 57687,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303687,8 +303687,8 @@
       "source_location": {
         "heading": "SP-1112 - Concrete fresh stop/block projection and checkpoint",
         "heading_level": 3,
-        "heading_line": 57745,
-        "line": 57747,
+        "heading_line": 57751,
+        "line": 57753,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303721,8 +303721,8 @@
       "source_location": {
         "heading": "SP-1120 - Original blocked lifecycle source custody and resolver",
         "heading_level": 3,
-        "heading_line": 57814,
-        "line": 57816,
+        "heading_line": 57820,
+        "line": 57822,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303738,8 +303738,8 @@
       "source_location": {
         "heading": "SP-1121 - Original completed lifecycle source custody and resolver",
         "heading_level": 3,
-        "heading_line": 57956,
-        "line": 57958,
+        "heading_line": 57962,
+        "line": 57964,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303755,8 +303755,8 @@
       "source_location": {
         "heading": "SP-1122 - Original exception lifecycle source custody and resolver",
         "heading_level": 3,
-        "heading_line": 58098,
-        "line": 58100,
+        "heading_line": 58104,
+        "line": 58106,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303789,8 +303789,8 @@
       "source_location": {
         "heading": "SP-1130 - Goal update approval original custody",
         "heading_level": 3,
-        "heading_line": 58739,
-        "line": 58741,
+        "heading_line": 58745,
+        "line": 58747,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303806,8 +303806,8 @@
       "source_location": {
         "heading": "SP-1131 - Goal cancellation unenrolled binding and old Stop migration",
         "heading_level": 3,
-        "heading_line": 58794,
-        "line": 58796,
+        "heading_line": 58800,
+        "line": 58802,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303823,8 +303823,8 @@
       "source_location": {
         "heading": "SP-1132 - goal.updated original custody and oracle boundary adoption",
         "heading_level": 3,
-        "heading_line": 58857,
-        "line": 58859,
+        "heading_line": 58863,
+        "line": 58865,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303840,8 +303840,8 @@
       "source_location": {
         "heading": "SP-1133 - goal.cancelled original custody and oracle boundary adoption",
         "heading_level": 3,
-        "heading_line": 58912,
-        "line": 58914,
+        "heading_line": 58918,
+        "line": 58920,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303857,8 +303857,8 @@
       "source_location": {
         "heading": "SP-1134 - goal_run.started original custody and oracle boundary adoption",
         "heading_level": 3,
-        "heading_line": 58967,
-        "line": 58969,
+        "heading_line": 58973,
+        "line": 58975,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303874,8 +303874,8 @@
       "source_location": {
         "heading": "SP-1135 - goal_run.cancelled original custody and oracle boundary adoption",
         "heading_level": 3,
-        "heading_line": 59027,
-        "line": 59029,
+        "heading_line": 59033,
+        "line": 59035,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303891,8 +303891,8 @@
       "source_location": {
         "heading": "SP-1136 - goal_run.certified original custody and oracle boundary adoption",
         "heading_level": 3,
-        "heading_line": 59083,
-        "line": 59085,
+        "heading_line": 59089,
+        "line": 59091,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303908,8 +303908,8 @@
       "source_location": {
         "heading": "SP-1138 - Explicitly selected GoalRun projection reference successors",
         "heading_level": 3,
-        "heading_line": 59139,
-        "line": 59141,
+        "heading_line": 59145,
+        "line": 59147,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303925,8 +303925,8 @@
       "source_location": {
         "heading": "SP-1139 - Certified projection bounded reference physical edition",
         "heading_level": 3,
-        "heading_line": 59198,
-        "line": 59200,
+        "heading_line": 59204,
+        "line": 59206,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303959,8 +303959,8 @@
       "source_location": {
         "heading": "SP-1140 - goal.child_status_changed complete original reader and disclosure boundaries",
         "heading_level": 3,
-        "heading_line": 58257,
-        "line": 58259,
+        "heading_line": 58263,
+        "line": 58265,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303976,8 +303976,8 @@
       "source_location": {
         "heading": "SP-1141 - goal.degraded complete original reader and disclosure boundaries",
         "heading_level": 3,
-        "heading_line": 58305,
-        "line": 58307,
+        "heading_line": 58311,
+        "line": 58313,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -303993,8 +303993,8 @@
       "source_location": {
         "heading": "SP-1142 - goal.scheduled complete original reader and disclosure boundaries",
         "heading_level": 3,
-        "heading_line": 58353,
-        "line": 58355,
+        "heading_line": 58359,
+        "line": 58361,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304010,8 +304010,8 @@
       "source_location": {
         "heading": "SP-1143 - goal.progressed complete original reader and disclosure boundaries",
         "heading_level": 3,
-        "heading_line": 58401,
-        "line": 58403,
+        "heading_line": 58407,
+        "line": 58409,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304027,8 +304027,8 @@
       "source_location": {
         "heading": "SP-1144 - goal.replanned complete original reader and disclosure boundaries",
         "heading_level": 3,
-        "heading_line": 58449,
-        "line": 58451,
+        "heading_line": 58455,
+        "line": 58457,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304044,8 +304044,8 @@
       "source_location": {
         "heading": "SP-1145 - goal.stopped complete original reader and disclosure boundaries",
         "heading_level": 3,
-        "heading_line": 58497,
-        "line": 58499,
+        "heading_line": 58503,
+        "line": 58505,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304061,8 +304061,8 @@
       "source_location": {
         "heading": "SP-1146 - goal.verification_decided complete original reader and disclosure boundaries",
         "heading_level": 3,
-        "heading_line": 58545,
-        "line": 58547,
+        "heading_line": 58551,
+        "line": 58553,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304078,8 +304078,8 @@
       "source_location": {
         "heading": "SP-1147 - goal.evidence_captured complete original reader and disclosure boundaries",
         "heading_level": 3,
-        "heading_line": 58593,
-        "line": 58595,
+        "heading_line": 58599,
+        "line": 58601,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304095,8 +304095,8 @@
       "source_location": {
         "heading": "SP-1148 - goal.receipt_recorded complete original reader and disclosure boundaries",
         "heading_level": 3,
-        "heading_line": 58641,
-        "line": 58643,
+        "heading_line": 58647,
+        "line": 58649,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304112,8 +304112,8 @@
       "source_location": {
         "heading": "SP-1149 - goal.tool_check_recorded complete original reader and disclosure boundaries",
         "heading_level": 3,
-        "heading_line": 58689,
-        "line": 58691,
+        "heading_line": 58695,
+        "line": 58697,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304231,8 +304231,8 @@
       "source_location": {
         "heading": "SP-1200 - forge.api.compatibility_changed prepared contract",
         "heading_level": 3,
-        "heading_line": 59257,
-        "line": 59259,
+        "heading_line": 59263,
+        "line": 59265,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304248,8 +304248,8 @@
       "source_location": {
         "heading": "SP-1201 - forge.connection.capabilities_changed prepared contract",
         "heading_level": 3,
-        "heading_line": 59449,
-        "line": 59451,
+        "heading_line": 59455,
+        "line": 59457,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304265,8 +304265,8 @@
       "source_location": {
         "heading": "SP-1202 - forge.connection.reauthorized prepared contract",
         "heading_level": 3,
-        "heading_line": 59642,
-        "line": 59644,
+        "heading_line": 59648,
+        "line": 59650,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304282,8 +304282,8 @@
       "source_location": {
         "heading": "SP-1203 - forge.connection.validated prepared contract",
         "heading_level": 3,
-        "heading_line": 59834,
-        "line": 59836,
+        "heading_line": 59840,
+        "line": 59842,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304299,8 +304299,8 @@
       "source_location": {
         "heading": "SP-1204 - forge.mirror.connected prepared contract",
         "heading_level": 3,
-        "heading_line": 60024,
-        "line": 60026,
+        "heading_line": 60030,
+        "line": 60032,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304316,8 +304316,8 @@
       "source_location": {
         "heading": "SP-1205 - forge.mirror.degraded prepared contract",
         "heading_level": 3,
-        "heading_line": 60214,
-        "line": 60216,
+        "heading_line": 60220,
+        "line": 60222,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304333,8 +304333,8 @@
       "source_location": {
         "heading": "SP-1206 - forge.mirror.detached prepared contract",
         "heading_level": 3,
-        "heading_line": 60404,
-        "line": 60406,
+        "heading_line": 60410,
+        "line": 60412,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304350,8 +304350,8 @@
       "source_location": {
         "heading": "SP-1207 - forge.mirror.status_changed prepared contract",
         "heading_level": 3,
-        "heading_line": 60594,
-        "line": 60596,
+        "heading_line": 60600,
+        "line": 60602,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304367,8 +304367,8 @@
       "source_location": {
         "heading": "SP-1208 - forge.mirror.sync_completed prepared contract",
         "heading_level": 3,
-        "heading_line": 60785,
-        "line": 60787,
+        "heading_line": 60791,
+        "line": 60793,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304384,8 +304384,8 @@
       "source_location": {
         "heading": "SP-1209 - forge.mirror.sync_started prepared contract",
         "heading_level": 3,
-        "heading_line": 60976,
-        "line": 60978,
+        "heading_line": 60982,
+        "line": 60984,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304418,8 +304418,8 @@
       "source_location": {
         "heading": "SP-1210 - forge.pipeline.cancelled prepared contract",
         "heading_level": 3,
-        "heading_line": 61166,
-        "line": 61168,
+        "heading_line": 61172,
+        "line": 61174,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304435,8 +304435,8 @@
       "source_location": {
         "heading": "SP-1211 - forge.pipeline.completed prepared contract",
         "heading_level": 3,
-        "heading_line": 61356,
-        "line": 61358,
+        "heading_line": 61362,
+        "line": 61364,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304452,8 +304452,8 @@
       "source_location": {
         "heading": "SP-1212 - forge.pipeline.retried prepared contract",
         "heading_level": 3,
-        "heading_line": 61546,
-        "line": 61548,
+        "heading_line": 61552,
+        "line": 61554,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304469,8 +304469,8 @@
       "source_location": {
         "heading": "SP-1213 - forge.pipeline.started prepared contract",
         "heading_level": 3,
-        "heading_line": 61736,
-        "line": 61738,
+        "heading_line": 61742,
+        "line": 61744,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304486,8 +304486,8 @@
       "source_location": {
         "heading": "SP-1214 - forge.repository.authority_changed prepared contract",
         "heading_level": 3,
-        "heading_line": 61926,
-        "line": 61928,
+        "heading_line": 61932,
+        "line": 61934,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304503,8 +304503,8 @@
       "source_location": {
         "heading": "SP-1215 - forge.repository.created prepared contract",
         "heading_level": 3,
-        "heading_line": 62118,
-        "line": 62120,
+        "heading_line": 62124,
+        "line": 62126,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304520,8 +304520,8 @@
       "source_location": {
         "heading": "SP-1216 - forge.repository.discovered prepared contract",
         "heading_level": 3,
-        "heading_line": 62308,
-        "line": 62310,
+        "heading_line": 62314,
+        "line": 62316,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304537,8 +304537,8 @@
       "source_location": {
         "heading": "SP-1217 - forge.repository.eligibility_changed prepared contract",
         "heading_level": 3,
-        "heading_line": 62499,
-        "line": 62501,
+        "heading_line": 62505,
+        "line": 62507,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304554,8 +304554,8 @@
       "source_location": {
         "heading": "SP-1218 - forge.review.approved prepared contract",
         "heading_level": 3,
-        "heading_line": 62693,
-        "line": 62695,
+        "heading_line": 62699,
+        "line": 62701,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304571,8 +304571,8 @@
       "source_location": {
         "heading": "SP-1219 - forge.review.changes_requested prepared contract",
         "heading_level": 3,
-        "heading_line": 62895,
-        "line": 62897,
+        "heading_line": 62901,
+        "line": 62903,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304605,8 +304605,8 @@
       "source_location": {
         "heading": "SP-1220 - forge.review.closed prepared contract",
         "heading_level": 3,
-        "heading_line": 63098,
-        "line": 63100,
+        "heading_line": 63104,
+        "line": 63106,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304622,8 +304622,8 @@
       "source_location": {
         "heading": "SP-1221 - forge.review.created prepared contract",
         "heading_level": 3,
-        "heading_line": 63288,
-        "line": 63290,
+        "heading_line": 63294,
+        "line": 63296,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304639,8 +304639,8 @@
       "source_location": {
         "heading": "SP-1222 - forge.review.marked_ready prepared contract",
         "heading_level": 3,
-        "heading_line": 63478,
-        "line": 63480,
+        "heading_line": 63484,
+        "line": 63486,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304656,8 +304656,8 @@
       "source_location": {
         "heading": "SP-1223 - forge.review.merged prepared contract",
         "heading_level": 3,
-        "heading_line": 63668,
-        "line": 63670,
+        "heading_line": 63674,
+        "line": 63676,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304673,8 +304673,8 @@
       "source_location": {
         "heading": "SP-1224 - forge.review.reopened prepared contract",
         "heading_level": 3,
-        "heading_line": 63858,
-        "line": 63860,
+        "heading_line": 63864,
+        "line": 63866,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304690,8 +304690,8 @@
       "source_location": {
         "heading": "SP-1225 - forge.review.thread.reopened prepared contract",
         "heading_level": 3,
-        "heading_line": 64048,
-        "line": 64050,
+        "heading_line": 64054,
+        "line": 64056,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304707,8 +304707,8 @@
       "source_location": {
         "heading": "SP-1226 - forge.review.thread.replied prepared contract",
         "heading_level": 3,
-        "heading_line": 64239,
-        "line": 64241,
+        "heading_line": 64245,
+        "line": 64247,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304724,8 +304724,8 @@
       "source_location": {
         "heading": "SP-1227 - forge.review.thread.resolved prepared contract",
         "heading_level": 3,
-        "heading_line": 64430,
-        "line": 64432,
+        "heading_line": 64436,
+        "line": 64438,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304741,8 +304741,8 @@
       "source_location": {
         "heading": "SP-1228 - forge.review.updated prepared contract",
         "heading_level": 3,
-        "heading_line": 64621,
-        "line": 64623,
+        "heading_line": 64627,
+        "line": 64629,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304758,8 +304758,8 @@
       "source_location": {
         "heading": "SP-1229 - forge.review.version_created prepared contract",
         "heading_level": 3,
-        "heading_line": 64811,
-        "line": 64813,
+        "heading_line": 64817,
+        "line": 64819,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304792,8 +304792,8 @@
       "source_location": {
         "heading": "SP-1230 - forge.webhook.delivery_failed prepared contract",
         "heading_level": 3,
-        "heading_line": 65002,
-        "line": 65004,
+        "heading_line": 65008,
+        "line": 65010,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304809,8 +304809,8 @@
       "source_location": {
         "heading": "SP-1231 - forge.webhook.delivery_recovered prepared contract",
         "heading_level": 3,
-        "heading_line": 65194,
-        "line": 65196,
+        "heading_line": 65200,
+        "line": 65202,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304826,8 +304826,8 @@
       "source_location": {
         "heading": "SP-1232 - forge.webhook.received prepared contract",
         "heading_level": 3,
-        "heading_line": 65387,
-        "line": 65389,
+        "heading_line": 65393,
+        "line": 65395,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304843,8 +304843,8 @@
       "source_location": {
         "heading": "SP-1233 - forge.webhook.redelivery_queued prepared contract",
         "heading_level": 3,
-        "heading_line": 65577,
-        "line": 65579,
+        "heading_line": 65583,
+        "line": 65585,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304860,8 +304860,8 @@
       "source_location": {
         "heading": "SP-1234 - forge.webhook.rejected prepared contract",
         "heading_level": 3,
-        "heading_line": 65769,
-        "line": 65771,
+        "heading_line": 65775,
+        "line": 65777,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304911,8 +304911,8 @@
       "source_location": {
         "heading": "SP-1250 — source_control.backend.detected source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 65963,
-        "line": 65965,
+        "heading_line": 65969,
+        "line": 65971,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304928,8 +304928,8 @@
       "source_location": {
         "heading": "SP-1251 — source_control.backend.selected source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 66077,
-        "line": 66079,
+        "heading_line": 66083,
+        "line": 66085,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304945,8 +304945,8 @@
       "source_location": {
         "heading": "SP-1252 — source_control.checkpoint.created source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 66190,
-        "line": 66192,
+        "heading_line": 66196,
+        "line": 66198,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304962,8 +304962,8 @@
       "source_location": {
         "heading": "SP-1253 — source_control.checkpoint.restored source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 66303,
-        "line": 66305,
+        "heading_line": 66309,
+        "line": 66311,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304979,8 +304979,8 @@
       "source_location": {
         "heading": "SP-1254 — source_control.remote.fetch_completed source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 66416,
-        "line": 66418,
+        "heading_line": 66422,
+        "line": 66424,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -304996,8 +304996,8 @@
       "source_location": {
         "heading": "SP-1255 — source_control.remote.fetch_started source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 66531,
-        "line": 66533,
+        "heading_line": 66537,
+        "line": 66539,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305013,8 +305013,8 @@
       "source_location": {
         "heading": "SP-1256 — source_control.remote.publish_completed source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 66645,
-        "line": 66647,
+        "heading_line": 66651,
+        "line": 66653,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305030,8 +305030,8 @@
       "source_location": {
         "heading": "SP-1257 — source_control.remote.publish_started source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 66760,
-        "line": 66762,
+        "heading_line": 66766,
+        "line": 66768,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305047,8 +305047,8 @@
       "source_location": {
         "heading": "SP-1258 — source_control.remote.sync_completed source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 66875,
-        "line": 66877,
+        "heading_line": 66881,
+        "line": 66883,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305064,8 +305064,8 @@
       "source_location": {
         "heading": "SP-1259 — source_control.remote.sync_started source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 66989,
-        "line": 66991,
+        "heading_line": 66995,
+        "line": 66997,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305098,8 +305098,8 @@
       "source_location": {
         "heading": "SP-1260 — source_control.repository.bound source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 67103,
-        "line": 67105,
+        "heading_line": 67109,
+        "line": 67111,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305115,8 +305115,8 @@
       "source_location": {
         "heading": "SP-1261 — source_control.repository.unbound source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 67216,
-        "line": 67218,
+        "heading_line": 67222,
+        "line": 67224,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305132,8 +305132,8 @@
       "source_location": {
         "heading": "SP-1262 — source_control.status.refreshed source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 67329,
-        "line": 67331,
+        "heading_line": 67335,
+        "line": 67337,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305149,8 +305149,8 @@
       "source_location": {
         "heading": "SP-1263 — source_control.workspace.created source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 67443,
-        "line": 67445,
+        "heading_line": 67449,
+        "line": 67451,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305166,8 +305166,8 @@
       "source_location": {
         "heading": "SP-1264 — source_control.workspace.opened source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 67556,
-        "line": 67558,
+        "heading_line": 67562,
+        "line": 67564,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305183,8 +305183,8 @@
       "source_location": {
         "heading": "SP-1265 — source_control.workspace.removed source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 67670,
-        "line": 67672,
+        "heading_line": 67676,
+        "line": 67678,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305200,8 +305200,8 @@
       "source_location": {
         "heading": "SP-1266 — source_control.workspace.switched source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 67783,
-        "line": 67785,
+        "heading_line": 67789,
+        "line": 67791,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305217,8 +305217,8 @@
       "source_location": {
         "heading": "SP-1267 — source_control.writer_lease.granted source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 67897,
-        "line": 67899,
+        "heading_line": 67903,
+        "line": 67905,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305234,8 +305234,8 @@
       "source_location": {
         "heading": "SP-1268 — source_control.writer_lease.lost source custody and filtered checkpoint",
         "heading_level": 3,
-        "heading_line": 68010,
-        "line": 68012,
+        "heading_line": 68016,
+        "line": 68018,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305319,8 +305319,8 @@
       "source_location": {
         "heading": "SP-1300 - artifacts.capture_provenance.inspected storage and reader binding",
         "heading_level": 3,
-        "heading_line": 68129,
-        "line": 68131,
+        "heading_line": 68135,
+        "line": 68137,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305336,8 +305336,8 @@
       "source_location": {
         "heading": "SP-1301 - artifacts.demonstration_video.created storage and reader binding",
         "heading_level": 3,
-        "heading_line": 68287,
-        "line": 68289,
+        "heading_line": 68293,
+        "line": 68295,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305353,8 +305353,8 @@
       "source_location": {
         "heading": "SP-1302 - artifacts.demonstration_video.failed storage and reader binding",
         "heading_level": 3,
-        "heading_line": 68442,
-        "line": 68444,
+        "heading_line": 68448,
+        "line": 68450,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305370,8 +305370,8 @@
       "source_location": {
         "heading": "SP-1303 - testing.capture.bookmarked storage and reader binding",
         "heading_level": 3,
-        "heading_line": 68600,
-        "line": 68602,
+        "heading_line": 68606,
+        "line": 68608,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305387,8 +305387,8 @@
       "source_location": {
         "heading": "SP-1304 - testing.capture.clip_saved storage and reader binding",
         "heading_level": 3,
-        "heading_line": 68757,
-        "line": 68759,
+        "heading_line": 68763,
+        "line": 68765,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305404,8 +305404,8 @@
       "source_location": {
         "heading": "SP-1305 - testing.capture.effective_quality_changed storage and reader binding",
         "heading_level": 3,
-        "heading_line": 68912,
-        "line": 68914,
+        "heading_line": 68918,
+        "line": 68920,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305421,8 +305421,8 @@
       "source_location": {
         "heading": "SP-1306 - testing.capture.health_degraded storage and reader binding",
         "heading_level": 3,
-        "heading_line": 69070,
-        "line": 69072,
+        "heading_line": 69076,
+        "line": 69078,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305438,8 +305438,8 @@
       "source_location": {
         "heading": "SP-1307 - testing.capture.health_recovered storage and reader binding",
         "heading_level": 3,
-        "heading_line": 69228,
-        "line": 69230,
+        "heading_line": 69234,
+        "line": 69236,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305455,8 +305455,8 @@
       "source_location": {
         "heading": "SP-1308 - testing.capture.interrupted storage and reader binding",
         "heading_level": 3,
-        "heading_line": 69386,
-        "line": 69388,
+        "heading_line": 69392,
+        "line": 69394,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305472,8 +305472,8 @@
       "source_location": {
         "heading": "SP-1309 - testing.capture.paused storage and reader binding",
         "heading_level": 3,
-        "heading_line": 69544,
-        "line": 69546,
+        "heading_line": 69550,
+        "line": 69552,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305506,8 +305506,8 @@
       "source_location": {
         "heading": "SP-1310 - testing.capture.provenance_rejected storage and reader binding",
         "heading_level": 3,
-        "heading_line": 69702,
-        "line": 69704,
+        "heading_line": 69708,
+        "line": 69710,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305523,8 +305523,8 @@
       "source_location": {
         "heading": "SP-1311 - testing.capture.provenance_verified storage and reader binding",
         "heading_level": 3,
-        "heading_line": 69857,
-        "line": 69859,
+        "heading_line": 69863,
+        "line": 69865,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305540,8 +305540,8 @@
       "source_location": {
         "heading": "SP-1312 - testing.capture.redaction_applied storage and reader binding",
         "heading_level": 3,
-        "heading_line": 70012,
-        "line": 70014,
+        "heading_line": 70018,
+        "line": 70020,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305557,8 +305557,8 @@
       "source_location": {
         "heading": "SP-1313 - testing.capture.resumed storage and reader binding",
         "heading_level": 3,
-        "heading_line": 70167,
-        "line": 70169,
+        "heading_line": 70173,
+        "line": 70175,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305574,8 +305574,8 @@
       "source_location": {
         "heading": "SP-1314 - testing.capture.segment_corrupt storage and reader binding",
         "heading_level": 3,
-        "heading_line": 70325,
-        "line": 70327,
+        "heading_line": 70331,
+        "line": 70333,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305591,8 +305591,8 @@
       "source_location": {
         "heading": "SP-1315 - testing.capture.segment_finalized storage and reader binding",
         "heading_level": 3,
-        "heading_line": 70483,
-        "line": 70485,
+        "heading_line": 70489,
+        "line": 70491,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305608,8 +305608,8 @@
       "source_location": {
         "heading": "SP-1316 - testing.capture.segment_recovered storage and reader binding",
         "heading_level": 3,
-        "heading_line": 70638,
-        "line": 70640,
+        "heading_line": 70644,
+        "line": 70646,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305625,8 +305625,8 @@
       "source_location": {
         "heading": "SP-1317 - testing.capture.started storage and reader binding",
         "heading_level": 3,
-        "heading_line": 70793,
-        "line": 70795,
+        "heading_line": 70799,
+        "line": 70801,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305642,8 +305642,8 @@
       "source_location": {
         "heading": "SP-1318 - testing.capture.stopped storage and reader binding",
         "heading_level": 3,
-        "heading_line": 70951,
-        "line": 70953,
+        "heading_line": 70957,
+        "line": 70959,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305659,8 +305659,8 @@
       "source_location": {
         "heading": "SP-1319 - testing.capture.target_changed storage and reader binding",
         "heading_level": 3,
-        "heading_line": 71109,
-        "line": 71111,
+        "heading_line": 71115,
+        "line": 71117,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305693,8 +305693,8 @@
       "source_location": {
         "heading": "SP-1320 - testing.runtime_enabled_for_adapter storage and reader binding",
         "heading_level": 3,
-        "heading_line": 71266,
-        "line": 71268,
+        "heading_line": 71272,
+        "line": 71274,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -305761,8 +305761,8 @@
       "source_location": {
         "heading": "SP-1350 - bsd.advice_emitted candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 78663,
-        "line": 78665,
+        "heading_line": 78669,
+        "line": 78671,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -305778,8 +305778,8 @@
       "source_location": {
         "heading": "SP-1351 - bsd.assignment_paused candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 78727,
-        "line": 78729,
+        "heading_line": 78733,
+        "line": 78735,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -305795,8 +305795,8 @@
       "source_location": {
         "heading": "SP-1352 - bsd.assignment_resumed candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 78791,
-        "line": 78793,
+        "heading_line": 78797,
+        "line": 78799,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -305812,8 +305812,8 @@
       "source_location": {
         "heading": "SP-1353 - bsd.assignment_started candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 78855,
-        "line": 78857,
+        "heading_line": 78861,
+        "line": 78863,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -305829,8 +305829,8 @@
       "source_location": {
         "heading": "SP-1354 - bsd.assignment_stopped candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 78919,
-        "line": 78921,
+        "heading_line": 78925,
+        "line": 78927,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -305846,8 +305846,8 @@
       "source_location": {
         "heading": "SP-1355 - bsd.finding_cleared candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 78983,
-        "line": 78985,
+        "heading_line": 78989,
+        "line": 78991,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -305863,8 +305863,8 @@
       "source_location": {
         "heading": "SP-1356 - bsd.finding_held candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 79047,
-        "line": 79049,
+        "heading_line": 79053,
+        "line": 79055,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -305880,8 +305880,8 @@
       "source_location": {
         "heading": "SP-1357 - bsd.finding_reconfirmed candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 79111,
-        "line": 79113,
+        "heading_line": 79117,
+        "line": 79119,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -305897,8 +305897,8 @@
       "source_location": {
         "heading": "SP-1358 - bsd.finding_suppressed candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 79175,
-        "line": 79177,
+        "heading_line": 79181,
+        "line": 79183,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -305914,8 +305914,8 @@
       "source_location": {
         "heading": "SP-1359 - bsd.output_quarantined candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 79239,
-        "line": 79241,
+        "heading_line": 79245,
+        "line": 79247,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -305948,8 +305948,8 @@
       "source_location": {
         "heading": "SP-1360 - bsd.policy_changed candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 79303,
-        "line": 79305,
+        "heading_line": 79309,
+        "line": 79311,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -305965,8 +305965,8 @@
       "source_location": {
         "heading": "SP-1361 - bsd.review_failed candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 79367,
-        "line": 79369,
+        "heading_line": 79373,
+        "line": 79375,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -305982,8 +305982,8 @@
       "source_location": {
         "heading": "SP-1362 - bsd.review_started candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 79431,
-        "line": 79433,
+        "heading_line": 79437,
+        "line": 79439,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -305999,8 +305999,8 @@
       "source_location": {
         "heading": "SP-1363 - bsd.review_timed_out candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 79496,
-        "line": 79498,
+        "heading_line": 79502,
+        "line": 79504,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -306016,8 +306016,8 @@
       "source_location": {
         "heading": "SP-1364 - bsd.workflow_binding_created candidate Storage custody",
         "heading_level": 3,
-        "heading_line": 79560,
-        "line": 79562,
+        "heading_line": 79566,
+        "line": 79568,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -306033,8 +306033,8 @@
       "source_location": {
         "heading": "SP-1365 - Pending BSD original lifecycle source graph",
         "heading_level": 3,
-        "heading_line": 79624,
-        "line": 79626,
+        "heading_line": 79630,
+        "line": 79632,
         "path": "Plans/storage-plan.md"
       },
       "status": "draft",
@@ -306118,8 +306118,8 @@
       "source_location": {
         "heading": "SP-1400 - backup.destination_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 71418,
-        "line": 71420,
+        "heading_line": 71424,
+        "line": 71426,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306135,8 +306135,8 @@
       "source_location": {
         "heading": "SP-1401 - backup.state_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 71517,
-        "line": 71519,
+        "heading_line": 71523,
+        "line": 71525,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306152,8 +306152,8 @@
       "source_location": {
         "heading": "SP-1402 - remote_access.private_endpoint_state_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 71624,
-        "line": 71626,
+        "heading_line": 71630,
+        "line": 71632,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306169,8 +306169,8 @@
       "source_location": {
         "heading": "SP-1403 - remote_access.proxy_state_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 71727,
-        "line": 71729,
+        "heading_line": 71733,
+        "line": 71735,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306186,8 +306186,8 @@
       "source_location": {
         "heading": "SP-1404 - remote_access.public_security_violation_detected source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 71829,
-        "line": 71831,
+        "heading_line": 71835,
+        "line": 71837,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306203,8 +306203,8 @@
       "source_location": {
         "heading": "SP-1405 - remote_access.remote_link_state_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 71932,
-        "line": 71934,
+        "heading_line": 71938,
+        "line": 71940,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306220,8 +306220,8 @@
       "source_location": {
         "heading": "SP-1406 - remote_access.route_migration_state_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 72035,
-        "line": 72037,
+        "heading_line": 72041,
+        "line": 72043,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306237,8 +306237,8 @@
       "source_location": {
         "heading": "SP-1407 - remote_access.route_preference_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 72138,
-        "line": 72140,
+        "heading_line": 72144,
+        "line": 72146,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306254,8 +306254,8 @@
       "source_location": {
         "heading": "SP-1408 - remote_access.route_state_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 72240,
-        "line": 72242,
+        "heading_line": 72246,
+        "line": 72248,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306271,8 +306271,8 @@
       "source_location": {
         "heading": "SP-1409 - remote_access.route_test_completed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 72342,
-        "line": 72344,
+        "heading_line": 72348,
+        "line": 72350,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306305,8 +306305,8 @@
       "source_location": {
         "heading": "SP-1410 - restore.state_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 72442,
-        "line": 72444,
+        "heading_line": 72448,
+        "line": 72450,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306322,8 +306322,8 @@
       "source_location": {
         "heading": "SP-1411 - server.catalog_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 72548,
-        "line": 72550,
+        "heading_line": 72554,
+        "line": 72556,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306339,8 +306339,8 @@
       "source_location": {
         "heading": "SP-1412 - server.client_pairing_state_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 72647,
-        "line": 72649,
+        "heading_line": 72653,
+        "line": 72655,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306356,8 +306356,8 @@
       "source_location": {
         "heading": "SP-1413 - server.client_revoked source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 72747,
-        "line": 72749,
+        "heading_line": 72753,
+        "line": 72755,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306373,8 +306373,8 @@
       "source_location": {
         "heading": "SP-1414 - server.client_trust_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 72846,
-        "line": 72848,
+        "heading_line": 72852,
+        "line": 72854,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306390,8 +306390,8 @@
       "source_location": {
         "heading": "SP-1415 - server.connection_state_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 72945,
-        "line": 72947,
+        "heading_line": 72951,
+        "line": 72953,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306407,8 +306407,8 @@
       "source_location": {
         "heading": "SP-1416 - server.discovery_expired source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 73047,
-        "line": 73049,
+        "heading_line": 73053,
+        "line": 73055,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306424,8 +306424,8 @@
       "source_location": {
         "heading": "SP-1417 - server.discovery_observed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 73148,
-        "line": 73150,
+        "heading_line": 73154,
+        "line": 73156,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306441,8 +306441,8 @@
       "source_location": {
         "heading": "SP-1418 - server.endpoint_changed source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 73249,
-        "line": 73251,
+        "heading_line": 73255,
+        "line": 73257,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306458,8 +306458,8 @@
       "source_location": {
         "heading": "SP-1419 - server.identity_mismatch_detected source and filtered history custody",
         "heading_level": 3,
-        "heading_line": 73347,
-        "line": 73349,
+        "heading_line": 73353,
+        "line": 73355,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306543,8 +306543,8 @@
       "source_location": {
         "heading": "SP-1450 - autonomy.ceiling_checked Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 73455,
-        "line": 73457,
+        "heading_line": 73461,
+        "line": 73463,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306560,8 +306560,8 @@
       "source_location": {
         "heading": "SP-1451 - discovery.backpressure Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 73538,
-        "line": 73540,
+        "heading_line": 73544,
+        "line": 73546,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306577,8 +306577,8 @@
       "source_location": {
         "heading": "SP-1452 - discovery.candidates_returned Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 73601,
-        "line": 73603,
+        "heading_line": 73607,
+        "line": 73609,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306594,8 +306594,8 @@
       "source_location": {
         "heading": "SP-1453 - discovery.disabled Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 73664,
-        "line": 73666,
+        "heading_line": 73670,
+        "line": 73672,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306611,8 +306611,8 @@
       "source_location": {
         "heading": "SP-1454 - discovery.fallback Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 73727,
-        "line": 73729,
+        "heading_line": 73733,
+        "line": 73735,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306628,8 +306628,8 @@
       "source_location": {
         "heading": "SP-1455 - discovery.invoked Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 73790,
-        "line": 73792,
+        "heading_line": 73796,
+        "line": 73798,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306645,8 +306645,8 @@
       "source_location": {
         "heading": "SP-1456 - discovery.selected Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 73853,
-        "line": 73855,
+        "heading_line": 73859,
+        "line": 73861,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306662,8 +306662,8 @@
       "source_location": {
         "heading": "SP-1457 - discovery.unsupported Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 73916,
-        "line": 73918,
+        "heading_line": 73922,
+        "line": 73924,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306679,8 +306679,8 @@
       "source_location": {
         "heading": "SP-1458 - discovery.verified Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 73979,
-        "line": 73981,
+        "heading_line": 73985,
+        "line": 73987,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306696,8 +306696,8 @@
       "source_location": {
         "heading": "SP-1459 - planning.question_budget_exhausted Operating Reader And Storage Contract",
         "heading_level": 3,
-        "heading_line": 74358,
-        "line": 74360,
+        "heading_line": 74364,
+        "line": 74366,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306730,8 +306730,8 @@
       "source_location": {
         "heading": "SP-1460 - run.graph_canonical_locked Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 74042,
-        "line": 74044,
+        "heading_line": 74048,
+        "line": 74050,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306747,8 +306747,8 @@
       "source_location": {
         "heading": "SP-1461 - session_prompt.admitted Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 74105,
-        "line": 74107,
+        "heading_line": 74111,
+        "line": 74113,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306764,8 +306764,8 @@
       "source_location": {
         "heading": "SP-1462 - session_prompt.cancelled Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 74168,
-        "line": 74170,
+        "heading_line": 74174,
+        "line": 74176,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306781,8 +306781,8 @@
       "source_location": {
         "heading": "SP-1463 - session_prompt.expired Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 74231,
-        "line": 74233,
+        "heading_line": 74237,
+        "line": 74239,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306798,8 +306798,8 @@
       "source_location": {
         "heading": "SP-1464 - session_prompt.rejected Reader And Storage Adoption",
         "heading_level": 3,
-        "heading_line": 74294,
-        "line": 74296,
+        "heading_line": 74300,
+        "line": 74302,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306883,8 +306883,8 @@
       "source_location": {
         "heading": "SP-1500 - assistant_plan.build_started: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 74424,
-        "line": 74426,
+        "heading_line": 74430,
+        "line": 74432,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306900,8 +306900,8 @@
       "source_location": {
         "heading": "SP-1501 - assistant_plan.cancelled: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 74509,
-        "line": 74511,
+        "heading_line": 74515,
+        "line": 74517,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306917,8 +306917,8 @@
       "source_location": {
         "heading": "SP-1502 - assistant_plan.completed: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 74598,
-        "line": 74600,
+        "heading_line": 74604,
+        "line": 74606,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306934,8 +306934,8 @@
       "source_location": {
         "heading": "SP-1503 - assistant_plan.created: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 74683,
-        "line": 74685,
+        "heading_line": 74689,
+        "line": 74691,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306951,8 +306951,8 @@
       "source_location": {
         "heading": "SP-1504 - assistant_plan.exported: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 74771,
-        "line": 74773,
+        "heading_line": 74777,
+        "line": 74779,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306968,8 +306968,8 @@
       "source_location": {
         "heading": "SP-1505 - assistant_plan.version_created: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 74857,
-        "line": 74859,
+        "heading_line": 74863,
+        "line": 74865,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -306985,8 +306985,8 @@
       "source_location": {
         "heading": "SP-1506 - assistant_plan.wizard_handoff_created: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 74945,
-        "line": 74947,
+        "heading_line": 74951,
+        "line": 74953,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307002,8 +307002,8 @@
       "source_location": {
         "heading": "SP-1507 - external_research.budget_denied: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 75032,
-        "line": 75034,
+        "heading_line": 75038,
+        "line": 75040,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307019,8 +307019,8 @@
       "source_location": {
         "heading": "SP-1508 - external_research.finding_classified: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 75119,
-        "line": 75121,
+        "heading_line": 75125,
+        "line": 75127,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307036,8 +307036,8 @@
       "source_location": {
         "heading": "SP-1509 - external_research.job_terminal: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 75204,
-        "line": 75206,
+        "heading_line": 75210,
+        "line": 75212,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307070,8 +307070,8 @@
       "source_location": {
         "heading": "SP-1510 - external_research.packet_delivered: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 75292,
-        "line": 75294,
+        "heading_line": 75298,
+        "line": 75300,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307087,8 +307087,8 @@
       "source_location": {
         "heading": "SP-1511 - external_research.topic_started: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 75378,
-        "line": 75380,
+        "heading_line": 75384,
+        "line": 75386,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307104,8 +307104,8 @@
       "source_location": {
         "heading": "SP-1512 - goal.paused: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 75464,
-        "line": 75466,
+        "heading_line": 75470,
+        "line": 75472,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307121,8 +307121,8 @@
       "source_location": {
         "heading": "SP-1513 - goal.resumed: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 75550,
-        "line": 75552,
+        "heading_line": 75556,
+        "line": 75558,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307138,8 +307138,8 @@
       "source_location": {
         "heading": "SP-1514 - notebook.checkpoint_committed: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 75636,
-        "line": 75638,
+        "heading_line": 75642,
+        "line": 75644,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307155,8 +307155,8 @@
       "source_location": {
         "heading": "SP-1515 - notebook.checkpoint_failed: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 75723,
-        "line": 75725,
+        "heading_line": 75729,
+        "line": 75731,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307172,8 +307172,8 @@
       "source_location": {
         "heading": "SP-1516 - notebook.entry_committed: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 75813,
-        "line": 75815,
+        "heading_line": 75819,
+        "line": 75821,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307189,8 +307189,8 @@
       "source_location": {
         "heading": "SP-1517 - notebook.entry_superseded: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 75899,
-        "line": 75901,
+        "heading_line": 75905,
+        "line": 75907,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307206,8 +307206,8 @@
       "source_location": {
         "heading": "SP-1518 - notebook.transition_state_changed: Storage adoption and value reuse",
         "heading_level": 3,
-        "heading_line": 75985,
-        "line": 75987,
+        "heading_line": 75991,
+        "line": 75993,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307291,8 +307291,8 @@
       "source_location": {
         "heading": "SP-1550 — `assistant_plan.schedule_invalidated` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 76069,
-        "line": 76073,
+        "heading_line": 76075,
+        "line": 76079,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307308,8 +307308,8 @@
       "source_location": {
         "heading": "SP-1551 — `docker.compose.scenario.deleted` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 76144,
-        "line": 76148,
+        "heading_line": 76150,
+        "line": 76154,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307325,8 +307325,8 @@
       "source_location": {
         "heading": "SP-1552 — `docker.compose.scenario.edited` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 76216,
-        "line": 76220,
+        "heading_line": 76222,
+        "line": 76226,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307342,8 +307342,8 @@
       "source_location": {
         "heading": "SP-1553 — `docker.compose.scenario.run` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 76288,
-        "line": 76292,
+        "heading_line": 76294,
+        "line": 76298,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307359,8 +307359,8 @@
       "source_location": {
         "heading": "SP-1554 — `docker.compose.scenario.saved` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 76360,
-        "line": 76364,
+        "heading_line": 76366,
+        "line": 76370,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307376,8 +307376,8 @@
       "source_location": {
         "heading": "SP-1555 — `execution_window.created` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 76432,
-        "line": 76436,
+        "heading_line": 76438,
+        "line": 76442,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307393,8 +307393,8 @@
       "source_location": {
         "heading": "SP-1556 — `execution_window.invalidated` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 76504,
-        "line": 76508,
+        "heading_line": 76510,
+        "line": 76514,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307410,8 +307410,8 @@
       "source_location": {
         "heading": "SP-1557 — `execution_window.updated` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 76576,
-        "line": 76580,
+        "heading_line": 76582,
+        "line": 76586,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307427,8 +307427,8 @@
       "source_location": {
         "heading": "SP-1558 — `goal.continuation_evaluated` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 76648,
-        "line": 76652,
+        "heading_line": 76654,
+        "line": 76658,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307444,8 +307444,8 @@
       "source_location": {
         "heading": "SP-1559 — `named_plan.archived` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 76720,
-        "line": 76724,
+        "heading_line": 76726,
+        "line": 76730,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307478,8 +307478,8 @@
       "source_location": {
         "heading": "SP-1560 — `named_plan.child_refs_changed` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 76792,
-        "line": 76796,
+        "heading_line": 76798,
+        "line": 76802,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307495,8 +307495,8 @@
       "source_location": {
         "heading": "SP-1561 — `named_plan.created` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 76864,
-        "line": 76868,
+        "heading_line": 76870,
+        "line": 76874,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307512,8 +307512,8 @@
       "source_location": {
         "heading": "SP-1562 — `named_plan.priority_changed` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 76936,
-        "line": 76940,
+        "heading_line": 76942,
+        "line": 76946,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307529,8 +307529,8 @@
       "source_location": {
         "heading": "SP-1563 — `named_plan.renamed` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77008,
-        "line": 77012,
+        "heading_line": 77014,
+        "line": 77018,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307546,8 +307546,8 @@
       "source_location": {
         "heading": "SP-1564 — `named_plan.restored` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77080,
-        "line": 77084,
+        "heading_line": 77086,
+        "line": 77090,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307563,8 +307563,8 @@
       "source_location": {
         "heading": "SP-1565 — `runtime.automation_pause_changed` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77152,
-        "line": 77156,
+        "heading_line": 77158,
+        "line": 77162,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307580,8 +307580,8 @@
       "source_location": {
         "heading": "SP-1566 — `runtime.quota_resume_attempted` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77224,
-        "line": 77228,
+        "heading_line": 77230,
+        "line": 77234,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307597,8 +307597,8 @@
       "source_location": {
         "heading": "SP-1567 — `runtime.quota_resume_consent_changed` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77296,
-        "line": 77300,
+        "heading_line": 77302,
+        "line": 77306,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307614,8 +307614,8 @@
       "source_location": {
         "heading": "SP-1568 — `runtime.quota_wait_started` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77368,
-        "line": 77372,
+        "heading_line": 77374,
+        "line": 77378,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307631,8 +307631,8 @@
       "source_location": {
         "heading": "SP-1569 — `scheduled_dispatch.cancelled` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77440,
-        "line": 77444,
+        "heading_line": 77446,
+        "line": 77450,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307665,8 +307665,8 @@
       "source_location": {
         "heading": "SP-1570 — `scheduled_dispatch.created` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77512,
-        "line": 77516,
+        "heading_line": 77518,
+        "line": 77522,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307682,8 +307682,8 @@
       "source_location": {
         "heading": "SP-1571 — `scheduled_dispatch.dispatched` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77584,
-        "line": 77588,
+        "heading_line": 77590,
+        "line": 77594,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307699,8 +307699,8 @@
       "source_location": {
         "heading": "SP-1572 — `scheduled_dispatch.failed` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77656,
-        "line": 77660,
+        "heading_line": 77662,
+        "line": 77666,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307716,8 +307716,8 @@
       "source_location": {
         "heading": "SP-1573 — `scheduled_dispatch.held` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77728,
-        "line": 77732,
+        "heading_line": 77734,
+        "line": 77738,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307733,8 +307733,8 @@
       "source_location": {
         "heading": "SP-1574 — `scheduled_dispatch.updated` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77800,
-        "line": 77804,
+        "heading_line": 77806,
+        "line": 77810,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307750,8 +307750,8 @@
       "source_location": {
         "heading": "SP-1575 — `todo.created` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77872,
-        "line": 77876,
+        "heading_line": 77878,
+        "line": 77882,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307767,8 +307767,8 @@
       "source_location": {
         "heading": "SP-1576 — `todo.dependency_changed` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 77944,
-        "line": 77948,
+        "heading_line": 77950,
+        "line": 77954,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307784,8 +307784,8 @@
       "source_location": {
         "heading": "SP-1577 — `todo.removed_from_current_list` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 78016,
-        "line": 78020,
+        "heading_line": 78022,
+        "line": 78026,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307801,8 +307801,8 @@
       "source_location": {
         "heading": "SP-1578 — `todo.reordered` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 78088,
-        "line": 78092,
+        "heading_line": 78094,
+        "line": 78098,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307818,8 +307818,8 @@
       "source_location": {
         "heading": "SP-1579 — `todo.status_changed` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 78160,
-        "line": 78164,
+        "heading_line": 78166,
+        "line": 78170,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307852,8 +307852,8 @@
       "source_location": {
         "heading": "SP-1580 — `todo.updated` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 78232,
-        "line": 78236,
+        "heading_line": 78238,
+        "line": 78242,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307869,8 +307869,8 @@
       "source_location": {
         "heading": "SP-1581 — `todo.work_bound` publication, retention and reader (newly authored)",
         "heading_level": 2,
-        "heading_line": 78304,
-        "line": 78308,
+        "heading_line": 78310,
+        "line": 78314,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307920,8 +307920,8 @@
       "source_location": {
         "heading": "SP-1600 — `continuity.actor_identified` append, read, and custody",
         "heading_level": 3,
-        "heading_line": 78378,
-        "line": 78396,
+        "heading_line": 78384,
+        "line": 78402,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307937,8 +307937,8 @@
       "source_location": {
         "heading": "SP-1601 — `continuity.provenance_recorded` append, read, and custody",
         "heading_level": 3,
-        "heading_line": 78449,
-        "line": 78467,
+        "heading_line": 78455,
+        "line": 78473,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307954,8 +307954,8 @@
       "source_location": {
         "heading": "SP-1602 — `continuity.redaction_applied` append, read, and custody",
         "heading_level": 3,
-        "heading_line": 78520,
-        "line": 78538,
+        "heading_line": 78526,
+        "line": 78544,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -307971,8 +307971,8 @@
       "source_location": {
         "heading": "SP-1603 — `continuity.replay_checkpointed` append, read, and custody",
         "heading_level": 3,
-        "heading_line": 78591,
-        "line": 78609,
+        "heading_line": 78597,
+        "line": 78615,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -309382,8 +309382,8 @@
       "source_location": {
         "heading": "SP-2300 — `settings.layer.changed` publication, retention and reader (newly authored, DL-411)",
         "heading_level": 2,
-        "heading_line": 79740,
-        "line": 79742,
+        "heading_line": 79746,
+        "line": 79748,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -309399,8 +309399,8 @@
       "source_location": {
         "heading": "SP-2301 — `approval.chat_tool_requested` publication, retention and reader (newly authored, DL-411)",
         "heading_level": 2,
-        "heading_line": 79811,
-        "line": 79813,
+        "heading_line": 79817,
+        "line": 79819,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -309416,8 +309416,8 @@
       "source_location": {
         "heading": "SP-2302 — `approval.chat_tool_resolved` publication, retention and reader (newly authored, DL-411)",
         "heading_level": 2,
-        "heading_line": 79882,
-        "line": 79884,
+        "heading_line": 79888,
+        "line": 79890,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -309433,8 +309433,8 @@
       "source_location": {
         "heading": "SP-2303 — Project chat-tool approval source record (newly authored, DL-411)",
         "heading_level": 2,
-        "heading_line": 79953,
-        "line": 79955,
+        "heading_line": 79959,
+        "line": 79961,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311371,8 +311371,8 @@
       "source_location": {
         "heading": "SP-299 - Original Goal Update Physical And Transaction Custody",
         "heading_level": 3,
-        "heading_line": 30804,
-        "line": 30805,
+        "heading_line": 30810,
+        "line": 30811,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311388,8 +311388,8 @@
       "source_location": {
         "heading": "SP-300 - Exact historical goal.progressed source reader",
         "heading_level": 3,
-        "heading_line": 30945,
-        "line": 30947,
+        "heading_line": 30951,
+        "line": 30953,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311405,8 +311405,8 @@
       "source_location": {
         "heading": "SP-301 - Exact historical goal.replanned source reader",
         "heading_level": 3,
-        "heading_line": 31055,
-        "line": 31057,
+        "heading_line": 31061,
+        "line": 31063,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311422,8 +311422,8 @@
       "source_location": {
         "heading": "SP-302 - Exact historical goal.stopped source reader",
         "heading_level": 3,
-        "heading_line": 31165,
-        "line": 31167,
+        "heading_line": 31171,
+        "line": 31173,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311439,8 +311439,8 @@
       "source_location": {
         "heading": "SP-303 - Exact historical goal.verification_decided source reader",
         "heading_level": 3,
-        "heading_line": 31275,
-        "line": 31277,
+        "heading_line": 31281,
+        "line": 31283,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311456,8 +311456,8 @@
       "source_location": {
         "heading": "SP-304 - Original cancellation stages and custody",
         "heading_level": 3,
-        "heading_line": 31454,
-        "line": 31456,
+        "heading_line": 31460,
+        "line": 31462,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311473,8 +311473,8 @@
       "source_location": {
         "heading": "SP-305 - Execution binding custody and original append reservation",
         "heading_level": 3,
-        "heading_line": 31767,
-        "line": 31769,
+        "heading_line": 31773,
+        "line": 31775,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311490,8 +311490,8 @@
       "source_location": {
         "heading": "Exact physical codec and commitments",
         "heading_level": 4,
-        "heading_line": 31965,
-        "line": 31994,
+        "heading_line": 31971,
+        "line": 32000,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311507,8 +311507,8 @@
       "source_location": {
         "heading": "Original backup, restore and identity",
         "heading_level": 4,
-        "heading_line": 32095,
-        "line": 32107,
+        "heading_line": 32101,
+        "line": 32113,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311524,8 +311524,8 @@
       "source_location": {
         "heading": "Retention, original lifetime and restore",
         "heading_level": 4,
-        "heading_line": 32249,
-        "line": 32265,
+        "heading_line": 32255,
+        "line": 32271,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311541,8 +311541,8 @@
       "source_location": {
         "heading": "Event and native qualification boundary",
         "heading_level": 4,
-        "heading_line": 32414,
-        "line": 32420,
+        "heading_line": 32420,
+        "line": 32426,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311558,8 +311558,8 @@
       "source_location": {
         "heading": "Existing readiness validator representation gap",
         "heading_level": 4,
-        "heading_line": 32556,
-        "line": 32572,
+        "heading_line": 32562,
+        "line": 32578,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311575,8 +311575,8 @@
       "source_location": {
         "heading": "SP-3100 - Current goal_run.replanned persistence, identity, custody and withdrawal",
         "heading_level": 3,
-        "heading_line": 80111,
-        "line": 80113,
+        "heading_line": 80117,
+        "line": 80119,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311592,8 +311592,8 @@
       "source_location": {
         "heading": "SP-3101 - all_writers.v8 Storage roles, lifetime, durability and restore",
         "heading_level": 3,
-        "heading_line": 80175,
-        "line": 80177,
+        "heading_line": 80181,
+        "line": 80183,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311609,8 +311609,8 @@
       "source_location": {
         "heading": "SP-3102 - Run-history projection branch for all_writers.v8 births",
         "heading_level": 3,
-        "heading_line": 80238,
-        "line": 80240,
+        "heading_line": 80244,
+        "line": 80246,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311626,8 +311626,8 @@
       "source_location": {
         "heading": "Exact physical and source registration",
         "heading_level": 4,
-        "heading_line": 32702,
-        "line": 32710,
+        "heading_line": 32708,
+        "line": 32716,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311643,8 +311643,8 @@
       "source_location": {
         "heading": "Exact delta registration and successor selection",
         "heading_level": 4,
-        "heading_line": 32934,
-        "line": 32946,
+        "heading_line": 32940,
+        "line": 32952,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311660,8 +311660,8 @@
       "source_location": {
         "heading": "Storage, retention and installation boundary",
         "heading_level": 5,
-        "heading_line": 33345,
-        "line": 33354,
+        "heading_line": 33351,
+        "line": 33360,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311677,8 +311677,8 @@
       "source_location": {
         "heading": "SP-314 — Original Standard authority families and fresh whole stored profiles (2026-09-20)",
         "heading_level": 2,
-        "heading_line": 33426,
-        "line": 33428,
+        "heading_line": 33432,
+        "line": 33434,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311694,8 +311694,8 @@
       "source_location": {
         "heading": "SP-315 — Certified producer current and retained source disclosure (2026-09-21)",
         "heading_level": 2,
-        "heading_line": 33524,
-        "line": 33526,
+        "heading_line": 33530,
+        "line": 33532,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311711,8 +311711,8 @@
       "source_location": {
         "heading": "SP-316 — Seven compact authority families, eleven v7 profile-qualified wrapper routes and atomic native/Event release (2026-09-21)",
         "heading_level": 2,
-        "heading_line": 33584,
-        "line": 33586,
+        "heading_line": 33590,
+        "line": 33592,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311728,8 +311728,8 @@
       "source_location": {
         "heading": "SP-317 — Two projection/checkpoint families and exact RP-PROJECTION-3GEN transaction/generation/cutover obligations (2026-09-21)",
         "heading_level": 2,
-        "heading_line": 33660,
-        "line": 33662,
+        "heading_line": 33666,
+        "line": 33668,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311762,8 +311762,8 @@
       "source_location": {
         "heading": "SP-319 - Terminal workgroup moved compatibility and withdrawal",
         "heading_level": 3,
-        "heading_line": 33754,
-        "line": 33756,
+        "heading_line": 33760,
+        "line": 33762,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311779,8 +311779,8 @@
       "source_location": {
         "heading": "SP-320 - Coordination event persistence binding",
         "heading_level": 3,
-        "heading_line": 34394,
-        "line": 34396,
+        "heading_line": 34400,
+        "line": 34402,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311796,8 +311796,8 @@
       "source_location": {
         "heading": "SP-3200 — config.validation.passed: prepared Storage adoption",
         "heading_level": 3,
-        "heading_line": 80011,
-        "line": 80019,
+        "heading_line": 80017,
+        "line": 80025,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311813,8 +311813,8 @@
       "source_location": {
         "heading": "SP-3201 — config.validation.warning: prepared Storage adoption",
         "heading_level": 3,
-        "heading_line": 80060,
-        "line": 80068,
+        "heading_line": 80066,
+        "line": 80074,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311864,8 +311864,8 @@
       "source_location": {
         "heading": "SP-321 - Project Creation-Recovery Context Durable Custody",
         "heading_level": 3,
-        "heading_line": 34466,
-        "line": 34468,
+        "heading_line": 34472,
+        "line": 34474,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311881,8 +311881,8 @@
       "source_location": {
         "heading": "SP-322 - Durable application update successful-check basis",
         "heading_level": 3,
-        "heading_line": 34522,
-        "line": 34524,
+        "heading_line": 34528,
+        "line": 34530,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311898,8 +311898,8 @@
       "source_location": {
         "heading": "SP-323 - Project automation pause original custody",
         "heading_level": 3,
-        "heading_line": 34583,
-        "line": 34585,
+        "heading_line": 34589,
+        "line": 34591,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311915,8 +311915,8 @@
       "source_location": {
         "heading": "SP-330 - The v2 Home Layout Record, Its Transaction And The Migration From v1",
         "heading_level": 3,
-        "heading_line": 34674,
-        "line": 34676,
+        "heading_line": 34680,
+        "line": 34682,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311932,8 +311932,8 @@
       "source_location": {
         "heading": "SP-331 - Terminal Appearance Storage",
         "heading_level": 3,
-        "heading_line": 34839,
-        "line": 34841,
+        "heading_line": 34845,
+        "line": 34847,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311949,8 +311949,8 @@
       "source_location": {
         "heading": "SP-332 - Terminal Records Re-Scoped To One Session Per Tab, And Saved Scrollback",
         "heading_level": 3,
-        "heading_line": 34961,
-        "line": 34963,
+        "heading_line": 34967,
+        "line": 34969,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311966,8 +311966,8 @@
       "source_location": {
         "heading": "SP-333 - Editor Appearance And Wallpaper Settings Levels",
         "heading_level": 3,
-        "heading_line": 35060,
-        "line": 35062,
+        "heading_line": 35066,
+        "line": 35068,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -311983,8 +311983,8 @@
       "source_location": {
         "heading": "SP-334 - Wonderer Record Boundary And Grill Me Slot Migration",
         "heading_level": 3,
-        "heading_line": 35120,
-        "line": 35122,
+        "heading_line": 35126,
+        "line": 35128,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312000,8 +312000,8 @@
       "source_location": {
         "heading": "SP-335 - Seglog Compression Profile And Seal-Time Repack",
         "heading_level": 3,
-        "heading_line": 35197,
-        "line": 35199,
+        "heading_line": 35203,
+        "line": 35205,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312017,8 +312017,8 @@
       "source_location": {
         "heading": "SP-336 - One Data Sync Per Commit Group, Full Flush For Barrier Events, Atomic Store Creation",
         "heading_level": 3,
-        "heading_line": 35261,
-        "line": 35263,
+        "heading_line": 35267,
+        "line": 35269,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312034,8 +312034,8 @@
       "source_location": {
         "heading": "SP-337 - Store-Once Payloads In Content-Addressed Packs",
         "heading_level": 3,
-        "heading_line": 35373,
-        "line": 35375,
+        "heading_line": 35379,
+        "line": 35381,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312051,8 +312051,8 @@
       "source_location": {
         "heading": "SP-338 - Render-Ready Chat Pages And The Open-Path Gate",
         "heading_level": 3,
-        "heading_line": 35433,
-        "line": 35435,
+        "heading_line": 35439,
+        "line": 35441,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312068,8 +312068,8 @@
       "source_location": {
         "heading": "SP-339 - No Always-On JSON Copies; Dump, Inspect, Tail And Export",
         "heading_level": 3,
-        "heading_line": 35499,
-        "line": 35501,
+        "heading_line": 35505,
+        "line": 35507,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312085,8 +312085,8 @@
       "source_location": {
         "heading": "SP-340 - redb Value Limits, Two Files, Quick Repair And Scheduled Compaction",
         "heading_level": 3,
-        "heading_line": 35573,
-        "line": 35575,
+        "heading_line": 35579,
+        "line": 35581,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312102,8 +312102,8 @@
       "source_location": {
         "heading": "SP-341 - Parquet Archive, DuckDB On Demand And Kept Usage History",
         "heading_level": 3,
-        "heading_line": 35626,
-        "line": 35628,
+        "heading_line": 35632,
+        "line": 35634,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312119,8 +312119,8 @@
       "source_location": {
         "heading": "SP-342 - Storage Engine Requirements And The SQLite Ban",
         "heading_level": 3,
-        "heading_line": 35685,
-        "line": 35687,
+        "heading_line": 35691,
+        "line": 35693,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312136,8 +312136,8 @@
       "source_location": {
         "heading": "SP-343 - Lossless WebP Screenshots And Exact Evidence Media",
         "heading_level": 3,
-        "heading_line": 35753,
-        "line": 35755,
+        "heading_line": 35759,
+        "line": 35761,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312153,8 +312153,8 @@
       "source_location": {
         "heading": "SP-344 - Storage Release Gates On Every OS",
         "heading_level": 3,
-        "heading_line": 35804,
-        "line": 35806,
+        "heading_line": 35810,
+        "line": 35812,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312170,8 +312170,8 @@
       "source_location": {
         "heading": "SP-345 - Data Placement Away From Desktop Indexers",
         "heading_level": 3,
-        "heading_line": 35858,
-        "line": 35860,
+        "heading_line": 35864,
+        "line": 35866,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312187,8 +312187,8 @@
       "source_location": {
         "heading": "SP-346 - Frame Compression Descriptor And The Sealed Segment Container",
         "heading_level": 3,
-        "heading_line": 35920,
-        "line": 35922,
+        "heading_line": 35926,
+        "line": 35928,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312204,8 +312204,8 @@
       "source_location": {
         "heading": "SP-347 - The Group Commit Control Frame",
         "heading_level": 3,
-        "heading_line": 36003,
-        "line": 36005,
+        "heading_line": 36009,
+        "line": 36011,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312221,8 +312221,8 @@
       "source_location": {
         "heading": "SP-348 - Sparse Settings Levels Writers History And Join Custody",
         "heading_level": 3,
-        "heading_line": 36079,
-        "line": 36081,
+        "heading_line": 36085,
+        "line": 36087,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312238,8 +312238,8 @@
       "source_location": {
         "heading": "SP-349 - App Chat Root Everyday Runtime Recovery And UI Custody",
         "heading_level": 3,
-        "heading_line": 36228,
-        "line": 36230,
+        "heading_line": 36234,
+        "line": 36236,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312255,8 +312255,8 @@
       "source_location": {
         "heading": "SP-350 - Conversion Cutover Sealed Source Undo And Payload Custody",
         "heading_level": 3,
-        "heading_line": 36358,
-        "line": 36360,
+        "heading_line": 36364,
+        "line": 36366,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312272,8 +312272,8 @@
       "source_location": {
         "heading": "SP-351 - Application Goal Crew Coordination Source And Backup Custody",
         "heading_level": 3,
-        "heading_line": 36428,
-        "line": 36430,
+        "heading_line": 36434,
+        "line": 36436,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312289,8 +312289,8 @@
       "source_location": {
         "heading": "SP-352 - Application Plan Schedule Cancel And Pause Physical Editions",
         "heading_level": 3,
-        "heading_line": 36557,
-        "line": 36559,
+        "heading_line": 36563,
+        "line": 36565,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312306,8 +312306,8 @@
       "source_location": {
         "heading": "SP-353 - Permission And Project Build Authority Durable Bindings",
         "heading_level": 3,
-        "heading_line": 36645,
-        "line": 36647,
+        "heading_line": 36651,
+        "line": 36653,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312323,8 +312323,8 @@
       "source_location": {
         "heading": "SP-400 - The v2 Home Layout Slot And Receipt Contract (Home4)",
         "heading_level": 3,
-        "heading_line": 54889,
-        "line": 54891,
+        "heading_line": 54895,
+        "line": 54897,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312340,8 +312340,8 @@
       "source_location": {
         "heading": "SP-420 - Historical Goal record original admission proof",
         "heading_level": 3,
-        "heading_line": 31385,
-        "line": 31387,
+        "heading_line": 31391,
+        "line": 31393,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312357,8 +312357,8 @@
       "source_location": {
         "heading": "SP-421 - Goal update event identity recipe",
         "heading_level": 3,
-        "heading_line": 30883,
-        "line": 30885,
+        "heading_line": 30889,
+        "line": 30891,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312374,8 +312374,8 @@
       "source_location": {
         "heading": "SP-422 - Goal cancellation event identity recipe",
         "heading_level": 3,
-        "heading_line": 31636,
-        "line": 31638,
+        "heading_line": 31642,
+        "line": 31644,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312391,8 +312391,8 @@
       "source_location": {
         "heading": "SP-423 - Goal cancellation writer cutoff and reader withdrawal",
         "heading_level": 3,
-        "heading_line": 31699,
-        "line": 31701,
+        "heading_line": 31705,
+        "line": 31707,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312408,8 +312408,8 @@
       "source_location": {
         "heading": "SP-424 - Workflow started-v3 writer cutoff and reader withdrawal",
         "heading_level": 3,
-        "heading_line": 32764,
-        "line": 32766,
+        "heading_line": 32770,
+        "line": 32772,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312425,8 +312425,8 @@
       "source_location": {
         "heading": "SP-425 - Workflow cancelled-v3 writer cutoff and reader withdrawal",
         "heading_level": 3,
-        "heading_line": 33004,
-        "line": 33006,
+        "heading_line": 33010,
+        "line": 33012,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312442,8 +312442,8 @@
       "source_location": {
         "heading": "SP-426 - Current goal_run.stopped persistence, identity and withdrawal",
         "heading_level": 3,
-        "heading_line": 33068,
-        "line": 33070,
+        "heading_line": 33074,
+        "line": 33076,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312459,8 +312459,8 @@
       "source_location": {
         "heading": "SP-427 - Current goal_run.blocked persistence, identity and withdrawal",
         "heading_level": 3,
-        "heading_line": 33136,
-        "line": 33138,
+        "heading_line": 33142,
+        "line": 33144,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312476,8 +312476,8 @@
       "source_location": {
         "heading": "SP-428 - Run-history projection delta for stopped and blocked rows",
         "heading_level": 3,
-        "heading_line": 33206,
-        "line": 33208,
+        "heading_line": 33212,
+        "line": 33214,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312493,8 +312493,8 @@
       "source_location": {
         "heading": "SP-429 - Project goal.blocked identity custody and observation",
         "heading_level": 3,
-        "heading_line": 57307,
-        "line": 57309,
+        "heading_line": 57313,
+        "line": 57315,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312510,8 +312510,8 @@
       "source_location": {
         "heading": "SP-430 - Project goal.completed identity custody and observation",
         "heading_level": 3,
-        "heading_line": 57366,
-        "line": 57368,
+        "heading_line": 57372,
+        "line": 57374,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312527,8 +312527,8 @@
       "source_location": {
         "heading": "SP-431 - Historical goal.evidence_captured reader custody",
         "heading_level": 3,
-        "heading_line": 57425,
-        "line": 57427,
+        "heading_line": 57431,
+        "line": 57433,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312544,8 +312544,8 @@
       "source_location": {
         "heading": "SP-432 - Historical goal.receipt_recorded reader custody",
         "heading_level": 3,
-        "heading_line": 57488,
-        "line": 57490,
+        "heading_line": 57494,
+        "line": 57496,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312561,8 +312561,8 @@
       "source_location": {
         "heading": "SP-433 - Historical goal.tool_check_recorded reader custody",
         "heading_level": 3,
-        "heading_line": 57551,
-        "line": 57553,
+        "heading_line": 57557,
+        "line": 57559,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312578,8 +312578,8 @@
       "source_location": {
         "heading": "SP-460 - Shared persistence mechanisms of the collaborative workflow families",
         "heading_level": 3,
-        "heading_line": 38595,
-        "line": 38668,
+        "heading_line": 38601,
+        "line": 38674,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312595,8 +312595,8 @@
       "source_location": {
         "heading": "SP-461 - Persistence of collaboration.created",
         "heading_level": 3,
-        "heading_line": 38765,
-        "line": 38783,
+        "heading_line": 38771,
+        "line": 38789,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312612,8 +312612,8 @@
       "source_location": {
         "heading": "SP-462 - Persistence of collaboration.started",
         "heading_level": 3,
-        "heading_line": 38855,
-        "line": 38873,
+        "heading_line": 38861,
+        "line": 38879,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312629,8 +312629,8 @@
       "source_location": {
         "heading": "SP-463 - Persistence of collaboration.paused",
         "heading_level": 3,
-        "heading_line": 38950,
-        "line": 38966,
+        "heading_line": 38956,
+        "line": 38972,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312646,8 +312646,8 @@
       "source_location": {
         "heading": "SP-464 - Persistence of collaboration.resumed",
         "heading_level": 3,
-        "heading_line": 39038,
-        "line": 39054,
+        "heading_line": 39044,
+        "line": 39060,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312663,8 +312663,8 @@
       "source_location": {
         "heading": "SP-465 - Persistence of collaboration.cancelled",
         "heading_level": 3,
-        "heading_line": 39126,
-        "line": 39142,
+        "heading_line": 39132,
+        "line": 39148,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312680,8 +312680,8 @@
       "source_location": {
         "heading": "SP-466 - Persistence of collaboration.completed",
         "heading_level": 3,
-        "heading_line": 39217,
-        "line": 39233,
+        "heading_line": 39223,
+        "line": 39239,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312697,8 +312697,8 @@
       "source_location": {
         "heading": "SP-467 - Persistence of collaboration.failed",
         "heading_level": 3,
-        "heading_line": 39316,
-        "line": 39332,
+        "heading_line": 39322,
+        "line": 39338,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312714,8 +312714,8 @@
       "source_location": {
         "heading": "SP-468 - Persistence of collaboration.participant_started",
         "heading_level": 3,
-        "heading_line": 39407,
-        "line": 39423,
+        "heading_line": 39413,
+        "line": 39429,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312731,8 +312731,8 @@
       "source_location": {
         "heading": "SP-469 - Persistence of collaboration.participant_completed",
         "heading_level": 3,
-        "heading_line": 39500,
-        "line": 39516,
+        "heading_line": 39506,
+        "line": 39522,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312748,8 +312748,8 @@
       "source_location": {
         "heading": "SP-470 - Persistence of collaboration.message_added",
         "heading_level": 3,
-        "heading_line": 39595,
-        "line": 39611,
+        "heading_line": 39601,
+        "line": 39617,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312765,8 +312765,8 @@
       "source_location": {
         "heading": "SP-471 - Persistence of collaboration.artifact_added",
         "heading_level": 3,
-        "heading_line": 39687,
-        "line": 39703,
+        "heading_line": 39693,
+        "line": 39709,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312782,8 +312782,8 @@
       "source_location": {
         "heading": "SP-472 - Persistence of collaboration.configuration_changed",
         "heading_level": 3,
-        "heading_line": 39773,
-        "line": 39791,
+        "heading_line": 39779,
+        "line": 39797,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312799,8 +312799,8 @@
       "source_location": {
         "heading": "SP-473 - Persistence of brainstorm.proposal_added",
         "heading_level": 3,
-        "heading_line": 39875,
-        "line": 39891,
+        "heading_line": 39881,
+        "line": 39897,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312816,8 +312816,8 @@
       "source_location": {
         "heading": "SP-474 - Persistence of brainstorm.vote_added",
         "heading_level": 3,
-        "heading_line": 39966,
-        "line": 39982,
+        "heading_line": 39972,
+        "line": 39988,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312833,8 +312833,8 @@
       "source_location": {
         "heading": "SP-475 - Persistence of brainstorm.plan_synthesized",
         "heading_level": 3,
-        "heading_line": 40059,
-        "line": 40075,
+        "heading_line": 40065,
+        "line": 40081,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312850,8 +312850,8 @@
       "source_location": {
         "heading": "SP-476 - Persistence of review.finding_added",
         "heading_level": 3,
-        "heading_line": 40146,
-        "line": 40162,
+        "heading_line": 40152,
+        "line": 40168,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312867,8 +312867,8 @@
       "source_location": {
         "heading": "SP-477 - Persistence of review.finding_dispositioned",
         "heading_level": 3,
-        "heading_line": 40238,
-        "line": 40254,
+        "heading_line": 40244,
+        "line": 40260,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312884,8 +312884,8 @@
       "source_location": {
         "heading": "SP-478 - Persistence of review.artifact_finalized",
         "heading_level": 3,
-        "heading_line": 40329,
-        "line": 40345,
+        "heading_line": 40335,
+        "line": 40351,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312901,8 +312901,8 @@
       "source_location": {
         "heading": "SP-500 — attempt.completed prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48058,
-        "line": 48081,
+        "heading_line": 48064,
+        "line": 48087,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312918,8 +312918,8 @@
       "source_location": {
         "heading": "SP-501 — attempt.started prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48123,
-        "line": 48146,
+        "heading_line": 48129,
+        "line": 48152,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312935,8 +312935,8 @@
       "source_location": {
         "heading": "SP-502 — node.blocked prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48188,
-        "line": 48211,
+        "heading_line": 48194,
+        "line": 48217,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312952,8 +312952,8 @@
       "source_location": {
         "heading": "SP-503 — node.completed prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48253,
-        "line": 48276,
+        "heading_line": 48259,
+        "line": 48282,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312969,8 +312969,8 @@
       "source_location": {
         "heading": "SP-504 — node.started prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48318,
-        "line": 48341,
+        "heading_line": 48324,
+        "line": 48347,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -312986,8 +312986,8 @@
       "source_location": {
         "heading": "SP-505 — node.unblocked prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48383,
-        "line": 48406,
+        "heading_line": 48389,
+        "line": 48412,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313003,8 +313003,8 @@
       "source_location": {
         "heading": "SP-506 — plan.decomposition_degraded prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48448,
-        "line": 48471,
+        "heading_line": 48454,
+        "line": 48477,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313020,8 +313020,8 @@
       "source_location": {
         "heading": "SP-507 — remediation.resolved prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48513,
-        "line": 48536,
+        "heading_line": 48519,
+        "line": 48542,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313037,8 +313037,8 @@
       "source_location": {
         "heading": "SP-508 — remediation.spawned prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48578,
-        "line": 48601,
+        "heading_line": 48584,
+        "line": 48607,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313054,8 +313054,8 @@
       "source_location": {
         "heading": "SP-509 — run.completed prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48643,
-        "line": 48666,
+        "heading_line": 48649,
+        "line": 48672,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313071,8 +313071,8 @@
       "source_location": {
         "heading": "SP-510 — run.graph_integrity_failed prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48708,
-        "line": 48731,
+        "heading_line": 48714,
+        "line": 48737,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313088,8 +313088,8 @@
       "source_location": {
         "heading": "SP-511 — run.node_backoff_expired prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48773,
-        "line": 48796,
+        "heading_line": 48779,
+        "line": 48802,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313105,8 +313105,8 @@
       "source_location": {
         "heading": "SP-512 — run.node_backoff_started prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48838,
-        "line": 48861,
+        "heading_line": 48844,
+        "line": 48867,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313122,8 +313122,8 @@
       "source_location": {
         "heading": "SP-513 — run.node_ready prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48903,
-        "line": 48926,
+        "heading_line": 48909,
+        "line": 48932,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313139,8 +313139,8 @@
       "source_location": {
         "heading": "SP-514 — run.node_retry_scheduled prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 48968,
-        "line": 48991,
+        "heading_line": 48974,
+        "line": 48997,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313156,8 +313156,8 @@
       "source_location": {
         "heading": "SP-515 — scheduler.pass prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 49033,
-        "line": 49058,
+        "heading_line": 49039,
+        "line": 49064,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313173,8 +313173,8 @@
       "source_location": {
         "heading": "SP-520 — runtime_artifact.api_web_call",
         "heading_level": 3,
-        "heading_line": 54968,
-        "line": 54970,
+        "heading_line": 54974,
+        "line": 54976,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313190,8 +313190,8 @@
       "source_location": {
         "heading": "SP-521 — runtime_artifact.artifact_version",
         "heading_level": 3,
-        "heading_line": 55008,
-        "line": 55010,
+        "heading_line": 55014,
+        "line": 55016,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313207,8 +313207,8 @@
       "source_location": {
         "heading": "SP-522 — runtime_artifact.before_after_snapshot",
         "heading_level": 3,
-        "heading_line": 55048,
-        "line": 55050,
+        "heading_line": 55054,
+        "line": 55056,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313224,8 +313224,8 @@
       "source_location": {
         "heading": "SP-523 — runtime_artifact.browser_recording",
         "heading_level": 3,
-        "heading_line": 55088,
-        "line": 55090,
+        "heading_line": 55094,
+        "line": 55096,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313241,8 +313241,8 @@
       "source_location": {
         "heading": "SP-524 — runtime_artifact.code_diff",
         "heading_level": 3,
-        "heading_line": 55128,
-        "line": 55130,
+        "heading_line": 55134,
+        "line": 55136,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313258,8 +313258,8 @@
       "source_location": {
         "heading": "SP-525 — runtime_artifact.context_snapshot",
         "heading_level": 3,
-        "heading_line": 55168,
-        "line": 55170,
+        "heading_line": 55174,
+        "line": 55176,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313275,8 +313275,8 @@
       "source_location": {
         "heading": "SP-526 — runtime_artifact.cost_usage",
         "heading_level": 3,
-        "heading_line": 55208,
-        "line": 55210,
+        "heading_line": 55214,
+        "line": 55216,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313292,8 +313292,8 @@
       "source_location": {
         "heading": "SP-527 — runtime_artifact.document",
         "heading_level": 3,
-        "heading_line": 55248,
-        "line": 55250,
+        "heading_line": 55254,
+        "line": 55256,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313309,8 +313309,8 @@
       "source_location": {
         "heading": "SP-528 — runtime_artifact.evidence",
         "heading_level": 3,
-        "heading_line": 55288,
-        "line": 55290,
+        "heading_line": 55294,
+        "line": 55296,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313326,8 +313326,8 @@
       "source_location": {
         "heading": "SP-529 — runtime_artifact.failed_attempts",
         "heading_level": 3,
-        "heading_line": 55328,
-        "line": 55330,
+        "heading_line": 55334,
+        "line": 55336,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313343,8 +313343,8 @@
       "source_location": {
         "heading": "SP-530 — runtime_artifact.hitl_approval",
         "heading_level": 3,
-        "heading_line": 55368,
-        "line": 55370,
+        "heading_line": 55374,
+        "line": 55376,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313360,8 +313360,8 @@
       "source_location": {
         "heading": "SP-531 — runtime_artifact.implementation_plan",
         "heading_level": 3,
-        "heading_line": 55408,
-        "line": 55410,
+        "heading_line": 55414,
+        "line": 55416,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313377,8 +313377,8 @@
       "source_location": {
         "heading": "SP-532 — runtime_artifact.reasoning_summary",
         "heading_level": 3,
-        "heading_line": 55448,
-        "line": 55450,
+        "heading_line": 55454,
+        "line": 55456,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313394,8 +313394,8 @@
       "source_location": {
         "heading": "SP-533 — runtime_artifact.restore_point",
         "heading_level": 3,
-        "heading_line": 55488,
-        "line": 55490,
+        "heading_line": 55494,
+        "line": 55496,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313411,8 +313411,8 @@
       "source_location": {
         "heading": "SP-534 — runtime_artifact.screenshot",
         "heading_level": 3,
-        "heading_line": 55529,
-        "line": 55531,
+        "heading_line": 55535,
+        "line": 55537,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313428,8 +313428,8 @@
       "source_location": {
         "heading": "SP-535 — runtime_artifact.subagent_lineage",
         "heading_level": 3,
-        "heading_line": 55569,
-        "line": 55571,
+        "heading_line": 55575,
+        "line": 55577,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313445,8 +313445,8 @@
       "source_location": {
         "heading": "SP-536 — runtime_artifact.suggested_next_steps",
         "heading_level": 3,
-        "heading_line": 55609,
-        "line": 55611,
+        "heading_line": 55615,
+        "line": 55617,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313462,8 +313462,8 @@
       "source_location": {
         "heading": "SP-537 — runtime_artifact.tool_llm_trace",
         "heading_level": 3,
-        "heading_line": 55649,
-        "line": 55651,
+        "heading_line": 55655,
+        "line": 55657,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313479,8 +313479,8 @@
       "source_location": {
         "heading": "SP-538 — runtime_artifact.validation_test",
         "heading_level": 3,
-        "heading_line": 55689,
-        "line": 55691,
+        "heading_line": 55695,
+        "line": 55697,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313496,8 +313496,8 @@
       "source_location": {
         "heading": "SP-540 - coordination.agent_aborted Project contract refresh",
         "heading_level": 3,
-        "heading_line": 33942,
-        "line": 33964,
+        "heading_line": 33948,
+        "line": 33970,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313513,8 +313513,8 @@
       "source_location": {
         "heading": "SP-541 - coordination.agent_crashed Project contract refresh",
         "heading_level": 3,
-        "heading_line": 34015,
-        "line": 34039,
+        "heading_line": 34021,
+        "line": 34045,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313530,8 +313530,8 @@
       "source_location": {
         "heading": "SP-542 - coordination.agent_file_ownership_updated Project contract refresh",
         "heading_level": 3,
-        "heading_line": 34090,
-        "line": 34112,
+        "heading_line": 34096,
+        "line": 34118,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313547,8 +313547,8 @@
       "source_location": {
         "heading": "SP-543 - coordination.agent_operation_updated Project contract refresh",
         "heading_level": 3,
-        "heading_line": 34163,
-        "line": 34185,
+        "heading_line": 34169,
+        "line": 34191,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313564,8 +313564,8 @@
       "source_location": {
         "heading": "SP-544 - coordination.agent_status_updated Project contract refresh",
         "heading_level": 3,
-        "heading_line": 34236,
-        "line": 34258,
+        "heading_line": 34242,
+        "line": 34264,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313581,8 +313581,8 @@
       "source_location": {
         "heading": "SP-545 - coordination.agent_unregistered Project contract refresh",
         "heading_level": 3,
-        "heading_line": 34309,
-        "line": 34331,
+        "heading_line": 34315,
+        "line": 34337,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313598,8 +313598,8 @@
       "source_location": {
         "heading": "SP-550 - filesafe.command_denied persistence and read contract",
         "heading_level": 3,
-        "heading_line": 56463,
-        "line": 56465,
+        "heading_line": 56469,
+        "line": 56471,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313615,8 +313615,8 @@
       "source_location": {
         "heading": "SP-551 - filesafe.destructive_override_denied persistence and read contract",
         "heading_level": 3,
-        "heading_line": 56575,
-        "line": 56577,
+        "heading_line": 56581,
+        "line": 56583,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313632,8 +313632,8 @@
       "source_location": {
         "heading": "SP-552 - filesafe.destructive_override_granted persistence and read contract",
         "heading_level": 3,
-        "heading_line": 56687,
-        "line": 56689,
+        "heading_line": 56693,
+        "line": 56695,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313649,8 +313649,8 @@
       "source_location": {
         "heading": "SP-553 - filesafe.destructive_override_requested persistence and read contract",
         "heading_level": 3,
-        "heading_line": 56758,
-        "line": 56760,
+        "heading_line": 56764,
+        "line": 56766,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313666,8 +313666,8 @@
       "source_location": {
         "heading": "SP-554 - filesafe.guard_init_failed persistence and read contract",
         "heading_level": 3,
-        "heading_line": 56870,
-        "line": 56872,
+        "heading_line": 56876,
+        "line": 56878,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313683,8 +313683,8 @@
       "source_location": {
         "heading": "SP-555 - filesafe.path_denied persistence and read contract",
         "heading_level": 3,
-        "heading_line": 56982,
-        "line": 56984,
+        "heading_line": 56988,
+        "line": 56990,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313700,8 +313700,8 @@
       "source_location": {
         "heading": "SP-556 - filesafe.policy_degraded persistence and read contract",
         "heading_level": 3,
-        "heading_line": 57093,
-        "line": 57095,
+        "heading_line": 57099,
+        "line": 57101,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313717,8 +313717,8 @@
       "source_location": {
         "heading": "SP-557 - safe_point.created persistence and read contract",
         "heading_level": 3,
-        "heading_line": 57167,
-        "line": 57169,
+        "heading_line": 57173,
+        "line": 57175,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313734,8 +313734,8 @@
       "source_location": {
         "heading": "SP-558 - safe_point.restored persistence and read contract",
         "heading_level": 3,
-        "heading_line": 57238,
-        "line": 57240,
+        "heading_line": 57244,
+        "line": 57246,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313751,8 +313751,8 @@
       "source_location": {
         "heading": "SP-560 - FileManager prepared persistence routing",
         "heading_level": 3,
-        "heading_line": 53721,
-        "line": 53926,
+        "heading_line": 53727,
+        "line": 53932,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313785,8 +313785,8 @@
       "source_location": {
         "heading": "SP-575 - Bundle Revision Requested Custody And History",
         "heading_level": 3,
-        "heading_line": 55728,
-        "line": 55730,
+        "heading_line": 55734,
+        "line": 55736,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313802,8 +313802,8 @@
       "source_location": {
         "heading": "SP-576 - Bundle Revision Started Custody And History",
         "heading_level": 3,
-        "heading_line": 55867,
-        "line": 55869,
+        "heading_line": 55873,
+        "line": 55875,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313819,8 +313819,8 @@
       "source_location": {
         "heading": "SP-577 - Bundle Revision Completed Custody And History",
         "heading_level": 3,
-        "heading_line": 56005,
-        "line": 56007,
+        "heading_line": 56011,
+        "line": 56013,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313836,8 +313836,8 @@
       "source_location": {
         "heading": "SP-578 - Bundle Revision Interrupted Custody And History",
         "heading_level": 3,
-        "heading_line": 56144,
-        "line": 56146,
+        "heading_line": 56150,
+        "line": 56152,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313853,8 +313853,8 @@
       "source_location": {
         "heading": "SP-579 - Original Targeted Revision Source And Receipt Composition",
         "heading_level": 3,
-        "heading_line": 56284,
-        "line": 56286,
+        "heading_line": 56290,
+        "line": 56292,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313870,8 +313870,8 @@
       "source_location": {
         "heading": "SP-580 - approval.requested prepared event contract",
         "heading_level": 3,
-        "heading_line": 40425,
-        "line": 40427,
+        "heading_line": 40431,
+        "line": 40433,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313887,8 +313887,8 @@
       "source_location": {
         "heading": "SP-581 - approval.granted prepared event contract",
         "heading_level": 3,
-        "heading_line": 40467,
-        "line": 40469,
+        "heading_line": 40473,
+        "line": 40475,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313904,8 +313904,8 @@
       "source_location": {
         "heading": "SP-582 - approval.denied prepared event contract",
         "heading_level": 3,
-        "heading_line": 40509,
-        "line": 40511,
+        "heading_line": 40515,
+        "line": 40517,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313921,8 +313921,8 @@
       "source_location": {
         "heading": "SP-583 - approval.timeout prepared event contract",
         "heading_level": 3,
-        "heading_line": 40551,
-        "line": 40553,
+        "heading_line": 40557,
+        "line": 40559,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313938,8 +313938,8 @@
       "source_location": {
         "heading": "SP-584 - config.migrated prepared event contract",
         "heading_level": 3,
-        "heading_line": 40593,
-        "line": 40595,
+        "heading_line": 40599,
+        "line": 40601,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313955,8 +313955,8 @@
       "source_location": {
         "heading": "SP-585 - gate.evaluation_started prepared event contract",
         "heading_level": 3,
-        "heading_line": 40634,
-        "line": 40636,
+        "heading_line": 40640,
+        "line": 40642,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313972,8 +313972,8 @@
       "source_location": {
         "heading": "SP-586 - gate.failed prepared event contract",
         "heading_level": 3,
-        "heading_line": 40677,
-        "line": 40679,
+        "heading_line": 40683,
+        "line": 40685,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -313989,8 +313989,8 @@
       "source_location": {
         "heading": "SP-587 - gate.passed prepared event contract",
         "heading_level": 3,
-        "heading_line": 40720,
-        "line": 40722,
+        "heading_line": 40726,
+        "line": 40728,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314006,8 +314006,8 @@
       "source_location": {
         "heading": "SP-588 - requirements.clarification_requested prepared event contract",
         "heading_level": 3,
-        "heading_line": 40763,
-        "line": 40765,
+        "heading_line": 40769,
+        "line": 40771,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314023,8 +314023,8 @@
       "source_location": {
         "heading": "SP-589 - run.background_enqueued prepared event contract",
         "heading_level": 3,
-        "heading_line": 40818,
-        "line": 40820,
+        "heading_line": 40824,
+        "line": 40826,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314040,8 +314040,8 @@
       "source_location": {
         "heading": "SP-590 - tool.denied prepared event contract",
         "heading_level": 3,
-        "heading_line": 41022,
-        "line": 41024,
+        "heading_line": 41028,
+        "line": 41030,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314057,8 +314057,8 @@
       "source_location": {
         "heading": "SP-591 - tool.execution_completed prepared event contract",
         "heading_level": 3,
-        "heading_line": 41064,
-        "line": 41066,
+        "heading_line": 41070,
+        "line": 41072,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314074,8 +314074,8 @@
       "source_location": {
         "heading": "SP-592 - tool.execution_started prepared event contract",
         "heading_level": 3,
-        "heading_line": 41268,
-        "line": 41270,
+        "heading_line": 41274,
+        "line": 41276,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314091,8 +314091,8 @@
       "source_location": {
         "heading": "SP-593 - tool.invoked prepared event contract",
         "heading_level": 3,
-        "heading_line": 41471,
-        "line": 41473,
+        "heading_line": 41477,
+        "line": 41479,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314108,8 +314108,8 @@
       "source_location": {
         "heading": "SP-594 - usage.event prepared event contract",
         "heading_level": 3,
-        "heading_line": 41513,
-        "line": 41515,
+        "heading_line": 41519,
+        "line": 41521,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314125,8 +314125,8 @@
       "source_location": {
         "heading": "SP-595 - worktree.created prepared event contract",
         "heading_level": 3,
-        "heading_line": 41793,
-        "line": 41795,
+        "heading_line": 41799,
+        "line": 41801,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314142,8 +314142,8 @@
       "source_location": {
         "heading": "SP-596 - worktree.deleted prepared event contract",
         "heading_level": 3,
-        "heading_line": 41850,
-        "line": 41852,
+        "heading_line": 41856,
+        "line": 41858,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314159,8 +314159,8 @@
       "source_location": {
         "heading": "SP-600 - Event Authority format.applied persistence and passive reader",
         "heading_level": 3,
-        "heading_line": 54162,
-        "line": 54164,
+        "heading_line": 54168,
+        "line": 54170,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314176,8 +314176,8 @@
       "source_location": {
         "heading": "SP-601 - Event Authority lsp.server.lifecycle_changed persistence and passive reader",
         "heading_level": 3,
-        "heading_line": 54230,
-        "line": 54232,
+        "heading_line": 54236,
+        "line": 54238,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314193,8 +314193,8 @@
       "source_location": {
         "heading": "SP-602 - Event Authority model.catalog_refreshed persistence and passive reader",
         "heading_level": 3,
-        "heading_line": 54298,
-        "line": 54300,
+        "heading_line": 54304,
+        "line": 54306,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314210,8 +314210,8 @@
       "source_location": {
         "heading": "SP-603 - Event Authority subagent.context_rehydrated persistence and passive reader",
         "heading_level": 3,
-        "heading_line": 54544,
-        "line": 54546,
+        "heading_line": 54550,
+        "line": 54552,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314227,8 +314227,8 @@
       "source_location": {
         "heading": "SP-604 - Event Authority subagent.context_shrunk persistence and passive reader",
         "heading_level": 3,
-        "heading_line": 54601,
-        "line": 54603,
+        "heading_line": 54607,
+        "line": 54609,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314244,8 +314244,8 @@
       "source_location": {
         "heading": "SP-605 - Event Authority project.added persistence and passive reader",
         "heading_level": 3,
-        "heading_line": 54658,
-        "line": 54660,
+        "heading_line": 54664,
+        "line": 54666,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314261,8 +314261,8 @@
       "source_location": {
         "heading": "SP-606 - Event Authority project.created persistence and passive reader",
         "heading_level": 3,
-        "heading_line": 54724,
-        "line": 54726,
+        "heading_line": 54730,
+        "line": 54732,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314278,8 +314278,8 @@
       "source_location": {
         "heading": "SP-607 - Event Authority git.clone.completed persistence and passive reader",
         "heading_level": 3,
-        "heading_line": 54790,
-        "line": 54792,
+        "heading_line": 54796,
+        "line": 54798,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314295,8 +314295,8 @@
       "source_location": {
         "heading": "SP-610 — bundle.selection_forward_blocked",
         "heading_level": 3,
-        "heading_line": 41907,
-        "line": 41933,
+        "heading_line": 41913,
+        "line": 41939,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314312,8 +314312,8 @@
       "source_location": {
         "heading": "SP-611 — bundle.selection_sent_to_chat",
         "heading_level": 3,
-        "heading_line": 42246,
-        "line": 42272,
+        "heading_line": 42252,
+        "line": 42278,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314329,8 +314329,8 @@
       "source_location": {
         "heading": "SP-612 — chat.message",
         "heading_level": 3,
-        "heading_line": 42585,
-        "line": 42611,
+        "heading_line": 42591,
+        "line": 42617,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314346,8 +314346,8 @@
       "source_location": {
         "heading": "SP-613 — chat.thread_archived",
         "heading_level": 3,
-        "heading_line": 47443,
-        "line": 47469,
+        "heading_line": 47449,
+        "line": 47475,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314363,8 +314363,8 @@
       "source_location": {
         "heading": "SP-614 — chat.thread_created",
         "heading_level": 3,
-        "heading_line": 42936,
-        "line": 42962,
+        "heading_line": 42942,
+        "line": 42968,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314380,8 +314380,8 @@
       "source_location": {
         "heading": "SP-615 — chat.thread_deleted",
         "heading_level": 3,
-        "heading_line": 43282,
-        "line": 43308,
+        "heading_line": 43288,
+        "line": 43314,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314397,8 +314397,8 @@
       "source_location": {
         "heading": "SP-616 — chat.thread_worktree_bound",
         "heading_level": 3,
-        "heading_line": 43622,
-        "line": 43648,
+        "heading_line": 43628,
+        "line": 43654,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314414,8 +314414,8 @@
       "source_location": {
         "heading": "SP-617 — chat.thread_worktree_create_failed",
         "heading_level": 3,
-        "heading_line": 43968,
-        "line": 43994,
+        "heading_line": 43974,
+        "line": 44000,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314431,8 +314431,8 @@
       "source_location": {
         "heading": "SP-618 — chat.thread_worktree_merge_failed",
         "heading_level": 3,
-        "heading_line": 44314,
-        "line": 44340,
+        "heading_line": 44320,
+        "line": 44346,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314448,8 +314448,8 @@
       "source_location": {
         "heading": "SP-619 — chat.thread_worktree_merged",
         "heading_level": 3,
-        "heading_line": 44660,
-        "line": 44686,
+        "heading_line": 44666,
+        "line": 44692,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314465,8 +314465,8 @@
       "source_location": {
         "heading": "SP-620 — chat.thread_worktree_pr_created",
         "heading_level": 3,
-        "heading_line": 45006,
-        "line": 45032,
+        "heading_line": 45012,
+        "line": 45038,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314482,8 +314482,8 @@
       "source_location": {
         "heading": "SP-621 — chat.thread_worktree_pr_failed",
         "heading_level": 3,
-        "heading_line": 45352,
-        "line": 45378,
+        "heading_line": 45358,
+        "line": 45384,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314499,8 +314499,8 @@
       "source_location": {
         "heading": "SP-622 — chat.thread_worktree_pre_merge_test_failed",
         "heading_level": 3,
-        "heading_line": 45698,
-        "line": 45724,
+        "heading_line": 45704,
+        "line": 45730,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314516,8 +314516,8 @@
       "source_location": {
         "heading": "SP-623 — chat.thread_worktree_pre_merge_test_passed",
         "heading_level": 3,
-        "heading_line": 46045,
-        "line": 46071,
+        "heading_line": 46051,
+        "line": 46077,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314533,8 +314533,8 @@
       "source_location": {
         "heading": "SP-624 — chat.thread_worktree_pre_merge_test_started",
         "heading_level": 3,
-        "heading_line": 46392,
-        "line": 46420,
+        "heading_line": 46398,
+        "line": 46426,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314550,8 +314550,8 @@
       "source_location": {
         "heading": "SP-625 — chat.thread_worktree_renamed",
         "heading_level": 3,
-        "heading_line": 46751,
-        "line": 46777,
+        "heading_line": 46757,
+        "line": 46783,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314567,8 +314567,8 @@
       "source_location": {
         "heading": "SP-626 — chat.thread_worktree_unbound",
         "heading_level": 3,
-        "heading_line": 47097,
-        "line": 47123,
+        "heading_line": 47103,
+        "line": 47129,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314584,8 +314584,8 @@
       "source_location": {
         "heading": "SP-627 — Stop request and canonical assistant-turn result custody",
         "heading_level": 3,
-        "heading_line": 47791,
-        "line": 47801,
+        "heading_line": 47797,
+        "line": 47807,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314601,8 +314601,8 @@
       "source_location": {
         "heading": "SP-628 — DL-406/DL-427 conditional retirement of three chat_run names",
         "heading_level": 3,
-        "heading_line": 47988,
-        "line": 47994,
+        "heading_line": 47994,
+        "line": 48000,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314618,8 +314618,8 @@
       "source_location": {
         "heading": "SP-630 - memory.dedup_sweep.completed persistence and history",
         "heading_level": 3,
-        "heading_line": 49100,
-        "line": 49102,
+        "heading_line": 49106,
+        "line": 49108,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314635,8 +314635,8 @@
       "source_location": {
         "heading": "SP-631 - memory.dedup_sweep.started persistence and history",
         "heading_level": 3,
-        "heading_line": 49176,
-        "line": 49178,
+        "heading_line": 49182,
+        "line": 49184,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314652,8 +314652,8 @@
       "source_location": {
         "heading": "SP-632 - memory.index.lexical.rebuild.completed persistence and history",
         "heading_level": 3,
-        "heading_line": 49252,
-        "line": 49254,
+        "heading_line": 49258,
+        "line": 49260,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314669,8 +314669,8 @@
       "source_location": {
         "heading": "SP-633 - memory.index.lexical.rebuild.started persistence and history",
         "heading_level": 3,
-        "heading_line": 49338,
-        "line": 49340,
+        "heading_line": 49344,
+        "line": 49346,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314686,8 +314686,8 @@
       "source_location": {
         "heading": "SP-634 - memory.index.semantic.rebuild.completed persistence and history",
         "heading_level": 3,
-        "heading_line": 49422,
-        "line": 49424,
+        "heading_line": 49428,
+        "line": 49430,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314703,8 +314703,8 @@
       "source_location": {
         "heading": "SP-635 - memory.index.semantic.rebuild.started persistence and history",
         "heading_level": 3,
-        "heading_line": 49508,
-        "line": 49510,
+        "heading_line": 49514,
+        "line": 49516,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314720,8 +314720,8 @@
       "source_location": {
         "heading": "SP-636 - memory.verification_sweep.completed persistence and history",
         "heading_level": 3,
-        "heading_line": 49592,
-        "line": 49594,
+        "heading_line": 49598,
+        "line": 49600,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314737,8 +314737,8 @@
       "source_location": {
         "heading": "SP-637 - memory.verification_sweep.started persistence and history",
         "heading_level": 3,
-        "heading_line": 49684,
-        "line": 49686,
+        "heading_line": 49690,
+        "line": 49692,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314754,8 +314754,8 @@
       "source_location": {
         "heading": "SP-638 - memory.monthly_summary.completed Card 1b contract",
         "heading_level": 3,
-        "heading_line": 49772,
-        "line": 49774,
+        "heading_line": 49778,
+        "line": 49780,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314771,8 +314771,8 @@
       "source_location": {
         "heading": "SP-639 - memory.monthly_summary.started Card 1b contract",
         "heading_level": 3,
-        "heading_line": 49853,
-        "line": 49855,
+        "heading_line": 49859,
+        "line": 49861,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314788,8 +314788,8 @@
       "source_location": {
         "heading": "SP-640 — doctor.custom_headless.checked Storage adoption.",
         "heading_level": 3,
-        "heading_line": 49932,
-        "line": 49934,
+        "heading_line": 49938,
+        "line": 49940,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314805,8 +314805,8 @@
       "source_location": {
         "heading": "SP-642 — live.session.started Storage adoption.",
         "heading_level": 3,
-        "heading_line": 50087,
-        "line": 50089,
+        "heading_line": 50093,
+        "line": 50095,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314822,8 +314822,8 @@
       "source_location": {
         "heading": "SP-643 — live.step.updated Storage adoption.",
         "heading_level": 3,
-        "heading_line": 50194,
-        "line": 50196,
+        "heading_line": 50200,
+        "line": 50202,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314839,8 +314839,8 @@
       "source_location": {
         "heading": "SP-644 — live.artifact.created Storage adoption.",
         "heading_level": 3,
-        "heading_line": 50299,
-        "line": 50301,
+        "heading_line": 50305,
+        "line": 50307,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314856,8 +314856,8 @@
       "source_location": {
         "heading": "SP-645 — live.session.completed Storage adoption.",
         "heading_level": 3,
-        "heading_line": 50406,
-        "line": 50408,
+        "heading_line": 50412,
+        "line": 50414,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314873,8 +314873,8 @@
       "source_location": {
         "heading": "SP-646 — live.session.degraded Storage adoption.",
         "heading_level": 3,
-        "heading_line": 50513,
-        "line": 50515,
+        "heading_line": 50519,
+        "line": 50521,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314890,8 +314890,8 @@
       "source_location": {
         "heading": "SP-647 — browser.context_captured Storage binding",
         "heading_level": 3,
-        "heading_line": 50620,
-        "line": 50622,
+        "heading_line": 50626,
+        "line": 50628,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314907,8 +314907,8 @@
       "source_location": {
         "heading": "SP-648 — dev.session.started Storage binding",
         "heading_level": 3,
-        "heading_line": 50730,
-        "line": 50732,
+        "heading_line": 50736,
+        "line": 50738,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314924,8 +314924,8 @@
       "source_location": {
         "heading": "SP-649 — dev.session.stopping Storage binding",
         "heading_level": 3,
-        "heading_line": 50831,
-        "line": 50833,
+        "heading_line": 50837,
+        "line": 50839,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314941,8 +314941,8 @@
       "source_location": {
         "heading": "SP-650 — dev.session.stopped Storage binding",
         "heading_level": 3,
-        "heading_line": 50932,
-        "line": 50934,
+        "heading_line": 50938,
+        "line": 50940,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314958,8 +314958,8 @@
       "source_location": {
         "heading": "SP-651 — dev.session.restarting Storage binding",
         "heading_level": 3,
-        "heading_line": 51033,
-        "line": 51035,
+        "heading_line": 51039,
+        "line": 51041,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314975,8 +314975,8 @@
       "source_location": {
         "heading": "SP-652 — preview.session.started Storage binding",
         "heading_level": 3,
-        "heading_line": 51134,
-        "line": 51136,
+        "heading_line": 51140,
+        "line": 51142,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -314992,8 +314992,8 @@
       "source_location": {
         "heading": "SP-653 — preview.session.refreshed Storage binding",
         "heading_level": 3,
-        "heading_line": 51235,
-        "line": 51237,
+        "heading_line": 51241,
+        "line": 51243,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315009,8 +315009,8 @@
       "source_location": {
         "heading": "SP-654 — preview.session.stopped Storage binding",
         "heading_level": 3,
-        "heading_line": 51336,
-        "line": 51338,
+        "heading_line": 51342,
+        "line": 51344,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315026,8 +315026,8 @@
       "source_location": {
         "heading": "SP-655 — Developer workflow and subordinate DAP value v2",
         "heading_level": 3,
-        "heading_line": 51437,
-        "line": 51439,
+        "heading_line": 51443,
+        "line": 51445,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315043,8 +315043,8 @@
       "source_location": {
         "heading": "SP-656 — Preview subject UI and runtime identity mapping",
         "heading_level": 3,
-        "heading_line": 51477,
-        "line": 51479,
+        "heading_line": 51483,
+        "line": 51485,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315060,8 +315060,8 @@
       "source_location": {
         "heading": "SP-657 — catalog.install.started Storage contract",
         "heading_level": 3,
-        "heading_line": 51517,
-        "line": 51519,
+        "heading_line": 51523,
+        "line": 51525,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315077,8 +315077,8 @@
       "source_location": {
         "heading": "SP-658 — catalog.install.completed Storage contract",
         "heading_level": 3,
-        "heading_line": 51609,
-        "line": 51611,
+        "heading_line": 51615,
+        "line": 51617,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315094,8 +315094,8 @@
       "source_location": {
         "heading": "SP-660 - alert.acknowledged original custody and history",
         "heading_level": 3,
-        "heading_line": 51700,
-        "line": 51702,
+        "heading_line": 51706,
+        "line": 51708,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315111,8 +315111,8 @@
       "source_location": {
         "heading": "SP-661 - alert.dismissed original custody and history",
         "heading_level": 3,
-        "heading_line": 51909,
-        "line": 51911,
+        "heading_line": 51915,
+        "line": 51917,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315128,8 +315128,8 @@
       "source_location": {
         "heading": "SP-662 - alert.rule_muted original custody and history",
         "heading_level": 3,
-        "heading_line": 52121,
-        "line": 52123,
+        "heading_line": 52127,
+        "line": 52129,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315145,8 +315145,8 @@
       "source_location": {
         "heading": "SP-663 - alert.snoozed original custody and history",
         "heading_level": 3,
-        "heading_line": 52332,
-        "line": 52334,
+        "heading_line": 52338,
+        "line": 52340,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315162,8 +315162,8 @@
       "source_location": {
         "heading": "SP-664 - panel.redocked current chat-only audit and history",
         "heading_level": 3,
-        "heading_line": 52545,
-        "line": 52547,
+        "heading_line": 52551,
+        "line": 52553,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315179,8 +315179,8 @@
       "source_location": {
         "heading": "SP-665 - panel.undocked current chat-only audit and history",
         "heading_level": 3,
-        "heading_line": 52628,
-        "line": 52630,
+        "heading_line": 52634,
+        "line": 52636,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315196,8 +315196,8 @@
       "source_location": {
         "heading": "SP-666 - concern.created authorized original creation and History custody",
         "heading_level": 3,
-        "heading_line": 52711,
-        "line": 52713,
+        "heading_line": 52717,
+        "line": 52719,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315213,8 +315213,8 @@
       "source_location": {
         "heading": "SP-670 - DG6B GitHub auth individual persistence contracts",
         "heading_level": 3,
-        "heading_line": 36912,
-        "line": 36914,
+        "heading_line": 36918,
+        "line": 36920,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315230,8 +315230,8 @@
       "source_location": {
         "heading": "SP-671 - DG6B plugin individual persistence contracts",
         "heading_level": 3,
-        "heading_line": 37164,
-        "line": 37166,
+        "heading_line": 37170,
+        "line": 37172,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315247,8 +315247,8 @@
       "source_location": {
         "heading": "SP-672 - DG6B Persona individual persistence contracts",
         "heading_level": 3,
-        "heading_line": 38032,
-        "line": 38034,
+        "heading_line": 38038,
+        "line": 38040,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315264,8 +315264,8 @@
       "source_location": {
         "heading": "SP-720 — crew.board_message_posted canonical coordination member",
         "heading_level": 3,
-        "heading_line": 36716,
-        "line": 36736,
+        "heading_line": 36722,
+        "line": 36742,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315281,8 +315281,8 @@
       "source_location": {
         "heading": "SP-721 — crew.board_message_read canonical coordination member",
         "heading_level": 3,
-        "heading_line": 36768,
-        "line": 36788,
+        "heading_line": 36774,
+        "line": 36794,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315298,8 +315298,8 @@
       "source_location": {
         "heading": "SP-722 — crew.board_messages_archived canonical coordination member",
         "heading_level": 3,
-        "heading_line": 36820,
-        "line": 36840,
+        "heading_line": 36826,
+        "line": 36846,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315315,8 +315315,8 @@
       "source_location": {
         "heading": "SP-723 — Governed application board message V2 storage/source successor",
         "heading_level": 3,
-        "heading_line": 36872,
-        "line": 36884,
+        "heading_line": 36878,
+        "line": 36890,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315332,8 +315332,8 @@
       "source_location": {
         "heading": "SP-760 - browser.session.created storage and read custody",
         "heading_level": 3,
-        "heading_line": 52969,
-        "line": 52971,
+        "heading_line": 52975,
+        "line": 52977,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315349,8 +315349,8 @@
       "source_location": {
         "heading": "SP-761 - browser.session.state_changed storage and read custody",
         "heading_level": 3,
-        "heading_line": 53091,
-        "line": 53093,
+        "heading_line": 53097,
+        "line": 53099,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315366,8 +315366,8 @@
       "source_location": {
         "heading": "SP-762 - browser.session.closed storage and read custody",
         "heading_level": 3,
-        "heading_line": 53215,
-        "line": 53217,
+        "heading_line": 53221,
+        "line": 53223,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315383,8 +315383,8 @@
       "source_location": {
         "heading": "SP-763 - browser.session.promoted storage and read custody",
         "heading_level": 3,
-        "heading_line": 53339,
-        "line": 53341,
+        "heading_line": 53345,
+        "line": 53347,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315400,8 +315400,8 @@
       "source_location": {
         "heading": "SP-764 - browser.session.takeover_state_changed storage and read custody",
         "heading_level": 3,
-        "heading_line": 53463,
-        "line": 53465,
+        "heading_line": 53469,
+        "line": 53471,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",
@@ -315417,8 +315417,8 @@
       "source_location": {
         "heading": "SP-765 - memory.gist_state_changed storage and read custody",
         "heading_level": 3,
-        "heading_line": 53588,
-        "line": 53590,
+        "heading_line": 53594,
+        "line": 53596,
         "path": "Plans/storage-plan.md"
       },
       "status": "accepted",

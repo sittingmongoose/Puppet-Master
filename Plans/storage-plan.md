@@ -30525,17 +30525,19 @@ canonical_text: |-
   ReadFailureV1 requires reader_binding, storage_instance_id, project_id, status, reason, action_authority.
   ReadFailureV1 closes reason to invalid_request, invalid_budget, invalid_cursor, permission_denied, reader_unavailable, cursor_unavailable, stale_cursor, budget_too_small, resource_unavailable, source_unavailable, unsupported_payload or original_value_proof_unavailable.
   PrivateGoalCreatedCursorV1 requires format_tag, reader_binding, contract_version, storage_instance_id, project_id, budget, installed_reader_map_sha256, route_contract_sha256, sp278_read_token, captured_source_last_frame, last_scanned_frame, last_scanned_source_value_sha256.
-  PrivateGoalCreatedCursorV1 fixes format_tag to the const pm.goal.created.cursor.v1.
+  PrivateGoalCreatedCursorV1 fixes format_tag to the const pm.goal.created.cursor.v1 and contract_version to the const 1.0.0.
   IssuedPrivateGoalCreatedCursorV1 declares no required list of its own.
   OpaqueCursorV1 declares no required list of its own.
   SP278ReadToken requires storage_instance_id, checkpoint_key, checkpoint_ref, generation_id, generation_anchor_sha256, frontier_revision, frontier_sha256, index_dataset_name, source_selection, redb_snapshot_id.
   SP278ReadToken's source_selection fixes current_ref to the const storage/seglog/CURRENT and manifest_ref to the const storage/seglog/manifest.v1.msgpack.
   SP278WholeLastFrame is either null or an object requiring segment_generation, segment_name, byte_offset, frame_end_offset, last_sequence_id, last_event_id.
   MemberRequestV1 requires reader_binding, storage_instance_id, project_id, thread_id, command_instance_id, member_ref.
+  MemberRequestV1 fixes reader_binding to the const storage.goal_start_command.resolve_member.v1@1.0.0.
   MemberSuccessV1 requires status, member_ref, value, action_authority.
-  MemberSuccessV1 fixes status to the const resolved.
+  MemberSuccessV1 fixes status to the const resolved and action_authority to the const none.
   MemberFailureV1 requires status, member_ref, reason, action_authority.
   MemberFailureV1 closes reason to invalid_request, permission_denied, reader_unavailable, row_unavailable, member_pending, member_unavailable or invalid_original_custody.
+  MemberFailureV1 fixes status to the const unavailable and action_authority to the const none.
   Every shape name, format, required entry and closed value above is copied from Plans/goal_created_reader_contracts.schema.json at /$defs and /oneOf; the unit adds no field or value the schema does not hold.
 gui_related: false
 gui_classification_reason: Defines internal passive read formats without visual presentation.
@@ -30665,6 +30667,10 @@ preserved_exact_tokens:
 - "member_pending"
 - "member_unavailable"
 - "invalid_original_custody"
+- "1.0.0"
+- "storage.goal_start_command.resolve_member.v1@1.0.0"
+- "none"
+- "unavailable"
 ```
 
 ContractRef: ContractName:Plans/goal_created_reader_contracts.schema.json, ContractName:Plans/storage-plan.md#SP-298
