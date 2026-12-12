@@ -1844,6 +1844,7 @@ def check_consumers(report, fx, root):
         report.ok(True, "unbound alias refused without the installed resource")
     check_owner_installs(report, root)
     check_goal_reader_install(report, fx, root)
+    check_plugin_install(report, fx, root)
 
 
 def goal_lookup(registry, uri):
@@ -1980,6 +1981,84 @@ def check_goal_reader_install(report, fx, root):
     widened_key = Draft202012Validator({"$ref": spec["snapshot_lookups"][0]}, registry=registry)
     report.ok(widened_key.is_valid("a" * 300), "a repinned widened resource is the one the snapshot key reads")
     report.ok(not snapshot.is_valid("a" * 300), "the installed current resource refuses the widened key")
+
+
+def plugin_registry(verify, root):
+    try:
+        return verify.offline_schema_registry(root)
+    except ValueError as error:
+        return "refused:" + type(error).__name__
+
+
+def plugin_outcome(verify, registry, schema, case, value):
+    if isinstance(registry, str):
+        return registry
+    try:
+        _, selected = verify.select_definition(schema, dict(case, instance=value), value, require_valid=True, registry=registry)
+    except ValueError:
+        return "rejected"
+    return "rejected" if list(verify.validator_for(schema, selected, registry).iter_errors(value)) else "accepted"
+
+
+def plugin_tree(root, target, shared=None):
+    plans = target / "Plans"
+    plans.mkdir(parents=True)
+    graph = root / "Plans/application_workflow_source_graph.json"
+    names = {path.name for path in (root / "Plans").glob("*.schema.json")}
+    names |= {Path(row["path"]).name for row in json.loads(graph.read_bytes())["resources"]}
+    names.add(graph.name)
+    for name in sorted(names):
+        (plans / name).write_bytes((root / "Plans" / name).read_bytes())
+    if shared is not None:
+        (target / resources.SHARED_PATH).write_bytes(shared)
+    return target
+
+
+def check_plugin_install(report, fx, root):
+    report.section("plugin_install")
+    import importlib.util
+    import tempfile
+    import pm_projects_refresh_contracts as P
+    loader = importlib.util.spec_from_file_location("pm_new_contracts_verify_install", root / "scripts/pm-new-contracts-verify.py")
+    verify = importlib.util.module_from_spec(loader)
+    loader.loader.exec_module(verify)
+    spec = fx["plugin_install"]
+    schema = json.loads((root / spec["schema"]).read_bytes())
+    case = next(item for item in json.loads((root / spec["fixtures"]).read_bytes())["positive"] if item["name"] == spec["case"])
+    original = case["instance"]
+    long_key = copy.deepcopy(original)
+    holder = long_key
+    for part in spec["key_path"][:-1]:
+        holder = holder[part]
+    holder[spec["key_path"][-1]] = "a" * spec["widened_max_length"]
+    authentic = plugin_registry(verify, root)
+    report.equal(plugin_outcome(verify, authentic, schema, case, original), "accepted", "plugin positive request accepted under the installed graph")
+    report.equal(plugin_outcome(verify, authentic, schema, case, long_key), "rejected", "plugin request with an over-long approval key rejected under the installed graph")
+    for name in resources.RETRIEVAL_NAMES:
+        report.equal(goal_lookup(P.Corpus(root).registry, name), resources.shared_document(root),
+                     "Projects corpus binds " + name + " to the authenticated shared resource")
+    shared = json.loads(resources.shared_bytes(root))
+    widened = copy.deepcopy(shared)
+    widened["$defs"]["approval_scope_key"]["maxLength"] = spec["widened_max_length"]
+    other = dict(copy.deepcopy(shared), **{"$id": "pm.other.v1"})
+    with tempfile.TemporaryDirectory() as scratch:
+        clean = plugin_tree(root, Path(scratch) / "clean")
+        clean_registry = plugin_registry(verify, clean)
+        report.equal(plugin_outcome(verify, clean_registry, schema, case, original), "accepted", "plugin positive request accepted under an unchanged copied tree")
+        report.equal(plugin_outcome(verify, clean_registry, schema, case, long_key), "rejected", "over-long approval key rejected under an unchanged copied tree")
+        for label, document, expected in (("widened same-identity", widened, "refused:SharedResourceRefused"),
+                                          ("other-identity", other, "refused:SharedResourceRefused")):
+            tree = plugin_tree(root, Path(scratch) / label, json.dumps(document, indent=2).encode())
+            registry = plugin_registry(verify, tree)
+            for value_label, value in (("positive", original), ("over-long key", long_key)):
+                report.equal(plugin_outcome(verify, registry, schema, case, value), expected,
+                             "plugin " + value_label + " request under a " + label + " shared resource")
+            try:
+                P.Corpus(tree)
+                corpus = "built"
+            except resources.SharedResourceRefused:
+                corpus = "refused"
+            report.equal(corpus, "refused", "Projects corpus refuses a " + label + " shared resource")
 
 
 def install_outcome(call):

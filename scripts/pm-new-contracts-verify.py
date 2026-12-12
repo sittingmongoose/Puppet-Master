@@ -378,20 +378,20 @@ def validator_for(
     return Draft202012Validator(definition_schema, registry=registry)
 
 
-def offline_schema_registry() -> Registry:
+def offline_schema_registry(root: Path = ROOT) -> Registry:
     """Register every closed-manifest schema by $id; never retrieve remotely."""
 
     # The refresh adds exact app sibling/source and path-URI references. The
     # shared corpus resolves those resources offline without promoting nested
     # historical banks or widening this gate's authored fixture denominator.
     from pm_projects_refresh_contracts import Corpus
-    registry = Corpus(ROOT).registry
+    registry = Corpus(root).registry
     for schema_rel, _ in CONTRACT_PAIRS:
-        schema = load_json(ROOT / schema_rel)
+        schema = load_json(root / schema_rel)
         schema_uri = schema.get("$id")
         if isinstance(schema_uri, str) and schema_uri:
             registry = registry.with_resource(schema_uri, Resource.from_contents(schema))
-    expansion_schema = load_json(ROOT / EXPANSION_SCHEMA_REL)
+    expansion_schema = load_json(root / EXPANSION_SCHEMA_REL)
     expansion_uri = expansion_schema.get("$id")
     if not isinstance(expansion_uri, str) or not expansion_uri:
         raise ValueError("shared integration expansion schema has no canonical $id")

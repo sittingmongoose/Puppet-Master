@@ -8998,5 +8998,17 @@
         "wire": "v.1:k.application:rh.2b02b45722fb046ec1b70dfeff0331e030707023de81327959a02d4434a793a7"
       }
     }
+  },
+  "plugin_install": {
+    "schema": "Plans/plugin_package_contracts.schema.json",
+    "fixtures": "Plans/plugin_package_contract_fixtures.json",
+    "case": "pm_native_manifest",
+    "key_path": [
+      "permissions",
+      0,
+      "approval_scope_key"
+    ],
+    "widened_max_length": 300,
+    "source": "Plans/plugin_package_contracts.schema.json PermissionRequest approval_scope_key; PS-113"
   }
 }
