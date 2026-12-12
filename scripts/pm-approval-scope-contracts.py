@@ -3215,8 +3215,33 @@ def recover_operation(registry, family, inventory, stores, row, tier, project_id
 SNAPSHOT_REF = "pmref:" + "permission_snapshot_record.project_operation.v1" + ":"
 
 
+def tuple_commitment(storage_instance_id, project_id, owner_namespace, owner_kind, owner_operation_id, snapshot_id):
+    return K.H(K.J([OPERATION_SNAPSHOT, storage_instance_id, project_id, owner_namespace, owner_kind, owner_operation_id, snapshot_id]))
+
+
 def snapshot_ref(wrapper):
-    return SNAPSHOT_REF + hexed(wrapper["record"]["owner_operation_id"]) + "/" + hexed(wrapper["record"]["snapshot_id"])
+    record = wrapper["record"]
+    return SNAPSHOT_REF + tuple_commitment(wrapper["storage_instance_id"], wrapper["project_id"], record["owner_namespace"],
+                                           record["owner_kind"], record["owner_operation_id"], record["snapshot_id"])
+
+
+def committed_ids(stores, row, project_id, declared, commitment):
+    prefix = "permission_snapshot_record.project_operation.v1:" + hexed("SI1", project_id, declared["namespace"], declared["kind"]) + ":"
+    found = []
+    for name in stores["project"]:
+        if not name.startswith(prefix):
+            continue
+        parts = name[len(prefix):].split(":")
+        if len(parts) != 2 or not all(re.fullmatch(r"(?:[0-9a-f]{2})+", part) for part in parts):
+            continue
+        owner_operation_id, snapshot_id = (bytes.fromhex(part).decode("utf-8") for part in parts)
+        if tuple_commitment("SI1", project_id, declared["namespace"], declared["kind"], owner_operation_id, snapshot_id) == commitment:
+            found.append((owner_operation_id, snapshot_id))
+    if len(found) > 1:
+        raise K.Refused("snapshot_ambiguous", row["id"])
+    if not found:
+        raise K.Refused("snapshot_missing", row["id"])
+    return found[0]
 
 
 def location_validator(registry, location):
@@ -3228,10 +3253,13 @@ def recover_by_join(registry, family, inventory, stores, row, tier, project_id, 
     if not location_validator(registry, join["location"]).is_valid(value):
         raise K.Refused("owner_join_invalid", row["id"])
     if join["carries"] == "snapshot_ref":
-        parts = value[len(SNAPSHOT_REF):].split("/") if value.startswith(SNAPSHOT_REF) else []
-        if len(parts) != 2 or not all(re.fullmatch(r"(?:[0-9a-f]{2})+", part) for part in parts):
+        commitment = value[len(SNAPSHOT_REF):] if value.startswith(SNAPSHOT_REF) else ""
+        if not re.fullmatch(r"[0-9a-f]{64}", commitment):
             raise K.Refused("owner_join_invalid", row["id"])
-        owner_operation_id, snapshot_id = (bytes.fromhex(part).decode("utf-8") for part in parts)
+        if not registration_active(inventory, row["id"]):
+            raise K.Refused("registration_inactive", row["id"])
+        declared = inventory["operation_owners"][row["id"]]
+        owner_operation_id, snapshot_id = committed_ids(stores, row, project_id, declared, commitment)
         return recover_operation(registry, family, inventory, stores, row, tier, project_id, owner_operation_id, snapshot_id)
     return recover_operation(registry, family, inventory, stores, row, tier, project_id, value)
 
@@ -3350,7 +3378,8 @@ def check_operation_joins(report, inventory, registry, family, vectors, rows):
             report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, beside, row, "operation.readable", full["s"],
                                                                join, SNAPSHOT_REF + hexed(wrapper["record"]["snapshot_id"]))),
                          "owner_join_invalid", f"{name} a snapshot ref without its operation id refuses")
-        wrong = SNAPSHOT_REF + hexed(owner) + "/" + hexed("PSO-other") if join["carries"] == "snapshot_ref" else "owner-other"
+        wrong = (SNAPSHOT_REF + tuple_commitment("SI1", full["s"], declared["namespace"], declared["kind"], owner, "PSO-other")
+                 if join["carries"] == "snapshot_ref" else "owner-other")
         report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"],
                                                            join, wrong)), "snapshot_missing",
                      f"{name} owner record naming another snapshot refuses")
@@ -3358,6 +3387,47 @@ def check_operation_joins(report, inventory, registry, family, vectors, rows):
                   f"{name} physical binding names the owner record's own join")
     report.equal(sorted(name for name, owner in inventory["operation_owners"].items() if owner.get("join")),
                  ["AS-EC-12", "AS-EC-13", "AS-EC-14", "AS-EC-17", "AS-EC-30"], "the five owner-record joins are kept")
+
+
+def check_concern_join_range(report, root, inventory, registry, family, vectors, rows):
+    name = "AS-EC-12"
+    row, join = rows[name], inventory["operation_owners"][name]["join"]
+    digest_id = load_json(root, "Plans/concern_created_contracts/concern_created.fixtures.json")["settled_operation"]["operation_digest"]
+    full, data, digest = evidence_object(inventory, row, "operation", vectors[name]["operation.readable"])
+    validator = location_validator(registry, join["location"])
+    stores = {"project": {}, "application": {}, "content": {digest: data}}
+    written = []
+    for owner_id, length in ((digest_id, 64), (digest_id, 96), (digest_id, 256), ("o" * 256, 256)):
+        snapshot_id = ("S" * length)[:length]
+        wrapper = operation_snapshot(row, full, digest, owner_id, inventory, snapshot_id=snapshot_id)
+        label = f"{name} F3-10 owner id of {len(owner_id)} and snapshot id of {length} characters"
+        report.equal(operation_errors(registry, family, wrapper), [], label + ": the typed record validates")
+        store_operation(stores, wrapper, inventory)
+        written.append(wrapper)
+        value = snapshot_ref(wrapper)
+        report.ok(len(value) <= 320 and validator.is_valid(value), label + f": the {len(value)}-character ref fits the 320-character owner field")
+    for wrapper in written:
+        label = f"{name} F3-10 owner id of {len(wrapper['record']['owner_operation_id'])} and snapshot id of {len(wrapper['record']['snapshot_id'])} characters"
+        report.equal(recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], join, snapshot_ref(wrapper)),
+                     (full, K.key(full)[2]), label + ": resolves exactly one full tuple beside the other long ids")
+    first = written[1]
+    report.equal(operation_key(first), "permission_snapshot_record.project_operation.v1:" + hexed(
+        "SI1", full["s"], "concern", "concern_action", digest_id, first["record"]["snapshot_id"]), f"{name} F3-10 the Storage key keeps every full id")
+    swapped = copy.deepcopy(first)
+    swapped["record"]["snapshot_id"] = "S" * 95
+    forged = {"project": {operation_key(first): K.stored_bytes(swapped)}, "application": {}, "content": {digest: data}}
+    report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, forged, row, "operation.readable", full["s"], join,
+                                                       snapshot_ref(first))), "key_mismatch",
+                 f"{name} F3-10 a record whose tuple differs from its key refuses")
+    other = copy.deepcopy(first)
+    other["record"].update(owner_namespace="files", owner_kind="admission_operation")
+    report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], join,
+                                                       snapshot_ref(other))), "snapshot_missing",
+                 f"{name} F3-10 a commitment over another owner's namespace and kind refuses")
+    report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], join,
+                                                       SNAPSHOT_REF + "0" * 64)), "snapshot_missing", f"{name} F3-10 an unknown commitment refuses")
+    report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], join,
+                                                       SNAPSHOT_REF + "A" * 64)), "owner_join_invalid", f"{name} F3-10 a malformed commitment refuses")
 
 
 ORIGINAL_SNAPSHOT_CLAUSE = ("Original permission_snapshot_record.v1:{project_id}:{snapshot_id} and all original-permission-snapshot/"
@@ -3588,6 +3658,7 @@ def check_project_operation_routes(report, fx, root, registry):
     check_operation_family(report, root, inventory, registry, family)
     check_operation_collisions(report, inventory, registry, family, vectors, rows)
     check_operation_joins(report, inventory, registry, family, vectors, rows)
+    check_concern_join_range(report, root, inventory, registry, family, vectors, rows)
     check_snapshot_custody(report, root, inventory, registry, family, vectors, rows)
     check_operation_typing(report, inventory, registry, family, vectors, rows)
     check_operation_exact_keys(report, root, inventory, registry, family, vectors, rows)
