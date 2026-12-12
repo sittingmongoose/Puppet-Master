@@ -162,6 +162,17 @@
   },
   {
    "check": "audit-governance",
+   "count": 2,
+   "error": "approve_and_build_disabled_reason_for_closed_family",
+   "fingerprints": [
+    "936aadb96cef",
+    "f24f12a0d51a"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
    "count": 1,
    "error": "buildability_gate_report_stale_or_not_canonical",
    "fingerprints": [
@@ -172,21 +183,24 @@
   },
   {
    "check": "audit-governance",
-   "count": 10,
-   "error": "pnc019_source_hash_stale",
+   "count": 3,
+   "error": "buildability_report_node_readiness_field_mismatch",
    "fingerprints": [
-    "2a58f532ea39",
-    "56f35a26ef66",
-    "702fd70401af",
-    "7500493ee92a",
-    "79441123d01e",
-    "b2a73128daf8",
-    "c3f9f22e13ab",
-    "c4329d5730c3",
-    "dcb8f2e47788",
-    "e0468f29a929"
+    "34abf08d19cc",
+    "5cb2fcd871a1",
+    "eacd6bc2eca3"
    ],
-   "path": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "open_blocker_count_mismatch",
+   "fingerprints": [
+    "1b8d6a9f5ca2"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
    "subcheck": "implementation_readiness"
   },
   {
@@ -308,6 +322,16 @@
    ],
    "path": "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json",
    "subcheck": "plan_graph"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
+   "path": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
+   "subcheck": "spec_lock"
   },
   {
    "check": "audit-governance",
@@ -571,6 +595,17 @@
   },
   {
    "check": "run-gates",
+   "count": 2,
+   "error": "approve_and_build_disabled_reason_for_closed_family",
+   "fingerprints": [
+    "936aadb96cef",
+    "f24f12a0d51a"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
    "count": 1,
    "error": "buildability_gate_report_stale_or_not_canonical",
    "fingerprints": [
@@ -581,21 +616,24 @@
   },
   {
    "check": "run-gates",
-   "count": 10,
-   "error": "pnc019_source_hash_stale",
+   "count": 3,
+   "error": "buildability_report_node_readiness_field_mismatch",
    "fingerprints": [
-    "2a58f532ea39",
-    "56f35a26ef66",
-    "702fd70401af",
-    "7500493ee92a",
-    "79441123d01e",
-    "b2a73128daf8",
-    "c3f9f22e13ab",
-    "c4329d5730c3",
-    "dcb8f2e47788",
-    "e0468f29a929"
+    "34abf08d19cc",
+    "5cb2fcd871a1",
+    "eacd6bc2eca3"
    ],
-   "path": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "open_blocker_count_mismatch",
+   "fingerprints": [
+    "1b8d6a9f5ca2"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
    "subcheck": "validate_implementation_readiness"
   },
   {
@@ -667,6 +705,16 @@
    ],
    "path": "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json",
    "subcheck": "validate_plan_graph"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
+   "path": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
+   "subcheck": "verify_spec_lock"
   },
   {
    "check": "run-gates",
@@ -821,7 +869,7 @@
  ],
  "checks": {
   "audit-governance": {
-   "failure_total": 5573,
+   "failure_total": 5570,
    "status": "fail",
    "subchecks": {
     "audit_closure": {
@@ -834,8 +882,8 @@
      "sampled": 100
     },
     "implementation_readiness": {
-     "reported": 13,
-     "sampled": 13
+     "reported": 9,
+     "sampled": 9
     },
     "plan_graph": {
      "exported": 2757,
@@ -843,8 +891,8 @@
      "sampled": 100
     },
     "spec_lock": {
-     "reported": 15,
-     "sampled": 15
+     "reported": 16,
+     "sampled": 16
     }
    }
   },
@@ -859,7 +907,7 @@
    }
   },
   "run-gates": {
-   "failure_total": 5573,
+   "failure_total": 5570,
    "status": "fail",
    "subchecks": {
     "validate_audit_closure": {
@@ -872,8 +920,8 @@
      "sampled": 50
     },
     "validate_implementation_readiness": {
-     "reported": 13,
-     "sampled": 13
+     "reported": 9,
+     "sampled": 9
     },
     "validate_plan_graph": {
      "exported": 2757,
@@ -881,13 +929,13 @@
      "sampled": 50
     },
     "verify_spec_lock": {
-     "reported": 15,
-     "sampled": 15
+     "reported": 16,
+     "sampled": 16
     }
    }
   }
  },
- "commit": "29d94155d7f866d1c8e159d928d7f5f52cc7a185",
+ "commit": "3de4a0737f7433060c0ba906a294592918981dea",
  "export_buckets": [
   {
    "check": "audit-governance",
@@ -12014,8 +12062,8 @@
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-12-12T09:14:47Z",
- "run_dir": "Plans/.plan_migration/pds-20261212-002-current-planunit-snapshot",
+ "recorded_at_utc": "2026-12-12T17:54:26Z",
+ "run_dir": "Plans/.plan_migration/pds-20261212-003-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
   "tests/agent_packet_restrictions"
