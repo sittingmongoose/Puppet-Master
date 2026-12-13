@@ -8,7 +8,7 @@ import re
 import sys
 import tomllib
 from pathlib import Path
-from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
+from urllib.parse import SplitResult, unquote, urljoin, urlsplit, urlunsplit
 
 import yaml
 from jsonschema import Draft202012Validator
@@ -431,7 +431,8 @@ class Web:
         self.args = web["args"]
         self.read_actions = set(web["host_scoped_read_actions"])
         self.non_read_actions = set(web["classified_non_read_actions"])
-        self.batch_only = set(web["batch_only_arguments"])
+        self.wrappers = {tool: schema for tool, schema in web["batch_wrapper_arguments"].items() if tool != "source"}
+        self.batch_only = {name for schema in self.wrappers.values() for name in schema["properties"]}
         self.batch_counts = {tool: tuple(limits) for tool, limits in web["batch_url_counts"].items() if tool != "source"}
         self.follow_on = {tool: tuple(tools) for tool, tools in web["follow_on_tools"].items() if tool != "source"}
         self.registry = registry
@@ -498,19 +499,46 @@ class Web:
             if not low <= len(members) <= high:
                 return False
         for _, axis, host, url in members:
-            if host is not None and (host not in self.domains or not isinstance(url, str)):
+            if (host is None) != (op == "search"):
                 return False
-            suffix = "" if op in ("search", "read") else ":" + self.domains[host]
-            if axis != base + suffix or (host and not self.on_host(url, host)):
+            if host is None:
+                if not self.search_leaf(base, url) or axis != base:
+                    return False
+                continue
+            if host not in self.domains or not isinstance(url, str):
+                return False
+            suffix = "" if op == "read" else ":" + self.domains[host]
+            if axis != base + suffix or not self.on_host(url, host):
                 return False
         return True
+
+    def search_leaf(self, base, exact):
+        return (isinstance(exact, list) and len(exact) == 5 and exact[0] == "protected.v1" and exact[1] == base
+                and exact[2] == ["query"] and (base, ("query",)) in self.registry.slots)
+
+    def wrapper_failure(self, inv):
+        m, s, _ = inv
+        tool = m["to"]
+        pairs = s[8][1][3]
+        if not tool.startswith("batch_"):
+            return None
+        schema = self.wrappers.get(tool)
+        if schema is None:
+            return "wrapper_invalid"
+        supplied = {name: K.to_native(value) for name, value in pairs if name in self.batch_only}
+        return "wrapper_invalid" if list(Draft202012Validator(schema).iter_errors(supplied)) else None
+
+    def member_failure(self, inv):
+        if self.wrapper_failure(inv):
+            return True
+        return any(list(self.validator.iter_errors(effect)) for _, effect in self.member_effects(inv))
 
     def grant_failure(self, inv):
         if not self.valid(inv):
             return "grant_invalid"
-        effects = self.member_effects(inv)
-        if any(host is not None and list(self.validator.iter_errors(effect)) for host, effect in effects):
+        if self.member_failure(inv):
             return "grant_member_invalid"
+        effects = self.member_effects(inv)
         if inv[0]["to"].startswith("batch_") and any(self.classify(host, effect) != "host_scoped_read" for host, effect in effects):
             return "grant_not_host_scoped_read"
         return None
@@ -518,21 +546,26 @@ class Web:
     def admission(self, inv):
         if not self.valid(inv):
             return "admission_invalid"
-        if any(list(self.validator.iter_errors(effect)) for _, effect in self.member_effects(inv)):
+        if self.member_failure(inv):
             return "member_invalid"
         return None
+
+    SEARCH_QUERY = "protected-query-leaf"
 
     def member_effects(self, inv):
         m, s, _ = inv
         base = m["to"].removeprefix("batch_")
         target = s[4]
         members = target[1] if target[0] == "web-batch" else [target]
-        arguments = {name: K.to_native(value) for name, value in s[8][1][3] if name not in self.batch_only}
+        wrapper = self.batch_only if base != m["to"] else set()
+        arguments = {name: K.to_native(value) for name, value in s[8][1][3] if name not in wrapper}
         out = []
         for _, _, host, exact in members:
             effect = {"web_operation": s[1], "tool_id": base, **arguments}
             if host is not None:
                 effect["root_url" if base in ("webcrawl", "webmap") else "url"] = exact
+            elif self.search_leaf(base, exact):
+                effect["query"] = self.SEARCH_QUERY
             out.append((host, effect))
         return out
 
@@ -582,7 +615,40 @@ class Web:
             return "declaration_grant_mismatch"
         if tool.startswith("batch_") and declaration["arguments"].get("batch") != K.sorted_pairs(batch):
             return "declaration_grant_mismatch"
+        if declaration["tiers"] != self.grant_tiers((grant, subject, None)):
+            return "declaration_tier_mismatch"
+        own = {name: K.to_native(value) for name, value in member}
+        for follow, pairs in declaration["arguments"].items():
+            declared = {name: K.to_native(value) for name, value in pairs}
+            if follow == "webfetch" and set(declared.get("formats", [])) & self.SESSION_FORMATS and "session_granted" not in declaration["tiers"]:
+                return "declaration_tier_mismatch"
+            if tool in self.SCOPED and follow in self.SCOPED and not self.scope_arguments_hold(own, declared, follow == tool):
+                return "declaration_widens_grant"
         return None
+
+    SESSION_FORMATS = {"pdf", "screenshot"}
+    SCOPED = ("webcrawl", "webmap")
+    PATH_ARGUMENTS = ("include_paths", "exclude_paths")
+    LIMIT_ARGUMENTS = ("max_depth", "max_pages")
+
+    def grant_tiers(self, inv):
+        effects = self.member_effects(inv)
+        needs = any(set(effect.get("formats", [])) & self.SESSION_FORMATS for _, effect in effects if effect["tool_id"] == "webfetch")
+        needs = needs or any(action.get("action_type") not in self.read_actions for _, effect in effects for action in effect.get("actions", []))
+        return ["always_allowed", "session_granted"] if needs else ["always_allowed"]
+
+    @classmethod
+    def scope_arguments_hold(cls, granted, follow, same_tool):
+        for name in cls.PATH_ARGUMENTS:
+            if name in follow and follow[name] != granted.get(name, []):
+                return False
+        if same_tool:
+            for name in cls.LIMIT_ARGUMENTS:
+                if name in granted and name in follow and not (type(follow[name]) is int and follow[name] <= granted[name]):
+                    return False
+            if granted.get("same_origin_only") is True and follow.get("same_origin_only", True) is not True:
+                return False
+        return True
 
     def issue(self, grant, declaration, chat="chat-1", epoch=1, lifetime="life-1", surface="assistant_chat"):
         failure = self.grant_failure(grant)
@@ -629,26 +695,29 @@ class Web:
         mismatch = self.declaration_mismatch(grant, binding["subject"], declaration)
         if mismatch:
             return mismatch
-        if ((live["chat"], live["epoch"], live.get("lifetime"), live.get("surface"))
-                != (binding["chat"], binding["epoch"], binding["lifetime"], binding.get("surface"))):
+        if not same_values((live["chat"], live["epoch"], live.get("lifetime"), live.get("surface")),
+                           (binding["chat"], binding["epoch"], binding["lifetime"], binding.get("surface"))):
             return "issuance_session_mismatch"
         if not live["live"]:
             return "session_ended"
-        if current["chat"] != live["chat"]:
+        if not same_values((current["chat"],), (live["chat"],)):
             return "chat_mismatch"
-        if current["epoch"] != live["epoch"]:
+        if not same_values((current["epoch"],), (live["epoch"],)):
             return "restart"
-        if current.get("lifetime") is None or current.get("lifetime") != live.get("lifetime"):
+        if not nonempty_text(current.get("lifetime")) or current.get("lifetime") != live.get("lifetime"):
             return "lifetime_mismatch"
         m, s, ref = inv
         if wire is None or K.key(m)[2] != wire:
             return "fresh_key_mismatch"
-        if not self.valid(inv):
-            return "admission_invalid"
+        failure = self.admission(inv)
+        if failure:
+            return failure
         if m["r"] != current["run"]:
             return "run_mismatch"
         if m["r"] != grant["r"] and not self.projection_eligible(binding, live, current, grant, m):
             return "run_projection_ineligible"
+        if not all(value is None or Web.owner_epoch(value) for value in (binding["epoch"], live["epoch"], current["epoch"])):
+            return "epoch_invalid"
         drop = ("to", "f", "sh") + (("r",) if m["r"] != grant["r"] else ())
         if {k: v for k, v in grant.items() if k not in drop} != {k: v for k, v in m.items() if k not in drop}:
             return "context_mismatch"
@@ -671,23 +740,41 @@ class Web:
         if K.sorted_pairs([list(pair) for pair in pairs.items()]) != K.sorted_pairs(copy.deepcopy(expected)):
             return "limits_drift"
         source = grant["to"]
-        if source == "webcrawl" and not self.crawl_scope_holds(binding["subject"], self.member_effects(inv)):
+        effects = self.member_effects(inv)
+        if source in self.SCOPED and not self.scope_holds(binding["subject"], effects, source):
             return "crawl_scope_mismatch"
         if (source.startswith("batch_") or source == "webcrawl") and base in ("webfetch", "webextract"):
-            if not all(self.classify(h, effect) == "host_scoped_read" for h, effect in self.member_effects(inv)):
+            if not all(self.classify(h, effect) == "host_scoped_read" for h, effect in effects):
                 return "not_host_scoped_read"
+        for host, effect in effects:
+            failure = self.action_failure(host, effect, declaration["tiers"])
+            if failure:
+                return failure
         return "covered"
+
+    def action_failure(self, host, effect, tiers):
+        if not effect.get("actions"):
+            return None
+        if self.classify(host, effect) == "host_scoped_read":
+            return None
+        _, steps = self.walk(effect)
+        for kind, url in steps:
+            if kind not in self.read_actions and kind not in self.non_read_actions:
+                return "action_unclassified"
+            if url is None or not self.on_host(url, host):
+                return "action_off_host"
+        if len(steps) != len(effect["actions"]):
+            return "action_unclassified"
+        if "session_granted" not in tiers:
+            return "action_tier_required"
+        return None
 
     @staticmethod
     def projection_eligible(binding, live, current, grant, fresh):
-        chat = binding["chat"]
-        return (isinstance(chat, str) and bool(chat) and chat == live["chat"] == current["chat"]
-                and binding.get("surface") == live.get("surface") == current.get("surface") == "assistant_chat"
-                and Web.owner_epoch(binding["epoch"]) and binding["epoch"] == live["epoch"] == current["epoch"]
-                and isinstance(binding["lifetime"], str) and bool(binding["lifetime"])
-                and binding["lifetime"] == live.get("lifetime") == current.get("lifetime")
-                and isinstance(grant.get("t"), str) and bool(grant["t"]) and grant.get("t") == fresh.get("t")
-                and isinstance(grant.get("r"), str) and bool(grant["r"]) and isinstance(fresh.get("r"), str) and bool(fresh["r"]))
+        return run_projection_eligible((binding["chat"], live["chat"], current["chat"]),
+                                       (binding.get("surface"), live.get("surface"), current.get("surface")),
+                                       (binding["epoch"], live["epoch"], current["epoch"]),
+                                       (binding["lifetime"], live.get("lifetime"), current.get("lifetime")), grant, fresh)
 
     @staticmethod
     def owner_epoch(value):
@@ -748,13 +835,24 @@ class Web:
             written = urlsplit(url)
             if not written.scheme and base is None:
                 return None
-            parts = written if written.scheme else urlsplit(urljoin(base, url))
+            parts = written if written.scheme else cls.merge_reference(urlsplit(base), written)
             parts.port
         except ValueError:
             return None
         if parts.scheme not in ("http", "https") or not parts.hostname or "@" in parts.netloc:
             return None
-        return urlunsplit((parts.scheme, parts.netloc.lower(), cls.remove_dots(parts.path), parts.query, ""))
+        return urlunsplit((parts.scheme, parts.netloc.lower(), parts.path or "/", parts.query, ""))
+
+    @staticmethod
+    def merge_reference(base, written):
+        if written.netloc:
+            return SplitResult(base.scheme, written.netloc, written.path, written.query, "")
+        if not written.path:
+            return SplitResult(base.scheme, base.netloc, base.path, written.query or base.query, "")
+        if written.path.startswith("/"):
+            return SplitResult(base.scheme, base.netloc, written.path, written.query, "")
+        directory = base.path[:base.path.rfind("/") + 1] if base.path else "/"
+        return SplitResult(base.scheme, base.netloc, directory + written.path, written.query, "")
 
     @classmethod
     def on_host(cls, url, host):
@@ -764,15 +862,27 @@ class Web:
         parts = urlsplit(resolved)
         return parts.scheme + "://" + parts.netloc == host.lower()
 
+    FORM_LIMIT = 64
+
+    @staticmethod
+    def collapse(path):
+        return re.sub("/{2,}", "/", path)
+
     @classmethod
     def path_forms(cls, path):
-        forms = [path]
-        for _ in range(3):
-            decoded = cls.remove_dots(unquote(forms[-1]))
-            if decoded == forms[-1]:
-                break
-            forms.append(decoded)
-        return forms + [re.sub("/{2,}", "/", form) for form in forms]
+        seen, forms, pending = [], [], [path]
+        while pending:
+            form = pending.pop()
+            if form in seen:
+                continue
+            if len(seen) >= cls.FORM_LIMIT:
+                return None
+            seen.append(form)
+            resolved = cls.remove_dots(form)
+            if resolved not in forms:
+                forms.append(resolved)
+            pending.extend([cls.collapse(form), resolved, unquote(form).replace("\\", "/")])
+        return forms
 
     @classmethod
     def walk(cls, effect):
@@ -810,15 +920,18 @@ class Web:
         return [start] + [url for kind, url in steps if kind in ("navigate", "back")]
 
     def path_in_scope(self, path, positive, negative):
-        return all((not positive or any(self.path_matches(form, pattern) for pattern in positive))
-                   and not any(self.path_matches(form, pattern) for pattern in negative) for form in self.path_forms(path))
+        forms = self.path_forms(path)
+        return forms is not None and all((not positive or any(self.path_matches(form, pattern) for pattern in positive))
+                                         and not any(self.path_matches(form, pattern) for pattern in negative) for form in forms)
 
-    def crawl_scope_holds(self, grant_subject, effects):
+    def scope_holds(self, grant_subject, effects, source):
         original = {name: K.to_native(value) for name, value in grant_subject[8][1][3]}
         include = original.get("include_paths", [])
         positive = [pattern for pattern in include if not pattern.startswith("!")]
         negative = [pattern[1:] for pattern in include if pattern.startswith("!")] + original.get("exclude_paths", [])
         for host, effect in effects:
+            if effect["tool_id"] in self.SCOPED and not self.scope_arguments_hold(original, effect, effect["tool_id"] == source):
+                return False
             visited = self.destinations(effect)
             if host is None or visited is None:
                 return False
@@ -834,6 +947,32 @@ class Web:
                 out.append("always_allowed" if action["action_type"] in self.read_actions else "session_granted"
                            if action["action_type"] in self.non_read_actions else "unclassified")
         return out
+
+
+def report_outcome(call):
+    try:
+        return call()
+    except K.Refused as error:
+        return error.code
+    except Exception as error:
+        return "raised " + type(error).__name__
+
+
+def same_values(first, second):
+    return len(first) == len(second) and all(type(a) is type(b) and a == b for a, b in zip(first, second))
+
+
+def nonempty_text(value):
+    return isinstance(value, str) and bool(value)
+
+
+def run_projection_eligible(chats, surfaces, epochs, lifetimes, grant, fresh):
+    return (all(nonempty_text(chat) for chat in chats) and len(set(chats)) == 1
+            and all(surface == "assistant_chat" for surface in surfaces)
+            and all(Web.owner_epoch(epoch) for epoch in epochs)
+            and all(nonempty_text(lifetime) for lifetime in lifetimes)
+            and nonempty_text(grant.get("t")) and grant.get("t") == fresh.get("t")
+            and nonempty_text(grant.get("r")) and nonempty_text(fresh.get("r")))
 
 
 def reject_cascade(rejected_key, pending):
@@ -928,9 +1067,142 @@ def check_web(report, fx, base, root):
                     else:
                         report.ok(covers(probe, g[2]), f"webcrawl/{run} crawl-to-fetch read covered")
     for run in ("R1", "R9"):
-        check_web_follow_on_scope(report, web, fx, {"chat": "chat-1", "epoch": 1, "run": run, "lifetime": "life-1",
-                                                    "surface": "assistant_chat"})
+        current = {"chat": "chat-1", "epoch": 1, "run": run, "lifetime": "life-1", "surface": "assistant_chat"}
+        check_web_follow_on_scope(report, web, fx, current)
+        check_final_web(report, web, fx, current)
     return web
+
+
+def forged_target(inv, target, axis):
+    m, s, _ = inv
+    subject = K.effect_subject(s[1], axis, s[3], target, s[5], s[6], s[7], s[8])
+    return K.bind({k: v for k, v in m.items() if k != "sh"}, subject), subject, K.H(K.J(target))
+
+
+def check_final_web(report, web, fx, current):
+    site, org, _, away = fx["web"]["hosts"]
+    run = current["run"]
+    upload = fx["web"]["open_high_batchweb"]["non_read_actions"]
+    unclassified = fx["web"]["open_high_batchweb"]["unclassified_actions"]
+    snapshot = {"action_type": "snapshot"}
+
+    def covers(session, inv):
+        return web.coverage(session, current, inv, K.key(inv[0])[2])
+
+    plain_fetch = web.invocation("webfetch", "R1", [site], "/start")
+    hostless = forged_target(plain_fetch, ["web", "webfetch", None, site + "/start"], "webfetch")
+    report.equal(web.valid(hostless), False, f"FR2-N1/{run} a hostless webfetch member is not a valid admission")
+    report.equal(web.grant_failure(hostless), "grant_invalid", f"FR2-N1/{run} a hostless webfetch grant refused")
+    report.equal(web.admission(hostless), "admission_invalid", f"FR2-N1/{run} a hostless webfetch follow-on refused")
+    for tool, sites in (("webextract", [site]), ("batch_webextract", [site, org])):
+        good = web.invocation(tool, "R1", sites, "/start")
+        members = [["web", member[1], None, member[3]] for member in good[1][4][1]] if tool.startswith("batch_") else None
+        target = ["web-batch", members] if members else ["web", good[1][4][1], None, good[1][4][3]]
+        forged = forged_target(good, target, good[1][2])
+        report.equal(report_outcome(lambda: web.valid(forged)), False, f"FR2-N1/{run} a hostless {tool} member is refused, not raised")
+        report.equal(web.grant_failure(forged), "grant_invalid", f"FR2-N1/{run} a hostless {tool} grant refused")
+    search = web.invocation("websearch", "R1", [None], "first")
+    search_session = web.issue(search, web.declaration_for(search, ("websearch",)))
+    follow_search = web.invocation("websearch", run, [None], "second")
+    report.equal(covers(search_session, follow_search), "covered", f"FR2-N1/{run} positive control: a websearch follow-on covered")
+    bad_search = web.invocation("websearch", "R1", [None], "first", extra=[["bad_arg", ["s", "nope"]]])
+    report.equal(web.grant_failure(bad_search), "grant_member_invalid", f"FR2-N1/{run} a websearch grant with an illegal argument refused")
+    report.refused(lambda: web.issue(bad_search, web.declaration_for(bad_search, ("websearch",))), "grant_member_invalid",
+                   f"FR2-N1/{run} a websearch grant with an illegal argument refused at issuance")
+    stored = web.session_of(bad_search, web.declaration_for(bad_search, ("websearch",)), "chat-1", 1, "life-1")
+    report.equal(covers(stored, follow_search), "grant_member_invalid",
+                 f"FR2-N1/{run} a stored websearch grant with an illegal argument refused when resolved")
+    report.equal(covers(search_session, web.invocation("websearch", run, [None], "second", actions=upload)), "member_invalid",
+                 f"FR2-N1/{run} a websearch follow-on carrying browser actions refused")
+    fetch_session = web.issue(plain_fetch, web.declaration_for(plain_fetch, ("webfetch",)))
+    report.equal(covers(fetch_session, web.invocation("webfetch", run, [site], "/next")), "covered",
+                 f"FR2-N1/{run} positive control: a plain webfetch follow-on under a webfetch grant covered")
+    report.equal(covers(fetch_session, web.invocation("webfetch", run, [site], "/next", actions=upload)), "member_invalid",
+                 f"FR2-N1/{run} a webfetch follow-on carrying an upload action refused under a webfetch grant")
+    extract = web.invocation("webextract", "R1", [site], "/start")
+    extract_session = web.issue(extract, web.declaration_for(extract, ("webextract",)))
+    for name, actions, expected in (("no actions", None, "covered"), ("a read snapshot", [snapshot], "covered"),
+                                    ("the suite's upload", upload, "action_tier_required"),
+                                    ("an off-host navigate", [{"action_type": "navigate", "url": away + "/evil"}, snapshot], "action_off_host"),
+                                    ("an unclassified scroll", unclassified, "action_unclassified")):
+        probe = web.invocation("webextract", run, [site], "/next", actions=actions)
+        report.equal(covers(extract_session, probe), expected,
+                     f"FR2-N1/{run} a webextract follow-on with {name} under a plain webextract grant"
+                     + (" (positive control)" if expected == "covered" else ""))
+    tiers = ("always_allowed", "session_granted")
+    acting = web.invocation("webextract", "R1", [site], "/start", actions=upload)
+    report.refused(lambda: web.issue(acting, web.declaration_for(acting, ("webextract",))), "declaration_tier_mismatch",
+                   f"FR2-N1/{run} a webextract grant with an upload declared without the session tier refused")
+    acting_session = web.issue(acting, web.declaration_for(acting, ("webextract",), tiers=tiers))
+    report.equal(covers(acting_session, web.invocation("webextract", run, [site], "/next", actions=upload)), "covered",
+                 f"FR2-N1/{run} positive control: an upload follow-on covered under the grant's own session tier")
+    report.equal(covers(acting_session, web.invocation("webextract", run, [site], "/next",
+                                                       actions=[{"action_type": "navigate", "url": away + "/evil"}, snapshot])),
+                 "action_off_host", f"FR2-N1/{run} an off-host navigate refused even under the session tier")
+    restrictions = [["include_paths", ["list", [["s", "/manual/**"]]]], ["exclude_paths", ["list", [["s", "/manual/private/**"]]]]]
+    for source in ("webcrawl", "webmap"):
+        label = f"FR2-{'N1' if source == 'webcrawl' else 'A3'} {source}/{run}"
+        g = web.invocation(source, "R1", [site], "/manual/start", extra=restrictions)
+        session = web.issue(g, web.declaration_for(g, web.follow_on[source]))
+        for follow in (("webcrawl", "webmap") if source == "webcrawl" else ("webmap",)):
+            same = web.invocation(follow, run, [site], "/manual/next", extra=restrictions if follow == source else ())
+            report.equal(covers(session, same), "covered", f"{label} positive control: a plain {follow} follow-on covered")
+            acted = web.invocation(follow, run, [site], "/manual/next", actions=upload, extra=restrictions if follow == source else ())
+            report.equal(covers(session, acted), "member_invalid", f"{label} a {follow} follow-on carrying an upload action refused")
+    g = web.invocation("webmap", "R1", [site], "/manual/page", extra=restrictions)
+    map_session = web.issue(g, web.declaration_for(g, ("webmap",)))
+    for name, path, expected in (("the approved page", "/manual/page", "covered"), ("a path outside the include", "/elsewhere", "crawl_scope_mismatch"),
+                                 ("a path in the exclusion", "/manual/private/a", "crawl_scope_mismatch"),
+                                 ("dot segments into the exclusion", "/manual/sub/../private/a", "crawl_scope_mismatch"),
+                                 ("an encoded slash before dot segments", "/manual/sub/%2f../private/a", "crawl_scope_mismatch"),
+                                 ("a repeated slash before dot segments", "/manual//../elsewhere", "crawl_scope_mismatch"),
+                                 ("dot segments that leave the exclusion", "/manual/private/../other", "covered")):
+        probe = web.invocation("webmap", run, [site], path, extra=restrictions)
+        report.equal(covers(map_session, probe), expected, f"FR2-A3 webmap/{run} a map request on {name} ({path}) under a scoped map grant"
+                     + (" (positive control)" if expected == "covered" else ""))
+    widened = web.invocation("webmap", run, [site], "/manual/page", extra=[["include_paths", ["list", [["s", "/**"]]]]])
+    report.equal(covers(map_session, widened), "limits_drift", f"FR2-A3 webmap/{run} a map request widening the approved include refused")
+    crawl = web.invocation("webcrawl", "R1", [site], "/manual/start", extra=restrictions)
+    allowed = web.follow_on["webcrawl"]
+    for name, arguments in (("a wider include", [["include_paths", ["list", [["s", "/**"]]]]]),
+                            ("a dropped exclusion", [["include_paths", ["list", [["s", "/manual/**"]]]], ["exclude_paths", ["list", []]]])):
+        wide = web.declaration_for(crawl, allowed, arguments={"webmap": arguments})
+        report.refused(lambda wide=wide: web.issue(crawl, wide), "declaration_widens_grant",
+                       f"FR2-N8 webcrawl/{run} a declaration giving webmap {name} refused at issuance")
+        stored = web.session_of(crawl, wide, "chat-1", 1, "life-1")
+        probe = web.invocation("webmap", run, [site], "/manual/page", extra=arguments)
+        report.equal(covers(stored, probe), "declaration_widens_grant",
+                     f"FR2-N8 webcrawl/{run} a stored declaration giving webmap {name} refused when resolved")
+    kept = web.declaration_for(crawl, allowed, arguments={"webmap": restrictions})
+    kept_session = web.issue(crawl, kept)
+    report.equal(covers(kept_session, web.invocation("webmap", run, [site], "/manual/page", extra=restrictions)), "covered",
+                 f"FR2-N8 webcrawl/{run} positive control: a webmap declared with the grant's own paths covered")
+    for source in ("batch_webfetch", "batch_webextract"):
+        label = f"FR2-A-M2 {source}/{run}"
+        reads = ("webfetch", "webextract", "batch_webfetch", "batch_webextract")
+        for value, expected in ((["i", "10"], None), (["i", "11"], "grant_member_invalid"), (["i", "0"], "grant_member_invalid"),
+                                (["s", "10"], "grant_member_invalid")):
+            g = web.invocation(source, "R1", [site, org], "/start")
+            g = web_variant(g, pairs=[[name, value if name == "concurrency" else item] for name, item in g[1][8][1][3]])
+            report.equal(web.grant_failure(g), expected, f"{label} concurrency {K.to_native(value)!r} on the granting wrapper"
+                         + (" (positive control)" if expected is None else ""))
+            report.equal(web.admission(g), None if expected is None else "member_invalid",
+                         f"{label} concurrency {K.to_native(value)!r} on the wrapper at admission")
+        tracked = web.invocation(source, "R1", [site, org], "/start", extra=[["change_tracking", ["b", "true"]]])
+        expected = None if source == "batch_webfetch" else "grant_member_invalid"
+        report.equal(web.grant_failure(tracked), expected, f"{label} explicit change_tracking on the granting wrapper"
+                     + (" (positive control: the supported option)" if expected is None else " refused: the wrapper has no such option"))
+        if expected is None:
+            declaration = web.declaration_for(tracked, reads)
+            report.ok(["change_tracking", ["b", "true"]] in declaration["arguments"]["batch"],
+                      f"{label} the declaration keeps the explicit change_tracking as a wrapper argument")
+            session = web.issue(tracked, declaration)
+            again = web.invocation(source, run, [site, org], "/next", extra=[["change_tracking", ["b", "true"]]])
+            report.equal(covers(session, again), "covered", f"{label} positive control: a batch follow-on with the same change_tracking covered")
+            dropped = web.invocation(source, run, [site, org], "/next")
+            report.equal(covers(session, dropped), "limits_drift", f"{label} a batch follow-on without the explicit change_tracking refused")
+            report.ok(all("change_tracking" not in effect for _, effect in web.member_effects(tracked)),
+                      f"{label} the single-member payloads stay closed without the wrapper option")
 
 
 def check_web_follow_on_scope(report, web, fx, current):
@@ -1070,6 +1342,13 @@ def check_resolved_destinations(report, web, fx, current):
                 ("an encoded letter of the excluded path", "/manual/%70rivate/a", refused),
                 ("double-encoded dot segments", "/manual/%252e%252e/elsewhere", refused),
                 ("a backslash dot segment", "/manual/sub\\..\\private/a", refused),
+                ("FR2-N2 an encoded slash before dot segments into the exclusion", "/manual/sub/%2f../private/a", refused),
+                ("FR2-N2 an encoded slash before dot segments out of the include", "/manual/%2f../elsewhere", refused),
+                ("FR2-N2 a repeated slash before dot segments into the exclusion", "/manual/sub//../private/a", refused),
+                ("FR2-N2 a repeated slash before dot segments out of the include", "/manual//../elsewhere", refused),
+                ("FR2-N2 encoded backslashes around dot segments into the exclusion", "/manual/sub/%5c..%5cprivate/a", refused),
+                ("FR2-N2 an encoded backslash before dot segments out of the include", "/manual/%5c../elsewhere", refused),
+                ("FR2-N2 an encoded slash in a repeated-slash path into the exclusion", "/manual/sub/%2f%2f../private/a", refused),
                 ("positive control: dot segments that stay in scope", "/manual/sub/../other", covered),
                 ("positive control: a single dot segment in scope", "/manual/./other", covered),
                 ("positive control: repeated slashes in scope", "/manual//other", covered),
@@ -1108,8 +1387,11 @@ def check_resolved_destinations(report, web, fx, current):
                  f"webcrawl/{run} R-2 positive control: in-scope back after a resolved navigate")
     effect = {"url": site + "/manual/x/../page", "actions": [{"action_type": "navigate", "url": site + "/manual/sub/../private/a"},
                                                               {"action_type": "back"}]}
-    report.equal(web.destinations(effect), [site + "/manual/page", site + "/manual/private/a", site + "/manual/page"],
-                 f"webcrawl/{run} R-2 history keeps the resolved destinations the owner visits")
+    visited = web.destinations(effect)
+    report.equal(visited, [site + "/manual/x/../page", site + "/manual/sub/../private/a", site + "/manual/x/../page"],
+                 f"webcrawl/{run} R-2 history keeps the destinations the owner visits as written")
+    report.equal([web.path_forms(urlsplit(url).path) for url in visited], [["/manual/page"], ["/manual/private/a"], ["/manual/page"]],
+                 f"webcrawl/{run} R-2 each written destination resolves to the path the owner visits")
     batch = web.invocation("batch_webextract", "R1", [site], "/start")
     reads = web.issue(batch, web.declaration_for(batch, ("webfetch", "webextract", "batch_webfetch", "batch_webextract")))
     for name, url, expected in (("dot segments on the same host", site + "/next/../other", covered),
@@ -1231,10 +1513,12 @@ def check_web_projection(report, web, site, org, current):
                      label + " F3-3 non-chat surface " + ("same run covered" if run == "R1" else "another run refused"))
         grant = web.invocation(source, "R1", [site, org], "/start")
         cross = "covered" if run == "R1" else "run_projection_ineligible"
+        typed = "epoch_invalid" if run == "R1" else "run_projection_ineligible"
         absent = (("the recheck's absent epoch on the issuance and the admission", {"epoch": None}, cross),
-                  ("an epoch given as text", {"epoch": "1"}, cross),
-                  ("an epoch given as a boolean", {"epoch": True}, cross),
-                  ("a negative epoch", {"epoch": -1}, cross),
+                  ("an epoch given as text", {"epoch": "1"}, typed),
+                  ("an epoch given as a boolean", {"epoch": True}, typed),
+                  ("a negative epoch", {"epoch": -1}, typed),
+                  ("FR2-H2 an epoch given as a float", {"epoch": 1.0}, typed),
                   ("an absent chat only", {"chat": None}, cross),
                   ("an empty chat only", {"chat": ""}, cross),
                   ("another surface only", {"surface": "automation"}, cross),
@@ -1247,6 +1531,21 @@ def check_web_projection(report, web, site, org, current):
         threadless_call = threadless(good)
         report.equal(web.coverage(web.issue(threadless(grant), declaration), current, threadless_call, K.key(threadless_call[0])[2]),
                      cross, f"{label} R-3 an absent thread only: " + ("same run" if run == "R1" else "another run"))
+        issued = web.issue(grant, declaration)
+        for side, value in (("current", True), ("current", 1.0), ("live", True), ("live", 1.0)):
+            probe = issued if side == "current" else dict(issued, live=dict(issued["live"], epoch=value))
+            expected = "restart" if side == "current" else "issuance_session_mismatch"
+            report.equal(web.coverage(probe, dict(current, epoch=value) if side == "current" else current, good, K.key(good[0])[2]),
+                         expected, f"{label} FR2-H2 only the {side} epoch given as {type(value).__name__} {value!r} beside integer 1 refused")
+        zero = web.issue(grant, declaration, epoch=0)
+        report.equal(web.coverage(zero, dict(current, epoch=0), good, K.key(good[0])[2]), "covered",
+                     f"{label} FR2-N3 positive control: integer epoch 0 on every side covered")
+        report.equal(web.coverage(zero, dict(current, epoch=False), good, K.key(good[0])[2]), "restart",
+                     f"{label} FR2-N3 only the current epoch given as boolean False beside integer 0 refused")
+        for name, change in (("lifetime", {"lifetime": ""}),):
+            emptied = web.issue(grant, declaration, **change)
+            report.equal(web.coverage(emptied, dict(current, **change), good, K.key(good[0])[2]), "lifetime_mismatch",
+                         f"{label} FR2-N3 an empty {name} on the issuance, the live entry and the admission refused")
 
 
 def check_batch_counts(report, web, session, current, sites, label):
@@ -1328,15 +1627,29 @@ def check_web_declaration_changes(report, web, g, declaration, session, current,
         pdf = web.invocation("webfetch", run, [host], "/next", extra=pdf_formats)
         report.equal(web.coverage(session, current, pdf, K.key(pdf[0])[2]), "tier_required",
                      label + " rebuilt webfetch requesting PDF without the session tier refused")
-        pdf_grant = web.invocation(source, "R1", sites, "/start", extra=pdf_formats) if own == "webfetch" else g
-        tiered = web.declaration_for(pdf_grant, declaration["allowed"], tiers=("always_allowed", "session_granted"),
-                                     arguments={"webfetch": web.args["webfetch"] + pdf_formats})
-        tiered_session = web.issue(pdf_grant, tiered)
-        report.equal(web.coverage(tiered_session, current, pdf, K.key(pdf[0])[2]), "covered",
-                     label + " PDF webfetch covered under a declared session tier")
-        shot = web.invocation("webfetch", run, [host], "/next", extra=[["formats", ["list", [["s", "screenshot"]]]]])
-        report.equal(web.coverage(tiered_session, current, shot, K.key(shot[0])[2]), "limits_drift",
-                     label + " screenshot format outside the declared PDF format refused")
+        if own != "webfetch":
+            escalated = web.declaration_for(g, declaration["allowed"], tiers=("always_allowed", "session_granted"),
+                                            arguments={"webfetch": web.args["webfetch"] + pdf_formats})
+            report.refused(lambda: web.issue(g, escalated), "declaration_tier_mismatch",
+                           label + " FR2-N8 a session tier and PDF follow-ons the grant never requested refused at issuance")
+            report.equal(web.coverage(web.session_of(g, escalated, "chat-1", 1, "life-1"), current, pdf, K.key(pdf[0])[2]),
+                         "declaration_tier_mismatch", label + " FR2-N8 a stored escalated declaration refused when resolved")
+            pdf_only = web.declaration_for(g, declaration["allowed"], arguments={"webfetch": web.args["webfetch"] + pdf_formats})
+            report.refused(lambda: web.issue(g, pdf_only), "declaration_tier_mismatch",
+                           label + " FR2-N8 PDF follow-ons declared without the session tier refused at issuance")
+        else:
+            pdf_grant = web.invocation(source, "R1", sites, "/start", extra=pdf_formats)
+            tiered = web.declaration_for(pdf_grant, declaration["allowed"], tiers=("always_allowed", "session_granted"),
+                                         arguments={"webfetch": web.args["webfetch"] + pdf_formats})
+            tiered_session = web.issue(pdf_grant, tiered)
+            report.equal(web.coverage(tiered_session, current, pdf, K.key(pdf[0])[2]), "covered",
+                         label + " PDF webfetch covered under the PDF grant's own session tier")
+            shot = web.invocation("webfetch", run, [host], "/next", extra=[["formats", ["list", [["s", "screenshot"]]]]])
+            report.equal(web.coverage(tiered_session, current, shot, K.key(shot[0])[2]), "limits_drift",
+                         label + " screenshot format outside the declared PDF format refused")
+            untiered = web.declaration_for(pdf_grant, declaration["allowed"], arguments={"webfetch": web.args["webfetch"] + pdf_formats})
+            report.refused(lambda: web.issue(pdf_grant, untiered), "declaration_tier_mismatch",
+                           label + " FR2-N8 a PDF grant declared without its session tier refused at issuance")
     if "webextract" in declaration["allowed"]:
         timed = web.invocation("webextract", run, [host], "/next", extra=[["actions_total_timeout_ms", ["i", "25000"]]])
         report.ok(all(web.classify(h, effect) == "host_scoped_read" for h, effect in web.member_effects(timed)),
@@ -1386,40 +1699,85 @@ class Policy:
     COMPUTER_IDENTITY = ("computer_kind", "computer_id")
     ANCESTORS = ("package", "seam", "lane")
 
+    LEVEL_OWNERS = {"computer": COMPUTER_IDENTITY, "project": ("project",), "package": ("project", "package"),
+                    "seam": ("project", "seam"), "lane": ("project", "lane")}
+
+    @staticmethod
+    def evidence_state(context, field, expected):
+        if field not in context:
+            return "missing"
+        if context[field] is None:
+            return "absent"
+        if not nonempty_text(context[field]):
+            return "invalid"
+        return "same" if context[field] == expected else "differs"
+
+    @classmethod
+    def owner_fields(cls, scope):
+        level = scope.get("level")
+        if level not in cls.LEVEL_OWNERS:
+            return None
+        fields = list(cls.LEVEL_OWNERS[level])
+        if level in cls.ANCESTORS:
+            fields += [ancestor for ancestor in cls.ANCESTORS if ancestor in scope and ancestor not in fields]
+        fields += [qualifier for qualifier in cls.QUALIFIERS if qualifier in scope]
+        return fields
+
     @classmethod
     def scope_coverage(cls, scope, context, versioning=None):
-        level = scope["level"]
-        if level == "everywhere":
+        if not isinstance(scope, dict) or not isinstance(context, dict):
+            return "unverified"
+        if scope.get("level") == "everywhere":
             return "covered"
-        if any(qualifier in scope and context.get(qualifier) != scope[qualifier] for qualifier in cls.QUALIFIERS):
+        fields = cls.owner_fields(scope)
+        if fields is None or not all(nonempty_text(scope.get(field)) for field in fields):
+            return "unverified"
+        states = {cls.evidence_state(context, field, scope[field]) for field in fields}
+        if states & {"differs", "absent"}:
             return "excluded"
-        if level == "computer":
-            if any(scope[field] != context.get(field) for field in cls.COMPUTER_IDENTITY):
-                return "excluded"
-        elif scope.get("project") != context.get("project") or (
-                level != "project" and not (level in scope and all(context.get(ancestor) == scope[ancestor]
-                                                                   for ancestor in cls.ANCESTORS if ancestor in scope))):
-            return "excluded"
+        unknown = bool(states & {"missing", "invalid"})
         if "roots" in scope:
+            if "roots" not in context:
+                return "evidence_missing"
+            if context["roots"] is None:
+                return "excluded"
             try:
                 bound = cls.root_frame(scope["roots"], versioning)
-                current = None if context.get("roots") is None else cls.root_frame(context["roots"], versioning)
+                current = cls.root_frame(context["roots"], versioning)
             except K.Refused:
                 return "unverified"
             if current != bound:
                 return "excluded"
-        return "covered"
+        return "evidence_missing" if unknown else "covered"
 
     @classmethod
     def covers_scope(cls, scope, context, versioning=None):
         coverage = cls.scope_coverage(scope, context, versioning)
         if coverage == "unverified":
             raise K.Refused("root_versioning_unverified")
+        if coverage == "evidence_missing":
+            raise K.Refused("scope_evidence_missing")
         return coverage == "covered"
 
+    @classmethod
+    def conservative_action(cls, rule):
+        return rule.get("action") if rule.get("action") in cls.LOOSENESS else "deny"
+
     @staticmethod
-    def unbounded_deny(rule):
-        return rule.get("mappable", True) is False and rule.get("bounded", True) is False and rule["action"] == "deny"
+    def unmappable(rule):
+        return rule.get("mappable", True) is not True
+
+    @classmethod
+    def unbounded(cls, rule):
+        return cls.unmappable(rule) and rule.get("bounded", True) is not True
+
+    @classmethod
+    def possible_match(cls, rule, invocation):
+        return cls.unbounded(rule) or cls.selector_matches(rule, invocation)
+
+    @classmethod
+    def unbounded_deny(cls, rule):
+        return cls.unbounded(rule) and cls.conservative_action(rule) == "deny"
 
     @staticmethod
     def selector_matches(rule, invocation):
@@ -1430,6 +1788,12 @@ class Policy:
             return False
         return fnmatch.fnmatchcase(invocation["name"], rule["selector"])
 
+    @classmethod
+    def rule_matches(cls, rule, invocation):
+        if cls.unmappable(rule):
+            return cls.possible_match(rule, invocation)
+        return cls.selector_matches(rule, invocation) and cls.pattern_matches(rule.get("pattern"), invocation.get("argument", ""))
+
     @staticmethod
     def pattern_matches(pattern, argument):
         if pattern is None:
@@ -1439,11 +1803,14 @@ class Policy:
         return pattern.endswith(" *") and argument == pattern[:-2]
 
     def effective_action(self, rule):
-        current = rule["action"]
+        current = self.conservative_action(rule)
         accepted = rule.get("accepted")
-        if accepted and accepted["revision"] != rule.get("revision") and \
-                self.LOOSENESS[current] > self.LOOSENESS[accepted["action"]]:
-            return accepted["action"], True
+        if current != rule.get("action"):
+            return current, True
+        if accepted and accepted.get("revision") != rule.get("revision"):
+            held = self.conservative_action(accepted)
+            if self.LOOSENESS[current] > self.LOOSENESS[held]:
+                return held, True
         return current, False
 
     def scoped_rules(self, context, invocation):
@@ -1454,7 +1821,7 @@ class Policy:
             coverage = self.scope_coverage(rule["scope"], context, self.versioning)
             if coverage == "covered":
                 scoped.append(rule)
-            elif coverage == "unverified" and (self.unbounded_deny(rule) or self.selector_matches(rule, invocation)):
+            elif coverage in ("unverified", "evidence_missing") and self.possible_match(rule, invocation):
                 unverified.append(rule)
         return scoped, unverified
 
@@ -1462,7 +1829,7 @@ class Policy:
         scoped, unverified = self.scoped_rules(context, invocation)
         result = self.decide_scoped(scoped, context, invocation)
         if unverified:
-            denials = [rule for rule in unverified if rule["action"] == "deny"]
+            denials = [rule for rule in unverified if self.effective_action(rule)[0] == "deny"]
             ceiling = "deny" if denials else "ask"
             if self.LOOSENESS[result["decision"]] > self.LOOSENESS[ceiling]:
                 return {"decision": ceiling, "rule": (denials or unverified)[-1].get("id"), "layer": "unverified_roots",
@@ -1474,19 +1841,18 @@ class Policy:
             if self.unbounded_deny(rule):
                 return {"decision": "deny", "rule": rule.get("id"), "layer": "unbounded", "visible": True}
         for rule in scoped:
-            if rule.get("mappable", True) is False and rule["action"] == "deny" and self.selector_matches(rule, invocation):
+            if self.unmappable(rule) and self.effective_action(rule)[0] == "deny" and self.possible_match(rule, invocation):
                 return {"decision": "deny", "rule": rule.get("id"), "layer": "unmappable", "visible": True}
         if self.persona:
             hit = [rule for rule in self.persona["rules"] if self.selector_matches(rule, invocation)
                    and self.pattern_matches(rule.get("pattern"), invocation.get("argument", ""))]
             if hit:
-                fresh_ask = [rule for rule in scoped if rule.get("mappable", True) is False
-                             and self.selector_matches(rule, invocation)]
+                fresh_ask = [rule for rule in scoped if self.unmappable(rule) and self.possible_match(rule, invocation)]
                 if hit[-1]["action"] == "allow" and fresh_ask:
                     return {"decision": "ask", "rule": fresh_ask[-1].get("id"), "layer": "unmappable", "visible": True}
                 return {"decision": hit[-1]["action"], "rule": hit[-1].get("id"), "layer": "persona", "visible": False}
-        possible = [rule for rule in scoped if rule.get("mappable", True) is False and rule["action"] != "deny"
-                    and self.selector_matches(rule, invocation)]
+        possible = [rule for rule in scoped if self.unmappable(rule) and self.effective_action(rule)[0] != "deny"
+                    and self.possible_match(rule, invocation)]
 
         def fresh_ask_unless_stricter(result):
             if result["decision"] == "allow" and possible:
@@ -1494,12 +1860,10 @@ class Policy:
             return result
 
         for level in self.SPECIFICITY:
-            group = [rule for rule in scoped if rule["scope"]["level"] == level and self.selector_matches(rule, invocation)
-                     and (rule.get("mappable", True) is False
-                          or self.pattern_matches(rule.get("pattern"), invocation.get("argument", "")))]
+            group = [rule for rule in scoped if rule["scope"]["level"] == level and self.rule_matches(rule, invocation)]
             if group:
                 rule = group[-1]
-                if rule.get("mappable", True) is False:
+                if self.unmappable(rule):
                     return {"decision": "ask", "rule": rule.get("id"), "layer": "unmappable", "visible": True}
                 action, held = self.effective_action(rule)
                 return fresh_ask_unless_stricter({"decision": action, "rule": rule.get("id"), "layer": level, "visible": held})
@@ -1533,8 +1897,7 @@ def legacy_edition_parse(source, owner):
 
 def match_set(rules, context, invocation, versioning=None):
     return [rule["order"] for rule in rules if rule.get("live", True) and Policy.covers_scope(rule["scope"], context, versioning)
-            and Policy.selector_matches(rule, invocation)
-            and Policy.pattern_matches(rule.get("pattern"), invocation.get("argument", ""))]
+            and Policy.rule_matches(rule, invocation)]
 
 
 def load_owner_rules(cache, owner, edition, revision, source, parser):
@@ -1672,6 +2035,7 @@ def check_policy(report, fx, base):
             report.equal({k: got[k] for k in probe["expected"]}, probe["expected"], case["name"] + " " + probe["name"])
     check_set_only_roots(report, owner)
     check_root_proof_owners(report, owner)
+    check_final_policy(report, owner)
     check_persona_cache(report, owner["persona"])
     check_revoke(report, fx, ef)
     check_levels(report, fx)
@@ -1808,6 +2172,84 @@ def check_root_proof_owners(report, owner):
                    "R-7 the cold match set without the proof refuses rather than guessing")
     report.equal(match_set(cold, dict(context, computer_id="Y"), invocation, {}), [],
                  "R-7 the cold match set excludes a demonstrably different Computer owner before root verification")
+
+
+def check_final_policy(report, owner):
+    pair = next(case for case in owner["scope_cases"] if case["name"] == "unbounded deny")
+    computer = next(case for case in owner["scope_cases"] if case["name"] == "Computer rule at a Host, Environment and roots")
+    probe = next(probe for probe in computer["probes"] if probe["name"] == "same Host, Environment and roots")
+    proof = {"owner-set-only": {"scheme": "set_only", "set_revision": "11"}}
+
+    def set_only(roots, versioning="owner-set-only"):
+        out = copy.deepcopy(roots)
+        for item in out["tuples"]:
+            item[6] = None
+        if versioning is not None:
+            out["versioning"] = versioning
+        return out
+
+    bound, current = computer["rules"][0]["scope"]["roots"], probe["context"]["roots"]
+    unbounded, allow = pair["rules"]
+    rules = [dict(unbounded, scope=dict(unbounded["scope"], roots=set_only(bound))), allow]
+    cold = structured_edition_parse(K.stored_bytes([dict(rule, order=n) for n, rule in enumerate(rules)]).decode("utf-8"), "project")
+    for tool, adjacent in (("github_issues", ["allow", "ok-allow"]), ("edit", ["ask", None])):
+        invocation = {"namespace": "tools", "name": tool}
+        for name, context, expected in (
+                ("positive control: matching proved roots", {"project": "P", "roots": set_only(current)}, ["deny", "unbounded"]),
+                ("the current roots field missing", {"project": "P"}, ["deny", "unbounded"]),
+                ("the current roots given as text", {"project": "P", "roots": "roots"}, ["deny", "unbounded"]),
+                ("the current roots given as a list", {"project": "P", "roots": []}, ["deny", "unbounded"]),
+                ("positive control: roots proved absent", {"project": "P", "roots": None}, adjacent),
+                ("positive control: another Project with roots missing", {"project": "Q"}, ["ask", None])):
+            for path, rule_set in (("live", rules), ("cold reload", cold)):
+                got = Policy(rule_set, versioning=proof).decide(context, invocation)
+                report.equal([got["decision"], got["rule"]], expected, f"FR2-A4 {path} unbounded deny for {tool} with {name}")
+        report.refused(lambda invocation=invocation: match_set(cold, {"project": "P"}, invocation, proof), "scope_evidence_missing",
+                       f"FR2-A4 the cold match set for {tool} with the current roots missing refuses rather than excluding")
+    invocation = probe["invocation"]
+    held = {"id": "held", "selector": invocation["name"], "pattern": None, "action": "allow", "namespace": ["tools"], "revision": 2,
+            "accepted": {"revision": 1, "action": "deny"}, "scope": {"level": "project", "project": "P", "roots": set_only(bound)}}
+    context = {"project": "P", "roots": set_only(current)}
+    defaults = {invocation["name"]: "allow"}
+    proved = Policy([held], defaults=defaults, versioning=proof).decide(context, invocation)
+    report.equal([proved["decision"], proved["rule"], proved["visible"]], ["deny", "held", True],
+                 "FR2-N7 positive control: an unaccepted loosening is held at its accepted deny with proved roots")
+    for name, versioning, current_context in (("no versioning proof", {}, context), ("the current roots missing", proof, {"project": "P"})):
+        got = Policy([held], defaults=defaults, versioning=versioning).decide(current_context, invocation)
+        report.equal([got["decision"], got["layer"]], ["deny", "unverified_roots"],
+                     f"FR2-N7 an unaccepted loosening held at deny stays deny with {name}")
+    accepted = dict(held, revision=1)
+    got = Policy([accepted], defaults=defaults, versioning={}).decide(context, invocation)
+    report.equal([got["decision"], got["layer"]], ["ask", "unverified_roots"],
+                 "FR2-N7 positive control: an accepted allow with unverified roots falls to a fresh ask")
+    edit = {"namespace": "tools", "name": "edit"}
+    specific = {"id": "edit-allow", "selector": "edit", "pattern": None, "action": "allow", "namespace": ["tools"],
+                "scope": {"level": "project", "project": "P"}}
+    report.equal(Policy([specific]).decide({"project": "P"}, edit)["decision"], "allow",
+                 "FR2-N7 positive control: the specific allow alone allows edit")
+    for action, expected in (("allow", "ask"), ("ask", "ask"), ("uncertain", "deny"), ("deny", "deny")):
+        unparsed = {"id": "unparsed", "selector": "??unparseable??", "pattern": None, "action": action, "namespace": ["tools"],
+                    "scope": {"level": "project", "project": "P"}, "mappable": False, "bounded": False}
+        for order, rule_set in (("before", [unparsed, specific]), ("after", [specific, unparsed])):
+            got = Policy(rule_set).decide({"project": "P"}, edit)
+            report.equal(got["decision"], expected,
+                         f"FR2-N7 an unbounded unmappable {action} rule {order} a matching allow gives {expected}")
+            cold_set = structured_edition_parse(K.stored_bytes([dict(rule, order=n) for n, rule in enumerate(rule_set)]).decode("utf-8"), "project")
+            report.equal(Policy(cold_set).decide({"project": "P"}, edit)["decision"], expected,
+                         f"FR2-N7 cold reload: an unbounded unmappable {action} rule {order} a matching allow gives {expected}")
+    for name, scope in (("a Project rule without its Project", {"level": "project"}), ("a Project rule with a null Project", {"level": "project", "project": None}),
+                        ("a Project rule with an empty Project", {"level": "project", "project": ""}),
+                        ("a lane rule without its Project", {"level": "lane", "package": "PK", "seam": "SM", "lane": "L"}),
+                        ("a Computer rule without its id", {"level": "computer", "computer_kind": "execution_host"})):
+        loose = {"id": "loose", "selector": "edit", "pattern": None, "action": "allow", "namespace": ["tools"], "scope": scope}
+        for context_name, context_value in (("an application context", {}), ("a Project context", {"project": "P"})):
+            got = Policy([loose], defaults={"edit": "allow"}).decide(context_value, edit)
+            report.equal([got["decision"], got["layer"]], ["ask", "unverified_roots"],
+                         f"FR2-N7 {name} never allows edit in {context_name}")
+    owned = Policy([specific], defaults={"edit": "ask"})
+    for name, context_value, expected in (("the Project missing", {}, "ask"), ("the Project proved absent", {"project": None}, "ask"),
+                                          ("the Project given as a number", {"project": 7}, "ask"), ("positive control: the same Project", {"project": "P"}, "allow")):
+        report.equal(owned.decide(context_value, edit)["decision"], expected, f"FR2-A4 a Project allow with {name} in the context gives {expected}")
 
 
 def parse_guards(source, defaults, home):
@@ -2007,6 +2449,7 @@ def check_sessions(report, fx, base, root):
     for case in cases:
         outcome = session_outcome(case, e1, s1, p, fx["vectors"]["expected"])
         report.equal(outcome, case["expected"], "session " + case["name"])
+    check_final_sessions(report, cases, e1, s1, p, fx["vectors"]["expected"])
     report.section("joins")
     check_joins(report, fx["sessions"]["joins"], base)
     report.refused(lambda: K.verify(K.drop_run(base["a4"]), K.key(base["a4"])[2]), "key_map_mismatch",
@@ -2047,6 +2490,34 @@ def check_sessions(report, fx, base, root):
     key_validator = Draft202012Validator({"$ref": resources.KEY_REF}, registry=resources.with_shared(root=root))
     report.ok(not key_validator.is_valid(historical["value"]), "a new write refuses the historical value")
     check_frozen_graphs(report, fx, root)
+
+
+def check_final_sessions(report, cases, e1, s1, p, vectors):
+    next_run = next(case for case in cases if case.get("fresh_members") == {"r": "R9"} and len(case) == 3)
+    same_run = next(case for case in cases if case["name"] == "same run")
+    variants = (("positive control: the reviewer's next-run case", {}, "reuse"),
+                ("both epochs null", {"grant": {"epoch": None}, "fresh": {"epoch": None}}, "epoch_invalid"),
+                ("only the fresh epoch true", {"fresh": {"epoch": True}}, "restart"),
+                ("only the fresh epoch 1.0", {"fresh": {"epoch": 1.0}}, "restart"),
+                ("only the grant epoch true", {"grant": {"epoch": True}}, "restart"),
+                ("both epochs true", {"grant": {"epoch": True}, "fresh": {"epoch": True}}, "epoch_invalid"),
+                ("both epochs text", {"grant": {"epoch": "1"}, "fresh": {"epoch": "1"}}, "epoch_invalid"),
+                ("both epochs negative", {"grant": {"epoch": -1}, "fresh": {"epoch": -1}}, "epoch_invalid"),
+                ("both lifetimes null", {"grant_lifetime": None, "fresh_lifetime": None}, "key_mismatch"),
+                ("both lifetimes empty", {"grant_lifetime": "", "fresh_lifetime": ""}, "key_mismatch"),
+                ("the thread removed from both maps", {"grant_members": {"t": None}, "fresh_members": {"r": "R9", "t": None}}, "key_mismatch"),
+                ("the thread emptied on both maps", {"grant_members": {"t": ""}, "fresh_members": {"r": "R9", "t": ""}}, "empty_member"),
+                ("grant evidence relabelled to another epoch", {"custody": ["grant_evidence_other_epoch"]}, "chat_unauthenticated"),
+                ("grant evidence epoch rewritten without its digest", {"custody": ["grant_evidence_epoch_rewritten"]}, "custody_mismatch"))
+    for name, change, expected in variants:
+        case = dict(next_run, **change)
+        report.equal(report_outcome(lambda case=case: session_outcome(case, e1, s1, p, vectors)), expected, "FR2-A2/N3 session next run: " + name)
+    for name, change, expected in (("positive control: the same-run case", {}, "reuse"),
+                                   ("positive control: same run without a thread on either map", {"grant_members": {"t": None}, "fresh_members": {"t": None}}, "reuse"),
+                                   ("both epochs null", {"grant": {"epoch": None}, "fresh": {"epoch": None}}, "epoch_invalid"),
+                                   ("only the fresh epoch true", {"fresh": {"epoch": True}}, "restart")):
+        case = dict(same_run, **change)
+        report.equal(report_outcome(lambda case=case: session_outcome(case, e1, s1, p, vectors)), expected, "FR2-A2/N3 session same run: " + name)
 
 
 def key_pointers(node, path=""):
@@ -2320,9 +2791,9 @@ def session_outcome(case, e1, s1, p, vectors):
     grant.update(case.get("grant", {}))
     fresh.update(case.get("fresh", {}))
     store = {"g": {"owner": "PS-113", "map": grant_map, "subject": grant_subject, "chat": grant["chat"],
-                   "surface": grant["surface"], "lifetime": "life-1"},
+                   "surface": grant["surface"], "epoch": grant["epoch"], "lifetime": case.get("grant_lifetime", "life-1")},
              "f": {"owner": "PS-113", "map": fresh_map, "subject": fresh_subject, "chat": fresh["chat"],
-                   "surface": fresh["surface"], "lifetime": "life-1"}}
+                   "surface": fresh["surface"], "epoch": fresh["epoch"], "lifetime": case.get("fresh_lifetime", "life-1")}}
     for row in store.values():
         row["digest"] = evidence_digest(row)
     fresh_key = case.get("fresh_key", {})
@@ -2355,6 +2826,11 @@ def session_outcome(case, e1, s1, p, vectors):
         elif action == "fresh_evidence_other_lifetime":
             store["f"]["lifetime"] = "life-2"
             store["f"]["digest"] = evidence_digest(store["f"])
+        elif action == "grant_evidence_other_epoch":
+            store["g"]["epoch"] = 2
+            store["g"]["digest"] = evidence_digest(store["g"])
+        elif action == "grant_evidence_epoch_rewritten":
+            store["g"]["epoch"] = 2
         else:
             raise K.Refused("unknown_custody_action", action)
     try:
@@ -2364,7 +2840,7 @@ def session_outcome(case, e1, s1, p, vectors):
 
 
 def evidence_digest(row):
-    return K.H(K.stored_bytes([row["map"], row["subject"], row["chat"], row["surface"], row["lifetime"]]))
+    return K.H(K.stored_bytes([row["map"], row["subject"], row["chat"], row["surface"], row["epoch"], row["lifetime"]]))
 
 
 def resolve_evidence(store, name):
@@ -2387,16 +2863,18 @@ def reuse(store, grant, fresh):
     if not fresh.get("key"):
         raise K.Refused("fresh_key_missing")
     current = K.verify(current_row["map"], fresh["key"])
-    if (original_row["chat"], original_row["surface"]) != (grant["chat"], grant["surface"]) or \
-            (current_row["chat"], current_row["surface"]) != (fresh["chat"], fresh["surface"]):
+    if not same_values((original_row["chat"], original_row["surface"], original_row["epoch"]), (grant["chat"], grant["surface"], grant["epoch"])) or \
+            not same_values((current_row["chat"], current_row["surface"], current_row["epoch"]), (fresh["chat"], fresh["surface"], fresh["epoch"])):
         raise K.Refused("chat_unauthenticated")
     if not grant["live"]:
         raise K.Refused("session_ended")
-    if grant["epoch"] != fresh["epoch"]:
+    if not same_values((grant["epoch"],), (fresh["epoch"],)):
         raise K.Refused("restart")
-    live_chat = (grant["surface"] == fresh["surface"] == "assistant_chat" and isinstance(grant["chat"], str)
-                 and bool(grant["chat"]) and grant["chat"] == fresh["chat"])
-    eligible = grant["level"] == "session" and live_chat and "r" in original and "r" in current
+    if grant["level"] == "session" and not (Web.owner_epoch(original_row["epoch"]) and Web.owner_epoch(current_row["epoch"])):
+        raise K.Refused("epoch_invalid")
+    eligible = grant["level"] == "session" and "r" in original and "r" in current and run_projection_eligible(
+        (grant["chat"], fresh["chat"]), (grant["surface"], fresh["surface"]), (original_row["epoch"], current_row["epoch"]),
+        (original_row["lifetime"], current_row["lifetime"]), original, current)
     if eligible:
         reduced_original, reduced_current = K.drop_run(original), K.drop_run(current)
         same = reduced_original == reduced_current and K.key(reduced_original) == K.key(reduced_current)
@@ -3128,25 +3606,71 @@ def empty_fields_effect(value):
     return False
 
 
-def subject_failures(row, vector, slots):
-    subject, name = vector["subject"], row["id"]
+def subject_owner_failures(row, record, subject, slots):
+    name = row["id"]
     failures = []
     if holds_placeholder(subject):
         failures.append(("placeholder_subject", name))
-    positions = EFFECT_SLOTS if subject[0] == "effect.v1" else RULE_SLOTS
-    nulls = sorted(slot for slot, index in positions if subject[index] is None)
-    if nulls != sorted(vector.get("subject_inapplicable", [])):
-        failures.append(("subject_inapplicability_unproven", name))
     if subject[0] == "effect.v1":
         if not isinstance(subject[8], list) or not subject[8] or empty_fields_effect(subject[8]):
             failures.append(("effect_detail_empty", name))
         if "protected leaves" in row["owner_recipe"]:
-            domain = vector["record"].get("to") or vector["record"]["f"]
+            domain = record.get("to") or record.get("f")
             required = {tuple(slot["path"]) for slot in slots if slot["domain"] == domain}
             found = {tuple(leaf[2]) for leaf in protected_leaves(subject) if leaf[1] == domain}
             if not required or found != required:
                 failures.append(("protected_leaf_missing", name))
     return failures
+
+
+def subject_failures(row, vector, slots):
+    subject, name = vector["subject"], row["id"]
+    failures = subject_owner_failures(row, vector["record"], subject, slots)
+    positions = EFFECT_SLOTS if subject[0] == "effect.v1" else RULE_SLOTS
+    nulls = sorted(slot for slot, index in positions if subject[index] is None)
+    if nulls != sorted(vector.get("subject_inapplicable", [])):
+        failures.insert(1 if failures and failures[0][0] == "placeholder_subject" else 0, ("subject_inapplicability_unproven", name))
+    return failures
+
+
+OWNER_RULES = {}
+
+
+class OwnerRules:
+    WEB_INVOCATION = "route.web_invocation"
+    WEB_GRANT = "route.web_session_declaration"
+
+    def __init__(self, fx, root):
+        p, _, _, records, *_ = base_inputs(fx)
+        self.root = root
+        self.owners = fx["evidence_companions"]["member_owners"]
+        self.slots = fx["protected_slots"]
+        self.web = Web(fx, registry_of(fx), {"e1": records["e1"], "p": p}, root)
+        self.validators = {}
+
+    def member_valid(self, location, value):
+        if location not in self.validators:
+            path, _, pointer = location.partition("#")
+            self.validators[location] = Draft202012Validator(json_pointer(load_json(self.root, path), pointer))
+        return self.validators[location].is_valid(value)
+
+    def failure(self, row, full, subject):
+        for code, location in sorted(self.owners.get(row["admission"], {}).items()):
+            if code in full and not self.member_valid(location, full[code]):
+                return "member_owner_invalid"
+        failures = subject_owner_failures(row, full, subject, self.slots)
+        if failures:
+            return failures[0][0]
+        inv = (full, subject, K.H(K.J(subject[4])) if isinstance(subject, list) and len(subject) == 9 else None)
+        if row["context"] == self.WEB_INVOCATION:
+            return self.web.admission(inv)
+        if row["context"] == self.WEB_GRANT:
+            return self.web.grant_failure(inv)
+        return None
+
+
+def install_owner_rules(fx, root):
+    OWNER_RULES["current"] = OwnerRules(fx, root)
 
 
 def tier_partition(row, tier):
@@ -3226,6 +3750,12 @@ def resolve_companion(inventory, joins, row, tier):
         raise K.Refused("subject_mismatch", name)
     if not partition_matches(partition, full):
         raise K.Refused("partition_mismatch", name)
+    rules = OWNER_RULES.get("current")
+    if rules is None:
+        raise K.Refused("owner_rules_unavailable", name)
+    failure = rules.failure(row, full, evidence["subject"])
+    if failure:
+        raise K.Refused(failure, name)
     leaves = protected_leaves(evidence["subject"])
     attested = evidence.get("attestations", [])
     for leaf in leaves:
@@ -3280,14 +3810,15 @@ def partition_tier(row, partition, tier="readable"):
     return tier if partition == row["partitions"][0]["scope"] else partition + "." + tier
 
 
-def resolve_copy(inventory, joins, consumer, copied_key, tier="readable", partition=None, location=None, snapshot=None, registry=None):
+def resolve_copy(inventory, joins, consumer, copied_key, tier="readable", partition=None, location=None, snapshot=None, registry=None,
+                custody=None):
     rows = {row["id"]: row for row in inventory["registrations"]}
     source = location_source(consumer, location)
     partition = consumer_partitions(consumer)[0] if partition is None else partition
     if partition not in consumer_partitions(consumer):
         raise K.Refused("consumer_partition_unregistered", consumer["consumer"])
     if source == NODE_SNAPSHOT_JOIN:
-        return resolve_snapshot_copy(inventory, joins, consumer, copied_key, tier, partition, snapshot, registry)
+        return resolve_snapshot_copy(inventory, joins, consumer, copied_key, tier, partition, snapshot, registry, custody)
     row = rows.get(source)
     if row is None:
         raise K.Refused("unclassified_consumer_source", consumer["consumer"])
@@ -3305,7 +3836,69 @@ def snapshot_integrity(snapshot):
     return K.H(K.stored_bytes({name: value for name, value in snapshot.items() if name not in SNAPSHOT_INTEGRITY_FIELDS}))
 
 
-def resolve_snapshot_copy(inventory, joins, consumer, copied_key, tier, partition, snapshot, registry):
+SNAPSHOT_LINEAGE = ("project_id", "run_id", "node_id", "attempt_id", "snapshot_id")
+ACTOR_CONTEXT = (("project_id", "s"), ("run_id", "r"), ("thread_id", "t"), ("execution_role", "ro"))
+RUNTIME_CONTEXT = (("repo_id", 5), ("worktree_id", 6))
+
+
+def snapshot_store_key(snapshot):
+    return "permission_snapshot_record.v1:" + str(snapshot.get("project_id")) + ":" + str(snapshot.get("snapshot_id"))
+
+
+def integrity_receipt(snapshot):
+    return {"snapshot_key": snapshot_store_key(snapshot), "integrity_sha256": snapshot.get("integrity_sha256"),
+            "source_event_ref": snapshot.get("source_event_ref")}
+
+
+def attempt_event(project_id, run_id, node_id, attempt_id, snapshot_id):
+    return {"project_id": project_id, "run_id": run_id, "node_id": node_id, "attempt_id": attempt_id, "snapshot_id": snapshot_id}
+
+
+def write_snapshot(custody, snapshot):
+    key = snapshot_store_key(snapshot)
+    data = K.stored_bytes(snapshot)
+    if custody["snapshots"].get(key, data) != data:
+        raise K.Refused("snapshot_immutable", key)
+    custody["snapshots"][key] = data
+    custody["integrity"][snapshot["integrity_ref"]] = integrity_receipt(snapshot)
+    return key
+
+
+def snapshot_custody(snapshot, event):
+    custody = {"snapshots": {}, "integrity": {}, "events": {snapshot["source_event_ref"]: copy.deepcopy(event)}}
+    write_snapshot(custody, snapshot)
+    return custody
+
+
+def snapshot_custody_failure(custody, snapshot):
+    if not isinstance(custody, dict):
+        return "snapshot_custody_missing"
+    stored = custody.get("snapshots", {}).get(snapshot_store_key(snapshot))
+    if stored is None:
+        return "snapshot_unresolved"
+    if stored != K.stored_bytes(snapshot):
+        return "snapshot_copy_mismatch"
+    if custody.get("integrity", {}).get(snapshot["integrity_ref"]) != integrity_receipt(snapshot):
+        return "snapshot_integrity_unbound"
+    event = custody.get("events", {}).get(snapshot["source_event_ref"])
+    if not isinstance(event, dict) or not same_values(tuple(event.get(field) for field in SNAPSHOT_LINEAGE),
+                                                      tuple(snapshot.get(field) for field in SNAPSHOT_LINEAGE)):
+        return "snapshot_lineage_mismatch"
+    return None
+
+
+def snapshot_context_failure(snapshot, full, subject):
+    actor, runtime = snapshot.get("actor_surface_context") or {}, snapshot.get("runtime_identity_context") or {}
+    for field, code in ACTOR_CONTEXT:
+        if actor.get(field) is not None and not same_values((actor[field],), (full.get(code),)):
+            return "snapshot_context_mismatch"
+    for field, index in RUNTIME_CONTEXT:
+        if runtime.get(field) is not None and runtime[field] != subject[index]:
+            return "snapshot_context_mismatch"
+    return None
+
+
+def resolve_snapshot_copy(inventory, joins, consumer, copied_key, tier, partition, snapshot, registry, custody=None):
     if not isinstance(snapshot, dict):
         raise K.Refused("snapshot_join_missing", consumer["consumer"])
     if registry is None or owner_errors(registry, *SNAPSHOT_SCHEMAS["permission_snapshot_record.v1"], snapshot):
@@ -3329,6 +3922,9 @@ def resolve_snapshot_copy(inventory, joins, consumer, copied_key, tier, partitio
         raise K.Refused("snapshot_identity_mismatch", consumer["consumer"])
     if snapshot.get("approval_scope_key") != key or copied_key != key:
         raise K.Refused("copy_mismatch", consumer["consumer"])
+    failure = snapshot_context_failure(snapshot, full, json.loads(data)["subject"]) or snapshot_custody_failure(custody, snapshot)
+    if failure:
+        raise K.Refused(failure, consumer["consumer"])
     return key
 
 
@@ -3344,7 +3940,23 @@ EXECUTOR_SCHEMA = "https://puppetmaster.local/Plans/execution_unit_context.schem
 EVIDENCE_REF = "sp337:"
 
 
-def plan_schema_registry(root):
+NESTED_SCHEMA_INDEX = {}
+
+
+def nested_schema_index(root):
+    if root not in NESTED_SCHEMA_INDEX:
+        index = {}
+        for candidate in sorted((root / "Plans").rglob("*.schema.json")):
+            if "_shards" in candidate.parts or ".plan_index" in candidate.parts:
+                continue
+            document = json.loads(candidate.read_bytes())
+            if isinstance(document, dict) and isinstance(document.get("$id"), str):
+                index.setdefault(document["$id"].rstrip("#"), candidate)
+        NESTED_SCHEMA_INDEX[root] = index
+    return NESTED_SCHEMA_INDEX[root]
+
+
+def plan_schema_registry(root, unresolved=None):
     index = {}
     for candidate in sorted((root / "Plans").glob("*.schema.json")) + sorted((root / "Plans/event_payloads").rglob("*.schema.json")):
         document = json.loads(candidate.read_bytes())
@@ -3353,12 +3965,31 @@ def plan_schema_registry(root):
 
     def retrieve(uri):
         prefix = "https://puppetmaster.local/Plans/"
-        path = root / "Plans" / uri[len(prefix):] if uri.startswith(prefix) else index.get(uri)
+        if uri in (unresolved or {}):
+            return Resource.from_contents({"$defs": {name: {} for name in unresolved[uri]}}, default_specification=resources.DRAFT202012)
+        path = root / "Plans" / uri[len(prefix):] if uri.startswith(prefix) else index.get(uri) or nested_schema_index(root).get(uri)
         if path is None or not path.is_file():
             raise NoSuchResource(ref=uri)
         return Resource.from_contents(json.loads(path.read_bytes()), default_specification=resources.DRAFT202012)
 
     return resources.with_shared(Registry(retrieve=retrieve), root=root)
+
+
+def unresolved_owner_ref_failures(root, unresolved):
+    served = plan_schema_registry(root)
+    written = "\n".join(path.read_text() for path in sorted((root / "Plans").rglob("*.schema.json"))
+                        if "_shards" not in path.parts and ".plan_index" not in path.parts)
+    failures = []
+    for uri, names in sorted(unresolved.items()):
+        try:
+            served.get_or_retrieve(uri)
+            failures.append(("served", uri))
+        except Exception:
+            pass
+        for name in names:
+            if f'{uri.rsplit("/", 1)[1]}#/$defs/{name}"' not in written:
+                failures.append(("not_written", uri, name))
+    return failures
 
 
 def owner_errors(registry, uri, pointer, value):
@@ -3479,19 +4110,35 @@ def s2_original_owner():
     return pm_s2_dl300_events
 
 
-def admitted_request_context(full, subject):
+def subject_root_tuples(subject):
     frame = subject[7] if isinstance(subject, list) and len(subject) == 9 else None
-    tuples = frame[2] if isinstance(frame, list) and len(frame) == 3 and frame[0] == "roots.v1" and isinstance(frame[2], list) else []
-    hosts = {(item[0], item[1]) for item in tuples}
-    host, environment = next(iter(hosts)) if len(hosts) == 1 and "h" not in full and "e" not in full else (full.get("h"), full.get("e"))
-    return {"execution_host_id": host, "execution_environment_id": environment,
-            "roots": [dict(zip(ROOT_REF_FIELDS, item[:6])) for item in tuples]}
+    return frame[2] if isinstance(frame, list) and len(frame) == 3 and frame[0] == "roots.v1" and isinstance(frame[2], list) else []
 
 
-def chat_request_original(wrapper, snapshot, full, subject):
+def admitted_request_context(full, subject):
+    return {"execution_host_id": full.get("h"), "execution_environment_id": full.get("e"),
+            "roots": [dict(zip(ROOT_REF_FIELDS, item[:6])) for item in subject_root_tuples(subject)]}
+
+
+def execution_location_failure(full, subject, location):
+    if not (isinstance(location, (list, tuple)) and len(location) == 2 and all(nonempty_text(part) for part in location)):
+        return "execution_location_unverified"
+    if not same_values((full.get("h"), full.get("e")), tuple(location)):
+        return "execution_location_mismatch"
+    frame = subject[7] if isinstance(subject, list) and len(subject) == 9 else None
+    if frame is not None:
+        try:
+            K.roots(frame[1], copy.deepcopy(subject_root_tuples(subject)), host=location[0], environment=location[1])
+        except (K.Refused, TypeError, IndexError):
+            return "execution_location_mismatch"
+    return None
+
+
+def chat_request_original(wrapper, snapshot, full, subject, location):
     record = wrapper["record"]
     context = {"scope": copy.deepcopy(record["scope"]), "storage_instance_id": wrapper["storage_instance_id"],
-               "thread_id": record["thread_id"], **admitted_request_context(full, subject),
+               "thread_id": record["thread_id"], "execution_host_id": location[0], "execution_environment_id": location[1],
+               "roots": admitted_request_context(full, subject)["roots"],
                "command_instance_id": "cmd-" + record["request_id"], "idempotency_key": "request-" + record["request_id"],
                "actor_ref": "agent:" + full["a"],
                "permission_evidence": owner_evidence_ref("owner.permissions", record["permission_snapshot_ref"], K.H(snapshot)),
@@ -3553,10 +4200,13 @@ def chat_request_world(wrapper, payload, external=False, state="settled"):
     return dict(template, source=source, storage=storage, publication=publication)
 
 
-def commit_request_original(stores, wrapper, full, subject, external=False, state="settled", context=None):
+RUNTIME_LOCATION = ("H", "E")
+
+
+def commit_request_original(stores, wrapper, full, subject, external=False, state="settled", context=None, location=RUNTIME_LOCATION):
     snapshot = chat_snapshot_object(wrapper)
     stores["content"][K.H(snapshot)] = snapshot
-    payload = chat_request_original(wrapper, snapshot, full, subject)
+    payload = chat_request_original(wrapper, snapshot, full, subject, location)
     payload["context"].update(copy.deepcopy(context or {}))
     world = chat_request_world(wrapper, payload, external, state)
     physical = world["publication"]["physical_key"]
@@ -3565,9 +4215,12 @@ def commit_request_original(stores, wrapper, full, subject, external=False, stat
     return physical
 
 
-def commit_chat_ask(stores, wrapper, full, subject, external=False, state="settled"):
+def commit_chat_ask(stores, wrapper, full, subject, external=False, state="settled", location=RUNTIME_LOCATION):
+    failure = execution_location_failure(full, subject, location)
+    if failure:
+        raise K.Refused(failure, "chat_tool_approval_project")
     key = store_chat_ask(stores, wrapper)
-    commit_request_original(stores, wrapper, full, subject, external, state)
+    commit_request_original(stores, wrapper, full, subject, external, state, location=location)
     return key
 
 
@@ -3601,6 +4254,10 @@ def request_original_failure(registry, stores, wrapper, key, full, subject):
         return "request_original_mismatch"
     payload = owner.logical_of(world)["payload"]
     context = payload["context"]
+    location = (context.get("execution_host_id"), context.get("execution_environment_id"))
+    failure = execution_location_failure(full, subject, location)
+    if failure:
+        return "request_context_mismatch"
     expected = admitted_request_context(full, subject)
     if any(context.get(field) != expected[field] for field in REQUEST_CONTEXT_JOIN) or context.get("actor_ref") != "agent:" + full.get("a", ""):
         return "request_context_mismatch"
@@ -3630,9 +4287,13 @@ def store_chat_ask(stores, wrapper):
 
 
 def recover_chat_ask(registry, inventory, stores, row, tier, key):
+    if key not in stores["project"]:
+        raise K.Refused("owner_record_missing", row["id"])
     wrapper = json.loads(stores["project"][key])
     if owner_errors(registry, CHAT_PROJECT_SCHEMA, "/$defs/ChatToolApprovalStorageProjectV1", wrapper):
         raise K.Refused("owner_record_invalid", row["id"])
+    if chat_ask_key(wrapper) != key:
+        raise K.Refused("key_mismatch", row["id"])
     record = wrapper["record"]
     failure = scope_failure(wrapper, stores, "project")
     if failure:
@@ -3700,14 +4361,18 @@ def application_snapshot_key(snapshot):
                                                                 record["snapshot_id"])
 
 
-UNIT_APPLICABILITY = (("l", "lane_id"), ("pk", "package_id"), ("sm", "seam_id"))
+UNIT_APPLICABILITY = (("l", "lane_id"), ("pk", "package_id"), ("sm", "seam_id"), ("t", "thread_id"), ("ra", "requested_account_id"),
+                      ("ap", "requested_account_policy"), ("ac", "effective_account_id"))
 
 
 def unit_applicability_failure(full, subject, context, snapshot):
     for code, field in UNIT_APPLICABILITY:
         present = context.get(field) is not None
-        if present != (code in full) or (present and full[code] != context[field]):
+        if present != (code in full) or (present and not same_values((full[code],), (context[field],))):
             return "applicability_mismatch"
+    if context.get("requested_account_binding") == "none" and any(
+            context.get(field) is not None for field in ("requested_account_id", "requested_account_policy")):
+        return "applicability_mismatch"
     if subject[6] != context.get("worktree_id"):
         return "applicability_mismatch"
     unit = "unit:" + context["execution_unit_id"]
@@ -3718,6 +4383,8 @@ def unit_applicability_failure(full, subject, context, snapshot):
     for code, field in (("h", "execution_host_id"), ("e", "execution_environment_id")):
         if record.get(field) != full.get(code):
             return "location_mismatch"
+    if record.get("root_refs") != [item[2] for item in subject_root_tuples(subject)]:
+        return "root_mismatch"
     return None
 
 
@@ -3761,12 +4428,14 @@ def recover_executor_unit(registry, inventory, stores, row, tier, admission):
         raise K.Refused("owner_join_mismatch", row["id"])
     entries = [entry for entry in snapshot["record"]["source_revisions"]
                if entry["schema_id"] == inventory["edition"] and entry["owner_ref"] == row["id"]]
-    if len(entries) != 1:
+    if len(entries) != 1 or entries[0]["source_ref"] != EVIDENCE_REF + entries[0]["source_sha256"]:
         raise K.Refused("evidence_ref_unbound", row["id"])
     digest = entries[0]["source_sha256"]
     data = stores["content"].get(digest)
     if data is None:
         raise K.Refused("evidence_missing", row["id"])
+    if K.H(data) != digest or snapshot["record"]["content_sha256"] != digest:
+        raise K.Refused("snapshot_content_mismatch", row["id"])
     evidence = json.loads(data)
     full = evidence["map"]
     joined = {"r": context["run_id"], "n": context["node_id"], "ro": context["execution_role"],
@@ -3849,6 +4518,8 @@ def recover_operation(registry, family, inventory, stores, row, tier, project_id
     if not registration_active(inventory, row["id"]):
         raise K.Refused("registration_inactive", row["id"])
     declared = inventory["operation_owners"][row["id"]] if declared is None else declared
+    if owner_operation_id is not None and not nonempty_text(owner_operation_id):
+        raise K.Refused("owner_id_invalid", row["id"])
     prefix = "permission_snapshot_record.project_operation.v1:" + hexed("SI1", project_id, declared["namespace"], declared["kind"])
     if owner_operation_id is not None and snapshot_id is not None:
         exact = prefix + ":" + hexed(owner_operation_id, snapshot_id)
@@ -3881,12 +4552,47 @@ def recover_operation(registry, family, inventory, stores, row, tier, project_id
     data = stores["content"].get(digest)
     if data is None:
         raise K.Refused("evidence_missing", row["id"])
+    if K.H(data) != digest or record["content_sha256"] != digest:
+        raise K.Refused("snapshot_content_mismatch", row["id"])
     full = json.loads(data)["map"]
     if full.get("s") != wrapper["project_id"] or full.get("t") != record["thread_id"] or full.get("r") != record["run_id"]:
         raise K.Refused("owner_join_mismatch", row["id"])
     partition = tier_partition(row, tier)
     joins = recovered_joins(row["id"], tier, partition["scope"], partition["snapshot"], data, digest, K.key(full)[2])
     return resolve_companion(inventory, joins, row, tier)
+
+
+PLUGIN_TARGET = re.compile(r"plugin:([^/]+)/permission:(.+)")
+
+
+def admission_fields(subject):
+    detail = subject[8] if isinstance(subject, list) and len(subject) == 9 else None
+    effect = detail[1] if isinstance(detail, list) and len(detail) == 2 else None
+    if not (isinstance(effect, list) and len(effect) == 4 and effect[0] == "fields" and isinstance(effect[3], list)):
+        return {}
+    return {pair[0]: pair[1][1] for pair in effect[3] if isinstance(pair, list) and len(pair) == 2 and isinstance(pair[1], list) and len(pair[1]) == 2}
+
+
+def admitted_plugin(inventory, stores, row, project_id, owner_operation_id):
+    declared = inventory["operation_owners"][row["id"]]
+    prefix = ("permission_snapshot_record.project_operation.v1:" +
+              hexed("SI1", project_id, declared["namespace"], declared["kind"], owner_operation_id) + ":")
+    wrapper = json.loads(next(value for name, value in stores["project"].items() if name.startswith(prefix)))
+    fields = admission_fields(json.loads(stores["content"][wrapper["record"]["content_sha256"]])["subject"])
+    target = PLUGIN_TARGET.fullmatch(fields.get("target")) if isinstance(fields.get("target"), str) else None
+    if target is None or not nonempty_text(fields.get("tool")):
+        raise K.Refused("owner_record_invalid", row["id"])
+    return {"plugin_id": target.group(1), "tool_name": fields["tool"]}
+
+
+def recover_plugin_ask(registry, family, inventory, stores, row, tier, project_id, invocation):
+    if not isinstance(invocation, dict) or not all(nonempty_text(invocation.get(name)) for name in ("plugin_id", "tool_name", "invocation_id")):
+        raise K.Refused("invocation_invalid", row["id"])
+    result = recover_operation(registry, family, inventory, stores, row, tier, project_id, invocation["invocation_id"])
+    admitted = admitted_plugin(inventory, stores, row, project_id, invocation["invocation_id"])
+    if (admitted["plugin_id"], admitted["tool_name"]) != (invocation["plugin_id"], invocation["tool_name"]):
+        raise K.Refused("invocation_mismatch", row["id"])
+    return result
 
 
 SNAPSHOT_REF = "pmref:" + "permission_snapshot_record.project_operation.v1" + ":"
@@ -3923,10 +4629,34 @@ def committed_ids(stores, row, project_id, declared, commitment):
 
 def location_validator(registry, location):
     path, _, pointer = location.partition("#")
-    return Draft202012Validator({"$ref": "https://puppetmaster.local/" + path + "#" + pointer}, registry=registry)
+    served = "https://puppetmaster.local/" + path
+    try:
+        declared = registry.get_or_retrieve(served).value.contents.get("$id")
+    except Exception:
+        declared = None
+    base = declared.rstrip("#") if isinstance(declared, str) else served
+    return Draft202012Validator({"$ref": base + "#" + pointer}, registry=registry)
+
+
+def registered_joins(declared):
+    return ([declared["join"]] if declared.get("join") else []) + list(declared.get("conditional_joins", []))
+
+
+def owner_record_value(registry, stores, row, join, record):
+    if not isinstance(record, dict) or not location_validator(registry, join["record"]).is_valid(record):
+        raise K.Refused("owner_record_invalid", row["id"])
+    if "receipt" in join and json_pointer(record, join["receipt"]) not in stores.get("receipts", {}):
+        raise K.Refused("override_receipt_missing", row["id"])
+    return json_pointer(record, join["field"])
 
 
 def recover_by_join(registry, family, inventory, stores, row, tier, project_id, join, value):
+    declared = inventory["operation_owners"].get(row["id"], {})
+    if join not in registered_joins(declared):
+        raise K.Refused("owner_join_unregistered", row["id"])
+    record = value if "record" in join else None
+    if record is not None:
+        value = owner_record_value(registry, stores, row, join, record)
     if not location_validator(registry, join["location"]).is_valid(value):
         raise K.Refused("owner_join_invalid", row["id"])
     if join["carries"] == "snapshot_ref":
@@ -3935,10 +4665,23 @@ def recover_by_join(registry, family, inventory, stores, row, tier, project_id, 
             raise K.Refused("owner_join_invalid", row["id"])
         if not registration_active(inventory, row["id"]):
             raise K.Refused("registration_inactive", row["id"])
-        declared = inventory["operation_owners"][row["id"]]
         owner_operation_id, snapshot_id = committed_ids(stores, row, project_id, declared, commitment)
-        return recover_operation(registry, family, inventory, stores, row, tier, project_id, owner_operation_id, snapshot_id)
-    return recover_operation(registry, family, inventory, stores, row, tier, project_id, value)
+        result = recover_operation(registry, family, inventory, stores, row, tier, project_id, owner_operation_id, snapshot_id)
+    else:
+        result = recover_operation(registry, family, inventory, stores, row, tier, project_id, value)
+    if record is not None:
+        full, key = result
+        context = {"project_id": project_id, "storage_instance_id": "SI1", "key": key}
+        for pointer, member in sorted(join.get("binds", {}).items()):
+            expected = context[member] if member in context else full.get(member)
+            if not same_values((json_pointer(record, pointer),), (expected,)):
+                raise K.Refused("owner_join_mismatch", row["id"])
+        if join.get("admission_binds"):
+            admitted = admitted_plugin(inventory, stores, row, project_id, value)
+            for pointer, member in sorted(join["admission_binds"].items()):
+                if not same_values((json_pointer(record, pointer),), (admitted[member],)):
+                    raise K.Refused("owner_join_mismatch", row["id"])
+    return result
 
 
 def operation_family_failures(root, family, application, profiles=None):
@@ -4032,38 +4775,286 @@ def check_operation_collisions(report, inventory, registry, family, vectors, row
                  "snapshot_missing", "AS-EC-15 never reads a snapshot of another id kind under the same local id")
 
 
+OWNER_SELECTOR = {"storage_instance_id": "SI1", "family_id": "execution_unit_context", "physical_key": "execution_unit:unit-001",
+                  "schema_id": "pm.storage_value.execution_unit_context.v1", "schema_version": "1.0.0", "physical_value_sha256": "a" * 64}
+
+
+def dispatch_invocation(owner_value, project, role="process"):
+    return {"scope": {"storage_instance_id": "SI1", "project_id": project, "goal_id": "G1", "goal_run_id": "GR1", "workgraph_id": "WG1",
+                      "workgraph_revision": 1, "worknode_id": "WN1"},
+            "attempt_id": "A1", "attempt_number": 1, "invocation_id": "invocation-1", "dispatch_operation_id": owner_value,
+            "dispatch_transaction_id": "transaction-1", "role": role, "effect_owner_ref": "owner:executor", "effect_owner_epoch": 0,
+            "execution_unit": copy.deepcopy(OWNER_SELECTOR), "original_attempt_birth": copy.deepcopy(OWNER_SELECTOR)}
+
+
+def owner_join_record(join, owner_value, full, key, project):
+    kind = join["record"].rsplit("/", 1)[1]
+    if kind == "approval_provenance":
+        return {"effective_account_id": full.get("ac"), "requested_account": None, "requested_account_id": full.get("ra"),
+                "lane_identity": full.get("l"), "attempt_id": None, "approver_identity": None, "execution_role": full.get("ro"),
+                "permission_posture": owner_value, "actor_identity": full.get("a"), "approval_scope_key": key}
+    if kind == "DispatchInvocation":
+        return dispatch_invocation(owner_value, project)
+    if kind == "FileSafeInvocationBinding":
+        return {"schema_id": "pm.storage_value.executor_filesafe_invocation_binding.v2", "schema_version": "2.0.0", "storage_instance_id": "SI1",
+                "invocation": dispatch_invocation("filesafe-dispatch-1", project, role="filesafe"), "original_dispatch_admission": copy.deepcopy(OWNER_SELECTOR),
+                "original_dispatch_origin": copy.deepcopy(OWNER_SELECTOR), "original_command_id": "cmd.runtime.restore_safe_point_then_retry",
+                "original_command_source": copy.deepcopy(OWNER_SELECTOR),
+                "original_canonical_payload": {"project_id": project, "run_id": "R1", "node_id": "N1", "blocked_sequence": 0, "attempt_id": "A1",
+                                               "safe_point_id": "safe-point-1", "repo_id": "repo", "worktree_id": "wt", "baseline_target": "safe_point"},
+                "restore_transaction_id": "restore-1", "original_filesafe_operation_id": "filesafe-1", "original_admission_transaction_id": owner_value,
+                "original_filesafe_owner_ref": "owner:filesafe", "original_filesafe_owner_epoch": 0, "execution_host_ref": "host:H",
+                "source_location_ref": "location:1", "profile": "local_safe_point_exact_replace_v1", "admitted_at_utc": "2026-11-04T12:00:00Z",
+                "redaction_profile": "redacted_refs_only"}
+    if kind == "OriginalPublicationIdentity":
+        return {"source_scope": {"scope_kind": "accepted_request", "storage_instance_id": "SI1", "project_id": project, "source_request_id": "request-1",
+                                 "original_request_source_ref": "source-1"},
+                "original_operation_id": owner_value, "original_transaction_id": "transaction-1", "original_receipt_id": "receipt-1",
+                "original_output_revision": 1, "original_owner": {}, "issued_at_utc": "2026-11-04T12:00:00Z"}
+    if kind == "plugin_permission_override_operation":
+        return {"schema_id": "pm.storage_value.plugin_permission_override_operation.v1", "schema_version": "1.0.0", "event_type": "plugin.permission.override",
+                "scope_key": "project:" + project, "actor_ref": "ref:plugin:p1",
+                "payload": {"schema_version": "1.0.0", "operation_id": owner_value, "storage_instance_id": "SI1", "subject_ref": "ref:subject:1", "revision": 1,
+                            "ts": "2026-11-04T12:00:00Z", "redaction_profile": "refs_only", "plugin_id": "p1", "plugin_receipt_ref": "ref:plugin-receipt:1",
+                            "invocation_ref": "ref:invocation:1", "override_receipt_ref": "ref:override-receipt:1", "decision": "allow"},
+                "state": "appended", "effect_receipt_ref": "ref:effect:1", "event_id": "event-1", "idempotency_key": "plugin.permission.override:" + "b" * 64,
+                "server_id": "S1", "replay_policy": "dedupe_by_idempotency_key"}
+    raise K.Refused("owner_record_kind_unknown", kind)
+
+
+def join_field_name(join):
+    return join["location"].rsplit("/", 1)[1]
+
+
 def check_operation_joins(report, inventory, registry, family, vectors, rows):
     for name, declared in sorted(inventory["operation_owners"].items()):
-        join = declared.get("join")
-        if join is None:
-            continue
-        row = rows[name]
-        full, data, digest = evidence_object(inventory, row, "operation", vectors[name]["operation.readable"])
-        owner = "owner-" + name
-        wrapper = operation_snapshot(row, full, digest, owner, inventory)
-        stores = {"project": {operation_key(wrapper): K.stored_bytes(wrapper)}, "application": {}, "content": {digest: data}}
-        value = snapshot_ref(wrapper) if join["carries"] == "snapshot_ref" else owner
-        report.equal(recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], join, value),
-                     (full, K.key(full)[2]), f"{name} owner record's own field joins its node-free snapshot")
-        if join["carries"] == "snapshot_ref":
-            sibling = operation_snapshot(row, full, digest, owner + "-sibling", inventory)
-            beside = {"project": dict(stores["project"]), "application": {}, "content": stores["content"]}
-            store_operation(beside, sibling, inventory)
-            report.equal(recover_by_join(registry, family, inventory, beside, row, "operation.readable", full["s"], join, value),
-                         (full, K.key(full)[2]), f"{name} owner record's snapshot ref names its exact snapshot beside another "
-                                                 "operation's snapshot with the same snapshot id")
-            report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, beside, row, "operation.readable", full["s"],
-                                                               join, SNAPSHOT_REF + hexed(wrapper["record"]["snapshot_id"]))),
-                         "owner_join_invalid", f"{name} a snapshot ref without its operation id refuses")
-        wrong = (SNAPSHOT_REF + tuple_commitment("SI1", full["s"], declared["namespace"], declared["kind"], owner, "PSO-other")
-                 if join["carries"] == "snapshot_ref" else "owner-other")
-        report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"],
-                                                           join, wrong)), "snapshot_missing",
-                     f"{name} owner record naming another snapshot refuses")
-        report.ok("; the owner record's own " + join["location"].rsplit("/", 1)[1] in row["physical_binding"],
-                  f"{name} physical binding names the owner record's own join")
-    report.equal(sorted(name for name, owner in inventory["operation_owners"].items() if owner.get("join")),
+        for join in registered_joins(declared):
+            row = rows[name]
+            full, data, digest = evidence_object(inventory, row, "operation", vectors[name]["operation.readable"])
+            key = K.key(full)[2]
+            owner = "owner-" + name
+            wrapper = operation_snapshot(row, full, digest, owner, inventory)
+            stores = {"project": {operation_key(wrapper): K.stored_bytes(wrapper)}, "application": {}, "content": {digest: data},
+                      "receipts": {"ref:override-receipt:1": "receipt"}}
+            value = snapshot_ref(wrapper) if join["carries"] == "snapshot_ref" else owner
+            label = f"{name} {join_field_name(join)}" + (" (" + join["when"] + ")" if "when" in join else "")
+            presented = owner_join_record(join, value, full, key, full["s"]) if "record" in join else value
+
+            def joined(item, use_stores=stores, use_join=join):
+                return route_outcome(lambda: recover_by_join(registry, family, inventory, use_stores, row, "operation.readable", full["s"], use_join, item))
+
+            report.equal(recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], join, presented),
+                         (full, key), f"{label} owner record's own field joins its node-free snapshot")
+            if "record" in join:
+                report.ok(location_validator(registry, join["record"]).is_valid(presented), f"FR2-A9 {label} the complete owner record validates its owner schema")
+                missing = copy.deepcopy(presented)
+                parent = json_pointer(missing, join["field"].rsplit("/", 1)[0])
+                parent.pop(join["field"].rsplit("/", 1)[1])
+                report.equal(joined(missing), "owner_record_invalid", f"FR2-A9 {label} a complete owner record without its join field refuses")
+                report.equal(joined(value), "owner_record_invalid", f"FR2-A9 {label} the bare field offered without its owner record refuses")
+                for pointer, member in sorted(join.get("binds", {}).items()):
+                    changed = copy.deepcopy(presented)
+                    current = json_pointer(changed, pointer)
+                    replacement = "other-" + member if current is None or isinstance(current, str) else current + 1
+                    if member == "key":
+                        replacement = K.key(dict(full, a="B"))[2]
+                    parent = json_pointer(changed, pointer.rsplit("/", 1)[0])
+                    parent[pointer.rsplit("/", 1)[1]] = replacement
+                    expected = "owner_join_mismatch" if location_validator(registry, join["record"]).is_valid(changed) else "owner_record_invalid"
+                    report.equal(joined(changed), expected, f"FR2-A9 {label} an owner record whose {pointer} differs from the admission refuses")
+            if join["carries"] == "snapshot_ref":
+                sibling = operation_snapshot(row, full, digest, owner + "-sibling", inventory)
+                beside = dict(stores, project=dict(stores["project"]))
+                store_operation(beside, sibling, inventory)
+                report.equal(recover_by_join(registry, family, inventory, beside, row, "operation.readable", full["s"], join, presented),
+                             (full, key), f"{name} owner record's snapshot ref names its exact snapshot beside another "
+                                          "operation's snapshot with the same snapshot id")
+                bare = SNAPSHOT_REF + hexed(wrapper["record"]["snapshot_id"])
+                report.equal(joined(owner_join_record(join, bare, full, key, full["s"]) if "record" in join else bare, beside),
+                             "owner_join_invalid", f"{name} a snapshot ref without its operation id refuses")
+            wrong = (SNAPSHOT_REF + tuple_commitment("SI1", full["s"], declared["namespace"], declared["kind"], owner, "PSO-other")
+                     if join["carries"] == "snapshot_ref" else "owner-other")
+            report.equal(joined(owner_join_record(join, wrong, full, key, full["s"]) if "record" in join else wrong), "snapshot_missing",
+                         f"{name} owner record naming another snapshot refuses")
+            report.ok(join_field_name(join) in row["physical_binding"], f"{label} physical binding names the owner record's own join")
+    report.equal(sorted(name for name, owner in inventory["operation_owners"].items() if registered_joins(owner)),
                  ["AS-EC-12", "AS-EC-13", "AS-EC-14", "AS-EC-17", "AS-EC-30"], "the five owner-record joins are kept")
+    report.equal(sorted(name for name, owner in inventory["operation_owners"].items() if owner.get("join")),
+                 ["AS-EC-12", "AS-EC-13", "AS-EC-14", "AS-EC-17"], "FR2-A9 four registrations join an ordinary owner record")
+    check_goal_request_role(report, inventory, registry, family, vectors, rows)
+    check_command_joins(report, inventory, registry, family, vectors, rows)
+    check_plugin_joins(report, inventory, registry, family, vectors, rows)
+    check_owner_id_range(report, inventory, registry, family, vectors, rows)
+
+
+def stored_operation(inventory, row, full, digest, data, owner):
+    wrapper = operation_snapshot(row, full, digest, owner, inventory)
+    return wrapper, {"project": {operation_key(wrapper): K.stored_bytes(wrapper)}, "application": {}, "content": {digest: data},
+                     "receipts": {"ref:override-receipt:1": "receipt"}}
+
+
+def check_goal_request_role(report, inventory, registry, family, vectors, rows):
+    name, row = "AS-EC-13", rows["AS-EC-13"]
+    join = inventory["operation_owners"][name]["join"]
+    for tier in ("operation.readable", "operation.overflow"):
+        label = f"FR2-A10 {name} {tier}"
+        vector = vectors[name][tier]
+        report.ok("ro" in vector["record"] and "ro" not in vector["inapplicable"], label + " the request key binds the original role")
+        full, data, digest = evidence_object(inventory, row, "operation", vector)
+        key = K.key(full)[2]
+        wrapper, stores = stored_operation(inventory, row, full, digest, data, "owner-" + name)
+        provenance = owner_join_record(join, snapshot_ref(wrapper), full, key, full["s"])
+
+        def joined(record, use_stores=stores):
+            return route_outcome(lambda: recover_by_join(registry, family, inventory, use_stores, row, tier, full["s"], join, record))
+
+        report.equal(joined(provenance), "resolved", label + " positive control: the complete controller provenance resolves")
+        report.ok(K.key(dict(full, ro="reviewer"))[2] != key, label + " a different original role gives a different request key")
+        for change, code in ((("execution_role", "reviewer"), "owner_join_mismatch"), (("execution_role", ""), "owner_record_invalid"),
+                             (("execution_role", None), "owner_record_invalid"), (("actor_identity", "B"), "owner_join_mismatch"),
+                             (("effective_account_id", "account:1"), "owner_join_mismatch"), (("lane_identity", "lane-1"), "owner_join_mismatch"),
+                             (("requested_account_id", "requested-1"), "owner_join_mismatch")):
+            changed = dict(provenance, **dict([change]))
+            report.equal(joined(changed), code, f"{label} provenance with only {change[0]} as {change[1]!r} refuses")
+        report.equal(joined({k: v for k, v in provenance.items() if k != "execution_role"}), "owner_record_invalid",
+                     label + " provenance without its execution_role refuses")
+        roleless = dict(vector, record={k: v for k, v in vector["record"].items() if k != "ro"})
+        rfull, rdata, rdigest = evidence_object(inventory, row, "operation", roleless)
+        rwrapper, rstores = stored_operation(inventory, row, rfull, rdigest, rdata, "owner-" + name)
+        report.equal(joined(owner_join_record(join, snapshot_ref(rwrapper), dict(rfull, ro="controller"), K.key(rfull)[2], rfull["s"]), rstores),
+                     "owner_join_mismatch", label + " the redesign's role-less request key refuses beside a controller provenance")
+        accounted = dict(vector, record=dict(vector["record"], ac="account:1"))
+        afull, adata, adigest = evidence_object(inventory, row, "operation", accounted)
+        awrapper, astores = stored_operation(inventory, row, afull, adigest, adata, "owner-" + name)
+        report.equal(joined(owner_join_record(join, snapshot_ref(awrapper), afull, K.key(afull)[2], afull["s"]), astores), "resolved",
+                     label + " positive control: a request with a real effective account binds it")
+        report.equal(joined(dict(owner_join_record(join, snapshot_ref(awrapper), afull, K.key(afull)[2], afull["s"]), effective_account_id=None), astores),
+                     "owner_join_mismatch", label + " a null effective account beside a key that binds one refuses")
+
+
+def check_command_joins(report, inventory, registry, family, vectors, rows):
+    name, row = "AS-EC-14", rows["AS-EC-14"]
+    ordinary = inventory["operation_owners"][name]["join"]
+    restore = inventory["operation_owners"][name]["conditional_joins"][0]
+    for tier in ("operation.readable", "operation.overflow"):
+        label = f"FR2-A9 {name} {tier}"
+        vector = vectors[name][tier]
+        full, data, digest = evidence_object(inventory, row, "operation", vector)
+        key = K.key(full)[2]
+        _, stores = stored_operation(inventory, row, full, digest, data, "owner-" + name)
+        report.equal(vector["subject"][4], ["process", "/bin/bash"], label + " the ordinary command is the shipped bash.exec on /bin/bash")
+
+        def joined(join, record):
+            return route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, tier, full["s"], join, record))
+
+        dispatch = owner_join_record(ordinary, "owner-" + name, full, key, full["s"])
+        report.equal(joined(ordinary, dispatch), "resolved", label + " positive control: the ordinary command joins through its DispatchInvocation")
+        binding = owner_join_record(restore, "owner-" + name, full, key, full["s"])
+        report.equal(joined(restore, binding), "resolved", label + " positive control: a restore invocation joins through its FileSafe binding")
+        report.equal(joined(restore, dict(binding, original_command_id="bash.exec")), "owner_record_invalid",
+                     label + " the ordinary command presented as a restore binding refuses")
+        payload = {k: v for k, v in binding["original_canonical_payload"].items() if k not in ("node_id", "attempt_id")}
+        report.equal(joined(restore, dict(binding, original_canonical_payload=payload)), "owner_record_invalid",
+                     label + " a restore binding without the original node and attempt refuses")
+        report.equal(joined(restore, dispatch), "owner_record_invalid", label + " a DispatchInvocation offered through the restore join refuses")
+        report.equal(joined(ordinary, binding), "owner_record_invalid", label + " a restore binding offered through the ordinary join refuses")
+        report.equal(joined(ordinary, dict(dispatch, role="worker")), "owner_record_invalid", label + " a dispatch outside the closed role list refuses")
+        old = {"location": restore["location"], "carries": "owner_operation_id"}
+        report.equal(joined(old, "owner-" + name), "owner_join_unregistered",
+                     label + " the redesign's property-only restore join is no longer a registered ordinary join")
+
+
+def check_plugin_joins(report, inventory, registry, family, vectors, rows):
+    name, row = "AS-EC-30", rows["AS-EC-30"]
+    declared = inventory["operation_owners"][name]
+    override = declared["conditional_joins"][0]
+    hook_location = declared["companion_refs"][0]["record"]
+    for tier in ("operation.readable", "operation.overflow"):
+        label = f"FR2-A9 {name} {tier}"
+        full, data, digest = evidence_object(inventory, row, "operation", vectors[name][tier])
+        key = K.key(full)[2]
+        invocation = {"plugin_id": "p1", "tool_name": "fetch_page", "invocation_id": "invocation-7f3a"}
+        _, stores = stored_operation(inventory, row, full, digest, data, invocation["invocation_id"])
+
+        def read(use_stores=stores, evidence=invocation):
+            return route_outcome(lambda: recover_plugin_ask(registry, family, inventory, use_stores, row, tier, full["s"], evidence))
+
+        def joined(record, use_stores=stores, join=override):
+            return route_outcome(lambda: recover_by_join(registry, family, inventory, use_stores, row, tier, full["s"], join, record))
+
+        report.equal(declared.get("join"), None, label + " the ordinary ask has no owner-record join, like AS-EC-31")
+        report.equal(admission_fields(vectors[name][tier]["subject"]), {"target": "plugin:p1/permission:network", "tool": "fetch_page"},
+                     label + " the admission binds the plugin and the evaluated tool")
+        report.equal(read(), "resolved", label + " positive control: an ordinary ask with no permission.ask hook resolves by its evaluated invocation id")
+        for field, value, code in (("plugin_id", "p2", "invocation_mismatch"), ("tool_name", "delete_page", "invocation_mismatch"),
+                                   ("invocation_id", "", "invocation_invalid"), ("invocation_id", 7, "invocation_invalid"),
+                                   ("invocation_id", None, "invocation_invalid"), ("plugin_id", "", "invocation_invalid"),
+                                   ("plugin_id", 7, "invocation_invalid"), ("tool_name", None, "invocation_invalid")):
+            report.equal(read(evidence=dict(invocation, **{field: value})), code,
+                         f"{label} evidence whose {field} is {value!r} beside the matching admission refuses")
+        for field in ("plugin_id", "tool_name", "invocation_id"):
+            report.equal(read(evidence={k: v for k, v in invocation.items() if k != field}), "invocation_invalid",
+                         f"{label} evidence without {field} refuses")
+        for owner in ("", 7):
+            report.equal(route_outcome(lambda: recover_operation(registry, family, inventory, stores, row, tier, full["s"], owner)), "owner_id_invalid",
+                         f"{label} the operation reader refuses an owner id of {owner!r}")
+        hook = {"schema_id": "pm.storage_value.plugin_hook_invoked_operation.v1", "schema_version": "1.0.0", "event_type": "plugin.hook.invoked",
+                "scope_key": "project:" + full["s"], "actor_ref": "ref:plugin:p1",
+                "payload": {"schema_version": "1.0.0", "operation_id": "hook-1", "storage_instance_id": "SI1", "subject_ref": "ref:subject:1", "revision": 1,
+                            "ts": "2026-11-04T12:00:00Z", "redaction_profile": "refs_only", "plugin_id": "p1", "plugin_receipt_ref": "ref:plugin-receipt:1",
+                            "hook_name": "permission.ask", "invocation_ref": "ref:invocation:1", "duration_ms": 3},
+                "state": "appended", "effect_receipt_ref": "ref:effect:1", "event_id": "event-2", "idempotency_key": "plugin.hook.invoked:" + "c" * 64,
+                "server_id": "S1", "replay_policy": "dedupe_by_idempotency_key"}
+        report.ok(location_validator(registry, hook_location).is_valid(hook), label + " the optional permission.ask hook record is a valid owner record")
+        with_hook = dict(stores, project=dict(stores["project"], **{"plugin_hook_invoked_operation:hook-1": K.stored_bytes(hook)}))
+        report.equal(read(with_hook), "resolved", label + " a hook that returned Continue with no override resolves the same ask")
+        aged = dict(with_hook, project={k: v for k, v in with_hook["project"].items() if not k.startswith("plugin_hook_invoked_operation:")})
+        report.equal(read(aged), "resolved", label + " the hook record aged out under its 90-day policy leaves the evidence readable")
+        record = owner_join_record(override, invocation["invocation_id"], full, key, full["s"])
+        for decision in ("allow", "deny"):
+            decided = dict(record, payload=dict(record["payload"], decision=decision))
+            report.equal(joined(decided), "resolved", f"{label} an override that decides {decision} joins with its receipt")
+        report.equal(joined(record, dict(stores, receipts={})), "override_receipt_missing", label + " an override without its receipt refuses")
+        report.equal(joined(dict(record, payload={k: v for k, v in record["payload"].items() if k != "override_receipt_ref"})),
+                     "owner_record_invalid", label + " an override record without an override receipt ref refuses")
+        report.equal(joined(dict(record, payload=dict(record["payload"], storage_instance_id="SI2"))), "owner_join_mismatch",
+                     label + " an override record from another storage instance refuses")
+        report.equal(joined(dict(record, payload=dict(record["payload"], plugin_id="p2"))), "owner_join_mismatch",
+                     label + " an override record whose invocation id matches but whose plugin differs from the admission refuses")
+        permission = {"location": "Plans/plugin_package_contracts.schema.json#/$defs/PermissionRequest/properties/permission_id", "carries": "owner_operation_id"}
+        report.equal(joined("network", join=permission), "owner_join_unregistered", label + " a manifest permission_id offered as the join refuses")
+        report.equal(read(evidence=dict(invocation, invocation_id="network")), "snapshot_missing",
+                     label + " a manifest permission_id in place of the invocation id finds nothing")
+        report.equal(joined(invocation["invocation_id"]), "owner_record_invalid", label + " the override join without an override record refuses")
+
+
+def check_owner_id_range(report, inventory, registry, family, vectors, rows):
+    for name in ("AS-EC-14", "AS-EC-17"):
+        row = rows[name]
+        join = inventory["operation_owners"][name]["join"]
+        for tier in ("operation.readable", "operation.overflow"):
+            full, data, digest = evidence_object(inventory, row, "operation", vectors[name][tier])
+            key = K.key(full)[2]
+            for length in (256, 257, 1024):
+                owner = ("x" * length)
+                label = f"FR2-A-M1 {name} {tier} an owner operation id of {length} characters"
+                wrapper, stores = stored_operation(inventory, row, full, digest, data, owner)
+                report.equal(operation_errors(registry, family, wrapper), [], label + ": the typed snapshot record validates")
+                record = owner_join_record(join, owner, full, key, full["s"])
+                report.ok(location_validator(registry, join["record"]).is_valid(record), label + ": the complete owner record validates")
+                report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, tier, full["s"], join, record)), "resolved",
+                             label + ": resolves through the owner record and keeps the exact id")
+                report.equal(wrapper["record"]["owner_operation_id"], owner, label + ": the stored id is not shortened")
+    row = rows["AS-EC-30"]
+    override = inventory["operation_owners"]["AS-EC-30"]["conditional_joins"][0]
+    full, data, digest = evidence_object(inventory, row, "operation", vectors["AS-EC-30"]["operation.readable"])
+    wrapper, stores = stored_operation(inventory, row, full, digest, data, "i" * 257)
+    evidence = {"plugin_id": "p1", "tool_name": "fetch_page", "invocation_id": "i" * 257}
+    report.equal(route_outcome(lambda: recover_plugin_ask(registry, family, inventory, stores, row, "operation.readable", full["s"], evidence)), "resolved",
+                 "FR2-A-M1 AS-EC-30 an evaluated invocation id of 257 characters resolves an ordinary ask")
+    record = owner_join_record(override, "i" * 257, full, K.key(full)[2], full["s"])
+    report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], override, record)),
+                 "owner_record_invalid", "FR2-A-M1 AS-EC-30 the override record keeps its own 256-character operation id domain")
 
 
 def check_concern_join_range(report, root, inventory, registry, family, vectors, rows):
@@ -4711,6 +5702,37 @@ def check_unit_applicability(report, fx, root, registry, unit, tier, vector):
                      "applicability_mismatch", f"{label} the round-two shipped vector with {name} refuses")
     moved = dict(snapshot, record=dict(snapshot["record"], execution_host_id="H2"))
     report.equal(outcome(context, moved), "location_mismatch", label + " a selecting snapshot on another Host refuses")
+    final = f"AS-EC-10 {tier} FR2-A6/N5"
+    for name, changed, code in (
+            ("positive control: thread_id null", dict(context, thread_id=None), "resolved"),
+            ("thread_id T-other", dict(context, thread_id="T-other"), "applicability_mismatch"),
+            ("thread_id T-admitting, the snapshot's own thread", dict(context, thread_id="T-admitting"), "applicability_mismatch"),
+            ("thread_id given as a number", dict(context, thread_id=7), "owner_record_invalid"),
+            ("requested_account_policy policy-2", dict(context, requested_account_policy="policy-2"), "applicability_mismatch"),
+            ("requested_account_id requested-2", dict(context, requested_account_id="requested-2"), "applicability_mismatch"),
+            ("effective_account_id user-2", dict(context, effective_account_id="user-2"), "applicability_mismatch"),
+            ("positive control: effective_account_id null", dict(context, effective_account_id=None), "resolved")):
+        report.equal(outcome(changed), code, f"{final} the threadless, account-free key with a unit carrying {name}")
+    for name, record, changed in (
+            ("positive control: the thread on both sides", dict(vector["record"], t="T-admitting"), dict(context, thread_id="T-admitting")),
+            ("the thread on the key only", dict(vector["record"], t="T-admitting"), context),
+            ("another thread on the unit", dict(vector["record"], t="T-admitting"), dict(context, thread_id="T-other")),
+            ("positive control: the effective account on both sides", dict(vector["record"], ac="user-2"), dict(context, effective_account_id="user-2")),
+            ("another effective account on the unit", dict(vector["record"], ac="user-2"), dict(context, effective_account_id="user-3")),
+            ("the effective account on the key only", dict(vector["record"], ac="user-2"), dict(context, effective_account_id=None))):
+        tfull, tdata, tdigest = evidence_object(inventory, unit, "application", dict(vector, record=record))
+        tcontext = dict(changed, approval_scope_key=K.key(tfull)[2])
+        tsnapshot = application_snapshot(tfull, tdigest, "PSA1", "T-admitting")
+        expected = "resolved" if name.startswith("positive control") else "applicability_mismatch"
+        report.equal(outcome(tcontext, tsnapshot, tdata, tdigest), expected, f"{final} a key carrying {name.split(': ')[-1]}" if expected == "resolved"
+                     else f"{final} {name} refuses")
+    for name, change, code in (
+            ("the selected source_ref replaced, its digest kept", lambda r: r["source_revisions"][0].update(source_ref="sp337:" + "1" * 64), "evidence_ref_unbound"),
+            ("the content commitment zeroed", lambda r: r.update(content_sha256="0" * 64), "snapshot_content_mismatch"),
+            ("an admitted root listed under an inapplicable root frame", lambda r: r.update(root_refs=["root-1"]), "root_mismatch")):
+        forged = copy.deepcopy(snapshot)
+        change(forged["record"])
+        report.equal(outcome(context, forged), code, f"{final} a selecting snapshot with {name} refuses")
     check_unit_key_binding(report, root, registry, inventory, unit, tier, context, snapshot, data, digest, admission, full)
     absent = copy.deepcopy(vector)
     for code in ("l", "pk", "sm"):
@@ -4787,7 +5809,16 @@ def check_owner_record_routes(report, fx, root):
     inventory = fx["evidence_companions"]
     rows = {row["id"]: row for row in inventory["registrations"]}
     vectors = fx["companion_vectors"]
-    registry = plan_schema_registry(root)
+    registry = plan_schema_registry(root, inventory["unresolved_owner_refs"])
+    report.equal(unresolved_owner_ref_failures(root, inventory["unresolved_owner_refs"]), [],
+                 "FR2-A9 each unresolved owner ref is a dangling reference written in a Plans schema, never a served Plans schema")
+    served = "https://puppetmaster.local/Plans/dg6b_event_contracts.schema.json"
+    report.ok(("served", served) in unresolved_owner_ref_failures(root, dict(inventory["unresolved_owner_refs"],
+                                                                             **{served: ["plugin_permission_override_operation"]})),
+              "FR2-A9 a served Plans schema listed as an unresolved owner ref fails")
+    dangling = next(iter(sorted(inventory["unresolved_owner_refs"])))
+    report.equal(unresolved_owner_ref_failures(root, {dangling: ["NotWritten"]}), [("not_written", dangling, "NotWritten")],
+                 "FR2-A9 an unresolved owner ref name that no Plans schema writes fails")
     report.equal(snapshot_node_failures(registry, inventory, vectors), [],
                  "every node-requiring snapshot partition binds n, outside the listed open rows")
     report.equal(inventory["snapshot_node_open"], [], "no node-requiring snapshot partition is left open")
@@ -4831,7 +5862,7 @@ def check_owner_record_routes(report, fx, root):
                        f"AS-EC-09 {tier} an ask carrying a node refuses the operation partition")
         for label, change, code in (
                 ("request_source_ref to an absent object", lambda w: w["record"].update(request_source_ref=EVIDENCE_REF + "0" * 64), "evidence_missing"),
-                ("another thread", lambda w: w["record"].update(thread_id="T9"), "owner_join_mismatch"),
+                ("FR2-N4 another thread kept under the original physical key", lambda w: w["record"].update(thread_id="T9"), "key_mismatch"),
                 ("a record missing its request source", lambda w: w["record"].pop("request_source_ref"), "owner_record_invalid"),
                 ("an added node field on the closed record", lambda w: w["record"].update(node_id="N1"), "owner_record_invalid")):
             changed = copy.deepcopy(wrapper)
@@ -4840,6 +5871,15 @@ def check_owner_record_routes(report, fx, root):
             moved["project"][key] = K.stored_bytes(changed)
             report.equal(route_outcome(lambda: recover_chat_ask(registry, inventory, moved, chat, tier, key)), code,
                          f"AS-EC-09 {tier} {label} refuses")
+        rethreaded = copy.deepcopy(wrapper)
+        rethreaded["record"]["thread_id"] = "T9"
+        own = {"project": {chat_ask_key(rethreaded): K.stored_bytes(rethreaded)}, "application": {}, "content": dict(stores["content"])}
+        report.equal(route_outcome(lambda: recover_chat_ask(registry, inventory, own, chat, tier, chat_ask_key(rethreaded))),
+                     "owner_join_mismatch", f"AS-EC-09 {tier} another thread at its own physical key refuses")
+        report.equal(route_outcome(lambda: recover_chat_ask(registry, inventory, {"project": {}, "application": {}, "content": {}}, chat, tier, key)),
+                     "owner_record_missing", f"AS-EC-09 {tier} FR2-N4 an empty physical key refuses with a controlled code")
+        check_final_chat_location(report, registry, inventory, chat, tier, vector)
+    check_final_owner_readers(report, fx, root, registry)
     for tier in ("application.readable", "application.overflow"):
         vector = vectors["AS-EC-10"][tier]
         full, data, digest = evidence_object(inventory, unit, "application", vector)
@@ -4888,6 +5928,171 @@ def check_owner_record_routes(report, fx, root):
                    "mandatory_member_missing", "AS-EC-10 Project unit without s refuses")
 
 
+def stripped_leaves(value):
+    if isinstance(value, list) and len(value) == 5 and value[0] == "protected.v1":
+        return ["s", "plain"]
+    if isinstance(value, list):
+        return [stripped_leaves(item) for item in value]
+    return value
+
+
+def snapshot_copy_consumers(root, inventory):
+    copies = {row["consumer"]: row for row in copy_rows(unit_text(root, PERMISSIONS, inventory["permissions_unit"]))}
+    out = []
+    for consumer in inventory["consumers"]:
+        for clause, covered in source_clauses(consumer["source"]):
+            if clause == NODE_SNAPSHOT_JOIN:
+                out.append((consumer, None if covered is None else next(item for item in copies[consumer["consumer"]]["owners"]
+                                                                       if item.endswith("family:" + covered[0]) or item.endswith("/" + covered[0]))))
+    return out
+
+
+def reader_outcomes(registry, inventory, root, row, tier, vector):
+    family = family_value_schema(root, OPERATION_FAMILY)
+    partition = tier_partition(row, tier)
+    full, data, digest = evidence_object(inventory, row, partition["scope"], vector)
+    key = K.key(full)[2]
+    joins = recovered_joins(row["id"], tier, partition["scope"], partition["snapshot"], data, digest, key)
+    out = {"general recovery": route_outcome(lambda: resolve_companion(inventory, joins, row, tier))}
+    if partition["snapshot"] == OPERATION_SNAPSHOT:
+        wrapper = operation_snapshot(row, full, digest, "owner-" + row["id"], inventory)
+        stores = {"project": {operation_key(wrapper): K.stored_bytes(wrapper)}, "application": {}, "content": {digest: data},
+                  "receipts": {"ref:override-receipt:1": "receipt"}}
+        out["operation read by owner id"] = route_outcome(lambda: recover_operation(registry, family, inventory, stores, row, tier, full["s"],
+                                                                                    "owner-" + row["id"]))
+        out["operation read by exact snapshot"] = route_outcome(lambda: recover_operation(registry, family, inventory, stores, row, tier, full["s"],
+                                                                                          "owner-" + row["id"], wrapper["record"]["snapshot_id"]))
+        declared = inventory["operation_owners"][row["id"]]
+        for join in registered_joins(declared):
+            value = snapshot_ref(wrapper) if join["carries"] == "snapshot_ref" else "owner-" + row["id"]
+            presented = owner_join_record(join, value, full, key, full["s"]) if "record" in join else value
+            reader = "operation read by owner join" + (" when " + join["when"] if "when" in join else "")
+            out[reader] = route_outcome(lambda join=join, presented=presented: recover_by_join(registry, family, inventory, stores, row, tier,
+                                                                                                full["s"], join, presented))
+        if row["id"] == "AS-EC-30":
+            fields = admission_fields(vector["subject"])
+            target = PLUGIN_TARGET.fullmatch(fields.get("target", ""))
+            evidence = {"plugin_id": target.group(1) if target else None, "tool_name": fields.get("tool"), "invocation_id": "owner-" + row["id"]}
+            out["plugin ask read by evaluated invocation"] = route_outcome(lambda: recover_plugin_ask(registry, family, inventory, stores, row, tier,
+                                                                                                    full["s"], evidence))
+    elif partition["snapshot"] == "permission_snapshot_record.application.v1" and row["admission"] == "executor_unit":
+        context = executor_context(root, full, key, "PSA1")
+        stores = {"project": {}, "application": {}, "content": {digest: data}}
+        store_executor_unit(stores, context, application_snapshot(full, digest, "PSA1", "T-admitting"))
+        out["Executor unit read"] = route_outcome(lambda: recover_executor_unit(registry, inventory, stores, row, tier, unit_admission(root, full)))
+    elif partition["snapshot"] == "permission_snapshot_record.v1" and row["id"] in snapshot_join_sources(inventory) and full.get("n"):
+        snapshot = project_snapshot(full, digest, key, node_id=full["n"])
+        custody = snapshot_custody(snapshot, attempt_event(full["s"], full.get("r"), full["n"], "A1", snapshot["snapshot_id"]))
+        for consumer, location in snapshot_copy_consumers(root, inventory):
+            out["copy " + consumer["consumer"]] = route_outcome(lambda consumer=consumer, location=location: resolve_copy(
+                inventory, joins, consumer, key, tier=tier, location=location, snapshot=snapshot, registry=registry, custody=custody))
+    return out
+
+
+def check_final_owner_readers(report, fx, root, registry):
+    inventory = fx["evidence_companions"]
+    rows = {row["id"]: row for row in inventory["registrations"]}
+    vectors = fx["companion_vectors"]
+    web = OWNER_RULES["current"].web
+    site, org = fx["web"]["hosts"][:2]
+    upload = fx["web"]["open_high_batchweb"]["non_read_actions"]
+    unclassified = fx["web"]["open_high_batchweb"]["unclassified_actions"]
+    round_two = ["web", "example.com", "https://example.com", "https://example.com/a"]
+
+    def with_subject(subject, **record):
+        return lambda vector: dict(vector, record=dict(vector["record"], **record), subject=copy.deepcopy(subject))
+
+    def round_two_subject(vector):
+        moved = copy.deepcopy(vector)
+        moved["subject"][4] = copy.deepcopy(round_two)
+        moved["subject"][8] = ["read", ["fields", "web", "read", [["format", ["s", "markdown"]]]]]
+        return moved
+
+    hostless = copy.deepcopy(vectors["AS-EC-28"]["readable"]["subject"])
+    hostless[4][2] = None
+    grant = web.invocation("batch_webextract", "R1", [site, org], "/start")
+    cases = (("AS-EC-28", "positive control: the shipped invocation", lambda v: v, "resolved"),
+             ("AS-EC-28", "the round-two subject", round_two_subject, "admission_invalid"),
+             ("AS-EC-28", "a hostless webfetch member", lambda v: dict(v, subject=copy.deepcopy(hostless)), "admission_invalid"),
+             ("AS-EC-28", "positive control: an extract invocation carrying the suite's upload",
+              with_subject(web.invocation("webextract", "R1", [site], "/start", actions=upload)[1], to="webextract", f="extract"), "resolved"),
+             ("AS-EC-29", "positive control: the shipped granting admission", lambda v: v, "resolved"),
+             ("AS-EC-29", "the round-two subject", round_two_subject, "grant_invalid"),
+             ("AS-EC-29", "positive control: the reviewer's two-host batch extract grant with plain reads",
+              with_subject(grant[1], to="batch_webextract", f="extract"), "resolved"),
+             ("AS-EC-29", "the reviewer's two-host batch extract grant with the suite's non-read actions",
+              with_subject(web.invocation("batch_webextract", "R1", [site, org], "/start", actions=upload)[1], to="batch_webextract", f="extract"),
+              "grant_not_host_scoped_read"),
+             ("AS-EC-29", "the reviewer's two-host batch extract grant with the suite's unclassified actions",
+              with_subject(web.invocation("batch_webextract", "R1", [site, org], "/start", actions=unclassified)[1], to="batch_webextract",
+                           f="extract"), "grant_not_host_scoped_read"),
+             ("AS-EC-29", "a batch grant with concurrency 11",
+              lambda v: dict(v, subject=web_variant((K.bind(v["record"], v["subject"]), v["subject"], None),
+                                                    pairs=[[n, ["i", "11"] if n == "concurrency" else x] for n, x in v["subject"][8][1][3]])[1]),
+              "grant_member_invalid"),
+             ("AS-EC-27", "positive control: the shipped discovery projection", lambda v: v, "resolved"),
+             ("AS-EC-27", "the discovery subject with every protected leaf replaced by plain text and no attestations",
+              lambda v: dict(v, subject=stripped_leaves(v["subject"]), attestations=[]), "protected_leaf_missing"),
+             ("AS-EC-10", "positive control: the shipped Executor unit", lambda v: v, "resolved"),
+             ("AS-EC-10", "the old role executor", lambda v: dict(v, record=dict(v["record"], ro="executor")),
+              {"*": "member_owner_invalid", "Executor unit read": "owner_record_invalid"}),
+             ("AS-EC-10", "an owner role outside the closed role list", lambda v: dict(v, record=dict(v["record"], ro="7")),
+              {"*": "member_owner_invalid", "Executor unit read": "owner_record_invalid"}),
+             ("AS-EC-11", "positive control: the shipped host command", lambda v: v, "resolved"),
+             ("AS-EC-11", "the old role executor", lambda v: dict(v, record=dict(v["record"], ro="executor")), "member_owner_invalid"))
+    for name, label, change, expected in cases:
+        row = rows[name]
+        for tier, vector in vectors[name].items():
+            outcomes = reader_outcomes(registry, inventory, root, row, tier, change(copy.deepcopy(vector)))
+            report.ok(len(outcomes) >= (3 if tier.startswith("operation") else 1), f"FR2-A1 {name} {tier} every reader of the variant is exercised",
+                      readers=sorted(outcomes))
+            wanted = {reader: expected.get(reader, expected["*"]) if isinstance(expected, dict) else expected for reader in outcomes}
+            report.equal(outcomes, wanted, f"FR2-A1 {name} {tier} {label} is " + ("refused" if "resolved" not in wanted.values() else "resolved")
+                         + " on every reader")
+
+
+def check_final_chat_location(report, registry, inventory, chat, tier, vector):
+    label = f"AS-EC-09 {tier} FR2-A5/N4"
+    subject = vector["subject"]
+    report.equal([vector["record"].get("h"), vector["record"].get("e")], list(RUNTIME_LOCATION),
+                 label + " the shipped ask binds the actual execution Host and Environment")
+    report.ok("h" not in vector["inapplicable"] and "e" not in vector["inapplicable"], label + " the shipped ask no longer marks h and e inapplicable")
+
+    def built(record):
+        full, data, digest = evidence_object(inventory, chat, "operation", dict(vector, record=record))
+        return full, {"project": {}, "application": {}, "content": {digest: data}}, chat_ask_record(full, digest)
+
+    def recovered(stores, key):
+        return route_outcome(lambda: recover_chat_ask(registry, inventory, stores, chat, tier, key))
+
+    full, stores, wrapper = built(vector["record"])
+    for representation in ("inline", "external"):
+        probe = copy.deepcopy(stores)
+        key = commit_chat_ask(probe, wrapper, full, subject, external=representation == "external")
+        report.equal(recovered(probe, key), "resolved", f"{label} positive control: the {representation} ask at its actual location resolves")
+    redesign = {code: value for code, value in vector["record"].items() if code not in ("h", "e")}
+    cases = (("Host H2 beside a root on H", dict(vector["record"], h="H2")), ("Environment E2 beside a root on E", dict(vector["record"], e="E2")),
+             ("the redesign's record without h and e", redesign), ("Host omitted only", {k: v for k, v in vector["record"].items() if k != "h"}))
+    for name, record in cases:
+        cfull, cstores, cwrapper = built(record)
+        report.refused(lambda: commit_chat_ask(copy.deepcopy(cstores), cwrapper, cfull, subject), "execution_location_mismatch",
+                       f"{label} the writer refuses an ask with {name}")
+        for representation in ("inline", "external"):
+            for where, location in (("the actual runtime location", RUNTIME_LOCATION),
+                                    ("the location the map claims", (record.get("h", "H"), record.get("e", "E")))):
+                probe = copy.deepcopy(cstores)
+                key = store_chat_ask(probe, cwrapper)
+                commit_request_original(probe, cwrapper, cfull, subject, external=representation == "external", location=location)
+                report.equal(recovered(probe, key), "request_context_mismatch",
+                             f"{label} a {representation} ask with {name}, its original written at {where} past the writer, refuses")
+    for name, location in (("no execution location", None), ("an empty Host", ("", "E")), ("a Host given as a number", (7, "E")),
+                           ("a one-part location", ("H",))):
+        report.refused(lambda location=location: commit_chat_ask(copy.deepcopy(stores), wrapper, full, subject, location=location),
+                       "execution_location_unverified", f"{label} the writer refuses {name}")
+    report.refused(lambda: commit_chat_ask(copy.deepcopy(stores), wrapper, full, subject, location=("H2", "E")), "execution_location_mismatch",
+                   f"{label} the writer refuses an ask whose actual runtime location is another Host")
+
+
 def check_copy_partition(report, inventory, joins, consumer, source, partition, label, location=None):
     chosen = partition_tier(source, partition)
     key = joins["owners"][(source["id"], chosen)]["key"]
@@ -4915,8 +6120,11 @@ def check_snapshot_join_copies(report, inventory, joins, consumer, location, row
     report.ok(len(eligible) > 1 and "AS-EC-01" in eligible and "AS-EC-15" in eligible,
               label + " F3-8 selects among every registration with a node-bound permission_snapshot_record.v1 partition")
 
-    def copied(key, snapshot, tier):
-        return resolve_copy(inventory, joins, consumer, key, tier=tier, location=location, snapshot=snapshot, registry=registry)
+    custodies = {}
+
+    def copied(key, snapshot, tier, custody=None):
+        held = custodies.get(snapshot_store_key(snapshot)) if custody is None else custody
+        return resolve_copy(inventory, joins, consumer, key, tier=tier, location=location, snapshot=snapshot, registry=registry, custody=held)
 
     for name in eligible:
         for tier in ("readable", "overflow"):
@@ -4924,7 +6132,11 @@ def check_snapshot_join_copies(report, inventory, joins, consumer, location, row
             key = joins["owners"][(name, chosen)]["key"]
             full = resolve_companion(inventory, joins, rows[name], chosen)[0]
             snapshot = project_snapshot(full, joins["snapshots"][(name, chosen)]["evidence_ref"], key, node_id=full["n"])
+            event = attempt_event(full["s"], full.get("r"), full["n"], "A1", snapshot["snapshot_id"])
+            custodies.clear()
+            custodies[snapshot_store_key(snapshot)] = snapshot_custody(snapshot, event)
             report.equal(copied(key, snapshot, tier), key, f"{label} F3-8 {name} {tier} actual node-bound snapshot round-trips")
+            check_snapshot_custody_binding(report, copied, key, snapshot, event, full, tier, f"{label} FR2-H7 {name} {tier}")
             writer = "AS-EC-01" if name != "AS-EC-01" else "AS-EC-02"
             foreign = joins["owners"][(writer, partition_tier(rows[writer], "project", tier))]["key"]
             report.refused(lambda snapshot=snapshot, foreign=foreign: copied(foreign, resealed(snapshot, approval_scope_key=foreign), tier),
@@ -4938,6 +6150,7 @@ def check_snapshot_join_copies(report, inventory, joins, consumer, location, row
     tier = partition_tier(rows[ineligible], rows[ineligible]["partitions"][0]["scope"])
     key = joins["owners"][(ineligible, tier)]["key"]
     snapshot = project_snapshot({"s": "P", "r": "R1"}, joins["snapshots"][(ineligible, tier)]["evidence_ref"], key)
+    custodies[snapshot_store_key(snapshot)] = snapshot_custody(snapshot, attempt_event("P", "R1", "N1", "A1", snapshot["snapshot_id"]))
     report.refused(lambda: copied(key, snapshot, "readable"), "copy_source_ineligible",
                    f"{label} F3-8 a snapshot joined to {ineligible}, which has no node-bound snapshot partition, refuses")
     report.refused(lambda: resolve_copy(inventory, joins, consumer, key, location=location, registry=registry), "snapshot_join_missing",
@@ -4952,6 +6165,48 @@ def check_snapshot_join_copies(report, inventory, joins, consumer, location, row
         other = joins["owners"][("AS-EC-15", "readable")]["key"]
         report.refused(lambda mirror=mirror, other=other: resolve_copy(inventory, joins, consumer, other, location=mirror),
                        "copy_mismatch", f"{label} F3-8 the DT mirror {mirror.rsplit(':', 1)[1]} refuses AS-EC-15's node-bound key")
+
+
+def check_snapshot_custody_binding(report, copied, key, snapshot, event, full, tier, label):
+    report.refused(lambda: copied(key, snapshot, tier, custody={"snapshots": {}, "integrity": {}, "events": {}}), "snapshot_unresolved",
+                   label + " a copy whose snapshot is not stored at its registered key refuses")
+    report.refused(lambda: copied(key, snapshot, tier, custody=False), "snapshot_custody_missing",
+                   label + " a reader given no snapshot custody refuses rather than trusting the presented copy")
+    for field, value in (("attempt_id", "A2"), ("source_event_ref", "event:other"), ("integrity_ref", "integrity:other"),
+                         ("snapshot_id", "PS-other")):
+        candidate = resealed(snapshot, **{field: value})
+        expected = "snapshot_unresolved" if field == "snapshot_id" else "snapshot_copy_mismatch"
+        report.refused(lambda candidate=candidate: copied(key, candidate, tier, custody=snapshot_custody(snapshot, event)), expected,
+                       f"{label} a resealed candidate with only {field} changed differs from the stored immutable snapshot")
+        forged = snapshot_custody(candidate, event)
+        if field == "integrity_ref":
+            forged["integrity"] = {snapshot["integrity_ref"]: integrity_receipt(snapshot)}
+            expected = "snapshot_integrity_unbound"
+        elif field == "source_event_ref":
+            forged["events"] = {snapshot["source_event_ref"]: copy.deepcopy(event)}
+            expected = "snapshot_lineage_mismatch"
+        else:
+            expected = "snapshot_lineage_mismatch"
+        report.refused(lambda candidate=candidate, forged=forged: copied(key, candidate, tier, custody=forged), expected,
+                       f"{label} a candidate with only {field} changed, stored at its own key, fails its source event and integrity receipt")
+    unsealed = dict(snapshot, integrity_ref="integrity:other")
+    report.refused(lambda: copied(key, unsealed, tier, custody=snapshot_custody(snapshot, event)), "snapshot_copy_mismatch",
+                   label + " the final read's integrity_ref change without recomputing the digest refuses")
+    held = snapshot_custody(snapshot, event)
+    report.refused(lambda: write_snapshot(held, resealed(snapshot, attempt_id="A2")), "snapshot_immutable",
+                   label + " the stored snapshot cannot be replaced at its registered key")
+    report.equal(copied(key, snapshot, tier, custody=held), key, label + " positive control: the stored snapshot with its receipt and event resolves")
+    for field, value in (("project_id", "P-wrong"), ("run_id", "R-wrong"), ("thread_id", "T-wrong"), ("execution_role", "reviewer")):
+        candidate = resealed(snapshot, actor_surface_context=dict(snapshot["actor_surface_context"], **{field: value}))
+        report.refused(lambda candidate=candidate: copied(key, candidate, tier, custody=snapshot_custody(candidate, event)),
+                       "snapshot_context_mismatch", f"{label} an actor context {field} that contradicts the resolved map refuses")
+    for field, value in (("repo_id", "repo-wrong"), ("worktree_id", "wt-wrong")):
+        candidate = resealed(snapshot, runtime_identity_context=dict(snapshot["runtime_identity_context"], **{field: value}))
+        report.refused(lambda candidate=candidate: copied(key, candidate, tier, custody=snapshot_custody(candidate, event)),
+                       "snapshot_context_mismatch", f"{label} a runtime context {field} that contradicts the admitted subject refuses")
+    matching = resealed(snapshot, actor_surface_context=dict(snapshot["actor_surface_context"], project_id=full["s"], run_id=full.get("r")))
+    report.equal(copied(key, matching, tier, custody=snapshot_custody(matching, event)), key,
+                 label + " positive control: an actor context naming the resolved Project and run resolves")
 
 
 def check_snapshot_identity(report, copied, key, snapshot, full, tier, label):
@@ -4977,13 +6232,28 @@ def check_snapshot_identity(report, copied, key, snapshot, full, tier, label):
                        "snapshot_invalid", f"{label} a snapshot without {field} fails the v1 schema")
 
 
-def resolve_web_companion(inventory, web, joins, row, tier):
+def record_session_approval(durable, key, grant_ref, declaration):
+    data = K.stored_bytes(declaration)
+    scope_ref = K.H(data)
+    durable["declarations"][scope_ref] = data
+    durable["approvals"][scope_ref] = {"grant_key": key, "grant_ref": grant_ref, "scope_ref": scope_ref}
+    return scope_ref
+
+
+def recover_session_declaration(inventory, web, joins, row, tier, durable, scope_ref):
     full, key = resolve_companion(inventory, joins, row, tier)
-    record = json.loads(joins["store"][joins["snapshots"][(row["id"], tier)]["evidence_ref"]])
-    code = web.grant_failure((full, record["subject"], K.H(K.J(record["subject"][4]))))
-    if code:
-        raise K.Refused(code, row["id"])
-    return full, key
+    grant_ref = joins["snapshots"][(row["id"], tier)]["evidence_ref"]
+    subject = json.loads(joins["store"][grant_ref])["subject"]
+    approval = durable.get("approvals", {}).get(scope_ref) if nonempty_text(scope_ref) else None
+    data = durable.get("declarations", {}).get(scope_ref) if nonempty_text(scope_ref) else None
+    if approval is None or data is None or K.H(data) != scope_ref:
+        raise K.Refused("fresh_approval_required", row["id"])
+    if approval != {"grant_key": key, "grant_ref": grant_ref, "scope_ref": scope_ref}:
+        raise K.Refused("fresh_approval_required", row["id"])
+    declaration = json.loads(data)
+    if web.declaration_mismatch(full, subject, declaration):
+        raise K.Refused("fresh_approval_required", row["id"])
+    return full, key, declaration
 
 
 ROUND_TWO_WEB_WIRES = {
@@ -5012,13 +6282,49 @@ def web_variant(inv, path=None, pairs=None):
     return K.bind({key: value for key, value in full.items() if key != "sh"}, moved), moved, K.H(K.J(moved[4]))
 
 
-def check_recovered_declaration(report, web, inventory, row, tier, partition, vector, inv, label):
+def follow_on_of(web, inv, tool, path):
+    full, subject, _ = inv
+    host = (subject[4][1][0] if subject[4][0] == "web-batch" else subject[4])[2]
+    op = WEB_OPERATION[tool]
+    member = ["web", tool + ":" + web.domains[host] if tool in DOMAIN_KEYED else tool, host, host + path]
+    detail = [op, K.fields_effect(web.registry, "web", op, copy.deepcopy(web.args[tool]))]
+    moved = K.effect_subject(op, member[1], subject[3], member, subject[5], subject[6], copy.deepcopy(subject[7]), detail)
+    return K.bind(dict({k: v for k, v in full.items() if k != "sh"}, to=tool, f=op), moved), moved, K.H(K.J(member))
+
+
+def check_recovered_declaration(report, web, inventory, row, tier, partition, vector, inv, label, joins):
     current = {"chat": "chat-1", "epoch": 1, "run": inv[0]["r"], "lifetime": "life-1", "surface": "assistant_chat"}
     tool = inv[0]["to"]
     own = tool.removeprefix("batch_")
     allowed = web.follow_on[tool]
     formats = ["formats", ["list", [["s", "markdown"]]]]
-    declaration = web.declaration_for(inv, allowed)
+    grant_ref = joins["snapshots"][(row["id"], tier)]["evidence_ref"]
+    durable = {"declarations": {}, "approvals": {}}
+    issued = web.declaration_for(inv, allowed)
+    web.issue(inv, issued)
+    scope_ref = record_session_approval(durable, K.key(inv[0])[2], grant_ref, issued)
+    _, _, declaration = recover_session_declaration(inventory, web, joins, row, tier, durable, scope_ref)
+    report.equal(declaration, issued, label + " FR2-H8 recovery resolves the original declaration through its approved scope ref")
+    for name, change in (("no approved scope ref", lambda d: None), ("a scope ref with no stored declaration", lambda d: d["declarations"].clear()),
+                         ("declaration bytes that do not hash to the scope ref",
+                          lambda d: d["declarations"].update({scope_ref: K.stored_bytes(dict(issued, tiers=["always_allowed", "session_granted"]))})),
+                         ("an approval join naming another grant", lambda d: d["approvals"][scope_ref].update(grant_key=K.key(inv[0])[2] + "x")),
+                         ("an approval join naming another grant ref", lambda d: d["approvals"][scope_ref].update(grant_ref="0" * 64))):
+        broken = copy.deepcopy(durable)
+        change(broken)
+        ref = None if name == "no approved scope ref" else scope_ref
+        report.refused(lambda broken=broken, ref=ref: recover_session_declaration(inventory, web, joins, row, tier, broken, ref),
+                       "fresh_approval_required", f"{label} FR2-H8 {name} requires a fresh approval")
+    if tool.startswith("batch_"):
+        narrow = web.declaration_for(inv, ("webfetch", "batch_webfetch"))
+        web.issue(inv, narrow)
+        narrow_ref = record_session_approval(durable, K.key(inv[0])[2], grant_ref, narrow)
+        report.ok(narrow_ref != scope_ref, label + " FR2-H8 two approvals over the same grant have different approved scope refs")
+        extract = follow_on_of(web, inv, "webextract", "/another")
+        for name, ref, expected in (("the fetch-only approval", narrow_ref, "tool_not_declared"), ("the four-read approval", scope_ref, "covered")):
+            _, _, recovered = recover_session_declaration(inventory, web, joins, row, tier, durable, ref)
+            report.equal(web.coverage(web.issue(inv, recovered), current, extract, K.key(extract[0])[2]), expected,
+                         f"{label} FR2-H8 a same-run extract at /another under {name} recovered by its own scope ref")
     report.ok(formats in declaration["arguments"][own], label + " R-8 the recovered declaration keeps the granting formats explicitly")
     session = web.issue(inv, declaration)
     report.equal(web.coverage(session, current, inv, K.key(inv[0])[2]), "covered", label + " R-8 the original call itself is covered")
@@ -5042,7 +6348,8 @@ def check_recovered_declaration(report, web, inventory, row, tier, partition, ve
     scalar["subject"][8][1][3] = K.sorted_pairs([pair for pair in pairs if pair[0] != "formats"] + [["format", ["s", "markdown"]]])
     scalar_full, scalar_data, scalar_digest = evidence_object(inventory, row, partition["scope"], scalar)
     scalar_joins = recovered_joins(row["id"], tier, partition["scope"], partition["snapshot"], scalar_data, scalar_digest, K.key(scalar_full)[2])
-    report.equal(route_outcome(lambda: resolve_web_companion(inventory, web, scalar_joins, row, tier)), "grant_member_invalid",
+    report.equal(route_outcome(lambda: resolve_companion(inventory, scalar_joins, row, tier)),
+                 "grant_member_invalid" if row["context"] == OwnerRules.WEB_GRANT else "member_invalid",
                  label + " R-1 a recovered grant with the recheck's scalar format refused at recovery")
 
 
@@ -5062,13 +6369,13 @@ def check_web_companions(report, fx, root):
             partition = tier_partition(row, tier)
             full, data, digest = evidence_object(inventory, row, partition["scope"], vector)
             joins = recovered_joins(name, tier, partition["scope"], partition["snapshot"], data, digest, K.key(full)[2])
-            report.equal(resolve_web_companion(inventory, web, joins, row, tier), (full, K.key(full)[2]),
+            report.equal(resolve_companion(inventory, joins, row, tier), (full, K.key(full)[2]),
                          label + " recovers immutably and passes owner admission together")
             inv = (full, vector["subject"], K.H(K.J(vector["subject"][4])))
             report.ok(web.valid(inv), label + " the recovered map, stored subject and target ref pass Web admission")
             report.ok(all(not list(web.validator.iter_errors(effect)) for _, effect in web.member_effects(inv)),
                       label + " every decomposed member validates as WebActionInput")
-            check_recovered_declaration(report, web, inventory, row, tier, partition, vector, inv, label)
+            check_recovered_declaration(report, web, inventory, row, tier, partition, vector, inv, label, joins)
             if name == "AS-EC-29":
                 report.equal([member[2] for member in vector["subject"][4][1]], [site, org], label + " batch members keep their order")
                 session = web.issue(inv, web.declaration_for(inv, reads))
@@ -5084,7 +6391,8 @@ def check_web_companions(report, fx, root):
             report.equal(K.key(bad_full)[2], ROUND_TWO_WEB_WIRES[name][tier],
                          label + " the round-two shipped vector is rebuilt byte for byte (its shipped key wire)")
             bad_joins = recovered_joins(name, tier, partition["scope"], partition["snapshot"], bad_data, bad_digest, K.key(bad_full)[2])
-            report.equal(route_outcome(lambda: resolve_web_companion(inventory, web, bad_joins, row, tier)), "grant_invalid",
+            report.equal(route_outcome(lambda: resolve_companion(inventory, bad_joins, row, tier)),
+                         "grant_invalid" if name == "AS-EC-29" else "admission_invalid",
                          label + " the round-two shipped vector is refused with a controlled code")
             bad_inv = (bad_full, shipped["subject"], K.H(K.J(shipped["subject"][4])))
             report.equal(web.admission(bad_inv), "admission_invalid", label + " round-two vector fails Web admission without raising")
@@ -5413,6 +6721,7 @@ def run(root):
     report.equal(fx.get("schema_id"), "pm.approval_scope_contract_fixtures.v1", "fixture identity")
     report.equal(list(K.ORDER), fx["member_order"], "member order")
     try:
+        install_owner_rules(fx, root)
         base = check_vectors(report, fx)
         check_serializer(report, fx, base)
         check_effects(report, fx, base)

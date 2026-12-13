@@ -4,7 +4,7 @@ Source: `Plans/Permissions_System.md`
 
 Source lines: L10009-L10175
 
-Source SHA256: `6ef3ef42d3b3f256bce35821e6e3e45c6bebb6823852d756814837625376636a`
+Source SHA256: `bbb431c0015c8546980607f78fa1e58c7a8ef4f693b183d36d8bdd178f4aca8b`
 
 ---
 
@@ -85,7 +85,7 @@ acceptance_criteria:
   admission requirement.
 - Blocked, recovery, preserved-run, audit, and legal holds outlive ordinary snapshot age or current Settings
   changes.
-- "Each newly minted approval_scope_key binds its immutable derivation evidence through this snapshot's existing join, Project permission_decision_context.decision_context_ref or the application source_revisions entry, under PS-113 section 3.2 and SP-353. The original Project snapshot reader stays separate and reads historical values, including nonempty strings outside the shared key definition, unchanged."
+- "Each newly minted approval_scope_key binds its immutable derivation evidence by partition under PS-113 section 3.2 and SP-353: a Project admission owned by a run node through this snapshot's existing join, Project permission_decision_context.decision_context_ref; a node-free Project chat tool ask (AS-EC-09) through its chat_tool_approval_project request_source_ref alone, whose permission_snapshot_ref resolves through the settled SP-2301 request original's content-addressed owner.permissions evidence; a node-free Project admission under AS-EC-12 to AS-EC-33 through the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by its owner id; and an application admission through the application source_revisions entry. The original Project snapshot reader stays separate and reads historical values, including nonempty strings outside the shared key definition, unchanged."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - future RSP-REGISTRY-001 and permission-snapshot custody fixtures

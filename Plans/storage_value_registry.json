@@ -313852,8 +313852,7 @@
               },
               "owner_operation_id": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 256
+                "minLength": 1
               },
               "thread_id": {
                 "anyOf": [

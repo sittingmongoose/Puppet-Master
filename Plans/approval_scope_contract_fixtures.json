@@ -540,8 +540,43 @@
     },
     "batch_only_arguments": [
       "concurrency",
-      "continue_on_error"
+      "continue_on_error",
+      "change_tracking"
     ],
+    "batch_wrapper_arguments": {
+      "batch_webfetch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "concurrency": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "continue_on_error": {
+            "type": "boolean"
+          },
+          "change_tracking": {
+            "type": "boolean"
+          }
+        }
+      },
+      "batch_webextract": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "concurrency": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "continue_on_error": {
+            "type": "boolean"
+          }
+        }
+      },
+      "source": "Tools.md:2276-2290"
+    },
     "batch_url_counts": {
       "batch_webfetch": [
         1,
@@ -1290,7 +1325,11 @@
             "name": "lane inside",
             "context": {
               "project": "P",
-              "lane": "L"
+              "lane": "L",
+              "seam": null,
+              "package": null,
+              "computer_kind": null,
+              "computer_id": null
             },
             "invocation": {
               "namespace": "tools",
@@ -1305,7 +1344,11 @@
             "name": "lane outside",
             "context": {
               "project": "P",
-              "lane": "L2"
+              "lane": "L2",
+              "seam": null,
+              "package": null,
+              "computer_kind": null,
+              "computer_id": null
             },
             "invocation": {
               "namespace": "tools",
@@ -1320,7 +1363,11 @@
             "name": "seam inside",
             "context": {
               "project": "P",
-              "seam": "M"
+              "seam": "M",
+              "lane": null,
+              "package": null,
+              "computer_kind": null,
+              "computer_id": null
             },
             "invocation": {
               "namespace": "tools",
@@ -1334,7 +1381,12 @@
           {
             "name": "seam outside",
             "context": {
-              "project": "P"
+              "project": "P",
+              "lane": null,
+              "seam": null,
+              "package": null,
+              "computer_kind": null,
+              "computer_id": null
             },
             "invocation": {
               "namespace": "tools",
@@ -1349,7 +1401,11 @@
             "name": "package inside",
             "context": {
               "project": "P",
-              "package": "K"
+              "package": "K",
+              "lane": null,
+              "seam": null,
+              "computer_kind": null,
+              "computer_id": null
             },
             "invocation": {
               "namespace": "tools",
@@ -1364,7 +1420,11 @@
             "name": "package outside",
             "context": {
               "project": "P",
-              "package": "K2"
+              "package": "K2",
+              "lane": null,
+              "seam": null,
+              "computer_kind": null,
+              "computer_id": null
             },
             "invocation": {
               "namespace": "tools",
@@ -1378,7 +1438,12 @@
           {
             "name": "Project inside",
             "context": {
-              "project": "P"
+              "project": "P",
+              "lane": null,
+              "seam": null,
+              "package": null,
+              "computer_kind": null,
+              "computer_id": null
             },
             "invocation": {
               "namespace": "tools",
@@ -1392,7 +1457,12 @@
           {
             "name": "Project outside",
             "context": {
-              "project": "Q"
+              "project": "Q",
+              "lane": null,
+              "seam": null,
+              "package": null,
+              "computer_kind": null,
+              "computer_id": null
             },
             "invocation": {
               "namespace": "tools",
@@ -1407,7 +1477,11 @@
             "name": "tagged Computer inside",
             "context": {
               "computer_kind": "server",
-              "computer_id": "S"
+              "computer_id": "S",
+              "project": null,
+              "lane": null,
+              "seam": null,
+              "package": null
             },
             "invocation": {
               "namespace": "tools",
@@ -1422,7 +1496,11 @@
             "name": "tagged Computer other kind",
             "context": {
               "computer_kind": "execution_host",
-              "computer_id": "S"
+              "computer_id": "S",
+              "project": null,
+              "lane": null,
+              "seam": null,
+              "package": null
             },
             "invocation": {
               "namespace": "tools",
@@ -1436,7 +1514,12 @@
           {
             "name": "legacy global normalized to Everywhere",
             "context": {
-              "project": "Q"
+              "project": "Q",
+              "lane": null,
+              "seam": null,
+              "package": null,
+              "computer_kind": null,
+              "computer_id": null
             },
             "invocation": {
               "namespace": "tools",
@@ -1599,7 +1682,8 @@
           {
             "name": "every family match",
             "context": {
-              "project": "P"
+              "project": "P",
+              "lane": null
             },
             "invocation": {
               "namespace": "tools",
@@ -1613,7 +1697,8 @@
           {
             "name": "outside the family",
             "context": {
-              "project": "P"
+              "project": "P",
+              "lane": null
             },
             "invocation": {
               "namespace": "tools",
@@ -2043,7 +2128,10 @@
             "name": "unqualified Computer context",
             "context": {
               "computer_kind": "execution_host",
-              "computer_id": "X"
+              "computer_id": "X",
+              "host": null,
+              "environment": null,
+              "roots": null
             },
             "invocation": {
               "namespace": "tools",
@@ -2454,7 +2542,9 @@
             "name": "same lane with no package or seam",
             "context": {
               "project": "P",
-              "lane": "L"
+              "lane": "L",
+              "package": null,
+              "seam": null
             },
             "invocation": {
               "namespace": "tools",
@@ -5160,7 +5250,7 @@
         "fixtures": "AS-EC-09 readable, AS-EC-09 overflow, AS-EC-09 operation.readable, AS-EC-09 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "chat_tool_approval_project request_source_ref and permission_snapshot_ref, then permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an ask from a run node, or chat_tool_approval_project request_source_ref alone for a node-free ask, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store",
+        "physical_binding": "chat_tool_approval_project request_source_ref and permission_snapshot_ref, then permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an ask from a run node, or chat_tool_approval_project request_source_ref alone for a node-free ask, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store; for a node-free ask its permission_snapshot_ref resolves through the settled SP-2301 request original's content-addressed owner.permissions evidence (finding 5 ruling B)",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "typed_project_chat",
@@ -5191,7 +5281,7 @@
         "owner_writer": "Executor unit admission writer (Executor_Protocol)",
         "companion": "versioned companion pm.approval_scope_evidence.v1",
         "owner_recipe": "PS-113 section 1.2 Executor admission with the unit operation and unit target",
-        "source_key": "execution_unit_context_store record for run_id, node_id and attempt_id",
+        "source_key": "execution_unit:<execution_unit_id> joined to run_id, node_id and attempt_id via node.started",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
         "fixtures": "AS-EC-10 readable, AS-EC-10 overflow, AS-EC-10 application.readable, AS-EC-10 application.overflow",
@@ -5328,13 +5418,13 @@
         "owner_writer": "Command and FileSafe admission writer",
         "companion": "versioned companion pm.approval_scope_evidence.v1",
         "owner_recipe": "PS-113 section 2.3 command family",
-        "source_key": "executor_filesafe_invocation_binding with the invocation lease",
+        "source_key": "DispatchInvocation dispatch_operation_id of the admitted command invocation, or executor_filesafe_invocation_binding original_admission_transaction_id for a FileSafe restore invocation",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
         "fixtures": "AS-EC-14 readable, AS-EC-14 overflow, AS-EC-14 operation.readable, AS-EC-14 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from executor_filesafe_invocation_binding; the owner record's own original_admission_transaction_id carries the owner id that keys the snapshot",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from the command's DispatchInvocation, or from executor_filesafe_invocation_binding for a FileSafe restore invocation (cmd.runtime.restore_safe_point_then_retry); the owner record's own dispatch_operation_id, or original_admission_transaction_id for a restore, carries the owner id that keys the snapshot",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -5925,13 +6015,13 @@
         "owner_writer": "plugin permission admission writer",
         "companion": "versioned companion pm.approval_scope_evidence.v1",
         "owner_recipe": "PS-113 section 1.2 plugin route with permission axis and target",
-        "source_key": "plugin PermissionRequest request id with plugin_permission_override_operation",
+        "source_key": "plugin tool invocation_id the permission engine evaluated (Plugins_System.md HOOK-TOOL-EXECUTE), with plugin_permission_override_operation when a plugin overrides the ask; plugin id and PermissionRequest permission_id are declaration-only references",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
         "fixtures": "AS-EC-30 readable, AS-EC-30 overflow, AS-EC-30 operation.readable, AS-EC-30 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store; the owner record's own operation_id carries the owner id that keys the snapshot",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, keyed by the plugin tool invocation_id the permission engine evaluated, with no owner-record join for an ordinary ask; when a plugin overrides the ask, the plugin_permission_override_operation record's own operation_id carries the owner id that keys the snapshot and its override_receipt_ref must resolve",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -6827,16 +6917,45 @@
         "kind": "approval_request",
         "join": {
           "location": "Plans/goal_lifecycle_host_contracts/schemas/contracts.schema.json#/$defs/approval_provenance/properties/permission_posture",
-          "carries": "snapshot_ref"
+          "carries": "snapshot_ref",
+          "record": "Plans/goal_lifecycle_host_contracts/schemas/contracts.schema.json#/$defs/approval_provenance",
+          "field": "/permission_posture",
+          "binds": {
+            "/execution_role": "ro",
+            "/actor_identity": "a",
+            "/effective_account_id": "ac",
+            "/requested_account_id": "ra",
+            "/lane_identity": "l",
+            "/approval_scope_key": "key"
+          }
         }
       },
       "AS-EC-14": {
         "namespace": "executor.filesafe",
         "kind": "invocation",
         "join": {
-          "location": "Plans/executor_cancellation_contracts/schemas/filesafe-injective-key-sources.v1.schema.json#/$defs/FileSafeInvocationBinding/properties/original_admission_transaction_id",
-          "carries": "owner_operation_id"
-        }
+          "location": "Plans/executor_cancellation_contracts/schemas/workflow-original-start.v2.schema.json#/$defs/DispatchInvocation/properties/dispatch_operation_id",
+          "carries": "owner_operation_id",
+          "record": "Plans/executor_cancellation_contracts/schemas/workflow-original-start.v2.schema.json#/$defs/DispatchInvocation",
+          "field": "/dispatch_operation_id",
+          "binds": {
+            "/scope/project_id": "project_id",
+            "/scope/storage_instance_id": "storage_instance_id"
+          }
+        },
+        "conditional_joins": [
+          {
+            "when": "a FileSafe restore invocation (cmd.runtime.restore_safe_point_then_retry)",
+            "location": "Plans/executor_cancellation_contracts/schemas/filesafe-injective-key-sources.v1.schema.json#/$defs/FileSafeInvocationBinding/properties/original_admission_transaction_id",
+            "carries": "owner_operation_id",
+            "record": "Plans/executor_cancellation_contracts/schemas/filesafe-injective-key-sources.v1.schema.json#/$defs/FileSafeInvocationBinding",
+            "field": "/original_admission_transaction_id",
+            "binds": {
+              "/storage_instance_id": "storage_instance_id",
+              "/original_canonical_payload/project_id": "project_id"
+            }
+          }
+        ]
       },
       "AS-EC-15": {
         "namespace": "files",
@@ -6851,7 +6970,13 @@
         "kind": "preflight_operation",
         "join": {
           "location": "Plans/workflow_activation_contracts/schemas/source-control-receipt-custody.v1.schema.json#/$defs/OriginalPublicationIdentity/properties/original_operation_id",
-          "carries": "owner_operation_id"
+          "carries": "owner_operation_id",
+          "record": "Plans/workflow_activation_contracts/schemas/source-control-receipt-custody.v1.schema.json#/$defs/OriginalPublicationIdentity",
+          "field": "/original_operation_id",
+          "binds": {
+            "/source_scope/project_id": "project_id",
+            "/source_scope/storage_instance_id": "storage_instance_id"
+          }
         }
       },
       "AS-EC-18": {
@@ -6905,10 +7030,35 @@
       "AS-EC-30": {
         "namespace": "plugin",
         "kind": "permission_request",
-        "join": {
-          "location": "Plans/dg6b_event_contracts.schema.json#/$defs/plugin_permission_override_operation/oneOf/0/properties/payload/properties/operation_id",
-          "carries": "owner_operation_id"
-        }
+        "owner_id": "the plugin tool invocation_id the permission engine evaluated (Plugins_System.md HOOK-TOOL-EXECUTE)",
+        "declaration_refs": [
+          "plugin_id",
+          "Plans/plugin_package_contracts.schema.json#/$defs/PermissionRequest/properties/permission_id"
+        ],
+        "conditional_joins": [
+          {
+            "when": "a plugin overrides the ask (plugin.permission.override)",
+            "location": "Plans/dg6b_event_contracts.schema.json#/$defs/plugin_permission_override_operation/oneOf/0/properties/payload/properties/operation_id",
+            "carries": "owner_operation_id",
+            "record": "Plans/dg6b_event_contracts.schema.json#/$defs/plugin_permission_override_operation",
+            "field": "/payload/operation_id",
+            "receipt": "/payload/override_receipt_ref",
+            "binds": {
+              "/payload/storage_instance_id": "storage_instance_id"
+            },
+            "admission_binds": {
+              "/payload/plugin_id": "plugin_id"
+            }
+          }
+        ],
+        "companion_refs": [
+          {
+            "when": "a permission.ask hook ran",
+            "record": "Plans/dg6b_event_contracts.schema.json#/$defs/plugin_hook_invoked_operation",
+            "required": false,
+            "retention": "RP-PLUGIN-HOOK-APPLICATION-90D"
+          }
+        ]
       },
       "AS-EC-31": {
         "namespace": "skill",
@@ -6922,6 +7072,17 @@
         "namespace": "a2a",
         "kind": "repair_request"
       }
+    },
+    "unresolved_owner_refs": {
+      "file:///home/sittingmongoose/PM-Experiments/goal-completed-sixteen-input-composition-20260913/v6/frozen/completion-v5/frozen/completion-v4/activation/activation-source.schema.json": [
+        "SourceSelector"
+      ],
+      "file:///home/sittingmongoose/PM-Experiments/goal-completed-sixteen-input-composition-20260913/v6/frozen/completion-v5/frozen/completion-v4/native-worknode.schema.json": [
+        "ExecutorScope"
+      ],
+      "https://puppetmaster.local/proposals/goal_completion_source_control_inputs/completion/native-worknode.schema.json": [
+        "OwnerIdentity"
+      ]
     }
   },
   "companion_vectors": {
@@ -8151,18 +8312,20 @@
       "readable": {
         "record": {
           "k": "project",
+          "s": "P",
+          "h": "H",
+          "e": "E",
+          "t": "T",
+          "r": "R1",
           "ak": "assistant_agent",
           "a": "A",
-          "f": "file.read",
-          "s": "P",
-          "r": "R1",
           "n": "N1",
-          "to": "read",
-          "t": "T",
           "ro": "assistant",
           "sf": "project_chat",
           "rm": "default",
-          "m": "default"
+          "m": "default",
+          "to": "read",
+          "f": "file.read"
         },
         "subject": [
           "effect.v1",
@@ -8196,14 +8359,12 @@
             "read"
           ]
         ],
-        "wire": "v.1:k.project:s.P:t.T:r.R1:ak.assistant__agent:a.A:n.N1:ro.assistant:sf.project__chat:rm.default:m.default:to.read:f.file.read:sh.b5c22fe69c946fa6911a2d1c2cef48affd70ee7d7304e97a410cb79f8e7275e9",
+        "wire": "v.1:k.project:s.P:h.H:e.E:t.T:r.R1:ak.assistant__agent:a.A:n.N1:ro.assistant:sf.project__chat:rm.default:m.default:to.read:f.file.read:sh.b5c22fe69c946fa6911a2d1c2cef48affd70ee7d7304e97a410cb79f8e7275e9",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
           "pk": "l pk sm n ro",
@@ -8227,18 +8388,20 @@
       "overflow": {
         "record": {
           "k": "project",
+          "s": "P",
+          "h": "H",
+          "e": "E",
+          "t": "T",
+          "r": "R1",
           "ak": "assistant_agent",
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-          "f": "file.read",
-          "s": "P",
-          "r": "R1",
           "n": "N1",
-          "to": "read",
-          "t": "T",
           "ro": "assistant",
           "sf": "project_chat",
           "rm": "default",
-          "m": "default"
+          "m": "default",
+          "to": "read",
+          "f": "file.read"
         },
         "subject": [
           "effect.v1",
@@ -8272,14 +8435,12 @@
             "read"
           ]
         ],
-        "wire": "v.1:k.project:rh.4f0e5232e9e1ab735df1550bbf862ca944ba94144c14dab96f6296b654a11cf3",
+        "wire": "v.1:k.project:rh.56338cf3e0c91bd3c1613a0434de873a25fecb8beb48fd3380fa4c131729deb7",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
           "pk": "l pk sm n ro",
@@ -8303,17 +8464,19 @@
       "operation.readable": {
         "record": {
           "k": "project",
+          "s": "P",
+          "h": "H",
+          "e": "E",
+          "t": "T",
+          "r": "R1",
           "ak": "assistant_agent",
           "a": "A",
-          "f": "file.read",
-          "s": "P",
-          "r": "R1",
-          "to": "read",
-          "t": "T",
           "ro": "assistant",
           "sf": "project_chat",
           "rm": "default",
-          "m": "default"
+          "m": "default",
+          "to": "read",
+          "f": "file.read"
         },
         "subject": [
           "effect.v1",
@@ -8347,14 +8510,12 @@
             "read"
           ]
         ],
-        "wire": "v.1:k.project:s.P:t.T:r.R1:ak.assistant__agent:a.A:ro.assistant:sf.project__chat:rm.default:m.default:to.read:f.file.read:sh.b5c22fe69c946fa6911a2d1c2cef48affd70ee7d7304e97a410cb79f8e7275e9",
+        "wire": "v.1:k.project:s.P:h.H:e.E:t.T:r.R1:ak.assistant__agent:a.A:ro.assistant:sf.project__chat:rm.default:m.default:to.read:f.file.read:sh.b5c22fe69c946fa6911a2d1c2cef48affd70ee7d7304e97a410cb79f8e7275e9",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
           "pk": "l pk sm n ro",
@@ -8379,17 +8540,19 @@
       "operation.overflow": {
         "record": {
           "k": "project",
+          "s": "P",
+          "h": "H",
+          "e": "E",
+          "t": "T",
+          "r": "R1",
           "ak": "assistant_agent",
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-          "f": "file.read",
-          "s": "P",
-          "r": "R1",
-          "to": "read",
-          "t": "T",
           "ro": "assistant",
           "sf": "project_chat",
           "rm": "default",
-          "m": "default"
+          "m": "default",
+          "to": "read",
+          "f": "file.read"
         },
         "subject": [
           "effect.v1",
@@ -8423,14 +8586,12 @@
             "read"
           ]
         ],
-        "wire": "v.1:k.project:rh.667d35d788956274e1030c4a638597939b5d32da764c6158060ce7907dd69e42",
+        "wire": "v.1:k.project:rh.1aea9ba13d5c484622b91cb3100975315c3560142c417f364343cfddcf7d95b9",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
           "pk": "l pk sm n ro",
@@ -9267,12 +9428,13 @@
       "readable": {
         "record": {
           "k": "project",
+          "s": "P",
+          "r": "R1",
           "ak": "assistant_agent",
           "a": "A",
           "n": "N1",
-          "f": "goal.approve",
-          "s": "P",
-          "r": "R1"
+          "ro": "controller",
+          "f": "goal.approve"
         },
         "subject": [
           "effect.v1",
@@ -9304,7 +9466,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.goal.approve:sh.7afeffbfb98807f35a631cfe6989812bb62c16b5d33e84a689021c27421884b9",
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:ro.controller:f.goal.approve:sh.7afeffbfb98807f35a631cfe6989812bb62c16b5d33e84a689021c27421884b9",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -9321,7 +9483,6 @@
           "l": "l pk sm n ro",
           "pk": "l pk sm n ro",
           "sm": "l pk sm n ro",
-          "ro": "l pk sm n ro",
           "rb": "rb ap ra eb ac",
           "ap": "rb ap ra eb ac",
           "ra": "rb ap ra eb ac",
@@ -9345,11 +9506,12 @@
       "operation.readable": {
         "record": {
           "k": "project",
+          "s": "P",
+          "r": "R1",
           "ak": "assistant_agent",
           "a": "A",
-          "f": "goal.approve",
-          "s": "P",
-          "r": "R1"
+          "ro": "controller",
+          "f": "goal.approve"
         },
         "subject": [
           "effect.v1",
@@ -9381,7 +9543,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.goal.approve:sh.7afeffbfb98807f35a631cfe6989812bb62c16b5d33e84a689021c27421884b9",
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:ro.controller:f.goal.approve:sh.7afeffbfb98807f35a631cfe6989812bb62c16b5d33e84a689021c27421884b9",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -9399,7 +9561,6 @@
           "pk": "l pk sm n ro",
           "sm": "l pk sm n ro",
           "n": "l pk sm n ro",
-          "ro": "l pk sm n ro",
           "rb": "rb ap ra eb ac",
           "ap": "rb ap ra eb ac",
           "ra": "rb ap ra eb ac",
@@ -9423,12 +9584,13 @@
       "overflow": {
         "record": {
           "k": "project",
+          "s": "P",
+          "r": "R1",
           "ak": "assistant_agent",
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "n": "N1",
-          "f": "goal.approve",
-          "s": "P",
-          "r": "R1"
+          "ro": "controller",
+          "f": "goal.approve"
         },
         "subject": [
           "effect.v1",
@@ -9460,7 +9622,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.618277873c10e5840b3602104149e25e05609700c545ead0640ee2b816cdf79f",
+        "wire": "v.1:k.project:rh.44b649f52d5db44332de313375af454c7a4b2cf15e09426539d8af9380bcd3db",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -9477,7 +9639,6 @@
           "l": "l pk sm n ro",
           "pk": "l pk sm n ro",
           "sm": "l pk sm n ro",
-          "ro": "l pk sm n ro",
           "rb": "rb ap ra eb ac",
           "ap": "rb ap ra eb ac",
           "ra": "rb ap ra eb ac",
@@ -9501,11 +9662,12 @@
       "operation.overflow": {
         "record": {
           "k": "project",
+          "s": "P",
+          "r": "R1",
           "ak": "assistant_agent",
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-          "f": "goal.approve",
-          "s": "P",
-          "r": "R1"
+          "ro": "controller",
+          "f": "goal.approve"
         },
         "subject": [
           "effect.v1",
@@ -9537,7 +9699,7 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.477de7524a5d4dd02897919a5da0422bd96cb6a9496dd77e0316ca2a89b8272d",
+        "wire": "v.1:k.project:rh.de237383b9a19ccc1cda448397d6819a3300bf7ec73a999fdd79062e4ae75143",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -9555,7 +9717,6 @@
           "pk": "l pk sm n ro",
           "sm": "l pk sm n ro",
           "n": "l pk sm n ro",
-          "ro": "l pk sm n ro",
           "rb": "rb ap ra eb ac",
           "ap": "rb ap ra eb ac",
           "ra": "rb ap ra eb ac",
@@ -15543,12 +15704,19 @@
                     "s",
                     "plugin:p1/permission:network"
                   ]
+                ],
+                [
+                  "tool",
+                  [
+                    "s",
+                    "fetch_page"
+                  ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.plugin.permission:sh.b94fbff9da2e63559ac26fbdd0ea1329b5e0f41e8bc34d5470cb74127518248a",
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.plugin.permission:sh.7fadb1e3ff3e420a81b0f2e8542eef0e0078e6c3a927bbce6606c66b4e582c97",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -15620,12 +15788,19 @@
                     "s",
                     "plugin:p1/permission:network"
                   ]
+                ],
+                [
+                  "tool",
+                  [
+                    "s",
+                    "fetch_page"
+                  ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.plugin.permission:sh.b94fbff9da2e63559ac26fbdd0ea1329b5e0f41e8bc34d5470cb74127518248a",
+        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.plugin.permission:sh.7fadb1e3ff3e420a81b0f2e8542eef0e0078e6c3a927bbce6606c66b4e582c97",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -15699,12 +15874,19 @@
                     "s",
                     "plugin:p1/permission:network"
                   ]
+                ],
+                [
+                  "tool",
+                  [
+                    "s",
+                    "fetch_page"
+                  ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.836edb1de627796638c3e0ca72619091f17e0606921b1b1bcd77be69d76143ff",
+        "wire": "v.1:k.project:rh.876714d5d2c343c212c3d896336d56898409425f50994e91ef449a7a9049f0f5",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
@@ -15776,12 +15958,19 @@
                     "s",
                     "plugin:p1/permission:network"
                   ]
+                ],
+                [
+                  "tool",
+                  [
+                    "s",
+                    "fetch_page"
+                  ]
                 ]
               ]
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.9784b022b9c6337e68f4041e706daa565474d2197972253583923d82ffeedacd",
+        "wire": "v.1:k.project:rh.4f7cd30a5cdc42c2e09a0e54096a6553b75b429cebfc44550b05ef18d8a040e3",
         "subject_inapplicable": [
           "repo_id",
           "worktree_id",
