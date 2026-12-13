@@ -2250,6 +2250,13 @@ def check_final_policy(report, owner):
     for name, context_value, expected in (("the Project missing", {}, "ask"), ("the Project proved absent", {"project": None}, "ask"),
                                           ("the Project given as a number", {"project": 7}, "ask"), ("positive control: the same Project", {"project": "P"}, "allow")):
         report.equal(owned.decide(context_value, edit)["decision"], expected, f"FR2-A4 a Project allow with {name} in the context gives {expected}")
+    deny = dict(specific, id="edit-deny", action="deny")
+    guarded = Policy([deny], defaults={"edit": "allow"})
+    for name, context_value, expected in (("the Project missing", {}, "deny"), ("the Project given as a number", {"project": 7}, "deny"),
+                                          ("positive control: the Project proved absent", {"project": None}, "allow"),
+                                          ("positive control: another Project", {"project": "Q"}, "allow"),
+                                          ("positive control: the same Project", {"project": "P"}, "deny")):
+        report.equal(guarded.decide(context_value, edit)["decision"], expected, f"FR2-A4 a Project deny with {name} in the context gives {expected}")
 
 
 def parse_guards(source, defaults, home):
@@ -4885,6 +4892,28 @@ def check_operation_joins(report, inventory, registry, family, vectors, rows):
     check_command_joins(report, inventory, registry, family, vectors, rows)
     check_plugin_joins(report, inventory, registry, family, vectors, rows)
     check_owner_id_range(report, inventory, registry, family, vectors, rows)
+    check_operation_commitments(report, inventory, registry, family, vectors, rows)
+
+
+def check_operation_commitments(report, inventory, registry, family, vectors, rows):
+    for name, row in sorted(rows.items()):
+        if not registration_active(inventory, name) or not any(p["snapshot"] == OPERATION_SNAPSHOT for p in row["partitions"]):
+            continue
+        for tier in ("operation.readable", "operation.overflow"):
+            full, data, digest = evidence_object(inventory, row, "operation", vectors[name][tier])
+            owner = "owner-" + name
+            for case, change, code in (
+                    ("positive control: the stored operation snapshot resolves", lambda r: None, "resolved"),
+                    ("an operation snapshot with the selected source_ref replaced, its digest kept, refuses",
+                     lambda r: r["source_revisions"][0].update(source_ref="sp337:" + "1" * 64), "evidence_ref_unbound"),
+                    ("an operation snapshot with the content commitment zeroed refuses", lambda r: r.update(content_sha256="0" * 64),
+                     "snapshot_content_mismatch")):
+                wrapper = operation_snapshot(row, full, digest, owner, inventory)
+                change(wrapper["record"])
+                stores = {"project": {}, "application": {}, "content": {digest: data}}
+                store_operation(stores, wrapper, inventory)
+                report.equal(route_outcome(lambda stores=stores: recover_operation(registry, family, inventory, stores, row, tier, full["s"], owner)),
+                             code, f"FR2-A6/N5 {name} {tier} {case}")
 
 
 def stored_operation(inventory, row, full, digest, data, owner):
@@ -6315,6 +6344,12 @@ def check_recovered_declaration(report, web, inventory, row, tier, partition, ve
         ref = None if name == "no approved scope ref" else scope_ref
         report.refused(lambda broken=broken, ref=ref: recover_session_declaration(inventory, web, joins, row, tier, broken, ref),
                        "fresh_approval_required", f"{label} FR2-H8 {name} requires a fresh approval")
+    escalated = dict(issued, tiers=["always_allowed"] if "session_granted" in issued["tiers"] else list(issued["tiers"]) + ["session_granted"])
+    report.refused(lambda: web.issue(inv, escalated), "declaration_tier_mismatch", f"{label} FR2-H8 the grant cannot issue a declaration with other tiers")
+    forged = copy.deepcopy(durable)
+    forged_ref = record_session_approval(forged, K.key(inv[0])[2], grant_ref, escalated)
+    report.refused(lambda: recover_session_declaration(inventory, web, joins, row, tier, forged, forged_ref), "fresh_approval_required",
+                   f"{label} FR2-H8 a joined approval whose declaration the grant could not issue requires a fresh approval")
     if tool.startswith("batch_"):
         narrow = web.declaration_for(inv, ("webfetch", "batch_webfetch"))
         web.issue(inv, narrow)
