@@ -3,15 +3,15 @@ PM 2026-12-12.1 AGENTS.md START
 
 # Puppet Master · planning
 
-Check visible START and END lines for this path and edition. Claude also checks `.claude/CLAUDE.md`. Cursor also checks `.cursorrules`. If a line, file or passage is missing from this session, stop and read the complete file from the trusted root. See Sparse checkout for omissions.
+Check visible START and END lines for this path and edition. Claude also checks `.claude/CLAUDE.md`. Cursor also checks `.cursorrules`. If incomplete, stop and read the full file at the trusted root. See Sparse checkout.
 
-Start with `Plans/00-plans-index.md` navigation for canon decisions. Skip Plans reading for status and unrelated tasks. Follow only the relevant anti-drift order, cross-doc owner-map guard and Plan map entries. In a sparse tree filter `git show HEAD:Plans/00-plans-index.md` by heading. The live, non-pipeline `Plans/**` owners are canonical. Check scope against current sources. Read the applicable owner sections, amendments, exceptions and ContractRefs before deciding. Reconcile owners, then consumers, then mirrors.
+Start with `Plans/00-plans-index.md` navigation for canon decisions. Skip Plans reading for status and unrelated tasks. Follow only the relevant anti-drift order, cross-doc owner-map guard and Plan map entries. In a sparse tree filter `git show HEAD:Plans/00-plans-index.md` by heading. The live, non-pipeline `Plans/**` owners are canonical. Verify scope against current sources and read relevant owner sections, amendments, exceptions and ContractRefs before deciding. Reconcile owners, then consumers, then mirrors.
 
 ## Limits
 
 - **Protect the work.** Never remove, weaken, narrow or postpone features requested by Jared or the Plans unless Jared approves the exact cut in his own words. Moving work requires a named step and a completion check. Keep blocked features open and give delivery options. Follow the global approval, spend and independent review rules. Never spend without authority, approve your own work, hide failures or silently suppress checks. Report verification, skipped checks, exceptions and remaining risks.
 - **Protect the checkout.** `/mnt/Cursor/PuppetMaster` is for landing only. Use your own local branch and worktree. Never hard-reset the shared checkout, rewrite history, run `git gc`, mass-untrack, restructure, commit with `--no-verify` or commit another thread's edits. Never delete, prune or deduplicate anything under `Concepts/`.
-- **Protect canon.** `Plans/ledgers/**` holds source lineage. P6/deferred ledgers stay locked unless explicitly unlocked. Ledger compilation and governance resealing each need explicit assignment from Jared. Never hand-edit generated shards or evidence, including `Plans/_shards/**` and `Plans/.evidence/**`. Keep `Plans/Spec_Lock.json` and `Plans/auto_decisions.jsonl` for assigned reseals. No secrets, tokens, credentials or local machine state.
+- **Protect canon.** `Plans/ledgers/**` holds source lineage. P6/deferred ledgers stay locked unless explicitly unlocked. Ledger compilation and governance resealing each need explicit assignment from Jared. Never hand-edit generated shards or evidence, including `Plans/_shards/**` and `Plans/.evidence/**`. Edit `Plans/Spec_Lock.json` or `Plans/auto_decisions.jsonl` only for an assigned reseal or on an explicit instruction naming that file. No secrets, tokens, credentials or local machine state.
 
 ## Scope
 
@@ -19,7 +19,7 @@ Work only in `Plans/**`, `Concepts/**`, `scripts/**`, compact `reports/**` and t
 
 ## Sparse checkout
 
-Recover sparse omissions from the same trusted commit first. Use Bash at the root, Git Bash on Windows.
+Recover missing files from the same trusted commit. Use Bash at root, Git Bash on Windows.
 
 ```sh
 rules_dir=$(mktemp -d) &&

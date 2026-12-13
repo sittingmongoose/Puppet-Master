@@ -45,7 +45,7 @@ For explicitly requested changes, keep the starter in `AGENTS.md` and each proce
 
 ## Governance
 
-Ordinary regeneration does not authorize a reseal. Reserve `Plans/Spec_Lock.json`, `Plans/auto_decisions.jsonl`, `Plans/.evidence/**`, `Plans/plan_graph.json`, governance locks and sealed readiness artifacts such as `Plans/.implementation_readiness/readiness_matrix.json` for an explicit seal assignment after canonical docs and indexes stabilize. Never hand-edit derived artifacts. Report governance staleness from landing to Jared with a reseal request.
+Ordinary regeneration does not authorize a reseal. Edit `Plans/Spec_Lock.json` or `Plans/auto_decisions.jsonl` only for an assigned reseal or on an explicit instruction naming that file. A file edit alone does not authorize a reseal. Reserve `Plans/.evidence/**`, `Plans/plan_graph.json`, governance locks and sealed readiness artifacts such as `Plans/.implementation_readiness/readiness_matrix.json` for an explicit seal assignment after canonical docs and indexes stabilize. Never hand-edit derived artifacts. Report governance staleness from landing to Jared with a reseal request.
 
 Only an agent Jared assigns to that reseal may perform it. There is no standing Plans agent. Read the latest `reports/governance-reseal-*/reseal-record.md`. Include the one required auto-decisions row, `refresh-batch-hashes` then `refresh-final-summary` on `pds-20260611-002-atomize-planunits` (the aggregate checks' `pm-plans-verify.py` `DEFAULT_PLAN_MIGRATION_RUN`), and the currentness edition written in place after backup.
 
