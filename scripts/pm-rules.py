@@ -13,7 +13,7 @@ ADAPTERS = {"claude": ".claude/CLAUDE.md", "cursor": ".cursorrules"}
 LANDING_BYTES = 20379
 LANDING_END = b"<!-- pm-landing: end -->\n"
 PINS = {
-    "starter": "d2864f271bd356ee68ef96157a876f528d537f80c9da548d8efb5f0cf515c098",
+    "starter": "8da11da03ba159971e5bab204e7678470ba22f64ac9149b3bcce4cf8d9d31956",
     "author": "cf050fbb3cb804a2902e8554e7983c7ce078509c059dbd6a3cc10c7a7624e107",
     "browser": "b3e1b964b15b2360e67baebe386cf8feaf22ba39db9765f444721fe97f282869",
     "ledger": "3cc681e8649dd22a79a851a61a779fce58839024352f36118b344b2cf1303234",
@@ -111,13 +111,12 @@ def source(name):
 
 def adapter(starter, target):
     text = starter.decode()
-    setup = text[text.index("## Limits\n"):text.index("## Before acting\n")]
+    setup = text[text.index("Start with `Plans/00-plans-index.md`"):text.index("## Before acting\n")]
     reading = text[text.index("Run `python3 -B scripts/pm-rules.py <guide>`"):text.index("**Without an active adapter**")]
-    routes = text[text.index("## Task routes\n"):text.index(visible("AGENTS.md", "END"))]
+    routes = text[text.index("Recover missing global rules"):text.index(visible("AGENTS.md", "END"))]
     if target == ADAPTERS["cursor"]:
         name = "cursor"
         gate = "In Cursor run `python3 scripts/pm-plans-verify.py run-gates` after governance or plan-support changes."
-        routes = routes[:routes.index("On the shared route,")]
     else:
         name = "claude"
         gate = ("For standalone checks in Claude run `python3 scripts/pm-plans-verify.py run-gates` "
@@ -128,11 +127,11 @@ def adapter(starter, target):
 
 # Puppet Master
 
-Check visible START and END lines for this path and edition. If a line or passage is missing, pause and read `{target}` in full from the trusted root. Start with `Plans/00-plans-index.md` navigation for canon decisions. Skip Plans reading for status and unrelated tasks.
+Check visible START and END lines for this path and edition. If either line or any passage is missing, read `{target}` in full from the trusted root. See Sparse checkout for omissions.
 
 {setup}## Before acting
 
-Use the complete root `AGENTS.md` once. If its text and both visible lines for this edition are already present, skip the second read. Otherwise read every page of the verified starter with `python3 -B scripts/pm-rules.py starter --adapter {name}` before acting. Append `--adapter {name}` to every guide call.
+This file carries the complete project rules from root `AGENTS.md`. With every section and both visible lines for this edition, skip the second read. Otherwise read every page of the verified starter with `python3 -B scripts/pm-rules.py starter --adapter {name}` before acting. Append `--adapter {name}` to every guide call.
 
 {reading}{gate} Keep aggregate checks outside per-plan seals.
 
