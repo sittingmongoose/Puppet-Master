@@ -3,7 +3,9 @@ PM 2026-12-12.1 .cursorrules START
 
 # Puppet Master
 
-Check visible START and END lines for this path and edition. If a line or passage is missing, pause and read `.cursorrules` in full from the trusted root. Start with `Plans/00-plans-index.md` navigation for canon decisions. Skip Plans reading for status and unrelated tasks.
+Check visible START and END lines for this path and edition. If either line or any passage is missing, read `.cursorrules` in full from the trusted root. See Sparse checkout for omissions.
+
+Start with `Plans/00-plans-index.md` navigation for canon decisions. Skip Plans reading for status and unrelated tasks. Follow only the relevant anti-drift order, cross-doc owner-map guard and Plan map entries. In a sparse tree filter `git show HEAD:Plans/00-plans-index.md` by heading. The live, non-pipeline `Plans/**` owners are canonical. Check scope against current sources. Read the applicable owner sections, amendments, exceptions and ContractRefs before deciding. Reconcile owners, then consumers, then mirrors.
 
 ## Limits
 
@@ -17,7 +19,7 @@ Work only in `Plans/**`, `Concepts/**`, `scripts/**`, compact `reports/**` and t
 
 ## Sparse checkout
 
-Recover sparse omissions from the same trusted commit before running the reader. At the root use Bash or Git Bash on Windows.
+Recover sparse omissions from the same trusted commit first. Use Bash at the root, Git Bash on Windows.
 
 ```sh
 rules_dir=$(mktemp -d) &&
@@ -31,11 +33,13 @@ Stop on failure or changed applicable files. Run only reader commands in `"$rule
 
 ## Before acting
 
-Use the complete root `AGENTS.md` once. If its text and both visible lines for this edition are already present, skip the second read. Otherwise read every page of the verified starter with `python3 -B scripts/pm-rules.py starter --adapter cursor` before acting. Append `--adapter cursor` to every guide call.
+This file carries the complete project rules from root `AGENTS.md`. With every section and both visible lines for this edition, skip the second read. Otherwise read every page of the verified starter with `python3 -B scripts/pm-rules.py starter --adapter cursor` before acting. Append `--adapter cursor` to every guide call.
 
 Run `python3 -B scripts/pm-rules.py <guide>` at the trusted root. Read each applicable guide at start and on task changes. After a context summary, reread the guides needed for the current task before continuing. Check version and all numbered start/end markers. Recover pages with `--page N`. Stop the affected action on missing, changed or incomplete rules.
 
 In Cursor run `python3 scripts/pm-plans-verify.py run-gates` after governance or plan-support changes. Keep aggregate checks outside per-plan seals.
+
+Recover missing global rules from `~/.agent-guides/core.md` and `python3 -IB ~/.agent-guides/rules.py show <topic>`. On Windows use `python -IB "$HOME/.agent-guides/rules.py" show <topic>` and `python` for `python3`. Topics include review, mail, usage, reports, tests, workers, code and browser. On unconfigured hosts use the cited Cursor share guides and recover missing limits first.
 
 ## Task routes
 
@@ -49,7 +53,9 @@ Ledger requests include `Use the PM Bootstrap Planning Ledger`, `Start a PM ledg
 
 ### How to land on main
 
-Before any landing action, including taking a lock or publishing, read `author` and every page of `python3 -B scripts/pm-rules.py landing`. Verify all guides and adapters. Check the payload before the end marker in `scripts/pm-rules/landing.md`, six pages, 20,379 LF bytes, SHA-256 `4b30485e1d1f57d54778dc09014430cd88b4e25c70707d871e746636fd1f15d4`. Stop on any mismatch. Never push `main` without the lock. Preserve dirty files and hand off conflicts. On page 2, “as the next bullet says” points to “On the shared-checkout route” on page 5 after the batch rules.
+Before any landing action, including taking a lock or publishing, read `author` and every page of `python3 -B scripts/pm-rules.py landing`. Verify all guides and adapters. Check the payload before the end marker in `scripts/pm-rules/landing.md`, six pages, 20,379 LF bytes, SHA-256 `4b30485e1d1f57d54778dc09014430cd88b4e25c70707d871e746636fd1f15d4`. Stop on mismatch. Never push `main` without the lock. Preserve dirty files and hand off conflicts. On page 2, “as the next bullet says” points to “On the shared-checkout route” on page 5 after the batch rules.
+
+On the shared route, run `scripts/pm-landing-check.py --base origin/main` after shard checks, before pushing. Remote checks precede locking. Verify twice under lock. Follow the recorded exit. Keep snapshots local. Finish follow-up and worktree removal under the lock.
 
 PM 2026-12-12.1 .cursorrules END
 <!-- pm-instructions: 2026-12-12.1 end -->
