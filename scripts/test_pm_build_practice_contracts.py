@@ -791,6 +791,133 @@ class Handoff(unittest.TestCase):
         self.complete_read(23)
         self.assertTrue(self.prove())
 
+    def with_save_exception(self, include_read=False):
+        original = self.source["items"]["read-note"]["binding"]
+        consent = self.make_exception()
+        read = self.blocked_run()
+        if not include_read:
+            self.source["items"]["read-note"]["binding"] = original
+            del self.source["testing_policy_overrides"]["exception:read"]
+        name = "save-note"
+        old = self.source["items"][name]["binding"]
+        binding = {k: old[k] for k in ("check_id", "surface", "acceptance_item_ref", "approved_item_ref")}
+        binding.update(testing_policy_override_ref="exception:save", not_run_ref="record:save",
+                       blocker_ref="capability:save")
+        self.source["items"][name]["binding"] = binding
+        self.source["testing_policy_overrides"]["exception:save"] = dict(
+            consent, worknode_ref="store", source_plan_unit_ids=["notes-store"], acceptance_item_ref=name,
+            surface=binding["surface"], capability_ref=binding["blocker_ref"], not_run_ref=binding["not_run_ref"])
+        self.complete_read(24)
+        self.refresh()
+        self.assertEqual(self.check_batch(), [])
+        save = deepcopy(read)
+        save.update(receipt_id="blocked:save", test_run_id="no-save", target_ref=self.builds["store"]["target_ref"],
+                    verification_command=binding["surface"], evidence_refs=["record:save"])
+        save["handoff"].update(plan_unit_refs=["notes-store"], receipt="blocked:save", evidence_refs=["record:save"])
+        save["not_run_binding"].update(worknode_ref="store", acceptance_item_ref=name, check_id=binding["check_id"],
+                                       not_run_ref="record:save", blocker_ref=binding["blocker_ref"])
+        self.builds["store"]["executed_receipt_hashes"] = {"no-save": V.PRACTICES.digest(save)}
+        self.assertEqual(V.validate_handoff_fixture(SCHEMA, "test_run_receipt", save), [])
+        return save, read
+
+    def aggregate(self, unit, blocked, replay=True):
+        runs = [(row, None) for row in blocked]
+        if replay:
+            runs.append((self.receipt, self.approval))
+        return V.project_bound_exception(SCHEMA, list(self.requests.values()), self.source, unit, self.builds, runs,
+                                         driver_events=self.driver_events)
+
+    def test_exception_on_sibling_joins_independent_feature_replay(self):
+        save, _ = self.with_save_exception()
+        self.assertEqual(self.prove(), [])
+        partial = self.aggregate("store", [save], replay=False)
+        self.assertIsNone(partial["completion"]["features"]["notes"])
+        self.assertIsNone(partial["completion"]["summary"])
+        result = self.aggregate("store", [save])
+        self.assertIsNotNone(result)
+        outcome = result["disposition"]
+        self.assertEqual(result["completion"], {"units": {"store": outcome}, "features": {"notes": outcome},
+                                                "summary": outcome})
+        self.assertEqual(result["proven"], ["save-and-reopen"])
+        self.assertEqual(result["not_run"], {"save-note": "exception:save"})
+        self.assertEqual([row["status"] for row in result["views"]["units"]["store"]], ["blocked"])
+        self.assertEqual([row["status"] for row in result["views"]["units"]["read"]], ["passed"])
+        self.assertEqual(result["views"]["features"]["notes"], result["views"]["summary"])
+        self.assertFalse(result["views"]["units"]["store"][0]["terminal"])
+        self.assertNotIn("completion_disposition", result["views"]["units"]["read"][0])
+
+    def test_missing_sibling_exception_withholds_feature_and_summary(self):
+        save, read = self.with_save_exception(include_read=True)
+        for unit, row in (("store", save), ("read", read)):
+            result = self.aggregate(unit, [row])
+            self.assertIsNotNone(result)
+            self.assertEqual(result["completion"]["units"], {unit: result["disposition"]})
+            self.assertIsNone(result["completion"]["features"]["notes"])
+            self.assertIsNone(result["completion"]["summary"])
+            joined = self.aggregate(unit, [save, read])
+            self.assertIsNotNone(joined)
+            self.assertEqual(set(joined["completion"]["units"]), {"read", "store"})
+            self.assertEqual(joined["completion"]["summary"], result["disposition"])
+            self.assertEqual(len(joined["views"]["summary"]), 3)
+
+    def test_sibling_receipts_require_assigned_owner_and_current_review(self):
+        save, read = self.with_save_exception(include_read=True)
+        self.assertIsNotNone(self.aggregate("store", [save, read]))
+        self.assertIsNone(self.aggregate("store", [save, read, save]))
+        self.assertIsNone(self.aggregate("store", [read]))
+        for target, key, bad in ((save["not_run_binding"], "worknode_ref", "read"),
+                                 (save["handoff"], "plan_unit_refs", ["notes-read"]),
+                                 (save, "target_ref", self.builds["read"]["target_ref"]),
+                                 (save, "passed_count", 1)):
+            old = target[key]
+            target[key] = bad
+            self.builds["store"]["executed_receipt_hashes"]["no-save"] = V.PRACTICES.digest(save)
+            self.assertIsNone(self.aggregate("read", [read, save]))
+            target[key] = old
+        self.builds["store"]["executed_receipt_hashes"]["no-save"] = V.PRACTICES.digest(save)
+        self.assertIsNotNone(self.aggregate("read", [read, save]))
+        self.receipt["check_execution"]["review_round_ref"] = "round:stale"
+        self.record_run(self.receipt)
+        self.assertIsNone(self.aggregate("store", [save, read]))
+
+    def test_independent_feature_keeps_its_own_exception_and_replay_requirements(self):
+        save, read = self.with_save_exception(include_read=True)
+        self.source["features"]["storage"] = {"journey_item_ref": None}
+        self.source["units"]["store"]["unit_stage_card"].update(feature_ref="storage")
+        self.source["units"]["store"]["feature_folder"]["path"] = "features/storage"
+        self.source["items"]["save-and-reopen"]["binding"]["journey"]["sibling_request_refs"] = []
+        self.receipt["check_execution"]["joined_outputs"] = []
+        del self.receipt["check_execution"]["review_round_ref"]
+        self.rebind()
+        self.assertEqual(self.prove(), [])
+        storage = self.aggregate("store", [save], replay=False)
+        outcome = storage["disposition"]
+        self.assertEqual(storage["completion"]["features"], {"notes": None, "storage": outcome})
+        self.assertIsNone(storage["completion"]["summary"])
+        notes = self.aggregate("read", [read])
+        self.assertEqual(notes["completion"]["features"], {"notes": outcome, "storage": None})
+        self.assertIsNone(notes["completion"]["summary"])
+        combined = self.aggregate("read", [save, read])
+        self.assertEqual(combined["completion"]["summary"], outcome)
+        self.assertEqual([r["item_ref"] for r in combined["views"]["features"]["storage"]], ["save-note"])
+        self.assertEqual(len(combined["views"]["features"]["notes"]), 2)
+        self.assertIsNone(self.aggregate("read", [save, read], replay=False))
+
+    def test_sibling_exceptions_check_each_record_and_avoid_counting_twice(self):
+        save, read = self.with_save_exception(include_read=True)
+        self.assertIsNotNone(self.aggregate("store", [read, save]))
+        records = self.builds["store"]["executed_receipt_hashes"]
+        records["no-save"] = V.PRACTICES.digest(read)
+        self.assertIsNone(self.aggregate("read", [read, save]))
+        save.update(test_run_id=read["test_run_id"])
+        records[save["test_run_id"]] = V.PRACTICES.digest(save)
+        self.assertIsNone(self.aggregate("read", [read, save]))
+        save.update(test_run_id="no-save")
+        records.clear()
+        records["no-save"] = V.PRACTICES.digest(save)
+        self.source["testing_policy_overrides"]["exception:save"]["approved_by_user"] = False
+        self.assertIsNone(self.aggregate("read", [read, save]))
+
     def test_unit_exception_cannot_finish_a_feature_without_its_replay(self):
         self.make_exception()
         self.complete_read(18)

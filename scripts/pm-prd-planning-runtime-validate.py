@@ -625,73 +625,85 @@ def validate_bound_run(schema, requests, source, receipt, acceptance, builds, *,
                                   driver_events=driver_events)
 
 
+def verified_exception_receipt(receipt, assignment, source, request, build):
+    entry = assignment["binding"]
+    owner = assignment["worknode_ref"]
+    link = receipt["not_run_binding"]
+    return ("not_run_ref" in entry and PRACTICES.resolves_exception(source, request, entry)
+            and link["worknode_ref"] == owner and PRACTICES.completed_build(build, owner)
+            and all(link[k] == entry[k] for k in ("check_id", "not_run_ref", "blocker_ref"))
+            and link["not_run_ref"] in receipt["evidence_refs"] and receipt.get("status") == "blocked"
+            and not PRACTICES.receipt_binding_errors(receipt, request, blocked=True)
+            and PRACTICES.recorded_receipt(build, receipt) and receipt["target_ref"] == build["target_ref"])
+
+
+def exception_outcomes(nodes, source, builds, proven, skipped, disposition):
+    groups = {feature: set() for feature in source["features"]}
+    affected = set()
+    completed = set()
+    for owner, request in nodes.items():
+        groups[request["unit_stage_card"]["feature_ref"]].add(owner)
+        entries = request["test_binding"]["check_entries"]
+        blocked = {e["acceptance_item_ref"] for e in entries if "not_run_ref" in e}
+        if blocked:
+            affected.add(owner)
+            required = {e["acceptance_item_ref"] for e in entries if "not_run_ref" not in e
+                        and not e.get("journey", {}).get("sibling_request_refs")}
+            if not blocked <= skipped.keys() or not required <= proven:
+                continue
+        build = builds.get(owner)
+        if (PRACTICES.completed_build(build, owner)
+                and not PRACTICES.elapsed_edges(nodes, [owner], builds, build["completion"]["sequence"])):
+            completed.add(owner)
+    features = {}
+    all_done = True
+    for feature, group in groups.items():
+        journey = source["features"][feature]["journey_item_ref"]
+        finished = group <= completed and (journey is None or journey in proven or journey in skipped)
+        if group & affected:
+            features[feature] = disposition if finished else None
+        all_done &= finished
+    units = {owner: disposition for owner in nodes if owner in affected and owner in completed}
+    return {"units": units, "features": features, "summary": disposition if all_done else None}
+
+
 def project_bound_exception(schema, requests, source, node, builds, runs, *, driver_events=None):
-    if (not isinstance(builds, dict) or validate_binding_set(schema, requests, source)
-            or not PRACTICES.completed_build(builds.get(node), node)):
+    if not isinstance(builds, dict) or validate_binding_set(schema, requests, source):
         return None
     nodes = {r["unit_stage_card"]["worknode_ref"]: r for r in requests}
-    request = nodes.get(node)
-    if not request or PRACTICES.elapsed_edges(nodes, [node], builds, builds[node]["completion"]["sequence"]):
-        return None
-    skipped = {}
-    required = set()
-    for entry in request["test_binding"]["check_entries"]:
-        item = entry["acceptance_item_ref"]
-        if "not_run_ref" in entry:
-            if not PRACTICES.resolves_exception(source, request, entry):
-                return None
-            skipped[item] = entry["testing_policy_override_ref"]
-        elif not entry.get("journey", {}).get("sibling_request_refs"):
-            required.add(item)
-    if not skipped:
-        return None
     proven = set()
-    present = set()
+    skipped = {}
     current = []
     for receipt, approval in runs:
         if validate_handoff_fixture(schema, "test_run_receipt", receipt):
             return None
+        link = receipt.get("not_run_binding") or receipt.get("check_execution")
+        if not link:
+            return None
+        item = link["acceptance_item_ref"]
+        assignment = source["items"].get(item)
+        if not assignment or item in proven or item in skipped:
+            return None
+        owner = assignment["worknode_ref"]
         if "not_run_binding" in receipt:
-            link = receipt["not_run_binding"]
-            item = link["acceptance_item_ref"]
-            if item not in skipped or item in present:
+            if not verified_exception_receipt(receipt, assignment, source, nodes[owner], builds.get(owner)):
                 return None
-            expected = source["items"][item]["binding"]
-            if (link["worknode_ref"] != node or any(link[k] != expected[k] for k in ("check_id", "not_run_ref", "blocker_ref"))
-                    or link["not_run_ref"] not in receipt["evidence_refs"] or receipt["status"] != "blocked"
-                    or PRACTICES.receipt_binding_errors(receipt, request, blocked=True)
-                    or not PRACTICES.recorded_receipt(builds[node], receipt)
-                    or receipt["target_ref"] != builds[node]["target_ref"]):
-                return None
-            present.add(item)
+            skipped[item] = assignment["binding"]["testing_policy_override_ref"]
         else:
             if validate_bound_run(schema, requests, source, receipt, approval, builds, driver_events=driver_events):
                 return None
-            execution = receipt["check_execution"]
-            item = execution["acceptance_item_ref"]
-            if execution["worknode_ref"] != node or item in proven:
-                return None
             proven.add(item)
-        current.append((node, receipt))
-    if not required <= proven or present != set(skipped):
+        current.append((owner, receipt))
+    disposition = "completed_with_approved_verification_exception"
+    outcomes = exception_outcomes(nodes, source, builds, proven, skipped, disposition)
+    if node not in outcomes["units"]:
         return None
     try:
         views = PRACTICES.project_statuses(source, current)
     except ValueError:
         return None
-    disposition = "completed_with_approved_verification_exception"
-    feature = request["unit_stage_card"]["feature_ref"]
-    journey = source["features"][feature]["journey_item_ref"]
-    group = [key for key, unit in source["units"].items() if unit["unit_stage_card"]["feature_ref"] == feature]
-    complete = all(PRACTICES.completed_build(builds.get(key), key)
-                   and not PRACTICES.elapsed_edges(nodes, [key], builds, builds[key]["completion"]["sequence"])
-                   for key in group)
-    finished = complete and (journey is None or journey in proven or journey in skipped)
-    feature_result = disposition if finished else None
-    summary_result = feature_result if len(source["features"]) == 1 else None
-    outcomes = {"units": {node: disposition}, "features": {feature: feature_result}, "summary": summary_result}
     for row in views["summary"]:
-        if row.get("item_ref") in skipped:
+        if row.get("item_ref") in skipped and row["worknode_ref"] in outcomes["units"]:
             row["completion_disposition"] = disposition
     return {"disposition": disposition, "not_run": skipped, "proven": sorted(proven),
             "views": views, "completion": outcomes}
