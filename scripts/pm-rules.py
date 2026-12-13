@@ -13,7 +13,7 @@ ADAPTERS = {"claude": ".claude/CLAUDE.md", "cursor": ".cursorrules"}
 LANDING_BYTES = 20379
 LANDING_END = b"<!-- pm-landing: end -->\n"
 PINS = {
-    "starter": "0d22b7dd3085ee5987b24eda2d6692cd114feb4c44041e28dc3f1d75480dba72",
+    "starter": "da34fa6d980f6c6350df2c1add226b96871c4ad06bd12ab9a728fd3a594d4ca1",
     "author": "1881581b707ce12d38e978d926413f4454a8721726f61f32590b276aa694fb65",
     "browser": "b3e1b964b15b2360e67baebe386cf8feaf22ba39db9765f444721fe97f282869",
     "ledger": "3cc681e8649dd22a79a851a61a779fce58839024352f36118b344b2cf1303234",

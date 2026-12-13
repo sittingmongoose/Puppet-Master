@@ -1702,6 +1702,11 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
             visible = "\n".join(shown)
             self.assertIn("Check visible START and END lines", visible)
             self.assertIn("After a context summary, reread the guides needed for the current task", visible)
+            safety = re.findall(r"^## Safety\n.*?(?=^#{1,2} |\Z)", visible, re.M | re.S)
+            self.assertEqual(len(safety), 1, f"{path}#section=Safety")
+            self.assertEqual(sha256(safety[0].rstrip().encode()).hexdigest(),
+                             "38380b5a2834d1a384286618ea880756f4f9a37f0b8026a0b1d297aa08b54fb2",
+                             f"{path} lost the audited AGENTS.md#section=Safety text")
             self.assertIn("## Scope", visible)
             self.assertIn("## Task routes", visible)
             self.assertIn("Changes to `AGENTS.md`, `.cursorrules`, `.claude/**`, `.cursor/**` or `.gitignore` require explicit request", visible)

@@ -15,7 +15,10 @@ Start with `Plans/00-plans-index.md` navigation for canon decisions. Skip Plans 
 
 ## Scope
 
-Work only in `Plans/**`, `Concepts/**`, `scripts/**`, compact `reports/**` and the `tests/fixtures/**` entries and test files individually allowed by `.gitignore`. Concepts include `Concepts/chat-assistant-concepts/**` and `Concepts/settings-redesign-concepts/Opus 5/**`. Changes to `AGENTS.md`, `.cursorrules`, `.claude/**`, `.cursor/**` or `.gitignore` require explicit request. Exclude application code, installers and runtime configs, including `puppet-master-rs/**`. Keep raw captures, run workspaces, scratch and experiments outside the repository as `author` directs. The desktop rebuild targets Rust + Slint. Do not recreate the removed Rust/Iced app without an explicit change of scope.
+Work only in `Plans/**`, `Concepts/**`, `scripts/**`, compact `reports/**` and the `tests/fixtures/**` entries and test files individually allowed by `.gitignore`. Concepts include `Concepts/chat-assistant-concepts/**` and `Concepts/settings-redesign-concepts/Opus 5/**`. Changes to `AGENTS.md`, `.cursorrules`, `.claude/**`, `.cursor/**` or `.gitignore` require explicit request. Exclude application code, installers and runtime configs, including `puppet-master-rs/**`. Keep raw captures, run workspaces, scratch and experiments outside the repository as `author` directs. The desktop rebuild replaces the removed Rust/Iced app with Rust + Slint.
+
+## Safety
+Do not add secrets or local machine state. Do not recreate the removed legacy Iced app unless explicitly asked.
 
 ## Sparse checkout
 
