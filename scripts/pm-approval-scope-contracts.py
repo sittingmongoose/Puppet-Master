@@ -7148,6 +7148,10 @@ def tamper_text(tamper):
     return json.dumps(sorted(tamper), separators=(",", ":"))
 
 
+def join_reader(join):
+    return "operation read by owner join" + (" when " + join["when"] if "when" in join else "")
+
+
 def reader_outcomes(registry, inventory, root, row, tier, vector, measure=None, tamper=None):
     measure = route_outcome if measure is None else measure
     tamper = tamper or {}
@@ -7187,8 +7191,7 @@ def reader_outcomes(registry, inventory, root, row, tier, vector, measure=None, 
                 presented = tamper["join"](join, presented, full)
             if "receipt" in tamper and "receipt" in join:
                 joined = tamper["receipt"](copy.deepcopy(joined), join, presented)
-            reader = "operation read by owner join" + (" when " + join["when"] if "when" in join else "")
-            out[reader] = measure(lambda join=join, presented=presented, joined=joined: recover_by_join(
+            out[join_reader(join)] = measure(lambda join=join, presented=presented, joined=joined: recover_by_join(
                 registry, family, inventory, joined, row, tier, full["s"], join, presented))
         if row["id"] == "AS-EC-30":
             fields = admission_fields(vector["subject"])
@@ -9513,8 +9516,15 @@ def reader_routes(fx, root, registry):
         if not registration_active(inventory, row["id"]):
             continue
         for tier, vector in fx["companion_vectors"][row["id"]].items():
-            for reader, result in sorted(reader_outcomes(registry, inventory, root, row, tier, vector, measure=reached).items()):
+            outcomes = reader_outcomes(registry, inventory, root, row, tier, vector, measure=reached)
+            for reader, result in sorted(outcomes.items()):
                 routes.append((row["id"] + " " + tier, reader, result))
+            if tier_partition(row, tier)["snapshot"] != OPERATION_SNAPSHOT:
+                continue
+            for join in registered_joins(inventory["operation_owners"][row["id"]]):
+                if join_reader(join) not in outcomes:
+                    selected = reader_outcomes(registry, inventory, root, row, tier, join_vector(vector, join), measure=reached)
+                    routes.append((row["id"] + " " + tier + " target action " + join["action"], join_reader(join), selected[join_reader(join)]))
     routes += [("special", reader, result) for reader, result in sorted(special_routes(fx, root, registry, reached).items())]
     return routes
 
@@ -9539,6 +9549,10 @@ def check_reader_routes(report, fx, root):
     reached_families = {prefix for prefix, _ in READER_VALIDATORS for _, reader, _ in routes
                         if reader == prefix or reader.startswith(prefix)}
     report.equal(sorted(families - reached_families), [], "route every reader family is exercised")
+    inventory = fx["evidence_companions"]
+    joins = {join_reader(join) for name, declared in inventory["operation_owners"].items()
+             if registration_active(inventory, name) for join in registered_joins(declared)}
+    report.equal(sorted(joins - {reader for _, reader, _ in routes}), [], "route every registered owner join is exercised")
     names = {name for _, _, (_, reached_names) in routes for name in reached_names}
     report.equal(sorted(set(SHARED_VALIDATOR_HOMES) - names), [], "route every shared reader validator is reached by some reader")
     report.equal(sorted(SHARED_VALIDATOR_NAMES - set(SHARED_VALIDATOR_HOMES) - WRITER_VALIDATORS), [],
