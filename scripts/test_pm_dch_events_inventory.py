@@ -1,3 +1,4 @@
+import ast
 import copy
 import importlib.util
 import json
@@ -36,6 +37,7 @@ REQUIRES = "requires a date-time validator"
 TEMP_ROOT_ENV = "PM_KIT_TEMP_ROOT"
 TEMP_ROOT_DEFAULT = Path.home() / ".cache" / "pm-worknode-temp"
 TEMP_TREES_BYTES = 9 * 1024 ** 3
+CHECKOUT_WORKERS = min(16, os.cpu_count() or 1)
 
 
 def pinned_commit(ref):
@@ -169,16 +171,24 @@ class DchInventoryTests(unittest.TestCase):
         self.assertEqual(module.validate_inventory(inventory, root), [])
 
     @classmethod
+    def _checkout_argv(cls, name, ref):
+        ref = pinned_commit(ref)
+        return ["git", "-c", "safe.directory=" + str(REPO), "-c", "checkout.workers=" + str(CHECKOUT_WORKERS),
+                "-C", str(REPO), "worktree", "add", "--detach", str(cls.scratch / name), ref]
+
+    @classmethod
     def _checkout(cls, name, ref=None):
         ref = pinned_commit(ref)
+        argv = cls._checkout_argv(name, ref)
         cls.checkout_names = getattr(cls, "checkout_names", [])
         cls.checkout_names.append(name)
         cls.checkout_argvs = getattr(cls, "checkout_argvs", {})
         cls.checkout_argvs[name] = ref
+        cls.git_argv = argv
+        cls.git_argvs = getattr(cls, "git_argvs", {})
+        cls.git_argvs[name] = argv
         dest = cls.scratch / name
-        subprocess.run(["git", "-c", "safe.directory=" + str(REPO), "-C", str(REPO),
-                        "worktree", "add", "--detach", str(dest), ref],
-                       check=True, capture_output=True, text=True, timeout=600)
+        subprocess.run(argv, check=True, capture_output=True, text=True, timeout=600)
         cls.addClassCleanup(subprocess.run, ["git", "-c", "safe.directory=" + str(REPO), "-C", str(REPO),
                                              "worktree", "remove", "--force", str(dest)],
                             capture_output=True, timeout=300)
@@ -396,6 +406,64 @@ class DchInventoryTests(unittest.TestCase):
     def test_a_commit_still_builds_the_tree(self):
         self.assertEqual(BASE, self.checkout_argvs["tree"])
         self.assertEqual(BASE, self._head(self.root))
+
+    def test_the_tree_checkout_asks_for_parallel_workers(self):
+        self.assertIn("checkout.workers=" + str(min(16, os.cpu_count() or 1)), self.git_argvs["tree"])
+        self.assertGreaterEqual(CHECKOUT_WORKERS, 2)
+        self.assertLessEqual(CHECKOUT_WORKERS, 16)
+        self.assertLessEqual(CHECKOUT_WORKERS, os.cpu_count() or 1)
+
+    def test_every_tree_this_suite_builds_asks_for_parallel_workers(self):
+        for name, ref in (("batch", BATCH), ("tree", BASE), ("second", BASE)):
+            argv = self._checkout_argv(name, ref)
+            self.assertIn("checkout.workers=" + str(CHECKOUT_WORKERS), argv, name)
+            self.assertEqual(str(REPO), argv[argv.index("-C") + 1], name)
+            self.assertEqual(str(self.scratch / name), argv[argv.index("--detach") + 1], name)
+            self.assertEqual(ref, argv[-1], name)
+
+    def test_the_argv_builder_refuses_a_moving_ref_without_building(self):
+        for ref in ("main", "origin/main", "", "HEAD~1", "@"):
+            with self.assertRaises(ValueError, msg=ref):
+                self._checkout_argv("moving", ref)
+            self.assertFalse((self.scratch / "moving").exists(), ref)
+
+
+class SuiteTreeWorkers(unittest.TestCase):
+    SUITES = sorted(SCRIPTS.glob("test_pm_dch_*.py")) + [REPO / "tests" / "test_pm_ea_admission_mode.py"]
+
+    @staticmethod
+    def _tree_argvs(path):
+        found = []
+        for node in ast.walk(ast.parse(path.read_text())):
+            if not isinstance(node, ast.List):
+                continue
+            strings = [n.value for element in node.elts for n in ast.walk(element)
+                       if isinstance(n, ast.Constant) and type(n.value) is str]
+            if "git" in strings and "worktree" in strings and "add" in strings:
+                names = [n.id for element in node.elts for n in ast.walk(element) if isinstance(n, ast.Name)]
+                found.append((strings, names))
+        return found
+
+    @staticmethod
+    def _workers_constant(path):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "CHECKOUT_WORKERS"
+                                                    for target in node.targets):
+                return ast.unparse(node.value)
+        return None
+
+    def test_every_suite_tree_build_asks_for_parallel_workers(self):
+        suites = {path.name: path for path in self.SUITES}
+        found = {name: self._tree_argvs(path) for name, path in suites.items()}
+        self.assertTrue(found["test_pm_dch_events_inventory.py"])
+        self.assertTrue(found["test_pm_dch_checkpoint_physical_first.py"])
+        for name, argvs in found.items():
+            if not argvs:
+                continue
+            self.assertEqual("min(16, os.cpu_count() or 1)", self._workers_constant(suites[name]), name)
+            for strings, names in argvs:
+                self.assertTrue(any(s.startswith("checkout.workers=") for s in strings), (name, strings))
+                self.assertIn("CHECKOUT_WORKERS", names, (name, strings))
 
 
 def landing_inventory():
