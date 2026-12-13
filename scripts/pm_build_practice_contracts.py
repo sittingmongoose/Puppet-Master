@@ -141,6 +141,9 @@ def request_errors(request: Record) -> list[str]:
         if duplicates(part["observation_id"] for part in parts):
             errors.append(f"{item} duplicate observation ID")
         for observation in parts:
+            for requirement in observation.get("requirements", []):
+                if binding.get(requirement) is not True:
+                    errors.append(f"{item} unbound {requirement} on {observation['observation_id']}")
             for field, allowed in (
                 ("test_id", test_ids),
                 ("completion_command", binding["completion_commands"]),
@@ -186,10 +189,11 @@ def roster_errors(source: Record, request: Record) -> list[str]:
     if not isinstance(profile, dict) or not isinstance(coverage, dict):
         return [f"{node} missing approved test profile or criterion mapping"]
     ids = request["source_acceptance_unit_ids"]
-    if set(ids) != set(coverage) or duplicates(ids):
+    if set(ids) != set(coverage) or not all(map(filled, ids)) or duplicates(ids):
         return [f"{node} criteria differ from the accepted source"]
     assigned = {k: v for k, v in source["items"].items() if v.get("worknode_ref") == node}
     covered = set()
+    deferred = set()
     rules = set(card["rule_fixture_refs"]) | set(card.get("reused_oracle_refs", []))
     for criterion, mapping in coverage.items():
         if not isinstance(mapping, dict) or not mapping or not set(mapping) <= {"item_refs", "rule_refs", "deferral_ref"}:
@@ -204,12 +208,18 @@ def roster_errors(source: Record, request: Record) -> list[str]:
             return [f"{node} unresolved deferral for {criterion}"]
         if not (items or tests or blocked) or not set(tests) <= rules:
             return [f"{node} incomplete criterion binding for {criterion}"]
+        if blocked:
+            deferred.add(blocked)
         covered.update(items)
+    supplied = {ref for ref in request.get("blocker_refs", []) if ref.lower().startswith("dac-")}
+    if supplied != deferred:
+        return [f"{node} deferral blockers differ from accepted lineage"]
     if set(assigned) != covered:
         return [f"{node} live acceptance items differ from frozen lineage"]
     expected = deepcopy(profile)
     lists = ("generated_test_ids", "reused_test_ids", "completion_commands", "expected_artifacts")
-    if any(not isinstance(expected.get(k), list) or not all(map(filled, expected[k])) for k in lists):
+    required = (*lists, "required_harnesses", "required_capability_refs")
+    if any(not isinstance(expected.get(k), list) or not all(map(filled, expected[k])) for k in required):
         return [f"{node} incomplete approved test profile"]
     expected["generated_test_ids"].extend(card["rule_fixture_refs"])
     expected["reused_test_ids"].extend(card.get("reused_oracle_refs", []))
@@ -321,7 +331,8 @@ def assignment_errors(requests: list[Record], source: Record, phases: list[str])
         frozen = roster[node]
         if card["plan_snapshot_ref"] != source["plan_snapshot_ref"]:
             errors.append(f"{node} wrong plan snapshot")
-        for field in ("unit_stage_card", "feature_folder", "source_plan_unit_ids", "source_acceptance_unit_ids", "ordering"):
+        for field in ("unit_stage_card", "feature_folder", "source_plan_unit_ids", "source_acceptance_unit_ids",
+                      "acceptance_criteria", "validator_candidates", "ordering"):
             if request[field] != frozen.get(field):
                 errors.append(f"{node} changed {field}")
         if not set(request["ordering"]["depends_on"]).issubset(request["dependency_refs"]):
@@ -473,7 +484,14 @@ def completed_build(build: Any, node: str) -> bool:
             and build["final_sequence"] < record["sequence"])
 
 
-def driver_ready(driver: Record, node: str, accepted: Record, builds: Record, nodes: dict[str, Record]) -> bool:
+def recorded_driver(events: Record | None, owner: str, proof: Record) -> bool:
+    records = events.get(owner) if isinstance(events, dict) else None
+    event = records.get(proof["proof_ref"]) if isinstance(records, dict) else None
+    return isinstance(event, dict) and digest(event) == digest(proof)
+
+
+def driver_ready(driver: Record, node: str, accepted: Record, builds: Record, nodes: dict[str, Record],
+                 events: Record | None, validate_driver_run, receipt: Record) -> bool:
     kind = driver["kind"]
     if kind == "not_applicable" or (kind == "driver_unit" and accepted.get("item_ref") in driver["proof_item_refs"]):
         return "driver_proof_ref" in accepted and accepted["driver_proof_ref"] is None
@@ -492,10 +510,29 @@ def driver_ready(driver: Record, node: str, accepted: Record, builds: Record, no
         return False
     if kind == "proven":
         return record["proof_ref"] == driver["proof_ref"]
-    return (completed_build(build, owner) and record.get("build_ref") == build["build_ref"]
+    if not (completed_build(build, owner) and record.get("build_ref") == build["build_ref"]
             and driver_roster(record, nodes[owner]["unit_stage_card"]["driver"])
             and build["final_sequence"] < record["sequence"] <= build["completion"]["sequence"]
-            < accepted["accepted_sequence"])
+            < accepted["accepted_sequence"] and recorded_driver(events, owner, record)):
+        return False
+    runs = build.get("driver_runs")
+    if validate_driver_run is None or not isinstance(runs, dict) or receipt["receipt_id"] in record["receipt_refs"].values():
+        return False
+    seen = {receipt["test_run_id"]}
+    for item, reference in record["receipt_refs"].items():
+        row = runs.get(reference)
+        if not isinstance(row, dict) or not isinstance(row.get("receipt"), dict):
+            return False
+        run = row["receipt"]
+        execution = run.get("check_execution")
+        if (run.get("receipt_id") != reference or not isinstance(execution, dict)
+                or execution.get("worknode_ref") != owner or execution.get("acceptance_item_ref") != item
+                or not sequence(execution.get("replay_sequence")) or execution["replay_sequence"] > record["sequence"]
+                or ("no_prior_build_ref" in execution) != (record.get("first_build") is True)
+                or validate_driver_run(run, row.get("acceptance")) or run["test_run_id"] in seen):
+            return False
+        seen.add(run["test_run_id"])
+    return True
 
 
 def elapsed_edges(nodes: dict[str, Record], keys: list[str], builds: Record, end: int, *, ordinary=False) -> list[str]:
@@ -579,9 +616,7 @@ def first_driver_proven(events: Record | None, card: Record, build: Record, fina
     if not isinstance(proof, dict) or not filled(proof.get("proof_ref")) or not isinstance(events, dict):
         return False
     driver = card["driver"]
-    records = events.get(card["worknode_ref"])
-    event = records.get(proof["proof_ref"]) if isinstance(records, dict) else None
-    if not isinstance(event, dict) or digest(event) != digest(proof):
+    if not recorded_driver(events, card["worknode_ref"], proof):
         return False
     return (proof.get("passed") is True and proof.get("command") == driver["command"]
             and proof.get("build_ref") == build["build_ref"] and proof.get("first_build") is True
@@ -714,7 +749,8 @@ def approval_errors(accepted: Record, entry: Record, assignment: Record, build: 
 
 
 def build_errors(card: Record, siblings: list[str], execution: Record, accepted: Record, builds: Record,
-                 nodes: dict[str, Record], receipt: Record, entry: Record, assignment: Record, validate_receipt) -> list[str]:
+                 nodes: dict[str, Record], receipt: Record, entry: Record, assignment: Record, validate_receipt,
+                 driver_events, validate_driver_run) -> list[str]:
     node = card["worknode_ref"]
     item = execution["acceptance_item_ref"]
     driver = card["driver"]
@@ -728,7 +764,7 @@ def build_errors(card: Record, siblings: list[str], execution: Record, accepted:
     chain = approval_chain(accepted)
     if not chain or not sequence(chain[0].get("accepted_sequence")):
         return [f"{item} missing original acceptance"]
-    if not driver_ready(driver, node, chain[0], builds, nodes):
+    if not driver_ready(driver, node, chain[0], builds, nodes, driver_events, validate_driver_run, receipt):
         return [f"{item} missing prior driver proof"]
     build = builds[node]
     if accepted.get("baseline_ref") != build["baseline_ref"]:
@@ -770,7 +806,15 @@ def build_errors(card: Record, siblings: list[str], execution: Record, accepted:
     return approval_errors(accepted, entry, assignment, build, driver, builders, start, receipt, validate_receipt)
 
 
-def receipt_binding_errors(receipt: Record, request: Record, *, blocked=False) -> list[str]:
+def applicable_requirements(binding: Record, entry: Record) -> set[str]:
+    allocated = {flag for row in binding["check_entries"] if "not_run_ref" not in row
+                 for part in observations(row) for flag in part.get("requirements", [])}
+    here = {flag for part in observations(entry) for flag in part.get("requirements", [])}
+    flags = {"browser_session_required", "emulator_required", "visual_evidence_required"}
+    return here | {flag for flag in flags - allocated if binding[flag]}
+
+
+def receipt_binding_errors(receipt: Record, request: Record, *, entry=None, blocked=False) -> list[str]:
     errors = []
     handoff = receipt["handoff"]
     binding = request["test_binding"]
@@ -785,19 +829,23 @@ def receipt_binding_errors(receipt: Record, request: Record, *, blocked=False) -
         if any(receipt[k] for k in ("passed_count", "failed_count", "error_count", "skipped_count", "failure_refs")):
             errors.append("blocked receipt has test results")
         return errors
+    if not entry:
+        return errors + ["missing approved observation binding"]
+    requirements = applicable_requirements(binding, entry)
     surface = receipt["automation_surface"]
-    if binding["browser_session_required"] and surface not in ("browser", "mixed"):
+    if "browser_session_required" in requirements and surface not in ("browser", "mixed"):
         errors.append("browser session required")
-    if binding["emulator_required"] and surface not in ("mobile_device", "mixed"):
+    if "emulator_required" in requirements and surface not in ("mobile_device", "mixed"):
         errors.append("emulator required")
     visuals = receipt["visual_evidence_refs"]
-    if binding["visual_evidence_required"] and (not visuals or not all(map(filled, visuals))):
+    if "visual_evidence_required" in requirements and (not visuals or not all(map(filled, visuals))):
         errors.append("missing visual evidence")
     return errors
 
 
 def proof_errors(receipt: Record, request: Record, entry: Record, accepted: Record, builds: Record,
-                 nodes: dict[str, Record], assignment: Record, validate_receipt, *, driver_events: Record | None = None) -> list[str]:
+                 nodes: dict[str, Record], assignment: Record, validate_receipt, *, driver_events: Record | None = None,
+                 validate_driver_run=None) -> list[str]:
     item = entry["acceptance_item_ref"]
     execution = receipt.get("check_execution")
     if "not_run_ref" in entry or not execution or receipt.get("status") != "passed":
@@ -812,7 +860,7 @@ def proof_errors(receipt: Record, request: Record, entry: Record, accepted: Reco
     if not isinstance(accepted, dict) or not isinstance(builds, dict):
         return [f"{item} incomplete acceptance or build record"]
     if not all(filled(accepted.get(k)) for k in ("writer_session_ref", "reviewer_session_ref", "accepted_check_ref",
-                                                 "worknode_ref", "item_ref", "baseline_ref", "plan_snapshot_ref")):
+                                                 "worknode_ref", "item_ref", "baseline_ref", "plan_snapshot_ref", "test_strategy_ref")):
         return [f"{item} missing acceptance authority"]
     sessions = (accepted["writer_session_ref"], accepted["reviewer_session_ref"])
     if sessions[0] == sessions[1] or accepted.get("accepted") is not True:
@@ -827,7 +875,7 @@ def proof_errors(receipt: Record, request: Record, entry: Record, accepted: Reco
         errors.append(f"{item} stale accepted proof digest")
     if accepted.get("plan_snapshot_ref") != card["plan_snapshot_ref"] or accepted.get("worknode_ref") != node or accepted.get("item_ref") != item:
         errors.append(f"{item} wrong acceptance identity")
-    errors.extend(receipt_binding_errors(receipt, request))
+    errors.extend(receipt_binding_errors(receipt, request, entry=entry))
     for field in ("test_strategy_ref", "automation_surface", "test_level", "test_case_refs", "generated_test_ids", "reused_test_ids"):
         if accepted.get(field) != receipt[field]:
             errors.append(f"{item} execution differs from accepted {field}")
@@ -842,7 +890,7 @@ def proof_errors(receipt: Record, request: Record, entry: Record, accepted: Reco
     if errors:
         return errors
     order_errors = build_errors(card, siblings, execution, accepted, builds, nodes, receipt, entry, assignment,
-                                validate_receipt)
+                                validate_receipt, driver_events, validate_driver_run)
     if order_errors:
         return errors + order_errors
     if "no_prior_build_ref" in accepted and not first_driver_proven(driver_events, card, builds[node], receipt):

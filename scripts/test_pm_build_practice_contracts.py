@@ -381,14 +381,71 @@ class Handoff(unittest.TestCase):
                 target[scope][key] = value
                 self.assertTrue(self.prove())
 
-    def test_driver_built_first_with_independent_completed_proof(self):
+    def record_first_store_proof(self):
+        owner = self.builds["store"]
+        binding = self.source["items"]["save-note"]["binding"]
+        approval = deepcopy(self.approval)
+        approved = V.PRACTICES.digest({"binding": binding, "execution_inputs": approval["execution_inputs"]})
+        common = dict(accepted_check_ref="approval:save", accepted_check_sha256=approved, worknode_ref="store",
+                      prior_receipt_refs=[], no_prior_build_ref="absence:store", driver_proof_ref=None)
+        tests = dict(test_case_refs=["case:put"], generated_test_ids=["test:put"])
+        approval.update(common, **tests, item_ref="save-note", accepted_sequence=4,
+                        binding_sha256=V.PRACTICES.digest(binding))
+        receipt = deepcopy(self.receipt)
+        receipt.update(tests, receipt_id="receipt:save", test_run_id="run:save", target_ref="store-v3",
+                       passed_count=1, verification_command="check notes-put", evidence_refs=["log:put"],
+                       expected_artifacts=["log:put"], log_artifact_refs=["log:put"],
+                       started_at_utc="2025-12-31T23:59:50Z", ended_at_utc="2025-12-31T23:59:52Z")
+        receipt["handoff"].update(receipt="receipt:save", evidence_refs=["log:put"], plan_unit_refs=["notes-store"])
+        run = receipt["check_execution"]
+        del run["review_round_ref"]
+        observed = dict(observation_id="check:save-note", surface="notes put", test_id="test:put",
+                        completion_command="check notes-put", required_artifact="log:put", evidence_refs=["log:put"])
+        run.update(common, check_id="check:save-note", acceptance_item_ref="save-note", build_ref="store-v3",
+                   joined_outputs=[], observations=[observed], replay_sequence=11)
+        owner["no_prior_build"] = dict(ref="absence:store", baseline_ref="baseline-1", sequence=5)
+        owner["executed_receipt_hashes"] = {"run:save": V.PRACTICES.digest(receipt)}
+        owner["driver_runs"] = {"receipt:save": dict(receipt=receipt, acceptance=approval)}
+        proof = owner["driver_proof"]
+        proof.update(first_build=True, sequence=11, build_ref="store-v3", item_refs=["save-note"],
+                     receipt_refs={"save-note": "receipt:save"})
+        self.driver_events["store"] = {proof["proof_ref"]: deepcopy(proof)}
+        return receipt, approval
+
+    def first_store_dependency(self):
         units = self.source["units"]
         units["read"]["unit_stage_card"]["driver"] = {
             "kind": "prerequisite", "command": "notes --local", "driver_request_ref": "store"}
-        units["store"]["unit_stage_card"]["driver"] = {"kind": "driver_unit", "command": "notes --local", "proof_item_refs": ["save-note"]}
+        units["store"]["unit_stage_card"]["driver"] = {
+            "kind": "driver_unit", "command": "notes --local", "proof_item_refs": ["save-note"]}
         self.refresh()
-        self.builds["store"]["driver_proof"].update(sequence=11, build_ref="store-v3", item_refs=["save-note"],
-                                                      receipt_refs={"save-note": "receipt:save"})
+        return self.record_first_store_proof()
+
+    def test_dependency_consumes_the_real_driver_run_and_independent_event(self):
+        run, approval = self.first_store_dependency()
+        self.approval["accepted_sequence"] = 13
+        self.builds["read"]["prior_runs"]["receipt:base-journey"]["sequence"] = 14
+        self.assertEqual(self.prove(), [])
+        build = self.builds["store"]
+        events = self.driver_events.pop("store")
+        self.assertTrue(self.prove())
+        self.driver_events["store"] = events
+        proof = events["probe:3"]
+        for target, field, value in (
+            (proof, "passed", False), (proof, "sequence", 9), (build, "driver_runs", {}),
+            (build, "executed_receipt_hashes", {}), (approval, "accepted", False),
+            (run, "status", "failed"), (run["check_execution"], "acceptance_item_ref", "read-note"),
+        ):
+            old = target[field]
+            target[field] = value
+            self.assertTrue(self.prove(), field)
+            target[field] = old
+        run["check_execution"]["observations"][0]["test_id"] = "test:other"
+        build["executed_receipt_hashes"]["run:save"] = V.PRACTICES.digest(run)
+        self.assertTrue(self.prove())
+
+    def test_driver_built_first_with_independent_completed_proof(self):
+        self.first_store_dependency()
         self.assertTrue(self.prove())
         self.approval["accepted_sequence"] = 13
         self.assertTrue(self.prove())
@@ -848,12 +905,12 @@ class Handoff(unittest.TestCase):
 
     def test_missing_sibling_exception_withholds_feature_and_summary(self):
         save, read = self.with_save_exception(include_read=True)
-        for unit, row in (("store", save), ("read", read)):
-            result = self.aggregate(unit, [row])
-            self.assertIsNotNone(result)
-            self.assertEqual(result["completion"]["units"], {unit: result["disposition"]})
-            self.assertIsNone(result["completion"]["features"]["notes"])
-            self.assertIsNone(result["completion"]["summary"])
+        self.assertIsNone(self.aggregate("read", [read]))
+        result = self.aggregate("store", [save])
+        self.assertEqual(result["completion"]["units"], {"store": result["disposition"]})
+        self.assertIsNone(result["completion"]["features"]["notes"])
+        self.assertIsNone(result["completion"]["summary"])
+        for unit in ("store", "read"):
             joined = self.aggregate(unit, [save, read])
             self.assertIsNotNone(joined)
             self.assertEqual(set(joined["completion"]["units"]), {"read", "store"})
@@ -878,10 +935,15 @@ class Handoff(unittest.TestCase):
         self.assertIsNotNone(self.aggregate("read", [read, save]))
         self.receipt["check_execution"]["review_round_ref"] = "round:stale"
         self.record_run(self.receipt)
-        self.assertIsNone(self.aggregate("store", [save, read]))
+        self.assertTrue(self.prove())
+        partial = self.aggregate("store", [save, read])
+        self.assertEqual(set(partial["completion"]["units"]), {"read", "store"})
+        self.assertEqual(partial["proven"], [])
+        self.assertIsNone(partial["completion"]["features"]["notes"])
+        self.assertIsNone(partial["completion"]["summary"])
+        self.assertEqual(partial["rejected_replays"][0]["item_ref"], "save-and-reopen")
 
-    def test_independent_feature_keeps_its_own_exception_and_replay_requirements(self):
-        save, read = self.with_save_exception(include_read=True)
+    def separate_features(self):
         self.source["features"]["storage"] = {"journey_item_ref": None}
         self.source["units"]["store"]["unit_stage_card"].update(feature_ref="storage")
         self.source["units"]["store"]["feature_folder"]["path"] = "features/storage"
@@ -889,6 +951,15 @@ class Handoff(unittest.TestCase):
         self.receipt["check_execution"]["joined_outputs"] = []
         del self.receipt["check_execution"]["review_round_ref"]
         self.rebind()
+
+    def test_independent_feature_keeps_its_own_exception_and_replay_requirements(self):
+        save, read = self.with_save_exception(include_read=True)
+        self.separate_features()
+        self.assertEqual(self.prove(), [])
+        self.assertIsNone(self.aggregate("read", [read]))
+        self.source["units"]["read"]["ordering"].update(depends_on=[], required_before_completion=[])
+        self.source["units"]["store"]["ordering"]["unblocks"] = []
+        self.refresh()
         self.assertEqual(self.prove(), [])
         storage = self.aggregate("store", [save], replay=False)
         outcome = storage["disposition"]
@@ -1126,6 +1197,7 @@ class Handoff(unittest.TestCase):
         for field in ("error_count", "skipped_count", "failed_count", "passed_count", "failure_refs"):
             invalid = deepcopy(records)
             invalid[1][field] = ["failure:1"] if field == "failure_refs" else 1
+            self.assertTrue(V.validate_handoff_fixture(SCHEMA, "test_run_receipt", invalid[1]), field)
             self.assertIsNone(self.project_unexecuted(invalid), field)
         for field, wrong in (("row_id", "H-001"), ("schema_payload", ["worknode_request"]),
                              ("plan_unit_refs", ["other-unit"])):
@@ -1305,6 +1377,136 @@ class Handoff(unittest.TestCase):
         self.setUp()
         self.read["model_routing"]["source_plan_unit_ids"] = ["notes-store"]
         self.assertTrue(self.check_batch())
+
+    def test_mixed_deferral_keeps_live_criteria_and_validators(self):
+        unit = self.source["units"]["read"]
+        unit["source_acceptance_unit_ids"].append("future")
+        self.source["criteria"]["read"]["future"] = {"deferral_ref": "dac-future"}
+        self.refresh()
+        self.read.update(status="blocked", blocker_refs=["dac-future"])
+        self.assertEqual(self.check_batch(), [])
+        for key in ("acceptance_criteria", "validator_candidates"):
+            for altered in ([], ["unrelated"]):
+                self.read[key] = altered
+                self.assertTrue(self.check_batch(), key)
+                self.read[key] = list(unit[key])
+        self.read["blocker_refs"].append("dac-copy")
+        self.assertTrue(self.check_batch())
+
+    def test_unregistered_deferrals_and_empty_secondary_references_are_refused(self):
+        for ref in ("dac-unregistered", "dac-", "dac-x\n", "DAC-x", " ", " cap"):
+            self.setUp()
+            self.read.update(status="blocked", blocker_refs=[ref])
+            self.assertTrue(self.check_batch(), ref)
+        for key in ("required_capability_refs", "required_harnesses"):
+            self.setUp()
+            self.source["binding_profiles"]["read"][key] = [" "]
+            self.refresh()
+            self.assertTrue(self.check_batch(), key)
+        self.setUp()
+        self.source["units"]["read"]["source_acceptance_unit_ids"][0] = "  "
+        mapping = self.source["criteria"]["read"]
+        mapping["  "] = mapping.pop("read-note")
+        self.refresh()
+        self.assertTrue(self.check_batch())
+
+    def test_rule_fixture_is_the_only_proof_for_a_rule_only_unit(self):
+        del self.source["items"]["save-note"]
+        self.source["criteria"]["store"]["save-note"] = {"rule_refs": ["rule:scope"]}
+        self.source["binding_profiles"]["store"].update(completion_commands=["check scope"],
+                                                           expected_artifacts=["log:scope"])
+        self.refresh()
+        self.assertEqual(self.store["test_binding"]["check_entries"], [])
+        self.assertEqual(self.check_batch(), [])
+        for field in ("completion_commands", "expected_artifacts", "generated_test_ids"):
+            self.refresh()
+            self.store["test_binding"][field] = []
+            self.assertTrue(self.check_batch(), field)
+        self.source["units"]["store"]["unit_stage_card"]["rule_fixture_refs"] = []
+        self.refresh()
+        self.assertTrue(self.check_batch())
+
+    def test_mixed_surface_unit_enforces_only_the_approved_observations(self):
+        unit = self.source["units"]["read"]
+        unit["unit_stage_card"]["recording_recipe_ref"] = "recording:sample"
+        profile = self.source["binding_profiles"]["read"]
+        profile.update(browser_session_required=True, visual_evidence_required=True)
+        profile["required_harnesses"].append("browser")
+        sample = self.source["items"]["read-note"]["binding"]
+        flags = ["browser_session_required", "visual_evidence_required"]
+        sample.update(surface="browser", action="Open the sample through the notes screen.", requirements=flags)
+        self.refresh()
+        self.assertEqual(self.prove(), [])
+        self.read["test_binding"]["browser_session_required"] = False
+        self.assertTrue(self.check_batch())
+        self.refresh()
+        self.assertTrue(V.PRACTICES.receipt_binding_errors(self.receipt, self.read, entry=sample))
+        browser = dict(self.receipt, automation_surface="browser", visual_evidence_refs=["image:sample"])
+        self.assertEqual(V.PRACTICES.receipt_binding_errors(browser, self.read, entry=sample), [])
+        extra = self.source["items"]["save-and-reopen"]["binding"]["additional_observations"][0]
+        extra["requirements"] = ["visual_evidence_required"]
+        self.rebind()
+        self.assertTrue(self.prove())
+        profile["visual_evidence_required"] = False
+        self.refresh()
+        self.assertTrue(self.check_batch())
+
+    def test_mandatory_receipt_references_are_trimmed(self):
+        for field in ("expected_artifacts", "test_case_refs", "evidence_refs", "visual_evidence_refs"):
+            self.setUp()
+            self.receipt[field].append("  ")
+            self.assertTrue(self.receipt_issues(), field)
+        self.setUp()
+        self.receipt["test_strategy_ref"] = " "
+        self.assertTrue(self.receipt_issues())
+
+    def test_approved_split_journey_does_not_delay_its_unit(self):
+        read, journey = self.approved_non_execution()
+        result = self.project_unexecuted([read])
+        self.assertEqual(result["completion"]["units"], {"read": result["disposition"]})
+        self.assertIsNone(result["completion"]["features"]["notes"])
+        self.assertIsNone(result["completion"]["summary"])
+        self.assertEqual(result["views"]["units"]["read"][0]["completion_scope"], "unit")
+        full = self.project_unexecuted([read, journey])
+        self.assertEqual(full["completion"]["summary"], result["disposition"])
+
+    def test_exception_only_on_split_journey_leaves_ordinary_owner_unchanged(self):
+        original = deepcopy(self.source["items"]["read-note"])
+        _, journey = self.approved_non_execution()
+        self.source["items"]["read-note"] = original
+        del self.source["testing_policy_overrides"]["exception:read"]
+        self.refresh()
+        self.assertIsNone(self.project_unexecuted([]))
+        result = self.project_unexecuted([journey])
+        self.assertEqual(result["completion"]["units"], {})
+        self.assertEqual(result["completion"]["features"]["notes"], result["disposition"])
+        self.assertEqual(result["completion"]["summary"], result["disposition"])
+        row, = result["views"]["summary"]
+        self.assertEqual((row["status"], row["terminal"], row["completion_scope"]), ("blocked", False, "feature"))
+
+    def test_unaffected_merged_journey_counts_through_ordinary_completion(self):
+        save, _ = self.with_save_exception()
+        self.separate_features()
+        result = self.aggregate("store", [save], replay=False)
+        self.assertEqual(result["completion"]["features"], {"storage": result["disposition"]})
+        self.assertEqual(result["completion"]["summary"], result["disposition"])
+        del self.builds["read"]["completion"]
+        self.assertIsNone(self.aggregate("store", [save], replay=False)["completion"]["summary"])
+
+    def test_indirect_dependent_waits_for_prerequisite_evidence(self):
+        self.three_units()
+        save, read = self.with_save_exception(include_read=True)
+        self.assertIsNone(self.aggregate("read", [read]))
+        self.assertIsNotNone(self.aggregate("read", [save, read]))
+        extra = deepcopy(self.source["items"]["middle-note"])
+        extra.update(worknode_ref="store", test_cases={"test:extra": "case:extra"})
+        extra["binding"].update(check_id="check:extra", acceptance_item_ref="extra",
+                                approved_item_ref="pack:save-v3/extra", test_id="test:extra")
+        self.source["items"]["extra"] = extra
+        self.source["criteria"]["store"]["save-note"]["item_refs"].append("extra")
+        self.refresh()
+        self.assertEqual(self.check_batch(), [])
+        self.assertIsNone(self.aggregate("read", [save, read]))
 
 
 if __name__ == "__main__":

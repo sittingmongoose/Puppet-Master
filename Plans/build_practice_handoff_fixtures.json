@@ -62,7 +62,13 @@
           "parallel_group_id": null,
           "scheduler_lane": "serial",
           "ordering_reason": "Read needs the saved file."
-        }
+        },
+        "acceptance_criteria": [
+          "A newly saved note can be exported with its original bytes."
+        ],
+        "validator_candidates": [
+          "check notes-put"
+        ]
       },
       "read": {
         "source_plan_unit_ids": [
@@ -126,7 +132,16 @@
           "parallel_group_id": null,
           "scheduler_lane": "serial",
           "ordering_reason": "Finish the feature after store."
-        }
+        },
+        "acceptance_criteria": [
+          "Reading the sample returns the saved text.",
+          "Saving and reopening through the feature returns the entered value."
+        ],
+        "validator_candidates": [
+          "check notes-show",
+          "check notes-journey",
+          "check notes-export"
+        ]
       }
     },
     "items": {
@@ -306,12 +321,6 @@
     ],
     "write_set_candidates": [
       "features/notes"
-    ],
-    "acceptance_criteria": [
-      "The observed note equals the input."
-    ],
-    "validator_candidates": [
-      "command driver"
     ],
     "dependency_refs": [],
     "work_type": "backend",

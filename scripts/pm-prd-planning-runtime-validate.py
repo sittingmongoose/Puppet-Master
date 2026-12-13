@@ -597,7 +597,14 @@ def validate_binding_set(schema, requests, source):
 
 def validate_bound_run(schema, requests, source, receipt, acceptance, builds, *, driver_events=None):
     errors = validate_binding_set(schema, requests, source)
-    errors.extend(validate_handoff_fixture(schema, "test_run_receipt", receipt))
+    if errors:
+        return errors
+    nodes = {r["unit_stage_card"]["worknode_ref"]: r for r in requests}
+    return validate_recorded_run(schema, nodes, source, receipt, acceptance, builds, driver_events)
+
+
+def validate_recorded_run(schema, nodes, source, receipt, acceptance, builds, driver_events):
+    errors = validate_handoff_fixture(schema, "test_run_receipt", receipt)
     if errors:
         return errors
     execution = receipt.get("check_execution")
@@ -606,7 +613,6 @@ def validate_bound_run(schema, requests, source, receipt, acceptance, builds, *,
     item = source["items"].get(execution["acceptance_item_ref"])
     if item is None:
         return ["unknown executed item"]
-    nodes = {r["unit_stage_card"]["worknode_ref"]: r for r in requests}
     owner = nodes[item["worknode_ref"]]
 
     for revision in PRACTICES.approval_chain(acceptance):
@@ -619,10 +625,13 @@ def validate_bound_run(schema, requests, source, receipt, acceptance, builds, *,
         problems = validate_handoff_fixture(schema, "test_run_receipt", record)
         if problems or "status" not in record:
             return problems or ["prior receipt requires a run status"]
-        return PRACTICES.receipt_binding_errors(record, owner)
+        return PRACTICES.receipt_binding_errors(record, owner, entry=item["binding"])
+
+    def validate_driver_run(run, approved):
+        return validate_recorded_run(schema, nodes, source, run, approved, builds, driver_events)
 
     return PRACTICES.proof_errors(receipt, owner, item["binding"], acceptance, builds, nodes, item, validate_prior,
-                                  driver_events=driver_events)
+                                   driver_events=driver_events, validate_driver_run=validate_driver_run)
 
 
 def verified_exception_receipt(receipt, assignment, source, request, build):
@@ -637,30 +646,36 @@ def verified_exception_receipt(receipt, assignment, source, request, build):
             and PRACTICES.recorded_receipt(build, receipt) and receipt["target_ref"] == build["target_ref"])
 
 
+def is_feature_replay(entry):
+    return bool(entry.get("journey", {}).get("sibling_request_refs"))
+
+
 def exception_outcomes(nodes, source, builds, proven, skipped, disposition):
     groups = {feature: set() for feature in source["features"]}
     affected = set()
     completed = set()
     for owner, request in nodes.items():
         groups[request["unit_stage_card"]["feature_ref"]].add(owner)
-        entries = request["test_binding"]["check_entries"]
+        entries = [entry for entry in request["test_binding"]["check_entries"] if not is_feature_replay(entry)]
         blocked = {e["acceptance_item_ref"] for e in entries if "not_run_ref" in e}
         if blocked:
             affected.add(owner)
-            required = {e["acceptance_item_ref"] for e in entries if "not_run_ref" not in e
-                        and not e.get("journey", {}).get("sibling_request_refs")}
+            required = {e["acceptance_item_ref"] for e in entries if "not_run_ref" not in e}
             if not blocked <= skipped.keys() or not required <= proven:
                 continue
         build = builds.get(owner)
         if (PRACTICES.completed_build(build, owner)
                 and not PRACTICES.elapsed_edges(nodes, [owner], builds, build["completion"]["sequence"])):
             completed.add(owner)
+    edges = {unit: PRACTICES.ordered_after(request) for unit, request in nodes.items()}
+    completed = {unit for unit in completed if PRACTICES.predecessors(edges, unit) <= completed}
     features = {}
     all_done = True
     for feature, group in groups.items():
         journey = source["features"][feature]["journey_item_ref"]
-        finished = group <= completed and (journey is None or journey in proven or journey in skipped)
-        if group & affected:
+        split = len(group) > 1
+        finished = group <= completed and (not split or journey in proven or journey in skipped)
+        if group & affected or (split and "not_run_ref" in source["items"][journey]["binding"]):
             features[feature] = disposition if finished else None
         all_done &= finished
     units = {owner: disposition for owner in nodes if owner in affected and owner in completed}
@@ -674,6 +689,9 @@ def project_bound_exception(schema, requests, source, node, builds, runs, *, dri
     proven = set()
     skipped = {}
     current = []
+    rejected = []
+    run_ids = set()
+    receipt_ids = set()
     for receipt, approval in runs:
         if validate_handoff_fixture(schema, "test_run_receipt", receipt):
             return None
@@ -682,30 +700,51 @@ def project_bound_exception(schema, requests, source, node, builds, runs, *, dri
             return None
         item = link["acceptance_item_ref"]
         assignment = source["items"].get(item)
-        if not assignment or item in proven or item in skipped:
+        if (not assignment or receipt["test_run_id"] in run_ids or receipt["receipt_id"] in receipt_ids
+                or link["worknode_ref"] != assignment["worknode_ref"]):
             return None
+        run_ids.add(receipt["test_run_id"])
+        receipt_ids.add(receipt["receipt_id"])
         owner = assignment["worknode_ref"]
         if "not_run_binding" in receipt:
-            if not verified_exception_receipt(receipt, assignment, source, nodes[owner], builds.get(owner)):
+            if item in skipped or not verified_exception_receipt(receipt, assignment, source, nodes[owner], builds.get(owner)):
                 return None
             skipped[item] = assignment["binding"]["testing_policy_override_ref"]
         else:
-            if validate_bound_run(schema, requests, source, receipt, approval, builds, driver_events=driver_events):
+            errors = validate_recorded_run(schema, nodes, source, receipt, approval, builds, driver_events)
+            if errors:
+                entry = assignment["binding"]
+                if ("not_run_ref" in entry or not is_feature_replay(entry) or link["check_id"] != entry["check_id"]
+                        or not PRACTICES.recorded_receipt(builds.get(owner, {}), receipt)):
+                    return None
+                rejected.append({"item_ref": item, "receipt_id": receipt["receipt_id"],
+                                 "receipt_sha256": PRACTICES.digest(receipt), "errors": errors})
+                continue
+            if item in proven:
                 return None
             proven.add(item)
         current.append((owner, receipt))
     disposition = "completed_with_approved_verification_exception"
     outcomes = exception_outcomes(nodes, source, builds, proven, skipped, disposition)
-    if node not in outcomes["units"]:
+    completed_replays = {item for item in skipped if is_feature_replay(source["items"][item]["binding"])
+                         and outcomes["features"].get(source["items"][item]["binding"]["journey"]["feature_ref"])}
+    if node not in outcomes["units"] and not any(source["items"][item]["worknode_ref"] == node
+                                                for item in completed_replays):
         return None
     try:
         views = PRACTICES.project_statuses(source, current)
     except ValueError:
         return None
     for row in views["summary"]:
-        if row.get("item_ref") in skipped and row["worknode_ref"] in outcomes["units"]:
-            row["completion_disposition"] = disposition
-    return {"disposition": disposition, "not_run": skipped, "proven": sorted(proven),
+        item = row.get("item_ref")
+        if item in completed_replays:
+            row["completion_scope"] = "feature"
+        elif item in skipped and not is_feature_replay(source["items"][item]["binding"]) and row["worknode_ref"] in outcomes["units"]:
+            row["completion_scope"] = "unit"
+        else:
+            continue
+        row["completion_disposition"] = disposition
+    return {"disposition": disposition, "not_run": skipped, "proven": sorted(proven), "rejected_replays": rejected,
             "views": views, "completion": outcomes}
 
 

@@ -1322,9 +1322,18 @@
           "then": {
             "required": ["feature_folder", "unit_stage_card", "test_binding"],
             "properties": {
+              "source_acceptance_unit_ids": {"$ref": "#/$defs/binding_refs"},
+              "blocker_refs": {"$ref": "#/$defs/binding_refs"},
               "test_binding": {
                 "required": ["check_entries"],
-                "properties": {"generated_test_ids": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true}, "reused_test_ids": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true}}
+                "properties": {
+                  "generated_test_ids": {"$ref": "#/$defs/binding_refs"},
+                  "reused_test_ids": {"$ref": "#/$defs/binding_refs"},
+                  "required_harnesses": {"$ref": "#/$defs/binding_refs"},
+                  "required_capability_refs": {"$ref": "#/$defs/binding_refs"},
+                  "completion_commands": {"$ref": "#/$defs/binding_refs"},
+                  "expected_artifacts": {"$ref": "#/$defs/binding_refs"}
+                }
               }
             },
             "allOf": [
@@ -1334,7 +1343,13 @@
               },
               {
                 "if": {"properties": {"status": {"enum": ["request_draft", "intake_pending", "accepted_by_executor"]}}},
-                "then": {"properties": {"test_binding": {"properties": {"check_entries": {"minItems": 1}}}}}
+                "then": {
+                  "anyOf": [
+                    {"properties": {"test_binding": {"properties": {"check_entries": {"minItems": 1}}}}},
+                    {"properties": {"unit_stage_card": {"properties": {"rule_fixture_refs": {"minItems": 1}}}}},
+                    {"properties": {"unit_stage_card": {"required": ["reused_oracle_refs"], "properties": {"reused_oracle_refs": {"minItems": 1}}}}}
+                  ]
+                }
               },
               {
                 "if": {
@@ -1600,6 +1615,13 @@
       "required": ["result", "second_look"],
       "properties": {"result": {"$ref": "#/$defs/binding_text"}, "second_look": {"$ref": "#/$defs/binding_text"}}
     },
+    "binding_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "uniqueItems": true},
+    "observation_requirements": {
+      "description": "Allocate an enclosing requirement to each approved observation that needs it. A requirement with no allocation remains unit-wide.",
+      "type": "array",
+      "items": {"enum": ["browser_session_required", "emulator_required", "visual_evidence_required"]},
+      "uniqueItems": true
+    },
     "surface_observation": {
       "type": "object",
       "additionalProperties": false,
@@ -1621,6 +1643,7 @@
         "completion_command": {"$ref": "#/$defs/binding_text"},
         "required_artifact": {"$ref": "#/$defs/binding_text"},
         "test_id": {"$ref": "#/$defs/binding_text"},
+        "requirements": {"$ref": "#/$defs/observation_requirements"},
         "oracle": {"$ref": "#/$defs/binding_text"}
       }
     },
@@ -1663,6 +1686,7 @@
         "completion_command": {"$ref": "#/$defs/binding_text"},
         "required_artifact": {"$ref": "#/$defs/binding_text"},
         "test_id": {"$ref": "#/$defs/binding_text"},
+        "requirements": {"$ref": "#/$defs/observation_requirements"},
         "oracle": {"$ref": "#/$defs/binding_text"},
         "approved_item_ref": {"$ref": "#/$defs/binding_text"},
         "additional_observations": {"type": "array", "items": {"$ref": "#/$defs/surface_observation"}, "uniqueItems": true},
@@ -2196,12 +2220,27 @@
               "schema_version",
               "containerized_host"
             ],
-            "properties": {"receipt_id": {"$ref": "#/$defs/binding_text"}, "verification_command": {"$ref": "#/$defs/binding_text"}},
+            "properties": {
+              "receipt_id": {"$ref": "#/$defs/binding_text"},
+              "verification_command": {"$ref": "#/$defs/binding_text"},
+              "test_strategy_ref": {"$ref": "#/$defs/binding_text"},
+              "test_case_refs": {"$ref": "#/$defs/binding_refs"},
+              "expected_artifacts": {"$ref": "#/$defs/binding_refs"},
+              "evidence_refs": {"$ref": "#/$defs/binding_refs"},
+              "visual_evidence_refs": {"$ref": "#/$defs/binding_refs"}
+            },
             "allOf": [
               {
                 "if": {"required": ["not_run_binding"]},
                 "then": {
-                  "properties": {"status": {"const": "blocked"}, "passed_count": {"const": 0}},
+                  "properties": {
+                    "status": {"const": "blocked"},
+                    "passed_count": {"const": 0},
+                    "failed_count": {"const": 0},
+                    "skipped_count": {"const": 0},
+                    "error_count": {"const": 0},
+                    "failure_refs": {"maxItems": 0}
+                  },
                   "not": {"required": ["check_execution"]}
                 }
               },
