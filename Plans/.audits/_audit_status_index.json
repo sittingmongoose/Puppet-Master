@@ -152,18 +152,6 @@
     },
     {
       "audit_ids": [
-        "fable-20260706",
-        "fable-20260706-pnc019-runtime-certification-currentness",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--reopen-fable-20260706-remaining-registry-pnc019-20260810",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 736 after a dependency moved after Dec 1 (DL-039: re-checked, not restamped). At 9755ebecf7 a Sol high re-check and a blind DeepSeek read agreed, and a Sol max final review reached the same verdict independently. First read: The August reopening still describes an unresolved certification defect at this pin. The receipt pass has stale source bindings, and the currentness projection reports an unresolved live denominator and blocked node readiness. The buildability report prints true against a different receipt, so its saved value does not establish current buildability. Closing the row requires a reverified Event Authority edition, a current executable certification receipt, and consistent readiness projections. Since Dec 1 the receipt and validator pin moved and readiness switched to blocked, so the finding remains open. Second read: Under the brief's rule for reopened rows the verdict is not_supported because the defect is still present: three of the four reopen clauses describe R exactly - stale receipt source bindings, an unresolved event-family denominator, and node readiness at blocked_runtime_certification_incomplete. Only 'buildability_gate_passed is false' no longer holds literally, since buildability_gate_report.json now stores true; that stored true is unearned because PNC-021 permits it only with complete executable lifecycle certification and current report source hashes, and both fail. The plan-index report also still lists event_family_contract_depth_unresolved, so the registry-sync half of this finding is unrepaired. IRB-005 and IRB-011 stay closed on paper while IRB-005's own acceptance condition is violated, so nothing in the current text closes the finding. What changed since Dec 1: the receipt was re-landed on Dec 2 and drifted again, which keeps the stale-source-binding clause true rather than retiring it; the gate report flipping to true changes the wording of one clause, not the outcome. Dependencies: the fable sync document is now section-scoped because the claim's tokens are quoted from that section. Final review: The August stale-source defect persists and the pinned node-readiness report still blocks runtime. Its effective Event Authority checkpoint is open despite the recorded denominator seal, while the older buildability summary still prints true. The summary's pass requires current sources and complete executable certification.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-5e3e2e181221c2aeea675f79",
-      "line": 1868
-    },
-    {
-      "audit_ids": [
         "audit-20260703-001-external-repo-import-closed-world-semantic-fidelity",
         "closure-reaudit-20261104"
       ],
@@ -239,18 +227,6 @@
       "closure_status": "reopened",
       "finding_key": "sfk-874c446b9a63486cf1de1233",
       "line": 2030
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
-        "fable-20260706-pnc019-runtime-certification-currentness",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--reopen-fable-20260706-pnc019-currentness-20260810",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 737 after a dependency moved after Dec 1 (DL-039: re-checked, not restamped). At 9755ebecf7 a Sol high re-check and a blind DeepSeek read agreed, and a Sol max final review reached the same verdict independently. First read: The August inventory counts are historical, but the pinned projection again reports UNKNOWN_OPEN, unresolved contract depth and disabled runtime. Both blocker rows still print closed, but their receipt-backed acceptance rests on current certification and the pinned receipt's source hashes fail that test. The finding still needs live denominator and depth clearance and a current executable lifecycle receipt reflected in readiness. Since Dec 1 the receipt source map and Event Authority pin changed and the readiness projection moved to blocked, so the finding cannot close on the stored pass. Second read: Every clause of the 2026-08-10 reopen still holds at R: the governed receipt is stale with nine dead pins, the live report raises event_denominator_unresolved and event_family_contract_depth_unresolved so the denominator is still UNKNOWN_OPEN with incomplete material contract depth, runtime_enabled is false, and IRB-005/IRB-011 remain closed only on paper. The reopen text's exact counts (39 live rows, floor >=285, >=248 unregistered, >=40 unresolved, 68 excluded) are not re-derivable from pinned text alone, but the two failure classes that carry them are present, so the substance is confirmed. Nothing in the current text closes the finding, so the row stays reopened. What changed since Dec 1: the receipt's pins moved in the Dec 2 re-land and nine drifted again before R, which the reopen text anticipated in substance though not in count; the count changing does not matter to the verdict. Dependencies: the July currentness verdict is now section-scoped because the claim's tokens are quoted from that section. Final review: The August counts describe a historical inventory. The December reseal records a closed Event Authority edition, but the pinned node-readiness projection reports an unresolved effective denominator and contract depth. Stale owner and authority bindings leave the PNC-019 receipt without current authority to clear IRB-005 or IRB-011.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-8d83d4bcc29328c680b11986",
-      "line": 1869
     },
     {
       "audit_ids": [
@@ -411,7 +387,7 @@
       "line": 1957
     }
   ],
-  "generated_at_utc": "2026-12-12T01:26:52Z",
+  "generated_at_utc": "2026-12-13T23:54:28Z",
   "reports": [
     {
       "audit_id": "audit-20260615-001-part-3-fable-cleanup",
@@ -1777,10 +1753,10 @@
     "reports_glob": "Plans/.audits/audit-*/FINAL_REPORT.md"
   },
   "summary": {
-    "closure_registry_row_count": 2213,
-    "current_blocker_count": 36,
-    "current_open_finding_count": 36,
-    "current_reopened_finding_count": 36,
+    "closure_registry_row_count": 2217,
+    "current_blocker_count": 34,
+    "current_open_finding_count": 34,
+    "current_reopened_finding_count": 34,
     "current_report_blocker_count": 0,
     "historical_blocked_or_fail_report_count": 25,
     "report_count": 71,
