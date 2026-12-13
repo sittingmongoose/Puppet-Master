@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L33756-L39849
+Source lines: L33756-L40484
 
-Source SHA256: `d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb`
+Source SHA256: `ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0`
 
 ---
 
@@ -1945,6 +1945,74 @@ source_lineage:
 
 ContractRef: ContractName:Plans/WorktreeGitImprovement.md, ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/config_migrated, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
+### CV-692 - config.migrated canon family row (F4-211)
+
+```yaml
+plan_unit_id: CV-692
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: |-
+  Newly authored canon-row owner under DL-045 for ruling F4-211: the config.migrated family row of Plans/dt_event_contracts.json#/families/4. CV-604 reads this row for its append/consumer/checkpoint/source identity, context fields, cases and lifecycle transition, and keeps its own payload, application-source, retention and writer prose. This unit owns no payload field, retention value, admission or seal.
+  append_admission storage.dt.config_migrated.append.v1@1.0.0; consumer_id storage.dt.config_migrated.reader.v1; consumer_version 1.0.0; checkpoint_key projector.checkpoint.dt.config_migrated:{storage_instance_id}:{scope_partition}; checkpoint_family_id dt_config_migrated_checkpoint.
+  source_family_id dt_config_migrated_source; source_schema_ref Plans/dt_event_contracts.schema.json#/$defs/config_migrated_source; source_key storage/event-sources/dt/config_migrated/{event_id}/{stage}.json; source_encoding pm.dt.source.json.v1; source_max_bytes 1048576; source_owner_guard SettingsMigrationCoordinator.branch_granularity.resolve_original; identity_integer_encoding unsigned_decimal_string.
+  source_context_fields in row order: first_load, source_ref, source_sha256, legacy_value, committed_settings_ref.
+  semantic_case_names: not_first_load, wrong_input_hash, wrong_result.
+  transition: Only first-load single→None, per_phase→Phase and per_task→Task are accepted. Original immutable input hash and committed Settings result are retained. Replay never writes Settings again.
+  lifecycle_transitions, one transition: legacy_input to migrated_settings; predicate "exact first-load enum mapping and original committed Settings result"; publication_barrier "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"; duplicate "original full value/receipt; no transition or repeated external effect"; invalid "refuse with no append/dependent publication".
+  Every value above is the row's exact JSON value at Plans/dt_event_contracts.json#/families/4; the unit adds no family value the row does not hold.
+gui_related: false
+gui_classification_reason: Technical event persistence and contract custody.
+depends_on: [DL-045]
+unblocks: [CV-604]
+acceptance_criteria:
+  - The exact family row values are carried unchanged and grant no admission, effect or seal.
+validation_surfaces:
+  - python3 scripts/pm-dt-event-contracts.py
+risk_class: event_authority_identity_or_replay
+reasoning_tier: high
+context_scope: event_authority_DT_20261104
+implementation_surfaces:
+  - Plans/Contracts_V0.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/dt_event_contracts.json
+  - Plans/Decision_Log.md#DL-045
+preserved_exact_tokens:
+- "storage.dt.config_migrated.append.v1@1.0.0"
+- "storage.dt.config_migrated.reader.v1"
+- "1.0.0"
+- "projector.checkpoint.dt.config_migrated:{storage_instance_id}:{scope_partition}"
+- "dt_config_migrated_checkpoint"
+- "dt_config_migrated_source"
+- "Plans/dt_event_contracts.schema.json#/$defs/config_migrated_source"
+- "storage/event-sources/dt/config_migrated/{event_id}/{stage}.json"
+- "pm.dt.source.json.v1"
+- "1048576"
+- "SettingsMigrationCoordinator.branch_granularity.resolve_original"
+- "unsigned_decimal_string"
+- "first_load"
+- "source_ref"
+- "source_sha256"
+- "legacy_value"
+- "committed_settings_ref"
+- "not_first_load"
+- "wrong_input_hash"
+- "wrong_result"
+- "Only first-load single→None, per_phase→Phase and per_task→Task are accepted. Original immutable input hash and committed Settings result are retained. Replay never writes Settings again."
+- "legacy_input"
+- "migrated_settings"
+- "exact first-load enum mapping and original committed Settings result"
+- "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"
+- "original full value/receipt; no transition or repeated external effect"
+- "refuse with no append/dependent publication"
+```
+
+ContractRef: ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/config_migrated_source, ContractName:Plans/Contracts_V0.md#CV-604
+
 
 ### CV-605 - gate.evaluation_started prepared event contract
 
@@ -2112,6 +2180,74 @@ source_lineage:
 
 ContractRef: ContractName:Plans/Progression_Gates.md, ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/requirements_clarification_requested, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
+### CV-693 - requirements.clarification_requested canon family row (F4-212)
+
+```yaml
+plan_unit_id: CV-693
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: |-
+  Newly authored canon-row owner under DL-045 for ruling F4-212: the requirements.clarification_requested family row of Plans/dt_event_contracts.json#/families/8. CV-608 reads this row for its append/consumer/checkpoint/source identity, context fields, cases and lifecycle transition, and keeps its own payload, application-source, retention and writer prose. This unit owns no payload field, retention value, admission or seal.
+  append_admission storage.dt.requirements_clarification_requested.append.v1@1.0.0; consumer_id storage.dt.requirements_clarification_requested.reader.v1; consumer_version 1.0.0; checkpoint_key projector.checkpoint.dt.requirements_clarification_requested:{storage_instance_id}:{scope_partition}; checkpoint_family_id dt_requirements_clarification_requested_checkpoint.
+  source_family_id dt_requirements_clarification_requested_source; source_schema_ref Plans/dt_event_contracts.schema.json#/$defs/requirements_clarification_requested_source; source_key storage/event-sources/dt/requirements_clarification_requested/{event_id}/{stage}.json; source_encoding pm.dt.source.json.v1; source_max_bytes 1048576; source_owner_guard RequirementsQualityGate.request_clarification.resolve_original; identity_integer_encoding unsigned_decimal_string.
+  source_context_fields in row order: report_status, report_ref, question_ids, wizard_id, thread_id.
+  semantic_case_names: not_blocked, incomplete_questions, wrong_thread.
+  transition: Only a schema-valid blocked requirements report with nonempty needs_user_clarification emits. question_ids equals the complete report question set. No automatic answers or progression; explicit answers and a new PASS report are required.
+  lifecycle_transitions, one transition: blocked_report to clarification_pending; predicate "a schema-valid BLOCKED report with its complete nonempty clarification question set"; publication_barrier "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"; duplicate "original full value/receipt; no transition or repeated external effect"; invalid "refuse with no append/dependent publication".
+  Every value above is the row's exact JSON value at Plans/dt_event_contracts.json#/families/8; the unit adds no family value the row does not hold.
+gui_related: false
+gui_classification_reason: Technical event persistence and contract custody.
+depends_on: [DL-045]
+unblocks: [CV-608]
+acceptance_criteria:
+  - The exact family row values are carried unchanged and grant no admission, effect or seal.
+validation_surfaces:
+  - python3 scripts/pm-dt-event-contracts.py
+risk_class: event_authority_identity_or_replay
+reasoning_tier: high
+context_scope: event_authority_DT_20261104
+implementation_surfaces:
+  - Plans/Contracts_V0.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/dt_event_contracts.json
+  - Plans/Decision_Log.md#DL-045
+preserved_exact_tokens:
+- "storage.dt.requirements_clarification_requested.append.v1@1.0.0"
+- "storage.dt.requirements_clarification_requested.reader.v1"
+- "1.0.0"
+- "projector.checkpoint.dt.requirements_clarification_requested:{storage_instance_id}:{scope_partition}"
+- "dt_requirements_clarification_requested_checkpoint"
+- "dt_requirements_clarification_requested_source"
+- "Plans/dt_event_contracts.schema.json#/$defs/requirements_clarification_requested_source"
+- "storage/event-sources/dt/requirements_clarification_requested/{event_id}/{stage}.json"
+- "pm.dt.source.json.v1"
+- "1048576"
+- "RequirementsQualityGate.request_clarification.resolve_original"
+- "unsigned_decimal_string"
+- "report_status"
+- "report_ref"
+- "question_ids"
+- "wizard_id"
+- "thread_id"
+- "not_blocked"
+- "incomplete_questions"
+- "wrong_thread"
+- "Only a schema-valid blocked requirements report with nonempty needs_user_clarification emits. question_ids equals the complete report question set. No automatic answers or progression; explicit answers and a new PASS report are required."
+- "blocked_report"
+- "clarification_pending"
+- "a schema-valid BLOCKED report with its complete nonempty clarification question set"
+- "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"
+- "original full value/receipt; no transition or repeated external effect"
+- "refuse with no append/dependent publication"
+```
+
+ContractRef: ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/requirements_clarification_requested_source, ContractName:Plans/Contracts_V0.md#CV-608
+
 
 ### CV-609 - run.background_enqueued prepared event contract
 
@@ -2152,6 +2288,75 @@ source_lineage:
 ```
 
 ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/run_background_enqueued, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
+
+### CV-694 - run.background_enqueued canon family row (F4-213)
+
+```yaml
+plan_unit_id: CV-694
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: |-
+  Newly authored canon-row owner under DL-045 for ruling F4-213: the run.background_enqueued family row of Plans/dt_event_contracts.json#/families/9. CV-609 reads this row for its append/consumer/checkpoint/source identity, context fields, cases and lifecycle transition, and keeps its own payload, application-source, retention and writer prose. This unit owns no payload field, retention value, admission or seal.
+  append_admission storage.dt.run_background_enqueued.append.v1@1.0.0; consumer_id storage.dt.run_background_enqueued.reader.v1; consumer_version 1.0.0; checkpoint_key projector.checkpoint.dt.run_background_enqueued:{storage_instance_id}:{scope_partition}; checkpoint_family_id dt_run_background_enqueued_checkpoint.
+  source_family_id dt_run_background_enqueued_source; source_schema_ref Plans/dt_event_contracts.schema.json#/$defs/run_background_enqueued_source; source_key storage/event-sources/dt/run_background_enqueued/{event_id}/{stage}.json; source_encoding pm.dt.source.json.v1; source_max_bytes 1048576; source_owner_guard BackgroundRunQueue.enqueue.resolve_original; identity_integer_encoding unsigned_decimal_string.
+  source_context_fields in row order: queue_state, enqueue_id, queue_record_ref, scope_ref, host_ref, root_ref.
+  semantic_case_names: uncommitted_queue, wrong_host, wrong_root.
+  transition: Append only after the durable enqueue intent captures authenticated actual scope/Host/root. Queue release follows receipt. Missing worktree fields never choose main Project or application scope. Replay never enqueues again.
+  lifecycle_transitions, one transition: captured_queue_intent to enqueued; predicate "durable queue record and actual scope/Host/root before receipt-gated release"; publication_barrier "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"; duplicate "original full value/receipt; no transition or repeated external effect"; invalid "refuse with no append/dependent publication".
+  Every value above is the row's exact JSON value at Plans/dt_event_contracts.json#/families/9; the unit adds no family value the row does not hold.
+gui_related: false
+gui_classification_reason: Technical event persistence and contract custody.
+depends_on: [DL-045]
+unblocks: [CV-609]
+acceptance_criteria:
+  - The exact family row values are carried unchanged and grant no admission, effect or seal.
+validation_surfaces:
+  - python3 scripts/pm-dt-event-contracts.py
+risk_class: event_authority_identity_or_replay
+reasoning_tier: high
+context_scope: event_authority_DT_20261104
+implementation_surfaces:
+  - Plans/Contracts_V0.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/dt_event_contracts.json
+  - Plans/Decision_Log.md#DL-045
+preserved_exact_tokens:
+- "storage.dt.run_background_enqueued.append.v1@1.0.0"
+- "storage.dt.run_background_enqueued.reader.v1"
+- "1.0.0"
+- "projector.checkpoint.dt.run_background_enqueued:{storage_instance_id}:{scope_partition}"
+- "dt_run_background_enqueued_checkpoint"
+- "dt_run_background_enqueued_source"
+- "Plans/dt_event_contracts.schema.json#/$defs/run_background_enqueued_source"
+- "storage/event-sources/dt/run_background_enqueued/{event_id}/{stage}.json"
+- "pm.dt.source.json.v1"
+- "1048576"
+- "BackgroundRunQueue.enqueue.resolve_original"
+- "unsigned_decimal_string"
+- "queue_state"
+- "enqueue_id"
+- "queue_record_ref"
+- "scope_ref"
+- "host_ref"
+- "root_ref"
+- "uncommitted_queue"
+- "wrong_host"
+- "wrong_root"
+- "Append only after the durable enqueue intent captures authenticated actual scope/Host/root. Queue release follows receipt. Missing worktree fields never choose main Project or application scope. Replay never enqueues again."
+- "captured_queue_intent"
+- "enqueued"
+- "durable queue record and actual scope/Host/root before receipt-gated release"
+- "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"
+- "original full value/receipt; no transition or repeated external effect"
+- "refuse with no append/dependent publication"
+```
+
+ContractRef: ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/run_background_enqueued_source, ContractName:Plans/Contracts_V0.md#CV-609
 
 
 ### CV-610 - tool.denied prepared event contract
@@ -2196,6 +2401,80 @@ source_lineage:
 
 ContractRef: ContractName:Plans/Tools.md, ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/tool_denied, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
+### CV-695 - tool.denied canon family row (F4-206)
+
+```yaml
+plan_unit_id: CV-695
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: |-
+  Newly authored canon-row owner under DL-045 for ruling F4-206: the tool.denied family row of Plans/dt_event_contracts.json#/families/10. CV-610 reads this row for its append/consumer/checkpoint/source identity, context fields, cases and lifecycle transition, and keeps its own payload, application-source, retention and writer prose. This unit owns no payload field, retention value, admission or seal.
+  append_admission storage.dt.tool_denied.append.v1@1.0.0; consumer_id storage.dt.tool_denied.reader.v1; consumer_version 1.0.0; checkpoint_key projector.checkpoint.dt.tool_denied:{storage_instance_id}:{scope_partition}; checkpoint_family_id dt_tool_denied_checkpoint.
+  source_family_id dt_tool_denied_source; source_schema_ref Plans/dt_event_contracts.schema.json#/$defs/tool_denied_source; source_key storage/event-sources/dt/tool_denied/{event_id}/{stage}.json; source_encoding pm.dt.source.json.v1; source_max_bytes 1048576; source_owner_guard ToolDispatcher.denied.resolve_original; identity_integer_encoding unsigned_decimal_string.
+  source_context_fields in row order: policy_decision, dispatch_state, denial_reason_code, blocked_reason_code, failure_class, allowed_action_ids, headless_denied, permission_snapshot_id, executed_at_all, blocked_sequence, approval_scope_key, denial_origin.
+  semantic_case_names: already_dispatched, not_denied.
+  transition: Only the already specified policy/user-denial path is prepared, before any dispatch; never executes or contributes to executed-call rollups. DL-430 resolves FileSafe non-emission: a FileSafe block saves only its dedicated FileSafe refusal entry, never tool.denied. The tool view shows the FileSafe reason and ordered allowed recovery actions; the block is distinct from execution failure and is never retried automatically. Schema refusal alone is not this prepared policy/user-denial path.
+  lifecycle_transitions, one transition: policy_evaluated to denied; predicate "original policy/user denial before dispatch with exact frozen blocked episode, mapped actions and permission snapshot; FileSafe blocks save only dedicated FileSafe refusals and never tool.denied (DL-430)"; publication_barrier "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"; duplicate "original full value/receipt; no transition or repeated external effect"; invalid "refuse with no append/dependent publication".
+  Every value above is the row's exact JSON value at Plans/dt_event_contracts.json#/families/10; the unit adds no family value the row does not hold.
+gui_related: false
+gui_classification_reason: Technical event persistence and contract custody.
+depends_on: [DL-045]
+unblocks: [CV-610]
+acceptance_criteria:
+  - The exact family row values are carried unchanged and grant no admission, effect or seal.
+validation_surfaces:
+  - python3 scripts/pm-dt-event-contracts.py
+risk_class: event_authority_identity_or_replay
+reasoning_tier: high
+context_scope: event_authority_DT_20261104
+implementation_surfaces:
+  - Plans/Contracts_V0.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/dt_event_contracts.json
+  - Plans/Decision_Log.md#DL-045
+preserved_exact_tokens:
+- "storage.dt.tool_denied.append.v1@1.0.0"
+- "storage.dt.tool_denied.reader.v1"
+- "1.0.0"
+- "projector.checkpoint.dt.tool_denied:{storage_instance_id}:{scope_partition}"
+- "dt_tool_denied_checkpoint"
+- "dt_tool_denied_source"
+- "Plans/dt_event_contracts.schema.json#/$defs/tool_denied_source"
+- "storage/event-sources/dt/tool_denied/{event_id}/{stage}.json"
+- "pm.dt.source.json.v1"
+- "1048576"
+- "ToolDispatcher.denied.resolve_original"
+- "unsigned_decimal_string"
+- "policy_decision"
+- "dispatch_state"
+- "denial_reason_code"
+- "blocked_reason_code"
+- "failure_class"
+- "allowed_action_ids"
+- "headless_denied"
+- "permission_snapshot_id"
+- "executed_at_all"
+- "blocked_sequence"
+- "approval_scope_key"
+- "denial_origin"
+- "already_dispatched"
+- "not_denied"
+- "Only the already specified policy/user-denial path is prepared, before any dispatch; never executes or contributes to executed-call rollups. DL-430 resolves FileSafe non-emission: a FileSafe block saves only its dedicated FileSafe refusal entry, never tool.denied. The tool view shows the FileSafe reason and ordered allowed recovery actions; the block is distinct from execution failure and is never retried automatically. Schema refusal alone is not this prepared policy/user-denial path."
+- "policy_evaluated"
+- "denied"
+- "original policy/user denial before dispatch with exact frozen blocked episode, mapped actions and permission snapshot; FileSafe blocks save only dedicated FileSafe refusals and never tool.denied (DL-430)"
+- "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"
+- "original full value/receipt; no transition or repeated external effect"
+- "refuse with no append/dependent publication"
+```
+
+ContractRef: ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/tool_denied_source, ContractName:Plans/Contracts_V0.md#CV-610
+
 
 ### CV-611 - tool.execution_completed prepared event contract
 
@@ -2237,6 +2516,74 @@ source_lineage:
 
 ContractRef: ContractName:Plans/Tools.md, ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/tool_execution_completed, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
+### CV-696 - tool.execution_completed canon family row (F4-207)
+
+```yaml
+plan_unit_id: CV-696
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: |-
+  Newly authored canon-row owner under DL-045 for ruling F4-207: the tool.execution_completed family row of Plans/dt_event_contracts.json#/families/11. CV-611 reads this row for its append/consumer/checkpoint/source identity, context fields, cases and lifecycle transition, and keeps its own payload, application-source, retention and writer prose. This unit owns no payload field, retention value, admission or seal.
+  append_admission storage.dt.tool_execution_completed.append.v1@1.0.0; consumer_id storage.dt.tool_execution_completed.reader.v1; consumer_version 1.0.0; checkpoint_key projector.checkpoint.dt.tool_execution_completed:{storage_instance_id}:{scope_partition}; checkpoint_family_id dt_tool_execution_completed_checkpoint.
+  source_family_id dt_tool_execution_completed_source; source_schema_ref Plans/dt_event_contracts.schema.json#/$defs/tool_execution_completed_source; source_key storage/event-sources/dt/tool_execution_completed/{event_id}/{stage}.json; source_encoding pm.dt.source.json.v1; source_max_bytes 1048576; source_owner_guard ToolRunner.execution_completed.resolve_original; identity_integer_encoding unsigned_decimal_string.
+  source_context_fields in row order: execution_state, start_event_id, result_ref, outcome, duration_ms.
+  semantic_case_names: no_start, wrong_result, wrong_duration.
+  transition: Exactly one terminal record follows a matching execution_started; result_ref joins original result custody and duration_ms is nonnegative. Replay never reexecutes.
+  lifecycle_transitions, one transition: started to terminal_outcome; predicate "matching start, exact original outcome/result and nonnegative duration"; publication_barrier "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"; duplicate "original full value/receipt; no transition or repeated external effect"; invalid "refuse with no append/dependent publication".
+  Every value above is the row's exact JSON value at Plans/dt_event_contracts.json#/families/11; the unit adds no family value the row does not hold.
+gui_related: false
+gui_classification_reason: Technical event persistence and contract custody.
+depends_on: [DL-045]
+unblocks: [CV-611]
+acceptance_criteria:
+  - The exact family row values are carried unchanged and grant no admission, effect or seal.
+validation_surfaces:
+  - python3 scripts/pm-dt-event-contracts.py
+risk_class: event_authority_identity_or_replay
+reasoning_tier: high
+context_scope: event_authority_DT_20261104
+implementation_surfaces:
+  - Plans/Contracts_V0.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/dt_event_contracts.json
+  - Plans/Decision_Log.md#DL-045
+preserved_exact_tokens:
+- "storage.dt.tool_execution_completed.append.v1@1.0.0"
+- "storage.dt.tool_execution_completed.reader.v1"
+- "1.0.0"
+- "projector.checkpoint.dt.tool_execution_completed:{storage_instance_id}:{scope_partition}"
+- "dt_tool_execution_completed_checkpoint"
+- "dt_tool_execution_completed_source"
+- "Plans/dt_event_contracts.schema.json#/$defs/tool_execution_completed_source"
+- "storage/event-sources/dt/tool_execution_completed/{event_id}/{stage}.json"
+- "pm.dt.source.json.v1"
+- "1048576"
+- "ToolRunner.execution_completed.resolve_original"
+- "unsigned_decimal_string"
+- "execution_state"
+- "start_event_id"
+- "result_ref"
+- "outcome"
+- "duration_ms"
+- "no_start"
+- "wrong_result"
+- "wrong_duration"
+- "Exactly one terminal record follows a matching execution_started; result_ref joins original result custody and duration_ms is nonnegative. Replay never reexecutes."
+- "started"
+- "terminal_outcome"
+- "matching start, exact original outcome/result and nonnegative duration"
+- "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"
+- "original full value/receipt; no transition or repeated external effect"
+- "refuse with no append/dependent publication"
+```
+
+ContractRef: ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/tool_execution_completed_source, ContractName:Plans/Contracts_V0.md#CV-611
+
 
 ### CV-612 - tool.execution_started prepared event contract
 
@@ -2277,6 +2624,74 @@ source_lineage:
 ```
 
 ContractRef: ContractName:Plans/Tools.md, ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/tool_execution_started, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
+
+### CV-697 - tool.execution_started canon family row (F4-208)
+
+```yaml
+plan_unit_id: CV-697
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: |-
+  Newly authored canon-row owner under DL-045 for ruling F4-208: the tool.execution_started family row of Plans/dt_event_contracts.json#/families/12. CV-612 reads this row for its append/consumer/checkpoint/source identity, context fields, cases and lifecycle transition, and keeps its own payload, application-source, retention and writer prose. This unit owns no payload field, retention value, admission or seal.
+  append_admission storage.dt.tool_execution_started.append.v1@1.0.0; consumer_id storage.dt.tool_execution_started.reader.v1; consumer_version 1.0.0; checkpoint_key projector.checkpoint.dt.tool_execution_started:{storage_instance_id}:{scope_partition}; checkpoint_family_id dt_tool_execution_started_checkpoint.
+  source_family_id dt_tool_execution_started_source; source_schema_ref Plans/dt_event_contracts.schema.json#/$defs/tool_execution_started_source; source_key storage/event-sources/dt/tool_execution_started/{event_id}/{stage}.json; source_encoding pm.dt.source.json.v1; source_max_bytes 1048576; source_owner_guard ToolRunner.execution_started.resolve_original; identity_integer_encoding unsigned_decimal_string.
+  source_context_fields in row order: execution_state, policy_decision, schema_valid, hooks_pass.
+  semantic_case_names: policy_denied, schema_refused, hook_blocked, already_started.
+  transition: After every dispatch policy/schema/hook gate succeeds, record the admitted tool-use start before invoking the tool. No start is emitted for a policy denial.
+  lifecycle_transitions, one transition: admitted to started; predicate "schema, policy and hooks pass; receipt before invoking tool"; publication_barrier "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"; duplicate "original full value/receipt; no transition or repeated external effect"; invalid "refuse with no append/dependent publication".
+  Every value above is the row's exact JSON value at Plans/dt_event_contracts.json#/families/12; the unit adds no family value the row does not hold.
+gui_related: false
+gui_classification_reason: Technical event persistence and contract custody.
+depends_on: [DL-045]
+unblocks: [CV-612]
+acceptance_criteria:
+  - The exact family row values are carried unchanged and grant no admission, effect or seal.
+validation_surfaces:
+  - python3 scripts/pm-dt-event-contracts.py
+risk_class: event_authority_identity_or_replay
+reasoning_tier: high
+context_scope: event_authority_DT_20261104
+implementation_surfaces:
+  - Plans/Contracts_V0.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/dt_event_contracts.json
+  - Plans/Decision_Log.md#DL-045
+preserved_exact_tokens:
+- "storage.dt.tool_execution_started.append.v1@1.0.0"
+- "storage.dt.tool_execution_started.reader.v1"
+- "1.0.0"
+- "projector.checkpoint.dt.tool_execution_started:{storage_instance_id}:{scope_partition}"
+- "dt_tool_execution_started_checkpoint"
+- "dt_tool_execution_started_source"
+- "Plans/dt_event_contracts.schema.json#/$defs/tool_execution_started_source"
+- "storage/event-sources/dt/tool_execution_started/{event_id}/{stage}.json"
+- "pm.dt.source.json.v1"
+- "1048576"
+- "ToolRunner.execution_started.resolve_original"
+- "unsigned_decimal_string"
+- "execution_state"
+- "policy_decision"
+- "schema_valid"
+- "hooks_pass"
+- "policy_denied"
+- "schema_refused"
+- "hook_blocked"
+- "already_started"
+- "After every dispatch policy/schema/hook gate succeeds, record the admitted tool-use start before invoking the tool. No start is emitted for a policy denial."
+- "admitted"
+- "started"
+- "schema, policy and hooks pass; receipt before invoking tool"
+- "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"
+- "original full value/receipt; no transition or repeated external effect"
+- "refuse with no append/dependent publication"
+```
+
+ContractRef: ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/tool_execution_started_source, ContractName:Plans/Contracts_V0.md#CV-612
 
 
 ### CV-613 - tool.invoked prepared event contract
@@ -2320,6 +2735,74 @@ source_lineage:
 ```
 
 ContractRef: ContractName:Plans/Tools.md, ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/tool_invoked, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
+
+### CV-698 - tool.invoked canon family row (F4-209)
+
+```yaml
+plan_unit_id: CV-698
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: |-
+  Newly authored canon-row owner under DL-045 for ruling F4-209: the tool.invoked family row of Plans/dt_event_contracts.json#/families/13. CV-613 reads this row for its append/consumer/checkpoint/source identity, context fields, cases and lifecycle transition, and keeps its own payload, application-source, retention and writer prose. This unit owns no payload field, retention value, admission or seal.
+  append_admission storage.dt.tool_invoked.append.v1@1.0.0; consumer_id storage.dt.tool_invoked.reader.v1; consumer_version 1.0.0; checkpoint_key projector.checkpoint.dt.tool_invoked:{storage_instance_id}:{scope_partition}; checkpoint_family_id dt_tool_invoked_checkpoint.
+  source_family_id dt_tool_invoked_source; source_schema_ref Plans/dt_event_contracts.schema.json#/$defs/tool_invoked_source; source_key storage/event-sources/dt/tool_invoked/{event_id}/{stage}.json; source_encoding pm.dt.source.json.v1; source_max_bytes 1048576; source_owner_guard ToolDispatcher.completed_invocation.resolve_original; identity_integer_encoding unsigned_decimal_string.
+  source_context_fields in row order: dispatch_state, success, latency_ms, index_used, web_request.
+  semantic_case_names: refused_not_executed, wrong_success, wrong_latency.
+  transition: A completed or attempted-completed operation emits exactly one record; success=false contributes to error_count. Refused calls use tool.denied and never increment executed-call rollups. index_used describes actual acceleration and never guesses. Web operations stay this family, never web.operation.*.
+  lifecycle_transitions, one transition: started to attempted_completed; predicate "actual attempt outcome, success/latency/index facts; refused calls excluded"; publication_barrier "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"; duplicate "original full value/receipt; no transition or repeated external effect"; invalid "refuse with no append/dependent publication".
+  Every value above is the row's exact JSON value at Plans/dt_event_contracts.json#/families/13; the unit adds no family value the row does not hold.
+gui_related: false
+gui_classification_reason: Technical event persistence and contract custody.
+depends_on: [DL-045]
+unblocks: [CV-613]
+acceptance_criteria:
+  - The exact family row values are carried unchanged and grant no admission, effect or seal.
+validation_surfaces:
+  - python3 scripts/pm-dt-event-contracts.py
+risk_class: event_authority_identity_or_replay
+reasoning_tier: high
+context_scope: event_authority_DT_20261104
+implementation_surfaces:
+  - Plans/Contracts_V0.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/dt_event_contracts.json
+  - Plans/Decision_Log.md#DL-045
+preserved_exact_tokens:
+- "storage.dt.tool_invoked.append.v1@1.0.0"
+- "storage.dt.tool_invoked.reader.v1"
+- "1.0.0"
+- "projector.checkpoint.dt.tool_invoked:{storage_instance_id}:{scope_partition}"
+- "dt_tool_invoked_checkpoint"
+- "dt_tool_invoked_source"
+- "Plans/dt_event_contracts.schema.json#/$defs/tool_invoked_source"
+- "storage/event-sources/dt/tool_invoked/{event_id}/{stage}.json"
+- "pm.dt.source.json.v1"
+- "1048576"
+- "ToolDispatcher.completed_invocation.resolve_original"
+- "unsigned_decimal_string"
+- "dispatch_state"
+- "success"
+- "latency_ms"
+- "index_used"
+- "web_request"
+- "refused_not_executed"
+- "wrong_success"
+- "wrong_latency"
+- "A completed or attempted-completed operation emits exactly one record; success=false contributes to error_count. Refused calls use tool.denied and never increment executed-call rollups. index_used describes actual acceleration and never guesses. Web operations stay this family, never web.operation.*."
+- "started"
+- "attempted_completed"
+- "actual attempt outcome, success/latency/index facts; refused calls excluded"
+- "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"
+- "original full value/receipt; no transition or repeated external effect"
+- "refuse with no append/dependent publication"
+```
+
+ContractRef: ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/tool_invoked_source, ContractName:Plans/Contracts_V0.md#CV-613
 
 
 ### CV-614 - usage.event prepared event contract
@@ -2571,6 +3054,77 @@ source_lineage:
 
 ContractRef: ContractName:Plans/WorktreeGitImprovement.md, ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/worktree_created, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
+### CV-699 - worktree.created canon family row (F4-214)
+
+```yaml
+plan_unit_id: CV-699
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: |-
+  Newly authored canon-row owner under DL-045 for ruling F4-214: the worktree.created family row of Plans/dt_event_contracts.json#/families/15. CV-615 reads this row for its append/consumer/checkpoint/source identity, context fields, cases and lifecycle transition, and keeps its own payload, application-source, retention and writer prose. This unit owns no payload field, retention value, admission or seal.
+  append_admission storage.dt.worktree_created.append.v1@1.0.0; consumer_id storage.dt.worktree_created.reader.v1; consumer_version 1.0.0; checkpoint_key projector.checkpoint.dt.worktree_created:{storage_instance_id}:{scope_partition}; checkpoint_family_id dt_worktree_created_checkpoint.
+  source_family_id dt_worktree_created_source; source_schema_ref Plans/dt_event_contracts.schema.json#/$defs/worktree_created_source; source_key storage/event-sources/dt/worktree_created/{event_id}/{stage}.json; source_encoding pm.dt.source.json.v1; source_max_bytes 1048576; source_owner_guard WorktreeLifecycleOwner.created.resolve_original; identity_integer_encoding unsigned_decimal_string.
+  source_context_fields in row order: allocation_state, allocation_ref, branch_name, worktree_path, repo_id, lane_id, package_id, run_id.
+  semantic_case_names: not_created, wrong_path, wrong_lane.
+  transition: Original allocation ownership and branch/path custody must exist before created is appended and before a node starts work. Creation replay inspects original allocation, never creates another tree.
+  lifecycle_transitions, one transition: allocated to created; predicate "original owned allocation and branch/path/lineage; receipt before node use"; publication_barrier "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"; duplicate "original full value/receipt; no transition or repeated external effect"; invalid "refuse with no append/dependent publication".
+  Every value above is the row's exact JSON value at Plans/dt_event_contracts.json#/families/15; the unit adds no family value the row does not hold.
+gui_related: false
+gui_classification_reason: Technical event persistence and contract custody.
+depends_on: [DL-045]
+unblocks: [CV-615]
+acceptance_criteria:
+  - The exact family row values are carried unchanged and grant no admission, effect or seal.
+validation_surfaces:
+  - python3 scripts/pm-dt-event-contracts.py
+risk_class: event_authority_identity_or_replay
+reasoning_tier: high
+context_scope: event_authority_DT_20261104
+implementation_surfaces:
+  - Plans/Contracts_V0.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/dt_event_contracts.json
+  - Plans/Decision_Log.md#DL-045
+preserved_exact_tokens:
+- "storage.dt.worktree_created.append.v1@1.0.0"
+- "storage.dt.worktree_created.reader.v1"
+- "1.0.0"
+- "projector.checkpoint.dt.worktree_created:{storage_instance_id}:{scope_partition}"
+- "dt_worktree_created_checkpoint"
+- "dt_worktree_created_source"
+- "Plans/dt_event_contracts.schema.json#/$defs/worktree_created_source"
+- "storage/event-sources/dt/worktree_created/{event_id}/{stage}.json"
+- "pm.dt.source.json.v1"
+- "1048576"
+- "WorktreeLifecycleOwner.created.resolve_original"
+- "unsigned_decimal_string"
+- "allocation_state"
+- "allocation_ref"
+- "branch_name"
+- "worktree_path"
+- "repo_id"
+- "lane_id"
+- "package_id"
+- "run_id"
+- "not_created"
+- "wrong_path"
+- "wrong_lane"
+- "Original allocation ownership and branch/path custody must exist before created is appended and before a node starts work. Creation replay inspects original allocation, never creates another tree."
+- "allocated"
+- "created"
+- "original owned allocation and branch/path/lineage; receipt before node use"
+- "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"
+- "original full value/receipt; no transition or repeated external effect"
+- "refuse with no append/dependent publication"
+```
+
+ContractRef: ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/worktree_created_source, ContractName:Plans/Contracts_V0.md#CV-615
+
 
 ### CV-616 - worktree.deleted prepared event contract
 
@@ -2614,6 +3168,87 @@ source_lineage:
 ```
 
 ContractRef: ContractName:Plans/WorktreeGitImprovement.md, ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/worktree_deleted, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
+
+### CV-700 - worktree.deleted canon family row (F4-215)
+
+```yaml
+plan_unit_id: CV-700
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: |-
+  Newly authored canon-row owner under DL-045 for ruling F4-215: the worktree.deleted family row of Plans/dt_event_contracts.json#/families/16. CV-616 reads this row for its append/consumer/checkpoint/source identity, context fields, cases and lifecycle transition, and keeps its own payload, application-source, retention and writer prose. This unit owns no payload field, retention value, admission or seal.
+  append_admission storage.dt.worktree_deleted.append.v1@1.0.0; consumer_id storage.dt.worktree_deleted.reader.v1; consumer_version 1.0.0; checkpoint_key projector.checkpoint.dt.worktree_deleted:{storage_instance_id}:{scope_partition}; checkpoint_family_id dt_worktree_deleted_checkpoint.
+  source_family_id dt_worktree_deleted_source; source_schema_ref Plans/dt_event_contracts.schema.json#/$defs/worktree_deleted_source; source_key storage/event-sources/dt/worktree_deleted/{event_id}/{stage}.json; source_encoding pm.dt.source.json.v1; source_max_bytes 1048576; source_owner_guard WorktreeLifecycleOwner.deleted.resolve_original; identity_integer_encoding unsigned_decimal_string.
+  source_context_fields in row order: allocation_state, allocation_ref, elapsed_grace_ms, active_lock_refs, safe_point_refs, terminal_session_refs, editor_session_refs, blocked_recovery_refs, file_lock_checked, repo_id, lane_id, package_id, run_id.
+  semantic_case_names: not_deleted, grace_not_elapsed, lock_held, safe_point_held, terminal_open, editor_open, recovery_held, file_lock_unchecked.
+  transition: Delete only after original result custody, grace period, file-lock and active-lock/safe-point dependency checks pass. Active lock references must be empty or proven released; no held safe point may lose its dependencies. Replay never deletes another tree.
+  lifecycle_transitions, one transition: cleanup_eligible to deleted; predicate "original removal outcome only after grace/file-lock and every dependency guard"; publication_barrier "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"; duplicate "original full value/receipt; no transition or repeated external effect"; invalid "refuse with no append/dependent publication".
+  Every value above is the row's exact JSON value at Plans/dt_event_contracts.json#/families/16; the unit adds no family value the row does not hold.
+gui_related: false
+gui_classification_reason: Technical event persistence and contract custody.
+depends_on: [DL-045]
+unblocks: [CV-616]
+acceptance_criteria:
+  - The exact family row values are carried unchanged and grant no admission, effect or seal.
+validation_surfaces:
+  - python3 scripts/pm-dt-event-contracts.py
+risk_class: event_authority_identity_or_replay
+reasoning_tier: high
+context_scope: event_authority_DT_20261104
+implementation_surfaces:
+  - Plans/Contracts_V0.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/dt_event_contracts.json
+  - Plans/Decision_Log.md#DL-045
+preserved_exact_tokens:
+- "storage.dt.worktree_deleted.append.v1@1.0.0"
+- "storage.dt.worktree_deleted.reader.v1"
+- "1.0.0"
+- "projector.checkpoint.dt.worktree_deleted:{storage_instance_id}:{scope_partition}"
+- "dt_worktree_deleted_checkpoint"
+- "dt_worktree_deleted_source"
+- "Plans/dt_event_contracts.schema.json#/$defs/worktree_deleted_source"
+- "storage/event-sources/dt/worktree_deleted/{event_id}/{stage}.json"
+- "pm.dt.source.json.v1"
+- "1048576"
+- "WorktreeLifecycleOwner.deleted.resolve_original"
+- "unsigned_decimal_string"
+- "allocation_state"
+- "allocation_ref"
+- "elapsed_grace_ms"
+- "active_lock_refs"
+- "safe_point_refs"
+- "terminal_session_refs"
+- "editor_session_refs"
+- "blocked_recovery_refs"
+- "file_lock_checked"
+- "repo_id"
+- "lane_id"
+- "package_id"
+- "run_id"
+- "not_deleted"
+- "grace_not_elapsed"
+- "lock_held"
+- "safe_point_held"
+- "terminal_open"
+- "editor_open"
+- "recovery_held"
+- "file_lock_unchecked"
+- "Delete only after original result custody, grace period, file-lock and active-lock/safe-point dependency checks pass. Active lock references must be empty or proven released; no held safe point may lose its dependencies. Replay never deletes another tree."
+- "cleanup_eligible"
+- "deleted"
+- "original removal outcome only after grace/file-lock and every dependency guard"
+- "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication"
+- "original full value/receipt; no transition or repeated external effect"
+- "refuse with no append/dependent publication"
+```
+
+ContractRef: ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_event_contracts.schema.json#/$defs/worktree_deleted_source, ContractName:Plans/Contracts_V0.md#CV-616
 
 
 ### CV-630 — bundle.selection_forward_blocked

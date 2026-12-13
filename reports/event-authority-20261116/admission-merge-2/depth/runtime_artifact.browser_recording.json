@@ -123,12 +123,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-523",
-       "line_start": 44236,
-       "line_end": 44236,
+       "line_start": 44871,
+       "line_end": 44871,
        "quote": "Explicitly adopt SP-337 store-once packs for this family. Newly authored exact dispatch binding under DL-045: encode the unchanged logical payload as RFC 8785 canonical JSON, UTF-8 without B",
        "quote_check": "exact",
        "quote_scope": "unit CV-523, Plans/Contracts_V0.md:44219-44255",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-523",
@@ -154,12 +154,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-523",
-       "line_start": 44235,
-       "line_end": 44235,
+       "line_start": 44870,
+       "line_end": 44870,
        "quote": "Payload dispatch prepared for runtime_artifact.browser_recording@1.0.0 only: Plans/runtime_artifact_browser_recording.schema.json, schema ID pm.runtime_artifact.browser_recording.schema.v1, ",
        "quote_check": "exact",
        "quote_scope": "unit CV-523, Plans/Contracts_V0.md:44219-44255",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-523",
@@ -203,12 +203,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-523",
-       "line_start": 44236,
-       "line_end": 44236,
+       "line_start": 44871,
+       "line_end": 44871,
        "quote": "Envelope run_id/attempt_id/thread_id/node_id equal the corresponding payload values or required-present null for absent optional fields; occurred_at_utc equals payload.created_at_utc. actor_",
        "quote_check": "exact",
        "quote_scope": "unit CV-523, Plans/Contracts_V0.md:44219-44255",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-523",
@@ -252,12 +252,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-523",
-       "line_start": 44236,
-       "line_end": 44236,
+       "line_start": 44871,
+       "line_end": 44871,
        "quote": "Retries freeze the original payload route/ref/bytes as producer-semantic inputs; no repacking or re-encoding may silently change the original digest or first receipt. Envelope run_id/attempt",
        "quote_check": "exact",
        "quote_scope": "unit CV-523, Plans/Contracts_V0.md:44219-44255",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-523",
@@ -283,12 +283,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-523",
-       "line_start": 54874,
-       "line_end": 54874,
+       "line_start": 55105,
+       "line_end": 55105,
        "quote": "The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_recor",
        "quote_check": "exact",
        "quote_scope": "unit SP-523, Plans/storage-plan.md:54863-54902",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-523",
@@ -395,12 +395,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-523",
-       "line_start": 44236,
-       "line_end": 44236,
+       "line_start": 44871,
+       "line_end": 44871,
        "quote": "Pack bytes and index are durable before acknowledgement through SP-337's pack-first sync or same-group segment staging/seal protocol. Retained EventRecord references keep the full logical me",
        "quote_check": "exact",
        "quote_scope": "unit CV-523, Plans/Contracts_V0.md:44219-44255",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-523",
@@ -475,12 +475,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-523",
-       "line_start": 54872,
-       "line_end": 54872,
+       "line_start": 55103,
+       "line_end": 55103,
        "quote": "The exact physical checkpoint is event_record_index_checkpoint.v1:{storage_instance_id} in the checkpoints table; value pm.storage_value.event_record_index_checkpoint.v1@1.0.0 at Plans/event",
        "quote_check": "exact",
        "quote_scope": "unit SP-523, Plans/storage-plan.md:54871-54910",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-523",
@@ -493,12 +493,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-523",
-       "line_start": 54873,
-       "line_end": 54873,
+       "line_start": 55104,
+       "line_end": 55104,
        "quote": "The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any dura",
        "quote_check": "exact",
        "quote_scope": "unit SP-523, Plans/storage-plan.md:54871-54910",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-523",
@@ -590,14 +590,14 @@
        }
       },
       {
-       "line_end": 54863,
-       "line_start": 54863,
+       "line_end": 55094,
+       "line_start": 55094,
        "path": "Plans/storage-plan.md",
        "quote": "### SP-523 — runtime_artifact.browser_recording",
        "unit": "SP-523",
        "quote_check": "exact",
        "quote_scope": "unit SP-523, Plans/storage-plan.md:54871-54910",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599",
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
        "source_citation": {
         "line_end": 54022,
         "line_start": 54022,
@@ -608,14 +608,14 @@
        }
       },
       {
-       "line_end": 44227,
-       "line_start": 44227,
+       "line_end": 44862,
+       "line_start": 44862,
        "path": "Plans/Contracts_V0.md",
        "quote": "### CV-523 — runtime_artifact.browser_recording",
        "unit": "CV-523",
        "quote_check": "exact",
        "quote_scope": "unit CV-523, Plans/Contracts_V0.md:44219-44255",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb",
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
        "source_citation": {
         "line_end": 41811,
         "line_start": 41811,
@@ -651,7 +651,7 @@
        "unit": "ATS-260",
        "quote_check": "exact",
        "quote_scope": "unit ATS-260, Plans/Automated_Testing_System.md:12065-12107",
-       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
+       "file_sha256": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
        "source_citation": {
         "line_end": 11266,
         "line_start": 11266,
@@ -669,7 +669,7 @@
        "unit": "ATS-260",
        "quote_check": "exact",
        "quote_scope": "unit ATS-260, Plans/Automated_Testing_System.md:12065-12107",
-       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
+       "file_sha256": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
        "source_citation": {
         "line_end": 11267,
         "line_start": 11267,

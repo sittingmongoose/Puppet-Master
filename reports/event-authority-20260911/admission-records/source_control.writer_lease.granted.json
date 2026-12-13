@@ -4,7 +4,7 @@
  "family_id": "event-family-source-control-writer-lease-granted",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-666",
- "decision_section_sha256": "5c3131270d7be145083dfe722c9230e3b8e672f2361c492ce907a9e9232653b8",
+ "decision_section_sha256": "41c3e47c5ac7f73c2419e0bff9f1a14e003f22fa4f3c8d69a1f8fc6097874773",
  "registry_before": {
   "revision": "2026-11-15.146",
   "sha256": "44a7eda35889a943b0bc12d4d546cf96c827aecc1d22d7d229f075d057b0c61d",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "5596fada1d7c6ee6a6f41877e1957f3acb517091fe9347b30d3f21203ad41573",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/source_control.writer_lease.granted.json",
-  "sha256": "9cc1965109902d583eb350e1c5b8e263de6fa0e5867b39b540536582b4fc5d01"
+  "sha256": "396d31f8ee7f2bcc2777c765885f6cda8167e663821480180e29b7d086fb8a2b"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

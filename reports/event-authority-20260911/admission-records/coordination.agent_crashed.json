@@ -4,7 +4,7 @@
  "family_id": "event-family-coordination-agent-crashed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-528",
- "decision_section_sha256": "d38ee3f9f53fa9a7c0168b639af8245d4f5dc01d572bddf8da204d73614aa799",
+ "decision_section_sha256": "05d042ad9233c40fb7f63fc7f21067590c2a4228483504779616b6093cd7975f",
  "registry_before": {
   "revision": "2026-11-15.8",
   "sha256": "14b525372330fd89a86a47927f26d6476ec567cda499c91dd0ab85ac8ef7178b",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "96c4391f73440897559d37fab95a3c936261582839e44886b18184b842ef4744",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/coordination.agent_crashed.json",
-  "sha256": "f3532ac680b6aa7b7a458be9e51affe296a504bbd47d12cd2b1174d4ddfe0b21"
+  "sha256": "2b666e9f74d3446f4cf1889e27f443935365e1e26919bbe0a854a814b661b3e7"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

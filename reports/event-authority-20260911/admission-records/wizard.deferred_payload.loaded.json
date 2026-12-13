@@ -4,7 +4,7 @@
  "family_id": "event-family-wizard-deferred-payload-loaded",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2593",
- "decision_section_sha256": "1d0dd1a668bc7ec3f860d315e0117e97fa2a55bc151d595447ce670de8b1305a",
+ "decision_section_sha256": "168b3115b9bc05aa4d7c0bb41dc879e428e7ad5ea0ee324c13b1d4aec34fc0ce",
  "registry_before": {
   "revision": "2026-11-16.293",
   "sha256": "73f62c4fdddca145f2e7881c30541cf32d2f4dc1cbb1c8fb8e9428bb5aca6173",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "fcd292bf19a0f13b37d8f1497da0e73d8854860a98faeaded8c9821af674e1d7",
  "depth_assessment": {
   "path": "reports/event-authority-20261116/admission-merge-2/depth/wizard.deferred_payload.loaded.json",
-  "sha256": "ab6e0e7e462afebd0042c060303f6d72f10d3a8076e41b7e9745d8337628c288"
+  "sha256": "a1619321be0894e41220986e2028dd908fa45c45d3c34a97b889251650d58464"
  },
  "admission_landing": {
   "branch": "plans/ea-merge2-apply-20261116",

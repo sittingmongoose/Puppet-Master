@@ -77,22 +77,22 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1570",
-       "line_start": 56183,
-       "line_end": 56183,
+       "line_start": 56818,
+       "line_end": 56818,
        "quote": "`scheduled_dispatch.created` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1570, Plans/Contracts_V0.md:56123-56182",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb"
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1570",
-       "line_start": 56183,
-       "line_end": 56183,
+       "line_start": 56818,
+       "line_end": 56818,
        "quote": "`scheduled_dispatch.created` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1570, Plans/Contracts_V0.md:56123-56182",
-       "file_sha256": "d9186cc9fdaf76295451af8494fe57cb0a8fa04251d8d73860a55c41ddd993eb"
+       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0"
       }
      ],
      "carried_from": {
@@ -199,22 +199,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1570",
-       "line_start": 77343,
-       "line_end": 77343,
+       "line_start": 77574,
+       "line_end": 77574,
        "quote": "| `ea_w3h_scheduled_dispatch_created_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1570, Plans/storage-plan.md:77295-77366",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599"
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1570",
-       "line_start": 77343,
-       "line_end": 77343,
+       "line_start": 77574,
+       "line_end": 77574,
        "quote": "| `ea_w3h_scheduled_dispatch_created_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1570, Plans/storage-plan.md:77295-77366",
-       "file_sha256": "1950d4f5922747914346d18f32dd349aaff9143d8ead137a12747d78238eb599"
+       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
       }
      ],
      "carried_from": {
@@ -329,7 +329,7 @@
        "quote": "Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (pub",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:14998-15118",
-       "file_sha256": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13"
+       "file_sha256": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95"
       },
       {
        "path": "scripts/pm_w3h_events.py",

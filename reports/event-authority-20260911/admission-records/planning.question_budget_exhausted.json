@@ -4,7 +4,7 @@
  "family_id": "event-family-planning-question-budget-exhausted",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-633",
- "decision_section_sha256": "219baf5ccaf25080ef8d17e16df868c01dba9478b8d409b5d258d53374e094d0",
+ "decision_section_sha256": "8e7c1d919705104d7a8642d20d59795d320ce8c899e6d77c1926ac9b25fdcfd2",
  "registry_before": {
   "revision": "2026-11-15.113",
   "sha256": "50c61a812202336f406aa6cf13b6564858f8fc4a627571637c76b8dfcec4eae1",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "256109aecefe94c01f8190a62cf83c9423f3e54f9592b5f8e71024c24b7b3aa3",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/planning.question_budget_exhausted.json",
-  "sha256": "e1c6ad85e008e4930d542dc1ad086ecaad19c558827c51baf594d92756eac31c"
+  "sha256": "1bd6b3676260c9f09f1e1006d1fc1fbc5fedcc9582657f8d0a34f7c5a3c6124b"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

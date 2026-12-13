@@ -4,17 +4,17 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28160,
+    "depends_on_edge_count": 28268,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31463,
-    "node_count": 9678,
+    "edge_count": 31583,
+    "node_count": 9702,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3303,
+    "unblocks_edge_count": 3315,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-12T15:25:37Z",
+  "generated_at_utc": "2026-12-13T09:27:22Z",
   "gui_related_units": {
-    "count": 3959,
+    "count": 3962,
     "units": [
       {
         "owner_doc": "Plans/00-plans-index.md",
@@ -5451,6 +5451,17 @@
         }
       },
       {
+        "owner_doc": "Plans/Automated_Testing_System.md",
+        "plan_unit_id": "ATS-403",
+        "source_location": {
+          "heading": "ATS-403 - Extra testing by risk and claim",
+          "heading_level": 3,
+          "heading_line": 16727,
+          "line": 16729,
+          "path": "Plans/Automated_Testing_System.md"
+        }
+      },
+      {
         "owner_doc": "Plans/Bitbucket_Integration.md",
         "plan_unit_id": "BBI-001",
         "source_location": {
@@ -8745,8 +8756,8 @@
         "source_location": {
           "heading": "CV-1461 - session_prompt.admitted Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53073,
-          "line": 53075,
+          "heading_line": 53708,
+          "line": 53710,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8756,8 +8767,8 @@
         "source_location": {
           "heading": "CV-1462 - session_prompt.cancelled Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53161,
-          "line": 53163,
+          "heading_line": 53796,
+          "line": 53798,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8767,8 +8778,8 @@
         "source_location": {
           "heading": "CV-1463 - session_prompt.expired Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53249,
-          "line": 53251,
+          "heading_line": 53884,
+          "line": 53886,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8778,8 +8789,8 @@
         "source_location": {
           "heading": "CV-1464 - session_prompt.rejected Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53337,
-          "line": 53339,
+          "heading_line": 53972,
+          "line": 53974,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9174,8 +9185,8 @@
         "source_location": {
           "heading": "CV-3200 — config.validation.passed: saved tier-start setup-check history (E8-6 B)",
           "heading_level": 3,
-          "heading_line": 57964,
-          "line": 57986,
+          "heading_line": 58599,
+          "line": 58621,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9185,8 +9196,8 @@
         "source_location": {
           "heading": "CV-3201 — config.validation.warning: saved tier-start setup-check history (E8-6 B)",
           "heading_level": 3,
-          "heading_line": 58027,
-          "line": 58049,
+          "heading_line": 58662,
+          "line": 58684,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9284,8 +9295,8 @@
         "source_location": {
           "heading": "CV-676 — Preview subject UI versioned value",
           "heading_level": 3,
-          "heading_line": 42236,
-          "line": 42238,
+          "heading_line": 42871,
+          "line": 42873,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -36773,8 +36784,8 @@
         "source_location": {
           "heading": "SP-330 - The v2 Home Layout Record, Its Transaction And The Migration From v1",
           "heading_level": 3,
-          "heading_line": 34449,
-          "line": 34451,
+          "heading_line": 34680,
+          "line": 34682,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36784,8 +36795,8 @@
         "source_location": {
           "heading": "SP-331 - Terminal Appearance Storage",
           "heading_level": 3,
-          "heading_line": 34614,
-          "line": 34616,
+          "heading_line": 34845,
+          "line": 34847,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36795,8 +36806,8 @@
         "source_location": {
           "heading": "SP-332 - Terminal Records Re-Scoped To One Session Per Tab, And Saved Scrollback",
           "heading_level": 3,
-          "heading_line": 34736,
-          "line": 34738,
+          "heading_line": 34967,
+          "line": 34969,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36806,8 +36817,8 @@
         "source_location": {
           "heading": "SP-333 - Editor Appearance And Wallpaper Settings Levels",
           "heading_level": 3,
-          "heading_line": 34835,
-          "line": 34837,
+          "heading_line": 35066,
+          "line": 35068,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36817,8 +36828,8 @@
         "source_location": {
           "heading": "SP-338 - Render-Ready Chat Pages And The Open-Path Gate",
           "heading_level": 3,
-          "heading_line": 35208,
-          "line": 35210,
+          "heading_line": 35439,
+          "line": 35441,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36828,8 +36839,8 @@
         "source_location": {
           "heading": "SP-339 - No Always-On JSON Copies; Dump, Inspect, Tail And Export",
           "heading_level": 3,
-          "heading_line": 35274,
-          "line": 35276,
+          "heading_line": 35505,
+          "line": 35507,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36839,8 +36850,8 @@
         "source_location": {
           "heading": "SP-340 - redb Value Limits, Two Files, Quick Repair And Scheduled Compaction",
           "heading_level": 3,
-          "heading_line": 35348,
-          "line": 35350,
+          "heading_line": 35579,
+          "line": 35581,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36850,8 +36861,8 @@
         "source_location": {
           "heading": "SP-341 - Parquet Archive, DuckDB On Demand And Kept Usage History",
           "heading_level": 3,
-          "heading_line": 35401,
-          "line": 35403,
+          "heading_line": 35632,
+          "line": 35634,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36861,8 +36872,8 @@
         "source_location": {
           "heading": "SP-656 — Preview subject UI and runtime identity mapping",
           "heading_level": 3,
-          "heading_line": 51252,
-          "line": 51254,
+          "heading_line": 51483,
+          "line": 51485,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -38011,6 +38022,17 @@
         }
       },
       {
+        "owner_doc": "Plans/Settings_System.md",
+        "plan_unit_id": "SSYS-078",
+        "source_location": {
+          "heading": "SSYS-078 - The project's comment rule setting",
+          "heading_level": 3,
+          "heading_line": 5936,
+          "line": 5938,
+          "path": "Plans/Settings_System.md"
+        }
+      },
+      {
         "owner_doc": "Plans/Tools.md",
         "plan_unit_id": "T-001",
         "source_location": {
@@ -38843,6 +38865,17 @@
           "heading_level": 3,
           "heading_line": 480,
           "line": 482,
+          "path": "Plans/Test_Capture_and_Motion_Evidence.md"
+        }
+      },
+      {
+        "owner_doc": "Plans/Test_Capture_and_Motion_Evidence.md",
+        "plan_unit_id": "TCME-009",
+        "source_location": {
+          "heading": "TCME-009 - Visual and motion proof for a user's build",
+          "heading_level": 3,
+          "heading_line": 4519,
+          "line": 4521,
           "path": "Plans/Test_Capture_and_Motion_Evidence.md"
         }
       },
@@ -43568,18 +43601,18 @@
     ]
   },
   "missing_required_metadata": [],
-  "next_required_action": "PNC-019 executable lifecycle certification is current; ordinary PlanCompile output may start only through the certified runtime compiler, Executor intake, activation, and Goal Runtime certification contracts, while this index still emits no NodeSeeds, WorkNodes, queues, runtime launches, final manifests, implementation files, or production build tasks.",
+  "next_required_action": "Materialize and run the PNC-019 executable lifecycle certification harness for Approve And Build through PlanCompile, Executor intake, activation, Orchestrator projection, testing evidence, restart/cancellation, and negative-case rejection before any PlanCompile runtime artifacts, NodeSeeds, WorkNodes, executable tasks, or final node queues are materialized.",
   "no_executable_build_tasks_created": true,
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9678,
+  "plan_unit_count": 9702,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4970,
+      "high": 4989,
       "low": 13,
       "medium": 53,
-      "standard": 4642
+      "standard": 4647
     },
     "risk_class_counts": {
       "a11y_regression": 1,
@@ -44690,7 +44723,7 @@
       "doctor_secret_access_or_parallel_repair_authority": 1,
       "document_canonical_owner_scope": 1,
       "document_completeness": 1,
-      "document_governance_and_invariant_scope": 1,
+      "document_governance_and_invariant_scope": 2,
       "document_identity_drift": 1,
       "document_inline_notes_boundary_drift": 1,
       "document_packaging_policy_drift": 28,
@@ -44829,7 +44862,7 @@
       "event_authority_false_pass": 9,
       "event_authority_identity_and_replay": 58,
       "event_authority_identity_custody_or_replay": 62,
-      "event_authority_identity_or_replay": 34,
+      "event_authority_identity_or_replay": 43,
       "event_authority_landing_granularity_drift": 1,
       "event_authority_named_open_at_certification": 1,
       "event_authority_oracle": 1,
@@ -44968,7 +45001,7 @@
       "false_completion_claim": 1,
       "false_dap_lifecycle_proof": 1,
       "false_durability": 2,
-      "false_earliest_boot_history_or_lost_original_activation_continuity": 1,
+      "false_earliest_boot_history_or_lost_original_activation_continuity": 2,
       "false_event_oracle_closure": 4,
       "false_frozen_boundary_claim": 1,
       "false_generic_event_index_publication_or_source_coverage": 1,
@@ -44987,7 +45020,7 @@
       "false_production_wiring_or_missing_reverse_local_action_coverage": 1,
       "false_repair_completion": 1,
       "false_runtime_proof": 8,
-      "false_test_capability": 1,
+      "false_test_capability": 2,
       "false_usage_reset": 1,
       "false_verification": 1,
       "false_wiring_completion": 1,
@@ -45441,7 +45474,7 @@
       "index_sync_degraded_state_and_shared_shell_workflow": 1,
       "indexability": 2,
       "indexer_cpu_and_scan_overhead": 1,
-      "infinite_repair_loop": 1,
+      "infinite_repair_loop": 2,
       "initial_compile": 1,
       "injected_context_ui": 1,
       "inline_child_cards": 1,
@@ -45710,7 +45743,7 @@
       "model_precedence_drift": 1,
       "model_refresh_threshold_actions": 1,
       "model_resolution_opacity": 1,
-      "model_role_drift": 1,
+      "model_role_drift": 2,
       "model_role_policy_drift": 1,
       "model_substitution_drift": 1,
       "model_switch_repack": 1,
@@ -45721,7 +45754,7 @@
       "models_ssot_dry_boundary": 1,
       "modular_contract_route_drift": 1,
       "monetary_values_are_microdollars": 1,
-      "motion_evidence_gap_or_false_certification": 1,
+      "motion_evidence_gap_or_false_certification": 2,
       "multi_account_status_projection_loss": 1,
       "multi_language_detection_guardrail": 1,
       "multi_parser_and_policy_divergence": 1,
@@ -46274,7 +46307,7 @@
       "progress_tracker_state_next_task_selection": 1,
       "progress_tracking_visual_status_model": 1,
       "progress_widget_catalog_drift": 1,
-      "progression_gate_drift": 56,
+      "progression_gate_drift": 57,
       "progression_owner_definition_gap": 1,
       "progressive_capability_context_drift": 1,
       "progressive_capability_context_integrity": 1,
@@ -46325,7 +46358,7 @@
       "projection_trust_staleness_drift": 1,
       "promoted_command_family_drift": 1,
       "promoted_feature_ui_summary": 1,
-      "promotion_contract": 1,
+      "promotion_contract": 2,
       "promotion_gate_evidence_ambiguity": 1,
       "promotion_gate_evidence_loss": 1,
       "prompt_assembly_pipeline": 1,
@@ -46997,7 +47030,7 @@
       "settings_owner_default_scope_and_presentation_drift": 1,
       "settings_ownership_drift": 2,
       "settings_packet_command_or_visible_state_silent_drop": 1,
-      "settings_parallel_owner_drift": 1,
+      "settings_parallel_owner_drift": 2,
       "settings_parallel_runtime_or_manager_topology_drift": 1,
       "settings_persistence_export_or_migration_leak": 1,
       "settings_plugin_parallel_owner_or_false_success": 1,
@@ -47191,7 +47224,7 @@
       "stale_projection_mutation": 1,
       "stale_provider_policy_drift": 1,
       "stale_provider_resurrection": 1,
-      "stale_reader_authority_or_fabricated_original_value": 1,
+      "stale_reader_authority_or_fabricated_original_value": 2,
       "stale_reference_drift": 2,
       "stale_reset_projection_or_replayed_owner_effect": 1,
       "stale_reuse": 1,
@@ -47418,7 +47451,7 @@
       "test_gap_escape": 7,
       "test_observability_gap_or_production_leak": 1,
       "test_run_receipt_schema_divergence": 1,
-      "test_status_false_positive": 1,
+      "test_status_false_positive": 2,
       "test_strategy_artifact_schema_ownership": 1,
       "test_strategy_loading": 1,
       "test_strategy_tool_evidence_outputs": 1,
@@ -47577,7 +47610,7 @@
       "unsafe_advisor_output_delivered": 1,
       "unsafe_auto_commit": 1,
       "unsafe_context_discard": 1,
-      "unsafe_execution_context": 1,
+      "unsafe_execution_context": 2,
       "unsafe_external_effect": 1,
       "unsafe_host_side_effect": 1,
       "unsafe_media_download_or_rendering_drift": 1,
@@ -47608,7 +47641,7 @@
       "untyped_page_dump_drift": 1,
       "untyped_work_box_or_invalid_evidence_ref": 1,
       "unverifiable_completion": 1,
-      "unverified_execution_completion": 1,
+      "unverified_execution_completion": 2,
       "unverified_or_mispriced_backup_verification": 1,
       "unverified_streaming_sanitization_or_benchmark_regression": 1,
       "unwired_gui": 1,
@@ -47740,7 +47773,7 @@
       "wand_surface_typography_or_crowding": 1,
       "weak_integration_underclassification": 1,
       "weak_platform_evidence_promoted_to_authoritative": 1,
-      "weak_test_oracle": 4,
+      "weak_test_oracle": 6,
       "weak_worker_false_completion": 1,
       "web_audit_cache_extras_drift": 1,
       "web_capability_mirror_site_reader_routing": 1,
@@ -47859,7 +47892,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9395,
+      "accepted": 9419,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47932,13 +47965,13 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6150,
+      "requirement": 6163,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
       "runtime_disclosure": 2,
       "runtime_policy": 5,
-      "schema_contract": 181,
+      "schema_contract": 192,
       "schema_mirror": 1,
       "security_constraint": 3,
       "security_contract": 18,
@@ -47972,31 +48005,255 @@
     }
   },
   "runtime_enablement_status": {
-    "artifact_generation_policy": "PlanUnit indexing still emits no NodeSeed, WorkNode, WorkGraph, queue, or executable runtime artifacts; ordinary PlanCompile output may start only through the certified runtime compiler, Executor intake, activation, and Goal Runtime certification contracts.",
+    "artifact_generation_policy": "PlanUnit indexing never emits NodeSeed, WorkNode, WorkGraph, queue, or executable runtime artifacts.",
     "bootstrap_authority_ref": "PNC-022",
     "bootstrap_authority_refs": [
       "PNC-022"
     ],
     "bootstrap_authorized": true,
     "bootstrap_scope": "pnc019_certification_harness_only",
-    "certification_authority": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
+    "certification_authority": "Goal Runtime completion receipt after Executor activation and receipt verification.",
     "certification_harness_specified": true,
     "compiler_contract_complete": true,
-    "disabled_guards": [],
-    "executable_lifecycle_certification_complete": true,
+    "disabled_guards": [
+      {
+        "evidence": "PNC-019 states that static contract fixtures are only preconditions; enabled runtime readiness requires an executable lifecycle certification harness proving Approve And Build through PlanCompile, Executor intake, activation, queued entrypoint, Orchestrator projection, restarts, cancellation, testing evidence, and negative-case rejection.",
+        "guard": "executable_lifecycle_certification_required",
+        "plan_unit_id": "PNC-019",
+        "source_location": {
+          "heading": "PNC-019 - Static Scenario Boundary And Executable Certification Requirement",
+          "heading_level": 3,
+          "heading_line": 1405,
+          "line": 1407,
+          "path": "Plans/Plan_To_Node_Compilation.md"
+        }
+      }
+    ],
+    "executable_lifecycle_certification_complete": false,
+    "executable_lifecycle_certification_failures": [
+      {
+        "actual": "6ce176993a274a39a63edce9445636399b734733546ad809c35fcc22e1022592",
+        "error": "pnc019_source_hash_stale",
+        "expected": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1",
+        "source_path": "Plans/Executor_Protocol.md"
+      },
+      {
+        "actual": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
+        "error": "pnc019_source_hash_stale",
+        "expected": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
+        "source_path": "Plans/Automated_Testing_System.md"
+      },
+      {
+        "actual": "79ca17260c3b6f70feae00f201bb494665b68c61eb672a6ff85028e922befdef",
+        "error": "pnc019_source_hash_stale",
+        "expected": "741f79ab57b2277bae7cc1138ead91fdcb65c9f9579b350e93d303bc35ed349f",
+        "source_path": "Plans/Progression_Gates.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Architecture_Invariants.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Automated_Testing_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Contracts_V0.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Decision_Log.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Executor_Protocol.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Models_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Progression_Gates.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Settings_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Test_Capture_and_Motion_Evidence.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/agent-rules-context.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/storage-plan.md"
+      },
+      {
+        "edition_sha256": "dfe8cd1f8d9f413e23da0bfc0201368b5a8db15cb71b2ed6279237486826ced8",
+        "error": "event_authority_closure_census_mismatch",
+        "recomputed_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714"
+      },
+      {
+        "error": "event_authority_closure_frozen_pin_stale",
+        "path": "Plans/Decision_Log.md",
+        "pin": "holding_authority_source_sha256"
+      },
+      {
+        "error": "event_authority_closure_frozen_pin_stale",
+        "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+        "pin": "ledger_sha256"
+      },
+      {
+        "error": "event_authority_closure_token_coverage_mismatch",
+        "extra_count": 4,
+        "extra_sample": [
+          "pm.goal.created.cursor.v1",
+          "projector.checkpoint.dt.run_background_enqueued",
+          "projector.checkpoint.dt.tool_execution_completed",
+          "projector.checkpoint.dt.tool_execution_started"
+        ],
+        "missing_count": 0,
+        "missing_sample": []
+      },
+      {
+        "count": 2,
+        "error": "event_authority_closure_token_source_invalid",
+        "sample": [
+          {
+            "detail": "the context rule does not match the token's census classification",
+            "disposition": "SCHEMA_FIXTURE_CONTEXT_REFERENCE",
+            "exact_token": "projector.checkpoint.dt.config_migrated"
+          },
+          {
+            "detail": "the context rule does not match the token's census classification",
+            "disposition": "SCHEMA_FIXTURE_CONTEXT_REFERENCE",
+            "exact_token": "projector.checkpoint.dt.run_background_enqueued"
+          }
+        ]
+      },
+      {
+        "added": [],
+        "changed": [
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.acknowledged.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.dismissed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.rule_muted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.snoozed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.denied.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.granted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.requested.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.timeout.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_attempt.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_attempt.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.authenticated.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.device_code.issued.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.disconnected.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.token.polling.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.context_captured.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.closed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.created.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.promoted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.state_changed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.takeover_state_changed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_interrupted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_requested.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.selection_forward_blocked.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.selection_sent_to_chat.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.install.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.install.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.message.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.response_stop_requested.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_archived.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_created.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_deleted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_bound.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_create_failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_merge_failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_merged.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pr_created.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pr_failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pre_merge_test_failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pre_merge_test_passed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pre_merge_test_started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_renamed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_unbound.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_concern.created.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_config.migrated.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_coordination.agent_aborted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_coordination.agent_crashed.json"
+        ],
+        "error": "event_authority_closure_input_drift",
+        "removed": []
+      },
+      {
+        "error": "event_authority_closure_evidence_mismatch",
+        "sections": [
+          "depth",
+          "token_ledger"
+        ]
+      },
+      {
+        "bulk_registration_allowed": false,
+        "complete_denominator_known": false,
+        "corpus_complete": false,
+        "denominator_status": "UNKNOWN_OPEN",
+        "disposition": "unknown_or_unregistered_event_types_quarantine_without_checkpoint_advance",
+        "error": "event_denominator_unresolved",
+        "evidence_currentness": "live_rehashed_fail_closed_currentness_audit",
+        "evidence_refs": [
+          {
+            "artifact_id": "EVENT_FAMILY_DENOMINATOR_STATUS.json",
+            "claim": "UNKNOWN_OPEN current status",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json"
+          },
+          {
+            "artifact_id": "GROUP_ARTIFACT_MANIFEST.json",
+            "claim": "252 unique row-local findings quarantined without registry or checkpoint advance",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json"
+          }
+        ],
+        "quarantined_row_count": 252,
+        "registered_kernel_rows": 518
+      },
+      {
+        "bulk_registration_allowed": false,
+        "contract_depth_complete": false,
+        "error": "event_family_contract_depth_unresolved",
+        "evidence_refs": [
+          {
+            "artifact_id": "EVENT_FAMILY_DENOMINATOR_STATUS.json",
+            "claim": "UNKNOWN_OPEN current status",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json"
+          },
+          {
+            "artifact_id": "GROUP_ARTIFACT_MANIFEST.json",
+            "claim": "252 unique row-local findings quarantined without registry or checkpoint advance",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json"
+          }
+        ],
+        "quarantined_row_count": 252,
+        "registered_kernel_rows": 518
+      }
+    ],
     "executable_lifecycle_certification_ref": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
-    "ordinary_product_worknodes_allowed": true,
+    "ordinary_product_worknodes_allowed": false,
     "owner_doc": "Plans/Plan_To_Node_Compilation.md",
-    "pnc019_negative_case_count": 10,
-    "pnc019_positive_case_count": 9,
-    "runtime_blocked_by_ref": null,
-    "runtime_enabled": true,
+    "runtime_blocked_by_ref": "PNC-019",
+    "runtime_enabled": false,
     "runtime_enablement_ref": "PNC-007",
     "runtime_policy_snapshot_ref": "Plans/prd_planning_runtime_contracts.json",
-    "status": "runtime_certified_ready_for_plancompile"
+    "status": "blocked_runtime_certification_incomplete"
   },
   "schema_id": "pm.plan_index.node_readiness_report.v1",
   "source_plan_unit_index": "Plans/.plan_index/plan_units.jsonl",
-  "status": "ready_for_node_compile",
-  "status_reason": "Plans are indexed with required PlanUnit metadata and an accepted PlanCompile compiler contract; the PlanUnit index remains non-emitting and native runtime implementation must materialize artifacts only through the compiler, Executor intake, activation, and Goal Runtime certification contracts."
+  "status": "blocked_runtime_certification_incomplete",
+  "status_reason": "Plans are indexed with required PlanUnit metadata and the PlanCompile compiler contract is accepted, but native runtime readiness remains blocked by PNC-019 until an executable lifecycle certification harness passes and records evidence for the enabled runtime boundary."
 }
