@@ -5344,13 +5344,13 @@
         "owner_writer": "concern decision writer",
         "companion": "versioned companion pm.approval_scope_evidence.v1",
         "owner_recipe": "PS-113 section 1.2 concern decision with the concern target and exact action",
-        "source_key": "concern_record for concern_id and action_id",
+        "source_key": "the concern action operation record for concern_id and action_id, keyed by its operation_digest",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
         "fixtures": "AS-EC-12 readable, AS-EC-12 overflow, AS-EC-12 operation.readable, AS-EC-12 operation.overflow",
         "activation": "companion, Storage binding, producer",
         "storage_partition": "Project store of the admitted project_id",
-        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from concern_record; the owner record's own permission_snapshot_ref carries the snapshot ref",
+        "physical_binding": "permission_snapshot_record.v1 permission_decision_context.decision_context_ref for an admission owned by a run node, or the permission_snapshot_record.project_operation.v1 source_revisions entry keyed by the admission's owner id for a node-free admission, to a pm.approval_scope_evidence.v1 object in the SP-337 content-addressed store, joined from the concern action operation record of the decision; that record's own operation_digest is the keying owner id",
         "commit_order": "evidence object, then permission snapshot, then owner record, before publication or dispatch",
         "retention": "RP-AUTHORITY-INDEFINITE; source, recovery and backup holds",
         "admission": "new_operation",
@@ -6908,9 +6908,216 @@
         "namespace": "concern",
         "kind": "concern_action",
         "join": {
-          "location": "Plans/concern_created_contracts/concern_created_operation.schema.json#/properties/original_command/properties/permission_snapshot_ref",
-          "carries": "snapshot_ref"
-        }
+          "location": "Plans/card5_event_contracts/concern_resolved.operation.schema.json#/properties/operation_digest",
+          "carries": "owner_operation_id",
+          "record": "Plans/card5_event_contracts/concern_resolved.operation.schema.json#",
+          "field": "/operation_digest",
+          "action": "resolve",
+          "binds": {
+            "/storage_instance_id": "storage_instance_id",
+            "/project_id": "project_id",
+            "/payload/project_id": "project_id",
+            "/original_command/payload/project_id": "project_id",
+            "/before/project_id": "project_id",
+            "/after/project_id": "project_id"
+          },
+          "record_binds": {
+            "/original_command/payload": "/payload",
+            "/original_command/action/action_ref": "/payload/action_ref",
+            "/original_command/action/actor_ref": "/payload/actor_ref"
+          },
+          "target": {
+            "pattern": "concern:(?P<concern>[^/]+)/action:(?P<action>[^/]+)",
+            "binds": {
+              "/payload/concern_id": "concern",
+              "/before/concern_id": "concern",
+              "/after/concern_id": "concern"
+            }
+          },
+          "states": {
+            "/state": [
+              "committed",
+              "settled"
+            ]
+          }
+        },
+        "conditional_joins": [
+          {
+            "when": "a concern assign decision (cmd.concern.assign)",
+            "location": "Plans/card5_event_contracts/concern_assigned.operation.schema.json#/properties/operation_digest",
+            "carries": "owner_operation_id",
+            "record": "Plans/card5_event_contracts/concern_assigned.operation.schema.json#",
+            "field": "/operation_digest",
+            "action": "assign",
+            "binds": {
+              "/storage_instance_id": "storage_instance_id",
+              "/project_id": "project_id",
+              "/payload/project_id": "project_id",
+              "/original_command/payload/project_id": "project_id",
+              "/before/project_id": "project_id",
+              "/after/project_id": "project_id"
+            },
+            "record_binds": {
+              "/original_command/payload": "/payload",
+              "/original_command/action/action_ref": "/payload/action_ref",
+              "/original_command/action/actor_ref": "/payload/actor_ref"
+            },
+            "target": {
+              "pattern": "concern:(?P<concern>[^/]+)/action:(?P<action>[^/]+)",
+              "binds": {
+                "/payload/concern_id": "concern",
+                "/before/concern_id": "concern",
+                "/after/concern_id": "concern"
+              }
+            },
+            "states": {
+              "/state": [
+                "committed",
+                "settled"
+              ]
+            }
+          },
+          {
+            "when": "a concern link_evidence decision (cmd.concern.link_evidence)",
+            "location": "Plans/card5_event_contracts/concern_evidence_linked.operation.schema.json#/properties/operation_digest",
+            "carries": "owner_operation_id",
+            "record": "Plans/card5_event_contracts/concern_evidence_linked.operation.schema.json#",
+            "field": "/operation_digest",
+            "action": "link_evidence",
+            "binds": {
+              "/storage_instance_id": "storage_instance_id",
+              "/project_id": "project_id",
+              "/payload/project_id": "project_id",
+              "/original_command/payload/project_id": "project_id",
+              "/before/project_id": "project_id",
+              "/after/project_id": "project_id"
+            },
+            "record_binds": {
+              "/original_command/payload": "/payload",
+              "/original_command/action/action_ref": "/payload/action_ref",
+              "/original_command/action/actor_ref": "/payload/actor_ref"
+            },
+            "target": {
+              "pattern": "concern:(?P<concern>[^/]+)/action:(?P<action>[^/]+)",
+              "binds": {
+                "/payload/concern_id": "concern",
+                "/before/concern_id": "concern",
+                "/after/concern_id": "concern"
+              }
+            },
+            "states": {
+              "/state": [
+                "committed",
+                "settled"
+              ]
+            }
+          },
+          {
+            "when": "a concern promote decision (cmd.concern.promote)",
+            "location": "Plans/card5_event_contracts/concern_promoted.operation.schema.json#/properties/operation_digest",
+            "carries": "owner_operation_id",
+            "record": "Plans/card5_event_contracts/concern_promoted.operation.schema.json#",
+            "field": "/operation_digest",
+            "action": "promote",
+            "binds": {
+              "/storage_instance_id": "storage_instance_id",
+              "/project_id": "project_id",
+              "/payload/project_id": "project_id",
+              "/original_command/payload/project_id": "project_id",
+              "/before/project_id": "project_id",
+              "/after/project_id": "project_id"
+            },
+            "record_binds": {
+              "/original_command/payload": "/payload",
+              "/original_command/action/action_ref": "/payload/action_ref",
+              "/original_command/action/actor_ref": "/payload/actor_ref"
+            },
+            "target": {
+              "pattern": "concern:(?P<concern>[^/]+)/action:(?P<action>[^/]+)",
+              "binds": {
+                "/payload/concern_id": "concern",
+                "/before/concern_id": "concern",
+                "/after/concern_id": "concern"
+              }
+            },
+            "states": {
+              "/state": [
+                "committed",
+                "settled"
+              ]
+            }
+          },
+          {
+            "when": "a concern reopen decision (cmd.concern.reopen)",
+            "location": "Plans/card5_event_contracts/concern_reopened.operation.schema.json#/properties/operation_digest",
+            "carries": "owner_operation_id",
+            "record": "Plans/card5_event_contracts/concern_reopened.operation.schema.json#",
+            "field": "/operation_digest",
+            "action": "reopen",
+            "binds": {
+              "/storage_instance_id": "storage_instance_id",
+              "/project_id": "project_id",
+              "/payload/project_id": "project_id",
+              "/original_command/payload/project_id": "project_id",
+              "/before/project_id": "project_id",
+              "/after/project_id": "project_id"
+            },
+            "record_binds": {
+              "/original_command/payload": "/payload",
+              "/original_command/action/action_ref": "/payload/action_ref",
+              "/original_command/action/actor_ref": "/payload/actor_ref"
+            },
+            "target": {
+              "pattern": "concern:(?P<concern>[^/]+)/action:(?P<action>[^/]+)",
+              "binds": {
+                "/payload/concern_id": "concern",
+                "/before/concern_id": "concern",
+                "/after/concern_id": "concern"
+              }
+            },
+            "states": {
+              "/state": [
+                "committed",
+                "settled"
+              ]
+            }
+          },
+          {
+            "when": "a concern update decision (cmd.concern.update)",
+            "location": "Plans/card5_event_contracts/concern_updated.operation.schema.json#/properties/operation_digest",
+            "carries": "owner_operation_id",
+            "record": "Plans/card5_event_contracts/concern_updated.operation.schema.json#",
+            "field": "/operation_digest",
+            "action": "update",
+            "binds": {
+              "/storage_instance_id": "storage_instance_id",
+              "/project_id": "project_id",
+              "/payload/project_id": "project_id",
+              "/original_command/payload/project_id": "project_id",
+              "/before/project_id": "project_id",
+              "/after/project_id": "project_id"
+            },
+            "record_binds": {
+              "/original_command/payload": "/payload",
+              "/original_command/action/action_ref": "/payload/action_ref",
+              "/original_command/action/actor_ref": "/payload/actor_ref"
+            },
+            "target": {
+              "pattern": "concern:(?P<concern>[^/]+)/action:(?P<action>[^/]+)",
+              "binds": {
+                "/payload/concern_id": "concern",
+                "/before/concern_id": "concern",
+                "/after/concern_id": "concern"
+              }
+            },
+            "states": {
+              "/state": [
+                "committed",
+                "settled"
+              ]
+            }
+          }
+        ]
       },
       "AS-EC-13": {
         "namespace": "goal",
@@ -6941,6 +7148,10 @@
           "binds": {
             "/scope/project_id": "project_id",
             "/scope/storage_instance_id": "storage_instance_id"
+          },
+          "realm": {
+            "manifest": "Plans/executor_cancellation_schema_resources.json",
+            "name": "current_d05_source"
           }
         },
         "conditional_joins": [
@@ -6952,7 +7163,18 @@
             "field": "/original_admission_transaction_id",
             "binds": {
               "/storage_instance_id": "storage_instance_id",
-              "/original_canonical_payload/project_id": "project_id"
+              "/invocation/scope/storage_instance_id": "storage_instance_id",
+              "/invocation/scope/project_id": "project_id",
+              "/original_canonical_payload/project_id": "project_id",
+              "/original_canonical_payload/run_id": "r"
+            },
+            "realm": {
+              "manifest": "Plans/executor_cancellation_schema_resources.json",
+              "name": "filesafe_injective_owner"
+            },
+            "subject_binds": {
+              "/original_canonical_payload/repo_id": "/5",
+              "/original_canonical_payload/worktree_id": "/6"
             }
           }
         ]
@@ -6971,11 +7193,30 @@
         "join": {
           "location": "Plans/workflow_activation_contracts/schemas/source-control-receipt-custody.v1.schema.json#/$defs/OriginalPublicationIdentity/properties/original_operation_id",
           "carries": "owner_operation_id",
-          "record": "Plans/workflow_activation_contracts/schemas/source-control-receipt-custody.v1.schema.json#/$defs/OriginalPublicationIdentity",
-          "field": "/original_operation_id",
+          "record": "Plans/workflow_activation_contracts/schemas/source-control-receipt-custody.v1.schema.json#/$defs/PreflightRecord",
+          "field": "/identity/original_operation_id",
+          "realm": {
+            "manifest": "Plans/workflow_activation_schema_resources.json",
+            "name": "current_operational_source"
+          },
           "binds": {
-            "/source_scope/project_id": "project_id",
-            "/source_scope/storage_instance_id": "storage_instance_id"
+            "/identity/source_scope/project_id": "project_id",
+            "/identity/source_scope/storage_instance_id": "storage_instance_id"
+          },
+          "subject_binds": {
+            "/receipt/repo_ref": "/4/1",
+            "/receipt/worktree_ref": "/4/2",
+            "/receipt/branch_ref": "/4/4",
+            "/receipt/head_commit_oid": "/4/5",
+            "/receipt/source_control_context/repo_id": "/4/1",
+            "/receipt/source_control_context/worktree_id": "/4/2",
+            "/receipt/source_control_context/branch_ref": "/4/4",
+            "/receipt/source_control_context/head_commit_oid": "/4/5"
+          },
+          "record_binds": {
+            "/identity/original_receipt_id": "/receipt/receipt_id",
+            "/receipt/source_control_context/baseline_commit_oid": "/receipt/baseline_commit_oid",
+            "/receipt/source_control_context/safe_point_id": "/receipt/safe_point_id"
           }
         }
       },
@@ -7044,10 +7285,26 @@
             "field": "/payload/operation_id",
             "receipt": "/payload/override_receipt_ref",
             "binds": {
-              "/payload/storage_instance_id": "storage_instance_id"
+              "/payload/storage_instance_id": "storage_instance_id",
+              "/scope_key": "project_scope"
             },
             "admission_binds": {
-              "/payload/plugin_id": "plugin_id"
+              "/payload/plugin_id": "plugin_id",
+              "/actor_ref": "plugin_actor"
+            },
+            "states": {
+              "/state": [
+                "effect_committed",
+                "appended"
+              ]
+            },
+            "receipt_binds": {
+              "receipt_ref": "/payload/override_receipt_ref",
+              "operation_id": "/payload/operation_id",
+              "plugin_id": "/payload/plugin_id",
+              "decision": "/payload/decision",
+              "invocation_ref": "/payload/invocation_ref",
+              "scope_key": "/scope_key"
             }
           }
         ],
@@ -7072,17 +7329,6 @@
         "namespace": "a2a",
         "kind": "repair_request"
       }
-    },
-    "unresolved_owner_refs": {
-      "file:///home/sittingmongoose/PM-Experiments/goal-completed-sixteen-input-composition-20260913/v6/frozen/completion-v5/frozen/completion-v4/activation/activation-source.schema.json": [
-        "SourceSelector"
-      ],
-      "file:///home/sittingmongoose/PM-Experiments/goal-completed-sixteen-input-composition-20260913/v6/frozen/completion-v5/frozen/completion-v4/native-worknode.schema.json": [
-        "ExecutorScope"
-      ],
-      "https://puppetmaster.local/proposals/goal_completion_source_control_inputs/completion/native-worknode.schema.json": [
-        "OwnerIdentity"
-      ]
     }
   },
   "companion_vectors": {

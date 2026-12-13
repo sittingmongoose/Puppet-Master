@@ -4436,7 +4436,7 @@ def nested_schema_index(root):
     return NESTED_SCHEMA_INDEX[root]
 
 
-def plan_schema_registry(root, unresolved=None):
+def plan_schema_registry(root):
     index = {}
     for candidate in sorted((root / "Plans").glob("*.schema.json")) + sorted((root / "Plans/event_payloads").rglob("*.schema.json")):
         document = json.loads(candidate.read_bytes())
@@ -4445,31 +4445,12 @@ def plan_schema_registry(root, unresolved=None):
 
     def retrieve(uri):
         prefix = "https://puppetmaster.local/Plans/"
-        if uri in (unresolved or {}):
-            return Resource.from_contents({"$defs": {name: {} for name in unresolved[uri]}}, default_specification=resources.DRAFT202012)
         path = root / "Plans" / uri[len(prefix):] if uri.startswith(prefix) else index.get(uri) or nested_schema_index(root).get(uri)
         if path is None or not path.is_file():
             raise NoSuchResource(ref=uri)
         return Resource.from_contents(json.loads(path.read_bytes()), default_specification=resources.DRAFT202012)
 
     return resources.with_shared(Registry(retrieve=retrieve), root=root)
-
-
-def unresolved_owner_ref_failures(root, unresolved):
-    served = plan_schema_registry(root)
-    written = "\n".join(path.read_text() for path in sorted((root / "Plans").rglob("*.schema.json"))
-                        if "_shards" not in path.parts and ".plan_index" not in path.parts)
-    failures = []
-    for uri, names in sorted(unresolved.items()):
-        try:
-            served.get_or_retrieve(uri)
-            failures.append(("served", uri))
-        except Exception:
-            pass
-        for name in names:
-            if f'{uri.rsplit("/", 1)[1]}#/$defs/{name}"' not in written:
-                failures.append(("not_written", uri, name))
-    return failures
 
 
 def owner_errors(registry, uri, pointer, value):
@@ -4991,7 +4972,7 @@ def store_operation(stores, wrapper, inventory):
     return key
 
 
-def recover_operation(registry, family, inventory, stores, row, tier, project_id, owner_operation_id, snapshot_id=None, declared=None):
+def operation_read(registry, family, inventory, stores, row, tier, project_id, owner_operation_id, snapshot_id=None, declared=None):
     if not registration_active(inventory, row["id"]):
         raise K.Refused("registration_inactive", row["id"])
     declared = inventory["operation_owners"][row["id"]] if declared is None else declared
@@ -5031,12 +5012,18 @@ def recover_operation(registry, family, inventory, stores, row, tier, project_id
         raise K.Refused("evidence_missing", row["id"])
     if K.H(data) != digest or record["content_sha256"] != digest:
         raise K.Refused("snapshot_content_mismatch", row["id"])
-    _, full = evidence_record(inventory, row, tier_partition(row, tier), data, digest)
+    evidence, full = evidence_record(inventory, row, tier_partition(row, tier), data, digest)
     if full.get("s") != wrapper["project_id"] or full.get("t") != record["thread_id"] or full.get("r") != record["run_id"]:
         raise K.Refused("owner_join_mismatch", row["id"])
     partition = tier_partition(row, tier)
     joins = recovered_joins(row["id"], tier, partition["scope"], partition["snapshot"], data, digest, K.key(full)[2])
-    return resolve_companion(inventory, joins, row, tier)
+    full, key = resolve_companion(inventory, joins, row, tier)
+    return full, key, evidence["subject"], wrapper
+
+
+def recover_operation(registry, family, inventory, stores, row, tier, project_id, owner_operation_id, snapshot_id=None, declared=None):
+    full, key, _, _ = operation_read(registry, family, inventory, stores, row, tier, project_id, owner_operation_id, snapshot_id, declared)
+    return full, key
 
 
 PLUGIN_TARGET = re.compile(r"plugin:([^/]+)/permission:(.+)")
@@ -5050,26 +5037,26 @@ def admission_fields(subject):
     return {pair[0]: pair[1][1] for pair in effect[3] if isinstance(pair, list) and len(pair) == 2 and isinstance(pair[1], list) and len(pair[1]) == 2}
 
 
-def admitted_plugin(inventory, stores, row, project_id, owner_operation_id):
-    declared = inventory["operation_owners"][row["id"]]
-    prefix = ("permission_snapshot_record.project_operation.v1:" +
-              hexed("SI1", project_id, declared["namespace"], declared["kind"], owner_operation_id) + ":")
-    wrapper = json.loads(next(value for name, value in stores["project"].items() if name.startswith(prefix)))
-    fields = admission_fields(json.loads(stores["content"][wrapper["record"]["content_sha256"]])["subject"])
+def admitted_plugin(row, subject):
+    fields = admission_fields(subject)
     target = PLUGIN_TARGET.fullmatch(fields.get("target")) if isinstance(fields.get("target"), str) else None
     if target is None or not nonempty_text(fields.get("tool")):
         raise K.Refused("owner_record_invalid", row["id"])
-    return {"plugin_id": target.group(1), "tool_name": fields["tool"]}
+    return {"plugin_id": target.group(1), "plugin_actor": "ref:plugin:" + target.group(1), "tool_name": fields["tool"]}
+
+
+INVOCATION_MEMBERS = ("invocation_id", "plugin_id", "tool_name")
 
 
 def recover_plugin_ask(registry, family, inventory, stores, row, tier, project_id, invocation):
-    if not isinstance(invocation, dict) or not all(nonempty_text(invocation.get(name)) for name in ("plugin_id", "tool_name", "invocation_id")):
+    if (not isinstance(invocation, dict) or sorted(invocation) != list(INVOCATION_MEMBERS)
+            or not all(nonempty_text(invocation[name]) for name in INVOCATION_MEMBERS)):
         raise K.Refused("invocation_invalid", row["id"])
-    result = recover_operation(registry, family, inventory, stores, row, tier, project_id, invocation["invocation_id"])
-    admitted = admitted_plugin(inventory, stores, row, project_id, invocation["invocation_id"])
+    full, key, subject, _ = operation_read(registry, family, inventory, stores, row, tier, project_id, invocation["invocation_id"])
+    admitted = admitted_plugin(row, subject)
     if (admitted["plugin_id"], admitted["tool_name"]) != (invocation["plugin_id"], invocation["tool_name"]):
         raise K.Refused("invocation_mismatch", row["id"])
-    return result
+    return full, key
 
 
 SNAPSHOT_REF = "pmref:" + "permission_snapshot_record.project_operation.v1" + ":"
@@ -5104,61 +5091,176 @@ def committed_ids(stores, row, project_id, declared, commitment):
     return found[0]
 
 
-def location_validator(registry, location):
-    path, _, pointer = location.partition("#")
+def location_base(registry, path):
     served = "https://puppetmaster.local/" + path
     try:
         declared = registry.get_or_retrieve(served).value.contents.get("$id")
     except Exception:
         declared = None
-    base = declared.rstrip("#") if isinstance(declared, str) else served
-    return Draft202012Validator({"$ref": base + "#" + pointer}, registry=registry)
+    return declared.rstrip("#") if isinstance(declared, str) else served
+
+
+def location_validator(registry, location):
+    path, _, pointer = location.partition("#")
+    return Draft202012Validator({"$ref": location_base(registry, path) + "#" + pointer}, registry=registry)
+
+
+SCHEMA_DATA_KEYWORDS = ("const", "enum", "examples", "default")
+
+
+def ref_failures(registry, uri):
+    failures, seen = [], set()
+    stack = [(registry.resolver(), uri)]
+    while stack:
+        resolver, ref = stack.pop()
+        try:
+            resolved = resolver.lookup(ref)
+        except Exception:
+            failures.append(ref)
+            continue
+        if id(resolved.contents) in seen:
+            continue
+        seen.add(id(resolved.contents))
+        nodes = [(resolved.resolver, resolved.contents, True)]
+        while nodes:
+            scope, node, top = nodes.pop()
+            if isinstance(node, list):
+                nodes.extend((scope, item, False) for item in node)
+                continue
+            if not isinstance(node, dict):
+                continue
+            if not top and isinstance(node.get("$id"), str):
+                scope = scope.in_subresource(resources.DRAFT202012.create_resource(node))
+            if isinstance(node.get("$ref"), str):
+                stack.append((scope, node["$ref"]))
+            nodes.extend((scope, value, False) for name, value in node.items() if name not in SCHEMA_DATA_KEYWORDS and name != "$ref")
+    return sorted(failures)
 
 
 def registered_joins(declared):
     return ([declared["join"]] if declared.get("join") else []) + list(declared.get("conditional_joins", []))
 
 
-def owner_record_value(registry, stores, row, join, record):
-    if not isinstance(record, dict) or not location_validator(registry, join["record"]).is_valid(record):
-        raise K.Refused("owner_record_invalid", row["id"])
-    if "receipt" in join and json_pointer(record, join["receipt"]) not in stores.get("receipts", {}):
-        raise K.Refused("override_receipt_missing", row["id"])
-    return json_pointer(record, join["field"])
+REALMS = {}
 
 
-def recover_by_join(registry, family, inventory, stores, row, tier, project_id, join, value):
+def realm_documents(root, entry):
+    served, paths = {}, {}
+    for document in entry["whole_documents"]:
+        data = (root / document["path"]).read_bytes()
+        if K.H(data) == document["sha256"]:
+            served[document["retrieval_uri"]] = json.loads(data, object_pairs_hook=unique_object)
+            paths[document["path"]] = document["retrieval_uri"]
+    for document in entry.get("embedded_resources", []):
+        data = (root / document["path"]).read_bytes()
+        if K.H(data) == document["complete_document_sha256"]:
+            served[document["retrieval_uri"]] = json_pointer(json.loads(data, object_pairs_hook=unique_object), document["json_pointer"][1:])
+    return served, paths
+
+
+def realm_registry(root, realm):
+    name = (root, realm["manifest"], realm["name"])
+    if name not in REALMS:
+        served, paths = realm_documents(root, load_json(root, realm["manifest"])["realms"][realm["name"]])
+
+        def retrieve(uri):
+            if uri not in served:
+                raise NoSuchResource(ref=uri)
+            return Resource.from_contents(served[uri], default_specification=resources.DRAFT202012)
+
+        REALMS[name] = (Registry(retrieve=retrieve), paths)
+    return REALMS[name]
+
+
+def join_target(registry, join, part):
+    path, _, pointer = join[part].partition("#")
+    if "realm" not in join:
+        return registry, location_base(registry, path) + "#" + pointer
+    realm, paths = realm_registry(ROOT, join["realm"])
+    return (realm, paths[path] + "#" + pointer) if path in paths else None
+
+
+def join_validator(registry, join, part):
+    target = join_target(registry, join, part)
+    return None if target is None else Draft202012Validator({"$ref": target[1]}, registry=target[0])
+
+
+def project_partition(project_id):
+    return "project~" + base64.urlsafe_b64encode(project_id.encode("utf-8")).decode("ascii").rstrip("=")
+
+
+def join_expectations(join, record, context, full, subject, admitted, matched):
+    expected = []
+    for pointer, member in sorted(join.get("binds", {}).items()):
+        expected.append((pointer, context[member] if member in context else full.get(member)))
+    for pointer, position in sorted(join.get("subject_binds", {}).items()):
+        expected.append((pointer, json_pointer(subject, position)))
+    for pointer, group in sorted(join.get("target", {}).get("binds", {}).items()):
+        expected.append((pointer, matched.group(group)))
+    for pointer, member in sorted(join.get("admission_binds", {}).items()):
+        expected.append((pointer, admitted[member]))
+    return [(pointer, value) for pointer, value in expected if not same_values((json_pointer(record, pointer),), (value,))]
+
+
+@shared_validator("owner_join_record")
+def owner_join_binding(registry, stores, row, join, record, admit):
+    name = row["id"]
+    validator, location = join_validator(registry, join, "record"), join_validator(registry, join, "location")
+    if validator is None or location is None:
+        raise K.Refused("owner_realm_unserved", name)
+    if not isinstance(record, dict) or not validator.is_valid(record):
+        raise K.Refused("owner_record_invalid", name)
+    for pointer, allowed in sorted(join.get("states", {}).items()):
+        if json_pointer(record, pointer) not in allowed:
+            raise K.Refused("owner_record_state", name)
+    for pointer, other in sorted(join.get("record_binds", {}).items()):
+        if not same_values((json_pointer(record, pointer),), (json_pointer(record, other),)):
+            raise K.Refused("owner_record_inconsistent", name)
+    value = json_pointer(record, join["field"])
+    if not location.is_valid(value):
+        raise K.Refused("owner_join_invalid", name)
+    full, key, subject, wrapper = admit(value)
+    project_id = wrapper["project_id"]
+    context = {"project_id": project_id, "storage_instance_id": wrapper["storage_instance_id"], "key": key,
+               "project_scope": "project:" + project_id, "project_partition": project_partition(project_id)}
+    target = admission_fields(subject).get("target")
+    matched = None
+    if "target" in join:
+        matched = re.fullmatch(join["target"]["pattern"], target) if isinstance(target, str) else None
+        if matched is None or ("action" in join and matched.groupdict().get("action") != join["action"]):
+            raise K.Refused("owner_join_mismatch", name)
+    admitted = admitted_plugin(row, subject) if join.get("admission_binds") else {}
+    if join_expectations(join, record, context, full, subject, admitted, matched):
+        raise K.Refused("owner_join_mismatch", name)
+    if "receipt" in join:
+        receipt = stores.get("receipts", {}).get(json_pointer(record, join["receipt"]))
+        if receipt is None:
+            raise K.Refused("override_receipt_missing", name)
+        members = join["receipt_binds"]
+        if not isinstance(receipt, dict) or sorted(receipt) != sorted(members) or not all(nonempty_text(item) for item in receipt.values()):
+            raise K.Refused("override_receipt_invalid", name)
+        if any(receipt[member] != json_pointer(record, pointer) for member, pointer in members.items()):
+            raise K.Refused("override_receipt_mismatch", name)
+    return full, key
+
+
+def recover_by_join(registry, family, inventory, stores, row, tier, project_id, join, record):
     declared = inventory["operation_owners"].get(row["id"], {})
-    if join not in registered_joins(declared):
+    if join not in registered_joins(declared) or "record" not in join:
         raise K.Refused("owner_join_unregistered", row["id"])
-    record = value if "record" in join else None
-    if record is not None:
-        value = owner_record_value(registry, stores, row, join, record)
-    if not location_validator(registry, join["location"]).is_valid(value):
-        raise K.Refused("owner_join_invalid", row["id"])
-    if join["carries"] == "snapshot_ref":
+
+    def admit(value):
+        if join["carries"] != "snapshot_ref":
+            return operation_read(registry, family, inventory, stores, row, tier, project_id, value)
         commitment = value[len(SNAPSHOT_REF):] if value.startswith(SNAPSHOT_REF) else ""
         if not re.fullmatch(r"[0-9a-f]{64}", commitment):
             raise K.Refused("owner_join_invalid", row["id"])
         if not registration_active(inventory, row["id"]):
             raise K.Refused("registration_inactive", row["id"])
         owner_operation_id, snapshot_id = committed_ids(stores, row, project_id, declared, commitment)
-        result = recover_operation(registry, family, inventory, stores, row, tier, project_id, owner_operation_id, snapshot_id)
-    else:
-        result = recover_operation(registry, family, inventory, stores, row, tier, project_id, value)
-    if record is not None:
-        full, key = result
-        context = {"project_id": project_id, "storage_instance_id": "SI1", "key": key}
-        for pointer, member in sorted(join.get("binds", {}).items()):
-            expected = context[member] if member in context else full.get(member)
-            if not same_values((json_pointer(record, pointer),), (expected,)):
-                raise K.Refused("owner_join_mismatch", row["id"])
-        if join.get("admission_binds"):
-            admitted = admitted_plugin(inventory, stores, row, project_id, value)
-            for pointer, member in sorted(join["admission_binds"].items()):
-                if not same_values((json_pointer(record, pointer),), (admitted[member],)):
-                    raise K.Refused("owner_join_mismatch", row["id"])
-    return result
+        return operation_read(registry, family, inventory, stores, row, tier, project_id, owner_operation_id, snapshot_id)
+
+    return owner_join_binding(registry, stores, row, join, record, admit)
 
 
 def operation_family_failures(root, family, application, profiles=None):
@@ -5264,8 +5366,64 @@ def dispatch_invocation(owner_value, project, role="process"):
             "execution_unit": copy.deepcopy(OWNER_SELECTOR), "original_attempt_birth": copy.deepcopy(OWNER_SELECTOR)}
 
 
+def owner_id(name):
+    return K.H(("owner-" + name).encode("utf-8"))
+
+
+CONCERN_ID = "C1"
+PREFLIGHT_RECEIPT = {"receipt_id": "receipt:preflight-17", "dirty_state": "clean", "safe_point_required": True, "status": "valid",
+                     "baseline_commit_oid": "1" * 40, "safe_point_id": "safe-point-1", "dirty_state_policy": "require_clean", "conflict_policy": "block",
+                     "merge_policy": "no_merge", "github_policy": "local_only", "rollback_available": True,
+                     "restore_command_or_action": "cmd.runtime.restore_safe_point_then_retry", "evidence_refs": [], "branch_head_state": "clean",
+                     "owner_lane": "parent", "lease_state": "unleased", "changed_files": [], "conflict_refs": [], "rollback_ref": None}
+
+
+def concern_operation(join, owner_value, project):
+    stem = join["record"].rsplit("/", 1)[1].split(".", 1)[0]
+    record = copy.deepcopy(load_json(ROOT, "Plans/card5_event_contracts/" + stem + ".fixtures.json")["bases"]["operation"])
+    record.update(storage_instance_id="SI1", project_id=project, scope_partition=project_partition(project), operation_digest=owner_value)
+    record["payload"].update(project_id=project, concern_id=CONCERN_ID)
+    record["original_command"]["payload"] = copy.deepcopy(record["payload"])
+    for side in ("before", "after"):
+        record[side].update(project_id=project, concern_id=CONCERN_ID)
+    return record
+
+
+def preflight_record(owner_value, project, scm=("scm", "repo", "wt", "wt-context", "main", "c0ffee")):
+    handoff = load_json(ROOT, "Plans/goal_handoff_contract_fixtures.json")["w096_handoff_receipts"][0]["value"]
+    receipt = dict(copy.deepcopy(PREFLIGHT_RECEIPT), repo_ref=scm[1], worktree_ref=scm[2], branch_ref=scm[4], head_commit_oid=scm[5],
+                   handoff=copy.deepcopy(handoff["handoff"]))
+    receipt["source_control_context"] = dict(copy.deepcopy(handoff["source_control_context"]), repo_id=scm[1], worktree_id=scm[2], branch_ref=scm[4],
+                                             head_commit_oid=scm[5], baseline_commit_oid=receipt["baseline_commit_oid"],
+                                             safe_point_id=receipt["safe_point_id"])
+    identity = {"source_scope": {"scope_kind": "accepted_request", "storage_instance_id": "SI1", "project_id": project, "source_request_id": "request-1",
+                                 "original_request_source_ref": "source-1"},
+                "original_operation_id": owner_value, "original_transaction_id": "transaction-1", "original_receipt_id": receipt["receipt_id"],
+                "original_output_revision": 1, "original_owner": {"owner_ref": "owner:executor", "owner_epoch": 0, "server_id": "S1", "server_claim_epoch": 0},
+                "issued_at_utc": "2026-11-04T12:00:00Z"}
+    return {"identity": identity, "input_kind": "source_control_preflight_receipt", "receipt": receipt}
+
+
+def join_vector(vector, join):
+    if "action" not in join:
+        return vector
+    target = "concern:" + CONCERN_ID + "/action:" + join["action"]
+    subject = copy.deepcopy(vector["subject"])
+    subject[4][1] = target
+    subject[8][1][3] = [["target", ["s", target]]]
+    return restated(vector, subject=subject)
+
+
+def override_receipt(join, record):
+    return {member: json_pointer(record, pointer) for member, pointer in join["receipt_binds"].items()}
+
+
 def owner_join_record(join, owner_value, full, key, project):
+    if join["record"].startswith("Plans/card5_event_contracts/concern_"):
+        return concern_operation(join, owner_value, project)
     kind = join["record"].rsplit("/", 1)[1]
+    if kind == "PreflightRecord":
+        return preflight_record(owner_value, project)
     if kind == "approval_provenance":
         return {"effective_account_id": full.get("ac"), "requested_account": None, "requested_account_id": full.get("ra"),
                 "lane_identity": full.get("l"), "attempt_id": None, "approver_identity": None, "execution_role": full.get("ro"),
@@ -5277,17 +5435,12 @@ def owner_join_record(join, owner_value, full, key, project):
                 "invocation": dispatch_invocation("filesafe-dispatch-1", project, role="filesafe"), "original_dispatch_admission": copy.deepcopy(OWNER_SELECTOR),
                 "original_dispatch_origin": copy.deepcopy(OWNER_SELECTOR), "original_command_id": "cmd.runtime.restore_safe_point_then_retry",
                 "original_command_source": copy.deepcopy(OWNER_SELECTOR),
-                "original_canonical_payload": {"project_id": project, "run_id": "R1", "node_id": "N1", "blocked_sequence": 0, "attempt_id": "A1",
+                "original_canonical_payload": {"project_id": project, "run_id": full.get("r"), "node_id": "N1", "blocked_sequence": 0, "attempt_id": "A1",
                                                "safe_point_id": "safe-point-1", "repo_id": "repo", "worktree_id": "wt", "baseline_target": "safe_point"},
                 "restore_transaction_id": "restore-1", "original_filesafe_operation_id": "filesafe-1", "original_admission_transaction_id": owner_value,
                 "original_filesafe_owner_ref": "owner:filesafe", "original_filesafe_owner_epoch": 0, "execution_host_ref": "host:H",
                 "source_location_ref": "location:1", "profile": "local_safe_point_exact_replace_v1", "admitted_at_utc": "2026-11-04T12:00:00Z",
                 "redaction_profile": "redacted_refs_only"}
-    if kind == "OriginalPublicationIdentity":
-        return {"source_scope": {"scope_kind": "accepted_request", "storage_instance_id": "SI1", "project_id": project, "source_request_id": "request-1",
-                                 "original_request_source_ref": "source-1"},
-                "original_operation_id": owner_value, "original_transaction_id": "transaction-1", "original_receipt_id": "receipt-1",
-                "original_output_revision": 1, "original_owner": {}, "issued_at_utc": "2026-11-04T12:00:00Z"}
     if kind == "plugin_permission_override_operation":
         return {"schema_id": "pm.storage_value.plugin_permission_override_operation.v1", "schema_version": "1.0.0", "event_type": "plugin.permission.override",
                 "scope_key": "project:" + project, "actor_ref": "ref:plugin:p1",
@@ -5303,42 +5456,121 @@ def join_field_name(join):
     return join["location"].rsplit("/", 1)[1]
 
 
+STATE_CANDIDATES = ("prepared", "pending", "withdrawn", "failed", "rejected", "aborted")
+VALUE_CANDIDATES = ("other-value", "ref:other", "pmref:other:value", "project:other", "f" * 40, "0" * 64, "refs/heads/other")
+
+
+def crossing_values(current):
+    if isinstance(current, dict):
+        return [dict(current, **{name: value}) for name, item in sorted(current.items()) if isinstance(item, str)
+                for value in VALUE_CANDIDATES if value != item]
+    return [value for value in VALUE_CANDIDATES if value != current]
+
+
+def set_pointer(document, pointer, value):
+    parent, _, leaf = pointer.rpartition("/")
+    container = json_pointer(document, parent)
+    if isinstance(container, list):
+        container[int(leaf)] = value
+    else:
+        container[leaf.replace("~1", "/").replace("~0", "~")] = value
+
+
+def consistent_change(join, record, pointer, value):
+    changed = copy.deepcopy(record)
+    set_pointer(changed, pointer, value)
+    for first, second in join.get("record_binds", {}).items():
+        for source, twin in ((first, second), (second, first)):
+            if pointer == source or pointer.startswith(source + "/"):
+                set_pointer(changed, twin + pointer[len(source):], copy.deepcopy(value))
+    return changed
+
+
+def bound_pointers(join):
+    pointers = [("bind", pointer) for pointer in join.get("binds", {})]
+    pointers += [("subject", pointer) for pointer in join.get("subject_binds", {})]
+    pointers += [("target", pointer) for pointer in join.get("target", {}).get("binds", {})]
+    pointers += [("admission", pointer) for pointer in join.get("admission_binds", {})]
+    return sorted(pointers)
+
+
+def crossed_record(registry, join, record, pointer, current, full):
+    if join.get("binds", {}).get(pointer) == "key":
+        candidates = (K.key(dict(full, a="B"))[2],)
+    elif isinstance(current, str) or current is None:
+        candidates = VALUE_CANDIDATES
+    else:
+        candidates = (current + 1,)
+    validator = join_validator(registry, join, "record")
+    variants = [consistent_change(join, record, pointer, value) for value in candidates if value != current]
+    valid = [variant for variant in variants if validator.is_valid(variant)]
+    return (valid[0], "owner_join_mismatch") if valid else (variants[0], "owner_record_invalid")
+
+
+def with_receipt(stores, join, record):
+    if "receipt" not in join:
+        return stores
+    return dict(stores, receipts={json_pointer(record, join["receipt"]): override_receipt(join, record)})
+
+
+def join_applies(join, subject):
+    if "action" not in join:
+        return True
+    target = admission_fields(subject).get("target")
+    matched = re.fullmatch(join["target"]["pattern"], target) if isinstance(target, str) else None
+    return matched is not None and matched.group("action") == join["action"]
+
+
 def check_operation_joins(report, inventory, registry, family, vectors, rows):
     for name, declared in sorted(inventory["operation_owners"].items()):
         for join in registered_joins(declared):
             row = rows[name]
-            full, data, digest = evidence_object(inventory, row, "operation", vectors[name]["operation.readable"])
+            full, data, digest = evidence_object(inventory, row, "operation", join_vector(vectors[name]["operation.readable"], join))
             key = K.key(full)[2]
-            owner = "owner-" + name
+            owner = owner_id(name)
             wrapper = operation_snapshot(row, full, digest, owner, inventory)
-            stores = {"project": {operation_key(wrapper): K.stored_bytes(wrapper)}, "application": {}, "content": {digest: data},
-                      "receipts": {"ref:override-receipt:1": "receipt"}}
             value = snapshot_ref(wrapper) if join["carries"] == "snapshot_ref" else owner
             label = f"{name} {join_field_name(join)}" + (" (" + join["when"] + ")" if "when" in join else "")
-            presented = owner_join_record(join, value, full, key, full["s"]) if "record" in join else value
+            presented = owner_join_record(join, value, full, key, full["s"])
+            stores = with_receipt({"project": {operation_key(wrapper): K.stored_bytes(wrapper)}, "application": {}, "content": {digest: data}},
+                                  join, presented)
 
             def joined(item, use_stores=stores, use_join=join):
                 return route_outcome(lambda: recover_by_join(registry, family, inventory, use_stores, row, "operation.readable", full["s"], use_join, item))
 
             report.equal(recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], join, presented),
                          (full, key), f"{label} owner record's own field joins its node-free snapshot")
-            if "record" in join:
-                report.ok(location_validator(registry, join["record"]).is_valid(presented), f"FR2-A9 {label} the complete owner record validates its owner schema")
-                missing = copy.deepcopy(presented)
-                parent = json_pointer(missing, join["field"].rsplit("/", 1)[0])
-                parent.pop(join["field"].rsplit("/", 1)[1])
-                report.equal(joined(missing), "owner_record_invalid", f"FR2-A9 {label} a complete owner record without its join field refuses")
-                report.equal(joined(value), "owner_record_invalid", f"FR2-A9 {label} the bare field offered without its owner record refuses")
-                for pointer, member in sorted(join.get("binds", {}).items()):
+            report.ok(join_validator(registry, join, "record").is_valid(presented), f"FR2-A9 {label} the complete owner record validates its owner schema")
+            missing = copy.deepcopy(presented)
+            parent = json_pointer(missing, join["field"].rsplit("/", 1)[0])
+            parent.pop(join["field"].rsplit("/", 1)[1])
+            report.equal(joined(missing), "owner_record_invalid", f"FR2-A9 {label} a complete owner record without its join field refuses")
+            report.equal(joined(value), "owner_record_invalid", f"FR2-A9 {label} the bare field offered without its owner record refuses")
+            unrecorded = {item: part for item, part in join.items() if item not in ("record", "field")}
+            report.equal(joined(value, use_join=unrecorded), "owner_join_unregistered",
+                         f"FR2-A9 {label} the same join without its owner record is not a registered join")
+            for kind, pointer in bound_pointers(join):
+                changed, code = crossed_record(registry, join, presented, pointer, json_pointer(presented, pointer), full)
+                report.equal(joined(changed, with_receipt(stores, join, changed)), code,
+                             f"FR2-A9 {label} an owner record whose {pointer} ({kind} binding) differs from the admission refuses")
+            for first, second in sorted(join.get("record_binds", {}).items()):
+                current = json_pointer(presented, first)
+                crossings = []
+                for candidate in crossing_values(current):
                     changed = copy.deepcopy(presented)
-                    current = json_pointer(changed, pointer)
-                    replacement = "other-" + member if current is None or isinstance(current, str) else current + 1
-                    if member == "key":
-                        replacement = K.key(dict(full, a="B"))[2]
-                    parent = json_pointer(changed, pointer.rsplit("/", 1)[0])
-                    parent[pointer.rsplit("/", 1)[1]] = replacement
-                    expected = "owner_join_mismatch" if location_validator(registry, join["record"]).is_valid(changed) else "owner_record_invalid"
-                    report.equal(joined(changed), expected, f"FR2-A9 {label} an owner record whose {pointer} differs from the admission refuses")
+                    set_pointer(changed, first, candidate)
+                    crossings.append((join_validator(registry, join, "record").is_valid(changed), changed))
+                changed, code = next(((item, "owner_record_inconsistent") for valid, item in crossings if valid),
+                                     (crossings[0][1], "owner_record_invalid"))
+                report.equal(joined(changed, with_receipt(stores, join, changed)), code,
+                             f"FR2-A9 {label} an owner record whose {first} disagrees with its own {second} refuses")
+            for pointer, allowed in sorted(join.get("states", {}).items()):
+                for state in STATE_CANDIDATES:
+                    changed = copy.deepcopy(presented)
+                    set_pointer(changed, pointer, state)
+                    if join_validator(registry, join, "record").is_valid(changed):
+                        report.equal(joined(changed, with_receipt(stores, join, changed)), "owner_record_state",
+                                     f"FR2-A9 {label} an owner record in state {state} outside {allowed} refuses")
             if join["carries"] == "snapshot_ref":
                 sibling = operation_snapshot(row, full, digest, owner + "-sibling", inventory)
                 beside = dict(stores, project=dict(stores["project"]))
@@ -5347,11 +5579,12 @@ def check_operation_joins(report, inventory, registry, family, vectors, rows):
                              (full, key), f"{name} owner record's snapshot ref names its exact snapshot beside another "
                                           "operation's snapshot with the same snapshot id")
                 bare = SNAPSHOT_REF + hexed(wrapper["record"]["snapshot_id"])
-                report.equal(joined(owner_join_record(join, bare, full, key, full["s"]) if "record" in join else bare, beside),
+                report.equal(joined(owner_join_record(join, bare, full, key, full["s"]), beside),
                              "owner_join_invalid", f"{name} a snapshot ref without its operation id refuses")
             wrong = (SNAPSHOT_REF + tuple_commitment("SI1", full["s"], declared["namespace"], declared["kind"], owner, "PSO-other")
-                     if join["carries"] == "snapshot_ref" else "owner-other")
-            report.equal(joined(owner_join_record(join, wrong, full, key, full["s"]) if "record" in join else wrong), "snapshot_missing",
+                     if join["carries"] == "snapshot_ref" else owner_id("other"))
+            other_record = owner_join_record(join, wrong, full, key, full["s"])
+            report.equal(joined(other_record, with_receipt(stores, join, other_record)), "snapshot_missing",
                          f"{name} owner record naming another snapshot refuses")
             report.ok(join_field_name(join) in row["physical_binding"], f"{label} physical binding names the owner record's own join")
     report.equal(sorted(name for name, owner in inventory["operation_owners"].items() if registered_joins(owner)),
@@ -5371,7 +5604,7 @@ def check_operation_commitments(report, inventory, registry, family, vectors, ro
             continue
         for tier in ("operation.readable", "operation.overflow"):
             full, data, digest = evidence_object(inventory, row, "operation", vectors[name][tier])
-            owner = "owner-" + name
+            owner = owner_id(name)
             for case, change, code in (
                     ("positive control: the stored operation snapshot resolves", lambda r: None, "resolved"),
                     ("an operation snapshot with the selected source_ref replaced, its digest kept, refuses",
@@ -5388,8 +5621,7 @@ def check_operation_commitments(report, inventory, registry, family, vectors, ro
 
 def stored_operation(inventory, row, full, digest, data, owner):
     wrapper = operation_snapshot(row, full, digest, owner, inventory)
-    return wrapper, {"project": {operation_key(wrapper): K.stored_bytes(wrapper)}, "application": {}, "content": {digest: data},
-                     "receipts": {"ref:override-receipt:1": "receipt"}}
+    return wrapper, {"project": {operation_key(wrapper): K.stored_bytes(wrapper)}, "application": {}, "content": {digest: data}, "receipts": {}}
 
 
 def check_goal_request_role(report, inventory, registry, family, vectors, rows):
@@ -5401,7 +5633,7 @@ def check_goal_request_role(report, inventory, registry, family, vectors, rows):
         report.ok("ro" in vector["record"] and "ro" not in vector["inapplicable"], label + " the request key binds the original role")
         full, data, digest = evidence_object(inventory, row, "operation", vector)
         key = K.key(full)[2]
-        wrapper, stores = stored_operation(inventory, row, full, digest, data, "owner-" + name)
+        wrapper, stores = stored_operation(inventory, row, full, digest, data, owner_id(name))
         provenance = owner_join_record(join, snapshot_ref(wrapper), full, key, full["s"])
 
         def joined(record, use_stores=stores):
@@ -5419,12 +5651,12 @@ def check_goal_request_role(report, inventory, registry, family, vectors, rows):
                      label + " provenance without its execution_role refuses")
         roleless = restated(vector, record={k: v for k, v in vector["record"].items() if k != "ro"})
         rfull, rdata, rdigest = evidence_object(inventory, row, "operation", roleless)
-        rwrapper, rstores = stored_operation(inventory, row, rfull, rdigest, rdata, "owner-" + name)
+        rwrapper, rstores = stored_operation(inventory, row, rfull, rdigest, rdata, owner_id(name))
         report.equal(joined(owner_join_record(join, snapshot_ref(rwrapper), dict(rfull, ro="controller"), K.key(rfull)[2], rfull["s"]), rstores),
                      "owner_join_mismatch", label + " the redesign's role-less request key refuses beside a controller provenance")
         accounted = restated(vector, record=dict(vector["record"], ac="account:1"))
         afull, adata, adigest = evidence_object(inventory, row, "operation", accounted)
-        awrapper, astores = stored_operation(inventory, row, afull, adigest, adata, "owner-" + name)
+        awrapper, astores = stored_operation(inventory, row, afull, adigest, adata, owner_id(name))
         report.equal(joined(owner_join_record(join, snapshot_ref(awrapper), afull, K.key(afull)[2], afull["s"]), astores), "resolved",
                      label + " positive control: a request with a real effective account binds it")
         report.equal(joined(dict(owner_join_record(join, snapshot_ref(awrapper), afull, K.key(afull)[2], afull["s"]), effective_account_id=None), astores),
@@ -5440,15 +5672,15 @@ def check_command_joins(report, inventory, registry, family, vectors, rows):
         vector = vectors[name][tier]
         full, data, digest = evidence_object(inventory, row, "operation", vector)
         key = K.key(full)[2]
-        _, stores = stored_operation(inventory, row, full, digest, data, "owner-" + name)
+        _, stores = stored_operation(inventory, row, full, digest, data, owner_id(name))
         report.equal(vector["subject"][4], ["process", "/bin/bash"], label + " the ordinary command is the shipped bash.exec on /bin/bash")
 
         def joined(join, record):
             return route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, tier, full["s"], join, record))
 
-        dispatch = owner_join_record(ordinary, "owner-" + name, full, key, full["s"])
+        dispatch = owner_join_record(ordinary, owner_id(name), full, key, full["s"])
         report.equal(joined(ordinary, dispatch), "resolved", label + " positive control: the ordinary command joins through its DispatchInvocation")
-        binding = owner_join_record(restore, "owner-" + name, full, key, full["s"])
+        binding = owner_join_record(restore, owner_id(name), full, key, full["s"])
         report.equal(joined(restore, binding), "resolved", label + " positive control: a restore invocation joins through its FileSafe binding")
         report.equal(joined(restore, dict(binding, original_command_id="bash.exec")), "owner_record_invalid",
                      label + " the ordinary command presented as a restore binding refuses")
@@ -5459,7 +5691,7 @@ def check_command_joins(report, inventory, registry, family, vectors, rows):
         report.equal(joined(ordinary, binding), "owner_record_invalid", label + " a restore binding offered through the ordinary join refuses")
         report.equal(joined(ordinary, dict(dispatch, role="worker")), "owner_record_invalid", label + " a dispatch outside the closed role list refuses")
         old = {"location": restore["location"], "carries": "owner_operation_id"}
-        report.equal(joined(old, "owner-" + name), "owner_join_unregistered",
+        report.equal(joined(old, owner_id(name)), "owner_join_unregistered",
                      label + " the redesign's property-only restore join is no longer a registered ordinary join")
 
 
@@ -5510,16 +5742,35 @@ def check_plugin_joins(report, inventory, registry, family, vectors, rows):
         aged = dict(with_hook, project={k: v for k, v in with_hook["project"].items() if not k.startswith("plugin_hook_invoked_operation:")})
         report.equal(read(aged), "resolved", label + " the hook record aged out under its 90-day policy leaves the evidence readable")
         record = owner_join_record(override, invocation["invocation_id"], full, key, full["s"])
+
+        def receipted(item, receipt=None):
+            ref = item["payload"].get("override_receipt_ref")
+            given = override_receipt(override, item) if receipt is None and ref else receipt
+            return joined(item, dict(stores, receipts={ref: given} if ref else {}))
+
         for decision in ("allow", "deny"):
             decided = dict(record, payload=dict(record["payload"], decision=decision))
-            report.equal(joined(decided), "resolved", f"{label} an override that decides {decision} joins with its receipt")
+            report.equal(receipted(decided), "resolved", f"{label} an override that decides {decision} joins with its receipt")
         report.equal(joined(record, dict(stores, receipts={})), "override_receipt_missing", label + " an override without its receipt refuses")
-        report.equal(joined(dict(record, payload={k: v for k, v in record["payload"].items() if k != "override_receipt_ref"})),
+        report.equal(receipted(dict(record, payload={k: v for k, v in record["payload"].items() if k != "override_receipt_ref"})),
                      "owner_record_invalid", label + " an override record without an override receipt ref refuses")
-        report.equal(joined(dict(record, payload=dict(record["payload"], storage_instance_id="SI2"))), "owner_join_mismatch",
-                     label + " an override record from another storage instance refuses")
-        report.equal(joined(dict(record, payload=dict(record["payload"], plugin_id="p2"))), "owner_join_mismatch",
-                     label + " an override record whose invocation id matches but whose plugin differs from the admission refuses")
+        for change, text in ((dict(payload=dict(record["payload"], storage_instance_id="SI2")), "from another storage instance"),
+                             (dict(payload=dict(record["payload"], plugin_id="p2")), "whose invocation id matches but whose plugin differs from the admission"),
+                             (dict(actor_ref="ref:plugin:p2"), "acted by another plugin"),
+                             (dict(scope_key="project:Q"), "scoped to another Project")):
+            report.equal(receipted(dict(record, **change)), "owner_join_mismatch", f"{label} an override record {text} refuses")
+        for state in ("prepared", "withdrawn"):
+            report.equal(receipted(dict(record, state=state)), "owner_record_state", f"{label} an override record in state {state} refuses")
+        typed = override_receipt(override, record)
+        for change, text, code in ((dict(decision="deny"), "deciding the other way", "override_receipt_mismatch"),
+                                   (dict(operation_id="other-override"), "for another override operation", "override_receipt_mismatch"),
+                                   (dict(scope_key="project:Q"), "for another Project", "override_receipt_mismatch"),
+                                   (dict(decision=""), "with an empty decision", "override_receipt_invalid"),
+                                   (dict(extra="x"), "with an unregistered member", "override_receipt_invalid")):
+            report.equal(receipted(record, dict(typed, **change)), code, f"{label} an override receipt {text} refuses")
+        report.equal(receipted(record, {k: v for k, v in typed.items() if k != "decision"}), "override_receipt_invalid",
+                     label + " an override receipt without its decision refuses")
+        report.equal(receipted(record, "receipt"), "override_receipt_invalid", label + " an untyped override receipt refuses")
         permission = {"location": "Plans/plugin_package_contracts.schema.json#/$defs/PermissionRequest/properties/permission_id", "carries": "owner_operation_id"}
         report.equal(joined("network", join=permission), "owner_join_unregistered", label + " a manifest permission_id offered as the join refuses")
         report.equal(read(evidence=dict(invocation, invocation_id="network")), "snapshot_missing",
@@ -5540,7 +5791,7 @@ def check_owner_id_range(report, inventory, registry, family, vectors, rows):
                 wrapper, stores = stored_operation(inventory, row, full, digest, data, owner)
                 report.equal(operation_errors(registry, family, wrapper), [], label + ": the typed snapshot record validates")
                 record = owner_join_record(join, owner, full, key, full["s"])
-                report.ok(location_validator(registry, join["record"]).is_valid(record), label + ": the complete owner record validates")
+                report.ok(join_validator(registry, join, "record").is_valid(record), label + ": the complete owner record validates")
                 report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, tier, full["s"], join, record)), "resolved",
                              label + ": resolves through the owner record and keeps the exact id")
                 report.equal(wrapper["record"]["owner_operation_id"], owner, label + ": the stored id is not shortened")
@@ -5558,43 +5809,90 @@ def check_owner_id_range(report, inventory, registry, family, vectors, rows):
 
 def check_concern_join_range(report, root, inventory, registry, family, vectors, rows):
     name = "AS-EC-12"
-    row, join = rows[name], inventory["operation_owners"][name]["join"]
-    digest_id = load_json(root, "Plans/concern_created_contracts/concern_created.fixtures.json")["settled_operation"]["operation_digest"]
+    row, declared = rows[name], inventory["operation_owners"][name]
+    join = declared["join"]
+    digest_id = load_json(root, "Plans/card5_event_contracts/concern_resolved.fixtures.json")["bases"]["operation"]["operation_digest"]
     full, data, digest = evidence_object(inventory, row, "operation", vectors[name]["operation.readable"])
-    validator = location_validator(registry, join["location"])
-    stores = {"project": {}, "application": {}, "content": {digest: data}}
-    written = []
-    for owner_id, length in ((digest_id, 64), (digest_id, 96), (digest_id, 256), ("o" * 256, 256)):
-        snapshot_id = ("S" * length)[:length]
-        wrapper = operation_snapshot(row, full, digest, owner_id, inventory, snapshot_id=snapshot_id)
-        label = f"{name} F3-10 owner id of {len(owner_id)} and snapshot id of {length} characters"
+    key = K.key(full)[2]
+    record = owner_join_record(join, digest_id, full, key, full["s"])
+
+    def joined(stores, item=record, use_join=join):
+        return route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], use_join, item))
+
+    report.ok(join_validator(registry, join, "location").is_valid(digest_id), f"{name} F3-10 the concern operation digest is the keying owner id")
+    together = {"project": {}, "application": {}, "content": {digest: data}}
+    for length in (64, 96, 256):
+        wrapper = operation_snapshot(row, full, digest, digest_id, inventory, snapshot_id="S" * length)
+        label = f"{name} F3-10 the 64-character concern operation digest beside a snapshot id of {length} characters"
         report.equal(operation_errors(registry, family, wrapper), [], label + ": the typed record validates")
+        stores = {"project": {}, "application": {}, "content": {digest: data}}
         store_operation(stores, wrapper, inventory)
-        written.append(wrapper)
-        value = snapshot_ref(wrapper)
-        report.ok(len(value) <= 320 and validator.is_valid(value), label + f": the {len(value)}-character ref fits the 320-character owner field")
-    for wrapper in written:
-        label = f"{name} F3-10 owner id of {len(wrapper['record']['owner_operation_id'])} and snapshot id of {len(wrapper['record']['snapshot_id'])} characters"
-        report.equal(recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], join, snapshot_ref(wrapper)),
-                     (full, K.key(full)[2]), label + ": resolves exactly one full tuple beside the other long ids")
-    first = written[1]
-    report.equal(operation_key(first), "permission_snapshot_record.project_operation.v1:" + hexed(
-        "SI1", full["s"], "concern", "concern_action", digest_id, first["record"]["snapshot_id"]), f"{name} F3-10 the Storage key keeps every full id")
+        store_operation(together, wrapper, inventory)
+        report.equal(joined(stores), "resolved", label + ": resolves through the concern action operation record")
+        report.equal(operation_key(wrapper), "permission_snapshot_record.project_operation.v1:" + hexed(
+            "SI1", full["s"], "concern", "concern_action", digest_id, "S" * length), label + ": the Storage key keeps every full id")
+    report.equal(joined(together), "snapshot_ambiguous", f"{name} F3-10 one concern operation with two snapshots refuses rather than choosing")
+    single = {"project": {}, "application": {}, "content": {digest: data}}
+    first = operation_snapshot(row, full, digest, digest_id, inventory, snapshot_id="S" * 96)
+    store_operation(single, first, inventory)
+    for label, owner in (("an uppercase digest", digest_id.upper()), ("a 63-character digest", digest_id[:63]),
+                         ("a 65-character digest", digest_id + "0"), ("a free-text owner id", "o" * 64)):
+        report.equal(joined(single, dict(record, operation_digest=owner)), "owner_record_invalid", f"{name} F3-10 {label} refuses")
     swapped = copy.deepcopy(first)
     swapped["record"]["snapshot_id"] = "S" * 95
     forged = {"project": {operation_key(first): K.stored_bytes(swapped)}, "application": {}, "content": {digest: data}}
-    report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, forged, row, "operation.readable", full["s"], join,
-                                                       snapshot_ref(first))), "key_mismatch",
-                 f"{name} F3-10 a record whose tuple differs from its key refuses")
+    report.equal(joined(forged), "key_mismatch", f"{name} F3-10 a record whose tuple differs from its key refuses")
     other = copy.deepcopy(first)
     other["record"].update(owner_namespace="files", owner_kind="admission_operation")
-    report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], join,
-                                                       snapshot_ref(other))), "snapshot_missing",
-                 f"{name} F3-10 a commitment over another owner's namespace and kind refuses")
-    report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], join,
-                                                       SNAPSHOT_REF + "0" * 64)), "snapshot_missing", f"{name} F3-10 an unknown commitment refuses")
-    report.equal(route_outcome(lambda: recover_by_join(registry, family, inventory, stores, row, "operation.readable", full["s"], join,
-                                                       SNAPSHOT_REF + "A" * 64)), "owner_join_invalid", f"{name} F3-10 a malformed commitment refuses")
+    moved = {"project": {operation_key(other): K.stored_bytes(other)}, "application": {}, "content": {digest: data}}
+    report.equal(joined(moved), "snapshot_missing", f"{name} F3-10 the same digest under another owner's namespace and kind refuses")
+    assign = next(item for item in declared["conditional_joins"] if item["action"] == "assign")
+    report.equal(joined(single, owner_join_record(assign, digest_id, full, key, full["s"]), assign), "owner_join_mismatch",
+                 f"{name} a concern assign operation record beside a resolve admission refuses")
+    report.equal(joined(single, owner_join_record(assign, digest_id, full, key, full["s"])), "owner_record_invalid",
+                 f"{name} a concern assign operation record offered through the resolve join refuses")
+    afull, adata, adigest = evidence_object(inventory, row, "operation", join_vector(vectors[name]["operation.readable"], assign))
+    assigned = {"project": {}, "application": {}, "content": {adigest: adata}}
+    store_operation(assigned, operation_snapshot(row, afull, adigest, digest_id, inventory), inventory)
+    report.equal(joined(assigned, owner_join_record(assign, digest_id, afull, K.key(afull)[2], afull["s"]), assign), "resolved",
+                 f"{name} positive control: a concern assign operation record beside an assign admission resolves")
+    report.equal(joined(assigned, record), "owner_join_mismatch", f"{name} a concern resolve operation record beside an assign admission refuses")
+    check_snapshot_ref_range(report, root, inventory, registry, family, vectors, rows)
+
+
+def check_snapshot_ref_range(report, root, inventory, registry, family, vectors, rows):
+    name = "AS-EC-13"
+    row, join = rows[name], inventory["operation_owners"][name]["join"]
+    full, data, digest = evidence_object(inventory, row, "operation", vectors[name]["operation.readable"])
+    key = K.key(full)[2]
+    validator = join_validator(registry, join, "location")
+    stores = {"project": {}, "application": {}, "content": {digest: data}}
+
+    def joined(value, use_stores=stores):
+        return route_outcome(lambda: recover_by_join(registry, family, inventory, use_stores, row, "operation.readable", full["s"], join,
+                                                     owner_join_record(join, value, full, key, full["s"])))
+
+    written = []
+    for owner, length in ((owner_id(name), 64), (owner_id(name), 96), (owner_id(name), 256), ("o" * 256, 256)):
+        wrapper = operation_snapshot(row, full, digest, owner, inventory, snapshot_id="S" * length)
+        label = f"{name} F3-10 owner id of {len(owner)} and snapshot id of {length} characters"
+        report.equal(operation_errors(registry, family, wrapper), [], label + ": the typed record validates")
+        store_operation(stores, wrapper, inventory)
+        written.append(wrapper)
+        report.ok(validator.is_valid(snapshot_ref(wrapper)), label + f": the {len(snapshot_ref(wrapper))}-character ref is a valid permission_posture")
+    for wrapper in written:
+        label = f"{name} F3-10 owner id of {len(wrapper['record']['owner_operation_id'])} and snapshot id of {len(wrapper['record']['snapshot_id'])} characters"
+        report.equal(joined(snapshot_ref(wrapper)), "resolved", label + ": resolves exactly one full tuple beside the other long ids")
+    first = written[1]
+    swapped = copy.deepcopy(first)
+    swapped["record"]["snapshot_id"] = "S" * 95
+    forged = {"project": {operation_key(first): K.stored_bytes(swapped)}, "application": {}, "content": {digest: data}}
+    report.equal(joined(snapshot_ref(first), forged), "key_mismatch", f"{name} F3-10 a record whose tuple differs from its key refuses")
+    other = copy.deepcopy(first)
+    other["record"].update(owner_namespace="files", owner_kind="admission_operation")
+    report.equal(joined(snapshot_ref(other)), "snapshot_missing", f"{name} F3-10 a commitment over another owner's namespace and kind refuses")
+    report.equal(joined(SNAPSHOT_REF + "0" * 64), "snapshot_missing", f"{name} F3-10 an unknown commitment refuses")
+    report.equal(joined(SNAPSHOT_REF + "A" * 64), "owner_join_invalid", f"{name} F3-10 a malformed commitment refuses")
 
 
 ORIGINAL_SNAPSHOT_CLAUSE = ("Original permission_snapshot_record.v1:{project_id}:{snapshot_id} and all original-permission-snapshot/"
@@ -5843,7 +6141,7 @@ def check_project_operation_routes(report, fx, root, registry):
         for tier in ("operation.readable", "operation.overflow"):
             vector = vectors[name][tier]
             full, data, digest = evidence_object(inventory, row, "operation", vector)
-            owner = "owner-" + name
+            owner = owner_id(name)
             wrapper = operation_snapshot(row, full, digest, owner, inventory)
             report.equal(operation_errors(registry, family, wrapper), [],
                          f"{name} {tier} node-free snapshot is a valid {OPERATION_SNAPSHOT} record")
@@ -5883,12 +6181,43 @@ def check_project_operation_routes(report, fx, root, registry):
                 ("an absent evidence object", changed(lambda w: w["record"]["source_revisions"][0].update(
                     source_sha256="0" * 64, source_ref=EVIDENCE_REF + "0" * 64)), owner, "evidence_missing"),
                 ("another run", changed(lambda w: w["record"].update(run_id="R9")), owner, "owner_join_mismatch"),
-                ("another owner id", stores, "owner-other", "snapshot_missing"),
+                ("another owner id", stores, owner_id("other"), "snapshot_missing"),
                 ("another owner namespace", changed(lambda w: w["record"].update(owner_namespace="other.owner")), owner, "snapshot_missing"),
             )
-            for label, moved, owner_id, code in cases:
-                report.equal(route_outcome(lambda: recover_operation(registry, family, inventory, moved, row, tier, full["s"], owner_id)),
+            for label, moved, owner_value, code in cases:
+                report.equal(route_outcome(lambda: recover_operation(registry, family, inventory, moved, row, tier, full["s"], owner_value)),
                              code, f"{name} {tier} {label} refuses")
+
+
+def check_owner_realms(report, root, inventory, registry, vectors, rows):
+    report.ok("unresolved_owner_refs" not in inventory, "H8 no owner reference is answered by an empty stand-in schema")
+    for name, declared in sorted(inventory["operation_owners"].items()):
+        for join in registered_joins(declared):
+            label = f"H8 {name} {join_field_name(join)}" + (" (" + join["when"] + ")" if "when" in join else "")
+            for part in ("record", "location"):
+                target = join_target(registry, join, part)
+                report.ok(target is not None, f"{label} the owner {part} is served by its owner realm")
+                report.equal(ref_failures(*target) if target else ["unserved"], [], f"{label} every reference reachable from the owner {part} resolves")
+    report.equal(sorted(name for name, declared in inventory["operation_owners"].items() for join in registered_joins(declared) if "realm" in join),
+                 ["AS-EC-14", "AS-EC-14", "AS-EC-17"], "H8 the DispatchInvocation, FileSafe binding and preflight joins read their owner realms")
+    report.equal(ref_failures(registry, "https://puppetmaster.local/Plans/not_written.schema.json#/$defs/Missing"),
+                 ["https://puppetmaster.local/Plans/not_written.schema.json#/$defs/Missing"], "H8 a reference to an unwritten schema is reported")
+    manifest = "Plans/workflow_activation_schema_resources.json"
+    entry = load_json(root, manifest)["realms"]["current_operational_source"]
+    custody = "Plans/workflow_activation_contracts/schemas/source-control-receipt-custody.v1.schema.json"
+    report.ok(custody in realm_documents(root, entry)[1], "H8 the preflight owner schema is served at its pinned SHA")
+    drifted = dict(entry, whole_documents=[dict(item, sha256="0" * 64) if item["path"] == custody else item for item in entry["whole_documents"]])
+    report.ok(custody not in realm_documents(root, drifted)[1], "H8 an owner schema whose bytes differ from the pinned SHA is not served")
+    family = family_value_schema(root, OPERATION_FAMILY)
+    row = rows["AS-EC-17"]
+    moved = copy.deepcopy(inventory)
+    join = moved["operation_owners"]["AS-EC-17"]["join"]
+    join["realm"] = {"manifest": "Plans/executor_cancellation_schema_resources.json", "name": "filesafe_injective_owner"}
+    full, data, digest = evidence_object(moved, row, "operation", vectors["AS-EC-17"]["operation.readable"])
+    wrapper, stores = stored_operation(moved, row, full, digest, data, owner_id("AS-EC-17"))
+    record = owner_join_record(join, owner_id("AS-EC-17"), full, K.key(full)[2], full["s"])
+    report.equal(route_outcome(lambda: recover_by_join(registry, family, moved, stores, row, "operation.readable", full["s"], join, record)),
+                 "owner_realm_unserved", "H8 a preflight join pointed at a realm that does not serve its owner schema refuses")
 
 
 def check_project_scope_binding(report, fx, root, registry):
@@ -5919,7 +6248,7 @@ def check_project_scope_binding(report, fx, root, registry):
         for tier in ("operation.readable", "operation.overflow"):
             vector = vectors[name][tier]
             full, data, digest = evidence_object(inventory, row, "operation", vector)
-            owner = "owner-" + name
+            owner = owner_id(name)
             wrapper = operation_snapshot(row, full, digest, owner, inventory)
             good = {"project": {}, "application": {}, "content": {digest: data}}
             store_operation(good, wrapper, inventory)
@@ -6308,16 +6637,8 @@ def check_owner_record_routes(report, fx, root):
     inventory = fx["evidence_companions"]
     rows = {row["id"]: row for row in inventory["registrations"]}
     vectors = fx["companion_vectors"]
-    registry = plan_schema_registry(root, inventory["unresolved_owner_refs"])
-    report.equal(unresolved_owner_ref_failures(root, inventory["unresolved_owner_refs"]), [],
-                 "FR2-A9 each unresolved owner ref is a dangling reference written in a Plans schema, never a served Plans schema")
-    served = "https://puppetmaster.local/Plans/dg6b_event_contracts.schema.json"
-    report.ok(("served", served) in unresolved_owner_ref_failures(root, dict(inventory["unresolved_owner_refs"],
-                                                                             **{served: ["plugin_permission_override_operation"]})),
-              "FR2-A9 a served Plans schema listed as an unresolved owner ref fails")
-    dangling = next(iter(sorted(inventory["unresolved_owner_refs"])))
-    report.equal(unresolved_owner_ref_failures(root, {dangling: ["NotWritten"]}), [("not_written", dangling, "NotWritten")],
-                 "FR2-A9 an unresolved owner ref name that no Plans schema writes fails")
+    registry = plan_schema_registry(root)
+    check_owner_realms(report, root, inventory, registry, vectors, rows)
     report.equal(snapshot_node_failures(registry, inventory, vectors), [],
                  "every node-requiring snapshot partition binds n, outside the listed open rows")
     report.equal(inventory["snapshot_node_open"], [], "no node-requiring snapshot partition is left open")
@@ -6454,24 +6775,25 @@ def reader_outcomes(registry, inventory, root, row, tier, vector):
     joins = recovered_joins(row["id"], tier, partition["scope"], partition["snapshot"], data, digest, key)
     out = {"general recovery": route_outcome(lambda: resolve_companion(inventory, joins, row, tier))}
     if partition["snapshot"] == OPERATION_SNAPSHOT:
-        wrapper = operation_snapshot(row, full, digest, "owner-" + row["id"], inventory)
-        stores = {"project": {operation_key(wrapper): K.stored_bytes(wrapper)}, "application": {}, "content": {digest: data},
-                  "receipts": {"ref:override-receipt:1": "receipt"}}
+        wrapper = operation_snapshot(row, full, digest, owner_id(row["id"]), inventory)
+        stores = {"project": {operation_key(wrapper): K.stored_bytes(wrapper)}, "application": {}, "content": {digest: data}}
         out["operation read by owner id"] = route_outcome(lambda: recover_operation(registry, family, inventory, stores, row, tier, full["s"],
-                                                                                    "owner-" + row["id"]))
+                                                                                    owner_id(row["id"])))
         out["operation read by exact snapshot"] = route_outcome(lambda: recover_operation(registry, family, inventory, stores, row, tier, full["s"],
-                                                                                          "owner-" + row["id"], wrapper["record"]["snapshot_id"]))
+                                                                                          owner_id(row["id"]), wrapper["record"]["snapshot_id"]))
         declared = inventory["operation_owners"][row["id"]]
         for join in registered_joins(declared):
-            value = snapshot_ref(wrapper) if join["carries"] == "snapshot_ref" else "owner-" + row["id"]
-            presented = owner_join_record(join, value, full, key, full["s"]) if "record" in join else value
+            if not join_applies(join, vector["subject"]):
+                continue
+            value = snapshot_ref(wrapper) if join["carries"] == "snapshot_ref" else owner_id(row["id"])
+            presented = owner_join_record(join, value, full, key, full["s"])
             reader = "operation read by owner join" + (" when " + join["when"] if "when" in join else "")
-            out[reader] = route_outcome(lambda join=join, presented=presented: recover_by_join(registry, family, inventory, stores, row, tier,
-                                                                                                full["s"], join, presented))
+            out[reader] = route_outcome(lambda join=join, presented=presented: recover_by_join(
+                registry, family, inventory, with_receipt(stores, join, presented), row, tier, full["s"], join, presented))
         if row["id"] == "AS-EC-30":
             fields = admission_fields(vector["subject"])
             target = PLUGIN_TARGET.fullmatch(fields.get("target", ""))
-            evidence = {"plugin_id": target.group(1) if target else None, "tool_name": fields.get("tool"), "invocation_id": "owner-" + row["id"]}
+            evidence = {"plugin_id": target.group(1) if target else None, "tool_name": fields.get("tool"), "invocation_id": owner_id(row["id"])}
             out["plugin ask read by evaluated invocation"] = route_outcome(lambda: recover_plugin_ask(registry, family, inventory, stores, row, tier,
                                                                                                     full["s"], evidence))
     elif partition["snapshot"] == "permission_snapshot_record.application.v1" and row["admission"] == "executor_unit":
