@@ -5281,7 +5281,7 @@
         "owner_writer": "Executor unit admission writer (Executor_Protocol)",
         "companion": "versioned companion pm.approval_scope_evidence.v1",
         "owner_recipe": "PS-113 section 1.2 Executor admission with the unit operation and unit target",
-        "source_key": "execution_unit:<execution_unit_id> joined to run_id, node_id and attempt_id via node.started",
+        "source_key": "execution_unit:<execution_unit_id> joined to run_id, node_id and attempt_id through the node start event (Executor_Protocol EP-214)",
         "checks": "source integrity; evidence edition pm.approval_scope_evidence.v1; full-key reserialization; protected-leaf attestation where present",
         "recovery_reader": "PS-113 evidence reader at the bound edition",
         "fixtures": "AS-EC-10 readable, AS-EC-10 overflow, AS-EC-10 application.readable, AS-EC-10 application.overflow",
