@@ -1375,12 +1375,21 @@ def check_resolved_destinations(report, web, fx, current):
                      f"webcrawl/{run} R-2 navigate with {name} ({path}) then snapshot")
     rooted = web.invocation("webcrawl", "R1", [site], "/start", extra=[["exclude_paths", ["list", [["s", "/"]]]]])
     rooted_session = web.issue(rooted, web.declaration_for(rooted, allowed))
-    for name, path, expected in (("FR2-N2 an initial page with no path, which is the excluded site root", "", refused),
-                                 ("FR2-N2 an initial page at the excluded site root", "/", refused),
-                                 ("FR2-N2 positive control: an initial page beside the excluded site root", "/other", covered)):
+    fenced = web.invocation("webcrawl", "R1", [site], "/start", extra=[["exclude_paths", ["list", [["s", "/private/**"]]]]])
+    fenced_session = web.issue(fenced, web.declaration_for(fenced, allowed))
+    for grant, name, path, expected in (
+            (rooted_session, "FR2-N2 an initial page with no path, which is the excluded site root", "", refused),
+            (rooted_session, "FR2-N2 an initial page at the excluded site root", "/", refused),
+            (rooted_session, "FR2-N2 positive control: an initial page beside the excluded site root", "/other", covered),
+            (rooted_session, "FR2-N2 positive control: an initial page written with a backslash after the host, "
+                             "whose path is beside the excluded site root", "\\other", covered),
+            (fenced_session, "FR2-N2 an initial page written with backslashes after the host, whose path is in the excluded /private/**",
+             "\\private\\a", refused),
+            (fenced_session, "FR2-N2 positive control: an initial page written with backslashes after the host, "
+                             "whose path is outside the excluded /private/**", "\\public\\a", covered)):
         for follow in ("webextract", "webfetch", "webmap"):
             direct = web.invocation(follow, run, [site], path)
-            report.equal(web.coverage(rooted_session, current, direct, K.key(direct[0])[2]), expected,
+            report.equal(web.coverage(grant, current, direct, K.key(direct[0])[2]), expected,
                          f"webcrawl/{run} R-2 {follow} {name} ({site + path})")
     for name, url, expected in written:
         probe = web.invocation("webextract", run, [site], "/manual/page", actions=[{"action_type": "navigate", "url": url}, snapshot])
