@@ -11,7 +11,7 @@
       },
       {
         "path": "Plans/Architecture_Invariants.md",
-        "sha256": "c7874533fc47aea1f9a9481ed0ac7aecdb50ff8b43d5bda9d04ac332c1f569ba"
+        "sha256": "b1286e29774de57f0a7ca233645b256307f2a1bff8f397e036c6c4b5cdcbe37f"
       },
       {
         "path": "Plans/auto_decisions.schema.json",
@@ -19,7 +19,7 @@
       },
       {
         "path": "Plans/Automated_Testing_System.md",
-        "sha256": "5af8637203f45a6aa6c555fb268c7ccdabcbcf86c8df053558e848dec0df440b"
+        "sha256": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95"
       },
       {
         "path": "Plans/Bootstrap_Planning_Migration.md",
@@ -39,7 +39,7 @@
       },
       {
         "path": "Plans/Contracts_V0.md",
-        "sha256": "77e11c38ed7c0f739077fbb4bcd7d71e44c65eaca5c04ea6252dceeaddeee219"
+        "sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0"
       },
       {
         "path": "Plans/Crosswalk.md",
@@ -67,7 +67,7 @@
       },
       {
         "path": "Plans/Executor_Protocol.md",
-        "sha256": "156364082cfb812fc8684a3ec016c0f4e7122ec96651d2dd08652de8c3e6b25c"
+        "sha256": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1"
       },
       {
         "path": "Plans/GitHub_API_Auth_and_Flows.md",
@@ -95,7 +95,7 @@
       },
       {
         "path": "Plans/orchestrator-subagent-integration.md",
-        "sha256": "7abfa3aceb89dc36e15511dc3821f8c59c3130a9b66baf1f03e331362fb30f83"
+        "sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae"
       },
       {
         "path": "Plans/Plan_Document_System.md",
@@ -111,7 +111,7 @@
       },
       {
         "path": "Plans/Plan_To_Node_Compilation.md",
-        "sha256": "3f752dc1137e06395482f6d256d881f15a2df371bc3282fc88b5357c83a53ae2"
+        "sha256": "0f695282f412c5d4bddfde674b1b3c4dbd2320796572cf97ce79d0d18593a4cc"
       },
       {
         "path": "Plans/Planning_Ledger_System.md",
@@ -123,11 +123,11 @@
       },
       {
         "path": "Plans/Progression_Gates.md",
-        "sha256": "79ca17260c3b6f70feae00f201bb494665b68c61eb672a6ff85028e922befdef"
+        "sha256": "741f79ab57b2277bae7cc1138ead91fdcb65c9f9579b350e93d303bc35ed349f"
       },
       {
         "path": "Plans/Project_Output_Artifacts.md",
-        "sha256": "35d2828b5b9ed09b59c059439b39832e26e934d717bdd535671a2a15bbe31874"
+        "sha256": "3fbbff79e6d4bf7b41520147350b011d376cf2202c8d39b6265f92036a701f58"
       },
       {
         "path": "Plans/project_plan_graph_index.schema.json",
@@ -155,7 +155,7 @@
       },
       {
         "path": "Plans/UI_Command_Catalog.md",
-        "sha256": "7d367ebea0998317236a8b34c63774f7b70a14970c21128679a505577146f34a"
+        "sha256": "f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e"
       },
       {
         "path": "Plans/Wiring_Matrix.schema.json",
@@ -163,7 +163,7 @@
       },
       {
         "path": "scripts/pm-plans-verify.py",
-        "sha256": "e76108fe6169eeb91a96e06c44a74920163d99dfbc1af5bb91e1b9034374c3ba"
+        "sha256": "f175e441712459d4b61b45cfcb987f762692f9d05fe58552c7b95a152530fdfe"
       },
       {
         "path": "scripts/pm-shard-plans.py",
@@ -171,11 +171,11 @@
       },
       {
         "path": "Plans/PRD_Builder.md",
-        "sha256": "1709dd454f6c52d65ec8191108edd58a316d0e2b836ad74473aa98b827ddf7ec"
+        "sha256": "4ebcf869d25f420eeeb81244c52f567b4db209af8473c0b2864b197e0e423981"
       },
       {
         "path": "Plans/Planning_Wizard.md",
-        "sha256": "b32f79169241f488ff5524c2cebdc53e529c9cd644a7f2e0b51b298392c05556"
+        "sha256": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184"
       },
       {
         "path": "Plans/prd_planning_runtime_contracts.json",
@@ -195,7 +195,7 @@
       },
       {
         "path": "Plans/Models_System.md",
-        "sha256": "fff5e25983c4835b801f04932cd95505781c9bcef3ff81cbe1ad3d7d9ad4cb20"
+        "sha256": "94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd"
       },
       {
         "path": "Plans/Multi-Account.md",
@@ -203,7 +203,7 @@
       },
       {
         "path": "Plans/assistant-chat-design.md",
-        "sha256": "90c6f529f2ae1379fd2b06870a558e01845f09b5c78a67e7b000b1c88e667adc"
+        "sha256": "b7c1863b8b705adfe50c2cbbc68c93724b821844bdc103b0ba7aa48f3c65a29d"
       },
       {
         "path": "Plans/Wiring_Matrix.md",
@@ -231,7 +231,7 @@
       },
       {
         "path": "Plans/.implementation_readiness/buildability_gate_report.json",
-        "sha256": "0ff1c73d0b16a55ce68752aa47e38b59e2113623a56d3feb42885b72ee25e627"
+        "sha256": "6a759f9e2f9f3fa74b9a523fbe6fc92cee61dfa60f5bd4e882fb8fb4a83fed34"
       },
       {
         "path": "Plans/event_record.schema.json",
@@ -239,11 +239,11 @@
       },
       {
         "path": "Plans/storage_value_registry.schema.json",
-        "sha256": "44247285353ed0909cf0b553a81f33a4e4c8760f80e88fb30512a25ae1de2eb6"
+        "sha256": "6e419e65f2c0b79899d8652bda2f1830fbf7f9cde5ee9f5a9d439d1163159aa5"
       },
       {
         "path": "Plans/storage_value_registry.json",
-        "sha256": "331a0946fe09c9e5fbea9ef807efd1b382c0daba49113137b1a658c4251751ef"
+        "sha256": "6ad71ecd5465cc3ef84e363a7c79ed23a630ae7a54383576aa7a4a7c7d9f55f8"
       },
       {
         "path": "scripts/pm-audit-closure.py",
@@ -263,7 +263,7 @@
       },
       {
         "path": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
-        "sha256": "2cd2d6bb0e7fb1d41a93cd1d763331e1306b02acc52488e918dc10dafd956912"
+        "sha256": "ad1b6f4a1021231a5fb46c09189d6e259ea3cd5be4bd2d6152e5df3509744805"
       },
       {
         "path": "scripts/pm-pnc019-certification-harness.py",
@@ -331,7 +331,7 @@
       },
       {
         "path": "scripts/pm_pnc019_currentness.py",
-        "sha256": "c21829ffb0abee7452f61a6402ee5b3632bf9db9301eb2a6926fa5435c5c0ec6"
+        "sha256": "9bd023918606df7861c38a7ffed4e7482b06d77cae3f25442591656abc6909a1"
       },
       {
         "path": "Plans/usage-feature.md",
@@ -343,7 +343,7 @@
       },
       {
         "path": "Plans/storage-plan.md",
-        "sha256": "5843f544020478895b65524367556a6a94b31357a9312a125ccc4cca155c6121"
+        "sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
       },
       {
         "path": "Plans/Commands_System.md",

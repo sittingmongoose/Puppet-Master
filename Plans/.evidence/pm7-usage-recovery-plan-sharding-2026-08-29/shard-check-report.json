@@ -1,5 +1,5 @@
 {
-  "body_reconstruction_checked": 4300,
+  "body_reconstruction_checked": 4316,
   "body_reconstruction_mismatches": 0,
   "config_path": "Plans/sharding_config.json",
   "docs": [
@@ -44,11 +44,11 @@
       "source": "Plans/rewrite-tie-in-memo.md"
     },
     {
-      "body_reconstruction_checked": 24,
+      "body_reconstruction_checked": 25,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/agent-rules-context",
       "failures": [],
-      "shard_count": 24,
+      "shard_count": 25,
       "source": "Plans/agent-rules-context.md"
     },
     {
@@ -84,11 +84,11 @@
       "source": "Plans/FileSafe.md"
     },
     {
-      "body_reconstruction_checked": 24,
+      "body_reconstruction_checked": 25,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/project_output_artifacts",
       "failures": [],
-      "shard_count": 24,
+      "shard_count": 25,
       "source": "Plans/Project_Output_Artifacts.md"
     },
     {
@@ -100,11 +100,11 @@
       "source": "Plans/chain-wizard-flexibility.md"
     },
     {
-      "body_reconstruction_checked": 81,
+      "body_reconstruction_checked": 82,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/assistant-chat-design",
       "failures": [],
-      "shard_count": 81,
+      "shard_count": 82,
       "source": "Plans/assistant-chat-design.md"
     },
     {
@@ -116,11 +116,11 @@
       "source": "Plans/assistant-memory-subsystem.md"
     },
     {
-      "body_reconstruction_checked": 32,
+      "body_reconstruction_checked": 33,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/miscplan",
       "failures": [],
-      "shard_count": 32,
+      "shard_count": 33,
       "source": "Plans/MiscPlan.md"
     },
     {
@@ -132,11 +132,11 @@
       "source": "Plans/newfeatures.md"
     },
     {
-      "body_reconstruction_checked": 34,
+      "body_reconstruction_checked": 35,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/worktreegitimprovement",
       "failures": [],
-      "shard_count": 34,
+      "shard_count": 35,
       "source": "Plans/WorktreeGitImprovement.md"
     },
     {
@@ -148,11 +148,11 @@
       "source": "Plans/Tools.md"
     },
     {
-      "body_reconstruction_checked": 16,
+      "body_reconstruction_checked": 17,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/github_integration",
       "failures": [],
-      "shard_count": 16,
+      "shard_count": 17,
       "source": "Plans/GitHub_Integration.md"
     },
     {
@@ -252,11 +252,11 @@
       "source": "Plans/CLI_Bridged_Providers.md"
     },
     {
-      "body_reconstruction_checked": 39,
+      "body_reconstruction_checked": 40,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/models_system",
       "failures": [],
-      "shard_count": 39,
+      "shard_count": 40,
       "source": "Plans/Models_System.md"
     },
     {
@@ -276,19 +276,19 @@
       "source": "Plans/Commands_System.md"
     },
     {
-      "body_reconstruction_checked": 55,
+      "body_reconstruction_checked": 56,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/executor_protocol",
       "failures": [],
-      "shard_count": 55,
+      "shard_count": 56,
       "source": "Plans/Executor_Protocol.md"
     },
     {
-      "body_reconstruction_checked": 61,
+      "body_reconstruction_checked": 62,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/ui_command_catalog",
       "failures": [],
-      "shard_count": 61,
+      "shard_count": 62,
       "source": "Plans/UI_Command_Catalog.md"
     },
     {
@@ -340,11 +340,11 @@
       "source": "Plans/00-plans-index.md"
     },
     {
-      "body_reconstruction_checked": 37,
+      "body_reconstruction_checked": 38,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/architecture_invariants",
       "failures": [],
-      "shard_count": 37,
+      "shard_count": 38,
       "source": "Plans/Architecture_Invariants.md"
     },
     {
@@ -444,11 +444,11 @@
       "source": "Plans/Plugins_System.md"
     },
     {
-      "body_reconstruction_checked": 35,
+      "body_reconstruction_checked": 36,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/progression_gates",
       "failures": [],
-      "shard_count": 35,
+      "shard_count": 36,
       "source": "Plans/Progression_Gates.md"
     },
     {
@@ -484,19 +484,19 @@
       "source": "Plans/Plan_Document_System.md"
     },
     {
-      "body_reconstruction_checked": 15,
+      "body_reconstruction_checked": 16,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/plan_to_node_compilation",
       "failures": [],
-      "shard_count": 15,
+      "shard_count": 16,
       "source": "Plans/Plan_To_Node_Compilation.md"
     },
     {
-      "body_reconstruction_checked": 80,
+      "body_reconstruction_checked": 81,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/automated_testing_system",
       "failures": [],
-      "shard_count": 80,
+      "shard_count": 81,
       "source": "Plans/Automated_Testing_System.md"
     },
     {
@@ -548,19 +548,19 @@
       "source": "Plans/Goal_Runtime_System.md"
     },
     {
-      "body_reconstruction_checked": 17,
+      "body_reconstruction_checked": 18,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/prd_builder",
       "failures": [],
-      "shard_count": 17,
+      "shard_count": 18,
       "source": "Plans/PRD_Builder.md"
     },
     {
-      "body_reconstruction_checked": 34,
+      "body_reconstruction_checked": 35,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/planning_wizard",
       "failures": [],
-      "shard_count": 34,
+      "shard_count": 35,
       "source": "Plans/Planning_Wizard.md"
     },
     {
@@ -604,11 +604,11 @@
       "source": "Plans/storage_value_registry.schema.json"
     },
     {
-      "body_reconstruction_checked": 1590,
+      "body_reconstruction_checked": 1591,
       "body_reconstruction_mismatches": 0,
       "dir": "Plans/_shards/storage_value_registry",
       "failures": [],
-      "shard_count": 1590,
+      "shard_count": 1591,
       "source": "Plans/storage_value_registry.json"
     },
     {
@@ -798,13 +798,13 @@
   ],
   "docs_checked": 99,
   "failures": [],
-  "generated_at_utc": "2026-12-09T21:49:58Z",
+  "generated_at_utc": "2026-12-13T19:50:23Z",
   "mode": "check",
   "output_root": "Plans/_shards",
   "root_index_failures": [],
   "root_index_path": "Plans/00-plans-index.md",
   "schema_id": "pm.plan_shards.report.v1",
-  "shards_checked": 4300,
+  "shards_checked": 4316,
   "source_count": 99,
   "status": "pass"
 }
