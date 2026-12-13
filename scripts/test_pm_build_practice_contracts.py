@@ -788,6 +788,24 @@ class Handoff(unittest.TestCase):
         for obj in (self.receipt["check_execution"], self.approval):
             obj.update(no_prior_build_ref="absence:1", driver_proof_ref=None, prior_receipt_refs=[])
         self.rebind()
+        other = "read-note"
+        binding = self.source["items"][other]["binding"]
+        approval = deepcopy(self.approval)
+        identity = V.PRACTICES.digest({"binding": binding, "execution_inputs": approval["execution_inputs"]})
+        common = dict(accepted_check_ref="approval:show", accepted_check_sha256=identity)
+        tests = dict(test_case_refs=["case:show"], generated_test_ids=["test:show"])
+        approval.update(common, **tests, item_ref=other, binding_sha256=V.PRACTICES.digest(binding))
+        peer = deepcopy(self.receipt)
+        peer.update(tests, receipt_id="receipt:show", test_run_id="run:show", passed_count=1,
+                    verification_command="check notes-show", evidence_refs=["log:show"],
+                    expected_artifacts=["log:show"], log_artifact_refs=["log:show"])
+        peer["handoff"].update(receipt="receipt:show", evidence_refs=["log:show"])
+        observed = dict(observation_id="check:read-note", test_id="test:show", surface="notes show",
+                        completion_command="check notes-show", required_artifact="log:show", evidence_refs=["log:show"])
+        peer["check_execution"].update(common, check_id="check:read-note", acceptance_item_ref=other,
+                                       observations=[observed])
+        self.record_run(peer)
+        build["driver_runs"] = {"receipt:show": dict(receipt=peer, acceptance=approval)}
         self.driver_events = {"read": {proof["proof_ref"]: deepcopy(proof)}}
         return build, proof
 
@@ -1507,6 +1525,202 @@ class Handoff(unittest.TestCase):
         self.refresh()
         self.assertEqual(self.check_batch(), [])
         self.assertIsNone(self.aggregate("read", [save, read]))
+
+    def test_completion_edge_cannot_authorize_start_or_driver(self):
+        units = self.source["units"]
+        order = units["read"]["ordering"]
+        order.update(dependency_type="blocks_completion", required_before_completion=[])
+        earlier = units["store"]["ordering"]
+        for claim in ("unblocks", "required_after_start"):
+            earlier.update(unblocks=[], required_after_start=[])
+            earlier[claim] = ["read"]
+            self.refresh()
+            self.assertTrue(self.check_batch(), claim)
+        earlier.update(required_after_start=[], required_after_completion=["read"])
+        self.refresh()
+        self.assertEqual(self.check_batch(), [])
+        self.assertEqual(V.PRACTICES.before_start(self.read), set())
+        self.assertEqual(V.PRACTICES.ordered_after(self.read), {"store"})
+        self.first_store_dependency()
+        self.assertTrue(self.check_batch())
+        order["required_before_start"] = ["store"]
+        self.refresh()
+        self.assertEqual(self.check_batch(), [])
+
+    def test_request_scope_and_dependencies_match_the_frozen_assignment(self):
+        self.assertEqual(self.prove(), [])
+        for field, changed in (("objective", "Ship a different command."),
+                               ("implementation_surfaces", ["another CLI"]),
+                               ("dependency_refs", ["read"]), ("dependency_refs", ["absent-node"])):
+            old = self.store[field]
+            self.source["units"]["store"][field] = deepcopy(old)
+            self.store[field] = changed
+            self.assertTrue(self.check_batch(), field)
+            self.assertTrue(self.prove(), field)
+            self.store[field] = old
+        self.source["units"]["read"]["dependency_refs"] = ["store", "external:approved"]
+        self.refresh()
+        self.assertEqual(self.read["dependency_refs"], ["store", "external:approved"])
+        self.assertEqual(self.prove(), [])
+        self.read["dependency_refs"].pop()
+        self.assertTrue(self.check_batch())
+
+    def test_driver_receipts_must_finish_before_any_dependent_attempt(self):
+        run, _ = self.first_store_dependency()
+        self.approval["accepted_sequence"] = 13
+        self.builds["read"]["prior_runs"]["receipt:base-journey"]["sequence"] = 14
+        owner = self.builds["store"]
+        for start, end, valid in (("2025-12-31T23:59:50Z", "2025-12-31T23:59:55Z", True),
+                                  ("2025-12-31T23:59:54Z", "2025-12-31T23:59:56Z", False),
+                                  ("2026-01-01T00:00:06Z", "2026-01-01T00:00:08Z", False)):
+            run.update(started_at_utc=start, ended_at_utc=end)
+            owner["executed_receipt_hashes"]["run:save"] = V.PRACTICES.digest(run)
+            with self.subTest(end=end):
+                self.assertEqual(self.prove() == [], valid)
+
+    def test_first_build_proof_requires_the_other_item_and_approval(self):
+        build, _ = self.first_driver()
+        self.assertEqual(self.prove(), [])
+        row = build["driver_runs"]["receipt:show"]
+        peer = row["receipt"]
+        peer["check_execution"]["replay_sequence"] = 21
+        self.record_run(peer)
+        self.assertTrue(self.prove())
+        peer["check_execution"]["replay_sequence"] = 20
+        self.record_run(peer)
+        approval = row["acceptance"]
+        reviewer = approval["reviewer_session_ref"]
+        approval["reviewer_session_ref"] = approval["writer_session_ref"]
+        self.assertTrue(self.prove())
+        approval["reviewer_session_ref"] = reviewer
+        del build["executed_receipt_hashes"][peer["test_run_id"]]
+        self.assertTrue(self.prove())
+        self.record_run(peer)
+        self.assertEqual(self.prove(), [])
+        del build["driver_runs"]["receipt:show"]
+        self.assertTrue(self.prove())
+
+    def test_missing_stale_replay_digest_does_not_erase_retained_units(self):
+        save, read = self.with_save_exception(include_read=True)
+        self.builds["read"]["feature_review"]["round_ref"] = "round:2"
+        del self.builds["read"]["executed_receipt_hashes"][self.receipt["test_run_id"]]
+        partial = self.aggregate("store", [save, read])
+        self.assertIsNotNone(partial)
+        self.assertEqual(set(partial["completion"]["units"]), {"store", "read"})
+        self.assertEqual(partial["proven"], [])
+        self.assertIsNone(partial["completion"]["features"]["notes"])
+        self.assertIsNone(partial["completion"]["summary"])
+        self.assertEqual(partial["rejected_replays"][0]["item_ref"], "save-and-reopen")
+
+    def test_screen_sibling_does_not_restrict_independent_cli_item(self):
+        for blocked in (False, True):
+            with self.subTest(blocked=blocked):
+                self.setUp()
+                self.ordinary_parallel_run()
+                if blocked:
+                    journey = self.source["items"]["read-note"]["binding"]["journey"]
+                    self.make_exception()
+                    self.source["items"]["read-note"]["binding"]["journey"] = journey
+                self.source["units"]["read"]["unit_stage_card"]["recording_recipe_ref"] = "screen:journey"
+                profile = self.source["binding_profiles"]["read"]
+                profile.update(browser_session_required=True, visual_evidence_required=True)
+                profile["required_harnesses"].append("browser")
+                row = self.source["items"]["read-note"]["binding"]
+                row["requirements"] = ["browser_session_required", "visual_evidence_required"]
+                self.receipt["check_execution"]["session_ref"] = "writer-B"
+                self.rebind()
+                self.assertEqual(self.check_batch(), [])
+                self.assertEqual(self.prove(), [])
+                profile["visual_evidence_required"] = False
+                self.refresh()
+                self.assertTrue(self.check_batch())
+
+    def test_current_handoff_references_are_distinct_and_trimmed(self):
+        refs = self.receipt["handoff"]["evidence_refs"]
+        for extra in (" ", "log:other ", refs[0]):
+            with self.subTest(extra=extra):
+                refs.append(extra)
+                self.record_run(self.receipt)
+                self.assertTrue(V.validate_handoff_fixture(SCHEMA, "test_run_receipt", self.receipt))
+                self.assertTrue(self.prove())
+                refs.pop()
+
+    def test_rule_only_and_reused_only_requests_keep_commands_and_artifacts(self):
+        for reused in (False, True):
+            with self.subTest(reused=reused):
+                self.setUp()
+                del self.source["items"]["save-note"]
+                self.source["criteria"]["store"]["save-note"] = {"rule_refs": ["rule:scope"]}
+                if reused:
+                    card = self.source["units"]["store"]["unit_stage_card"]
+                    card.update(rule_fixture_refs=[], reused_oracle_refs=["rule:scope"])
+                profile = self.source["binding_profiles"]["store"]
+                profile.update(completion_commands=["check scope"], expected_artifacts=["log:scope"])
+                self.refresh()
+                self.assertEqual(self.check_batch(), [])
+                field = "reused_test_ids" if reused else "generated_test_ids"
+                self.store["test_binding"][field] = ["test:unrelated"]
+                self.assertTrue(V.validate_handoff_fixture(SCHEMA, "worknode_request", self.store))
+                for key in ("completion_commands", "expected_artifacts"):
+                    approved = profile[key]
+                    profile[key] = []
+                    self.refresh()
+                    self.assertTrue(V.validate_handoff_fixture(SCHEMA, "worknode_request", self.store))
+                    self.assertTrue(self.check_batch())
+                    profile[key] = approved
+
+    def test_mixed_deferral_cannot_clear_live_criteria_even_in_source(self):
+        unit = self.source["units"]["read"]
+        unit["source_acceptance_unit_ids"].append("future")
+        self.source["criteria"]["read"]["future"] = {"deferral_ref": "dac-future"}
+        for field in ("acceptance_criteria", "validator_candidates"):
+            original = unit[field]
+            for value in ([], [" "], ["padded "]):
+                unit[field] = value
+                self.refresh()
+                self.read.update(status="blocked", blocker_refs=["dac-future"])
+                self.assertTrue(V.validate_handoff_fixture(SCHEMA, "worknode_request", self.read), field)
+                self.assertTrue(self.check_batch(), field)
+            unit[field] = original
+
+    def test_nested_references_and_execution_digests_match_the_entire_string(self):
+        self.store["dependency_refs"] = [" "]
+        self.assertTrue(V.validate_handoff_fixture(SCHEMA, "worknode_request", self.store))
+        execution = self.receipt["check_execution"]
+        inputs = execution["execution_inputs"]
+        for parent, key in ((inputs, "check_sha256"), (inputs, "harness_sha256"),
+                            (inputs["helper_refs"][0], "sha256"), (execution, "accepted_check_sha256")):
+            parent[key] += "\n"
+            self.assertTrue(V.validate_handoff_fixture(SCHEMA, "test_run_receipt", self.receipt), key)
+            parent[key] = parent[key][:-1]
+        self.receipt["handoff"]["plan_unit_refs"].append(" ")
+        self.assertTrue(V.validate_handoff_fixture(SCHEMA, "test_run_receipt", self.receipt))
+
+    def test_incomplete_build_cannot_contribute_a_recorded_replay(self):
+        save, _ = self.with_save_exception()
+        self.builds["read"] = None
+        self.assertFalse(V.PRACTICES.recorded_receipt(None, self.receipt))
+        partial = self.aggregate("store", [save])
+        self.assertIsNotNone(partial)
+        self.assertEqual(set(partial["completion"]["units"]), {"store"})
+        self.assertFalse(partial["completion"]["summary"])
+        self.assertEqual(partial["proven"], [])
+        self.assertEqual(len(partial["rejected_replays"]), 1)
+
+    def test_failed_split_replay_preserves_run_identity_and_result_without_credit(self):
+        save, _ = self.with_save_exception()
+        self.receipt.update(status="failed", result="fail", passed_count=1, failed_count=1,
+                            failure_refs=["failure:read"])
+        self.record_run(self.receipt)
+        partial = self.aggregate("store", [save])
+        self.assertIsNotNone(partial)
+        self.assertEqual(partial["proven"], [])
+        self.assertIsNone(partial["completion"]["summary"])
+        self.assertEqual(len(partial["rejected_replays"]), 1)
+        row = partial["rejected_replays"][0]
+        self.assertEqual(row["status"], "failed")
+        self.assertEqual(row["test_run_id"], self.receipt["test_run_id"])
+        self.assertEqual(row["receipt_id"], self.receipt["receipt_id"])
 
 
 if __name__ == "__main__":

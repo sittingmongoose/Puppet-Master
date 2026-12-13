@@ -68,7 +68,29 @@
         ],
         "validator_candidates": [
           "check notes-put"
-        ]
+        ],
+        "objective": "Verify note persistence from the command line.",
+        "implementation_surfaces": [
+          "notes CLI"
+        ],
+        "read_set": [
+          "features/notes"
+        ],
+        "write_set_candidates": [
+          "features/notes"
+        ],
+        "work_type": "backend",
+        "gui_related": false,
+        "frontend_related": false,
+        "authority": {
+          "authority_level": "design_only",
+          "mutation_policy": "no_mutation",
+          "escalation_required": false,
+          "owner_refs": [
+            "notes"
+          ]
+        },
+        "capability_requirements": []
       },
       "read": {
         "source_plan_unit_ids": [
@@ -141,7 +163,29 @@
           "check notes-show",
           "check notes-journey",
           "check notes-export"
-        ]
+        ],
+        "objective": "Verify note persistence from the command line.",
+        "implementation_surfaces": [
+          "notes CLI"
+        ],
+        "read_set": [
+          "features/notes"
+        ],
+        "write_set_candidates": [
+          "features/notes"
+        ],
+        "work_type": "backend",
+        "gui_related": false,
+        "frontend_related": false,
+        "authority": {
+          "authority_level": "design_only",
+          "mutation_policy": "no_mutation",
+          "escalation_required": false,
+          "owner_refs": [
+            "notes"
+          ]
+        },
+        "capability_requirements": []
       }
     },
     "items": {
@@ -263,11 +307,15 @@
         ],
         "generated_test_ids": [],
         "reused_test_ids": [],
-        "completion_commands": [],
+        "completion_commands": [
+          "check scope"
+        ],
         "browser_session_required": false,
         "emulator_required": false,
         "visual_evidence_required": false,
-        "expected_artifacts": [],
+        "expected_artifacts": [
+          "log:scope"
+        ],
         "flake_policy": "no_flake_allowed",
         "test_gap_policy": "block_completion",
         "manual_only_acceptance_not_allowed": true
@@ -279,11 +327,15 @@
         ],
         "generated_test_ids": [],
         "reused_test_ids": [],
-        "completion_commands": [],
+        "completion_commands": [
+          "check oracle"
+        ],
         "browser_session_required": false,
         "emulator_required": false,
         "visual_evidence_required": false,
-        "expected_artifacts": [],
+        "expected_artifacts": [
+          "log:oracle"
+        ],
         "flake_policy": "no_flake_allowed",
         "test_gap_policy": "block_completion",
         "manual_only_acceptance_not_allowed": true
@@ -312,20 +364,6 @@
     }
   },
   "request_template": {
-    "objective": "Verify note persistence from the command line.",
-    "implementation_surfaces": [
-      "notes CLI"
-    ],
-    "read_set": [
-      "features/notes"
-    ],
-    "write_set_candidates": [
-      "features/notes"
-    ],
-    "dependency_refs": [],
-    "work_type": "backend",
-    "gui_related": false,
-    "frontend_related": false,
     "effort_class": "small",
     "reasoning_tier": "standard",
     "context_size": "small",
@@ -358,16 +396,7 @@
       "fallback_used": false,
       "capability_checks": []
     },
-    "authority": {
-      "authority_level": "design_only",
-      "mutation_policy": "no_mutation",
-      "escalation_required": false,
-      "owner_refs": [
-        "notes"
-      ]
-    },
-    "status": "accepted_by_executor",
-    "capability_requirements": []
+    "status": "accepted_by_executor"
   },
   "builds": {
     "store": {

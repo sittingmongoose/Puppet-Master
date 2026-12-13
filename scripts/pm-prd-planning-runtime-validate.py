@@ -560,7 +560,7 @@ def sample_build_requests(fixture: dict[str, Any]) -> dict[str, Any]:
     for node, spec in source["units"].items():
         request = deepcopy({**fixture["request_template"], **spec})
         request["model_routing"]["source_plan_unit_ids"] = list(request["source_plan_unit_ids"])
-        request["dependency_refs"] = list(request["ordering"]["depends_on"])
+        request["dependency_refs"] = list(spec.get("dependency_refs", request["ordering"]["depends_on"]))
         binding = request["test_binding"] = deepcopy(source["binding_profiles"][node])
         binding["generated_test_ids"].extend(spec["unit_stage_card"]["rule_fixture_refs"])
         binding["reused_test_ids"].extend(spec["unit_stage_card"].get("reused_oracle_refs", []))
@@ -604,6 +604,20 @@ def validate_bound_run(schema, requests, source, receipt, acceptance, builds, *,
 
 
 def validate_recorded_run(schema, nodes, source, receipt, acceptance, builds, driver_events):
+    def validate_driver_run(run, approved):
+        return _validate_one_run(schema, nodes, source, run, approved, builds, driver_events, None)
+
+    errors = _validate_one_run(schema, nodes, source, receipt, acceptance, builds, driver_events, validate_driver_run)
+    if errors or "no_prior_build_ref" not in acceptance:
+        return errors
+    owner = acceptance["worknode_ref"]
+    current = {"receipt": receipt, "acceptance": acceptance}
+    if not PRACTICES.driver_receipts_valid(owner, builds[owner], validate_driver_run, current=current):
+        return [f"{owner} incomplete first-driver receipts or approvals"]
+    return []
+
+
+def _validate_one_run(schema, nodes, source, receipt, acceptance, builds, driver_events, validate_driver_run):
     errors = validate_handoff_fixture(schema, "test_run_receipt", receipt)
     if errors:
         return errors
@@ -627,11 +641,8 @@ def validate_recorded_run(schema, nodes, source, receipt, acceptance, builds, dr
             return problems or ["prior receipt requires a run status"]
         return PRACTICES.receipt_binding_errors(record, owner, entry=item["binding"])
 
-    def validate_driver_run(run, approved):
-        return validate_recorded_run(schema, nodes, source, run, approved, builds, driver_events)
-
-    return PRACTICES.proof_errors(receipt, owner, item["binding"], acceptance, builds, nodes, item, validate_prior,
-                                   driver_events=driver_events, validate_driver_run=validate_driver_run)
+    return PRACTICES.single_run_errors(receipt, owner, item["binding"], acceptance, builds, nodes, item, validate_prior,
+                                       driver_events=driver_events, validate_driver_run=validate_driver_run)
 
 
 def verified_exception_receipt(receipt, assignment, source, request, build):
@@ -714,10 +725,11 @@ def project_bound_exception(schema, requests, source, node, builds, runs, *, dri
             errors = validate_recorded_run(schema, nodes, source, receipt, approval, builds, driver_events)
             if errors:
                 entry = assignment["binding"]
-                if ("not_run_ref" in entry or not is_feature_replay(entry) or link["check_id"] != entry["check_id"]
-                        or not PRACTICES.recorded_receipt(builds.get(owner, {}), receipt)):
+                if "not_run_ref" in entry or not is_feature_replay(entry) or link["check_id"] != entry["check_id"]:
                     return None
                 rejected.append({"item_ref": item, "receipt_id": receipt["receipt_id"],
+                                 "test_run_id": receipt["test_run_id"], "status": receipt["status"],
+                                 "retained": PRACTICES.recorded_receipt(builds.get(owner), receipt),
                                  "receipt_sha256": PRACTICES.digest(receipt), "errors": errors})
                 continue
             if item in proven:

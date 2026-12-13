@@ -1323,6 +1323,9 @@
             "required": ["feature_folder", "unit_stage_card", "test_binding"],
             "properties": {
               "source_acceptance_unit_ids": {"$ref": "#/$defs/binding_refs"},
+              "dependency_refs": {"$ref": "#/$defs/binding_refs"},
+              "acceptance_criteria": {"items": {"$ref": "#/$defs/binding_text"}},
+              "validator_candidates": {"items": {"$ref": "#/$defs/binding_text"}},
               "blocker_refs": {"$ref": "#/$defs/binding_refs"},
               "test_binding": {
                 "required": ["check_entries"],
@@ -1353,7 +1356,26 @@
               },
               {
                 "if": {
-                  "properties": {"test_binding": {"properties": {"check_entries": {"contains": {"$ref": "#/$defs/check_entry"}}}}}
+                  "anyOf": [
+                    {"properties": {"test_binding": {"properties": {"check_entries": {"minItems": 1}}}}},
+                    {"properties": {"unit_stage_card": {"properties": {"rule_fixture_refs": {"minItems": 1}}}}},
+                    {"properties": {"unit_stage_card": {"required": ["reused_oracle_refs"], "properties": {"reused_oracle_refs": {"minItems": 1}}}}}
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "acceptance_criteria": {"minItems": 1},
+                    "validator_candidates": {"minItems": 1}
+                  }
+                }
+              },
+              {
+                "if": {
+                  "anyOf": [
+                    {"properties": {"test_binding": {"properties": {"check_entries": {"contains": {"$ref": "#/$defs/check_entry"}}}}}},
+                    {"properties": {"unit_stage_card": {"properties": {"rule_fixture_refs": {"minItems": 1}}}}},
+                    {"properties": {"unit_stage_card": {"required": ["reused_oracle_refs"], "properties": {"reused_oracle_refs": {"minItems": 1}}}}}
+                  ]
                 },
                 "then": {
                   "properties": {
@@ -1714,6 +1736,7 @@
         "not_run_ref": {"$ref": "#/$defs/binding_text"},
         "blocker_ref": {"$ref": "#/$defs/binding_text"},
         "journey": {"$ref": "#/$defs/journey_assignment"},
+        "requirements": {"$ref": "#/$defs/observation_requirements"},
         "testing_policy_override_ref": {"$ref": "#/$defs/binding_text"}
       }
     },
@@ -1773,16 +1796,16 @@
       "additionalProperties": false,
       "required": ["check_sha256", "harness_ref", "harness_sha256", "helper_refs"],
       "properties": {
-        "check_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "check_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
         "harness_ref": {"$ref": "#/$defs/binding_text"},
-        "harness_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "harness_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
         "helper_refs": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": ["ref", "sha256"],
-            "properties": {"ref": {"$ref": "#/$defs/binding_text"}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+            "properties": {"ref": {"$ref": "#/$defs/binding_text"}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"}}
           },
           "uniqueItems": true
         }
@@ -1837,7 +1860,7 @@
         "check_id": {"$ref": "#/$defs/binding_text"},
         "acceptance_item_ref": {"$ref": "#/$defs/binding_text"},
         "accepted_check_ref": {"$ref": "#/$defs/binding_text"},
-        "accepted_check_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "accepted_check_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
         "session_ref": {"$ref": "#/$defs/binding_text"},
         "build_ref": {"$ref": "#/$defs/binding_text"},
         "execution_inputs": {"$ref": "#/$defs/execution_inputs"},
@@ -2227,7 +2250,13 @@
               "test_case_refs": {"$ref": "#/$defs/binding_refs"},
               "expected_artifacts": {"$ref": "#/$defs/binding_refs"},
               "evidence_refs": {"$ref": "#/$defs/binding_refs"},
-              "visual_evidence_refs": {"$ref": "#/$defs/binding_refs"}
+              "visual_evidence_refs": {"$ref": "#/$defs/binding_refs"},
+              "handoff": {
+                "properties": {
+                  "evidence_refs": {"$ref": "#/$defs/binding_refs"},
+                  "plan_unit_refs": {"$ref": "#/$defs/binding_refs"}
+                }
+              }
             },
             "allOf": [
               {
