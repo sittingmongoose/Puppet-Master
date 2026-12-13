@@ -39,14 +39,14 @@
       "worktree_id": null
     },
     "approved_plan_pack": {
-      "acceptance_unit_index_hash": "sha256:e8c06aa562a2db93f000e76f3ceab76ad180544e3f5bb8404f774adc5962724c",
+      "acceptance_unit_index_hash": "sha256:90cae823104f84f3ab5d4eab1a86522b1d8fd25a828846e23f57614f4ad7e844",
       "approved_plan_pack_id": "app-pnc019-0001",
       "created_at_utc": "2026-07-06T00:00:00Z",
       "created_by_actor_ref": "actor:pnc019-certifier",
       "final_audit_closure_hash": "sha256:final-audit-pnc019",
       "pack_hash": "sha256:04d7fdbe74084dad0e309e7b0b76255b4123fd928e90b5b2f03b585210760eb4",
       "pack_version": 1,
-      "plan_unit_index_hash": "sha256:54801a534122bd6f655b05bbed19e37758bbb23696e4b0869536b9457cc11c0b",
+      "plan_unit_index_hash": "sha256:c405a465a80982fae702fba9a9b78e1e85bb0aeaff82bb0db0e8a996ca2c0bae",
       "planning_run_id": "planning-run-pnc019",
       "planning_run_revision": 7,
       "project_context_snapshot_hash": "sha256:project-context-pnc019",
@@ -244,7 +244,7 @@
       "thread_id": "thread-pnc019"
     },
     "plan_compile_run": {
-      "acceptance_unit_index_hash": "sha256:e8c06aa562a2db93f000e76f3ceab76ad180544e3f5bb8404f774adc5962724c",
+      "acceptance_unit_index_hash": "sha256:90cae823104f84f3ab5d4eab1a86522b1d8fd25a828846e23f57614f4ad7e844",
       "approved_plan_pack_id": "app-pnc019-0001",
       "artifacts": [
         "Plans/.implementation_readiness/pnc019_certification_receipt.json"
@@ -277,10 +277,10 @@
       "schema_id": "pm.storage_value.plan_compile_run.v1",
       "schema_version": "1.0.0",
       "source_hashes": {
-        "acceptance_units": "sha256:e8c06aa562a2db93f000e76f3ceab76ad180544e3f5bb8404f774adc5962724c",
-        "plan_units": "sha256:54801a534122bd6f655b05bbed19e37758bbb23696e4b0869536b9457cc11c0b"
+        "acceptance_units": "sha256:90cae823104f84f3ab5d4eab1a86522b1d8fd25a828846e23f57614f4ad7e844",
+        "plan_units": "sha256:c405a465a80982fae702fba9a9b78e1e85bb0aeaff82bb0db0e8a996ca2c0bae"
       },
-      "source_plan_index_hash": "sha256:54801a534122bd6f655b05bbed19e37758bbb23696e4b0869536b9457cc11c0b",
+      "source_plan_index_hash": "sha256:c405a465a80982fae702fba9a9b78e1e85bb0aeaff82bb0db0e8a996ca2c0bae",
       "status": "ready_for_bootstrap_validation",
       "updated_at_utc": "2026-07-06T00:00:00Z"
     },
@@ -1026,14 +1026,14 @@
     "ordinary_product_worknodes_allowed_by_harness": false
   },
   "source_hashes": {
-    "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json": "9e3e120a56802c05d2436dcef8e17530cdc887ca9c7f13bac9f1749ecea90f2e",
-    "Plans/Automated_Testing_System.md": "313d96efb45184615ddb7dc7d4348ef04ae9ed0885648c057ed50516ce07fb13",
-    "Plans/Executor_Protocol.md": "6ce176993a274a39a63edce9445636399b734733546ad809c35fcc22e1022592",
+    "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json": "2254de5f0c79aaa6db2bf2d0e52e915c4d618c6d03f7b2223a87fea77c7c784f",
+    "Plans/Automated_Testing_System.md": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
+    "Plans/Executor_Protocol.md": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1",
     "Plans/Goal_Runtime_System.md": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126",
     "Plans/Orchestrator_Page.md": "9bbc6ad297982668ce30765cf29b459062d0293042c9d4a6f41014b92832f0bc",
     "Plans/Plan_To_Node_Compilation.md": "0f695282f412c5d4bddfde674b1b3c4dbd2320796572cf97ce79d0d18593a4cc",
     "Plans/Planning_Wizard.md": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
-    "Plans/Progression_Gates.md": "79ca17260c3b6f70feae00f201bb494665b68c61eb672a6ff85028e922befdef",
+    "Plans/Progression_Gates.md": "741f79ab57b2277bae7cc1138ead91fdcb65c9f9579b350e93d303bc35ed349f",
     "Plans/UI_Command_Catalog.md": "f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e",
     "Plans/UI_Wiring_Rules.md": "adf1c208b3847ab7ee8c73b52e417e76c3d26b4346ceee58303100a98dac4f71",
     "Plans/Wiring_Matrix.production.json": "e43c2372f00a18639738f0222c0fce56b27782529f4a9ddf5ef1b46ebd38bf99",
