@@ -162,6 +162,17 @@
   },
   {
    "check": "audit-governance",
+   "count": 2,
+   "error": "approve_and_build_disabled_reason_for_closed_family",
+   "fingerprints": [
+    "936aadb96cef",
+    "f24f12a0d51a"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
    "count": 1,
    "error": "buildability_gate_report_stale_or_not_canonical",
    "fingerprints": [
@@ -172,15 +183,24 @@
   },
   {
    "check": "audit-governance",
-   "count": 4,
-   "error": "pnc019_source_hash_stale",
+   "count": 3,
+   "error": "buildability_report_node_readiness_field_mismatch",
    "fingerprints": [
-    "56f35a26ef66",
-    "7a8975508783",
-    "dcb8f2e47788",
-    "e0468f29a929"
+    "34abf08d19cc",
+    "5cb2fcd871a1",
+    "eacd6bc2eca3"
    ],
-   "path": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "implementation_readiness"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "open_blocker_count_mismatch",
+   "fingerprints": [
+    "1b8d6a9f5ca2"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
    "subcheck": "implementation_readiness"
   },
   {
@@ -605,6 +625,17 @@
   },
   {
    "check": "run-gates",
+   "count": 2,
+   "error": "approve_and_build_disabled_reason_for_closed_family",
+   "fingerprints": [
+    "936aadb96cef",
+    "f24f12a0d51a"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
    "count": 1,
    "error": "buildability_gate_report_stale_or_not_canonical",
    "fingerprints": [
@@ -615,15 +646,24 @@
   },
   {
    "check": "run-gates",
-   "count": 4,
-   "error": "pnc019_source_hash_stale",
+   "count": 3,
+   "error": "buildability_report_node_readiness_field_mismatch",
    "fingerprints": [
-    "56f35a26ef66",
-    "7a8975508783",
-    "dcb8f2e47788",
-    "e0468f29a929"
+    "34abf08d19cc",
+    "5cb2fcd871a1",
+    "eacd6bc2eca3"
    ],
-   "path": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
+   "subcheck": "validate_implementation_readiness"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "open_blocker_count_mismatch",
+   "fingerprints": [
+    "1b8d6a9f5ca2"
+   ],
+   "path": "Plans/.implementation_readiness/buildability_gate_report.json",
    "subcheck": "validate_implementation_readiness"
   },
   {
@@ -889,7 +929,7 @@
  ],
  "checks": {
   "audit-governance": {
-   "failure_total": 5865,
+   "failure_total": 5867,
    "status": "fail",
    "subchecks": {
     "audit_closure": {
@@ -902,8 +942,8 @@
      "sampled": 100
     },
     "implementation_readiness": {
-     "reported": 7,
-     "sampled": 7
+     "reported": 9,
+     "sampled": 9
     },
     "plan_graph": {
      "exported": 2904,
@@ -927,7 +967,7 @@
    }
   },
   "run-gates": {
-   "failure_total": 5865,
+   "failure_total": 5867,
    "status": "fail",
    "subchecks": {
     "validate_audit_closure": {
@@ -940,8 +980,8 @@
      "sampled": 50
     },
     "validate_implementation_readiness": {
-     "reported": 7,
-     "sampled": 7
+     "reported": 9,
+     "sampled": 9
     },
     "validate_plan_graph": {
      "exported": 2904,
@@ -955,7 +995,7 @@
    }
   }
  },
- "commit": "e0efedd6142ab4d694429b7c47c28b4b4e46437f",
+ "commit": "9b644d4102c8f1d4d8a599d599918f38a78fc98d",
  "export_buckets": [
   {
    "check": "audit-governance",
@@ -12670,8 +12710,8 @@
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-12-13T13:27:44Z",
- "run_dir": "Plans/.plan_migration/pds-20261213-001-current-planunit-snapshot",
+ "recorded_at_utc": "2026-12-13T16:57:42Z",
+ "run_dir": "Plans/.plan_migration/pds-20261213-002-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
   "tests/agent_packet_restrictions"
