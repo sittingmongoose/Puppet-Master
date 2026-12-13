@@ -198,7 +198,7 @@ class DchCheckpointPhysicalFirstTests(unittest.TestCase):
 
     def test_the_checkout_asks_for_parallel_workers(self):
         self.assertIn("checkout.workers=" + str(CHECKOUT_WORKERS), self.git_argvs["tree"])
-        self.assertGreaterEqual(CHECKOUT_WORKERS, 2)
+        self.assertEqual(CHECKOUT_WORKERS, min(16, os.cpu_count() or 1))
         self.assertLessEqual(CHECKOUT_WORKERS, 16)
         self.assertLessEqual(CHECKOUT_WORKERS, os.cpu_count() or 1)
 
