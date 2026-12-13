@@ -4,7 +4,7 @@ Source: `Plans/Permissions_System.md`
 
 Source lines: L8244-L8553
 
-Source SHA256: `bbb431c0015c8546980607f78fa1e58c7a8ef4f693b183d36d8bdd178f4aca8b`
+Source SHA256: `b385f990dfb9a47059bfb7fc387fdb80b9650ce26c7a26605aea748242886ca7`
 
 ---
 
@@ -159,7 +159,7 @@ canonical_text: |-
   PS-113 section 3.1 Canonical wire form
 
   1. Validate source and core first. Reject duplicate, unregistered, malformed, empty or non-scalar member values. Do not stringify a missing value. Encode each present value to strict UTF-8. Pass ASCII letters, digits, dot and hyphen literally. Encode underscore as `__` and every other byte as `_` followed by two lowercase hex digits. Thus colon becomes `_3a`, literal `_3a` becomes `__3a` and `é` becomes `_c3_a9`.
-  2. Emit `v.1:` followed by `code.escaped_value` pairs in PS-113 section 1.1 order separated by single colons. Omitted members contribute no bytes. Split a pair at its **first** dot. Decode doubled underscores before hex escapes, reject malformed escapes or UTF-8, and require re-encoding to reproduce the input (no over-escapes, unknown versions, reordered or repeated codes).
+  2. Emit `v.1:` followed by `<code>.<escaped_value>` pairs in PS-113 section 1.1 order separated by single colons. Omitted members contribute no bytes. Split a pair at its **first** dot. Decode doubled underscores before hex escapes, reject malformed escapes or UTF-8, and require re-encoding to reproduce the input (no over-escapes, unknown versions, reordered or repeated codes).
   3. If that full ASCII string is at most 256 characters, emit it. Otherwise emit exactly `v.1:k.<kind>:rh.<H(full ASCII string)>`. Reserve `rh` exclusively for overflow. Length is 81 for Project and 85 for application. Never truncate a hash, subject or ID, drop a pair to fit, or accept overflow when readable would fit.
   4. Compare canonical bytes, with exact source verification below. Escaping and order are reversible for the readable member map. Digests are commitments, never reversible encodings or proofs of uniqueness. A detected collision, contradictory evidence or ambiguity refuses reuse. The shared approval_scope_key definition's broader string envelope keeps legitimate opaque existing values structurally valid. A current producer must also prove this derivation.
 

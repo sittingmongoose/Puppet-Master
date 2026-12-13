@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L224-L303
 
-Source SHA256: `b8be3225217a06afb3a154c95256582575b300a3227afd4039e1f12786d78057`
+Source SHA256: `53e5a7529814f75297c98b237ff738e6f90c87ac8004cc993adfde533026fd4e`
 
 ---
 
@@ -68,7 +68,7 @@ Runtime attribution uses `package_id`, `run_id`, `node_id`, `attempt_id`, `execu
 
 ### Approval scope key and approver identity
 
-`approval_scope_key` is the PS-113 approval scope key: a string valid under the shared `approval_scope_key` definition in `Plans/approval_scope_contracts.schema.json` and serialized as `v.1:` followed by `code.escaped_value` pairs in PS-113 order (PS-113 section 3.1). PS-113 owns its derivation, serialization, projection and schema; this section owns the carrying fields and payload shapes, and no consumer redefines the key. It supersedes the earlier four-segment spelling `scope_kind:scope_id:action_family:normalized_subject_hash`, which had no independent run or identity pairs for the chat-session projection: scope, the real Project ID, the action family and the subject digest are now the `k s f sh` pairs. The approver identity is stored as `approver_identity`, with optional `approval_lease_id`, `permission_snapshot_id`, and `expires_at`. Approval keys are not reusable across different normalized command identities, projects, worktrees, or purpose strings.
+`approval_scope_key` is the PS-113 approval scope key: a string valid under the shared `approval_scope_key` definition in `Plans/approval_scope_contracts.schema.json` and serialized as `v.1:` followed by `<code>.<escaped_value>` pairs in PS-113 order (PS-113 section 3.1). PS-113 owns its derivation, serialization, projection and schema; this section owns the carrying fields and payload shapes, and no consumer redefines the key. It supersedes the earlier four-segment spelling `scope_kind:scope_id:action_family:normalized_subject_hash`, which had no independent run or identity pairs for the chat-session projection: scope, the real Project ID, the action family and the subject digest are now the `k s f sh` pairs. The approver identity is stored as `approver_identity`, with optional `approval_lease_id`, `permission_snapshot_id`, and `expires_at`. Approval keys are not reusable across different normalized command identities, projects, worktrees, or purpose strings.
 
 ### Concern update heuristics
 
