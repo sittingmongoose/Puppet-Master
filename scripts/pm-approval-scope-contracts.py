@@ -4071,8 +4071,11 @@ def effect_projection_failure(row, full, subject):
 
 
 def rule_projection_failure(full, subject):
-    _, family, axis, _, action, _, _ = subject
+    _, family, axis, pattern, action, restriction, _ = subject
     if not (isinstance(axis, list) and len(axis) == 4 and axis[0] == "rule-axis.v1" and nonempty_text(axis[3])):
+        return "projection_mismatch"
+    if not (pattern is None or isinstance(pattern, str)) or not (restriction is None or (
+            isinstance(restriction, list) and restriction and isinstance(restriction[0], str))):
         return "projection_mismatch"
     if (family != full["f"] or family != "rule." + str(axis[2]) or axis[3] != full.get("to")
             or K.selector_kind(axis[3]) != axis[2] or action not in K.RULE_ACTIONS):
@@ -4229,6 +4232,8 @@ class OwnerRules:
                 K.canonical_pairs(effect[3])
             except K.Refused as error:
                 return error.code
+        if tag == "effect.v1" and not (isinstance(subject[3], str) and all(value is None or nonempty_text(value) for value in subject[5:7])):
+            return "projection_mismatch"
         kind = recipe_class(row)
         if tag == "rule.v1":
             failure = rule_projection_failure(full, subject)
@@ -7354,6 +7359,38 @@ COMPONENT_CODES = {"projection_mismatch", "owner_domain_mismatch", "target_root_
                    "effect_detail_empty", "protected_leaf_missing", "owner_join_mismatch", "admission_invalid", "grant_invalid", "typed_shape",
                    "tree_scalar", "non_text_leaf", "subject_shape"}
 SUBJECT_FIELD_CODES = {"typed_shape", "tree_scalar", "non_text_leaf", "subject_shape", "subject_type", "projection_mismatch", "effect_detail_empty"}
+SUBJECT_ROUTE_CODES = {OwnerRules.WEB_INVOCATION: "admission_invalid", OwnerRules.WEB_GRANT: "grant_invalid"}
+OUTSIDE_DOMAINS = ("a2a", "process")
+
+
+def subject_shapes(subject):
+    shapes = []
+    for index, value in enumerate(subject[1:], 1):
+        if not isinstance(value, str):
+            shapes.append((index, "wrong type text", "matrix-text"))
+        if not isinstance(value, list):
+            shapes.append((index, "wrong type list", ["matrix-text"]))
+        if value is not None:
+            shapes.append((index, "wrong type null", None))
+        if isinstance(value, list) and value:
+            shapes.append((index, "wrong shape empty", []))
+            shapes.append((index, "wrong shape tag", [None] + copy.deepcopy(value[1:])))
+        if isinstance(value, str) and (subject[0], index) != ("effect.v1", 3):
+            shapes.append((index, "wrong shape empty", ""))
+    return shapes
+
+
+def subject_shape_code(subject, index, bad, route):
+    nullable = {position for _, position in (EFFECT_SLOTS if subject[0] == "effect.v1" else RULE_SLOTS)}
+    if index in nullable and (subject[index] is None) != (bad is None):
+        return "subject_inapplicability_unproven"
+    if subject[0] == "rule.v1" or index in (3, 5, 6):
+        return "projection_mismatch"
+    if index == 7:
+        return "root_frame_shape"
+    if index == 8 and not (isinstance(bad, list) and bad):
+        return "effect_detail_empty"
+    return route
 MATRIX_SKIPS = {}
 MATRIX_SKIP_RULES = {
     "optional": "the owner does not require this member (its owner schema or owner admission accepts the record without it), so its "
@@ -7777,6 +7814,50 @@ class CompanionMatrix:
                 moved[4][1] = "root-not-in-set"
                 self.case(record, "slot 4", "crossed", row, tier, ALL_READERS, {"target_root_unbound"},
                           tamper={"evidence": subject_change(moved)}, detail="target root outside the root set")
+            route = SUBJECT_ROUTE_CODES.get(row["context"], "projection_mismatch")
+            for index, kind, bad in subject_shapes(subject):
+                moved = copy.deepcopy(subject)
+                moved[index] = bad
+                self.case(record, "slot " + str(index), kind, row, tier, ALL_READERS, {subject_shape_code(subject, index, bad, route)},
+                          tamper={"evidence": subject_change(moved)}, detail="a value of another subject shape")
+            if subject[0] == "effect.v1":
+                outside = next(domain for domain in OUTSIDE_DOMAINS if domain not in recipe_targets(row, recipe_class(row)))
+                moved = copy.deepcopy(subject)
+                moved[4][0] = outside
+                self.case(record, "slot 4", "wrong owner", row, tier, ALL_READERS, {"owner_domain_mismatch" if route == "projection_mismatch" else route},
+                          tamper={"evidence": subject_change(moved)}, detail="a target domain outside the row's recipe")
+            if tuples:
+                frame = subject[frame_index]
+                for kind, bad in (("wrong shape extra", frame + ["matrix-text"]), ("wrong shape short", frame[:2]),
+                                  ("tuples text", frame[:2] + ["matrix-text"]), ("tuples null", frame[:2] + [None])):
+                    moved = copy.deepcopy(subject)
+                    moved[frame_index] = copy.deepcopy(bad)
+                    self.case(record, "slot " + str(frame_index), kind, row, tier, ALL_READERS, {"root_frame_shape"},
+                              tamper={"evidence": subject_change(moved)}, detail="a root frame of another shape")
+                second = copy.deepcopy(tuples[0])
+                second[4] = str(second[4]) + "-matrix-second"
+                ordered = sorted([copy.deepcopy(tuples[0]), second], key=K.J)
+                legal = copy.deepcopy(subject)
+                legal[frame_index][2] = copy.deepcopy(ordered)
+                moved = copy.deepcopy(subject)
+                moved[frame_index][2] = list(reversed(copy.deepcopy(ordered)))
+                self.case(record, "slot " + str(frame_index), "unordered", row, tier, ALL_READERS, {"root_frame_noncanonical"},
+                          vector=dict(vector, subject=moved), neighbour=(dict(vector, subject=legal), None),
+                          detail="two grants at one root out of canonical order")
+            if subject[0] == "rule.v1":
+                leaf = next(leaf for name in sorted(self.vectors) for item in self.vectors[name].values() for leaf in protected_leaves(item["subject"]))
+                for index, slot, good, bad, kind, code, detail in (
+                        (3, "normalized_pattern", "git *", ["git *"], "wrong type", "projection_mismatch", " of another shape"),
+                        (5, "target_restriction", ["file", None, "/x"], "file", "wrong type", "projection_mismatch", " of another shape"),
+                        (5, "target_restriction", ["file", None, "/x"], ["file", None, copy.deepcopy(leaf)], "wrong owner", "protected_leaf_slot",
+                         " holding a registered protected leaf at a position its registration does not name")):
+                    applicable = [name for name in vector["subject_inapplicable"] if name != slot]
+                    legal, moved = copy.deepcopy(subject), copy.deepcopy(subject)
+                    legal[index], moved[index] = good, bad
+                    self.case(record, "slot " + str(index), kind, row, tier, ALL_READERS, {code},
+                              vector=dict(vector, subject=moved, subject_inapplicable=applicable),
+                              neighbour=(dict(vector, subject=legal, subject_inapplicable=applicable), None),
+                              detail="an applicable " + slot + detail)
 
     def evidence_records(self):
         for row, tier in self.signatures():
@@ -8011,6 +8092,15 @@ class CompanionMatrix:
                         "wrong owner", "record of " + foreign[0] + " " + join_field_name(foreign[1]))
                 for kind, bad in MATRIX_TYPES:
                     run(lambda join, record, full, field=field, bad=bad: at_path(record, field, bad), {"owner_record_invalid"}, kind, "field")
+                if "target" in join:
+                    moved = copy.deepcopy(vector["subject"])
+                    moved[4][1] = MATRIX_UNOWNED
+                    for pair in fields_effects(moved)[0][3]:
+                        if pair[0] == "target":
+                            pair[1] = ["s", MATRIX_UNOWNED]
+                    outcomes = self.run(row, tier, vector, {"evidence": subject_change(moved)})
+                    self.record("owner join record", obligation, "wrong owner", row, tier, only, {"owner_join_mismatch"}, outcomes, legal,
+                                detail="an admitted target outside the join's target pattern")
                 for part, pointer in bound_pointers(join):
                     def crossed(join, record, full, pointer=pointer):
                         return crossed_record(self.registry, join, record, pointer, json_pointer(record, pointer), full)[0]
@@ -8047,6 +8137,13 @@ class CompanionMatrix:
                     outcomes = self.run(row, tier, vector, {"receipt": no_receipt})
                     self.record("owner join record", obligation + " receipt", "missing", row, tier, only, {"override_receipt_missing"}, outcomes, legal,
                                 detail="no receipt for the override")
+                    for kind, bad in MATRIX_TYPES + (("wrong type list", sorted(join["receipt_binds"])),):
+                        def whole_receipt(stores, join, record, bad=bad):
+                            stores["receipts"][json_pointer(record, join["receipt"])] = copy.deepcopy(bad)
+                            return stores
+                        outcomes = self.run(row, tier, vector, {"receipt": whole_receipt})
+                        self.record("owner join record", obligation + " receipt", kind, row, tier, only, {"override_receipt_invalid"}, outcomes,
+                                    legal, detail="the whole receipt")
                     for member in sorted(join["receipt_binds"]):
                         def untyped_receipt(stores, join, record, member=member):
                             stores["receipts"][json_pointer(record, join["receipt"])].pop(member)
@@ -8095,6 +8192,15 @@ class CompanionMatrix:
                       tamper={"invocation": lambda e, other=other: dict(e, invocation_id=owner_id(other))})
             self.case("plugin invocation", "invocation_id", "stale", row, tier, PLUGIN_READERS, {"snapshot_missing"},
                       tamper={"invocation": lambda e: dict(e, invocation_id=e["invocation_id"] + "-superseded")})
+            binds = applies_to("operation read by owner join when a plugin overrides")
+            if any(binds(name) for name in self.base(row, tier)):
+                subject = copy.deepcopy(self.vectors[row["id"]][tier]["subject"])
+                subject[4][1] = MATRIX_UNOWNED
+                for pair in fields_effects(subject)[0][3]:
+                    if pair[0] == "target":
+                        pair[1] = ["s", MATRIX_UNOWNED]
+                self.case("plugin invocation", "plugin_id", "wrong owner", row, tier, binds, {"owner_record_invalid"},
+                          tamper={"evidence": subject_change(subject)}, detail="an admitted target that names no plugin and permission")
 
     def node_snapshots(self):
         uri, pointer = SNAPSHOT_SCHEMAS["permission_snapshot_record.v1"]
@@ -8493,6 +8599,15 @@ class CompanionMatrix:
             store["f"]["digest"] = evidence_digest(store["f"])
         case("custody row.chat", "crossed", {"chat_unauthenticated"}, other_chat)
         case("grant.level", "wrong owner", {"once_not_reusable"}, lambda store, grant, fresh: grant.update(level="once"), detail="once")
+
+        def whole(side, bad):
+            store, grant, fresh = copy.deepcopy((captured["store"], captured["grant"], captured["fresh"]))
+            sides = {"grant": grant, "fresh": fresh, side: bad}
+            return {"reuse": matrix_measure(lambda: reuse(store, sides["grant"], sides["fresh"]))}
+        for side in ("grant", "fresh"):
+            for kind, bad in (("missing", None),) + MATRIX_TYPES:
+                self.record("session grant and request", side, kind, row, tier, applies_to("reuse"), {"session_request_invalid"},
+                            whole(side, bad), legal, detail="the whole " + side + " object, handed to the reader that receives it")
 
     def web_sessions(self, fx):
         web = OWNER_RULES["current"].web
