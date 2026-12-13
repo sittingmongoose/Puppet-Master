@@ -645,7 +645,7 @@ class Web:
                 if not self.search_leaf(base, url) or axis != base:
                     return False
                 continue
-            if host not in self.domains or not isinstance(url, str):
+            if not isinstance(host, str) or host not in self.domains or not isinstance(url, str):
                 return False
             suffix = "" if op == "read" else ":" + self.domains[host]
             if axis != base + suffix or not self.on_host(url, host):
@@ -765,8 +765,6 @@ class Web:
         try:
             for pairs in arguments.values():
                 K.canonical_pairs(pairs)
-                if K.sorted_pairs(copy.deepcopy(pairs)) != pairs:
-                    return "declaration_invalid"
         except K.Refused as error:
             return error.code
         return None
@@ -1908,7 +1906,7 @@ class Policy:
 
     @staticmethod
     def root_frame(roots, versioning=None):
-        if not isinstance(roots, dict) or set(roots) - {"versioning"} != {"set_revision", "tuples"}:
+        if not isinstance(roots, dict) or set(roots) - {"versioning"} != {"set_revision", "tuples"} or not isinstance(roots["tuples"], list):
             raise K.Refused("root_frame_shape")
         set_only = False
         if "versioning" in roots:
@@ -1921,7 +1919,7 @@ class Policy:
 
     @staticmethod
     def root_frame_formed(roots):
-        if not isinstance(roots, dict) or set(roots) - {"versioning"} != {"set_revision", "tuples"}:
+        if not isinstance(roots, dict) or set(roots) - {"versioning"} != {"set_revision", "tuples"} or not isinstance(roots["tuples"], list):
             return False
         for set_only in ((True, False) if "versioning" in roots else (False,)):
             try:
@@ -2061,7 +2059,7 @@ class Policy:
         for rule in self.rules:
             if not rule.get("live", True):
                 continue
-            coverage = self.scope_coverage(rule["scope"], context, self.versioning)
+            coverage = self.scope_coverage(rule.get("scope"), context, self.versioning)
             if coverage == "covered":
                 scoped.append(rule)
             elif coverage in ("unverified", "evidence_missing") and self.possible_match(rule, invocation):
@@ -2138,7 +2136,7 @@ def legacy_edition_parse(source, owner):
 
 
 def match_set(rules, context, invocation, versioning=None):
-    return [rule["order"] for rule in rules if rule.get("live", True) and Policy.covers_scope(rule["scope"], context, versioning)
+    return [rule["order"] for rule in rules if rule.get("live", True) and Policy.covers_scope(rule.get("scope"), context, versioning)
             and Policy.rule_matches(rule, invocation)]
 
 
@@ -3978,8 +3976,6 @@ def recipe_class(row):
 def recipe_targets(row, kind):
     if kind == "tool":
         return TOOL_TARGETS
-    if kind == "web":
-        return ("web", "web-batch")
     if kind == "external_directory":
         return ("directory",)
     if kind == "owner":
@@ -4008,6 +4004,10 @@ def owner_tuple_of(value):
     return isinstance(value, list) and len(value) == 5 and value[0] == "owner" and all(nonempty_text(part) for part in value[1:])
 
 
+def root_reference(value):
+    return value is None or nonempty_text(value)
+
+
 def verb_effect(domain, detail):
     if not (isinstance(detail, list) and len(detail) == 2 and nonempty_text(detail[0])):
         return False
@@ -4030,17 +4030,20 @@ def effect_projection_failure(row, full, subject):
         return "projection_mismatch"
     if domain == "process":
         held = (axis == tool and nonempty_text(target[1]) and isinstance(detail, list) and len(detail) == 9 and detail[0] == "cmd"
+                and all(nonempty_text(detail[index]) for index in (1, 2, 6, 7, 8))
+                and all(isinstance(detail[index], list) and all(nonempty_text(part) for part in detail[index]) for index in (4, 5))
                 and isinstance(detail[3], str) and K.HEX64.fullmatch(detail[3]) is not None)
     elif domain == "file":
-        held = (nonempty_text(target[2]) and axis == tool and family == "file." + str(tool) and isinstance(detail, list)
+        held = (root_reference(target[1]) and nonempty_text(target[2]) and axis == tool and family == "file." + str(tool) and isinstance(detail, list)
                 and detail[:1] == [tool] and (detail == ["read"] or verb_effect("files", detail)))
     elif domain == "directory":
         effect = fields_effect_of(detail[1]) if isinstance(detail, list) and len(detail) == 2 else None
-        held = (nonempty_text(target[2]) and effect is not None and effect[1] == "files" and nonempty_text(detail[0])
+        held = (root_reference(target[1]) and nonempty_text(target[2]) and effect is not None and effect[1] == "files" and nonempty_text(detail[0])
                 and (axis == tool and family == "directory." + str(tool) and detail[0] == tool and effect[2] == tool
                      if tool is not None else axis == family and kind == "external_directory"))
     elif domain == "discovery":
-        held = (axis == tool == family == "discover_paths" and isinstance(detail, list) and len(detail) == 10
+        held = (axis == tool == family == "discover_paths" and all(part is None or (isinstance(part, list) and part) for part in target[1:3])
+                and nonempty_text(target[3]) and isinstance(detail, list) and len(detail) == 10
                 and detail[0] == "discover_paths" and all(nonempty_text(detail[index]) for index in (1, 2, 4, 9))
                 and isinstance(detail[3], list) and detail[3][:3] == ["protected.v1", "discover_paths", ["query_text"]]
                 and all(isinstance(detail[index], list) and detail[index][:1] == ["i"] for index in (5, 6))
@@ -4048,7 +4051,7 @@ def effect_projection_failure(row, full, subject):
                 and (fields_effect_of(detail[8]) or [None])[1:3] == ["discovery", "policy_context"])
     elif domain in ("scm", "actions", "docker", "k8s"):
         held = (axis == domain and verb_effect(domain, detail) and purpose == detail[0] and family == domain + "." + detail[0]
-                and all(part is None or isinstance(part, str) for part in target[1:]))
+                and all(nonempty_text(part) for part in target[1:]))
     elif domain == "a2a":
         held = (axis == family and verb_effect("a2a", detail) and purpose == detail[0] and family == "a2a." + detail[0]
                 and nonempty_text(target[1]) and isinstance(target[2], str) and K.HEX64.fullmatch(target[2]) is not None)
@@ -4096,7 +4099,7 @@ def root_failure(kind, full, subject):
     if isinstance(target, list) and len(target) == 3 and target[0] in ("file", "directory"):
         if target[1] is None:
             return None if kind == "external_directory" else "target_root_unbound"
-        if target[1] not in {item[2] for item in tuples}:
+        if not nonempty_text(target[1]) or target[1] not in {item[2] for item in tuples}:
             return "target_root_unbound"
     return None
 
@@ -4235,6 +4238,8 @@ class OwnerRules:
             failure = self.web.grant_failure((full, subject, K.H(K.J(subject[4]))))
         else:
             failure = effect_projection_failure(row, full, subject)
+            if failure is None and subject[4][0] in ("web", "web-batch"):
+                failure = self.web.admission((full, subject, K.H(K.J(subject[4]))))
         if failure:
             return failure
         failure = root_failure(kind, full, subject)
@@ -4290,7 +4295,7 @@ def evidence_bytes(inventory, name, scope, full, vector):
 @shared_validator("evidence_record")
 def evidence_record(inventory, row, partition, data, digest):
     name = row["id"]
-    if not isinstance(data, (bytes, bytearray)) or not isinstance(digest, str) or K.H(bytes(data)) != digest:
+    if not isinstance(data, (bytes, bytearray)) or K.H(bytes(data)) != digest:
         raise K.Refused("evidence_integrity", name)
     evidence = decode_record(data, name)
     if not isinstance(evidence, dict) or sorted(evidence) != list(EVIDENCE_MEMBERS):
@@ -4945,7 +4950,7 @@ def chat_ask_stored(registry, inventory, stores, row, tier, key):
     partition = tier_partition(row, tier)
     evidence, full = evidence_record(inventory, row, partition, data, digest)
     joined = {"s": wrapper["project_id"], "t": record["thread_id"], "r": record["run_id"], "to": record["tool_id"]}
-    if any(full.get(code) != value for code, value in joined.items()) or record["scope"]["project_id"] != wrapper["project_id"]:
+    if any(full.get(code) != value for code, value in joined.items()):
         raise K.Refused("owner_join_mismatch", row["id"])
     failure = request_original_failure(registry, stores, wrapper, key, full, evidence["subject"])
     if failure:
@@ -6172,8 +6177,13 @@ def project_snapshot(full, digest, wire, node_id="N1", attempt_id="A1", subject=
                                                              "effective_value": True}},
                 "source_event_ref": "event:permission-snapshot-noded", "redaction_profile": "default",
                 "integrity_sha256": digest, "integrity_ref": "integrity:permission-snapshot-noded"}
+    slots = dict(EFFECT_SLOTS)
     for container, field, member in SNAPSHOT_DIMENSIONS:
-        (snapshot if container is None else snapshot[container])[field] = snapshot_dimension(subject, full, member)
+        if field in slots:
+            value = subject[slots[field]] if subject is not None else None
+        else:
+            value = full.get(member)
+        (snapshot if container is None else snapshot[container])[field] = value
     for field, value in (("node_id", node_id), ("attempt_id", attempt_id)):
         if value is None:
             snapshot.pop(field)
@@ -6445,6 +6455,12 @@ def check_owner_realms(report, root, inventory, registry, vectors, rows):
                  ["AS-EC-14", "AS-EC-14", "AS-EC-17"], "H8 the DispatchInvocation, FileSafe binding and preflight joins read their owner realms")
     report.equal(ref_failures(registry, "https://puppetmaster.local/Plans/not_written.schema.json#/$defs/Missing"),
                  ["https://puppetmaster.local/Plans/not_written.schema.json#/$defs/Missing"], "H8 a reference to an unwritten schema is reported")
+    realms = sorted({json.dumps(join["realm"], sort_keys=True) for declared in inventory["operation_owners"].values()
+                     for join in registered_joins(declared) if "realm" in join})
+    for realm in realms:
+        unserved = "https://puppetmaster.local/Plans/not_in_realm.schema.json"
+        report.equal(ref_failures(realm_registry(root, json.loads(realm))[0], unserved), [unserved],
+                     "H8 owner realm " + json.loads(realm)["name"] + " reports a whole document it does not serve rather than answering it")
     manifest = "Plans/workflow_activation_schema_resources.json"
     entry = load_json(root, manifest)["realms"]["current_operational_source"]
     custody = "Plans/workflow_activation_contracts/schemas/source-control-receipt-custody.v1.schema.json"
@@ -6461,6 +6477,30 @@ def check_owner_realms(report, root, inventory, registry, vectors, rows):
     record = owner_join_record(join, owner_id("AS-EC-17"), full, K.key(full)[2], full["s"])
     report.equal(route_outcome(lambda: recover_by_join(registry, family, moved, stores, row, "operation.readable", full["s"], join, record)),
                  "owner_realm_unserved", "H8 a preflight join pointed at a realm that does not serve its owner schema refuses")
+    for part in ("record", "location"):
+        unserved = copy.deepcopy(inventory)
+        join = unserved["operation_owners"]["AS-EC-17"]["join"]
+        join[part] = "Plans/not_in_realm.schema.json#/$defs/Missing"
+        full, data, digest = evidence_object(unserved, row, "operation", vectors["AS-EC-17"]["operation.readable"])
+        wrapper, stores = stored_operation(unserved, row, full, digest, data, owner_id("AS-EC-17"))
+        record = owner_join_record(inventory["operation_owners"]["AS-EC-17"]["join"], owner_id("AS-EC-17"), full, K.key(full)[2], full["s"])
+        report.equal(route_outcome(lambda: recover_by_join(registry, family, unserved, stores, row, "operation.readable", full["s"], join, record)),
+                     "owner_realm_unserved", f"H8 a preflight join whose owner {part} alone its realm does not serve refuses")
+    for name, declared in sorted(inventory["operation_owners"].items()):
+        joins = [join for join in registered_joins(declared) if "target" in join]
+        for join in joins:
+            for admitted in joins:
+                vector = join_vector(vectors[name]["operation.readable"], admitted)
+                full, data, digest = evidence_object(inventory, rows[name], "operation", vector)
+                _, stores = stored_operation(inventory, rows[name], full, digest, data, owner_id(name))
+                record = owner_join_record(join, owner_id(name), full, K.key(full)[2], full["s"])
+                outcome = route_outcome(lambda: recover_by_join(registry, family, inventory, stores, rows[name], "operation.readable", full["s"],
+                                                                join, record))
+                label = f"H9 {name} the {join_field_name(join)} join" + (" (" + join["when"] + ")" if "when" in join else "")
+                if admitted is join:
+                    report.equal(outcome, "resolved", label + " resolves the admission its target pattern selects")
+                else:
+                    report.equal(outcome, "owner_join_mismatch", label + " refuses an admission whose target its pattern does not match")
 
 
 def check_project_scope_binding(report, fx, root, registry):
@@ -7228,6 +7268,9 @@ MATRIX_NOT_APPLICABLE = {
                                           "edition row"},
     "admitted identity member": {"stale": "a map member carries no edition of its own; staleness is the evidence edition and activation rows"},
     "admitted identity subject": {"stale": "the subject carries no edition of its own; staleness is the evidence edition and activation rows"},
+    "admitted identity component": {"stale": "a component carries no edition of its own; staleness is the evidence edition and activation rows"},
+    "admitted identity applicability": {"crossed": "the record proves applicability for its own evidence map and subject only; a proof that names "
+                                                   "a member of another admission is its wrong-owner row"},
     "admitted identity attestation": {"stale": "an attestation records the owner revision that produced it and no owner rule names a current "
                                                "revision to compare at recovery; staleness is the evidence edition row"},
     "owner join record": {"duplicate": "the owner record and its override receipt are presented decoded by their owner readers; duplicate "
@@ -7238,7 +7281,8 @@ MATRIX_NOT_APPLICABLE = {
     "Web scope argument": {"stale": "declaration arguments carry no edition; the grant evidence edition row covers staleness",
                            "wrong owner": "an argument is compared with the grant's own value; an argument the owner does not define is the "
                                           "declaration shape row"},
-    "policy rule precedence": {kind: "precedence compares complete rules; each rule's own fields are the policy scope rows"
+    "policy rule precedence": {kind: "precedence compares complete rules the owner edition parser produced at load (PS:8303); each rule's scope "
+                                     "is the policy scope rows, and the owner gives the rule core no shape a reader could check"
                                for kind in ("missing", "wrong type 1", "wrong type true", "wrong type 1.0", "wrong owner", "stale",
                                             "duplicate")},
     "session grant and request": {"duplicate": "grant and request are in-memory members, not decoded records; evidence uniqueness is the custody row"},
@@ -7274,6 +7318,41 @@ STORED_DECLARATION_CODES = {"absent": {"fresh_approval_required"}, "stored": {"f
 CUSTODY_ROW_CODES = {"owner": {"wrong_owner"}, "digest": {"custody_mismatch"}, "registration": {"registration_mismatch"},
                      "lifetime": {"lifetime_invalid"}, "applicability": {"applicability_unproven"}, "map": {"record_type"},
                      "subject": {"subject_root_tag"}, "epoch": {"chat_unauthenticated"}}
+VERB_DETAIL = (("operation", "text"), ("owner_effect", "effect"))
+OWNER_TARGET = (("domain", "tag"), ("normalized_target_identity", "text"))
+COMPONENT_LAYOUTS = {
+    "process": {"target": (("domain", "tag"), ("canonical_executable", "text")),
+                "detail": (("form_tag", "tag"), ("form", "text"), ("interpreter", "text"), ("dispatch_digest", "digest"), ("segments", "texts"),
+                           ("separators", "texts"), ("cwd", "text"), ("env_digest", "text"), ("namespace", "text"))},
+    "file": {"target": (("domain", "tag"), ("root_ref", "root"), ("canonical_absolute_path", "text")),
+             "detail": VERB_DETAIL, "read detail": (("operation", "tag"),)},
+    "directory": {"target": (("domain", "tag"), ("root_ref", "root"), ("path", "text")), "detail": VERB_DETAIL},
+    "scm": {"target": (("domain", "tag"), ("repo", "text"), ("worktree", "text"), ("worktree_context", "text"), ("branch", "text"),
+                       ("commit", "text")), "detail": VERB_DETAIL},
+    "actions": {"target": (("domain", "tag"), ("repo_remote", "text"), ("workflow_id", "text"), ("external_run_id", "text"),
+                           ("environment", "text")), "detail": VERB_DETAIL},
+    "docker": {"target": (("domain", "tag"), ("runtime", "text"), ("registry_host", "text"), ("namespace", "text"), ("repository", "text"),
+                          ("image_ref", "text")), "detail": VERB_DETAIL},
+    "k8s": {"target": (("domain", "tag"), ("kube_context", "text"), ("namespace", "text"), ("workload_ref", "text"), ("resource_ref", "text")),
+            "detail": VERB_DETAIL},
+    "discovery": {"target": (("domain", "tag"), ("requested_remote_identity", "remote"), ("effective_remote_identity", "remote"),
+                             ("target_kind", "text")),
+                  "detail": (("operation", "tag"), ("consumer_id", "text"), ("surface_type", "text"), ("query_leaf", "fixed"), ("intent", "text"),
+                             ("limit", "fixed"), ("budget_ms", "fixed"), ("current_context", "effect"), ("policy_context", "effect"),
+                             ("redaction_profile", "text"))},
+    "a2a": {"target": (("domain", "tag"), ("normalized_target_identity", "text"), ("target_hash", "digest")), "detail": VERB_DETAIL},
+    "web": {"target": (("domain", "tag"), ("derived_permission_key", "text"), ("normalized_origin", "text"), ("exact_target", "text")),
+            "detail": VERB_DETAIL},
+}
+RULE_AXIS = (("axis_tag", "tag"), ("namespace", "fixed"), ("selector_kind", "tag"), ("selector", "text"))
+APPLICABILITY_CODES = {"applicability_unproven", "applicability_unknown", "inapplicable_proof", "contradictory_applicability",
+                       "subject_inapplicability_unproven"}
+VERB_FAMILIES = ("scm", "actions", "docker", "k8s", "a2a")
+COMPONENT_VARIANTS = (("wrong type null", None), ("wrong type list", [MATRIX_UNOWNED]), ("empty text", ""))
+COMPONENT_ADMITS = {"remote": {"wrong type null", "wrong type list"}, "texts": {"wrong type list"}}
+COMPONENT_CODES = {"projection_mismatch", "owner_domain_mismatch", "target_root_unbound", "key_map_mismatch", "subject_type",
+                   "effect_detail_empty", "protected_leaf_missing", "owner_join_mismatch", "admission_invalid", "grant_invalid", "typed_shape",
+                   "tree_scalar", "non_text_leaf", "subject_shape"}
 SUBJECT_FIELD_CODES = {"typed_shape", "tree_scalar", "non_text_leaf", "subject_shape", "subject_type", "projection_mismatch", "effect_detail_empty"}
 MATRIX_SKIPS = {}
 MATRIX_SKIP_RULES = {
@@ -7289,6 +7368,8 @@ MATRIX_SKIP_RULES = {
     "same type": "the legal value already has this JSON type, so this value is a value change rather than a wrong type",
     "same tag": "the value encodes to the legal value's own typed tag and narrows nothing, so it is a legal neighbour",
     "owner default": "omitting it is legal because the owner default equals the grant's value; the matrix checks that the declaration issues",
+    "list item": "an item of a list member: removing or repeating it changes the list's value, which the member's crossed rows cover, so it "
+                 "is never a missing or duplicate member",
 }
 ISSUANCE_TYPE_CODES = {"applicability": {"applicability_unproven"}, "attestations": {"attestation_shape"},
                        "chat": {"issuance_session_mismatch"}, "epoch": {"issuance_session_mismatch"}, "lifetime": {"issuance_session_mismatch"},
@@ -7305,31 +7386,45 @@ MATRIX_RELATIONS = {
                        "Permissions_System.md:8264-8275); every other member carries an identifier owned by the registration row",
         "crossed": "a crossing exists only for a member the owner projects from the subject or the admission (f, to, ro, h and sh); every "
                    "other member reaches another record only through the key, which the companion join key row crosses"},
+    "admitted identity applicability": {
+        "wrong owner": "only the record's member set, a member proof's member and a subject slot name an owner: the owner applicability "
+                       "record (PS-113 section 1.2), the admission's conditional members and the subject frame",
+        "stale": "only a member proof can be superseded: its proof group comes from the current owner dictionary"},
+    "admitted identity component": {
+        "wrong owner": "only a tag component names an owner: the target's domain, a fixed detail tag, and the web permission key of a web "
+                       "subject a tool request carries (PS-113 section 2.3)",
+        "crossed": "only the exact target of a web subject a tool request carries binds to another record, its normalized origin, and a durable "
+                   "rule's selector and selector kind bind to its to and f members; every other "
+                   "component reaches another record only through sh and the root set, which the identity member sh row and the subject slot 4 "
+                   "root row cross"},
     "admitted identity subject": {
-        "wrong owner": "only the root tag (slot 0) and the root frame tag name an owner; the other slots and detail fields hold values owned "
-                       "by the subject itself",
+        "wrong owner": "only the root tag (slot 0), the root frame tag and a durable rule's action (rule slot 4, allow, ask or deny, "
+                       "PS-113 section 2.3 durable pattern) name an owner; the other slots and detail fields hold values owned by the subject itself",
         "crossed": "only the target root (slot 4) and the root tuples (slot 7) bind to another record, the admitted root set; every other "
                    "slot and field reaches another record only through sh, which the identity member sh row crosses"},
     "admitted identity attestation": {
         "wrong owner": "only the recipe names an owner (Permissions_System.md:8361); the other members are covered by the integrity digest",
-        "crossed": "only the request id and the protected leaf bind to the subject; the other members are covered by the integrity digest, "
-                   "which the integrity rows break"},
+        "crossed": "only the request id, the protected leaf and its recipe bind to the subject (the recipe through the codec registered for the "
+                   "leaf's slot); the other members are covered by the integrity digest, which the integrity rows break"},
     "evidence record": {
         "wrong owner": "registration and partition name the owner; the other members are owned by the registration they carry",
         "stale": "only the edition carries freshness",
         "crossed": "the map with its subject and proofs, and the stored evidence bytes, bind to another record; the other members are "
                    "reached through those"},
     "companion join": {
-        "wrong owner": "owners.registration and snapshots.record name the owner; the other members are refs and order owned by that "
-                       "registration",
+        "wrong owner": "owners.registration, snapshots.record and snapshots.partition name the owner; the other members are refs and "
+                       "order owned by that registration",
         "stale": "only owners.snapshot_ref can point at a superseded storage binding",
-        "crossed": "only owners.key binds to the evidence; the other members are committed through snapshot_ref, which the stale row breaks"},
+        "crossed": "only owners.key binds to the evidence and snapshots.evidence_ref to the stored evidence bytes (a copy reader refuses "
+                   "bytes that do not hash to its decision context reference before it reads the join); the other members are committed "
+                   "through snapshot_ref, which the stale row breaks"},
     "operation record": {
-        "wrong owner": "schema_id, record/registration, record/owner_namespace and the stored record's family cap name an owner; the other "
-                       "members are values owned by the registration they carry",
+        "wrong owner": "schema_id, record/registration, record/owner_namespace, the stored record's family cap and, at the writer, the "
+                       "scope kind name an owner; the other members are values owned by the registration they carry",
         "stale": "only the source revision's schema_id carries the evidence edition",
-        "crossed": "record/thread_id, record/run_id and the stored evidence bind to the evidence map; the other members bind through the "
-                   "operation key and content digest, which the stored record rows break"},
+        "crossed": "record/thread_id, record/run_id and the stored evidence bind to the evidence map, and at the writer the wrapper scope "
+                   "binds to the record scope and the Storage instance and server to the selected Storage; the other members bind through "
+                   "the operation key and content digest, which the stored record rows break"},
     "operation lookup": {
         "wrong owner": "only owner_operation_id names an owner",
         "stale": "only snapshot_id can name a superseded snapshot",
@@ -7351,22 +7446,27 @@ MATRIX_RELATIONS = {
     "Executor unit context": {
         "wrong owner": "only project_id distinguishes a project-linked unit, which this reader does not own",
         "stale": "only permission_snapshot_id can name a superseded snapshot",
-        "crossed": "run_id, node_id, attempt_id, execution_role, operational_identity/identity_id and thread_id bind to the admission or the "
-                   "evidence map; the other members are owned by the unit context itself"},
+        "crossed": "run_id, node_id, attempt_id, execution_role, operational_identity/identity_id, thread_id and requested_account_id bind "
+                   "to the admission, the evidence map or the binding (CV:680: binding none names no concrete account); the other members "
+                   "are owned by the unit context itself"},
     "Executor application snapshot": {
         "wrong owner": "only the source revision's owner_ref names an owner",
         "stale": "only content_sha256 can commit superseded evidence",
-        "crossed": "only record/run_id binds to the unit context; the other members are owned by the snapshot itself"},
+        "crossed": "record/run_id binds to the unit context, the wrapper scope to the record scope, and record/content_sha256 to the "
+                   "evidence bytes; the other members are owned by the snapshot itself"},
     "Executor unit admission": {
         "wrong owner": "only execution_unit_id names the owner record",
         "stale": "only attempt_id can name a superseded attempt",
         "crossed": "run_id and node_id bind to the unit context"},
     "chat ask record": {
-        "wrong owner": "only the key and record/request_source_ref name an owner",
+        "wrong owner": "the key, record/request_source_ref, the request journal's store key, physical key and evidence owners, and at "
+                       "the writer the scope kind name an owner",
         "stale": "only the request journal's state can be superseded",
-        "crossed": "record/thread_id, record/run_id and record/tool_id bind to the evidence map"},
+        "crossed": "record/thread_id, record/run_id and record/tool_id bind to the evidence map; record/target_sha256 to record/target_ref; "
+                   "the wrapper scope to the record scope; the request journal's source facts and permission evidence to the record; and "
+                   "at the writer the Storage instance and server to the selected Storage"},
     "session grant and request": {
-        "wrong owner": "only custody row.owner and grant.level name an owner",
+        "wrong owner": "only custody row.owner, custody row.registration and grant.level name an owner",
         "stale": "only grant.live and fresh.epoch can be superseded",
         "crossed": "fresh.target_ref, fresh.lease, fresh.lineage and custody row.chat bind to another record"},
     "Web live session": {
@@ -7374,13 +7474,14 @@ MATRIX_RELATIONS = {
         "stale": "only the current epoch can be superseded",
         "crossed": "issuance.subject, live.declaration and session.approvals bind to another record"},
     "Web declaration": {
-        "wrong owner": "only tool names the declaration's owner, the issuing tool",
+        "wrong owner": "only tool and the names of the arguments entries name an owner: the issuing tool and the tool each entry belongs to",
         "stale": "only approval.edition can be superseded",
         "crossed": "allowed, origins, domains, tiers, arguments and approval.grant_key bind to the grant"},
     "policy scope": {
-        "wrong owner": "only computer_kind and the roots' rule level name an owner",
-        "stale": "only the roots' versioning can be superseded",
-        "crossed": "only the context's computer_id binds to another scope"},
+        "wrong owner": "only the scope's level, computer_kind, an owner field on an everywhere rule, the versioning fact's scheme and the "
+                       "member sets of the root frame and the versioning fact name an owner",
+        "stale": "only the roots' versioning and its fact's set revision can be superseded",
+        "crossed": "only the context's owner fields bind to another scope: each names the field of the same name in the rule's scope"},
 }
 
 
@@ -7398,6 +7499,37 @@ EXECUTOR_READERS = applies_to("Executor unit read")
 COPY_READERS = applies_to("copy ")
 SNAPSHOT_RECORD_KINDS = ("permission_snapshot_record.v1", "permission_snapshot_record.application.v1", OPERATION_SNAPSHOT)
 MATRIX_FALLBACKS = []
+
+
+def both_scopes(change):
+    def apply(wrapper):
+        for holder in (wrapper, wrapper["record"]):
+            change(holder["scope"])
+        return wrapper
+    return apply
+
+
+def unscoped(wrapper):
+    wrapper.pop("scope")
+    wrapper["record"].pop("scope")
+    return wrapper
+
+
+def unprojected(wrapper):
+    wrapper.pop("project_id")
+    return both_scopes(lambda scope: scope.update(project_id=None))(wrapper)
+
+
+WRITER_SCOPE_CASES = (
+    ("record/scope", "missing", unscoped, "scope_mismatch", "both scope copies absent"),
+    ("scope/named_plan_id", "crossed", lambda w: dict(w, scope=dict(w["scope"], named_plan_id="plan-other")), "scope_mismatch",
+     "the wrapper scope differs from the record scope"),
+    ("scope/scope_kind", "wrong owner", both_scopes(lambda scope: scope.update(scope_kind="application")), "scope_mismatch",
+     "both scope copies name the application scope"),
+    ("project_id", "missing", unprojected, "scope_mismatch", "absent from the wrapper and null in both scope copies"),
+    ("storage_instance_id", "crossed", lambda w: dict(w, storage_instance_id="SI2"), "server_mismatch", "another Storage instance"),
+    ("scope/server_id", "crossed", lambda w: dict(w, server_id="S2"), "server_mismatch", "a top-level server_id naming another server"),
+)
 NEIGHBOUR_FALLBACK = (("Executor unit read", {"location_mismatch"}), ("operation read by owner join", {"owner_record_invalid"}))
 
 
@@ -7528,6 +7660,7 @@ class CompanionMatrix:
         for kind, bad in MATRIX_TYPES:
             emit(kind, "stored", bad, "stored as a bare " + type(bad).__name__ + " instead of bytes")
             emit(kind, "decoded", json.dumps(bad).encode("utf-8"), "stored bytes decode to a bare " + type(bad).__name__)
+        emit("wrong type text", "stored", "{}", "stored as JSON text instead of bytes")
         emit("duplicate", "encoding", None, "a second byte encoding of the same record")
 
     def case(self, record, obligation, kind, row, tier, applicable, expected, vector=None, tamper=None, neighbour=None, detail=None):
@@ -7601,6 +7734,13 @@ class CompanionMatrix:
                     self.case(record, slot, kind, row, tier, ALL_READERS, SUBJECT_CODES, tamper={"evidence": subject_change(moved)})
                 if index != 7:
                     self.skip(record, slot, "duplicate", "position")
+            self.case(record, "slot 0", "missing", row, tier, ALL_READERS, {"subject_root_tag"}, tamper={"evidence": subject_change([])},
+                      detail="a subject with no slot")
+            if subject[0] == "rule.v1":
+                moved = copy.deepcopy(subject)
+                moved[4] = MATRIX_UNOWNED
+                self.case(record, "slot 4", "wrong owner", row, tier, ALL_READERS, {"projection_mismatch"}, tamper={"evidence": subject_change(moved)},
+                          detail="a durable rule action outside allow, ask and deny")
             other = "rule.v1" if subject[0] == "effect.v1" else "effect.v1"
             self.case(record, "slot 0", "wrong owner", row, tier, ALL_READERS, {"subject_root_tag"},
                       tamper={"evidence": subject_change([other] + copy.deepcopy(subject[1:]))}, detail="root tag of the other subject kind")
@@ -7744,6 +7884,19 @@ class CompanionMatrix:
             dkey = K.key(K.bind(dvector["record"], dvector["subject"]))[2]
             self.case("companion join", "owners.key", "crossed", row, tier, JOINED_READERS, {"key_map_mismatch"},
                       tamper={"joins": lambda joins, dkey=dkey: joins["owners"][(row["id"], tier)].update(key=dkey)})
+            for readers, codes in ((applies_to("general recovery"), {"evidence_integrity"}), (COPY_READERS, {"snapshot_join_unresolved"})):
+                if not any(readers(name) for name in self.base(row, tier)):
+                    continue
+                self.case("companion join", "snapshots.evidence_ref", "crossed", row, tier, readers, codes,
+                          tamper={"content": evidence_change(lambda e: e.update(edition=e["edition"] + ".other"))},
+                          detail="stored evidence bytes that do not hash to the reference")
+
+            def other_partition(joins):
+                holder = joins["snapshots"][(row["id"], tier)]
+                holder["partition"] = next(name for name in ("project", "application", "operation") if name != holder["partition"])
+                joins["owners"][(row["id"], tier)]["snapshot_ref"] = K.H(stored_form(holder))
+            self.case("companion join", "snapshots.partition", "wrong owner", row, tier, JOINED_READERS, {"partition_mismatch"},
+                      tamper={"joins": other_partition})
 
     def activation(self):
         for row, tier in self.signatures():
@@ -7821,9 +7974,8 @@ class CompanionMatrix:
                           tamper={"stores": change}, detail=detail)
             self.stored_cases(stored)
             for path in (("record", "thread_id"), ("record", "run_id")):
-                if read_path(wrapper, path) is None:
-                    continue
-                changed = at_path(wrapper, path, read_path(wrapper, path) + "-other")
+                current = read_path(wrapper, path)
+                changed = at_path(wrapper, path, "matrix-other" if current is None else current + "-other")
                 self.case("operation record", path_name(path), "crossed", row, tier, OPERATION_READERS, {"owner_join_mismatch"},
                           tamper={"wrapper": lambda w, changed=changed: changed})
 
@@ -7929,6 +8081,12 @@ class CompanionMatrix:
                 for kind, bad in MATRIX_TYPES:
                     self.case("plugin invocation", member, kind, row, tier, PLUGIN_READERS, {"invocation_invalid"},
                               tamper={"invocation": lambda e, member=member, bad=bad: dict(e, **{member: bad})})
+            self.case("plugin invocation", "invocation", "missing", row, tier, PLUGIN_READERS, {"invocation_invalid"},
+                      tamper={"invocation": lambda e: None})
+            for kind, bad in MATRIX_TYPES + (("wrong type list", list(INVOCATION_MEMBERS)),):
+                self.case("plugin invocation", "invocation", kind, row, tier, PLUGIN_READERS, {"invocation_invalid"},
+                          tamper={"invocation": lambda e, bad=bad: bad})
+            self.skip("plugin invocation", "invocation", "duplicate", "in memory")
             for member in ("plugin_id", "tool_name"):
                 self.case("plugin invocation", member, "crossed", row, tier, PLUGIN_READERS, {"invocation_mismatch"},
                           tamper={"invocation": lambda e, member=member: dict(e, **{member: e[member] + "-other"})})
@@ -8004,6 +8162,16 @@ class CompanionMatrix:
                 path = ((container,) if container else ()) + (field,)
                 self.case("node snapshot record", path_name(path), "wrong owner", row, tier, COPY_READERS, {"snapshot_context_unverified"},
                           tamper={"snapshot": lambda s, path=path: resealed(at_path(s, path, "matrix-unprojected"))})
+            platforms = copy.deepcopy(vector)
+            platforms["record"].update({member: "local" for _, member in SNAPSHOT_PLATFORMS})
+            platforms["inapplicable"] = producer_applicability(row, platforms["record"], platforms["subject"])["members"]
+            self.report.ok(self.legal(row, tier, platforms), "matrix node snapshot record " + row["id"] + " " + tier
+                           + " evidence that records both platforms is admitted")
+            for field, _ in SNAPSHOT_PLATFORMS:
+                self.case("node snapshot record", "runtime_identity_context/" + field, "crossed", row, tier, COPY_READERS,
+                          {"snapshot_context_mismatch"}, vector=platforms,
+                          tamper={"snapshot": lambda s, field=field: resealed(at_path(s, ("runtime_identity_context", field), "remote"))},
+                          neighbour=(platforms, None), detail="evidence that records both platforms")
 
     def executor_units(self):
         def valid_context(context):
@@ -8074,6 +8242,24 @@ class CompanionMatrix:
                       tamper={"context": lambda c: dict(c, project_id="P")})
             self.case("Executor unit context", "permission_snapshot_id", "stale", row, tier, EXECUTOR_READERS, {"scope_unselected"},
                       tamper={"context": lambda c: dict(c, permission_snapshot_id="PSA0")})
+            accounts = {}
+            for binding in ("none", "preferred"):
+                accounts[binding] = copy.deepcopy(vector)
+                accounts[binding]["record"].update(rb=binding, ra="acct-matrix")
+                accounts[binding]["inapplicable"] = producer_applicability(row, accounts[binding]["record"], accounts[binding]["subject"])["members"]
+            self.report.ok(self.legal(row, tier, accounts["none"]) and self.legal(row, tier, accounts["preferred"]),
+                           "matrix Executor unit context " + row["id"] + " " + tier + " evidence with an account ID is admitted beside either binding")
+            self.case("Executor unit context", "requested_account_id", "crossed", row, tier, EXECUTOR_READERS, {"applicability_mismatch"},
+                      vector=accounts["none"], tamper={"context": lambda c: dict(c, requested_account_id="acct-matrix")},
+                      neighbour=(accounts["preferred"], {"context": lambda c: dict(c, requested_account_id="acct-matrix",
+                                                                                      requested_account_binding="preferred")}),
+                      detail="an account ID beside binding none, which names no concrete account (CV:680)")
+            self.case("Executor application snapshot", "scope/server_id", "crossed", row, tier, EXECUTOR_READERS, {"scope_mismatch"},
+                      tamper={"application_snapshot": lambda s: dict(s, scope=dict(s["scope"], server_id=s["scope"]["server_id"] + "-other"))},
+                      detail="the wrapper scope differs from the record scope")
+            self.case("Executor application snapshot", "record/content_sha256", "crossed", row, tier, EXECUTOR_READERS,
+                      {"snapshot_content_mismatch"}, tamper={"content": lambda data: bytes(data) + b" "},
+                      detail="evidence bytes changed after the digest")
             self.case("Executor application snapshot", "record/source_revisions/0/owner_ref", "wrong owner", row, tier, EXECUTOR_READERS,
                       {"evidence_ref_unbound"}, tamper={"application_snapshot": lambda s: at_path(s, ("record", "source_revisions", 0, "owner_ref"),
                                                                                                     "AS-EC-01")})
@@ -8162,6 +8348,65 @@ class CompanionMatrix:
                         stores["project"][name] = K.stored_bytes(journal)
             case("request journal", "stale", {"request_original_invalid", "request_original_unsettled"}, change_stores=unsettled, detail="pending, not settled")
 
+            def journal_name(stores):
+                return next(name for name in stores["project"] if name.startswith(REQUEST_JOURNAL))
+
+            def moved(stores):
+                name = journal_name(stores)
+                stores["project"][name + "0"] = stores["project"].pop(name)
+            case("request journal", "wrong owner", {"request_original_unbound"}, change_stores=moved, detail="stored under another journal key")
+
+            def rekeyed(stores):
+                name = journal_name(stores)
+                journal = json.loads(stores["project"][name])
+                journal["physical_key"] = name + "0"
+                stores["project"][name] = K.stored_bytes(journal)
+            case("request journal", "wrong owner", {"request_original_unbound"}, change_stores=rekeyed, detail="naming another physical key")
+
+            def extra_fact(stores):
+                for world in stores["custody"].values():
+                    world["source"]["facts"]["record"]["matrix_extra"] = MATRIX_UNOWNED
+            case("request journal", "crossed", {"request_original_mismatch"}, change_stores=extra_fact,
+                 detail="source facts record with a member the chat ask record lacks")
+
+            def committed(changed=wrapper, edit_payload=None):
+                def change(stores):
+                    stores["project"].clear()
+                    stores["project"][key] = K.stored_bytes(changed)
+                    snapshot = chat_snapshot_object(changed)
+                    stores["content"][K.H(snapshot)] = snapshot
+                    payload = chat_request_original(changed, snapshot, full, vector["subject"], RUNTIME_LOCATION)
+                    if edit_payload is not None:
+                        edit_payload(payload, stores)
+                    world = chat_request_world(changed, payload)
+                    physical = world["publication"]["physical_key"]
+                    stores["project"][physical] = K.stored_bytes(world["publication"])
+                    stores["custody"] = {physical: copy.deepcopy({name: world[name] for name in ("admission", "source", "storage")})}
+                return change
+            case("request journal", "wrong owner", {"request_original_mismatch"},
+                 change_stores=committed(edit_payload=lambda payload, stores: payload["request_evidence"].update(owner_ref="owner.permissions")),
+                 detail="request evidence owned by owner.permissions")
+            case("request journal", "wrong owner", {"snapshot_unresolved"},
+                 change_stores=committed(edit_payload=lambda payload, stores: payload["context"]["permission_evidence"].update(
+                     owner_ref="owner.approval_host")), detail="permission evidence owned by owner.approval_host")
+
+            def other_snapshot(payload, stores):
+                record = wrapper["record"]
+                other = K.stored_bytes({"permission_snapshot_ref": record["permission_snapshot_ref"] + "-other", "scope": record["scope"],
+                                        "thread_id": record["thread_id"], "run_id": record["run_id"]})
+                stores["content"][K.H(other)] = other
+                payload["context"]["permission_evidence"].update(source_sha256=K.H(other))
+            case("request journal", "crossed", {"snapshot_mismatch"}, change_stores=committed(edit_payload=other_snapshot),
+                 detail="permission evidence naming another permission snapshot object")
+            other_target = copy.deepcopy(wrapper)
+            other_target["record"]["target_sha256"] = K.H(b"another target")
+            case("record/target_sha256", "crossed", {"target_mismatch"}, change_stores=committed(other_target),
+                 detail="the digest of another target, committed consistently")
+            crossed_scope = copy.deepcopy(wrapper)
+            crossed_scope["scope"]["named_plan_id"] = "plan-other"
+            case("scope/named_plan_id", "crossed", {"scope_mismatch"}, change_stores=committed(crossed_scope),
+                 detail="the wrapper scope differs from the record scope")
+
     def sessions(self, fx):
         p, _, _, records, s1, _, _ = base_inputs(fx)
         e1 = records["e1"]
@@ -8180,7 +8425,10 @@ class CompanionMatrix:
                 if change is not None:
                     change(store, grant, fresh)
                 held["parts"] = copy.deepcopy((store, grant, fresh))
-            out = {"session_outcome": session_outcome({}, e1, s1, p, vectors, tamper=apply)}
+            try:
+                out = {"session_outcome": session_outcome({}, e1, s1, p, vectors, tamper=apply)}
+            except (KeyError, TypeError, AttributeError, ValueError, IndexError) as error:
+                out = {"session_outcome": "unhandled " + type(error).__name__}
             out["reuse"] = matrix_measure(lambda: reuse(*held["parts"]))
             return {name: "resolved" if outcome == "reuse" else outcome for name, outcome in out.items()}
         legal = outcomes()
@@ -8204,6 +8452,9 @@ class CompanionMatrix:
                     def retype(store, grant, fresh, side=side, member=member, bad=bad):
                         (grant if side == "grant" else fresh)[member] = bad
                     case(side + "." + member, kind, typed, retype)
+        case("custody row", "missing", {"custody_missing"}, lambda store, grant, fresh: store.pop("g"))
+        for kind, bad in MATRIX_TYPES:
+            case("custody row", kind, {"custody_invalid"}, lambda store, grant, fresh, bad=bad: store.update(g=bad))
         for member in SESSION_ROW_MEMBERS:
             def drop_row(store, grant, fresh, member=member):
                 store["g"].pop(member)
@@ -8219,6 +8470,14 @@ class CompanionMatrix:
                         store["g"]["digest"] = evidence_digest(store["g"])
                 case("custody row." + member, kind, CUSTODY_ROW_CODES.get(member, {"custody_invalid"}), retype_row, detail="digest resealed")
         case("custody row.owner", "wrong owner", {"wrong_owner"}, lambda store, grant, fresh: store["g"].update(owner="Storage"))
+        inactive = next(item["id"] for item in current_rules(row["id"]).inventory["registrations"]
+                        if not registration_active(current_rules(row["id"]).inventory, item["id"]))
+
+        def inactive_registration(store, grant, fresh):
+            store["g"]["registration"] = inactive
+            store["g"]["digest"] = evidence_digest(store["g"])
+        case("custody row.registration", "wrong owner", {"registration_mismatch"}, inactive_registration,
+             detail="a registration the current inventory has not activated")
 
         def stale_epoch(store, grant, fresh):
             fresh["epoch"] = 2
@@ -8357,6 +8616,18 @@ class CompanionMatrix:
                       "an argument the grant does not carry"))
         for member, kind, expected, changed, detail in crossings:
             case(member, kind, expected, record="Web declaration", issued=changed, detail=detail)
+        for member in ("allowed", "domains", "origins", "tiers"):
+            for kind, bad in MATRIX_TYPES:
+                case(member + " item", kind, {"declaration_invalid"}, record="Web declaration",
+                     issued=dict(declaration, **{member: [bad] + declaration[member][1:]}))
+            for kind in ("missing", "duplicate"):
+                self.skip("Web declaration", member + " item", kind, "list item")
+        case("arguments", "wrong owner", {"declaration_invalid"}, record="Web declaration",
+             issued=dict(declaration, arguments=dict(declaration["arguments"], **{"": []})), detail="an argument entry that names no tool")
+        ordered = next(name for name in sorted(declaration["arguments"]) if len(declaration["arguments"][name]) > 1)
+        case("arguments", "duplicate", {"unsorted_fields"}, record="Web declaration",
+             issued=dict(declaration, arguments=dict(declaration["arguments"], **{ordered: list(reversed(declaration["arguments"][ordered]))})),
+             detail="the same pairs of one entry in another order")
 
     def declarations(self, fx):
         web = OWNER_RULES["current"].web
@@ -8415,52 +8686,117 @@ class CompanionMatrix:
         self.stored_cases(stored)
 
     def policies(self):
-        rule = {"id": "d", "order": 0, "action": "deny", "namespace": ["tools"], "selector": "edit",
-                "scope": {"level": "computer", "computer_kind": "server", "computer_id": "X", "roots": {"set_revision": "11", "tuples": []}}}
-        context = {"computer_kind": "server", "computer_id": "X", "roots": {"set_revision": "11", "tuples": []}}
         invocation = {"namespace": "tools", "name": "edit"}
         row = {"id": "policy"}
-        tier = "rule"
-
-        def outcomes(scope_change=None, context_change=None):
-            rules = [copy.deepcopy(rule)]
-            now = copy.deepcopy(context)
-            if scope_change is not None:
-                scope_change(rules[0]["scope"])
-            if context_change is not None:
-                context_change(now)
-            decided = Policy(rules, defaults={"edit": "allow"}).decide(now, invocation)
-            try:
-                matched = match_set(rules, now, invocation)
-                cold = "resolved" if matched == [0] else json.dumps(matched)
-            except K.Refused as error:
-                cold = error.code
-            return {"live policy decision": "resolved" if decided["decision"] == "deny" and decided["layer"] == "computer" else
-                    decided["decision"] + ":" + decided["layer"], "cold policy match": cold}
-        legal = outcomes()
         both = applies_to("live policy decision", "cold policy match")
         unverified = {"deny:unverified_roots", "root_versioning_unverified", "scope_evidence_missing"}
+        values = {"project": "P", "package": "PK", "seam": "SM", "lane": "L", "computer_kind": "server", "computer_id": "X",
+                  "host": "H", "environment": "E", "roots": {"set_revision": "11", "tuples": []}}
+        shapes = [(level, level, fields + ("roots",)) for level, fields in Policy.LEVEL_OWNERS.items()] + [
+            ("lane under its seam", "lane", ("project", "lane", "seam")),
+            ("project at a host and environment", "project", ("project", "host", "environment")),
+            ("everywhere", "everywhere", ())]
+        for tier, level, fields in shapes:
+            scope = dict({field: copy.deepcopy(values[field]) for field in fields}, level=level)
+            rule = {"id": "d", "order": 0, "action": "deny", "namespace": ["tools"], "selector": "edit", "scope": scope}
+            context = {field: copy.deepcopy(values[field]) for field in fields}
 
-        def case(obligation, kind, expected, detail=None, **arguments):
-            self.record("policy scope", obligation, kind, row, tier, both, set(expected), outcomes(**arguments), legal, detail=detail)
-        for field in ("computer_kind", "computer_id", "roots"):
-            if field != "roots":
-                case("scope." + field, "missing", unverified, scope_change=lambda s, field=field: s.pop(field))
+            def outcomes(scope_change=None, context_change=None, versioning=None, rule_change=None, context_value=None,
+                         rule=rule, context=context, level=level):
+                rules = [copy.deepcopy(rule)]
+                now = copy.deepcopy(context) if context_value is None else context_value
+                if rule_change is not None:
+                    rule_change(rules[0])
+                if scope_change is not None:
+                    scope_change(rules[0]["scope"])
+                if context_change is not None:
+                    context_change(now)
+                try:
+                    decided = Policy(rules, defaults={"edit": "allow"}, versioning=versioning).decide(now, invocation)
+                    live = ("resolved" if decided["decision"] == "deny" and decided["layer"] == level else
+                            decided["decision"] + ":" + decided["layer"])
+                except (KeyError, TypeError, AttributeError, ValueError, IndexError) as error:
+                    live = "unhandled " + type(error).__name__
+                try:
+                    matched = match_set(rules, now, invocation, versioning)
+                    cold = "resolved" if matched == [0] else json.dumps(matched)
+                except K.Refused as error:
+                    cold = error.code
+                except (KeyError, TypeError, AttributeError, ValueError, IndexError) as error:
+                    cold = "unhandled " + type(error).__name__
+                return {"live policy decision": live, "cold policy match": cold}
+            legal = outcomes()
+
+            def case(obligation, kind, expected, detail=None, tier=tier, legal=legal, outcomes=outcomes, **arguments):
+                self.record("policy scope", obligation, kind, row, tier, both, set(expected), outcomes(**arguments), legal, detail=detail)
+            case("scope", "missing", unverified, rule_change=lambda r: r.pop("scope"))
             for kind, bad in MATRIX_TYPES:
-                case("scope." + field, kind, unverified, scope_change=lambda s, field=field, bad=bad: s.update({field: bad}))
-            case("context." + field, "missing", unverified, context_change=lambda c, field=field: c.pop(field))
+                case("scope", kind, unverified, rule_change=lambda r, bad=bad: r.update(scope=bad))
+                case("context", kind, unverified, context_value=bad)
+            if fields:
+                case("context", "missing", unverified, context_value={}, detail="a context that carries no field")
+            case("scope.level", "missing", unverified, scope_change=lambda s: s.pop("level"))
             for kind, bad in MATRIX_TYPES:
-                case("context." + field, kind, unverified, context_change=lambda c, field=field, bad=bad: c.update({field: bad}))
+                case("scope.level", kind, unverified, scope_change=lambda s, bad=bad: s.update(level=bad))
+            case("scope.level", "wrong owner", unverified, scope_change=lambda s: s.update(level=MATRIX_UNOWNED),
+                 detail="a level the owner does not define")
+            for field in fields:
+                member = "scope." + field + (" as ancestor" if field in Policy.ANCESTORS and field not in Policy.LEVEL_OWNERS[level] else "")
+                if field in Policy.LEVEL_OWNERS[level]:
+                    case(member, "missing", unverified, scope_change=lambda s, field=field: s.pop(field))
+                elif field != "roots":
+                    self.skip("policy scope", member, "missing", "optional")
+                for kind, bad in MATRIX_TYPES:
+                    case(member, kind, unverified, scope_change=lambda s, field=field, bad=bad: s.update({field: bad}))
+                case("context." + field, "missing", unverified, context_change=lambda c, field=field: c.pop(field))
+                for kind, bad in MATRIX_TYPES:
+                    case("context." + field, kind, unverified, context_change=lambda c, field=field, bad=bad: c.update({field: bad}))
+                if field != "roots":
+                    other = next((value for value in Policy.FIELD_DOMAINS.get(field, ()) if value != values[field]), "other " + values[field])
+                    case("context." + field, "crossed", {"allow:default", "[]"}, context_change=lambda c, field=field, other=other: c.update({field: other}))
+            if "computer_kind" in fields:
+                case("scope.computer_kind", "wrong owner", unverified, scope_change=lambda s: s.update(computer_kind="invalid"))
+                case("context.computer_kind", "wrong owner", unverified, context_change=lambda c: c.update(computer_kind="invalid"))
+            if level == "everywhere":
+                for field in Policy.OWNER_SCOPE_FIELDS:
+                    case("scope." + field, "wrong owner", unverified,
+                         scope_change=lambda s, field=field: s.update({field: copy.deepcopy(values[field])}), detail="on an everywhere rule")
+            if tier == "computer":
+                self.policy_roots(case, outcomes, row, tier, both, unverified)
+
+    def policy_roots(self, case, outcomes, row, tier, both, unverified):
         case("scope.roots", "missing", unverified, scope_change=lambda s: s.update(roots=None), context_change=lambda c: c.update(roots=None),
              detail="absent from both rule and context")
-        case("scope.computer_kind", "wrong owner", unverified, scope_change=lambda s: s.update(computer_kind="invalid"))
-        case("context.computer_kind", "wrong owner", unverified, context_change=lambda c: c.update(computer_kind="invalid"))
         case("scope.roots", "stale", unverified, scope_change=lambda s: s["roots"].update(versioning="v-old"), detail="superseded versioning")
-        case("scope.roots", "wrong owner", unverified,
-             scope_change=lambda s: (s.clear(), s.update(level="everywhere", roots={"set_revision": "11", "tuples": []})),
-             detail="on an everywhere rule")
-        case("context.computer_id", "crossed", {"allow:default", "[]"},
-             context_change=lambda c: c.update(computer_id="Y"))
+        for side in ("scope", "context"):
+            def frame(change, side=side):
+                return {side + "_change": lambda holder: change(holder["roots"])}
+            for member in ("set_revision", "tuples"):
+                case(side + ".roots." + member, "missing", unverified, **frame(lambda roots, member=member: roots.pop(member)))
+                for kind, bad in MATRIX_TYPES:
+                    case(side + ".roots." + member, kind, unverified, **frame(lambda roots, member=member, bad=bad: roots.update({member: bad})))
+            case(side + ".roots", "wrong owner", unverified, detail="a member the owner root frame does not define",
+                 **frame(lambda roots: roots.update({MATRIX_UNOWNED: "x"})))
+        fact = {"scheme": "per_grant", "set_revision": "11"}
+
+        def named(scope):
+            scope["roots"]["versioning"] = "v1"
+        versioned = outcomes(named, versioning={"v1": fact})
+
+        def fact_case(obligation, kind, versioning, detail=None):
+            self.record("policy scope", obligation, kind, row, tier, both, unverified, outcomes(named, versioning=versioning), versioned,
+                        detail=detail)
+        fact_case("versioning fact", "missing", {})
+        for kind, bad in MATRIX_TYPES:
+            fact_case("versioning fact", kind, {"v1": bad})
+        fact_case("versioning fact", "wrong owner", {"v1": dict(fact, **{MATRIX_UNOWNED: "x"})},
+                  detail="a member the owner versioning fact does not define")
+        for member in ("scheme", "set_revision"):
+            fact_case("versioning fact." + member, "missing", {"v1": {k: v for k, v in fact.items() if k != member}})
+            for kind, bad in MATRIX_TYPES:
+                fact_case("versioning fact." + member, kind, {"v1": dict(fact, **{member: bad})})
+        fact_case("versioning fact.scheme", "wrong owner", {"v1": dict(fact, scheme=MATRIX_UNOWNED)}, detail="a scheme the owner does not define")
+        fact_case("versioning fact.set_revision", "stale", {"v1": dict(fact, set_revision="10")}, detail="the fact names a superseded set revision")
 
     def identity_projections(self):
         donors = {}
@@ -8494,6 +8830,174 @@ class CompanionMatrix:
             other = next(item["subject"] for _, tiers in sorted(self.vectors.items()) for item in tiers.values() if item["subject"] != subject)
             self.case("admitted identity member", "sh", "crossed", row, tier, ALL_READERS, {"subject_mismatch"},
                       tamper={"evidence": evidence_change(lambda e, other=other: e["map"].update(sh=subject_digest(other)))})
+
+    def identity_components(self):
+        record = "admitted identity component"
+        for row, tier in self.targets():
+            vector = self.vectors[row["id"]][tier]
+            subject = vector["subject"]
+            if subject[0] == "rule.v1":
+                self.rule_components(record, row, tier, vector)
+                continue
+            target = subject[4] if subject[0] == "effect.v1" else None
+            if not (isinstance(target, list) and target):
+                continue
+            domain = target[0]
+            layout = COMPONENT_LAYOUTS.get(domain)
+            if layout is None and domain in OWNER_EFFECT_DOMAINS.values():
+                layout = {"target": OWNER_TARGET, "detail": (("operation_class", "text"), ("owner_effect", "effect"))}
+            if layout is None:
+                continue
+            detail = subject[8]
+            sides = [(4, "target", layout["target"])]
+            if isinstance(detail, list):
+                sides.append((8, "detail", layout["read detail"] if len(detail) == 1 and "read detail" in layout else layout["detail"]))
+            label = "external directory" if recipe_class(row) == "external_directory" else domain
+            for slot, side, classes in sides:
+                self.report.equal(len(subject[slot]), len(classes), "matrix " + record + " " + row["id"] + " " + tier + " " + domain + " " + side
+                                  + " has the owner layout's length")
+                for position, (name, kind_class) in enumerate(classes):
+                    obligation = label + " " + side + " " + name
+
+                    def changed(change, slot=slot, position=position):
+                        moved = copy.deepcopy(subject)
+                        change(moved[slot], position)
+                        return moved
+                    variants = [("missing", changed(lambda items, at: items.pop(at)))]
+                    variants += [(kind, changed(lambda items, at, bad=bad: items.__setitem__(at, bad))) for kind, bad in MATRIX_TYPES]
+                    variants.append(("duplicate", changed(lambda items, at: items.insert(at, copy.deepcopy(items[at])))))
+                    for kind, bad in COMPONENT_VARIANTS:
+                        moved = changed(lambda items, at, bad=bad: items.__setitem__(at, copy.deepcopy(bad)))
+                        admitted = kind in COMPONENT_ADMITS.get(kind_class, set()) or (
+                            kind == "wrong type null" and kind_class == "root" and recipe_class(row) == "external_directory")
+                        if admitted:
+                            self.skip(record, obligation, kind, "admitted")
+                            self.report.ok(self.legal(row, tier, dict(vector, subject=moved)),
+                                           "matrix " + record + " " + row["id"] + " " + tier + " " + obligation + " " + kind
+                                           + " is admitted by the owner layout and resolves")
+                        else:
+                            variants.append((kind, moved))
+                    if kind_class == "tag":
+                        variants.append(("wrong owner", changed(lambda items, at: items.__setitem__(at, MATRIX_UNOWNED))))
+                    if kind_class == "digest":
+                        variants.append(("malformed digest", changed(lambda items, at: items.__setitem__(at, MATRIX_UNOWNED))))
+                    for kind, moved in variants:
+                        self.case(record, obligation, kind, row, tier, ALL_READERS, COMPONENT_CODES, tamper={"evidence": subject_change(moved)})
+                    if side == "detail" and position == 0 and domain in VERB_FAMILIES:
+                        for kind, verb in (("empty text", ""), ("wrong type null", None)):
+                            moved = copy.deepcopy(subject)
+                            moved[8][0] = verb
+                            moved[3] = verb
+                            moved[1] = domain + "." + str(verb)
+                            if domain == "a2a":
+                                moved[2] = moved[1]
+                            restated = dict(vector, subject=moved, record=dict(vector["record"], f=moved[1]))
+                            self.case(record, obligation, kind, row, tier, ALL_READERS, COMPONENT_CODES | {"subject_inapplicability_unproven"},
+                                      vector=restated, detail="purpose, family and f restated to match")
+
+    def rule_components(self, record, row, tier, vector):
+        subject = vector["subject"]
+        axis = subject[2]
+        self.report.equal(len(axis), len(RULE_AXIS), "matrix " + record + " " + row["id"] + " " + tier + " rule axis has the owner layout's length")
+        for position, (name, kind_class) in enumerate(RULE_AXIS):
+            obligation = "rule axis " + name
+
+            def changed(change, position=position):
+                moved = copy.deepcopy(subject)
+                change(moved[2], position)
+                return moved
+            variants = [("missing", changed(lambda items, at: items.pop(at)))]
+            variants += [(kind, changed(lambda items, at, bad=bad: items.__setitem__(at, bad))) for kind, bad in MATRIX_TYPES]
+            variants.append(("duplicate", changed(lambda items, at: items.insert(at, copy.deepcopy(items[at])))))
+            variants += [(kind, changed(lambda items, at, bad=bad: items.__setitem__(at, copy.deepcopy(bad)))) for kind, bad in COMPONENT_VARIANTS]
+            if kind_class == "tag":
+                variants.append(("wrong owner", changed(lambda items, at: items.__setitem__(at, MATRIX_UNOWNED))))
+            for kind, moved in variants:
+                self.case(record, obligation, kind, row, tier, ALL_READERS, COMPONENT_CODES, tamper={"evidence": subject_change(moved)})
+        kind = axis[2]
+        other = "family" if kind == "exact" else "exact"
+        selector = axis[3]
+
+        def restated(change, family):
+            moved = copy.deepcopy(subject)
+            change(moved)
+            moved[1] = family
+            return dict(vector, subject=moved, record=dict(vector["record"], f=family))
+        self.case(record, "rule axis selector_kind", "crossed", row, tier, ALL_READERS, {"projection_mismatch"},
+                  vector=restated(lambda s: None, "rule." + other), detail="family and f name the other selector kind")
+        self.case(record, "rule axis selector_kind", "crossed", row, tier, ALL_READERS, {"projection_mismatch"},
+                  vector=restated(lambda s: s[2].__setitem__(2, other), "rule." + other), detail="axis, family and f name the other selector kind")
+        sibling = selector[:-1] + "x*" if selector.endswith("*") else selector + "x"
+        self.case(record, "rule axis selector", "crossed", row, tier, ALL_READERS, {"projection_mismatch"},
+                  vector=restated(lambda s: s[2].__setitem__(3, sibling), subject[1]), detail="another selector of the same kind than to")
+
+    def identity_applicability(self):
+        record = "admitted identity applicability"
+        for row, tier in self.targets():
+            vector = self.vectors[row["id"]][tier]
+            evidence = json.loads(evidence_object(self.inventory, row, tier_partition(row, tier)["scope"], vector)[1])
+            applicability = evidence["applicability"]
+
+            def case(obligation, kind, expected, change, row=row, tier=tier, detail=None):
+                self.case(record, obligation, kind, row, tier, ALL_READERS, expected, tamper={"evidence": evidence_change(change)}, detail=detail)
+
+            def duplicate(path, member, row=row, tier=tier):
+                return lambda data: with_duplicate(json.loads(data), ("applicability",) + path, member, MATRIX_UNOWNED)
+            for member in ("members", "subject"):
+                case(member, "missing", {"applicability_unproven"}, lambda e, member=member: e["applicability"].pop(member))
+                for kind, bad in MATRIX_TYPES:
+                    case(member, kind, {"applicability_unproven"}, lambda e, member=member, bad=bad: e["applicability"].update({member: bad}))
+                self.case(record, member, "duplicate", row, tier, ALL_READERS, {"duplicate_member"}, tamper={"evidence": duplicate((), member)})
+            case("members", "wrong owner", {"applicability_unproven"}, lambda e: e["applicability"].update({MATRIX_UNOWNED: {}}),
+                 detail="a member the owner applicability record does not define")
+            spec = scoped_spec(current_rules(row["id"]).specs[row["admission"]], vector["record"].get("k") == "project")
+            proven = sorted(applicability["members"])
+            if proven:
+                code = proven[0]
+                case("member proof", "missing", APPLICABILITY_CODES, lambda e, code=code: e["applicability"]["members"].pop(code))
+                for kind, bad in MATRIX_TYPES:
+                    case("member proof", kind, {"applicability_unproven"},
+                         lambda e, code=code, bad=bad: e["applicability"]["members"].update({code: bad}))
+                self.case(record, "member proof", "duplicate", row, tier, ALL_READERS, {"duplicate_member"},
+                          tamper={"evidence": duplicate(("members",), code)})
+                case("member proof", "stale", APPLICABILITY_CODES, lambda e, code=code: e["applicability"]["members"].update({code: code}),
+                     detail="a proof group that is not the member's current proof group")
+            required = next((code for code in sorted(vector["record"]) if code not in spec["conditional"]), None)
+            if required is not None:
+                case("member proof", "wrong owner", APPLICABILITY_CODES,
+                     lambda e, required=required: e["applicability"]["members"].update({required: proof_group(required) or required}),
+                     detail="a proof for a member the admission requires rather than conditions")
+            slots = applicability["subject"]
+            if slots:
+                case("subject slot", "missing", APPLICABILITY_CODES, lambda e: e["applicability"]["subject"].pop(0))
+                for kind, bad in MATRIX_TYPES:
+                    case("subject slot", kind, {"applicability_unproven"}, lambda e, bad=bad: e["applicability"]["subject"].__setitem__(0, bad))
+                case("subject slot", "duplicate", APPLICABILITY_CODES, lambda e: e["applicability"]["subject"].append(e["applicability"]["subject"][0]))
+            case("subject slot", "wrong owner", APPLICABILITY_CODES, lambda e: e["applicability"]["subject"].append(MATRIX_UNOWNED),
+                 detail="a slot the subject frame does not define")
+
+    def tool_web_subjects(self):
+        record = "admitted identity component"
+        donor = next((row, tier) for row, tier in self.targets() if row["context"] == OwnerRules.WEB_INVOCATION)
+        web = self.vectors[donor[0]["id"]][donor[1]]
+        for row, tier in self.targets():
+            if recipe_class(row) != "tool" or row["context"] in (OwnerRules.WEB_INVOCATION, OwnerRules.WEB_GRANT):
+                continue
+            vector = self.vectors[row["id"]][tier]
+            full = dict(vector["record"], f=web["record"]["f"], to=web["record"]["to"])
+
+            def carried(change=None, row=row, vector=vector, full=full):
+                subject = copy.deepcopy(web["subject"])
+                if change is not None:
+                    change(subject)
+                return dict(vector, subject=subject, record=full,
+                            subject_inapplicable=producer_applicability(row, full, subject)["subject"])
+            self.report.ok(self.legal(row, tier, carried()),
+                           "matrix " + record + " " + row["id"] + " " + tier + " a tool request carrying a valid web subject resolves")
+            self.case(record, "web target exact_target", "crossed", row, tier, ALL_READERS, {"admission_invalid"},
+                      vector=carried(lambda s: s[4].__setitem__(3, "https://elsewhere.example.org/a")), detail="outside its normalized origin")
+            self.case(record, "web target derived_permission_key", "wrong owner", row, tier, ALL_READERS, {"admission_invalid"},
+                      vector=carried(lambda s: s[4].__setitem__(1, "read")), detail="a tool outside the web family")
 
     def identity_roots(self):
         for row, tier in self.targets():
@@ -8553,6 +9057,27 @@ class CompanionMatrix:
                 self.case("admitted identity attestation", member, "duplicate", row, tier, ALL_READERS, {"duplicate_member"},
                           tamper={"evidence": lambda data, member=member: with_duplicate(json.loads(data), ("attestations", 0), member,
                                                                                          MATRIX_UNOWNED)})
+            def revision(e):
+                item = e["attestations"][0]
+                e["attestations"][0] = K.attestation(item["leaf"], item["recipe"], "r" + item["owner_revision"], item["source"], item["request_id"])
+            case("owner_revision", "malformed decimal", {"attestation_shape"}, revision, detail="resealed")
+
+            def foreign(e):
+                item = e["attestations"][0]
+                e["attestations"].append(K.attestation(item["leaf"][:4] + ["0" * 64], item["recipe"], item["owner_revision"], item["source"],
+                                                       item["request_id"]))
+            case("leaf", "crossed", {"attestation_unbound"}, foreign, detail="an extra attestation for a leaf the subject does not carry")
+
+            def recoded(e):
+                leaf = e["attestations"][0]["leaf"]
+                other = next(codec for codec in ("owner.v1", "fields.v1") if codec != leaf[3])
+                moved = leaf[:3] + [other] + leaf[4:]
+                text = json.dumps(e["subject"]).replace(json.dumps(leaf), json.dumps(moved))
+                e["subject"] = json.loads(text)
+                e["map"]["sh"] = subject_digest(e["subject"])
+                item = e["attestations"][0]
+                e["attestations"][0] = K.attestation(moved, other, item["owner_revision"], item["source"], item["request_id"])
+            case("recipe", "crossed", {"protected_leaf_slot"}, recoded, detail="the leaf and its attestation name a codec its slot does not register")
             if len(attestations) > 1:
                 def other_request(e):
                     item = e["attestations"][0]
@@ -8561,6 +9086,18 @@ class CompanionMatrix:
                 case("request_id", "crossed", {"attestation_unbound"}, other_request)
             detail = vector["subject"][8] if vector["subject"][0] == "effect.v1" else None
             if isinstance(detail, list) and len(detail) == 10 and detail[0] == "discover_paths":
+                context = fields_effect_of(detail[7])
+                names = [pair[0] for pair in context[3]]
+                for position, name in enumerate(names):
+                    renamed = name + "x"
+                    if renamed in names or (position + 1 < len(names) and names[position + 1].encode() < renamed.encode()):
+                        continue
+                    if not any(isinstance(pair[1], list) and pair[1][:1] == ["protected.v1"] for pair in context[3][position:position + 1]):
+                        continue
+                    moved = copy.deepcopy(vector["subject"])
+                    fields_effect_of(moved[8][7])[3][position][0] = renamed
+                    self.case("admitted identity attestation", "leaf", "crossed", row, tier, ALL_READERS, {"protected_leaf_slot"},
+                              tamper={"evidence": subject_change(moved)}, detail="a context leaf under another field name")
                 moved = copy.deepcopy(vector["subject"])
                 moved[8][3], moved[8][9] = moved[8][9], moved[8][3]
                 self.case("admitted identity attestation", "leaf", "crossed", row, tier, ALL_READERS,
@@ -8598,6 +9135,13 @@ class CompanionMatrix:
                 case("owner_operation_id", kind, {"owner_id_invalid"}, lookup(by_owner, full["s"], bad, None))
                 case("snapshot_id", kind, {"snapshot_id_invalid"}, lookup(exact, full["s"], owner, bad))
             case("project_id", "crossed", {"snapshot_missing"}, lookup(by_owner, full["s"] + "-other", owner, None))
+            moved = copy.deepcopy(wrapper)
+            moved["project_id"] = full["s"] + "-other"
+            for holder in (moved, moved["record"]):
+                holder["scope"] = workflow_scope("project", moved["project_id"])
+            elsewhere = {"project": {operation_key(moved): K.stored_bytes(moved)}, "application": {}, "content": {digest: data}}
+            case("project_id", "crossed", {"owner_join_mismatch"}, lookup(by_owner, moved["project_id"], owner, None, elsewhere),
+                 detail="a record stored under that project whose evidence names another project")
             case("owner_operation_id", "wrong owner", {"snapshot_missing"}, lookup(by_owner, full["s"], owner_id(other), None))
             case("snapshot_id", "stale", {"snapshot_missing"}, lookup(exact, full["s"], owner, snapshot + "-superseded"))
             twin = copy.deepcopy(wrapper)
@@ -8625,6 +9169,9 @@ class CompanionMatrix:
                 return {"operation writer": matrix_measure(lambda: store_operation(stores, wrappers[-1], self.inventory))}
             self.record("operation record", "stored operation record", "duplicate", row, tier, only, {"record_immutable"},
                         write(wrapper, changed), write(wrapper, wrapper), detail="a different record in an occupied immutable slot")
+            for obligation, kind, change, code, detail in WRITER_SCOPE_CASES:
+                self.record("operation record", obligation, kind, row, tier, only, {code}, write(change(copy.deepcopy(wrapper))), write(wrapper),
+                            detail=detail + ", at the writer")
             huge = operation_snapshot(row, full, digest, "x" * 16000, self.inventory)
             fits = operation_snapshot(row, full, digest, "x" * 1024, self.inventory)
             self.record("operation record", "stored operation record", "wrong owner", row, tier, only, {"value_too_large"},
@@ -8647,6 +9194,9 @@ class CompanionMatrix:
             return {"chat writer": matrix_measure(lambda: store_chat_ask(stores, wrappers[-1]))}
         self.record("chat ask record", "stored chat ask", "duplicate", row, tier, applies_to("chat writer"), {"record_immutable"},
                     chat_write(wrapper, changed), chat_write(wrapper, wrapper), detail="a different record in an occupied immutable slot")
+        for obligation, kind, change, code, detail in WRITER_SCOPE_CASES:
+            self.record("chat ask record", obligation, kind, row, tier, applies_to("chat writer"), {code},
+                        chat_write(change(copy.deepcopy(wrapper))), chat_write(wrapper), detail=detail + ", at the writer")
         for row, tier in self.targets():
             if not any(EXECUTOR_READERS(name) for name in self.base(row, tier)):
                 continue
@@ -8748,7 +9298,7 @@ def matrix_outcome_text(outcome):
 
 
 MATRIX_KINDS = ("missing", "wrong type 1", "wrong type true", "wrong type 1.0", "wrong owner", "stale", "duplicate", "crossed")
-MATRIX_SURFACES = ("identity_members", "identity_projections", "identity_subjects", "identity_roots", "identity_attestations", "evidence_records",
+MATRIX_SURFACES = ("identity_members", "identity_projections", "identity_subjects", "identity_components", "identity_applicability", "tool_web_subjects", "identity_roots", "identity_attestations", "evidence_records",
                    "companion_joins", "activation", "operation_wrappers", "operation_lookups", "writers", "owner_joins", "plugin_invocations",
                    "node_snapshots", "executor_units", "chat_asks", "policies", "policy_precedence")
 MATRIX_FIXTURE_SURFACES = ("sessions", "web_sessions", "declarations", "web_scope_arguments")
@@ -8887,6 +9437,19 @@ def check_reader_routes(report, fx, root):
         finally:
             setattr(holder, attribute, original)
         report.ok(bool(bypassed), f"route a reader that bypasses {name} fails the route check", bypassed=len(bypassed))
+    row = next(item for item in fx["evidence_companions"]["registrations"] if registration_active(fx["evidence_companions"], item["id"]))
+    saved = OWNER_RULES.pop("current")
+    try:
+        report.refused(lambda: admitted_identity(row, {}, [], {}, []), "owner_rules_unavailable",
+                       "route the shared identity validator refuses when no current owner edition is installed")
+    finally:
+        OWNER_RULES["current"] = saved
+    for bad in (None, 1, []):
+        report.refused(lambda bad=bad: admitted_identity(row, bad, [], {}, []), "record_type",
+                       f"route the shared identity validator refuses a {type(bad).__name__} member map")
+    for bad in (None, 1, [], {}):
+        report.refused(lambda bad=bad: decode_record(bad, "route"), "record_undecodable",
+                       f"route stored-record decoding refuses a {type(bad).__name__} value")
     return len(routes)
 
 
@@ -9008,6 +9571,11 @@ def check_final_chat_location(report, registry, inventory, chat, tier, vector):
                        "execution_location_unverified", f"{label} the writer refuses {name}")
     report.refused(lambda: commit_chat_ask(copy.deepcopy(stores), wrapper, full, subject, location=("H2", "E")), "execution_location_mismatch",
                    f"{label} the writer refuses an ask whose actual runtime location is another Host")
+    for position, name in ((0, "Host H2"), (1, "Environment E2")):
+        moved = copy.deepcopy(subject)
+        moved[7][2][0][position] = name.split()[-1]
+        report.refused(lambda moved=moved: commit_chat_ask(copy.deepcopy(stores), wrapper, full, moved), "execution_location_mismatch",
+                       f"{label} the writer refuses an ask whose root tuple is on {name} beside its map and runtime location")
 
 
 def check_copy_partition(report, inventory, joins, consumer, source, partition, label, location=None):
