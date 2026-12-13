@@ -3619,7 +3619,7 @@
         "fresh_members": {
           "r": "R9"
         },
-        "expected": "key_mismatch"
+        "expected": "once_not_reusable"
       },
       {
         "name": "root reordering",
@@ -3791,7 +3791,7 @@
         "fresh_members": {
           "r": null
         },
-        "expected": "key_mismatch"
+        "expected": "mandatory_member_missing"
       },
       {
         "name": "executor surface without chat, next run",
@@ -7094,6 +7094,8 @@
           "a": "A",
           "f": "bash.exec",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "bash",
           "n": "N1"
@@ -7139,14 +7141,12 @@
             "host"
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.bash:f.bash.exec:sh.5bf4a3130cd23f9042ec82a5b9ad0e829a220d95eeb5e5bb853bb0313d348cc4",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:n.N1:to.bash:f.bash.exec:sh.5bf4a3130cd23f9042ec82a5b9ad0e829a220d95eeb5e5bb853bb0313d348cc4",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -7179,6 +7179,8 @@
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "f": "bash.exec",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "bash",
           "n": "N1"
@@ -7224,14 +7226,12 @@
             "host"
           ]
         ],
-        "wire": "v.1:k.project:rh.ebcc705951f9720d9d4e31e57fa009bea1acc9b66bf6f67deca4f88d4f9da73c",
+        "wire": "v.1:k.project:rh.5bac936c5eb13926a02273aaace516451526a5397d1789fe02b8f7f7fc7e013a",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -7424,6 +7424,8 @@
           "a": "A",
           "f": "bash.exec",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "bash",
           "n": "N1"
@@ -7469,14 +7471,12 @@
             "host"
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.bash:f.bash.exec:sh.a9b86255c490ec61ca6204aa2fa77bdd382598d749e2a72cf112695521e55ae5",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:n.N1:to.bash:f.bash.exec:sh.a9b86255c490ec61ca6204aa2fa77bdd382598d749e2a72cf112695521e55ae5",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -7509,6 +7509,8 @@
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "f": "bash.exec",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "bash",
           "n": "N1"
@@ -7554,14 +7556,12 @@
             "host"
           ]
         ],
-        "wire": "v.1:k.project:rh.471aaaa219d6e83fd210142871e513dd0f2d877356e17a30239ee59af5f26f4f",
+        "wire": "v.1:k.project:rh.a2a5f662913d3a25f2adecccb7fdda3aa3baab4d66150134706a1aaf9fe2cc82",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -9747,6 +9747,8 @@
           "n": "N1",
           "f": "bash.exec",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "bash"
         },
@@ -9791,14 +9793,12 @@
             "host"
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.bash:f.bash.exec:sh.38f94e53794d47a142d4a0d70a554ac2b2faa14bedd30d656ce0e96d7d6df476",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:n.N1:to.bash:f.bash.exec:sh.38f94e53794d47a142d4a0d70a554ac2b2faa14bedd30d656ce0e96d7d6df476",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -9831,6 +9831,8 @@
           "a": "A",
           "f": "bash.exec",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "bash"
         },
@@ -9875,14 +9877,12 @@
             "host"
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.bash:f.bash.exec:sh.38f94e53794d47a142d4a0d70a554ac2b2faa14bedd30d656ce0e96d7d6df476",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:to.bash:f.bash.exec:sh.38f94e53794d47a142d4a0d70a554ac2b2faa14bedd30d656ce0e96d7d6df476",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -9917,6 +9917,8 @@
           "n": "N1",
           "f": "bash.exec",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "bash"
         },
@@ -9961,14 +9963,12 @@
             "host"
           ]
         ],
-        "wire": "v.1:k.project:rh.daf4c153c09ad62fddf5d0ffa90b90bef064e026db60adac8af873aa93e02140",
+        "wire": "v.1:k.project:rh.a7392ace50046506b93c78c41e8960eadb5fba659f1b977c0cb8ca2d8f32f4bd",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -10001,6 +10001,8 @@
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "f": "bash.exec",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "bash"
         },
@@ -10045,14 +10047,12 @@
             "host"
           ]
         ],
-        "wire": "v.1:k.project:rh.058380cc634ac0a78d9a5a2554fc07cd6f65744a759b49a9325e03d160424f58",
+        "wire": "v.1:k.project:rh.ad239d120af335a9222a3591d155be47a6ec7bb174c54b18ffd7d84a82717d46",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -10089,6 +10089,8 @@
           "n": "N1",
           "f": "file.read",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "read"
         },
@@ -10124,14 +10126,12 @@
             "read"
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.read:f.file.read:sh.2e4af28523c72f65c858c30302e4f40061ed0c27062913e031ce37a61ab61b22",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:n.N1:to.read:f.file.read:sh.2e4af28523c72f65c858c30302e4f40061ed0c27062913e031ce37a61ab61b22",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -10164,6 +10164,8 @@
           "a": "A",
           "f": "file.read",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "read"
         },
@@ -10199,14 +10201,12 @@
             "read"
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.2e4af28523c72f65c858c30302e4f40061ed0c27062913e031ce37a61ab61b22",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:to.read:f.file.read:sh.2e4af28523c72f65c858c30302e4f40061ed0c27062913e031ce37a61ab61b22",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -10241,6 +10241,8 @@
           "n": "N1",
           "f": "file.read",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "read"
         },
@@ -10276,14 +10278,12 @@
             "read"
           ]
         ],
-        "wire": "v.1:k.project:rh.8c5871c62bfa532033579342a7ec7241ee89958956dbb486d0c21708e880a91b",
+        "wire": "v.1:k.project:rh.2affb4ea78f3665150809c7eae9e0b03552717e0690a5f8c607de0ababa60173",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -10316,6 +10316,8 @@
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "f": "file.read",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "read"
         },
@@ -10351,14 +10353,12 @@
             "read"
           ]
         ],
-        "wire": "v.1:k.project:rh.9d33fc6ff2a87fa737df630888f6488d5ac228d2957b67c3902aab30b6b9c964",
+        "wire": "v.1:k.project:rh.d240b08a68aed9d5605119074fb1b07aeb1619bf2b375bc3e18ea570efb092b8",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -10395,6 +10395,8 @@
           "n": "N1",
           "f": "directory.list",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "list"
         },
@@ -10444,14 +10446,12 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.list:f.directory.list:sh.6c968b801c65022f6dcfe8a40ff76e5b26ab08a076adf859dafefba3c6bbc4c0",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:n.N1:to.list:f.directory.list:sh.6c968b801c65022f6dcfe8a40ff76e5b26ab08a076adf859dafefba3c6bbc4c0",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -10484,6 +10484,8 @@
           "a": "A",
           "f": "directory.list",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "list"
         },
@@ -10533,14 +10535,12 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.list:f.directory.list:sh.6c968b801c65022f6dcfe8a40ff76e5b26ab08a076adf859dafefba3c6bbc4c0",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:to.list:f.directory.list:sh.6c968b801c65022f6dcfe8a40ff76e5b26ab08a076adf859dafefba3c6bbc4c0",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -10575,6 +10575,8 @@
           "n": "N1",
           "f": "directory.list",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "list"
         },
@@ -10624,14 +10626,12 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.ac95bc8bb0aeb5d8d2691f6f58aa1be4c5658495420c73a4a315d4f29d7a18be",
+        "wire": "v.1:k.project:rh.d0d8b3c7ffdd24ad11450b5fd7aa1d4867ab16a557281a8374d658151042dcae",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -10664,6 +10664,8 @@
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "f": "directory.list",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "list"
         },
@@ -10713,14 +10715,12 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.58dbaf8dcc0ebcc9732fea1b6e13be53c134a840be5085a1f7f4b64c76e8f965",
+        "wire": "v.1:k.project:rh.669d193dc59d4c03b6dfe37858feb4d6418dba438b17ce3c7595c762ba9965db",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -10757,6 +10757,8 @@
           "n": "N1",
           "f": "scm.merge",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1"
         },
         "subject": [
@@ -10801,14 +10803,12 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.scm.merge:sh.5a8d373da581c6c5a073d0401e18828f294611331629da36cab41a3c4b18f5ff",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:n.N1:f.scm.merge:sh.5a8d373da581c6c5a073d0401e18828f294611331629da36cab41a3c4b18f5ff",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -10842,6 +10842,8 @@
           "a": "A",
           "f": "scm.merge",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1"
         },
         "subject": [
@@ -10886,14 +10888,12 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.scm.merge:sh.5a8d373da581c6c5a073d0401e18828f294611331629da36cab41a3c4b18f5ff",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:f.scm.merge:sh.5a8d373da581c6c5a073d0401e18828f294611331629da36cab41a3c4b18f5ff",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -10929,6 +10929,8 @@
           "n": "N1",
           "f": "scm.merge",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1"
         },
         "subject": [
@@ -10973,14 +10975,12 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.b737284a3fb8bc9e4b2ee385b7c40db3293b3ec35183c73d2852f2e43f3fc43c",
+        "wire": "v.1:k.project:rh.160f191bf25735134431c418f55ad7b39873fdf55fd458c7d9e458eb95b7d88c",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -11014,6 +11014,8 @@
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "f": "scm.merge",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1"
         },
         "subject": [
@@ -11058,14 +11060,12 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.ce4e3327a925007492320f0224427d699e96e488137200cb129100194d2085d2",
+        "wire": "v.1:k.project:rh.a80247200657b20b6af6f26f9b4d657523d842c8c177fe51599de7a4197f059a",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -12709,6 +12709,8 @@
           "n": "N1",
           "f": "external_directory",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1"
         },
         "subject": [
@@ -12757,14 +12759,12 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:f.external__directory:sh.a4e5d20dd781950503911ee90ee5921547a967a0d1c105505155115cdb169751",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:n.N1:f.external__directory:sh.a4e5d20dd781950503911ee90ee5921547a967a0d1c105505155115cdb169751",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -12798,6 +12798,8 @@
           "a": "A",
           "f": "external_directory",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1"
         },
         "subject": [
@@ -12846,14 +12848,12 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:f.external__directory:sh.a4e5d20dd781950503911ee90ee5921547a967a0d1c105505155115cdb169751",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:f.external__directory:sh.a4e5d20dd781950503911ee90ee5921547a967a0d1c105505155115cdb169751",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -12889,6 +12889,8 @@
           "n": "N1",
           "f": "external_directory",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1"
         },
         "subject": [
@@ -12937,14 +12939,12 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.711ef0ed96a289b2a1233a242c939a78d5e7fbb1bf8509c3a14fd4e83921218c",
+        "wire": "v.1:k.project:rh.58ed37f57e257e7b104ea946234fe310e8ae767f19f62b8f93af99552b2f1434",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -12978,6 +12978,8 @@
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "f": "external_directory",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1"
         },
         "subject": [
@@ -13026,14 +13028,12 @@
             ]
           ]
         ],
-        "wire": "v.1:k.project:rh.b4840161f7bf7e034d1cfd1f1c249f523e8a8497694c7e7b4c14f597b69067b4",
+        "wire": "v.1:k.project:rh.1e35189a1735af8241cd1c5dc368e2a280b113e5453b95c9a14c49f884b42aa5",
         "subject_inapplicable": [],
         "inapplicable": {
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -14167,6 +14167,8 @@
           "n": "N1",
           "f": "discover_paths",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "discover_paths"
         },
@@ -14258,7 +14260,7 @@
             "redacted"
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:n.N1:to.discover__paths:f.discover__paths:sh.3273434ffa1732ccfc7b7dce367a0d9b2d8999ce1201cd1a09054ecce73e51f9",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:n.N1:to.discover__paths:f.discover__paths:sh.3273434ffa1732ccfc7b7dce367a0d9b2d8999ce1201cd1a09054ecce73e51f9",
         "subject_inapplicable": [],
         "attestations": [
           {
@@ -14299,8 +14301,6 @@
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -14333,6 +14333,8 @@
           "a": "A",
           "f": "discover_paths",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "discover_paths"
         },
@@ -14424,7 +14426,7 @@
             "redacted"
           ]
         ],
-        "wire": "v.1:k.project:s.P:r.R1:ak.assistant__agent:a.A:to.discover__paths:f.discover__paths:sh.3273434ffa1732ccfc7b7dce367a0d9b2d8999ce1201cd1a09054ecce73e51f9",
+        "wire": "v.1:k.project:s.P:h.H:e.E:r.R1:ak.assistant__agent:a.A:to.discover__paths:f.discover__paths:sh.3273434ffa1732ccfc7b7dce367a0d9b2d8999ce1201cd1a09054ecce73e51f9",
         "subject_inapplicable": [],
         "attestations": [
           {
@@ -14465,8 +14467,6 @@
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -14501,6 +14501,8 @@
           "n": "N1",
           "f": "discover_paths",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "discover_paths"
         },
@@ -14592,7 +14594,7 @@
             "redacted"
           ]
         ],
-        "wire": "v.1:k.project:rh.f9c7e88f9912c6fbb9209b104ddc4a851eea8e0d96d7044f33ef45255805a1b5",
+        "wire": "v.1:k.project:rh.59e191ecde1196f1224937cbf94779029438f2bae48a077f6c63381d383cdc19",
         "subject_inapplicable": [],
         "attestations": [
           {
@@ -14633,8 +14635,6 @@
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
@@ -14667,6 +14667,8 @@
           "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "f": "discover_paths",
           "s": "P",
+          "h": "H",
+          "e": "E",
           "r": "R1",
           "to": "discover_paths"
         },
@@ -14758,7 +14760,7 @@
             "redacted"
           ]
         ],
-        "wire": "v.1:k.project:rh.a85fd35e52b8c9322915aba4a3cbff24f862a0067ab566e4a3f8a727cde34294",
+        "wire": "v.1:k.project:rh.ad8e90afa1bc7aa5a5c862d51ec7f9170e9708b8e02243d514a397f6b30ffaae",
         "subject_inapplicable": [],
         "attestations": [
           {
@@ -14799,8 +14801,6 @@
           "sv": "sv ck c h e",
           "ck": "sv ck c h e",
           "c": "sv ck c h e",
-          "h": "sv ck c h e",
-          "e": "sv ck c h e",
           "t": "t r ak a x",
           "x": "t r ak a x",
           "l": "l pk sm n ro",
