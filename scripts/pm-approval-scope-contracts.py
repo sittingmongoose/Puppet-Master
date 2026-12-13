@@ -12,6 +12,7 @@ from urllib.parse import SplitResult, unquote, urljoin, urlsplit, urlunsplit
 
 import yaml
 from jsonschema import Draft202012Validator
+from jsonschema import validators as schema_validators
 from referencing import Registry, Resource
 from referencing.exceptions import NoSuchResource
 
@@ -106,21 +107,28 @@ def decode_record(data, label):
 
 
 VALIDATOR_TRACE = []
+TRACING = [0]
+SHARED_VALIDATOR_NAMES = set()
 
 
 def shared_validator(name):
+    SHARED_VALIDATOR_NAMES.add(name)
+
     def wrap(function):
         def traced(*args, **kwargs):
-            VALIDATOR_TRACE.append(name)
+            if TRACING[0]:
+                VALIDATOR_TRACE.append(name)
             return function(*args, **kwargs)
         traced.validator = name
         traced.__name__ = function.__name__
+        traced.__wrapped__ = function
         return traced
     return wrap
 
 
 def reached(call):
     start = len(VALIDATOR_TRACE)
+    TRACING[0] += 1
     try:
         call()
         outcome = "resolved"
@@ -128,6 +136,8 @@ def reached(call):
         outcome = error.code
     except Exception as error:
         outcome = "raised " + type(error).__name__
+    finally:
+        TRACING[0] -= 1
     names = VALIDATOR_TRACE[start:]
     del VALIDATOR_TRACE[start:]
     return outcome, sorted(set(names))
@@ -135,6 +145,36 @@ def reached(call):
 
 def load_json(root, path):
     return json.loads((root / path).read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+
+
+DOCUMENTS = {}
+
+
+def file_identity(root, path):
+    location = root / path
+    stat = location.stat()
+    return str(location), stat.st_mtime_ns, stat.st_size
+
+
+def stable_document(root, path):
+    identity = file_identity(root, path)
+    if identity not in DOCUMENTS:
+        DOCUMENTS[identity] = load_json(root, path)
+    return DOCUMENTS[identity]
+
+
+RecordValidator = schema_validators.extend(
+    Draft202012Validator, type_checker=Draft202012Validator.TYPE_CHECKER.redefine("integer", lambda checker, value: type(value) is int))
+VALIDATORS = {}
+
+
+def cached_validator(registry, schema):
+    identity = (id(registry), json.dumps(schema, sort_keys=True))
+    cached = VALIDATORS.get(identity)
+    if cached is None or cached[0] is not registry:
+        cached = (registry, RecordValidator(schema, registry=registry))
+        VALIDATORS[identity] = cached
+    return cached[1]
 
 
 def one(base, index, value):
@@ -913,7 +953,7 @@ class Web:
         return type(value) is int and value >= 0
 
     def audit(self, session, current, inv, wire):
-        binding = json.loads(session["store"][session["live"]["issuance"]])
+        binding, _ = web_issuance(session)
         return {"grant_key": binding["key"], "grant_join": session["live"]["issuance"], "follow_key": wire,
                 "follow_join": inv[2], "result": self.coverage(session, current, inv, wire)}
 
@@ -1910,6 +1950,7 @@ class Policy:
         return fields
 
     @classmethod
+    @shared_validator("scope_rule")
     def scope_coverage(cls, scope, context, versioning=None):
         if not isinstance(scope, dict) or not isinstance(context, dict):
             return "unverified"
@@ -2965,7 +3006,7 @@ def admit(spec, supplied, proved_absent):
     return supplied
 
 
-def session_outcome(case, e1, s1, p, vectors):
+def session_outcome(case, e1, s1, p, vectors, tamper=None):
     grant_subject = copy.deepcopy(s1)
     fresh_subject = copy.deepcopy(s1)
     for edit in case.get("subject_edits", []):
@@ -3037,6 +3078,8 @@ def session_outcome(case, e1, s1, p, vectors):
             store["g"]["epoch"] = 2
         else:
             raise K.Refused("unknown_custody_action", action)
+    if tamper is not None:
+        tamper(store, grant, fresh)
     try:
         return reuse(store, grant, fresh)
     except K.Refused as error:
@@ -3544,7 +3587,17 @@ def check_owner_installs(report, root):
     report.equal(R.check_lane_schemas([]), [], "Executor lane list walks the context dependency")
 
 
+UNIT_TEXTS = {}
+
+
 def unit_text(root, path, unit):
+    identity = file_identity(root, path) + (unit,)
+    if identity not in UNIT_TEXTS:
+        UNIT_TEXTS[identity] = parsed_unit_text(root, path, unit)
+    return UNIT_TEXTS[identity]
+
+
+def parsed_unit_text(root, path, unit):
     text = (root / path).read_text(encoding="utf-8")
     for block in re.findall(r"```yaml\n(.*?)\n```", text, flags=re.S):
         if re.search(r"^plan_unit_id: " + re.escape(unit) + r"$", block, flags=re.M):
@@ -4075,7 +4128,7 @@ class OwnerRules:
     def member_valid(self, location, value):
         if location not in self.validators:
             path, _, pointer = location.partition("#")
-            self.validators[location] = Draft202012Validator(json_pointer(load_json(self.root, path), pointer))
+            self.validators[location] = RecordValidator(json_pointer(load_json(self.root, path), pointer))
         return self.validators[location].is_valid(value)
 
     def applicability_failure(self, row, record, applicability):
@@ -4408,6 +4461,7 @@ SNAPSHOT_DIMENSIONS = ((None, "requested_account_binding", "rb"), (None, "effect
                        ("runtime_identity_context", "transport_host_ref", "th"), ("runtime_identity_context", "upstream_provider_ref", "up"),
                        ("runtime_identity_context", "repo_id", 5), ("runtime_identity_context", "worktree_id", 6))
 SNAPSHOT_PLATFORMS = (("requested_platform", "rp"), ("effective_platform", "ep"))
+SNAPSHOT_UNPROJECTED = ((None, "approval_target_ref"), ("actor_surface_context", "surface_route"))
 
 
 def snapshot_store_key(snapshot):
@@ -4471,9 +4525,14 @@ def snapshot_context_failure(snapshot, full, subject):
     for field, member in SNAPSHOT_PLATFORMS:
         if member in full and not same_values((runtime.get(field),), (full[member],)):
             return "snapshot_context_mismatch"
+    for container, field in SNAPSHOT_UNPROJECTED:
+        holder = snapshot if container is None else snapshot.get(container)
+        if holder.get(field) is not None:
+            return "snapshot_context_unverified"
     return None
 
 
+@shared_validator("snapshot_record")
 def resolve_snapshot_copy(inventory, joins, consumer, copied_key, tier, partition, snapshot, registry, custody=None):
     if not isinstance(snapshot, dict):
         raise K.Refused("snapshot_join_missing", consumer["consumer"])
@@ -4486,15 +4545,17 @@ def resolve_snapshot_copy(inventory, joins, consumer, copied_key, tier, partitio
     data = joins["store"].get(digest)
     if data is None or K.H(data) != digest:
         raise K.Refused("snapshot_join_unresolved", consumer["consumer"])
-    document = decode_record(data, consumer["consumer"])
-    name = document.get("registration") if isinstance(document, dict) else None
-    if partition != "project" or not isinstance(name, str) or name not in snapshot_join_sources(inventory):
+    rows = {row["id"]: row for row in inventory["registrations"]}
+    sources = snapshot_join_sources(inventory)
+    bound = [place for place, binding in joins["snapshots"].items() if isinstance(binding, dict) and binding.get("evidence_ref") == digest]
+    if partition != "project" or (bound and not any(name in sources for name, _ in bound)):
         raise K.Refused("copy_source_ineligible", consumer["consumer"])
-    row = {row["id"]: row for row in inventory["registrations"]}[name]
-    chosen = partition_tier(row, "project", tier)
-    if joins["snapshots"].get((name, chosen), {}).get("evidence_ref") != digest:
+    chosen = [(name, label) for name, label in bound if name in sources and label == partition_tier(rows[name], "project", tier)]
+    if len(chosen) != 1:
         raise K.Refused("snapshot_join_unresolved", consumer["consumer"])
-    full, key = resolve_companion(inventory, joins, row, chosen)
+    row = rows[chosen[0][0]]
+    full, key = resolve_companion(inventory, joins, row, chosen[0][1])
+    document = decode_record(data, consumer["consumer"])
     if any(snapshot.get(field) != full.get(code) for field, code in SNAPSHOT_IDENTITY):
         raise K.Refused("snapshot_identity_mismatch", consumer["consumer"])
     if snapshot.get("approval_scope_key") != key or copied_key != key:
@@ -4551,7 +4612,7 @@ def plan_schema_registry(root):
 
 
 def owner_errors(registry, uri, pointer, value):
-    return sorted(error.message for error in Draft202012Validator({"$ref": uri + "#" + pointer}, registry=registry).iter_errors(value))
+    return sorted(error.message for error in cached_validator(registry, {"$ref": uri + "#" + pointer}).iter_errors(value))
 
 
 def snapshot_node_codes(registry, snapshot):
@@ -4789,7 +4850,7 @@ def subject_target_ref(subject):
 def request_original_failure(registry, stores, wrapper, key, full, subject):
     owner = s2_original_owner()
     record = wrapper["record"]
-    journals = [(name, json.loads(value)) for name, value in stores["project"].items() if name.startswith(REQUEST_JOURNAL)]
+    journals = [(name, decode_record(value, name)) for name, value in stores["project"].items() if name.startswith(REQUEST_JOURNAL)]
     matched = [(name, journal) for name, journal in journals if isinstance(journal, dict) and journal.get("source_record_ref") == key]
     if len(matched) != 1:
         return "request_original_missing" if not matched else "request_original_ambiguous"
@@ -4826,7 +4887,7 @@ def request_original_failure(registry, stores, wrapper, key, full, subject):
     snapshot = stores["content"].get(evidence["source_sha256"])
     if evidence["owner_ref"] != "owner.permissions" or snapshot is None or K.H(snapshot) != evidence["source_sha256"]:
         return "snapshot_unresolved"
-    if json.loads(snapshot) != {"permission_snapshot_ref": record["permission_snapshot_ref"], "scope": record["scope"],
+    if decode_record(snapshot, "permission_evidence") != {"permission_snapshot_ref": record["permission_snapshot_ref"], "scope": record["scope"],
                                 "thread_id": record["thread_id"], "run_id": record["run_id"]}:
         return "snapshot_mismatch"
     if record["target_ref"] != subject_target_ref(subject) or record["target_sha256"] != K.H(record["target_ref"].encode("utf-8")):
@@ -4845,7 +4906,8 @@ def store_chat_ask(stores, wrapper):
     return key
 
 
-def recover_chat_ask(registry, inventory, stores, row, tier, key):
+@shared_validator("chat_ask_stored")
+def chat_ask_stored(registry, inventory, stores, row, tier, key):
     if not nonempty_text(key):
         raise K.Refused("key_invalid", row["id"])
     if key not in stores["project"]:
@@ -4873,12 +4935,18 @@ def recover_chat_ask(registry, inventory, stores, row, tier, key):
     failure = request_original_failure(registry, stores, wrapper, key, full, evidence["subject"])
     if failure:
         raise K.Refused(failure, row["id"])
+    return full, data, digest
+
+
+def recover_chat_ask(registry, inventory, stores, row, tier, key):
+    full, data, digest = chat_ask_stored(registry, inventory, stores, row, tier, key)
+    partition = tier_partition(row, tier)
     joins = recovered_joins(row["id"], tier, partition["scope"], partition["snapshot"], data, digest, K.key(full)[2])
     return resolve_companion(inventory, joins, row, tier)
 
 
 def executor_context(root, full, key, snapshot_id):
-    fixtures = load_json(root, "Plans/executor_event_semantic_fixtures.json")
+    fixtures = stable_document(root, "Plans/executor_event_semantic_fixtures.json")
     body = copy.deepcopy(fixtures["families"]["node.started"]["baseline"]["capture"]["dependencies"]
                          ["execution_unit_context_ref-001"]["body"])
     for link in ("project_id", "thread_id", "requested_account_id", "effective_account_id"):
@@ -4909,7 +4977,7 @@ UNIT_ADMISSION_JOIN = ("execution_unit_id", "run_id", "node_id", "attempt_id")
 
 
 def unit_admission(root, full):
-    capture = load_json(root, "Plans/executor_event_semantic_fixtures.json")["families"]["node.started"]["baseline"]["capture"]
+    capture = stable_document(root, "Plans/executor_event_semantic_fixtures.json")["families"]["node.started"]["baseline"]["capture"]
     receipt = dict(capture["envelope"]["payload"], run_id=full["r"], node_id=full["n"])
     unit = capture["dependencies"][receipt["execution_unit_context_ref"]]["body"]["execution_unit_id"]
     return {"execution_unit_id": unit, **{field: receipt[field] for field in ("run_id", "node_id", "attempt_id")}}
@@ -4961,12 +5029,13 @@ def store_executor_unit(stores, context, snapshot):
     return key
 
 
-def recover_executor_unit(registry, inventory, stores, row, tier, admission):
-    unit = admission.get("execution_unit_id")
+@shared_validator("executor_unit_record")
+def executor_unit_record(registry, inventory, stores, row, tier, admission):
+    unit = admission.get("execution_unit_id") if isinstance(admission, dict) else None
     key = unit_key(unit) if isinstance(unit, str) and unit else None
     if key not in stores["application"]:
         raise K.Refused("unit_missing", row["id"])
-    context = json.loads(stores["application"][key])
+    context = decode_record(stores["application"][key], row["id"])
     if owner_errors(registry, EXECUTOR_SCHEMA, "", context):
         raise K.Refused("owner_record_invalid", row["id"])
     if unit_key(context["execution_unit_id"]) != key:
@@ -4981,7 +5050,7 @@ def recover_executor_unit(registry, inventory, stores, row, tier, admission):
     found = [name for name in stores["application"] if name.startswith(prefix) and name.endswith(suffix)]
     if len(found) != 1:
         raise K.Refused("scope_unselected", row["id"])
-    snapshot = json.loads(stores["application"][found[0]])
+    snapshot = decode_record(stores["application"][found[0]], row["id"])
     if owner_errors(registry, *SNAPSHOT_SCHEMAS["permission_snapshot_record.application.v1"], snapshot):
         raise K.Refused("snapshot_invalid", row["id"])
     if application_snapshot_key(snapshot) != found[0]:
@@ -5010,6 +5079,11 @@ def recover_executor_unit(registry, inventory, stores, row, tier, admission):
     failure = unit_applicability_failure(full, evidence["subject"], context, snapshot)
     if failure:
         raise K.Refused(failure, row["id"])
+    return context, data, digest
+
+
+def recover_executor_unit(registry, inventory, stores, row, tier, admission):
+    context, data, digest = executor_unit_record(registry, inventory, stores, row, tier, admission)
     partition = tier_partition(row, tier)
     joins = recovered_joins(row["id"], tier, partition["scope"], partition["snapshot"], data, digest, context["approval_scope_key"])
     return resolve_companion(inventory, joins, row, tier)
@@ -5029,22 +5103,25 @@ OPERATION_SNAPSHOT = "permission_snapshot_record.project_operation.v1"
 
 
 def family_value_schema(root, family_id):
-    families = [f for f in load_json(root, STORAGE_REGISTRY)["families"] if f["family_id"] == family_id]
+    families = [f for f in stable_document(root, STORAGE_REGISTRY)["families"] if f["family_id"] == family_id]
     if len(families) != 1:
         raise K.Refused("storage_family_missing", family_id)
-    family = families[0]
+    family = copy.deepcopy(families[0])
     if family["value_schema_ref"] != STORAGE_REGISTRY + "#/families/" + family_id + "/value_schema":
         raise K.Refused("storage_family_unbound", family_id)
     return family
 
 
 def operation_errors(registry, family, value):
-    return sorted(error.message for error in Draft202012Validator(family["value_schema"], registry=registry).iter_errors(value))
+    return sorted(error.message for error in cached_validator(registry, family["value_schema"]).iter_errors(value))
 
 
 def registration_active(inventory, name):
     rows = [row for row in inventory["registrations"] if row["id"] == name]
-    events = [event for event, owner in inventory["activation_log"] if owner == name]
+    log = inventory["activation_log"]
+    if not all(isinstance(entry, list) and len(entry) == 2 and all(isinstance(part, str) for part in entry) for entry in log):
+        return False
+    events = [event for event, owner in log if owner == name]
     return len(rows) == 1 and rows[0]["status"] == "enabled" and events == ["companion", "storage_binding", "producer"]
 
 
@@ -5102,6 +5179,7 @@ def store_operation(stores, wrapper, inventory):
     return key
 
 
+@shared_validator("operation_record")
 def operation_read(registry, family, inventory, stores, row, tier, project_id, owner_operation_id, snapshot_id=None, declared=None):
     if not registration_active(inventory, row["id"]):
         raise K.Refused("registration_inactive", row["id"])
@@ -5187,14 +5265,22 @@ def admitted_plugin(row, subject):
 INVOCATION_MEMBERS = ("invocation_id", "plugin_id", "tool_name")
 
 
-def recover_plugin_ask(registry, family, inventory, stores, row, tier, project_id, invocation):
+@shared_validator("plugin_invocation")
+def plugin_invocation(row, invocation, subject=None):
     if (not isinstance(invocation, dict) or sorted(invocation) != list(INVOCATION_MEMBERS)
             or not all(nonempty_text(invocation[name]) for name in INVOCATION_MEMBERS)):
         raise K.Refused("invocation_invalid", row["id"])
+    if subject is not None:
+        admitted = admitted_plugin(row, subject)
+        if (admitted["plugin_id"], admitted["tool_name"]) != (invocation["plugin_id"], invocation["tool_name"]):
+            raise K.Refused("invocation_mismatch", row["id"])
+    return invocation
+
+
+def recover_plugin_ask(registry, family, inventory, stores, row, tier, project_id, invocation):
+    plugin_invocation(row, invocation)
     full, key, subject, _ = operation_read(registry, family, inventory, stores, row, tier, project_id, invocation["invocation_id"])
-    admitted = admitted_plugin(row, subject)
-    if (admitted["plugin_id"], admitted["tool_name"]) != (invocation["plugin_id"], invocation["tool_name"]):
-        raise K.Refused("invocation_mismatch", row["id"])
+    plugin_invocation(row, invocation, subject)
     return full, key
 
 
@@ -5241,7 +5327,7 @@ def location_base(registry, path):
 
 def location_validator(registry, location):
     path, _, pointer = location.partition("#")
-    return Draft202012Validator({"$ref": location_base(registry, path) + "#" + pointer}, registry=registry)
+    return cached_validator(registry, {"$ref": location_base(registry, path) + "#" + pointer})
 
 
 SCHEMA_DATA_KEYWORDS = ("const", "enum", "examples", "default")
@@ -5321,7 +5407,7 @@ def join_target(registry, join, part):
 
 def join_validator(registry, join, part):
     target = join_target(registry, join, part)
-    return None if target is None else Draft202012Validator({"$ref": target[1]}, registry=target[0])
+    return None if target is None else cached_validator(target[0], {"$ref": target[1]})
 
 
 def project_partition(project_id):
@@ -6922,47 +7008,1447 @@ def snapshot_copy_consumers(root, inventory):
     return out
 
 
-def reader_outcomes(registry, inventory, root, row, tier, vector):
+MATRIX_TYPES = (("wrong type 1", 1), ("wrong type true", True), ("wrong type 1.0", 1.0))
+MATRIX_UNOWNED = "matrix-unowned"
+MATRIX_ROWS = []
+
+
+def stored_form(value):
+    return bytes(value) if isinstance(value, (bytes, bytearray)) else K.stored_bytes(value)
+
+
+def with_duplicate(value, path, name, extra):
+    def encode(node, here):
+        if isinstance(node, dict):
+            items = []
+            for member in sorted(node):
+                if here == path and member == name:
+                    items.append(json.dumps(member, ensure_ascii=False) + ":" + encode(extra, None))
+                items.append(json.dumps(member, ensure_ascii=False) + ":" + encode(node[member], None if here is None else here + (member,)))
+            return "{" + ",".join(items) + "}"
+        if isinstance(node, list):
+            return "[" + ",".join(encode(item, None) for item in node) + "]"
+        return json.dumps(node, ensure_ascii=False)
+    return encode(value, ()).encode("utf-8")
+
+
+def at_path(document, path, value=None, remove=False):
+    changed = copy.deepcopy(document)
+    parent = changed
+    for part in path[:-1]:
+        parent = parent[part]
+    if remove:
+        del parent[path[-1]]
+    else:
+        parent[path[-1]] = copy.deepcopy(value)
+    return changed
+
+
+def read_path(document, path):
+    for part in path:
+        document = document[part]
+    return document
+
+
+def leaf_paths(document, depth=2, prefix=()):
+    for name, value in sorted(document.items()):
+        if isinstance(value, dict) and value and depth > 1:
+            yield from leaf_paths(value, depth - 1, prefix + (name,))
+        else:
+            yield prefix + (name,)
+
+
+def required_paths(valid, document, depth=2):
+    return [path for path in leaf_paths(document, depth) if not valid(at_path(document, path, remove=True))]
+
+
+def type_cases(valid, document, path):
+    current = read_path(document, path)
+    for kind, bad in MATRIX_TYPES:
+        if type(current) is type(bad) and current == bad:
+            continue
+        changed = at_path(document, path, bad)
+        if not valid(changed):
+            yield kind, changed
+
+
+def path_name(path):
+    return "/".join(str(part) for part in path)
+
+
+def donor_value(document, donor, path):
+    try:
+        value = read_path(donor, path)
+    except (KeyError, IndexError, TypeError):
+        return None
+    return None if same_values((value,), (read_path(document, path),)) else value
+
+
+def tamper_text(tamper):
+    return json.dumps(sorted(tamper), separators=(",", ":"))
+
+
+def reader_outcomes(registry, inventory, root, row, tier, vector, measure=None, tamper=None):
+    measure = route_outcome if measure is None else measure
+    tamper = tamper or {}
+    inventory = tamper["inventory"](copy.deepcopy(inventory)) if "inventory" in tamper else inventory
     family = family_value_schema(root, OPERATION_FAMILY)
     partition = tier_partition(row, tier)
     full, data, digest = evidence_object(inventory, row, partition["scope"], vector)
     key = K.key(full)[2]
+    if "evidence" in tamper:
+        data = tamper["evidence"](data)
+        digest = K.H(data)
     joins = recovered_joins(row["id"], tier, partition["scope"], partition["snapshot"], data, digest, key)
-    out = {"general recovery": route_outcome(lambda: resolve_companion(inventory, joins, row, tier))}
+    if "joins" in tamper:
+        tamper["joins"](joins)
+    out = {"general recovery": measure(lambda: resolve_companion(inventory, joins, row, tier))}
     if partition["snapshot"] == OPERATION_SNAPSHOT:
         wrapper = operation_snapshot(row, full, digest, owner_id(row["id"]), inventory)
-        stores = {"project": {operation_key(wrapper): K.stored_bytes(wrapper)}, "application": {}, "content": {digest: data}}
-        out["operation read by owner id"] = route_outcome(lambda: recover_operation(registry, family, inventory, stores, row, tier, full["s"],
-                                                                                    owner_id(row["id"])))
-        out["operation read by exact snapshot"] = route_outcome(lambda: recover_operation(registry, family, inventory, stores, row, tier, full["s"],
-                                                                                          owner_id(row["id"]), wrapper["record"]["snapshot_id"]))
+        name = operation_key(wrapper)
+        stores = {"project": {name: stored_form(tamper["wrapper"](copy.deepcopy(wrapper)) if "wrapper" in tamper else wrapper)},
+                  "application": {}, "content": {digest: data}}
+        if "stores" in tamper:
+            tamper["stores"](stores, wrapper)
+        out["operation read by owner id"] = measure(lambda: recover_operation(registry, family, inventory, stores, row, tier, full["s"],
+                                                                              owner_id(row["id"])))
+        out["operation read by exact snapshot"] = measure(lambda: recover_operation(registry, family, inventory, stores, row, tier, full["s"],
+                                                                                    owner_id(row["id"]), wrapper["record"]["snapshot_id"]))
         declared = inventory["operation_owners"][row["id"]]
         for join in registered_joins(declared):
             if not join_applies(join, vector["subject"]):
                 continue
             value = snapshot_ref(wrapper) if join["carries"] == "snapshot_ref" else owner_id(row["id"])
             presented = owner_join_record(join, value, full, key, full["s"])
+            joined = with_receipt(stores, join, presented)
+            if "join" in tamper:
+                presented = tamper["join"](join, presented, full)
+            if "receipt" in tamper and "receipt" in join:
+                joined = tamper["receipt"](copy.deepcopy(joined), join, presented)
             reader = "operation read by owner join" + (" when " + join["when"] if "when" in join else "")
-            out[reader] = route_outcome(lambda join=join, presented=presented: recover_by_join(
-                registry, family, inventory, with_receipt(stores, join, presented), row, tier, full["s"], join, presented))
+            out[reader] = measure(lambda join=join, presented=presented, joined=joined: recover_by_join(
+                registry, family, inventory, joined, row, tier, full["s"], join, presented))
         if row["id"] == "AS-EC-30":
             fields = admission_fields(vector["subject"])
             target = PLUGIN_TARGET.fullmatch(fields.get("target", ""))
             evidence = {"plugin_id": target.group(1) if target else None, "tool_name": fields.get("tool"), "invocation_id": owner_id(row["id"])}
-            out["plugin ask read by evaluated invocation"] = route_outcome(lambda: recover_plugin_ask(registry, family, inventory, stores, row, tier,
-                                                                                                    full["s"], evidence))
+            if "invocation" in tamper:
+                evidence = tamper["invocation"](evidence)
+            out["plugin ask read by evaluated invocation"] = measure(lambda: recover_plugin_ask(registry, family, inventory, stores, row, tier,
+                                                                                              full["s"], evidence))
     elif partition["snapshot"] == "permission_snapshot_record.application.v1" and row["admission"] == "executor_unit":
         context = executor_context(root, full, key, "PSA1")
+        for code, field in UNIT_APPLICABILITY:
+            if code not in full and context.get(field) is not None:
+                context[field] = None
+        if vector["subject"][6] is None:
+            context["worktree_id"] = None
+        snapshot = application_snapshot(full, digest, "PSA1", "T-admitting")
         stores = {"project": {}, "application": {}, "content": {digest: data}}
-        store_executor_unit(stores, context, application_snapshot(full, digest, "PSA1", "T-admitting"))
-        out["Executor unit read"] = route_outcome(lambda: recover_executor_unit(registry, inventory, stores, row, tier, unit_admission(root, full)))
+        store_executor_unit(stores, context, snapshot)
+        if "context" in tamper:
+            stores["application"][unit_key(context["execution_unit_id"])] = stored_form(tamper["context"](copy.deepcopy(context)))
+        if "application_snapshot" in tamper:
+            stores["application"][application_snapshot_key(snapshot)] = stored_form(tamper["application_snapshot"](copy.deepcopy(snapshot)))
+        admission = unit_admission(root, full)
+        if "admission" in tamper:
+            admission = tamper["admission"](admission)
+        out["Executor unit read"] = measure(lambda: recover_executor_unit(registry, inventory, stores, row, tier, admission))
     elif partition["snapshot"] == "permission_snapshot_record.v1" and row["id"] in snapshot_join_sources(inventory) and full.get("n"):
-        snapshot = project_snapshot(full, digest, key, node_id=full["n"], subject=vector["subject"])
-        custody = snapshot_custody(snapshot, attempt_event(full["s"], full.get("r"), full["n"], "A1", snapshot["snapshot_id"]))
+        original = project_snapshot(full, digest, key, node_id=full["n"], subject=vector["subject"])
+        snapshot = tamper["snapshot"](copy.deepcopy(original)) if "snapshot" in tamper else original
+        event = attempt_event(full["s"], full.get("r"), full["n"], "A1", original["snapshot_id"])
+        try:
+            custody = snapshot_custody(snapshot, event)
+        except (KeyError, TypeError, K.Refused):
+            custody = snapshot_custody(original, event)
+            custody["snapshots"][snapshot_store_key(original)] = K.stored_bytes(snapshot)
+        if "custody" in tamper:
+            tamper["custody"](custody, snapshot)
         for consumer, location in snapshot_copy_consumers(root, inventory):
-            out["copy " + consumer["consumer"]] = route_outcome(lambda consumer=consumer, location=location: resolve_copy(
-                inventory, joins, consumer, key, tier=tier, location=location, snapshot=snapshot, registry=registry, custody=custody))
+            out["copy " + consumer["consumer"]] = measure(lambda consumer=consumer, location=location: resolve_copy(
+                inventory, joins, consumer, key, tier=tier.split(".", 1)[-1], location=location, snapshot=snapshot, registry=registry,
+                custody=custody))
     return out
+
+
+READER_VALIDATORS = (
+    ("general recovery", ("companion_join", "evidence_record", "admitted_identity")),
+    ("operation read by owner id", ("operation_record", "companion_join", "evidence_record", "admitted_identity")),
+    ("operation read by exact snapshot", ("operation_record", "companion_join", "evidence_record", "admitted_identity")),
+    ("operation read by owner join", ("owner_join_record", "operation_record", "companion_join", "evidence_record", "admitted_identity")),
+    ("plugin ask read by evaluated invocation", ("plugin_invocation", "operation_record", "companion_join", "evidence_record", "admitted_identity")),
+    ("Executor unit read", ("executor_unit_record", "companion_join", "evidence_record", "admitted_identity")),
+    ("copy ", ("snapshot_record", "companion_join", "evidence_record", "admitted_identity")),
+    ("chat ask read", ("chat_ask_stored", "companion_join", "evidence_record", "admitted_identity")),
+    ("session declaration recovery", ("web_declaration", "companion_join", "evidence_record", "admitted_identity")),
+    ("Web coverage", ("web_issuance", "web_declaration", "admitted_identity")),
+    ("session_outcome", ("session_request", "session_evidence", "admitted_identity")),
+    ("reuse", ("session_request", "session_evidence", "admitted_identity")),
+    ("live policy decision", ("scope_rule",)),
+    ("cold policy match", ("scope_rule",)),
+)
+
+
+def required_validators(reader):
+    matched = [names for prefix, names in READER_VALIDATORS if reader == prefix or (reader.startswith(prefix) and prefix.endswith(" "))
+               or (prefix == "operation read by owner join" and reader.startswith(prefix))]
+    return set(matched[0]) if len(matched) == 1 else None
+
+
+MISSING_MEMBER_CODES = {"mandatory_member_missing", "applicability_unknown", "core_member_missing", "scope_project_mismatch", "scope_kind",
+                        "computer_pair", "partition_mismatch"}
+MEMBER_DOMAINS = {"k": (K.SCOPE_KINDS, "scope_kind"), "ck": (K.COMPUTER_KINDS, "computer_kind")}
+EVIDENCE_TYPE_CODES = {"edition": "evidence_edition", "registration": "registration_mismatch", "partition": "registration_mismatch",
+                       "map": "record_type", "subject": "subject_root_tag", "attestations": "attestation_shape",
+                       "applicability": "applicability_unproven"}
+OWNER_JOIN_CODES = {"key": "owner_record_invalid", "registration": "owner_record_invalid", "snapshot_ref": "owner_record_invalid",
+                    "evidence_ref": "storage_binding_invalid", "partition": "storage_binding_invalid", "record": "storage_binding_invalid"}
+MATRIX_NOT_APPLICABLE = {
+    "admitted identity member": {"stale": "a map member carries no edition of its own; staleness is the evidence edition and activation rows"},
+    "admitted identity subject": {"stale": "the subject carries no edition of its own; staleness is the evidence edition and activation rows"},
+    "admitted identity attestation": {"stale": "an attestation records the owner revision that produced it and no owner rule names a current "
+                                               "revision to compare at recovery; staleness is the evidence edition row"},
+    "owner join record": {"duplicate": "the owner record is presented decoded by its owner reader; duplicate members in stored bytes are the "
+                                       "operation wrapper and evidence rows"},
+    "plugin invocation": {"duplicate": "the evaluated invocation is passed in memory by the Plugin host; its stored side is the operation wrapper"},
+    "Executor unit admission": {"duplicate": "the admission is the node.started receipt projection read in memory; its stored side is the unit "
+                                             "context"},
+    "Web scope argument": {"stale": "declaration arguments carry no edition; the grant evidence edition row covers staleness",
+                           "wrong owner": "an argument is compared with the grant's own value; an argument the owner does not define is the "
+                                          "declaration shape row"},
+    "policy rule precedence": {kind: "precedence compares complete rules; each rule's own fields are the policy scope rows"
+                               for kind in ("missing", "wrong type 1", "wrong type true", "wrong type 1.0", "wrong owner", "stale",
+                                            "duplicate")},
+    "session grant and request": {"duplicate": "grant and request are in-memory members, not decoded records; evidence uniqueness is the custody row"},
+    "Web live session": {"duplicate": "the live record is in memory; its stored issuance record carries the duplicate rows"},
+    "policy scope": {"duplicate": "rule scopes are parsed by the owner edition parser; a duplicated root tuple is the duplicate row"},
+}
+
+
+def applies_to(*prefixes):
+    return lambda name: any(name == prefix or name.startswith(prefix) for prefix in prefixes)
+
+
+ALL_READERS = applies_to("")
+JOINED_READERS = applies_to("general recovery", "copy ")
+OPERATION_READERS = applies_to("operation read", "plugin ask")
+OWNER_ID_READERS = applies_to("operation read by owner id", "plugin ask")
+OWNER_JOIN_READERS = applies_to("operation read by owner join")
+PLUGIN_READERS = applies_to("plugin ask")
+EXECUTOR_READERS = applies_to("Executor unit read")
+COPY_READERS = applies_to("copy ")
+SNAPSHOT_RECORD_KINDS = ("permission_snapshot_record.v1", "permission_snapshot_record.application.v1", OPERATION_SNAPSHOT)
+MATRIX_FALLBACKS = []
+NEIGHBOUR_FALLBACK = (("Executor unit read", {"location_mismatch"}), ("operation read by owner join", {"owner_record_invalid"}))
+
+
+def fallback_allowed(reader, outcome):
+    return any(reader.startswith(prefix) and outcome in codes for prefix, codes in NEIGHBOUR_FALLBACK)
+
+
+def wrong_types(current):
+    return [(kind, bad) for kind, bad in MATRIX_TYPES if type(bad) is not type(current)]
+
+
+def evidence_change(change):
+    def apply(data):
+        evidence = json.loads(data)
+        change(evidence)
+        return K.stored_bytes(evidence)
+    return apply
+
+
+def subject_digest(subject):
+    try:
+        return K.H(K.J(subject))
+    except (K.Refused, TypeError, ValueError):
+        return K.H(json.dumps(subject, sort_keys=True).encode("utf-8"))
+
+
+def subject_change(subject):
+    def change(evidence):
+        evidence["subject"] = subject
+        evidence["map"]["sh"] = subject_digest(subject)
+    return evidence_change(change)
+
+
+class CompanionMatrix:
+    def __init__(self, report, fx, root, registry):
+        self.report, self.root, self.registry = report, root, registry
+        self.inventory = fx["evidence_companions"]
+        self.rows = {row["id"]: row for row in self.inventory["registrations"]}
+        self.vectors = fx["companion_vectors"]
+        self.family = family_value_schema(root, OPERATION_FAMILY)
+        self.cache = {}
+        self.size = {"failing": 0, "neighbour": 0}
+
+    def run(self, row, tier, vector=None, tamper=None):
+        return reader_outcomes(self.registry, self.inventory, self.root, row, tier, self.vectors[row["id"]][tier] if vector is None else vector,
+                               tamper=tamper)
+
+    def base(self, row, tier):
+        identity = (row["id"], tier)
+        if identity not in self.cache:
+            self.cache[identity] = self.run(row, tier)
+        return self.cache[identity]
+
+    def targets(self):
+        out = []
+        for row in self.inventory["registrations"]:
+            if not registration_active(self.inventory, row["id"]):
+                continue
+            seen = set()
+            for tier in self.vectors[row["id"]]:
+                snapshot = tier_partition(row, tier)["snapshot"]
+                if snapshot not in seen:
+                    seen.add(snapshot)
+                    out.append((row, tier))
+        return out
+
+    def signatures(self):
+        chosen = {}
+        for row, tier in self.targets():
+            chosen.setdefault(frozenset(self.base(row, tier)), (row, tier))
+        return sorted(chosen.values(), key=lambda item: (item[0]["id"], item[1]))
+
+    def record(self, record, obligation, kind, row, tier, applicable, expected, outcomes, neighbour=None, legal_outcome="resolved"):
+        row_id = "|".join((record, row["id"], tier, obligation, kind))
+        chosen = {name: outcome for name, outcome in outcomes.items() if applicable(name)}
+        self.report.ok(bool(chosen), "matrix " + row_id + " reaches an applicable reader")
+        for reader, outcome in sorted(chosen.items()):
+            MATRIX_ROWS.append([row_id, reader, outcome])
+            self.size["failing"] += 1
+            self.report.ok(outcome in expected, "matrix " + row_id + " at " + reader, expected=sorted(expected), actual=outcome)
+        legal = self.base(row, tier) if neighbour is None else neighbour
+        for reader in sorted(chosen):
+            self.size["neighbour"] += 1
+            self.report.equal(legal.get(reader), legal_outcome, "matrix " + row_id + " legal neighbour at " + reader)
+
+    def legal(self, row, tier, vector):
+        try:
+            return self.run(row, tier, vector)["general recovery"] == "resolved"
+        except K.Refused:
+            return False
+
+    def case(self, record, obligation, kind, row, tier, applicable, expected, vector=None, tamper=None, neighbour=None):
+        outcomes = self.run(row, tier, vector, tamper)
+        legal = None
+        if neighbour is not None and self.legal(row, tier, neighbour[0]):
+            legal = dict(self.run(row, tier, *neighbour))
+            for reader, outcome in sorted(legal.items()):
+                if outcome != "resolved" and applicable(reader):
+                    MATRIX_FALLBACKS.append(["|".join((record, row["id"], tier, obligation, kind)), reader, outcome])
+                    legal[reader] = self.base(row, tier).get(reader)
+        self.record(record, obligation, kind, row, tier, applicable, set(expected), outcomes, legal)
+
+    def identity_members(self):
+        for row, tier in self.targets():
+            vector = self.vectors[row["id"]][tier]
+            rules = current_rules(row["id"])
+            spec = scoped_spec(rules.specs[row["admission"]], vector["record"].get("k") == "project")
+            owners = rules.owners.get(row["admission"], {})
+            for code in sorted(vector["record"]):
+                record = vector["record"]
+                without = {name: value for name, value in record.items() if name != code}
+                proved = restated(vector, record=without) if code in spec["conditional"] else None
+                legal = None
+                if proved is not None and self.legal(row, tier, proved):
+                    legal = (proved, None)
+                self.case("admitted identity member", code, "missing", row, tier, ALL_READERS, MISSING_MEMBER_CODES,
+                          tamper={"evidence": evidence_change(lambda e, code=code: e["map"].pop(code))}, neighbour=legal)
+                for kind, bad in MATRIX_TYPES:
+                    self.case("admitted identity member", code, kind, row, tier, ALL_READERS, {"non_scalar_member"},
+                              tamper={"evidence": evidence_change(lambda e, code=code, bad=bad: e["map"].update({code: bad}))})
+                domain = MEMBER_DOMAINS.get(code)
+                if domain is not None:
+                    other = [value for value in domain[0] if value != record[code]]
+                    legal = None
+                    if code == "ck" and other:
+                        legal = (dict(vector, record=dict(record, ck=other[0])), None)
+                    self.case("admitted identity member", code, "wrong owner", row, tier, ALL_READERS, {domain[1]},
+                              tamper={"evidence": evidence_change(lambda e, code=code: e["map"].update({code: MATRIX_UNOWNED}))}, neighbour=legal)
+                elif code in owners and not rules.member_valid(owners[code], MATRIX_UNOWNED):
+                    path, _, pointer = owners[code].partition("#")
+                    choices = [value for value in json_pointer(load_json(self.root, path), pointer).get("enum", []) if value != record[code]]
+                    legal = (dict(vector, record=dict(record, **{code: choices[0]})), None) if choices else None
+                    self.case("admitted identity member", code, "wrong owner", row, tier, ALL_READERS, {"member_owner_invalid"},
+                              tamper={"evidence": evidence_change(lambda e, code=code: e["map"].update({code: MATRIX_UNOWNED}))}, neighbour=legal)
+                self.case("admitted identity member", code, "duplicate", row, tier, ALL_READERS, {"duplicate_member"},
+                          tamper={"evidence": lambda data, code=code: with_duplicate(json.loads(data), ("map",), code, MATRIX_UNOWNED)})
+
+    def identity_subjects(self):
+        for row, tier in self.targets():
+            vector = self.vectors[row["id"]][tier]
+            subject = vector["subject"]
+            other = "rule.v1" if subject[0] == "effect.v1" else "effect.v1"
+            self.case("admitted identity subject", "root tag", "wrong owner", row, tier, ALL_READERS, {"subject_root_tag"},
+                      tamper={"evidence": subject_change([other] + copy.deepcopy(subject[1:]))})
+            self.case("admitted identity subject", "slots", "missing", row, tier, ALL_READERS, {"subject_shape"},
+                      tamper={"evidence": subject_change(copy.deepcopy(subject[:-1]))})
+            for kind, bad in MATRIX_TYPES:
+                self.case("admitted identity subject", "slot 1", kind, row, tier, ALL_READERS, {"tree_scalar", "subject_shape", "typed_shape",
+                                                                                              "non_text_leaf", "subject_type"},
+                          tamper={"evidence": subject_change([subject[0], bad] + copy.deepcopy(subject[2:]))})
+            for index, effect in enumerate(fields_effects(subject)):
+                for position, pair in enumerate(effect[3]):
+                    if not (isinstance(pair, list) and len(pair) == 2):
+                        continue
+                    moved = copy.deepcopy(subject)
+                    target = fields_effects(moved)[index]
+                    target[3].insert(position, [pair[0], ["s", MATRIX_UNOWNED]])
+                    self.case("admitted identity subject", "field " + str(pair[0]), "duplicate", row, tier, ALL_READERS,
+                              {"duplicate_field_name"}, tamper={"evidence": subject_change(moved)})
+            tuples = subject_root_tuples(subject)
+            if tuples:
+                moved = copy.deepcopy(subject)
+                moved[7][2].append(copy.deepcopy(tuples[0]))
+                self.case("admitted identity subject", "root tuples", "duplicate", row, tier, ALL_READERS, {"duplicate_root_tuple"},
+                          tamper={"evidence": subject_change(moved)})
+            target = subject[4] if subject[0] == "effect.v1" else None
+            if isinstance(target, list) and len(target) == 3 and target[0] in ("file", "directory") and target[1] is not None:
+                moved = copy.deepcopy(subject)
+                moved[4][1] = "root-not-in-set"
+                self.case("admitted identity subject", "target root", "crossed", row, tier, ALL_READERS, {"target_root_unbound"},
+                          tamper={"evidence": subject_change(moved)})
+
+    def evidence_records(self):
+        for row, tier in self.signatures():
+            vector = self.vectors[row["id"]][tier]
+            evidence = json.loads(evidence_object(self.inventory, row, tier_partition(row, tier)["scope"], vector)[1])
+            for member in EVIDENCE_MEMBERS:
+                self.case("evidence record", member, "missing", row, tier, ALL_READERS, {"evidence_shape"},
+                          tamper={"evidence": evidence_change(lambda e, member=member: e.pop(member))})
+                for kind, bad in MATRIX_TYPES:
+                    self.case("evidence record", member, kind, row, tier, ALL_READERS, {EVIDENCE_TYPE_CODES[member]},
+                              tamper={"evidence": evidence_change(lambda e, member=member, bad=bad: e.update({member: bad}))})
+                self.case("evidence record", member, "duplicate", row, tier, ALL_READERS, {"duplicate_member"},
+                          tamper={"evidence": lambda data, member=member: with_duplicate(json.loads(data), (), member, MATRIX_UNOWNED)})
+            other = next(name for name in sorted(self.rows) if name != row["id"] and registration_active(self.inventory, name))
+            self.case("evidence record", "registration", "wrong owner", row, tier, ALL_READERS, {"registration_mismatch"},
+                      tamper={"evidence": evidence_change(lambda e, other=other: e.update(registration=other))})
+            scope = "application" if evidence["partition"] != "application" else "project"
+            self.case("evidence record", "partition", "wrong owner", row, tier, ALL_READERS, {"registration_mismatch"},
+                      tamper={"evidence": evidence_change(lambda e, scope=scope: e.update(partition=scope))})
+            self.case("evidence record", "edition", "stale", row, tier, ALL_READERS, {"evidence_edition"},
+                      tamper={"evidence": evidence_change(lambda e: e.update(edition=e["edition"] + ".superseded"))})
+            donors = [name for name in self.vectors[row["id"]] if name != tier and
+                      tier_partition(row, name)["scope"] == tier_partition(row, tier)["scope"]]
+            if donors:
+                donor = self.vectors[row["id"]][donors[0]]
+                dfull = K.bind(donor["record"], donor["subject"])
+
+                def crossed(e, donor=donor, dfull=dfull):
+                    e.update(map=dfull, subject=donor["subject"], attestations=donor.get("attestations", []),
+                             applicability=vector_applicability(donor))
+                self.case("evidence record", "map, subject and proofs", "crossed", row, tier, lambda name: not OPERATION_READERS(name),
+                          {"key_map_mismatch", "owner_join_mismatch"}, tamper={"evidence": evidence_change(crossed)})
+                if any(OPERATION_READERS(name) for name in self.base(row, tier)):
+                    ddata = evidence_object(self.inventory, row, tier_partition(row, donors[0])["scope"], donor)[1]
+
+                    def swapped(stores, wrapper, ddata=ddata):
+                        stores["content"][wrapper["record"]["content_sha256"]] = ddata
+                    self.case("evidence record", "content under the wrapper's commitment", "crossed", row, tier, OPERATION_READERS,
+                              {"snapshot_content_mismatch"}, tamper={"stores": swapped})
+
+    def companion_joins(self):
+        for row, tier in self.signatures():
+            if not any(JOINED_READERS(name) for name in self.base(row, tier)):
+                continue
+            for part, members in (("owners", OWNER_JOIN_MEMBERS), ("snapshots", STORAGE_BINDING_MEMBERS)):
+                for member in members:
+                    code = OWNER_JOIN_CODES[member] if part == "owners" or member != "registration" else "storage_binding_invalid"
+
+                    def resealed_binding(joins, part=part, member=member, value=None, remove=False):
+                        holder = joins[part][(row["id"], tier)]
+                        if remove:
+                            holder.pop(member)
+                        else:
+                            holder[member] = value
+                        if part == "snapshots":
+                            joins["owners"][(row["id"], tier)]["snapshot_ref"] = K.H(stored_form(holder))
+                    codes = {code} | ({"snapshot_join_unresolved"} if (part, member) == ("snapshots", "evidence_ref") else set())
+                    self.case("companion join", part + "." + member, "missing", row, tier, JOINED_READERS, codes,
+                              tamper={"joins": lambda joins, f=resealed_binding: f(joins, remove=True)})
+                    for kind, bad in MATRIX_TYPES:
+                        self.case("companion join", part + "." + member, kind, row, tier, JOINED_READERS, codes,
+                                  tamper={"joins": lambda joins, f=resealed_binding, bad=bad: f(joins, value=bad)})
+            other = next(name for name in sorted(self.rows) if name != row["id"])
+            self.case("companion join", "owners.registration", "wrong owner", row, tier, JOINED_READERS, {"registration_mismatch"},
+                      tamper={"joins": lambda joins, other=other: joins["owners"][(row["id"], tier)].update(registration=other)})
+
+            def other_snapshot_record(joins):
+                holder = joins["snapshots"][(row["id"], tier)]
+                holder["record"] = next(name for name in SNAPSHOT_RECORD_KINDS if name != holder["record"])
+                joins["owners"][(row["id"], tier)]["snapshot_ref"] = K.H(stored_form(holder))
+            self.case("companion join", "snapshots.record", "wrong owner", row, tier, JOINED_READERS, {"partition_mismatch"},
+                      tamper={"joins": other_snapshot_record})
+            def superseded(joins):
+                holder = joins["snapshots"][(row["id"], tier)]
+                joins["owners"][(row["id"], tier)]["snapshot_ref"] = K.H(stored_form(dict(holder, evidence_ref="0" * 64)))
+            self.case("companion join", "owners.snapshot_ref", "stale", row, tier, JOINED_READERS, {"storage_binding_mismatch"},
+                      tamper={"joins": superseded})
+            self.case("companion join", "log", "duplicate", row, tier, JOINED_READERS, {"commit_order"},
+                      tamper={"joins": lambda joins: joins["log"].append(list(joins["log"][0]))})
+            donor = next(other for other in self.vectors[row["id"]] if other != tier)
+            dvector = self.vectors[row["id"]][donor]
+            dkey = K.key(K.bind(dvector["record"], dvector["subject"]))[2]
+            self.case("companion join", "owners.key", "crossed", row, tier, JOINED_READERS, {"key_map_mismatch"},
+                      tamper={"joins": lambda joins, dkey=dkey: joins["owners"][(row["id"], tier)].update(key=dkey)})
+
+    def activation(self):
+        for row, tier in self.signatures():
+            name = row["id"]
+            other = next(item for item in sorted(self.rows) if item != name)
+
+            def case(obligation, kind, change):
+                def apply(inventory):
+                    change(inventory["activation_log"])
+                    return inventory
+                self.case("registration activation", obligation, kind, row, tier, ALL_READERS, {"registration_inactive"},
+                          tamper={"inventory": apply})
+
+            def at(log):
+                return log.index(["storage_binding", name])
+
+            def drop_all(log):
+                log[:] = [entry for entry in log if entry[1:] != [name]]
+
+            def swap(log):
+                first, second = log.index(["companion", name]), at(log)
+                log[first], log[second] = log[second], log[first]
+            case("storage_binding event", "stale", lambda log: log.remove(["storage_binding", name]))
+            case("events", "missing", drop_all)
+            for kind, bad in MATRIX_TYPES:
+                case("storage_binding event", kind, lambda log, bad=bad: log.__setitem__(at(log), bad))
+            case("storage_binding event", "duplicate", lambda log: log.insert(at(log), ["storage_binding", name]))
+            case("storage_binding event", "wrong owner", lambda log: log.__setitem__(at(log), ["storage_binding", other]))
+            case("event order", "crossed", swap)
+
+    def operation_wrappers(self):
+        def valid(wrapper):
+            return not operation_errors(self.registry, self.family, wrapper)
+        for row, tier in self.signatures():
+            if not any(OPERATION_READERS(name) for name in self.base(row, tier)):
+                continue
+            vector = self.vectors[row["id"]][tier]
+            full, _, digest = evidence_object(self.inventory, row, "operation", vector)
+            wrapper = operation_snapshot(row, full, digest, owner_id(row["id"]), self.inventory)
+            for path in required_paths(valid, wrapper):
+                self.case("operation record", path_name(path), "missing", row, tier, OPERATION_READERS, {"snapshot_invalid"},
+                          tamper={"wrapper": lambda w, path=path: at_path(w, path, remove=True)})
+            for path in leaf_paths(wrapper):
+                for kind, changed in type_cases(valid, wrapper, path):
+                    self.case("operation record", path_name(path), kind, row, tier, OPERATION_READERS, {"snapshot_invalid"},
+                              tamper={"wrapper": lambda w, changed=changed: changed})
+            other = next(name for name in sorted(self.inventory["operation_owners"]) if name != row["id"])
+            for path, value, code in ((("schema_id",), MATRIX_UNOWNED, "snapshot_invalid"),
+                                      (("record", "registration"), other, "registration_mismatch"),
+                                      (("record", "owner_namespace"), "matrix.other", "key_mismatch")):
+                changed = at_path(wrapper, path, value)
+                self.case("operation record", path_name(path), "wrong owner", row, tier, OPERATION_READERS, {code, "snapshot_invalid"},
+                          tamper={"wrapper": lambda w, changed=changed: changed})
+            stale = copy.deepcopy(wrapper)
+            stale["record"]["source_revisions"][0]["schema_id"] = self.inventory["edition"] + ".superseded"
+            self.case("operation record", "record/source_revisions/schema_id", "stale", row, tier, OPERATION_READERS, {"evidence_ref_unbound"},
+                      tamper={"wrapper": lambda w, stale=stale: stale})
+            self.case("operation record", "project_id", "duplicate", row, tier, OPERATION_READERS, {"duplicate_member"},
+                      tamper={"wrapper": lambda w: with_duplicate(w, (), "project_id", MATRIX_UNOWNED)})
+
+            def second(stores, original):
+                twin = copy.deepcopy(original)
+                twin["record"]["snapshot_id"] = "PSO-twin"
+                stores["project"][operation_key(twin)] = K.stored_bytes(twin)
+            self.case("operation record", "owner_operation_id", "duplicate", row, tier, OWNER_ID_READERS, {"snapshot_ambiguous"},
+                      tamper={"stores": second})
+            for path in (("record", "thread_id"), ("record", "run_id")):
+                if read_path(wrapper, path) is None:
+                    continue
+                changed = at_path(wrapper, path, read_path(wrapper, path) + "-other")
+                self.case("operation record", path_name(path), "crossed", row, tier, OPERATION_READERS, {"owner_join_mismatch"},
+                          tamper={"wrapper": lambda w, changed=changed: changed})
+
+    def owner_joins(self):
+        for name, declared in sorted(self.inventory["operation_owners"].items()):
+            row = self.rows[name]
+            if not registration_active(self.inventory, name):
+                continue
+            for join in registered_joins(declared):
+                vector = join_vector(self.vectors[name]["operation.readable"], join)
+                tier = "operation.readable"
+                reader = "operation read by owner join" + (" when " + join["when"] if "when" in join else "")
+                only = (lambda reader: lambda name: name == reader)(reader)
+                obligation = join_field_name(join) + (" (" + join["when"] + ")" if "when" in join else "") + (
+                    " action " + join["action"] if "action" in join else "")
+                legal = self.run(row, tier, vector)
+                validator = join_validator(self.registry, join, "record")
+                field = tuple(part.replace("~1", "/").replace("~0", "~") for part in join["field"].strip("/").split("/"))
+
+                def run(change, expected, kind, item, legal=legal, vector=vector, row=row, tier=tier, only=only, obligation=obligation, join=join):
+                    outcomes = self.run(row, tier, vector, {"join": lambda used, record, full: change(used, record, full) if used == join else record})
+                    self.record("owner join record", obligation + " " + item, kind, row, tier, only, set(expected), outcomes, legal)
+                run(lambda join, record, full, field=field: at_path(record, field, remove=True), {"owner_record_invalid"}, "missing", "field")
+                run(lambda join, record, full: json_pointer(record, join["field"]), {"owner_record_invalid", "owner_join_invalid"}, "missing",
+                    "complete owner record")
+                foreign = next(((other, item) for other, other_declared in sorted(self.inventory["operation_owners"].items())
+                                for item in registered_joins(other_declared) if item.get("record") != join.get("record")), None)
+                if foreign is not None:
+                    fvector = join_vector(self.vectors[foreign[0]]["operation.readable"], foreign[1])
+                    ffull = K.bind(fvector["record"], fvector["subject"])
+                    frecord = owner_join_record(foreign[1], owner_id(foreign[0]), ffull, K.key(ffull)[2], ffull["s"])
+                    run(lambda join, record, full, frecord=frecord: copy.deepcopy(frecord), {"owner_record_invalid", "owner_join_mismatch"},
+                        "wrong owner", "record of " + foreign[0] + " " + join_field_name(foreign[1]))
+                for kind, bad in MATRIX_TYPES:
+                    run(lambda join, record, full, field=field, bad=bad: at_path(record, field, bad), {"owner_record_invalid"}, kind, "field")
+                for part, pointer in bound_pointers(join):
+                    def crossed(join, record, full, pointer=pointer):
+                        return crossed_record(self.registry, join, record, pointer, json_pointer(record, pointer), full)[0]
+                    run(crossed, {"owner_join_mismatch", "owner_record_invalid"}, "crossed", part + " " + pointer)
+                for first, second in sorted(join.get("record_binds", {}).items()):
+                    def unbound(join, record, full, first=first):
+                        current = json_pointer(record, first)
+                        variants = []
+                        for value in crossing_values(current):
+                            changed = copy.deepcopy(record)
+                            set_pointer(changed, first, value)
+                            variants.append(changed)
+                        return next((item for item in variants if validator.is_valid(item)), variants[0])
+                    run(unbound, {"owner_record_inconsistent", "owner_record_invalid"}, "crossed", "record bind " + first)
+                if "states" in join:
+                    pointer, allowed = next(iter(join["states"].items()))
+                    for state in STATE_CANDIDATES:
+                        if state in allowed:
+                            continue
+                        def staled(join, record, full, pointer=pointer, state=state):
+                            changed = copy.deepcopy(record)
+                            set_pointer(changed, pointer, state)
+                            return changed
+                        probe = staled(join, owner_join_record(join, owner_id(name), K.bind(vector["record"], vector["subject"]),
+                                                               K.key(K.bind(vector["record"], vector["subject"]))[2], vector["record"]["s"]), None)
+                        if validator.is_valid(probe):
+                            run(staled, {"owner_record_state"}, "stale", "state " + state)
+                if "receipt" in join:
+                    pointer = join["receipt"]
+
+                    def no_receipt(stores, join, record):
+                        stores["receipts"] = {}
+                        return stores
+                    outcomes = self.run(row, tier, vector, {"receipt": no_receipt})
+                    self.record("owner join record", obligation + " receipt", "missing", row, tier, only, {"override_receipt_missing"}, outcomes, legal)
+                    for member in sorted(join["receipt_binds"]):
+                        for kind, bad in MATRIX_TYPES:
+                            def typed_receipt(stores, join, record, member=member, bad=bad):
+                                receipt = stores["receipts"][json_pointer(record, join["receipt"])]
+                                receipt[member] = bad
+                                return stores
+                            outcomes = self.run(row, tier, vector, {"receipt": typed_receipt})
+                            self.record("owner join record", obligation + " receipt " + member, kind, row, tier, only,
+                                        {"override_receipt_invalid"}, outcomes, legal)
+
+                        def crossed_receipt(stores, join, record, member=member):
+                            receipt = stores["receipts"][json_pointer(record, join["receipt"])]
+                            receipt[member] = receipt[member] + "-other" if isinstance(receipt[member], str) else MATRIX_UNOWNED
+                            return stores
+                        outcomes = self.run(row, tier, vector, {"receipt": crossed_receipt})
+                        self.record("owner join record", obligation + " receipt " + member, "crossed", row, tier, only,
+                                    {"override_receipt_mismatch", "override_receipt_invalid"}, outcomes, legal)
+
+    def plugin_invocations(self):
+        for row, tier in self.targets():
+            if not any(PLUGIN_READERS(name) for name in self.base(row, tier)):
+                continue
+            for member in INVOCATION_MEMBERS:
+                self.case("plugin invocation", member, "missing", row, tier, PLUGIN_READERS, {"invocation_invalid"},
+                          tamper={"invocation": lambda e, member=member: {k: v for k, v in e.items() if k != member}})
+                for kind, bad in MATRIX_TYPES:
+                    self.case("plugin invocation", member, kind, row, tier, PLUGIN_READERS, {"invocation_invalid"},
+                              tamper={"invocation": lambda e, member=member, bad=bad: dict(e, **{member: bad})})
+            for member in ("plugin_id", "tool_name"):
+                self.case("plugin invocation", member, "crossed", row, tier, PLUGIN_READERS, {"invocation_mismatch"},
+                          tamper={"invocation": lambda e, member=member: dict(e, **{member: e[member] + "-other"})})
+            other = next(name for name in sorted(self.inventory["operation_owners"]) if name != row["id"])
+            self.case("plugin invocation", "invocation_id", "wrong owner", row, tier, PLUGIN_READERS, {"snapshot_missing"},
+                      tamper={"invocation": lambda e, other=other: dict(e, invocation_id=owner_id(other))})
+            self.case("plugin invocation", "invocation_id", "stale", row, tier, PLUGIN_READERS, {"snapshot_missing"},
+                      tamper={"invocation": lambda e: dict(e, invocation_id=e["invocation_id"] + "-superseded")})
+
+    def node_snapshots(self):
+        uri, pointer = SNAPSHOT_SCHEMAS["permission_snapshot_record.v1"]
+
+        def valid(snapshot):
+            return not owner_errors(self.registry, uri, pointer, snapshot)
+        for row, tier in self.signatures():
+            if not any(COPY_READERS(name) for name in self.base(row, tier)):
+                continue
+            vector = self.vectors[row["id"]][tier]
+            full, _, digest = evidence_object(self.inventory, row, "project", vector)
+            snapshot = project_snapshot(full, digest, K.key(full)[2], node_id=full["n"], subject=vector["subject"])
+            for path in required_paths(valid, snapshot):
+                self.case("node snapshot record", path_name(path), "missing", row, tier, COPY_READERS, {"snapshot_invalid"},
+                          tamper={"snapshot": lambda s, path=path: at_path(s, path, remove=True)})
+            for path in leaf_paths(snapshot):
+                for kind, changed in type_cases(valid, snapshot, path):
+                    self.case("node snapshot record", path_name(path), kind, row, tier, COPY_READERS, {"snapshot_invalid"},
+                              tamper={"snapshot": lambda s, changed=changed: changed})
+            self.case("node snapshot record", "schema_id", "wrong owner", row, tier, COPY_READERS, {"snapshot_invalid"},
+                      tamper={"snapshot": lambda s: dict(s, schema_id=MATRIX_UNOWNED)})
+            self.case("node snapshot record", "integrity_sha256", "stale", row, tier, COPY_READERS, {"snapshot_integrity_mismatch"},
+                      tamper={"snapshot": lambda s: dict(s, captured_at_utc="2026-11-05T12:00:00Z")})
+
+            def other_attempt(custody, current):
+                custody["events"][current["source_event_ref"]]["attempt_id"] = "A2"
+            self.case("node snapshot record", "source_event_ref lineage", "stale", row, tier, COPY_READERS, {"snapshot_lineage_mismatch"},
+                      tamper={"custody": other_attempt})
+
+            def second_copy(custody, current):
+                custody["snapshots"][snapshot_store_key(current)] = K.stored_bytes(resealed(current, captured_at_utc="2026-11-05T12:00:00Z"))
+            self.case("node snapshot record", "custody copy", "duplicate", row, tier, COPY_READERS, {"snapshot_copy_mismatch"},
+                      tamper={"custody": second_copy})
+            crossings = [((field,), "snapshot_identity_mismatch") for field, _ in SNAPSHOT_IDENTITY]
+            crossings += [(((container,) if container else ()) + (field,), "snapshot_context_mismatch") for container, field, _ in SNAPSHOT_DIMENSIONS]
+            crossings += [(("runtime_identity_context", field), "snapshot_context_mismatch") for field, member in SNAPSHOT_PLATFORMS if member in full]
+            crossings += [(("approval_scope_key",), "copy_mismatch")]
+            donor = next(self.vectors[row["id"]][other] for other in self.vectors[row["id"]] if other != tier)
+            donor_key = K.key(K.bind(donor["record"], donor["subject"]))[2]
+            for path, code in crossings:
+                current = read_path(snapshot, path)
+                candidates = [value for value in (donor_key, "matrix-other", "local", "remote", "required", "none", "not_applicable")
+                              if not same_values((value,), (current,))]
+                changed = next((at_path(snapshot, path, value) for value in candidates if valid(at_path(snapshot, path, value))), None)
+                if changed is None:
+                    continue
+                self.case("node snapshot record", path_name(path), "crossed", row, tier, COPY_READERS,
+                          {code, "snapshot_lineage_mismatch"} if path[0] in SNAPSHOT_LINEAGE else {code},
+                          tamper={"snapshot": lambda s, changed=changed: resealed(changed)})
+            for container, field in SNAPSHOT_UNPROJECTED:
+                path = ((container,) if container else ()) + (field,)
+                self.case("node snapshot record", path_name(path), "wrong owner", row, tier, COPY_READERS, {"snapshot_context_unverified"},
+                          tamper={"snapshot": lambda s, path=path: resealed(at_path(s, path, "matrix-unprojected"))})
+
+    def executor_units(self):
+        def valid_context(context):
+            return not owner_errors(self.registry, EXECUTOR_SCHEMA, "", context)
+        uri, pointer = SNAPSHOT_SCHEMAS["permission_snapshot_record.application.v1"]
+
+        def valid_snapshot(snapshot):
+            return not owner_errors(self.registry, uri, pointer, snapshot)
+        for row, tier in self.targets():
+            if not any(EXECUTOR_READERS(name) for name in self.base(row, tier)):
+                continue
+            vector = self.vectors[row["id"]][tier]
+            full, _, digest = evidence_object(self.inventory, row, tier_partition(row, tier)["scope"], vector)
+            context = executor_context(self.root, full, K.key(full)[2], "PSA1")
+            snapshot = application_snapshot(full, digest, "PSA1", "T-admitting")
+            for path in required_paths(valid_context, context):
+                self.case("Executor unit context", path_name(path), "missing", row, tier, EXECUTOR_READERS, {"owner_record_invalid"},
+                          tamper={"context": lambda c, path=path: at_path(c, path, remove=True)})
+            for path in leaf_paths(context):
+                for kind, changed in type_cases(valid_context, context, path):
+                    self.case("Executor unit context", path_name(path), kind, row, tier, EXECUTOR_READERS, {"owner_record_invalid"},
+                              tamper={"context": lambda c, changed=changed: changed})
+            self.case("Executor unit context", "run_id", "duplicate", row, tier, EXECUTOR_READERS, {"duplicate_member"},
+                      tamper={"context": lambda c: with_duplicate(c, (), "run_id", MATRIX_UNOWNED)})
+            for field in ("run_id", "node_id", "attempt_id"):
+                self.case("Executor unit context", field, "crossed", row, tier, EXECUTOR_READERS, {"admission_mismatch"},
+                          tamper={"context": lambda c, field=field: dict(c, **{field: c[field] + "-other"})})
+            for path, code in ((("execution_role",), "owner_join_mismatch"), (("operational_identity", "identity_id"), "owner_join_mismatch"),
+                               (("thread_id",), "applicability_mismatch")):
+                current = context.get(path[0]) if len(path) == 1 else read_path(context, path)
+                options = [value for value in ("node_worker", "controller", "reviewer", "matrix-other", "T-other") if value != current]
+                changed = next((at_path(context, path, value) for value in options if valid_context(at_path(context, path, value))), None)
+                if changed is not None:
+                    self.case("Executor unit context", path_name(path), "crossed", row, tier, EXECUTOR_READERS, {code},
+                              tamper={"context": lambda c, changed=changed: changed})
+            self.case("Executor unit context", "project_id", "wrong owner", row, tier, EXECUTOR_READERS, {"project_linked_unit", "owner_record_invalid"},
+                      tamper={"context": lambda c: dict(c, project_id="P")})
+            self.case("Executor unit context", "permission_snapshot_id", "stale", row, tier, EXECUTOR_READERS, {"scope_unselected"},
+                      tamper={"context": lambda c: dict(c, permission_snapshot_id="PSA0")})
+            for path in leaf_paths(snapshot):
+                for kind, changed in type_cases(valid_snapshot, snapshot, path):
+                    self.case("Executor application snapshot", path_name(path), kind, row, tier, EXECUTOR_READERS,
+                              {"snapshot_invalid", "scope_unselected", "snapshot_key_mismatch"},
+                              tamper={"application_snapshot": lambda s, changed=changed: changed})
+            self.case("Executor application snapshot", "record/source_revisions/owner_ref", "wrong owner", row, tier, EXECUTOR_READERS,
+                      {"evidence_ref_unbound"}, tamper={"application_snapshot": lambda s: at_path(s, ("record", "source_revisions", 0, "owner_ref"),
+                                                                                                    "AS-EC-01")})
+            for field in ("run_id", "node_id"):
+                self.case("Executor unit admission", field, "crossed", row, tier, EXECUTOR_READERS, {"admission_mismatch"},
+                          tamper={"admission": lambda a, field=field: dict(a, **{field: a[field] + "-other"})})
+            self.case("Executor unit admission", "attempt_id", "stale", row, tier, EXECUTOR_READERS, {"admission_mismatch"},
+                      tamper={"admission": lambda a: dict(a, attempt_id=a["attempt_id"] + "-superseded")})
+            self.case("Executor unit admission", "execution_unit_id", "wrong owner", row, tier, EXECUTOR_READERS, {"unit_missing"},
+                      tamper={"admission": lambda a: dict(a, execution_unit_id="unit-other")})
+            for path in required_paths(valid_snapshot, snapshot):
+                self.case("Executor application snapshot", path_name(path), "missing", row, tier, EXECUTOR_READERS,
+                          {"snapshot_invalid", "scope_unselected", "snapshot_key_mismatch"},
+                          tamper={"application_snapshot": lambda s, path=path: at_path(s, path, remove=True)})
+            self.case("Executor application snapshot", "record/content_sha256", "stale", row, tier, EXECUTOR_READERS, {"snapshot_content_mismatch"},
+                      tamper={"application_snapshot": lambda s: at_path(s, ("record", "content_sha256"), "0" * 64)})
+            self.case("Executor application snapshot", "record/run_id", "crossed", row, tier, EXECUTOR_READERS, {"owner_join_mismatch"},
+                      tamper={"application_snapshot": lambda s: at_path(s, ("record", "run_id"), s["record"]["run_id"] + "-other")})
+            self.case("Executor application snapshot", "storage_instance_id", "duplicate", row, tier, EXECUTOR_READERS, {"duplicate_member"},
+                      tamper={"application_snapshot": lambda s: with_duplicate(s, (), "storage_instance_id", MATRIX_UNOWNED)})
+            for kind, bad in MATRIX_TYPES:
+                self.case("Executor unit admission", "execution_unit_id", kind, row, tier, EXECUTOR_READERS, {"unit_missing"},
+                          tamper={"admission": lambda a, bad=bad: dict(a, execution_unit_id=bad)})
+            self.case("Executor unit admission", "execution_unit_id", "missing", row, tier, EXECUTOR_READERS, {"unit_missing"},
+                      tamper={"admission": lambda a: {k: v for k, v in a.items() if k != "execution_unit_id"}})
+
+    def chat_asks(self):
+        row = self.rows[SESSION_REGISTRATION]
+        uri = CHAT_PROJECT_SCHEMA
+
+        def valid(wrapper):
+            return not owner_errors(self.registry, uri, "/$defs/ChatToolApprovalStorageProjectV1", wrapper)
+        for tier in ("operation.readable",):
+            vector = self.vectors[row["id"]][tier]
+            full, data, digest = evidence_object(self.inventory, row, "operation", vector)
+            wrapper = chat_ask_record(full, digest)
+            base_stores = {"project": {}, "application": {}, "content": {digest: data}}
+            key = commit_chat_ask(base_stores, wrapper, full, vector["subject"])
+
+            def outcomes(change=None, use_key=key, change_stores=None):
+                stores = copy.deepcopy(base_stores)
+                if change is not None:
+                    stores["project"][key] = stored_form(change(copy.deepcopy(wrapper)))
+                if change_stores is not None:
+                    change_stores(stores)
+                return {"chat ask read": route_outcome(lambda: recover_chat_ask(self.registry, self.inventory, stores, row, tier, use_key))}
+            legal = outcomes()
+            only = applies_to("chat ask read")
+
+            def case(obligation, kind, expected, **arguments):
+                self.record("chat ask record", obligation, kind, row, tier, only, set(expected), outcomes(**arguments), legal)
+            for path in required_paths(valid, wrapper):
+                case(path_name(path), "missing", {"owner_record_invalid"}, change=lambda w, path=path: at_path(w, path, remove=True))
+            for path in leaf_paths(wrapper):
+                for kind, changed in type_cases(valid, wrapper, path):
+                    case(path_name(path), kind, {"owner_record_invalid"}, change=lambda w, changed=changed: changed)
+            case("project_id", "duplicate", {"duplicate_member"}, change=lambda w: with_duplicate(w, (), "project_id", MATRIX_UNOWNED))
+            for path, code in ((("record", "thread_id"), "key_mismatch"), (("record", "run_id"), "owner_join_mismatch"),
+                               (("record", "tool_id"), "owner_join_mismatch")):
+                case(path_name(path), "crossed", {code, "key_mismatch", "owner_join_mismatch"},
+                     change=lambda w, path=path: at_path(w, path, read_path(w, path) + "-other"))
+            case("record/request_source_ref", "wrong owner", {"evidence_ref_unbound"},
+                 change=lambda w: at_path(w, ("record", "request_source_ref"), "other:" + digest))
+            case("key", "missing", {"key_invalid"}, use_key=None)
+            for kind, bad in MATRIX_TYPES:
+                case("key", kind, {"key_invalid"}, use_key=bad)
+            case("key", "wrong owner", {"key_invalid"}, use_key=[])
+
+            def unsettled(stores):
+                for name in list(stores["project"]):
+                    if name.startswith(REQUEST_JOURNAL):
+                        journal = json.loads(stores["project"][name])
+                        journal["state"] = "pending"
+                        stores["project"][name] = K.stored_bytes(journal)
+            case("request original state", "stale", {"request_original_invalid", "request_original_unsettled"}, change_stores=unsettled)
+
+    def sessions(self, fx):
+        p, _, _, records, s1, _, _ = base_inputs(fx)
+        e1 = records["e1"]
+        vectors = fx["vectors"]["expected"]
+        row = self.rows[SESSION_REGISTRATION]
+        tier = "session"
+        captured = {}
+        session_outcome({}, e1, s1, p, vectors, tamper=lambda store, grant, fresh: captured.update(grant=copy.deepcopy(grant),
+                                                                                                    fresh=copy.deepcopy(fresh)))
+
+        def outcomes(change=None):
+            held = {}
+
+            def apply(store, grant, fresh):
+                if change is not None:
+                    change(store, grant, fresh)
+                held["parts"] = copy.deepcopy((store, grant, fresh))
+            out = {"session_outcome": session_outcome({}, e1, s1, p, vectors, tamper=apply)}
+            out["reuse"] = route_outcome(lambda: reuse(*held["parts"]))
+            return {name: "resolved" if outcome == "reuse" else outcome for name, outcome in out.items()}
+        legal = outcomes()
+        both = applies_to("session_outcome", "reuse")
+
+        def case(obligation, kind, expected, change):
+            self.record("session grant and request", obligation, kind, row, tier, both, set(expected), outcomes(change), legal)
+        for side, members in (("grant", GRANT_MEMBERS), ("fresh", FRESH_MEMBERS)):
+            for member in members:
+                expected = {"fresh_key_missing"} if (side, member) == ("fresh", "key") else {"session_request_invalid"}
+
+                def drop(store, grant, fresh, side=side, member=member):
+                    (grant if side == "grant" else fresh).pop(member)
+                case(side + "." + member, "missing", expected, drop)
+                for kind, bad in wrong_types(captured[side].get(member)):
+                    typed = {"level": {"level_invalid"}, "epoch": {"chat_unauthenticated"}}.get(member, {"session_request_invalid"})
+
+                    def retype(store, grant, fresh, side=side, member=member, bad=bad):
+                        (grant if side == "grant" else fresh)[member] = bad
+                    case(side + "." + member, kind, typed, retype)
+        for member in SESSION_ROW_MEMBERS:
+            def drop_row(store, grant, fresh, member=member):
+                store["g"].pop(member)
+            case("custody row." + member, "missing", {"custody_invalid"}, drop_row)
+        case("custody row.owner", "wrong owner", {"wrong_owner"}, lambda store, grant, fresh: store["g"].update(owner="Storage"))
+
+        def stale_epoch(store, grant, fresh):
+            fresh["epoch"] = 2
+            store["f"]["epoch"] = 2
+            store["f"]["digest"] = evidence_digest(store["f"])
+        case("epoch", "stale", {"restart"}, stale_epoch)
+        case("live", "stale", {"session_ended"}, lambda store, grant, fresh: grant.update(live=False))
+        for member, code in (("target_ref", "target_mismatch"), ("lease", "lease_drift"), ("lineage", "retry_drift")):
+            case("fresh." + member, "crossed", {code}, lambda store, grant, fresh, member=member: fresh.update({member: fresh[member] + "-other"}))
+
+        def other_chat(store, grant, fresh):
+            store["f"]["chat"] = "chat-other"
+            store["f"]["digest"] = evidence_digest(store["f"])
+        case("custody row.chat", "crossed", {"chat_unauthenticated"}, other_chat)
+        case("level", "wrong owner", {"once_not_reusable"}, lambda store, grant, fresh: grant.update(level="once"))
+
+    def web_sessions(self, fx):
+        web = OWNER_RULES["current"].web
+        site, org = fx["web"]["hosts"][:2]
+        grant = web.invocation("batch_webextract", "R1", [site, org], "/start")
+        declaration = web.declaration_for(grant, web.follow_on["batch_webextract"])
+        follow = web.invocation("webextract", "R1", [site], "/next")
+        current = {"chat": "chat-1", "epoch": 1, "run": "R1", "lifetime": "life-1", "surface": "assistant_chat"}
+        row = self.rows[WEB_GRANT_REGISTRATION]
+        tier = "session"
+
+        def outcomes(change=None):
+            session = web.issue(grant, declaration)
+            now = copy.deepcopy(current)
+            if change is not None:
+                change(session, now)
+            try:
+                result = web.coverage(session, now, follow, K.key(follow[0])[2])
+            except (KeyError, TypeError, AttributeError, ValueError, IndexError) as error:
+                result = "unhandled " + type(error).__name__
+            return {"Web coverage": "resolved" if result == "covered" else result}
+        legal = outcomes()
+        only = applies_to("Web coverage")
+
+        def case(obligation, kind, expected, change):
+            self.record("Web live session", obligation, kind, row, tier, only, set(expected), outcomes(change), legal)
+
+        def reissued(session, change):
+            binding = json.loads(session["store"][session["live"]["issuance"]])
+            data = change(binding)
+            data = data if isinstance(data, bytes) else K.stored_bytes(data)
+            session["store"] = {K.H(data): data}
+            session["live"]["issuance"] = K.H(data)
+        live_codes = {"live": "live_invalid", "issuance": "live_invalid", "declaration": "declaration_drift"}
+        for member in LIVE_MEMBERS:
+            case("live." + member, "missing", {"live_invalid"}, lambda s, c, member=member: s["live"].pop(member))
+            for kind, bad in wrong_types(web.issue(grant, declaration)["live"].get(member)):
+                case("live." + member, kind, {live_codes.get(member, "issuance_session_mismatch")},
+                     lambda s, c, member=member, bad=bad: s["live"].update({member: bad}))
+        for member in ISSUANCE_MEMBERS:
+            case("issuance." + member, "missing", {"issuance_invalid"},
+                 lambda s, c, member=member: reissued(s, lambda b: {k: v for k, v in b.items() if k != member}))
+            case("issuance." + member, "duplicate", {"duplicate_member"},
+                 lambda s, c, member=member: reissued(s, lambda b: with_duplicate(b, (), member, MATRIX_UNOWNED)))
+        case("issuance.registration", "wrong owner", {"issuance_invalid"},
+             lambda s, c: reissued(s, lambda b: dict(b, registration=WEB_FOLLOW_REGISTRATION)))
+        for member in ("chat", "epoch", "run"):
+            case("current." + member, "missing", {"current_context_invalid"}, lambda s, c, member=member: c.pop(member))
+        for kind, bad in MATRIX_TYPES:
+            case("current.chat", kind, {"current_context_invalid"}, lambda s, c, bad=bad: c.update(chat=bad))
+        case("epoch", "stale", {"restart"}, lambda s, c: c.update(epoch=2))
+        case("live.declaration", "crossed", {"declaration_drift"},
+             lambda s, c: s["live"].update(declaration=dict(s["live"]["declaration"], tiers=["always_allowed", "session_granted"])))
+        case("approvals", "crossed", {"declaration_unapproved"}, lambda s, c: s["approvals"].update({k: "0" * 64 for k in s["approvals"]}))
+
+    def declarations(self, fx):
+        web = OWNER_RULES["current"].web
+        row = self.rows[WEB_GRANT_REGISTRATION]
+        tier = "operation.readable"
+        vector = self.vectors[row["id"]][tier]
+        partition = tier_partition(row, tier)
+        full, data, digest = evidence_object(self.inventory, row, partition["scope"], vector)
+        joins = recovered_joins(row["id"], tier, partition["scope"], partition["snapshot"], data, digest, K.key(full)[2])
+        inv = (full, vector["subject"], K.H(K.J(vector["subject"][4])))
+        issued = web.declaration_for(inv, web.follow_on[full["to"]])
+
+        def outcomes(change=None, approval=None):
+            durable = {"declarations": {}, "approvals": {}}
+            stored = issued if change is None else change(copy.deepcopy(issued))
+            raw = stored if isinstance(stored, bytes) else K.stored_bytes(stored)
+            scope_ref = K.H(raw)
+            durable["declarations"][scope_ref] = raw
+            entry = {"grant_key": K.key(full)[2], "grant_ref": digest, "edition": self.inventory["edition"], "scope_ref": scope_ref}
+            if approval is not None:
+                approval(entry)
+            durable["approvals"][approval_id(K.key(full)[2], digest, self.inventory["edition"], scope_ref)] = entry
+            return {"session declaration recovery": route_outcome(lambda: recover_session_declaration(self.inventory, web, joins, row, tier, durable,
+                                                                                                      scope_ref))}
+        legal = outcomes()
+        only = applies_to("session declaration recovery")
+
+        def case(obligation, kind, expected, **arguments):
+            self.record("Web declaration", obligation, kind, row, tier, only, set(expected), outcomes(**arguments), legal)
+        for member in Web.DECLARATION_MEMBERS:
+            case(member, "missing", {"fresh_approval_required"}, change=lambda d, member=member: {k: v for k, v in d.items() if k != member})
+            for kind, bad in MATRIX_TYPES:
+                case(member, kind, {"fresh_approval_required"}, change=lambda d, member=member, bad=bad: dict(d, **{member: bad}))
+            case(member, "duplicate", {"duplicate_member"}, change=lambda d, member=member: with_duplicate(d, (), member, MATRIX_UNOWNED))
+        case("tool", "wrong owner", {"fresh_approval_required"}, change=lambda d: dict(d, tool="webmap"))
+        case("approval.edition", "stale", {"fresh_approval_required"}, approval=lambda a: a.update(edition=a["edition"] + ".superseded"))
+        case("approval.grant_key", "crossed", {"fresh_approval_required"}, approval=lambda a: a.update(grant_key=a["grant_key"] + "x"))
+
+    def policies(self):
+        rule = {"id": "d", "order": 0, "action": "deny", "namespace": ["tools"], "selector": "edit",
+                "scope": {"level": "computer", "computer_kind": "server", "computer_id": "X", "roots": {"set_revision": "11", "tuples": []}}}
+        context = {"computer_kind": "server", "computer_id": "X", "roots": {"set_revision": "11", "tuples": []}}
+        invocation = {"namespace": "tools", "name": "edit"}
+        row = {"id": "policy"}
+        tier = "rule"
+
+        def outcomes(scope_change=None, context_change=None):
+            rules = [copy.deepcopy(rule)]
+            now = copy.deepcopy(context)
+            if scope_change is not None:
+                scope_change(rules[0]["scope"])
+            if context_change is not None:
+                context_change(now)
+            decided = Policy(rules, defaults={"edit": "allow"}).decide(now, invocation)
+            try:
+                matched = match_set(rules, now, invocation)
+                cold = "resolved" if matched == [0] else json.dumps(matched)
+            except K.Refused as error:
+                cold = error.code
+            return {"live policy decision": "resolved" if decided["decision"] == "deny" and decided["layer"] == "computer" else
+                    decided["decision"] + ":" + decided["layer"], "cold policy match": cold}
+        legal = outcomes()
+        both = applies_to("live policy decision", "cold policy match")
+        unverified = {"deny:unverified_roots", "root_versioning_unverified", "scope_evidence_missing"}
+
+        def case(obligation, kind, expected, **arguments):
+            self.record("policy scope", obligation, kind, row, tier, both, set(expected), outcomes(**arguments), legal)
+        for field in ("computer_kind", "computer_id", "roots"):
+            if field != "roots":
+                case("scope." + field, "missing", unverified, scope_change=lambda s, field=field: s.pop(field))
+            for kind, bad in MATRIX_TYPES:
+                case("scope." + field, kind, unverified, scope_change=lambda s, field=field, bad=bad: s.update({field: bad}))
+            case("context." + field, "missing", unverified, context_change=lambda c, field=field: c.pop(field))
+            for kind, bad in MATRIX_TYPES:
+                case("context." + field, kind, unverified, context_change=lambda c, field=field, bad=bad: c.update({field: bad}))
+        case("scope.roots", "missing", unverified, scope_change=lambda s: s.update(roots=None), context_change=lambda c: c.update(roots=None))
+        case("scope.computer_kind", "wrong owner", unverified, scope_change=lambda s: s.update(computer_kind="invalid"))
+        case("context.computer_kind", "wrong owner", unverified, context_change=lambda c: c.update(computer_kind="invalid"))
+        case("scope.roots.versioning", "stale", unverified, scope_change=lambda s: s["roots"].update(versioning="v-old"))
+        case("everywhere scope.roots", "wrong owner", unverified,
+             scope_change=lambda s: (s.clear(), s.update(level="everywhere", roots={"set_revision": "11", "tuples": []})))
+        case("context.computer_id", "crossed", {"allow:default", "[]"},
+             context_change=lambda c: c.update(computer_id="Y"))
+
+    def identity_projections(self):
+        donors = {}
+        for _, tiers in sorted(self.vectors.items()):
+            for _, vector in sorted(tiers.items()):
+                for code in ("f", "to", "ro", "h"):
+                    value = vector["record"].get(code)
+                    if isinstance(value, str) and value not in donors.setdefault(code, []):
+                        donors[code].append(value)
+        for row, tier in self.targets():
+            vector = self.vectors[row["id"]][tier]
+            subject = vector["subject"]
+            target = subject[4] if subject[0] == "effect.v1" else None
+            domain = target[0] if isinstance(target, list) and target else None
+            bound = ["f"]
+            if recipe_class(row) == "tool" and domain in ("process", "file", "directory"):
+                bound.append("to")
+            if domain == "executor.unit":
+                bound.append("ro")
+            if domain == "host":
+                bound.append("h")
+            expected = {OwnerRules.WEB_INVOCATION: {"admission_invalid"}, OwnerRules.WEB_GRANT: {"grant_invalid"}}.get(row["context"],
+                                                                                                                {"projection_mismatch"})
+            for code in bound:
+                current = vector["record"].get(code)
+                value = next((item for item in donors.get(code, []) if item != current), None)
+                if current is None or value is None:
+                    continue
+                self.case("admitted identity member", code, "crossed", row, tier, ALL_READERS, expected,
+                          tamper={"evidence": evidence_change(lambda e, code=code, value=value: e["map"].update({code: value}))})
+            other = next(item["subject"] for _, tiers in sorted(self.vectors.items()) for item in tiers.values() if item["subject"] != subject)
+            self.case("admitted identity member", "sh", "crossed", row, tier, ALL_READERS, {"subject_mismatch"},
+                      tamper={"evidence": evidence_change(lambda e, other=other: e["map"].update(sh=subject_digest(other)))})
+
+    def identity_roots(self):
+        for row, tier in self.targets():
+            vector = self.vectors[row["id"]][tier]
+            subject = vector["subject"]
+            index = 7 if subject[0] == "effect.v1" else 6
+            frame = subject[index]
+            if isinstance(frame, list) and len(frame) == 3:
+                moved = copy.deepcopy(subject)
+                moved[index][0] = "different"
+                self.case("admitted identity subject", "root frame tag", "wrong owner", row, tier, ALL_READERS, {"root_frame_shape"},
+                          tamper={"evidence": subject_change(moved)})
+                tuples = frame[2] if isinstance(frame[2], list) else []
+                if tuples:
+                    moved = copy.deepcopy(subject)
+                    moved[index][2][0][0] = str(moved[index][2][0][0]) + "-other"
+                    self.case("admitted identity subject", "root tuple Host", "crossed", row, tier, ALL_READERS, {"root_context_mismatch"},
+                              tamper={"evidence": subject_change(moved)})
+            target = subject[4] if subject[0] == "effect.v1" else None
+            if frame is not None and isinstance(target, list) and len(target) == 3 and target[0] in ("file", "directory") and target[1] is not None:
+                moved = copy.deepcopy(subject)
+                moved[index] = None
+                self.case("admitted identity subject", "root frame", "missing", row, tier, ALL_READERS, {"subject_inapplicability_unproven"},
+                          tamper={"evidence": subject_change(moved)})
+
+                def proved(e, moved=moved):
+                    e["subject"] = moved
+                    e["map"]["sh"] = subject_digest(moved)
+                    e["applicability"]["subject"] = sorted(set(e["applicability"]["subject"]) | {"root_frame"})
+                self.case("admitted identity subject", "root frame proved absent beside a target root", "missing", row, tier, ALL_READERS,
+                          {"target_root_unbound"}, tamper={"evidence": evidence_change(proved)})
+
+    def identity_attestations(self):
+        for row, tier in self.targets():
+            vector = self.vectors[row["id"]][tier]
+            attestations = vector.get("attestations") or []
+            if not attestations:
+                continue
+
+            def case(obligation, kind, expected, change, row=row, tier=tier):
+                self.case("admitted identity attestation", obligation, kind, row, tier, ALL_READERS, expected,
+                          tamper={"evidence": evidence_change(change)})
+
+            def recipe(e):
+                item = e["attestations"][0]
+                e["attestations"][0] = K.attestation(item["leaf"], "unknown", item["owner_revision"], item["source"], item["request_id"])
+            case("attestation per leaf", "missing", {"attestation_missing"}, lambda e: e.update(attestations=e["attestations"][1:]))
+            case("attestation per leaf", "duplicate", {"attestation_missing"}, lambda e: e["attestations"].append(copy.deepcopy(e["attestations"][0])))
+            case("recipe", "wrong owner", {"attestation_recipe"}, recipe)
+            for kind, bad in MATRIX_TYPES:
+                case("integrity", kind, {"attestation_invalid"}, lambda e, bad=bad: e["attestations"][0].update(integrity=bad))
+            if len(attestations) > 1:
+                def other_request(e):
+                    item = e["attestations"][0]
+                    e["attestations"][0] = K.attestation(item["leaf"], item["recipe"], item["owner_revision"], item["source"],
+                                                         item["request_id"] + "-other")
+                case("request_id", "crossed", {"attestation_unbound"}, other_request)
+            detail = vector["subject"][8] if vector["subject"][0] == "effect.v1" else None
+            if isinstance(detail, list) and len(detail) == 10 and detail[0] == "discover_paths":
+                moved = copy.deepcopy(vector["subject"])
+                moved[8][3], moved[8][9] = moved[8][9], moved[8][3]
+                self.case("admitted identity attestation", "query leaf slot", "crossed", row, tier, ALL_READERS,
+                          {"protected_leaf_slot", "projection_mismatch"}, tamper={"evidence": subject_change(moved)})
+
+    def operation_lookups(self):
+        for row, tier in self.signatures():
+            if not any(OPERATION_READERS(name) for name in self.base(row, tier)):
+                continue
+            vector = self.vectors[row["id"]][tier]
+            full, data, digest = evidence_object(self.inventory, row, "operation", vector)
+            wrapper = operation_snapshot(row, full, digest, owner_id(row["id"]), self.inventory)
+            stores = {"project": {operation_key(wrapper): K.stored_bytes(wrapper)}, "application": {}, "content": {digest: data}}
+            snapshot = wrapper["record"]["snapshot_id"]
+            owner = owner_id(row["id"])
+            other = next(name for name in sorted(self.inventory["operation_owners"]) if name != row["id"])
+            by_owner, exact = "operation read by owner id", "operation read by exact snapshot"
+
+            def lookup(reader, project, owner_operation_id, snapshot_id, use=stores, row=row, tier=tier):
+                return {reader: route_outcome(lambda: recover_operation(self.registry, self.family, self.inventory, use, row, tier, project,
+                                                                        owner_operation_id, snapshot_id))}
+            legal = dict(lookup(by_owner, full["s"], owner, None), **lookup(exact, full["s"], owner, snapshot))
+
+            def case(obligation, kind, expected, outcomes, row=row, tier=tier, legal=legal):
+                self.record("operation lookup", obligation, kind, row, tier, lambda name: name in outcomes, set(expected), outcomes, legal)
+            case("selector", "missing", {"snapshot_selector_required"}, lookup(by_owner, full["s"], None, None))
+            case("project_id", "missing", {"project_id_invalid"}, lookup(by_owner, None, owner, None))
+            for kind, bad in MATRIX_TYPES:
+                case("project_id", kind, {"project_id_invalid"}, lookup(by_owner, bad, owner, None))
+                case("owner_operation_id", kind, {"owner_id_invalid"}, lookup(by_owner, full["s"], bad, None))
+                case("snapshot_id", kind, {"snapshot_id_invalid"}, lookup(exact, full["s"], owner, bad))
+            case("project_id", "crossed", {"snapshot_missing"}, lookup(by_owner, full["s"] + "-other", owner, None))
+            case("owner_operation_id", "wrong owner", {"snapshot_missing"}, lookup(by_owner, full["s"], owner_id(other), None))
+            case("snapshot_id", "stale", {"snapshot_missing"}, lookup(exact, full["s"], owner, snapshot + "-superseded"))
+            twin = copy.deepcopy(wrapper)
+            twin["record"]["owner_operation_id"] = owner + "-twin"
+            doubled = dict(stores, project=dict(stores["project"], **{operation_key(twin): K.stored_bytes(twin)}))
+            case("snapshot_id", "duplicate", {"snapshot_ambiguous"}, lookup(exact, full["s"], None, snapshot, doubled))
+
+    def writers(self):
+        for row, tier in self.signatures():
+            if not any(OPERATION_READERS(name) for name in self.base(row, tier)):
+                continue
+            vector = self.vectors[row["id"]][tier]
+            full, data, digest = evidence_object(self.inventory, row, "operation", vector)
+            wrapper = operation_snapshot(row, full, digest, owner_id(row["id"]), self.inventory)
+            donor = next(self.vectors[row["id"]][label] for label in self.vectors[row["id"]]
+                         if label != tier and tier_partition(row, label)["scope"] == "operation")
+            dfull, _, ddigest = evidence_object(self.inventory, row, "operation", donor)
+            changed = operation_snapshot(row, dfull, ddigest, owner_id(row["id"]), self.inventory)
+            only = applies_to("operation writer")
+
+            def write(*wrappers):
+                stores = {"project": {}, "application": {}, "content": {}}
+                for item in wrappers[:-1]:
+                    store_operation(stores, item, self.inventory)
+                return {"operation writer": route_outcome(lambda: store_operation(stores, wrappers[-1], self.inventory))}
+            self.record("operation record", "occupied immutable identity", "duplicate", row, tier, only, {"record_immutable"},
+                        write(wrapper, changed), write(wrapper, wrapper))
+            huge = operation_snapshot(row, full, digest, "x" * 16000, self.inventory)
+            fits = operation_snapshot(row, full, digest, "x" * 1024, self.inventory)
+            self.record("operation record", "encoded value within the Storage family cap", "wrong owner", row, tier, only, {"value_too_large"},
+                        write(huge), write(fits))
+            self.case("operation record", "encoded value within the Storage family cap", "wrong owner", row, tier, OPERATION_READERS,
+                      {"value_too_large"}, tamper={"wrapper": lambda w: at_path(w, ("record", "owner_operation_id"), "x" * 16000)})
+        row = self.rows[SESSION_REGISTRATION]
+        tier = "operation.readable"
+        vector = self.vectors[row["id"]][tier]
+        full, data, digest = evidence_object(self.inventory, row, "operation", vector)
+        wrapper = chat_ask_record(full, digest)
+        changed = copy.deepcopy(wrapper)
+        changed["record"]["run_id"] = str(changed["record"]["run_id"]) + "-other"
+
+        def chat_write(*wrappers):
+            stores = {"project": {}, "application": {}, "content": {digest: data}}
+            for item in wrappers[:-1]:
+                store_chat_ask(stores, item)
+            return {"chat writer": route_outcome(lambda: store_chat_ask(stores, wrappers[-1]))}
+        self.record("chat ask record", "occupied immutable identity", "duplicate", row, tier, applies_to("chat writer"), {"record_immutable"},
+                    chat_write(wrapper, changed), chat_write(wrapper, wrapper))
+        for row, tier in self.targets():
+            if not any(EXECUTOR_READERS(name) for name in self.base(row, tier)):
+                continue
+            vector = self.vectors[row["id"]][tier]
+            full, data, digest = evidence_object(self.inventory, row, tier_partition(row, tier)["scope"], vector)
+            context = executor_context(self.root, full, K.key(full)[2], "PSA1")
+            snapshot = application_snapshot(full, digest, "PSA1", "T-admitting")
+            other = dict(context, operational_identity=dict(context["operational_identity"], identity_id="B"))
+
+            def unit_write(second, context=context, snapshot=snapshot, digest=digest, data=data):
+                stores = {"project": {}, "application": {}, "content": {digest: data}}
+                store_executor_unit(stores, context, snapshot)
+                return {"Executor writer": route_outcome(lambda: store_executor_unit(stores, second, snapshot))}
+            self.record("Executor unit context", "occupied immutable identity", "duplicate", row, tier, applies_to("Executor writer"),
+                        {"record_immutable"}, unit_write(other), unit_write(context))
+
+    def web_scope_arguments(self, fx):
+        web = OWNER_RULES["current"].web
+        site = fx["web"]["hosts"][0]
+        restrictions = [["include_paths", ["list", [["s", "/manual/**"]]]], ["exclude_paths", ["list", [["s", "/manual/private/**"]]]]]
+        crawl = web.invocation("webcrawl", "R1", [site], "/manual/start", extra=restrictions)
+        allowed = web.follow_on["webcrawl"]
+        issued = web.declaration_for(crawl, allowed)
+        carried = issued["arguments"]["webmap"]
+        current = {"chat": "chat-1", "epoch": 1, "run": "R1", "lifetime": "life-1", "surface": "assistant_chat"}
+        probe = web.invocation("webmap", "R1", [site], "/manual/page", extra=carried)
+        row = self.rows[WEB_GRANT_REGISTRATION]
+        tier = "webcrawl grant to webmap"
+        both = applies_to("Web issuance", "Web coverage")
+
+        def outcomes(arguments):
+            declaration = copy.deepcopy(issued)
+            declaration["arguments"]["webmap"] = arguments
+            stored = web.session_of(crawl, declaration, "chat-1", 1, "life-1")
+            try:
+                covered = web.coverage(stored, current, probe, K.key(probe[0])[2])
+            except (KeyError, TypeError, AttributeError, ValueError, IndexError) as error:
+                covered = "unhandled " + type(error).__name__
+            return {"Web issuance": route_outcome(lambda: web.issue(crawl, declaration)),
+                    "Web coverage": "resolved" if covered == "covered" else covered}
+        legal = outcomes(carried)
+        widened = {"include_paths": ["list", [["s", "/**"]]], "exclude_paths": ["list", []], "max_depth": ["i", "99"],
+                   "max_pages": ["i", "99999"], "same_origin_only": ["b", "false"]}
+
+        def ordered(pairs):
+            return sorted(pairs, key=lambda pair: str(pair[0]))
+        defaults = web.scope_defaults["webmap"]
+        granted = {name: K.to_native(value) for name, value in carried}
+
+        def omission_widens(name):
+            if name in Web.PATH_ARGUMENTS:
+                return True
+            if name in Web.LIMIT_ARGUMENTS:
+                return defaults[name] > granted[name]
+            return granted[name] is True and defaults[name] is not True
+        for name, value in carried:
+            rest = [pair for pair in carried if pair[0] != name]
+            if omission_widens(name):
+                self.record("Web scope argument", name, "missing", row, tier, both, {"declaration_widens_grant"}, outcomes(rest), legal)
+            else:
+                self.report.equal(outcomes(rest)["Web issuance"], "resolved", "matrix Web scope argument " + name
+                                  + " omitted where the webmap owner default equals the grant's value issues")
+            self.record("Web scope argument", name, "crossed", row, tier, both, {"declaration_widens_grant"},
+                        outcomes(ordered(rest + [[name, widened[name]]])), legal)
+            self.record("Web scope argument", name, "duplicate", row, tier, both, {"duplicate_field_name"},
+                        outcomes(ordered(rest + [[name, widened[name]], [name, value]])), legal)
+            for kind, bad in MATRIX_TYPES:
+                typed = bad if isinstance(bad, float) else K.native(bad)
+                if not isinstance(typed, float) and typed[0] == value[0]:
+                    continue
+                self.record("Web scope argument", name, kind, row, tier, both, {"declaration_widens_grant", "declaration_invalid", "typed_shape"},
+                            outcomes(ordered(rest + [[name, typed]])), legal)
+
+    def policy_precedence(self):
+        invocation = {"namespace": "tools", "name": "edit"}
+        row = {"id": "policy"}
+        only = applies_to("live policy decision")
+        context = {"project": "P", "lane": "L"}
+        scopes = {"project": {"level": "project", "project": "P"}, "lane": {"level": "lane", "project": "P", "lane": "L"}}
+
+        def decide(rules):
+            decided = Policy(copy.deepcopy(rules), defaults={"edit": "allow"}).decide(context, invocation)
+            return {"live policy decision": decided["decision"] + ":" + decided["layer"]}
+        for deny_level, loose_level in (("project", "project"), ("project", "lane"), ("lane", "lane"), ("lane", "project")):
+            deny = {"id": "deny", "action": "deny", "namespace": ["tools"], "selector": "edit", "scope": scopes[deny_level]}
+            for action in ("allow", "ask"):
+                loose = {"id": "loose", "action": action, "namespace": ["tools"], "selector": "edit", "mappable": False,
+                         "scope": scopes[loose_level]}
+                for order, rules in (("after", [deny, loose]), ("before", [loose, deny])):
+                    self.record("policy rule precedence", f"unmappable {action} at {loose_level} {order} a definite {deny_level} deny", "crossed",
+                                row, deny_level + "/" + loose_level, only, {"deny:" + deny_level}, decide(rules), decide([loose]),
+                                legal_outcome="ask:unmappable")
+
+
+def matrix_outcome_text(outcome):
+    return outcome if isinstance(outcome, str) else json.dumps(outcome)
+
+
+MATRIX_KINDS = ("missing", "wrong type 1", "wrong type true", "wrong type 1.0", "wrong owner", "stale", "duplicate", "crossed")
+MATRIX_SURFACES = ("identity_members", "identity_projections", "identity_subjects", "identity_roots", "identity_attestations", "evidence_records",
+                   "companion_joins", "activation", "operation_wrappers", "operation_lookups", "writers", "owner_joins", "plugin_invocations",
+                   "node_snapshots", "executor_units", "chat_asks", "policies", "policy_precedence")
+MATRIX_FIXTURE_SURFACES = ("sessions", "web_sessions", "declarations", "web_scope_arguments")
+
+
+def check_obligation_matrix(report, fx, root):
+    MATRIX_ROWS.clear()
+    MATRIX_FALLBACKS.clear()
+    matrix = CompanionMatrix(report, fx, root, plan_schema_registry(root))
+    for name in MATRIX_SURFACES:
+        getattr(matrix, name)()
+    for name in MATRIX_FIXTURE_SURFACES:
+        getattr(matrix, name)(fx)
+    kinds = {}
+    for row_id, _, _ in MATRIX_ROWS:
+        record, _, _, _, kind = row_id.split("|")
+        kinds.setdefault(record, set()).add(kind)
+    for record, seen in sorted(kinds.items()):
+        absent = sorted(set(MATRIX_KINDS) - seen - set(MATRIX_NOT_APPLICABLE.get(record, {})))
+        report.equal(absent, [], "matrix " + record + " covers every case kind or names why one does not apply")
+    report.ok(matrix.size["failing"] == len(MATRIX_ROWS) and matrix.size["neighbour"] == len(MATRIX_ROWS),
+              "matrix every failing row has a legal neighbour row", size=matrix.size)
+    for row_id, reader, outcome in MATRIX_FALLBACKS:
+        report.ok(row_id.startswith("admitted identity member|") and fallback_allowed(reader, outcome),
+                  "matrix " + row_id + " proved-absent neighbour falls back to the shipped vector at " + reader
+                  + " only because that reader's owner record requires the member", outcome=outcome)
+    matrix.size["fallbacks"] = len(MATRIX_FALLBACKS)
+    return matrix.size
+
+
+def require_result(result, expected):
+    if result != expected:
+        raise K.Refused("unexpected_result", json.dumps(result))
+    return result
+
+
+def special_routes(fx, root, registry, measure):
+    inventory = fx["evidence_companions"]
+    rows = {row["id"]: row for row in inventory["registrations"]}
+    vectors = fx["companion_vectors"]
+    out = {}
+    chat = rows[SESSION_REGISTRATION]
+    vector = vectors[chat["id"]]["operation.readable"]
+    full, data, digest = evidence_object(inventory, chat, "operation", vector)
+    stores = {"project": {}, "application": {}, "content": {digest: data}}
+    key = commit_chat_ask(stores, chat_ask_record(full, digest), full, vector["subject"])
+    out["chat ask read"] = measure(lambda: recover_chat_ask(registry, inventory, stores, chat, "operation.readable", key))
+    web = OWNER_RULES["current"].web
+    grant_row = rows[WEB_GRANT_REGISTRATION]
+    tier = "operation.readable"
+    gvector = vectors[grant_row["id"]][tier]
+    partition = tier_partition(grant_row, tier)
+    gfull, gdata, gdigest = evidence_object(inventory, grant_row, partition["scope"], gvector)
+    joins = recovered_joins(grant_row["id"], tier, partition["scope"], partition["snapshot"], gdata, gdigest, K.key(gfull)[2])
+    inv = (gfull, gvector["subject"], K.H(K.J(gvector["subject"][4])))
+    durable = {"declarations": {}, "approvals": {}}
+    scope_ref = record_session_approval(durable, K.key(gfull)[2], gdigest, web.declaration_for(inv, web.follow_on[gfull["to"]]),
+                                        inventory["edition"])
+    out["session declaration recovery"] = measure(lambda: recover_session_declaration(inventory, web, joins, grant_row, tier, durable, scope_ref))
+    site, org = fx["web"]["hosts"][:2]
+    grant = web.invocation("batch_webextract", "R1", [site, org], "/start")
+    session = web.issue(grant, web.declaration_for(grant, web.follow_on["batch_webextract"]))
+    follow = web.invocation("webextract", "R1", [site], "/next")
+    current = {"chat": "chat-1", "epoch": 1, "run": "R1", "lifetime": "life-1", "surface": "assistant_chat"}
+    out["Web coverage"] = measure(lambda: require_result(web.coverage(session, current, follow, K.key(follow[0])[2]), "covered"))
+    p, _, _, records, s1, _, _ = base_inputs(fx)
+    held = {}
+    expected = fx["vectors"]["expected"]
+    out["session_outcome"] = measure(lambda: require_result(session_outcome(
+        {}, records["e1"], s1, p, expected, tamper=lambda store, grant, fresh: held.update(parts=copy.deepcopy((store, grant, fresh)))), "reuse"))
+    out["reuse"] = measure(lambda: reuse(*held["parts"]))
+    rule = {"id": "d", "order": 0, "action": "deny", "namespace": ["tools"], "selector": "edit", "scope": {"level": "project", "project": "P"}}
+    invocation = {"namespace": "tools", "name": "edit"}
+    out["live policy decision"] = measure(lambda: require_result(Policy([rule]).decide({"project": "P"}, invocation)["decision"], "deny"))
+    out["cold policy match"] = measure(lambda: require_result(match_set([rule], {"project": "P"}, invocation), [0]))
+    return out
+
+
+def reader_routes(fx, root, registry):
+    inventory = fx["evidence_companions"]
+    routes = []
+    for row in inventory["registrations"]:
+        if not registration_active(inventory, row["id"]):
+            continue
+        for tier, vector in fx["companion_vectors"][row["id"]].items():
+            for reader, result in sorted(reader_outcomes(registry, inventory, root, row, tier, vector, measure=reached).items()):
+                routes.append((row["id"] + " " + tier, reader, result))
+    routes += [("special", reader, result) for reader, result in sorted(special_routes(fx, root, registry, reached).items())]
+    return routes
+
+
+def route_failures(routes):
+    failures = []
+    for place, reader, (outcome, names) in routes:
+        required = required_validators(reader)
+        if required is None or outcome != "resolved" or not required <= set(names):
+            failures.append([place, reader, outcome, sorted(set(required or ()) - set(names))])
+    return failures
+
+
+def check_reader_routes(report, fx, root):
+    registry = plan_schema_registry(root)
+    routes = reader_routes(fx, root, registry)
+    for place, reader, (outcome, names) in routes:
+        required = required_validators(reader)
+        report.ok(required is not None and outcome == "resolved" and required <= set(names),
+                  f"route {place} {reader} resolves through its shared validators", required=sorted(required or ()), outcome=outcome, reached=names)
+    families = {prefix for prefix, _ in READER_VALIDATORS}
+    reached_families = {prefix for prefix, _ in READER_VALIDATORS for _, reader, _ in routes
+                        if reader == prefix or reader.startswith(prefix)}
+    report.equal(sorted(families - reached_families), [], "route every reader family is exercised")
+    names = {name for _, _, (_, reached_names) in routes for name in reached_names}
+    report.equal(sorted(set(SHARED_VALIDATOR_HOMES) - names), [], "route every shared reader validator is reached by some reader")
+    report.equal(sorted(SHARED_VALIDATOR_NAMES - set(SHARED_VALIDATOR_HOMES) - WRITER_VALIDATORS), [],
+                 "route every shared validator is either a reader validator with a home or a writer")
+    for name, (holder, attribute) in sorted(SHARED_VALIDATOR_HOMES.items()):
+        original = vars(holder)[attribute]
+        replacement = classmethod(original.__func__.__wrapped__) if isinstance(original, classmethod) else original.__wrapped__
+        setattr(holder, attribute, replacement)
+        try:
+            bypassed = route_failures(reader_routes(fx, root, registry))
+        finally:
+            setattr(holder, attribute, original)
+        report.ok(bool(bypassed), f"route a reader that bypasses {name} fails the route check", bypassed=len(bypassed))
+    return len(routes)
+
+
+MODULE = sys.modules[__name__]
+WRITER_VALIDATORS = {"operation_writer", "chat_ask_writer", "executor_unit_writer"}
+SHARED_VALIDATOR_HOMES = {
+    "admitted_identity": (MODULE, "admitted_identity"), "evidence_record": (MODULE, "evidence_record"),
+    "companion_join": (MODULE, "resolve_companion"), "session_evidence": (MODULE, "resolve_evidence"),
+    "session_request": (MODULE, "session_request"), "web_issuance": (MODULE, "web_issuance"), "web_declaration": (Web, "declaration_mismatch"),
+    "owner_join_record": (MODULE, "owner_join_binding"), "operation_record": (MODULE, "operation_read"),
+    "plugin_invocation": (MODULE, "plugin_invocation"), "chat_ask_stored": (MODULE, "chat_ask_stored"),
+    "executor_unit_record": (MODULE, "executor_unit_record"), "snapshot_record": (MODULE, "resolve_snapshot_copy"),
+    "scope_rule": (Policy, "scope_coverage"),
+}
 
 
 def check_final_owner_readers(report, fx, root, registry):
@@ -7736,6 +9222,10 @@ def run(root):
         check_sessions(report, fx, base, root)
         check_consumers(report, fx, root)
         check_companions(report, fx, root)
+        report.section("reader_routes")
+        check_reader_routes(report, fx, root)
+        report.section("obligation_matrix")
+        check_obligation_matrix(report, fx, root)
     except Exception as error:
         report.failures.append({"section": report.current, "check": "crashed", "detail": f"{type(error).__name__}: {error}"})
     return {"status": "pass" if not report.failures else "fail", "checks": report.checks,
