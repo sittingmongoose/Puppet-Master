@@ -677,6 +677,18 @@
           "url": "https://example.net/elsewhere"
         }
       ]
+    },
+    "scope_defaults": {
+      "webcrawl": {
+        "max_depth": 2,
+        "max_pages": 25,
+        "same_origin_only": true
+      },
+      "webmap": {
+        "max_depth": 3,
+        "max_pages": 50,
+        "same_origin_only": true
+      }
     }
   },
   "legacy": {
