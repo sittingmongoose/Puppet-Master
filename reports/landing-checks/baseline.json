@@ -53,7 +53,7 @@
    }
   }
  },
- "commit": "0700cafa7133244553b2f3e15b56e4bf6ce0c145",
+ "commit": "66f6481967513f0f9fac88e4856a5e8b0c8a8cae",
  "export_buckets": [],
  "max_fingerprints_per_bucket": 200,
  "readiness_audit_inputs": {
@@ -79,8 +79,8 @@
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-12-15T03:48:08Z",
- "run_dir": "Plans/.plan_migration/pds-20261215-001-current-planunit-snapshot",
+ "recorded_at_utc": "2026-12-15T08:42:56Z",
+ "run_dir": "Plans/.plan_migration/pds-20261215-002-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
   "tests/agent_packet_restrictions"

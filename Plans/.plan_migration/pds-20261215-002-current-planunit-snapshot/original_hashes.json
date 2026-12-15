@@ -578,9 +578,9 @@
       "sha256": "60e62ed4925b7a771400c986da8354caaeb0bc273642e620221b0497aafbe546"
     }
   ],
-  "generated_at_utc": "2026-12-14T19:25:09Z",
+  "generated_at_utc": "2026-12-15T08:07:09Z",
   "plans_manifest_sha256": "cdb2828c07bff88647fc0897bca3a436473e64cd0db2f054ed29023ae148aae7",
-  "run_id": "pds-20261214-001-current-planunit-snapshot",
+  "run_id": "pds-20261215-002-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.original_hashes.v1",
   "scope": "exact current top-level Plans/*.md"
 }
