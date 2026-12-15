@@ -12,7 +12,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/backup_restore_system/2.0.0/backup_restore_system_contracts.schema.json",
-      "resource_sha256": "4cf19849ad49b1ac901c8844d31de5e06cf45414b1b12503c90988c223ccb274",
+      "resource_sha256": "4083a19b045fcb8b932bd266595e0ec36f505c26a0b8a204902359a675c0bf3b",
       "node_sha256": "60ba3745683e643a78182a771297babe84fcab69d662e0d752f2217a17261247",
       "profile": "owner_schema",
       "classification": "other_owner_observation",
@@ -1272,7 +1272,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/source-control/1.0.0/git_adapter_command_contracts.schema.json",
-      "resource_sha256": "f5340908ef58e732feb0216a9dd64b598d9fc09b4184a53ae54d84fd8b4b9b6c",
+      "resource_sha256": "b4b7aa186c927f45b1677c7ad64bd74679baf0d28835ced8d3fbf68c89140cf7",
       "node_sha256": "9e8104ad375117cd659372074a0cc26ac86391c2c8944c37808f9f8e733d9fb8",
       "profile": "owner_schema",
       "classification": "other_owner_observation",
@@ -9615,7 +9615,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "pm.web_operation_contracts.schema.v1",
-      "resource_sha256": "d1e6a40dd5ab9ba67480f6ea18aca3bf1bfc4859aae5b999f35f4ecd6936712a",
+      "resource_sha256": "98513048936363524831e2c7b68234d2008a671e4c24cb2cc49913d42af2214f",
       "node_sha256": "88a0656ba06245ab60c5f5dab710d432591de89f4af1e452a2cc7e3ababec30f",
       "profile": "owner_schema",
       "classification": "other_owner_observation",
@@ -28093,7 +28093,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/project_system/1.0.0/project_system_contracts.schema.json",
-      "resource_sha256": "8b2b4a6a2e10c0c3218f2501dfb492465823b8cfc8e27a101fdadc86264ddb33",
+      "resource_sha256": "431345ef586862f40c7fdc413f6b8708748c33ed4808a33817768d50b1fe0154",
       "node_sha256": "70ccb23fadd6a5a59764d66f7db0f9204affff3884ee7f459227bb8dcd2ba04d",
       "profile": "owner_schema",
       "classification": "wildcard_non_timestamp_role",
@@ -29794,7 +29794,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/shared_integration_runtime/expansion/1.0.0/shared_integration_runtime_expansion_contracts.schema.json",
-      "resource_sha256": "24d6c007a7d9f03a0b482b46ac4cf63739b640a83532fd45690fcce2502ee460",
+      "resource_sha256": "9a49e45fd633fc2bc3e0c56c3a2b2bc36ec3ee34384143808c5a480e53343739",
       "node_sha256": "0bea0229b582f63aa80a6a7cb6802f8d8197b04b00f06a57e462b2ee029d333f",
       "profile": "owner_schema",
       "classification": "other_owner_observation",
@@ -30003,7 +30003,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/shared_integration_runtime/expansion/1.0.0/shared_integration_runtime_expansion_contracts.schema.json",
-      "resource_sha256": "24d6c007a7d9f03a0b482b46ac4cf63739b640a83532fd45690fcce2502ee460",
+      "resource_sha256": "9a49e45fd633fc2bc3e0c56c3a2b2bc36ec3ee34384143808c5a480e53343739",
       "node_sha256": "0462ca0b70e44438aa84fb38d4f8dc1b1a914d9ff12c2168a7f40af5b14872b1",
       "profile": "owner_schema",
       "classification": "other_owner_observation",
@@ -33102,7 +33102,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/dt_event_contracts/1.0.0/schema.json",
-      "resource_sha256": "343609f8ed498ce4ad44f932fa9bfcd9fc09f8fa0f0bb9ce22c578843d90628a",
+      "resource_sha256": "b1c78210119dbfac163c30d8206e7bf10922bc3f961a0abab84768b0cf5f1c1a",
       "node_sha256": "27b112c3de1d887b4e916386c4cf2aefc54caf646e849e983abbf52b658ba040",
       "profile": "owner_schema",
       "classification": "other_owner_observation",
@@ -33175,7 +33175,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/dt_event_contracts/1.0.0/schema.json",
-      "resource_sha256": "343609f8ed498ce4ad44f932fa9bfcd9fc09f8fa0f0bb9ce22c578843d90628a",
+      "resource_sha256": "b1c78210119dbfac163c30d8206e7bf10922bc3f961a0abab84768b0cf5f1c1a",
       "node_sha256": "2bdc44411b9fad2e302a668af2bba881e50a48ab90884e45e35129a555615fd4",
       "profile": "owner_schema",
       "classification": "other_owner_observation",
@@ -33210,7 +33210,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/dt_event_contracts/1.0.0/schema.json",
-      "resource_sha256": "343609f8ed498ce4ad44f932fa9bfcd9fc09f8fa0f0bb9ce22c578843d90628a",
+      "resource_sha256": "b1c78210119dbfac163c30d8206e7bf10922bc3f961a0abab84768b0cf5f1c1a",
       "node_sha256": "27b112c3de1d887b4e916386c4cf2aefc54caf646e849e983abbf52b658ba040",
       "profile": "owner_schema",
       "classification": "other_owner_observation",
@@ -33283,7 +33283,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/dt_event_contracts/1.0.0/schema.json",
-      "resource_sha256": "343609f8ed498ce4ad44f932fa9bfcd9fc09f8fa0f0bb9ce22c578843d90628a",
+      "resource_sha256": "b1c78210119dbfac163c30d8206e7bf10922bc3f961a0abab84768b0cf5f1c1a",
       "node_sha256": "27b112c3de1d887b4e916386c4cf2aefc54caf646e849e983abbf52b658ba040",
       "profile": "owner_schema",
       "classification": "other_owner_observation",
@@ -33356,7 +33356,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/dt_event_contracts/1.0.0/schema.json",
-      "resource_sha256": "343609f8ed498ce4ad44f932fa9bfcd9fc09f8fa0f0bb9ce22c578843d90628a",
+      "resource_sha256": "b1c78210119dbfac163c30d8206e7bf10922bc3f961a0abab84768b0cf5f1c1a",
       "node_sha256": "2bdc44411b9fad2e302a668af2bba881e50a48ab90884e45e35129a555615fd4",
       "profile": "owner_schema",
       "classification": "other_owner_observation",
@@ -33391,7 +33391,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/dt_event_contracts/1.0.0/schema.json",
-      "resource_sha256": "343609f8ed498ce4ad44f932fa9bfcd9fc09f8fa0f0bb9ce22c578843d90628a",
+      "resource_sha256": "b1c78210119dbfac163c30d8206e7bf10922bc3f961a0abab84768b0cf5f1c1a",
       "node_sha256": "27b112c3de1d887b4e916386c4cf2aefc54caf646e849e983abbf52b658ba040",
       "profile": "owner_schema",
       "classification": "other_owner_observation",
@@ -33464,7 +33464,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/dt_event_contracts/1.0.0/schema.json",
-      "resource_sha256": "343609f8ed498ce4ad44f932fa9bfcd9fc09f8fa0f0bb9ce22c578843d90628a",
+      "resource_sha256": "b1c78210119dbfac163c30d8206e7bf10922bc3f961a0abab84768b0cf5f1c1a",
       "node_sha256": "27b112c3de1d887b4e916386c4cf2aefc54caf646e849e983abbf52b658ba040",
       "profile": "owner_schema",
       "classification": "other_owner_observation",
@@ -67251,6 +67251,128 @@
           "redaction_profile",
           "replay_policy",
           "migration"
+        ]
+      }
+    },
+    {
+      "path": "Plans/dt_event_contracts.schema.json",
+      "origin": "json",
+      "pointer": "/$defs/usage_event_v2",
+      "fields": [
+        "observed_at_utc"
+      ],
+      "resource_pointer": "",
+      "resource_id": "https://puppetmaster.local/schemas/dt_event_contracts/1.0.0/schema.json",
+      "resource_sha256": "b1c78210119dbfac163c30d8206e7bf10922bc3f961a0abab84768b0cf5f1c1a",
+      "node_sha256": "461bb39aa2999b2a2a0864667acdc6247a065cec1579198cc20e6f38b0568ccf",
+      "profile": "owner_schema",
+      "classification": "other_owner_observation",
+      "owner": "pm.event_payload.usage_event.v2",
+      "citation": [
+        {
+          "path": "Plans/dt_event_contracts.schema.json",
+          "pointer": "/$defs/usage_event_v2/properties/observed_at_utc",
+          "value": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      ],
+      "role_evidence": {
+        "resource_title": null,
+        "schema_identity": {
+          "const": "pm.event_payload.usage_event.v2"
+        },
+        "required": [
+          "schema_id",
+          "schema_version",
+          "usage_record_id",
+          "usage_event_ref",
+          "dedupe_key",
+          "run_id",
+          "attempt_id",
+          "provider_id",
+          "provider_route_kind",
+          "model_id",
+          "source_class",
+          "source_confidence",
+          "source_authority",
+          "settlement_status",
+          "observed_at_utc",
+          "redaction_status",
+          "provider_payload_hash",
+          "counting_semantics",
+          "input_total",
+          "input_non_cached",
+          "cache_read",
+          "cache_write",
+          "cache_write_1h",
+          "output_total",
+          "output_visible",
+          "reasoning",
+          "provider_total",
+          "context_estimate",
+          "cost_microdollars",
+          "cost",
+          "quota",
+          "display_cost_policy",
+          "raw_payload_ref",
+          "provider_attempt_ref",
+          "currency",
+          "cost_status",
+          "pricing_snapshot_id",
+          "pricing_source",
+          "pricing_effective_at",
+          "pricing_version",
+          "token_counting_adapter_id",
+          "token_counting_basis"
+        ]
+      }
+    },
+    {
+      "path": "Plans/runtime_artifact_cost_usage_v2.schema.json",
+      "origin": "json",
+      "pointer": "/$defs/authorityFields",
+      "fields": [
+        "observed_at_utc"
+      ],
+      "resource_pointer": "",
+      "resource_id": "pm.runtime_artifact.cost_usage.schema.v2",
+      "resource_sha256": "1784063c0ce9db70710e3f99fc9de6084e8a874fd7e0e54fcc1d5348c9d0dbbc",
+      "node_sha256": "8ab986c63744abe990c3f5daa98d593e1fbf367bcaeae0f20dac94adf5aa4f90",
+      "profile": "owner_schema",
+      "classification": "other_owner_observation",
+      "owner": "Runtime Artifact cost_usage",
+      "citation": [
+        {
+          "path": "Plans/runtime_artifact_cost_usage_v2.schema.json",
+          "pointer": "/$defs/authorityFields/properties/observed_at_utc",
+          "value": {
+            "$ref": "#/$defs/stringOrNull"
+          }
+        },
+        {
+          "path": "Plans/runtime_artifact_cost_usage_v2.schema.json",
+          "pointer": "/$defs/stringOrNull",
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      ],
+      "role_evidence": {
+        "resource_title": "Runtime Artifact cost_usage",
+        "schema_identity": null,
+        "required": [
+          "source_class",
+          "source_confidence",
+          "source_authority",
+          "settlement_status",
+          "raw_payload_ref",
+          "redaction_status",
+          "provider_payload_hash"
         ]
       }
     }
