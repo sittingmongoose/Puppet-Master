@@ -2,14 +2,14 @@
 
 This generated index separates immutable historical report headers from current presentation status. Old `FINAL_REPORT.md` files are not rewritten; finding-level closure authority remains `Plans/.audits/_semantic_closure_registry.jsonl`.
 
-- Generated: `2026-12-13T23:54:28Z`
+- Generated: `2026-12-15T02:20:45Z`
 - Reports indexed: 71
 - Current blockers: 34
 - Current report blockers: 0
 - Open finding blockers: 34
 - Reopened finding blockers: 34
 - Historical BLOCKED/FAIL reports indexed: 25
-- Closure registry rows: 2217
+- Closure registry rows: 2221
 
 ## Active open findings
 
@@ -56,7 +56,7 @@ Open as `scripts/pm-audit-closure.py validate` reports them: a finding stays ope
 
 | Audit | Reported status | Effective status | Current blocker | Closure rows |
 |---|---|---|---:|---:|
-| `audit-20260615-001-part-3-fable-cleanup` | `BLOCKED` | `historical_blocked_or_fail_report_indexed` | false | 16 |
+| `audit-20260615-001-part-3-fable-cleanup` | `BLOCKED` | `historical_blocked_or_fail_report_indexed` | false | 17 |
 | `audit-20260615-002-part-4-fable-cleanup` | `BLOCKED` | `historical_blocked_or_fail_report_indexed` | false | 7 |
 | `audit-20260616-001-part-4-fable-cleanup` | `STATUS_UNSTATED` | `historical_report_status_unstated_or_nonstandard` | false | 0 |
 | `audit-20260616-002-goal-runtime-system` | `STATUS_UNSTATED` | `historical_report_status_unstated_or_nonstandard` | false | 0 |
