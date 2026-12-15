@@ -11,21 +11,6 @@
    "subcheck": "audit_closure"
   },
   {
-   "check": "audit-governance",
-   "count": 4,
-   "error": "audit_closure_validator_error",
-   "fingerprints": [
-    "08d567e54e1a",
-    "5590eeeabcdf",
-    "5684d6939ec6",
-    "77f4bdc59ca3"
-   ],
-   "nonstale_count": 0,
-   "nonstale_fingerprints": [],
-   "path": "Plans/.audits/_semantic_closure_registry.jsonl",
-   "subcheck": "audit_closure"
-  },
-  {
    "check": "run-gates",
    "count": 1,
    "error": "audit_closure_reopened_rows_present",
@@ -34,31 +19,16 @@
    ],
    "path": "Plans/.audits/_semantic_closure_registry.jsonl",
    "subcheck": "validate_audit_closure"
-  },
-  {
-   "check": "run-gates",
-   "count": 4,
-   "error": "audit_closure_validator_error",
-   "fingerprints": [
-    "08d567e54e1a",
-    "5590eeeabcdf",
-    "5684d6939ec6",
-    "77f4bdc59ca3"
-   ],
-   "nonstale_count": 0,
-   "nonstale_fingerprints": [],
-   "path": "Plans/.audits/_semantic_closure_registry.jsonl",
-   "subcheck": "validate_audit_closure"
   }
  ],
  "checks": {
   "audit-governance": {
-   "failure_total": 5,
+   "failure_total": 1,
    "status": "fail",
    "subchecks": {
     "audit_closure": {
-     "reported": 5,
-     "sampled": 5
+     "reported": 1,
+     "sampled": 1
     }
    }
   },
@@ -73,17 +43,17 @@
    }
   },
   "run-gates": {
-   "failure_total": 5,
+   "failure_total": 1,
    "status": "fail",
    "subchecks": {
     "validate_audit_closure": {
-     "reported": 5,
-     "sampled": 5
+     "reported": 1,
+     "sampled": 1
     }
    }
   }
  },
- "commit": "8b4bb2b3a97a449fb89e594d8e68cd01eb432101",
+ "commit": "0700cafa7133244553b2f3e15b56e4bf6ce0c145",
  "export_buckets": [],
  "max_fingerprints_per_bucket": 200,
  "readiness_audit_inputs": {
@@ -109,8 +79,8 @@
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-12-14T20:03:45Z",
- "run_dir": "Plans/.plan_migration/pds-20261214-001-current-planunit-snapshot",
+ "recorded_at_utc": "2026-12-15T03:48:08Z",
+ "run_dir": "Plans/.plan_migration/pds-20261215-001-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
   "tests/agent_packet_restrictions"
