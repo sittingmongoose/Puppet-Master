@@ -387,7 +387,7 @@
       "line": 1957
     }
   ],
-  "generated_at_utc": "2026-12-15T02:20:45Z",
+  "generated_at_utc": "2026-12-15T12:22:04Z",
   "reports": [
     {
       "audit_id": "audit-20260615-001-part-3-fable-cleanup",
@@ -1753,7 +1753,7 @@
     "reports_glob": "Plans/.audits/audit-*/FINAL_REPORT.md"
   },
   "summary": {
-    "closure_registry_row_count": 2221,
+    "closure_registry_row_count": 2223,
     "current_blocker_count": 34,
     "current_open_finding_count": 34,
     "current_reopened_finding_count": 34,

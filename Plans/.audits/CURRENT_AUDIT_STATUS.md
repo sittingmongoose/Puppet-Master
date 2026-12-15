@@ -2,14 +2,14 @@
 
 This generated index separates immutable historical report headers from current presentation status. Old `FINAL_REPORT.md` files are not rewritten; finding-level closure authority remains `Plans/.audits/_semantic_closure_registry.jsonl`.
 
-- Generated: `2026-12-15T02:20:45Z`
+- Generated: `2026-12-15T12:22:04Z`
 - Reports indexed: 71
 - Current blockers: 34
 - Current report blockers: 0
 - Open finding blockers: 34
 - Reopened finding blockers: 34
 - Historical BLOCKED/FAIL reports indexed: 25
-- Closure registry rows: 2221
+- Closure registry rows: 2223
 
 ## Active open findings
 
