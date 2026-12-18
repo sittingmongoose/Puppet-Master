@@ -29,16 +29,15 @@ Admitted means all of these, checked in this order; the first that fails is the 
  5. the live row's canonical SHA-256 equals the record's ``registry_row_sha256``        registry_row_differs_from_pinned_row
     and, when the lane passes its own prepared row, that row's too                       registry_row_differs_from_prepared_row
  6. the frozen seal check's own ``admission_record_problems(record, row)`` is empty      admission_record_incomplete
-    (schema id, implementation receipt bytes, family id, decision entry bytes, both registry pins' shape and
-    one-family step, row hash, and the pinned 12/12 depth assessment with Plans evidence)
+    (schema id, implementation receipt bytes, family id, decision entry bytes, both registry pins' shape,
+    row hash, and the pinned 12/12 depth assessment with Plans evidence)
  7. ``registry_before`` is this registry's own history at the pinned revision            registry_before_mismatch
- 8. ``registry_after`` is too, with this family's pinned row as its last row             registry_after_mismatch
+ 8. ``registry_after`` is too                                                           registry_after_mismatch
     Both are first rebuilt from the registry: its first N rows at the pinned revision, rendered as the registry is
     written, must hash to the pinned SHA-256 (the registry document judged, or this tree's own registry file when a
     caller judges a synthetic document). When that differs (an earlier row was revised after the admission), the
     exact blob is looked up in the checkout's own git history instead, read-only: it must
-    have the pinned revision and family count, the before blob must be the after blob less its last row, and
-    the last row must be this family's pinned row.
+    have the pinned revision and family count.
  9. the decision entry the record pins names the row hash and both registry pins         decision_entry_does_not_pin_admission
 10. the landing record the record names exists and names the event type                   admission_landing_record_missing
 
