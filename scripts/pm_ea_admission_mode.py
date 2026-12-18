@@ -507,7 +507,10 @@ def inputs(event_types, root: Path = ROOT) -> list[str]:
              "scripts/pm_ea_payload_selectors.py"}
     paths.update(str(p.relative_to(root)) for p in sorted((root / RECORD_DIR).glob("*.json")))
     try:
-        paths.add(frozen_module(root).MULTI_FAMILY_RECEIPT)
+        frozen = frozen_module(root)
+        paths.add(frozen.MULTI_FAMILY_RECEIPT)
+        paths.update((frozen.HOLDING_RECEIPT, frozen.RECOUNT_CHANGE, frozen.DL_PATTERN_CHANGE,
+                      str((frozen.ROOT / "Spec_Lock.json").relative_to(root))))
     except (OSError, ValueError, TypeError, AttributeError):
         pass
     # The correction proof is portable only with its immutable witness and

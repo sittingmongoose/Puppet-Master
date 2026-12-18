@@ -334,13 +334,7 @@ def revision_git_refused_code():
 
 def base_tree(repo: Path, target: Path) -> Path:
     families = [ADMITTED, OTHER, PREPARED, *STEP_MEMBERS, STEP_WITHOUT_RECORD]
-    paths = list(admission_mode.inputs(families, repo))
-    frozen = admission_mode.frozen_module(repo)
-    for rel in (frozen.HOLDING_RECEIPT, frozen.RECOUNT_CHANGE, frozen.DL_PATTERN_CHANGE,
-                str((frozen.ROOT / "Spec_Lock.json").relative_to(repo))):
-        if rel not in paths and (repo / rel).is_file():
-            paths.append(rel)
-    for rel in paths:
+    for rel in admission_mode.inputs(families, repo):
         (target / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(repo / rel, target / rel)
     return target
