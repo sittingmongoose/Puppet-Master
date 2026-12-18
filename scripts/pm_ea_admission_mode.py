@@ -23,7 +23,8 @@ Admitted means all of these, checked in this order; the first that fails is the 
  1. exactly one registry row has the event type, and no other row has its family_id    registered_more_than_once
  2. ``reports/event-authority-20260911/admission-records/<event_type>.json`` exists       registered_without_admission_record
  3. it is one JSON object naming this event type, and no other record names it          admission_record_not_for_family
- 4. it records one registry step of one family (no ``registry_step_event_types``)       admission_record_step_unsupported
+ 4. a record with ``registry_step_event_types`` is judged by the frozen seal check's own DL-412 multi-family
+    step acceptance, not by a rule of its own                                        admission_record_step_unsupported
  5. the live row's canonical SHA-256 equals the record's ``registry_row_sha256``        registry_row_differs_from_pinned_row
     and, when the lane passes its own prepared row, that row's too                       registry_row_differs_from_prepared_row
  6. the frozen seal check's own ``admission_record_problems(record, row)`` is empty      admission_record_incomplete
@@ -73,6 +74,7 @@ DECISION_LOG = "Plans/Decision_Log.md"
 RECORD_DIR = "reports/event-authority-20260911/admission-records"
 FROZEN = "Plans/.audits/event-authority-2026-08-12/independent-validator/pm_event_authority_independent_validator.py"
 STEP_FIELD = "registry_step_event_types"
+KNOWN37 = "Plans/.audits/event-authority-2026-08-12/known37_event_types.json"
 POST_AUGUST_RECEIPT = "reports/event-authority-20260911/step-10-post-august-admission-receipt.json"
 
 CODES = (
@@ -95,6 +97,7 @@ _FROZEN: dict = {}
 _HISTORY: dict = {}
 _STATES: dict = {}
 _GIT: dict = {}
+_POST_AUGUST: dict = {}
 
 
 def canonical_sha256(value) -> str:
@@ -129,6 +132,33 @@ def reset_caches() -> None:
     _HISTORY.clear()
     _STATES.clear()
     _GIT.clear()
+    _POST_AUGUST.clear()
+
+
+def post_august_issues(root: Path, registry: dict) -> list:
+    """The frozen seal check's own DL-077 pass over this tree's records, one issue per family: "family: problem"."""
+    key = (str(Path(root).resolve()), registry.get("registry_revision"), len(registry.get("families") or ()))
+    if key not in _POST_AUGUST:
+        frozen = frozen_module(root)
+        document = json.loads((Path(root) / KNOWN37).read_text(encoding="utf-8"))
+        known = document.get("event_types") if isinstance(document, dict) else document
+        _POST_AUGUST[key] = list(frozen.validate_post_august_admissions(registry, known)[1])
+    return _POST_AUGUST[key]
+
+
+def step_problems(root: Path, registry: dict, event_type: str, record: dict, row: dict) -> list:
+    """What the frozen check reports for this record beyond its own record predicate: its DL-412 step judgment."""
+    frozen = frozen_module(root)
+    try:
+        own = set(frozen.admission_record_problems(record, row))
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        own = {"malformed: " + str(exc)}
+    try:
+        issues = post_august_issues(root, registry)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        return ["registry_step_malformed: " + str(exc)]
+    reported = [issue.split(": ", 1)[1] for issue in issues if issue.startswith(event_type + ": ")]
+    return [problem for problem in reported if problem not in own]
 
 
 def _refused(event_type: str, code: str, detail) -> dict:
@@ -332,9 +362,11 @@ def verdict(event_type: str, *, root: Path = ROOT, registry: dict | None = None,
             claims.append(other.name)
     if claims:
         return _refused(event_type, "admission_record_not_for_family", {"other_records": claims})
-    # 4. One family per step.
+    # 4. A multi-family step record is judged by the frozen seal check's own DL-412 step acceptance.
     if STEP_FIELD in record:
-        return _refused(event_type, "admission_record_step_unsupported", record.get(STEP_FIELD))
+        problems = step_problems(root, registry, event_type, record, row)
+        if problems:
+            return _refused(event_type, "admission_record_step_unsupported", problems)
     # 5. The live row is the pinned (prepared, reviewed) row.
     row_sha = canonical_sha256(row)
     if row_sha != record.get("registry_row_sha256"):
@@ -426,7 +458,7 @@ def lane_gate(event_types, root: Path = ROOT) -> tuple[dict, list[str]]:
 def inputs(event_types, root: Path = ROOT) -> list[str]:
     """Repository-relative paths a disposable copy of the tree needs for these verdicts."""
     root = Path(root)
-    paths = {REGISTRY, DECISION_LOG, FROZEN, POST_AUGUST_RECEIPT, "scripts/pm_ea_admission_mode.py",
+    paths = {REGISTRY, DECISION_LOG, FROZEN, POST_AUGUST_RECEIPT, KNOWN37, "scripts/pm_ea_admission_mode.py",
              "scripts/pm_ea_reviewed_owner_corrections.json", "scripts/pm_ea_postfix_corrections.py",
              "scripts/pm_ea_payload_selectors.py"}
     paths.update(str(p.relative_to(root)) for p in sorted((root / RECORD_DIR).glob("*.json")))
