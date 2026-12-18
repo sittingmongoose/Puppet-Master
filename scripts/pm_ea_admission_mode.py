@@ -434,8 +434,6 @@ def verdict(event_type: str, *, root: Path = ROOT, registry: dict | None = None,
             claims.append(other.name)
     if claims:
         return _refused(event_type, "admission_record_not_for_family", {"other_records": claims})
-    # 4. A multi-family step record is judged by the frozen seal check's own DL-412 step acceptance. A pass that
-    # could not run judged nothing, so its own failure is a refusal here rather than an empty problem list.
     if STEP_FIELD in record:
         failures = unjudged_failures(root, registry)
         if failures:
