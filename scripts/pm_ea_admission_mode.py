@@ -239,20 +239,26 @@ def _pins_match(side: dict, doc) -> bool:
 
 
 def appended_rows(record: dict, root: Path) -> int | None:
-    """Rows this record appended: one for a single row, the step's own size for a step record, from the frozen
-    check's ``registry_step_states`` so the step shape keeps one owner. None when a step record's states cannot be
-    read at all: steps 7 and 8 cannot then know the step's shape and must not assume one row."""
+    """Rows this record appended: one for a single row, ``len(registry_step_event_types)`` for a step record, which
+    is how the frozen check's DL-412 predicate defines the step. None when the frozen check refuses that step shape
+    or when the difference between the record's two pinned counts is not exactly the step's length: steps 7 and 8
+    never take the step's size from the pins the record itself claims."""
     if STEP_FIELD not in record:
         return 1
+    step = record[STEP_FIELD]
     try:
-        states = frozen_module(root).registry_step_states(record)
+        frozen = frozen_module(root)
+        if not frozen.registry_step_shape_ok(step, record.get("event_type")):
+            return None
+        states = frozen.registry_step_states(record)
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return None
     if not states:
         return None
     before, after = states
-    count = after[2] - before[2]
-    return count if isinstance(count, int) and count >= 1 else None
+    if after[2] - before[2] != len(step):
+        return None
+    return len(step)
 
 
 def registry_history_problem(record: dict, registry: dict, index: int, root: Path) -> tuple[str, dict] | None:
@@ -268,7 +274,7 @@ def registry_history_problem(record: dict, registry: dict, index: int, root: Pat
     appended = appended_rows(record, root)
     if appended is None:
         return "registry_after_mismatch", {"route": "frozen_step",
-                                           "reason": "the frozen check's registry_step_states named no step state"}
+                                           "reason": "the frozen step size and this record's pinned counts do not agree"}
     historical_row_sha = record.get("registry_row_sha256")
     history_record = record
     if record.get("postfix_correction"):
