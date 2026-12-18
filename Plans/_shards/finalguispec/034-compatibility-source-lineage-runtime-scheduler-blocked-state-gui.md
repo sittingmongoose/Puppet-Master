@@ -4,7 +4,7 @@ Source: `Plans/FinalGUISpec.md`
 
 Source lines: L4698-L4718
 
-Source SHA256: `f34e144132d9b6ae8b6b4c3fa2a53e29b2587d28156b2b2bc7f20c03d9e0dcf4`
+Source SHA256: `60d45d08ea150dc7602521c5910142c3052f3d0d5eb6c36f588cbbbed98c9b24`
 
 ---
 

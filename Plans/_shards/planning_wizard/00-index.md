@@ -1,45 +1,47 @@
 # Shard Index: Plans/Planning_Wizard.md
 
-Generated: 2026-12-09T20:17:00Z
+Generated: 2026-12-18T04:39:01Z
 
-Source SHA256: `fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184`
+Source SHA256: `822aa4425468d72649065f55b4b91d0cd24dac61f457adca6e736ff21b3fd34c`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L5 `3537171461785cac95a5b9411cf01a81a0681a05fa01180312bbfe5a96cca22a`
-- [002 - 0. Scope](002-0.-scope.md) L7-L9 `369d32ac82050e17407d9cc82f88d6ba97057a31bf6ac6ec8f2a4b96671fb4d7`
-- [003 - 1. Ownership And Consumers](003-1.-ownership-and-consumers.md) L12-L16 `19b02278a0c4c5c31e81969147d54267dee9c403f35b25efb2cf6309f3f3389d`
-- [004 - 2. Canonical PlanUnits](004-2.-canonical-planunits.md) L19-L97 `68ff37c9427878c754b01ed798627c3dd41a1b914cdb774aa7a3f2f0c98df81b`
-- [005 - GUI approval and Plan Compile launch repair addendum (2026-07-02)](005-gui-approval-and-plan-compile-launch-repair-addendum-2026-07-02.md) L99-L1190 `3cfb43bede49e189a15d7d1ddebfb39cb9f595c051aa6cd269fef8062e3e2133`
-- [006 - Assistant redesign: BSD, Wonderer and Grill Me in the Planning Wizard start flow (2026-09-03)](006-assistant-redesign-bsd-wonderer-and-grill-me-in-the-planning-wiz.md) L1194-L1277 `309738ddbcd6eb60360ee71a3fb2eb1b49fa983685d9fa3088222e7cc85499e4`
-- [007 - 3. Contracts, Schemas, Events, Or Data Shapes](007-3.-contracts-schemas-events-or-data-shapes.md) L1279-L1281 `25d64e45f3079d4faebcd8844e3246c54d235ce1855480156f8b4a179ff572e4`
-- [008 - 4. Integration Surfaces](008-4.-integration-surfaces.md) L1284-L1286 `d2a91143aaed77c7a2a2a8a9409ba29126e788409588c6221b41402692023269`
-- [009 - 5. Validation And Acceptance](009-5.-validation-and-acceptance.md) L1289-L1291 `54f65545fb0886597ada2d7ec7833b46baaee702e91d19737fc7c78cc77f237c`
-- [010 - 6. Plan-To-Node Readiness](010-6.-plan-to-node-readiness.md) L1294-L1298 `5f505b5d9421b3cf26256909589da56de252a8bfd893f5714094643dce543013`
-- [011 - 7. Deferred, Retired, Compatibility, And Non-Goals](011-7.-deferred-retired-compatibility-and-non-goals.md) L1301-L1303 `ea74c24645d6dddb41b311dbd4993bd51f755911ec46e3fb825eef6d7184ba79`
-- [012 - 8. Source Lineage And Governance](012-8.-source-lineage-and-governance.md) L1306-L1308 `5d5d715145a80466dc05b0623f8b2e4978d10abd45ea7981cfa2aaa1f5f2256c`
-- [013 - Ledger Compile Addendum - pldg-20260622-001-fff](013-ledger-compile-addendum-pldg-20260622-001-fff.md) L1310-L1355 `c9d6d888e2e40c5328245886e46a315353299a1bf47cfc56c757bd02296f1080`
-- [014 - Ledger Compile Addendum - pldg-20260626-001-feature-name](014-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L1358-L1512 `c46d50c195c048c956e9065b7cb034cde18d1d5e40815505066183d5fd307c05`
-- [015 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](015-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L1514-L1602 `514d6ae925311dc464a3303a43873d9fcc3a6abd68f9dc32305e3acb99c8346e`
-- [016 - Implementation Readiness Gate Addendum - 2026-07-05](016-implementation-readiness-gate-addendum-2026-07-05.md) L1604-L1676 `2be48e459e58ce113e9ab0e04de5005c9f068e6b7f54a345fa9ae96250e71978`
-- [017 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](017-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L1677-L1683 `b17d0d7439aaf3adfc524030dccacf1ec6c6b50fae53622b4aefb1f13905f044`
-- [018 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](018-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1685-L1694 `2b12f3124c0f53bec901dbfa1e1865c197afb23aa30d997fabd7f089f34557bd`
-- [019 - PMConcept6 Concept Promotion Addendum - 2026-07-11](019-pmconcept6-concept-promotion-addendum-2026-07-11.md) L1696-L1751 `947a9225e91ce8e0a86963fd1099970be6cf539e150a02fae9f0f61cc21636f0`
-- [020 - PMConcept6 Shell Sweep Addendum - 2026-07-16](020-pmconcept6-shell-sweep-addendum-2026-07-16.md) L1753-L1809 `fa430fc3e8df0e775272b5e70a3c67f84ef5a72dfc6b47c230f65c81a0e5ad03`
-- [021 - PMConcept7 Concept Promotion Addendum - 2026-07-23](021-pmconcept7-concept-promotion-addendum-2026-07-23.md) L1811-L1813 `25bd4cb7089bc8edd96cc39ec040fddcb62c5b9204f4d28d1416880976d94dba`
-- [022 - Named Plan consumer scope (2026-09-27)](022-named-plan-consumer-scope-2026-09-27.md) L1815-L1819 `5233ba75f06df4968ed5ccf7d15b091094200dffd6d77aa030a4b9c19e1109fb`
-- [023 - Product Onboarding and Guided Tour owner addendum (reconciled 2026-09-10)](023-product-onboarding-and-guided-tour-owner-addendum-reconciled-202.md) L1821-L2618 `43ece22a16734828a2376551c3a003397d4ca33022a3ef9d3f20af59a6237c67`
-- [024 - Product Onboarding route-and-review correction addendum - 2026-09-01](024-product-onboarding-route-and-review-correction-addendum-2026-09-.md) L2620-L2932 `1d89c35eef809ce17d4a05b1f87cd1e1859e358546842dbecfb83ce7cd735d16`
-- [025 - Forge/Backup/tsnet Product Onboarding consumer addendum - 2026-09-01](025-forge-backup-tsnet-product-onboarding-consumer-addendum-2026-09-.md) L2933-L3352 `63c33fccea608476b9c8e39561c1779fa1af2172c20832d2d65efd91892da612`
-- [026 - Notebook Topic Research Addendum (2026-09-05)](026-notebook-topic-research-addendum-2026-09-05.md) L3354-L3387 `6109b3cad099f43710e68e631075da86338793b121bb4e09b9fbfd1c9724f93a`
-- [027 - DL-036 research and audit decision review in planning - 2026-09-09](027-dl-036-research-and-audit-decision-review-in-planning-2026-09-09.md) L3390-L3478 `dd8a659438e8d96cb4af41c19b4c5b322503db658de622fc005fe287d6c57f8c`
-- [028 - Bounded Seal Acceptance Addendum - 2026-09-17](028-bounded-seal-acceptance-addendum-2026-09-17.md) L3480-L3596 `9e2c8ebbf0cc57359e76ac0925d90a636c91d8628d592beced1d963fcee3ac5c`
-- [029 - Files reached through another Puppet Master addendum - 2026-09-25](029-files-reached-through-another-puppet-master-addendum-2026-09-25.md) L3598-L3720 `a588b1002b2c5a66b890364b07f54b70af472eca3d46ec432d8fb531df92dfe8`
-- [030 - DL-180 — The Tour's Workspace Chapter Teaches Panels (2026-10-09)](030-dl-180-the-tour-s-workspace-chapter-teaches-panels-2026-10-09.md) L3722-L3963 `287a5a216eb7e9356951e52d0cedaed39254fdaa3f58624ae7129ff02c154354`
-- [031 - Projects refresh accepted owner addendum (2026-11-03)](031-projects-refresh-accepted-owner-addendum-2026-11-03.md) L3966-L4097 `689f07346af16534c6be54b860d348efa394aeab6c00021263d308f544ab2beb`
-- [032 - Wizard status and blocked lifecycle owner addendum (DL-330, 2026-11-05)](032-wizard-status-and-blocked-lifecycle-owner-addendum-dl-330-2026-1.md) L4099-L4188 `c8a931cc8ae0ede2146c14ad625071b644c806c33ac9208bd4ac13efe36c92d7`
-- [033 - Command payload definitions (DL-333, 2026-11-05)](033-command-payload-definitions-dl-333-2026-11-05.md) L4190-L4996 `e704f3c99f4a4a7f16e208aa05ba78edcbc65d82c657096caab486c961a65726`
-- [034 - Spec completeness and referee checks addendum (DL-512, 2026-11-25)](034-spec-completeness-and-referee-checks-addendum-dl-512-2026-11-25.md) L4998-L5306 `6b91c0aee7ba8a75de562d300d37b6d774f9ba0e12c520c98c176bbb18f9a09e`
-- [035 - Build practices owner addendum (DL-2615, 2026-12-02)](035-build-practices-owner-addendum-dl-2615-2026-12-02.md) L5308-L6435 `fa2fc58a3067a4b5be0a8a04eb21165156e72587f2911479ee80be787cfeaeff`
+- [001 - Preamble](001-preamble.md) L1-L5 `3205c703cbb766cfe01b27d0a3353a06c581f8394f0ffdafdae98ffdb3719481`
+- [002 - 0. Scope](002-0.-scope.md) L7-L9 `a30a66dd4f0e2a7ef3f298ad6467c0f6b12871479f596d1de173c3a7e2d3adfe`
+- [003 - 1. Ownership And Consumers](003-1.-ownership-and-consumers.md) L12-L16 `2f0e875a3847fd6b21488578b67435471794aaca6b8e3df419b04be91486813d`
+- [004 - 2. Canonical PlanUnits](004-2.-canonical-planunits.md) L19-L97 `4d993e9928a9a68c3497ad141cb56330746534d5f297c03b1cdb28f60f5a99d0`
+- [005 - GUI approval and Plan Compile launch repair addendum (2026-07-02)](005-gui-approval-and-plan-compile-launch-repair-addendum-2026-07-02.md) L99-L1190 `81d3e2d8d915d4260ec65c1b33cb6eac45c77372c4b0bb0ecd793dfe2de153d8`
+- [006 - Assistant redesign: BSD, Wonderer and Grill Me in the Planning Wizard start flow (2026-09-03)](006-assistant-redesign-bsd-wonderer-and-grill-me-in-the-planning-wiz.md) L1194-L1277 `76ce7b83b4c4398f41aef0e7d5e05e0db32dcb132a957a5a3935aa21d64b157c`
+- [007 - 3. Contracts, Schemas, Events, Or Data Shapes](007-3.-contracts-schemas-events-or-data-shapes.md) L1279-L1281 `de918fb8693160e6a85175435f5b2f31d6a26c0a7153f2070ec0839cf6931924`
+- [008 - 4. Integration Surfaces](008-4.-integration-surfaces.md) L1284-L1286 `faf2f56365c51f6c7122e3b704ae4d76d54dbbf276a0fbd567b2603b71b63983`
+- [009 - 5. Validation And Acceptance](009-5.-validation-and-acceptance.md) L1289-L1291 `b90d2a4e61408924b3ecf750c769c544d8fae06fab9efeca01e85cbb3ce0bbea`
+- [010 - 6. Plan-To-Node Readiness](010-6.-plan-to-node-readiness.md) L1294-L1298 `69f97a5014065b04ced2b687bdc388f30a25837a778c95c397804c828283fc5f`
+- [011 - 7. Deferred, Retired, Compatibility, And Non-Goals](011-7.-deferred-retired-compatibility-and-non-goals.md) L1301-L1303 `4008078a8822060f04dfc07b45d75c7e6b37416d585f4e597c6d6c6e353a7bfb`
+- [012 - 8. Source Lineage And Governance](012-8.-source-lineage-and-governance.md) L1306-L1308 `20feb01a09899f636108b880be8346686d7380e4b8823d46aca10a6e2cc33012`
+- [013 - Ledger Compile Addendum - pldg-20260622-001-fff](013-ledger-compile-addendum-pldg-20260622-001-fff.md) L1310-L1355 `59292833e40363c60399c2ea07420daf5a474eb1d235dad6e1f2a660db12fe00`
+- [014 - Ledger Compile Addendum - pldg-20260626-001-feature-name](014-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L1358-L1512 `51c9c8acbb2e4df140e43b454ca3b03e5f3a0a19fd64f07d4ea7cae986c96eaa`
+- [015 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](015-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L1514-L1602 `65b7ea13043506ee4edc50e9886b4fff5f55e6c8766ef8846ab8bc69c501ff0c`
+- [016 - Implementation Readiness Gate Addendum - 2026-07-05](016-implementation-readiness-gate-addendum-2026-07-05.md) L1604-L1676 `c37177c17b6a19bc2697180d2a57b296de3a481161fb68126f6ffb2a621a9ebc`
+- [017 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](017-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L1677-L1683 `ab1dd8fa1f02b5b2ba1fb1de32d2d544d23f547837d1e760aeb3dc67d0b1aa67`
+- [018 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](018-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1685-L1694 `51bf8f93316370b3817cd7189a4f51c8378cdb526ba1b0e6a23414a22bc8a930`
+- [019 - PMConcept6 Concept Promotion Addendum - 2026-07-11](019-pmconcept6-concept-promotion-addendum-2026-07-11.md) L1696-L1751 `c44cf614a9cf23254e04e295722782d484ff9f29e8aee3a387988714941eac4b`
+- [020 - PMConcept6 Shell Sweep Addendum - 2026-07-16](020-pmconcept6-shell-sweep-addendum-2026-07-16.md) L1753-L1809 `40bb578772931becb5b595f895d422a2efd585526e2e3ad5ee7307dd07ced48d`
+- [021 - PMConcept7 Concept Promotion Addendum - 2026-07-23](021-pmconcept7-concept-promotion-addendum-2026-07-23.md) L1811-L1813 `5a8114bb036e3a44cd7b277f3d3e63e1409f22503ed599110ee7e724ee99318e`
+- [022 - Named Plan consumer scope (2026-09-27)](022-named-plan-consumer-scope-2026-09-27.md) L1815-L1819 `eab5baf685613fba3e6b8139592fb2ce2c96a35672d885727d926e8fde8a8b48`
+- [023 - Product Onboarding and Guided Tour owner addendum (reconciled 2026-09-10)](023-product-onboarding-and-guided-tour-owner-addendum-reconciled-202.md) L1821-L2618 `7dd08e537f569b1357362041a05903b0b3c5c38b429f9a7b2123f27afe01f5d6`
+- [024 - Product Onboarding route-and-review correction addendum - 2026-09-01](024-product-onboarding-route-and-review-correction-addendum-2026-09-.md) L2620-L2932 `7061bd859703b0b917f645b871f24d42f5fa2e765112092c0283393ab730d9d4`
+- [025 - Forge/Backup/tsnet Product Onboarding consumer addendum - 2026-09-01](025-forge-backup-tsnet-product-onboarding-consumer-addendum-2026-09-.md) L2933-L3352 `9e8664f09ecde8ba6e29f46295edadcf4daf9257580fdbdb5962a36a31e5e62b`
+- [026 - Notebook Topic Research Addendum (2026-09-05)](026-notebook-topic-research-addendum-2026-09-05.md) L3354-L3387 `86f78b0d2781c7f8135cbd316955f0a23ef7c451ec7ab80fa671e6f09088c63b`
+- [027 - DL-036 research and audit decision review in planning - 2026-09-09](027-dl-036-research-and-audit-decision-review-in-planning-2026-09-09.md) L3390-L3478 `15ecfeba6a1e0808e465a14d8e79e3abc1e477f4814531114fe6d27df93e7efe`
+- [028 - Bounded Seal Acceptance Addendum - 2026-09-17](028-bounded-seal-acceptance-addendum-2026-09-17.md) L3480-L3596 `c7dc406c31601e834ea5b2cb155e2f293cdea037ce9ee0b0bd3eea6e6cd5a872`
+- [029 - Files reached through another Puppet Master addendum - 2026-09-25](029-files-reached-through-another-puppet-master-addendum-2026-09-25.md) L3598-L3720 `8f1d2cc4166b98e2bd09e563877ef979c37b2b45b29bec77e888468337ee20b3`
+- [030 - DL-180 — The Tour's Workspace Chapter Teaches Panels (2026-10-09)](030-dl-180-the-tour-s-workspace-chapter-teaches-panels-2026-10-09.md) L3722-L3963 `ba50a3e98433e05f15e6fbedb2ebf832825492024aee13a6bafca87236fa9e57`
+- [031 - Projects refresh accepted owner addendum (2026-11-03)](031-projects-refresh-accepted-owner-addendum-2026-11-03.md) L3966-L4097 `55af753692f41b550b94a19809d954b9fef737ca93da2a1d699067a713d1131e`
+- [032 - Wizard status and blocked lifecycle owner addendum (DL-330, 2026-11-05)](032-wizard-status-and-blocked-lifecycle-owner-addendum-dl-330-2026-1.md) L4099-L4188 `754d4461c948a69c720b11d8b93f48b316c9e8fc9a426c11a351b63443057453`
+- [033 - Command payload definitions (DL-333, 2026-11-05)](033-command-payload-definitions-dl-333-2026-11-05.md) L4190-L4996 `9ec6eee6c479ec09e22567b28519254fc35c9a55c2564d4636dddb21d7fa74d3`
+- [034 - Spec completeness and referee checks addendum (DL-512, 2026-11-25)](034-spec-completeness-and-referee-checks-addendum-dl-512-2026-11-25.md) L4998-L5306 `d5ef8a06bc6b2983dc8b2258631b2920c599d2e8cc23d7cb8a71a74d5f8426ab`
+- [035 - Build practices owner addendum (DL-2615, 2026-12-02)](035-build-practices-owner-addendum-dl-2615-2026-12-02.md) L5308-L6435 `a595ac3e8964561c9b3bafb9fd70872b20e3423db12111135d27ba45f068fc87`
+- [036 - Review order for big work addendum (DL-2616, 2026-12-03)](036-review-order-for-big-work-addendum-dl-2616-2026-12-03.md) L6437-L6580 `bebc24b71d5035a638920b966a21a076e227c48e8703ce8423bcc4bc9c40555c`
+- [037 - Later build practices addendum (DL-2623, 2026-12-09)](037-later-build-practices-addendum-dl-2623-2026-12-09.md) L6582-L6790 `15513f76a7059e828d9bd77c95ad6eeb84d456d5ba70aa5bca681421d679849c`

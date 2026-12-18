@@ -7989,35 +7989,45 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: >-
-  Models_System owns seven user-facing model settings for plans-to-code automation: Default Model,
+  Models_System owns seven main user-facing model settings for plans-to-code automation: Default Model,
   Overseer Model, Worker Model, Low-Effort Worker Model, GUI / Frontend Worker Model, High-Effort Worker
   Model, and Auditor Model. Default Model covers assistant chat, normal Planning Wizard conversation,
-  ordinary research/browser lookup, and fallback behavior. Overseer Model covers Planning Wizard ledger-
-  to-Plans conversion, PRD Builder structured conversion, Plans-to-WorkNode-request compilation,
+  ordinary research/browser lookup, and fallback behavior. "Plan Wizard conversation" survives only as
+  legacy source wording. Overseer Model covers Planning Wizard ledger-to-Plans conversion, PRD Builder
+  structured conversion, Plans-to-WorkNode-request compilation,
   seam/split/merge decisions, execution supervision, graph patch recommendations, and blocked-state
   reasoning. Worker Model handles normal WorkNode implementation; GUI / Frontend Worker Model handles
   GUI/frontend/UX/layout/visual WorkNodes; High-Effort Worker Model handles difficult, broad, repo-wide,
   high-risk, or high-reasoning WorkNodes; Auditor Model owns the Auditor audit-to-repair loop,
   verification, certification, quality gates, and evidence review. The loop repeats audit, bounded
   repair, and re-audit, also recorded by the legacy source token audit/repair/audit, until completion is
-  certified or a critical block or authority boundary stops the loop. Executor has no user-facing
-  Executor Model setting because Executor is deterministic scheduler/runtime machinery and Overseer
+  certified or a critical block or authority boundary stops the loop. No Executor Model setting is
+  exposed because Executor is deterministic scheduler/runtime machinery and Overseer
   handles execution-level reasoning around it. High-Effort Worker Model covers repo-wide reasoning
   explicitly, and Executor deterministic runtime behavior stays outside user-facing model settings. Low-
   Effort Worker Model is Easy, routine jobs: small, low-risk, non-design implementation only. A blank
   value inherits Worker Model with its effort and never performs checking. The PRD Builder, Planning
   Wizard, building and Scout start from the common defaults and permit run overrides; their screens are
   redesigned separately.
+
+  Under Checking finished work (Auditor Model), the user can open the advanced Review roles list,
+  collapsed by default.
+  Only the five review roles named in PWIZ-129 and one stand-in for each have overrides here. These
+  choices belong to that job and expose no internal subrole settings. Each override starts blank and
+  shows the effective model and depth inherited from Checking finished work. When that job is blank,
+  MS-109 resolves it through Everyday model. Clearing an override restores inheritance. Apply the
+  stand-in and independence rules of PWIZ-129 to the resolved models.
 gui_related: true
 gui_classification_reason: This unit defines user-facing Settings labels and GUI/frontend model routing labels.
 depends_on: [MS-109]
 unblocks: [F3-396, EP-100, OP-023, GRS-028]
 acceptance_criteria:
-  - Exactly seven user-facing model settings are exposed for this flow: the everyday model and six job rows.
+  - Everyday model and the six job rows remain the seven main model settings for this flow.
   - Plan Compiler, Planning Wizard ledger-to-Plans, and PRD Builder structured conversion map to Overseer Model.
   - Old fixed validation-pass model settings are replaced by Auditor Model and an Auditor audit-to-repair loop where this compile touches the concept.
   - Legacy `validation_pass_report` artifact family names and old Pass 1 / Pass 2 / Pass 3 names remain Project Output/Chain Wizard lineage or compatibility aliases only; they are not user-facing validation-pass model selectors or active process stages.
   - Executor remains deterministic runtime/scheduler machinery and does not gain an Executor Model setting.
+  - Expanding Review roles under Checking finished work adds no job row. Distinct choices for each PWIZ-129 role and stand-in survive reload. Blank and cleared overrides show and follow the effective Checking finished work model and depth, including MS-109 inheritance from Everyday model.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
