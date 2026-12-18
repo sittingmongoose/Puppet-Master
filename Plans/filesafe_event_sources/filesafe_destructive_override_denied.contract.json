@@ -39,6 +39,11 @@
       "path": "Plans/shared_integration_runtime_expansion_contracts.schema.json",
       "uri": "https://puppetmaster.local/schemas/shared_integration_runtime/expansion/1.0.0/shared_integration_runtime_expansion_contracts.schema.json",
       "sha256": "5da19b80dc3ec29fc83e0bd03a450d8b195d83e321edfd8d7e7a471a22aa4d60"
+    },
+    {
+      "path": "Plans/work_placement_policy.schema.json",
+      "uri": "https://puppetmaster.local/schemas/work_placement_policy/1.0.0/work_placement_policy.schema.json",
+      "sha256": "a905b1c0c05ddf484036b932d4b959b85bf24055d5fb3e2108e2bbec537d76e1"
     }
   ],
   "methods": [
@@ -134,7 +139,7 @@
   "retention_policy_ref": "PENDING_RETENTION_DECISION",
   "native_admission": "unavailable_until_complete_owner_adoption",
   "preserved_project_resources": [],
-  "graph_sha256": "740f32e65d2fe173dd878a2ae5bbaa0b4d96fa6dad7362db39f8a0cf770e2d4f",
+  "graph_sha256": "4d8c3fcdc9585616714d40d1b4befda71995e7cdf6043d057fd432bcc5dc8338",
   "retention_policy_by_scope": {
     "project": "RP-AUTHORITY-INDEFINITE",
     "application": "PENDING_RETENTION_DECISION"
