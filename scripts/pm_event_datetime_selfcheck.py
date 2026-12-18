@@ -4109,6 +4109,7 @@ def _bound_fixed_in_validator(context):
 
 NODE_CONTROLS = "scripts/pm_event_datetime_node_controls.json"
 NODE_INVENTORY = "Plans/event_datetime_inventory.json"
+NODE_PINNED_RESOURCES = ("Plans/event_record.schema.json",)
 NODE_INVALID = "not-a-time"
 # One string per profile that the other profile judges differently: the strict Storage profile refuses a +00:00
 # offset, and the broad EventRecord profile accepts lowercase t and an offset with a long fraction.
@@ -4146,6 +4147,27 @@ def _node_controls(context):
     return context.cache["node_controls"]
 
 
+def _node_pinned_resources(context, source, embedded):
+    """The NODE_PINNED_RESOURCES whose $id this node's own schema references by $ref and which the document does
+    not already embed. Each is an explicit pinned entry of the bank's closed preload; nothing else is added. A pin
+    the tree does not hold stays unbound, so its references refuse."""
+    from referencing import Resource
+    from referencing.jsonschema import DRAFT202012
+    _, inv, _, _ = _mods()
+    refs = {node["$ref"] for _, node in inv.walk(source) if isinstance(node.get("$ref"), str)}
+    pinned = []
+    for path in NODE_PINNED_RESOURCES:
+        if not (context.root / path).is_file():
+            continue
+        document = json.loads((context.root / path).read_text())
+        identity = document["$id"]
+        if identity in embedded:
+            continue
+        if any(ref == identity or ref.startswith(identity + "#") for ref in refs):
+            pinned.append((identity, Resource.from_contents(document, default_specification=DRAFT202012)))
+    return pinned
+
+
 def _node_validator(context, row):
     """Neutral node reference with its resource and unique same-file resources preloaded.
 
@@ -4175,6 +4197,8 @@ def _node_validator(context, row):
         registry = Registry().with_resources(
             (identity, Resource.from_contents(inv.at(preload_source, pointer), default_specification=DRAFT202012))
             for identity, pointer in embedded.items()).crawl()
+        for identity, pinned in _node_pinned_resources(context, preload_source, embedded):
+            registry = registry.with_resource(identity, pinned).crawl()
         # Only additional preloads need the unique-ID rule. A unique ancestor
         # can expose an ambiguous nested ID through an absolute or relative
         # alias; neither alias may introduce a new binding.
