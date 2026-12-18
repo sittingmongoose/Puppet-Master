@@ -136,9 +136,43 @@ def reset_caches() -> None:
     _POST_AUGUST.clear()
 
 
+def _content_sha256(path: Path) -> str | None:
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def frozen_pass_inputs(root: Path, frozen) -> tuple:
+    """Repository-relative paths the frozen DL-077 pass reads besides the registry and the records."""
+    relatives = [KNOWN37, FROZEN, POST_AUGUST_RECEIPT]
+    for name in ("MULTI_FAMILY_RECEIPT", "HOLDING_RECEIPT", "RECOUNT_CHANGE", "DL_PATTERN_CHANGE"):
+        value = getattr(frozen, name, None)
+        if isinstance(value, str) and value not in relatives:
+            relatives.append(value)
+    plans = getattr(frozen, "ROOT", None)
+    if isinstance(plans, Path):
+        try:
+            lock = str((Path(plans) / "Spec_Lock.json").relative_to(Path(root).resolve()))
+        except ValueError:
+            lock = None
+        if lock and lock not in relatives:
+            relatives.append(lock)
+    return tuple(relatives)
+
+
+def frozen_pass_key(root: Path, registry: dict) -> tuple:
+    """What the frozen pass judges, by content: the registry bytes, every record, and the files it reads."""
+    root = Path(root).resolve()
+    frozen = frozen_module(root)
+    records = tuple((path.name, _content_sha256(path)) for path in sorted((root / RECORD_DIR).glob("*.json")))
+    inputs = tuple((rel, _content_sha256(root / rel)) for rel in frozen_pass_inputs(root, frozen))
+    return hashlib.sha256(rendered(registry)).hexdigest(), records, inputs
+
+
 def post_august_issues(root: Path, registry: dict) -> list:
     """The frozen seal check's own DL-077 pass over this tree's records, one issue per family: "family: problem"."""
-    key = (str(Path(root).resolve()), registry.get("registry_revision"), len(registry.get("families") or ()))
+    key = frozen_pass_key(root, registry)
     if key not in _POST_AUGUST:
         frozen = frozen_module(root)
         document = json.loads((Path(root) / KNOWN37).read_text(encoding="utf-8"))
