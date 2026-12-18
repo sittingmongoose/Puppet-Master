@@ -188,6 +188,20 @@ def _counts_shifted(record):
     record["registry_after"]["family_count"] += 1
 
 
+def _without_receipt_chain(root):
+    frozen = admission_mode.frozen_module(root)
+    for rel in (frozen.HOLDING_RECEIPT, frozen.RECOUNT_CHANGE, frozen.DL_PATTERN_CHANGE):
+        (root / rel).unlink(missing_ok=True)
+    (frozen.ROOT / "Spec_Lock.json").unlink(missing_ok=True)
+
+
+def _then(first, second):
+    def apply(root):
+        first(root)
+        second(root)
+    return apply
+
+
 def _step_tree(step, carrying):
     """A clean three-row step: the step's rows moved to the end, its records pinning both sides and the real receipt."""
     step = tuple(sorted(step))
@@ -237,6 +251,9 @@ SCENARIOS = [
      "refused", "admission_record_step_unsupported"),
     ("step_names_a_family_without_a_step_record",
      _step_tree((ADMITTED, "alert.dismissed", OTHER), (ADMITTED, "alert.dismissed")), ADMITTED, None,
+     "refused", "admission_record_step_unsupported"),
+    ("step_record_without_the_frozen_receipt_chain",
+     _then(_step_tree(STEP_MEMBERS, STEP_MEMBERS), _without_receipt_chain), ADMITTED, None,
      "refused", "admission_record_step_unsupported"),
     ("c_live_row_differs_from_pinned", _live_row_differs, ADMITTED, None, "refused",
      "registry_row_differs_from_pinned_row"),

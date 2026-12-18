@@ -24,7 +24,8 @@ Admitted means all of these, checked in this order; the first that fails is the 
  2. ``reports/event-authority-20260911/admission-records/<event_type>.json`` exists       registered_without_admission_record
  3. it is one JSON object naming this event type, and no other record names it          admission_record_not_for_family
  4. a record with ``registry_step_event_types`` is judged by the frozen seal check's own DL-412 multi-family
-    step acceptance, not by a rule of its own                                        admission_record_step_unsupported
+    step acceptance, not by a rule of its own; a pass that could not run judged no step and is refused here
+    with its own failure as the detail                                     admission_record_step_unsupported
  5. the live row's canonical SHA-256 equals the record's ``registry_row_sha256``        registry_row_differs_from_pinned_row
     and, when the lane passes its own prepared row, that row's too                       registry_row_differs_from_prepared_row
  6. the frozen seal check's own ``admission_record_problems(record, row)`` is empty      admission_record_incomplete
@@ -146,6 +147,16 @@ def post_august_issues(root: Path, registry: dict) -> list:
     return _POST_AUGUST[key]
 
 
+def unjudged_failures(root: Path, registry: dict) -> list:
+    """The frozen pass's own failures that name no registered family: it stopped before judging any of them."""
+    families = {f.get("event_type") for f in registry.get("families") or () if isinstance(f, dict)}
+    try:
+        issues = post_august_issues(root, registry)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        return [type(exc).__name__ + ": " + str(exc)]
+    return [issue for issue in issues if issue.split(": ", 1)[0] not in families]
+
+
 def step_problems(root: Path, registry: dict, event_type: str, record: dict, row: dict) -> list:
     """What the frozen check reports for this record beyond its own record predicate: its DL-412 step judgment."""
     frozen = frozen_module(root)
@@ -227,20 +238,21 @@ def _pins_match(side: dict, doc) -> bool:
             and isinstance(doc.get("families"), list) and len(doc["families"]) == side.get("family_count"))
 
 
-def appended_rows(record: dict, root: Path) -> int:
+def appended_rows(record: dict, root: Path) -> int | None:
     """Rows this record appended: one for a single row, the step's own size for a step record, from the frozen
-    check's ``registry_step_states`` so the step shape keeps one owner."""
+    check's ``registry_step_states`` so the step shape keeps one owner. None when a step record's states cannot be
+    read at all: steps 7 and 8 cannot then know the step's shape and must not assume one row."""
     if STEP_FIELD not in record:
         return 1
     try:
         states = frozen_module(root).registry_step_states(record)
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
-        return 1
+        return None
     if not states:
-        return 1
+        return None
     before, after = states
     count = after[2] - before[2]
-    return count if isinstance(count, int) and count >= 1 else 1
+    return count if isinstance(count, int) and count >= 1 else None
 
 
 def registry_history_problem(record: dict, registry: dict, index: int, root: Path) -> tuple[str, dict] | None:
@@ -254,6 +266,9 @@ def registry_history_problem(record: dict, registry: dict, index: int, root: Pat
     """
     before, after = record["registry_before"], record["registry_after"]
     appended = appended_rows(record, root)
+    if appended is None:
+        return "registry_after_mismatch", {"route": "frozen_step",
+                                           "reason": "the frozen check's registry_step_states named no step state"}
     historical_row_sha = record.get("registry_row_sha256")
     history_record = record
     if record.get("postfix_correction"):
@@ -380,8 +395,13 @@ def verdict(event_type: str, *, root: Path = ROOT, registry: dict | None = None,
             claims.append(other.name)
     if claims:
         return _refused(event_type, "admission_record_not_for_family", {"other_records": claims})
-    # 4. A multi-family step record is judged by the frozen seal check's own DL-412 step acceptance.
+    # 4. A multi-family step record is judged by the frozen seal check's own DL-412 step acceptance. A pass that
+    # could not run judged nothing, so its own failure is a refusal here rather than an empty problem list.
     if STEP_FIELD in record:
+        failures = unjudged_failures(root, registry)
+        if failures:
+            return _refused(event_type, "admission_record_step_unsupported",
+                            {"frozen_pass": "did not judge this step", "failures": failures})
         problems = step_problems(root, registry, event_type, record, row)
         if problems:
             return _refused(event_type, "admission_record_step_unsupported", problems)
