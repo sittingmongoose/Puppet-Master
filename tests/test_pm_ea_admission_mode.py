@@ -246,6 +246,8 @@ SCENARIOS = [
     ("second_record_claims_family", _second_record, ADMITTED, None, "refused", "admission_record_not_for_family"),
     ("step_record_valid_three_row", _step_tree(STEP_MEMBERS, STEP_MEMBERS), ADMITTED, None,
      "refused", "decision_entry_does_not_pin_admission"),
+    ("step_shape_is_one_family", _record_edit(_set([admission_mode.STEP_FIELD], [ADMITTED])), ADMITTED, None,
+     "refused", "admission_record_incomplete"),
     ("step_names_a_family_without_its_own_record",
      _step_tree(STEP_MEMBERS[:2] + (STEP_WITHOUT_RECORD,), STEP_MEMBERS[:2]), ADMITTED, None,
      "refused", "admission_record_step_unsupported"),
