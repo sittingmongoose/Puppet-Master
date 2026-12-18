@@ -335,7 +335,8 @@ def resolve_schema_graph(schema):
     paths = ('Plans/shared_integration_runtime.schema.json',
              'Plans/shared_integration_runtime_expansion_contracts.schema.json',
              'Plans/event_record.schema.json', 'Plans/event_record_index_checkpoint.schema.json',
-             'Plans/event_append_receipt_contracts.schema.json')
+             'Plans/event_append_receipt_contracts.schema.json',
+             'Plans/work_placement_policy.schema.json')
     documents = [schema] + [load_plan(path) for path in paths]
     resources = [(doc['$id'], Resource.from_contents(doc)) for doc in documents]
     resources.append(('https://puppetmaster.local/Plans/shared_integration_runtime.schema.json',
