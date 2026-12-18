@@ -35,6 +35,8 @@ OTHER = "subagent.context_rehydrated"  # merge 1, DM, DL-550
 PREPARED = "fixture.prepared"          # synthetic unregistered family; remains prepared after Usage admission
 RECORDS = admission_mode.RECORD_DIR
 REGISTRY = admission_mode.REGISTRY
+STEP_MEMBERS = (ADMITTED, "alert.dismissed", "alert.rule_muted")
+STEP_WITHOUT_RECORD = "goal.blocked"
 TEMP_ROOT_ENV = "PM_KIT_TEMP_ROOT"
 TEMP_ROOT_DEFAULT = Path.home() / ".cache" / "pm-worknode-temp"
 TEMP_TREES_BYTES = 1024 ** 3
@@ -186,6 +188,33 @@ def _counts_shifted(record):
     record["registry_after"]["family_count"] += 1
 
 
+def _step_tree(step, carrying):
+    """A clean three-row step: the step's rows moved to the end, its records pinning both sides and the real receipt."""
+    step = tuple(sorted(step))
+
+    def apply(root):
+        doc = _read(root, REGISTRY)
+        moved = [copy.deepcopy(f) for f in doc["families"] if f["event_type"] in step]
+        assert len(moved) == len(step)
+        doc["families"] = [f for f in doc["families"] if f["event_type"] not in set(step)] + moved
+        after = {"revision": doc["registry_revision"], "family_count": len(doc["families"]),
+                 "sha256": hashlib.sha256(admission_mode.rendered(doc)).hexdigest()}
+        cut = dict(doc)
+        cut["families"] = doc["families"][:len(doc["families"]) - len(step)]
+        before = {"revision": doc["registry_revision"], "family_count": len(cut["families"]),
+                  "sha256": hashlib.sha256(admission_mode.rendered(cut)).hexdigest()}
+        (root / REGISTRY).write_bytes(admission_mode.rendered(doc))
+        receipt = hashlib.sha256((root / admission_mode.frozen_module(root).MULTI_FAMILY_RECEIPT).read_bytes()).hexdigest()
+        for name in carrying:
+            rel = RECORDS + "/" + name + ".json"
+            record = _read(root, rel)
+            record[admission_mode.STEP_FIELD] = list(step)
+            record["implementation_receipt_sha256"] = receipt
+            record["registry_before"], record["registry_after"] = dict(before), dict(after)
+            _write(root, rel, record)
+    return apply
+
+
 # (name, defect, family, call (None, prepared_row 'same'/'differs', registry 'synthetic'/'synthetic_changed'),
 #  expected mode, expected code)
 SCENARIOS = [
@@ -201,14 +230,14 @@ SCENARIOS = [
      "admission_record_not_for_family"),
     ("record_unreadable", _unreadable_record, ADMITTED, None, "refused", "admission_record_not_for_family"),
     ("second_record_claims_family", _second_record, ADMITTED, None, "refused", "admission_record_not_for_family"),
-    ("record_is_multi_family_step", _record_edit(_set([admission_mode.STEP_FIELD], [ADMITTED])), ADMITTED, None,
-     "refused", "admission_record_incomplete"),
+    ("step_record_valid_three_row", _step_tree(STEP_MEMBERS, STEP_MEMBERS), ADMITTED, None,
+     "refused", "decision_entry_does_not_pin_admission"),
     ("step_names_a_family_without_its_own_record",
-     _record_edit(_set([admission_mode.STEP_FIELD], sorted([ADMITTED, PREPARED]))), ADMITTED, None,
-     "refused", "admission_record_incomplete"),
-    ("step_names_a_family_not_in_the_registry_diff",
-     _record_edit(_set([admission_mode.STEP_FIELD], sorted([ADMITTED, OTHER]))), ADMITTED, None,
-     "refused", "admission_record_incomplete"),
+     _step_tree(STEP_MEMBERS[:2] + (STEP_WITHOUT_RECORD,), STEP_MEMBERS[:2]), ADMITTED, None,
+     "refused", "admission_record_step_unsupported"),
+    ("step_names_a_family_without_a_step_record",
+     _step_tree((ADMITTED, "alert.dismissed", OTHER), (ADMITTED, "alert.dismissed")), ADMITTED, None,
+     "refused", "admission_record_step_unsupported"),
     ("c_live_row_differs_from_pinned", _live_row_differs, ADMITTED, None, "refused",
      "registry_row_differs_from_pinned_row"),
     ("record_pins_other_row", _record_edit(lambda r: r.__setitem__("registry_row_sha256", _flip(r["registry_row_sha256"]))),
@@ -287,7 +316,14 @@ def revision_git_refused_code():
 
 
 def base_tree(repo: Path, target: Path) -> Path:
-    for rel in admission_mode.inputs([ADMITTED, OTHER, PREPARED], repo):
+    families = [ADMITTED, OTHER, PREPARED, *STEP_MEMBERS, STEP_WITHOUT_RECORD]
+    paths = list(admission_mode.inputs(families, repo))
+    frozen = admission_mode.frozen_module(repo)
+    for rel in (frozen.HOLDING_RECEIPT, frozen.RECOUNT_CHANGE, frozen.DL_PATTERN_CHANGE,
+                str((frozen.ROOT / "Spec_Lock.json").relative_to(repo))):
+        if rel not in paths and (repo / rel).is_file():
+            paths.append(rel)
+    for rel in paths:
         (target / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(repo / rel, target / rel)
     return target
