@@ -227,15 +227,33 @@ def _pins_match(side: dict, doc) -> bool:
             and isinstance(doc.get("families"), list) and len(doc["families"]) == side.get("family_count"))
 
 
+def appended_rows(record: dict, root: Path) -> int:
+    """Rows this record appended: one for a single row, the step's own size for a step record, from the frozen
+    check's ``registry_step_states`` so the step shape keeps one owner."""
+    if STEP_FIELD not in record:
+        return 1
+    try:
+        states = frozen_module(root).registry_step_states(record)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return 1
+    if not states:
+        return 1
+    before, after = states
+    count = after[2] - before[2]
+    return count if isinstance(count, int) and count >= 1 else 1
+
+
 def registry_history_problem(record: dict, registry: dict, index: int, root: Path) -> tuple[str, dict] | None:
     """Steps 7 and 8: (code, detail) when the record's registry pins are not this registry's own history.
 
     First the rebuild, from the registry being judged and then from this tree's own registry file; when neither
     proves both pins (or the row is not at the pinned position in either), the checkout's git history, when there is
     one. Each route judges the before pin first, then the after pin; the rebuild route reports the first witness
-    whose row sits at the pinned position.
+    whose row sits at the pinned position. A step record appends its whole step, so its own row sits among the last
+    ``appended_rows`` positions and the before state is the after state less exactly those rows.
     """
     before, after = record["registry_before"], record["registry_after"]
+    appended = appended_rows(record, root)
     historical_row_sha = record.get("registry_row_sha256")
     history_record = record
     if record.get("postfix_correction"):
@@ -287,7 +305,8 @@ def registry_history_problem(record: dict, registry: dict, index: int, root: Pat
                 witnesses.append((state, at[0]))
     rebuilt_before = rebuilt_after = None
     for doc, at in witnesses:
-        if at == after["family_count"] - 1 and after["family_count"] <= len(doc["families"]):
+        last = after["family_count"] - 1
+        if last - appended < at <= last and after["family_count"] <= len(doc["families"]):
             this_before = hashlib.sha256(_prefix(doc, before["revision"], before["family_count"])).hexdigest()
             this_after = hashlib.sha256(_prefix(doc, after["revision"], after["family_count"])).hexdigest()
             if this_before == before["sha256"] and this_after == after["sha256"]:
@@ -310,15 +329,14 @@ def registry_history_problem(record: dict, registry: dict, index: int, root: Pat
     found_after, found_before = history.get(after["sha256"]), history.get(before["sha256"])
     after_doc = json.loads(found_after.decode("utf-8")) if found_after is not None else None
     before_doc = json.loads(found_before.decode("utf-8")) if found_before is not None else None
-    detail = {"route": "git_history", "registry_blobs": len(history)}
+    detail = {"route": "git_history", "registry_blobs": len(history), "appended": appended}
     if not _pins_match(before, before_doc):
         return "registry_before_mismatch", dict(detail, pinned=before, blob_found=before_doc is not None)
-    if not (_pins_match(after, after_doc) and after_doc["families"]
-            and isinstance(after_doc["families"][-1], dict)
-            and after_doc["families"][-1].get("event_type") == record.get("event_type")
-            and canonical_sha256(after_doc["families"][-1]) == historical_row_sha):
+    tail = after_doc["families"][-appended:] if after_doc["families"] else []
+    if not (_pins_match(after, after_doc) and tail and all(isinstance(row, dict) for row in tail)
+            and any(canonical_sha256(row) == historical_row_sha for row in tail)):
         return "registry_after_mismatch", dict(detail, pinned=after, blob_found=after_doc is not None)
-    if canonical_sha256(before_doc["families"]) != canonical_sha256(after_doc["families"][:-1]):
+    if canonical_sha256(before_doc["families"]) != canonical_sha256(after_doc["families"][:-appended]):
         return "registry_before_mismatch", dict(detail, pinned=before, before_is_after_less_its_last_row=False)
     return None
 
@@ -462,6 +480,10 @@ def inputs(event_types, root: Path = ROOT) -> list[str]:
              "scripts/pm_ea_reviewed_owner_corrections.json", "scripts/pm_ea_postfix_corrections.py",
              "scripts/pm_ea_payload_selectors.py"}
     paths.update(str(p.relative_to(root)) for p in sorted((root / RECORD_DIR).glob("*.json")))
+    try:
+        paths.add(frozen_module(root).MULTI_FAMILY_RECEIPT)
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
     # The correction proof is portable only with its immutable witness and
     # exact selector/resource inputs. Git history remains required for admission.
     correction_dir = root / "reports/event-authority-20261116/admission-merge-3/corrections"
