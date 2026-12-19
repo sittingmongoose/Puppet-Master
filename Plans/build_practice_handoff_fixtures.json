@@ -1,0 +1,1160 @@
+{
+  "schema_id": "pm.build_practice_handoff_fixtures.v1",
+  "source": {
+    "plan_snapshot_ref": "pack:save-v3",
+    "features": {
+      "notes": {
+        "journey_item_ref": "save-and-reopen"
+      }
+    },
+    "units": {
+      "store": {
+        "source_plan_unit_ids": [
+          "notes-store"
+        ],
+        "source_acceptance_unit_ids": [
+          "save-note"
+        ],
+        "feature_folder": {
+          "kind": "feature",
+          "path": "features/notes",
+          "wall_refs": [
+            "storage-owner"
+          ]
+        },
+        "unit_stage_card": {
+          "worknode_ref": "store",
+          "plan_snapshot_ref": "pack:save-v3",
+          "feature_ref": "notes",
+          "feature_map_entry_ref": "map:save",
+          "driver": {
+            "kind": "proven",
+            "command": "notes --local",
+            "proof_ref": "probe:3"
+          },
+          "comment_rule": {
+            "mode": "published_api",
+            "decision_ref": "setting:notes",
+            "published_api_paths": [
+              "src/api"
+            ]
+          },
+          "document_rule_ref": "rule:documents",
+          "document_refs": [],
+          "silencing_switch_refs": [],
+          "heavier_testing_refs": [],
+          "rule_fixture_refs": [
+            "rule:scope"
+          ]
+        },
+        "ordering": {
+          "build_phase": "features",
+          "dependency_type": "hard",
+          "depends_on": [],
+          "unblocks": [
+            "read"
+          ],
+          "manual_priority": 1,
+          "required_before_start": [],
+          "required_after_start": [],
+          "required_before_completion": [],
+          "required_after_completion": [],
+          "parallel_group_id": null,
+          "scheduler_lane": "serial",
+          "ordering_reason": "Read needs the saved file."
+        },
+        "acceptance_criteria": [
+          "A newly saved note can be exported with its original bytes."
+        ],
+        "validator_candidates": [
+          "check notes-put"
+        ],
+        "objective": "Verify note persistence from the command line.",
+        "implementation_surfaces": [
+          "notes CLI"
+        ],
+        "read_set": [
+          "features/notes"
+        ],
+        "write_set_candidates": [
+          "features/notes"
+        ],
+        "work_type": "backend",
+        "gui_related": false,
+        "frontend_related": false,
+        "authority": {
+          "authority_level": "design_only",
+          "mutation_policy": "no_mutation",
+          "escalation_required": false,
+          "owner_refs": [
+            "notes"
+          ]
+        },
+        "capability_requirements": []
+      },
+      "read": {
+        "source_plan_unit_ids": [
+          "notes-read"
+        ],
+        "source_acceptance_unit_ids": [
+          "read-note",
+          "save-and-reopen"
+        ],
+        "feature_folder": {
+          "kind": "feature",
+          "path": "features/notes",
+          "wall_refs": [
+            "storage-owner"
+          ]
+        },
+        "unit_stage_card": {
+          "worknode_ref": "read",
+          "plan_snapshot_ref": "pack:save-v3",
+          "feature_ref": "notes",
+          "feature_map_entry_ref": "map:read",
+          "driver": {
+            "kind": "proven",
+            "command": "notes --local",
+            "proof_ref": "probe:3"
+          },
+          "comment_rule": {
+            "mode": "published_api",
+            "decision_ref": "setting:notes",
+            "published_api_paths": [
+              "src/api"
+            ]
+          },
+          "document_rule_ref": "rule:documents",
+          "document_refs": [],
+          "silencing_switch_refs": [
+            "switch:read"
+          ],
+          "heavier_testing_refs": [
+            "reopen-matrix"
+          ],
+          "rule_fixture_refs": [],
+          "reused_oracle_refs": [
+            "oracle:read"
+          ]
+        },
+        "ordering": {
+          "build_phase": "features",
+          "dependency_type": "hard",
+          "depends_on": [
+            "store"
+          ],
+          "unblocks": [],
+          "manual_priority": 1,
+          "required_before_start": [],
+          "required_after_start": [],
+          "required_before_completion": [
+            "store"
+          ],
+          "required_after_completion": [],
+          "parallel_group_id": null,
+          "scheduler_lane": "serial",
+          "ordering_reason": "Finish the feature after store."
+        },
+        "acceptance_criteria": [
+          "Reading the sample returns the saved text.",
+          "Saving and reopening through the feature returns the entered value."
+        ],
+        "validator_candidates": [
+          "check notes-show",
+          "check notes-journey",
+          "check notes-export"
+        ],
+        "objective": "Verify note persistence from the command line.",
+        "implementation_surfaces": [
+          "notes CLI"
+        ],
+        "read_set": [
+          "features/notes"
+        ],
+        "write_set_candidates": [
+          "features/notes"
+        ],
+        "work_type": "backend",
+        "gui_related": false,
+        "frontend_related": false,
+        "authority": {
+          "authority_level": "design_only",
+          "mutation_policy": "no_mutation",
+          "escalation_required": false,
+          "owner_refs": [
+            "notes"
+          ]
+        },
+        "capability_requirements": []
+      }
+    },
+    "items": {
+      "save-note": {
+        "worknode_ref": "store",
+        "binding": {
+          "check_id": "check:save-note",
+          "acceptance_item_ref": "save-note",
+          "loop_kind": "changes",
+          "surface": "notes put",
+          "action": "Write a named note.",
+          "inputs": [
+            "name",
+            "value"
+          ],
+          "expected_result": {
+            "result": "The command succeeds.",
+            "second_look": "Open a new process and export the stored bytes."
+          },
+          "still_works": "Other names retain their values.",
+          "completion_command": "check notes-put",
+          "required_artifact": "log:put",
+          "test_id": "test:put",
+          "oracle": "filesystem",
+          "approved_item_ref": "pack:save-v3/save-note",
+          "additional_observations": [],
+          "fails_on_base_because": "The command does not save the note."
+        },
+        "test_cases": {
+          "test:put": "case:put"
+        }
+      },
+      "read-note": {
+        "worknode_ref": "read",
+        "binding": {
+          "check_id": "check:read-note",
+          "acceptance_item_ref": "read-note",
+          "loop_kind": "stays",
+          "surface": "notes show",
+          "action": "Display a sample.",
+          "inputs": [
+            "sample"
+          ],
+          "expected_result": {
+            "result": "Output is the saved text.",
+            "second_look": "A second read has the same digest."
+          },
+          "still_works": "Empty notes remain readable.",
+          "completion_command": "check notes-show",
+          "required_artifact": "log:show",
+          "test_id": "test:show",
+          "oracle": "output",
+          "approved_item_ref": "pack:save-v3/read-note",
+          "additional_observations": [],
+          "broken_copy": "Return text for another name."
+        },
+        "test_cases": {
+          "test:show": "case:show"
+        }
+      },
+      "save-and-reopen": {
+        "worknode_ref": "read",
+        "binding": {
+          "check_id": "check:save-and-reopen",
+          "acceptance_item_ref": "save-and-reopen",
+          "loop_kind": "changes",
+          "surface": "notes put then notes show",
+          "action": "Save and reopen a note.",
+          "inputs": [
+            "new name",
+            "unique value"
+          ],
+          "expected_result": {
+            "result": "The same value is printed.",
+            "second_look": "Export it from a new process and compare bytes."
+          },
+          "still_works": "The existing sample is unchanged.",
+          "completion_command": "check notes-journey",
+          "required_artifact": "log:journey",
+          "test_id": "test:journey",
+          "oracle": "output",
+          "approved_item_ref": "pack:save-v3/save-and-reopen",
+          "additional_observations": [
+            {
+              "observation_id": "export",
+              "surface": "notes export",
+              "inputs": [
+                "new name"
+              ],
+              "expected_result": "Export contains the approved bytes.",
+              "completion_command": "check notes-export",
+              "required_artifact": "log:export",
+              "test_id": "test:export",
+              "oracle": "filesystem"
+            }
+          ],
+          "fails_on_base_because": "The new process cannot reopen the saved note.",
+          "journey": {
+            "feature_ref": "notes",
+            "sibling_request_refs": [
+              "store"
+            ]
+          }
+        },
+        "test_cases": {
+          "test:journey": "case:journey",
+          "test:export": "case:export"
+        }
+      }
+    },
+    "project_ref": "proj-notes",
+    "current_at_utc": "2026-01-01T00:00:05Z",
+    "testing_policy_overrides": {},
+    "binding_profiles": {
+      "store": {
+        "required_capability_refs": [],
+        "required_harnesses": [
+          "cli"
+        ],
+        "generated_test_ids": [],
+        "reused_test_ids": [],
+        "completion_commands": [
+          "check scope"
+        ],
+        "browser_session_required": false,
+        "emulator_required": false,
+        "visual_evidence_required": false,
+        "expected_artifacts": [
+          "log:scope"
+        ],
+        "flake_policy": "no_flake_allowed",
+        "test_gap_policy": "block_completion",
+        "manual_only_acceptance_not_allowed": true
+      },
+      "read": {
+        "required_capability_refs": [],
+        "required_harnesses": [
+          "cli"
+        ],
+        "generated_test_ids": [],
+        "reused_test_ids": [],
+        "completion_commands": [
+          "check oracle"
+        ],
+        "browser_session_required": false,
+        "emulator_required": false,
+        "visual_evidence_required": false,
+        "expected_artifacts": [
+          "log:oracle"
+        ],
+        "flake_policy": "no_flake_allowed",
+        "test_gap_policy": "block_completion",
+        "manual_only_acceptance_not_allowed": true
+      }
+    },
+    "criteria": {
+      "store": {
+        "save-note": {
+          "item_refs": [
+            "save-note"
+          ]
+        }
+      },
+      "read": {
+        "read-note": {
+          "item_refs": [
+            "read-note"
+          ]
+        },
+        "save-and-reopen": {
+          "item_refs": [
+            "save-and-reopen"
+          ]
+        }
+      }
+    },
+    "workgraph_ref": "graph:notes"
+  },
+  "request_template": {
+    "effort_class": "small",
+    "reasoning_tier": "standard",
+    "context_size": "small",
+    "validation_cost": "low",
+    "risk_class": "low",
+    "authority_risk": "low",
+    "user_visible_risk": "low",
+    "capability_lane": "worker",
+    "test_binding": {
+      "required_capability_refs": [],
+      "required_harnesses": [
+        "cli"
+      ],
+      "generated_test_ids": [],
+      "reused_test_ids": [],
+      "completion_commands": [],
+      "browser_session_required": false,
+      "emulator_required": false,
+      "visual_evidence_required": false,
+      "expected_artifacts": [],
+      "flake_policy": "no_flake_allowed",
+      "test_gap_policy": "block_completion",
+      "manual_only_acceptance_not_allowed": true
+    },
+    "model_routing": {
+      "source_plan_unit_ids": [],
+      "requested_lane": "worker",
+      "requested_model_profile": "worker_model",
+      "effective_model_profile": "worker_model",
+      "fallback_used": false,
+      "capability_checks": []
+    },
+    "status": "accepted_by_executor"
+  },
+  "builds": {
+    "store": {
+      "build_ref": "store-v3",
+      "output_ref": "store-output-3",
+      "builder_sessions": [
+        "writer-A"
+      ],
+      "target_ref": "store-v3",
+      "status": "completed",
+      "baseline_ref": "baseline-1",
+      "started_sequence": 8,
+      "final_sequence": 10,
+      "driver_proof": {
+        "proof_ref": "probe:3",
+        "sequence": 2,
+        "command": "notes --local",
+        "passed": true
+      },
+      "completion": {
+        "worknode_ref": "store",
+        "receipt_ref": "finished:store-v3",
+        "build_ref": "store-v3",
+        "output_ref": "store-output-3",
+        "sequence": 12,
+        "status": "completed"
+      },
+      "activation": {
+        "intake_id": "intake:notes",
+        "plan_snapshot_ref": "pack:save-v3",
+        "workgraph_ref": "graph:notes",
+        "activation_sequence": 1,
+        "event": "BuildStarted",
+        "event_sequence": 2,
+        "report": {
+          "intake_id": "intake:notes",
+          "workgraph_ref": "graph:notes",
+          "status": "accepted",
+          "plan_snapshot_ref": "pack:save-v3",
+          "sequence": 0
+        }
+      }
+    },
+    "read": {
+      "build_ref": "read-v4",
+      "output_ref": "read-output-4",
+      "builder_sessions": [
+        "writer-B"
+      ],
+      "target_ref": "read-v4",
+      "status": "final",
+      "baseline_ref": "baseline-1",
+      "started_sequence": 15,
+      "final_sequence": 16,
+      "driver_proof": {
+        "proof_ref": "probe:3",
+        "sequence": 2,
+        "command": "notes --local",
+        "passed": true
+      },
+      "feature_review": {
+        "round_ref": "round:1",
+        "feature_ref": "notes",
+        "build_ref": "read-v4",
+        "started_sequence": 19,
+        "reviewers_started_sequence": 22,
+        "verifier_session_ref": "verifier"
+      },
+      "prior_runs": {
+        "receipt:base-journey": {
+          "worknode_ref": "read",
+          "acceptance_item_ref": "save-and-reopen",
+          "check_id": "check:save-and-reopen",
+          "accepted_check_ref": "approval:journey",
+          "accepted_check_sha256": "84af89030e5692fd4b3ce760a953d49527d3c18b9e3179eba50f066abf14350d",
+          "baseline_ref": "baseline-1",
+          "driver_proof_ref": "probe:3",
+          "sequence": 6,
+          "kind": "unchanged",
+          "failure_reason": "The new process cannot reopen the saved note.",
+          "receipt": {
+            "test_level": "integration",
+            "automation_surface": "cli",
+            "verification_command": "check notes-journey",
+            "expected_artifacts": [
+              "log:journey",
+              "log:export"
+            ],
+            "result": "fail",
+            "evidence_refs": [
+              "log:base-journey"
+            ],
+            "visual_evidence_refs": [],
+            "flake_policy": "no_flake_allowed",
+            "test_gap_policy": "block_completion",
+            "manual_only_acceptance_not_allowed": true,
+            "handoff": {
+              "row_id": "H-012",
+              "transition": "test execution to automated evidence",
+              "source_artifact": "changed artifact refs plus test strategy",
+              "destination_artifact": "receipt and evidence",
+              "producer": "Verifier",
+              "consumer": "Auditor",
+              "owner": "testing",
+              "validator": "receipt join",
+              "receipt": "receipt:base-journey",
+              "schema_payload": [
+                "test_run_receipt"
+              ],
+              "retry_route": "run again",
+              "rollback_route": "restore build",
+              "user_escalation_condition": "authority required",
+              "evidence_refs": [
+                "log:base-journey"
+              ],
+              "plan_unit_refs": [
+                "notes-read"
+              ]
+            },
+            "receipt_id": "receipt:base-journey",
+            "test_strategy_ref": "strategy:3",
+            "test_case_refs": [
+              "case:journey",
+              "case:export"
+            ],
+            "generated_test_ids": [
+              "test:journey",
+              "test:export"
+            ],
+            "reused_test_ids": [],
+            "platform_dependent": false,
+            "test_run_id": "run:base-journey",
+            "adapter_id": "cli",
+            "test_kind": "integration",
+            "target_ref": "baseline-1",
+            "started_at_utc": "2025-12-31T23:59:55Z",
+            "ended_at_utc": "2025-12-31T23:59:58Z",
+            "status": "failed",
+            "passed_count": 0,
+            "failed_count": 1,
+            "error_count": 0,
+            "skipped_count": 0,
+            "log_artifact_refs": [
+              "log:base-journey"
+            ],
+            "failure_refs": [
+              "failure:cannot-reopen"
+            ],
+            "schema_version": "1",
+            "containerized_host": false
+          }
+        }
+      },
+      "executed_receipt_hashes": {
+        "run:5": "d5ea1d3312ae2bda4ba7f6fb57f2a42770be25ecccaa988c6c48648dfe30637e",
+        "run:base-journey": "9ccb1e790416e4a9897db871191df5b8f7ab6e93c9706fd4a793addb3e93e473"
+      },
+      "activation": {
+        "intake_id": "intake:notes",
+        "plan_snapshot_ref": "pack:save-v3",
+        "workgraph_ref": "graph:notes",
+        "activation_sequence": 1,
+        "event": "BuildStarted",
+        "event_sequence": 2,
+        "report": {
+          "intake_id": "intake:notes",
+          "workgraph_ref": "graph:notes",
+          "status": "accepted",
+          "plan_snapshot_ref": "pack:save-v3",
+          "sequence": 0
+        }
+      }
+    }
+  },
+  "acceptance": {
+    "writer_session_ref": "author",
+    "reviewer_session_ref": "reviewer",
+    "accepted": true,
+    "accepted_check_ref": "approval:journey",
+    "accepted_check_sha256": "84af89030e5692fd4b3ce760a953d49527d3c18b9e3179eba50f066abf14350d",
+    "binding_sha256": "7efedce89352e007e49ee31006e4db42236332cd742f8bcb5838b4a602b18f26",
+    "test_strategy_ref": "strategy:3",
+    "automation_surface": "cli",
+    "test_level": "integration",
+    "test_case_refs": [
+      "case:journey",
+      "case:export"
+    ],
+    "generated_test_ids": [
+      "test:journey",
+      "test:export"
+    ],
+    "reused_test_ids": [],
+    "plan_snapshot_ref": "pack:save-v3",
+    "worknode_ref": "read",
+    "item_ref": "save-and-reopen",
+    "accepted_sequence": 5,
+    "baseline_ref": "baseline-1",
+    "driver_proof_ref": "probe:3",
+    "execution_inputs": {
+      "check_sha256": "2ca0bbe7ac6dbcb0a9e9c4bb0ce70029fac9ae4da3ec3a66cf289ac175f837f0",
+      "harness_ref": "notes-driver-3",
+      "harness_sha256": "ac5efb6b2b9058f7c94bfaf6d9080bb51b6170cad3efc46b237f3a60239ccde4",
+      "helper_refs": [
+        {
+          "ref": "notes-export-1",
+          "sha256": "53bb26eade0a9e63e22792634eae3b25e1fca98d1530d3c26bc08160dd632fe0"
+        }
+      ]
+    },
+    "prior_receipt_refs": [
+      "receipt:base-journey"
+    ]
+  },
+  "receipt": {
+    "test_level": "integration",
+    "automation_surface": "cli",
+    "verification_command": "check notes-journey",
+    "expected_artifacts": [
+      "log:journey",
+      "log:export"
+    ],
+    "result": "pass",
+    "evidence_refs": [
+      "log:journey",
+      "log:export"
+    ],
+    "visual_evidence_refs": [],
+    "flake_policy": "no_flake_allowed",
+    "test_gap_policy": "block_completion",
+    "manual_only_acceptance_not_allowed": true,
+    "handoff": {
+      "row_id": "H-012",
+      "transition": "test execution to automated evidence",
+      "source_artifact": "changed artifact refs plus test strategy",
+      "destination_artifact": "receipt and evidence",
+      "producer": "Verifier",
+      "consumer": "Auditor",
+      "owner": "testing",
+      "validator": "receipt join",
+      "receipt": "receipt:8",
+      "schema_payload": [
+        "test_run_receipt"
+      ],
+      "retry_route": "run again",
+      "rollback_route": "restore build",
+      "user_escalation_condition": "authority required",
+      "evidence_refs": [
+        "log:journey",
+        "log:export"
+      ],
+      "plan_unit_refs": [
+        "notes-read"
+      ]
+    },
+    "receipt_id": "receipt:8",
+    "test_strategy_ref": "strategy:3",
+    "test_case_refs": [
+      "case:journey",
+      "case:export"
+    ],
+    "generated_test_ids": [
+      "test:journey",
+      "test:export"
+    ],
+    "reused_test_ids": [],
+    "platform_dependent": false,
+    "test_run_id": "run:5",
+    "adapter_id": "cli",
+    "test_kind": "integration",
+    "target_ref": "read-v4",
+    "started_at_utc": "2026-01-01T00:00:02Z",
+    "ended_at_utc": "2026-01-01T00:00:05Z",
+    "status": "passed",
+    "passed_count": 2,
+    "failed_count": 0,
+    "error_count": 0,
+    "skipped_count": 0,
+    "log_artifact_refs": [
+      "log:journey",
+      "log:export"
+    ],
+    "failure_refs": [],
+    "schema_version": "1",
+    "containerized_host": false,
+    "check_execution": {
+      "worknode_ref": "read",
+      "check_id": "check:save-and-reopen",
+      "acceptance_item_ref": "save-and-reopen",
+      "accepted_check_ref": "approval:journey",
+      "accepted_check_sha256": "84af89030e5692fd4b3ce760a953d49527d3c18b9e3179eba50f066abf14350d",
+      "session_ref": "verifier",
+      "build_ref": "read-v4",
+      "joined_outputs": [
+        {
+          "worknode_ref": "store",
+          "output_ref": "store-output-3",
+          "completion_receipt_ref": "finished:store-v3",
+          "build_ref": "store-v3"
+        }
+      ],
+      "observations": [
+        {
+          "observation_id": "check:save-and-reopen",
+          "test_id": "test:journey",
+          "surface": "notes put then notes show",
+          "completion_command": "check notes-journey",
+          "required_artifact": "log:journey",
+          "evidence_refs": [
+            "log:journey"
+          ]
+        },
+        {
+          "observation_id": "export",
+          "test_id": "test:export",
+          "surface": "notes export",
+          "completion_command": "check notes-export",
+          "required_artifact": "log:export",
+          "evidence_refs": [
+            "log:export"
+          ]
+        }
+      ],
+      "driver_proof_ref": "probe:3",
+      "baseline_ref": "baseline-1",
+      "replay_sequence": 20,
+      "execution_inputs": {
+        "check_sha256": "2ca0bbe7ac6dbcb0a9e9c4bb0ce70029fac9ae4da3ec3a66cf289ac175f837f0",
+        "harness_ref": "notes-driver-3",
+        "harness_sha256": "ac5efb6b2b9058f7c94bfaf6d9080bb51b6170cad3efc46b237f3a60239ccde4",
+        "helper_refs": [
+          {
+            "ref": "notes-export-1",
+            "sha256": "53bb26eade0a9e63e22792634eae3b25e1fca98d1530d3c26bc08160dd632fe0"
+          }
+        ]
+      },
+      "prior_receipt_refs": [
+        "receipt:base-journey"
+      ],
+      "review_round_ref": "round:1"
+    }
+  },
+  "capture_template": {
+    "session": {
+      "schema_id": "pm.test_capture.session.v1",
+      "record_kind": "test_capture_session",
+      "capture_session_id": "capture-session.capture-template",
+      "lineage": {
+        "project_id": "project.capture-template",
+        "run_id": "capture-template",
+        "thread_id": "thread.capture-template",
+        "home_server_id": "home-server.capture-template",
+        "execution_host_id": "execution-host.capture-template",
+        "execution_environment_id": "execution-environment.capture-template",
+        "source_location_id": "source-location.capture-template"
+      },
+      "mode": "continuous",
+      "target_policy": "fixed_page",
+      "requested_target": {
+        "target_id": "browser-page-target.capture-template",
+        "target_family": "browser_page",
+        "target_generation": 1,
+        "target_security_class": "ordinary",
+        "browser_session_id": "browser-session.capture-template",
+        "browser_workspace_id": "browser-workspace.capture-template",
+        "browser_page_id": "browser-page.capture-template",
+        "page_generation": 1
+      },
+      "effective_target": {
+        "target_id": "browser-page-target.capture-template",
+        "target_family": "browser_page",
+        "target_generation": 1,
+        "target_security_class": "ordinary",
+        "browser_session_id": "browser-session.capture-template",
+        "browser_workspace_id": "browser-workspace.capture-template",
+        "browser_page_id": "browser-page.capture-template",
+        "page_generation": 1
+      },
+      "engine": {
+        "requested": "cef_shared_texture",
+        "effective": "cef_shared_texture",
+        "reason_code": "requested_engine_available"
+      },
+      "visibility": {
+        "requested": "headless_background",
+        "effective": "headless_background",
+        "reason_code": "requested_visibility_available"
+      },
+      "cadence_fps": {
+        "requested": 60,
+        "effective": 60,
+        "reason_code": "motion_sensitive_profile"
+      },
+      "dimensions": {
+        "width": 1280,
+        "height": 720,
+        "device_pixel_ratio": 1
+      },
+      "codec": {
+        "requested": "automatic",
+        "effective": "h264_high",
+        "selection_rank": 1,
+        "container": "matroska",
+        "fallback_reason_code": "hardware_av1_hevc_encoder_unavailable"
+      },
+      "audio": {
+        "requested": "off",
+        "effective": "off",
+        "explicit_target_grant": false,
+        "codec": "none",
+        "sample_rate_hz": 0,
+        "microphone_inferred": false,
+        "system_audio_inferred": false
+      },
+      "masking": {
+        "requested_stage": "none",
+        "effective_stage": "none",
+        "policy_ref": "policy:capture-mask:ordinary",
+        "profile_ref": "masking:profile:ordinary-none",
+        "display_only_counts_as_retained_redaction": false,
+        "privacy_review_state": "not_required"
+      },
+      "runtime_resource_governor_permit_ref": "governor:permit:capture:capture-template",
+      "viewer_count": 0,
+      "encoder_count": 1,
+      "focus_changes_target": false,
+      "state": "complete",
+      "created_at_utc": "2026-01-01T00:00:01Z",
+      "updated_at_utc": "2026-01-01T00:00:05Z"
+    },
+    "raw": {
+      "schema_id": "pm.test_capture.raw_capture.v1",
+      "record_kind": "raw_test_capture",
+      "raw_capture_id": "raw-test-capture.capture-template",
+      "capture_artifact_ref": "capture-artifact.capture-template",
+      "capture_session_id": "capture-session.capture-template",
+      "target": {
+        "target_id": "browser-page-target.capture-template",
+        "target_family": "browser_page",
+        "target_generation": 1,
+        "target_security_class": "ordinary",
+        "browser_session_id": "browser-session.capture-template",
+        "browser_workspace_id": "browser-workspace.capture-template",
+        "browser_page_id": "browser-page.capture-template",
+        "page_generation": 1
+      },
+      "segment_refs": [
+        "capture-segment-0.capture-template",
+        "capture-segment-1.capture-template"
+      ],
+      "continuity_state": "continuous",
+      "gap_refs": [],
+      "immutable": true,
+      "derived_identity": false,
+      "reenactment": false,
+      "content_hash": "1fd12c05b9ab3a8229a8dd28f3e34820cee459ffbe1ecd9bff49914aceabcdc4",
+      "created_at_utc": "2026-01-01T00:00:05Z"
+    },
+    "artifact": {
+      "schema_id": "pm.test_capture.artifact.v1",
+      "record_kind": "capture_artifact",
+      "capture_artifact_id": "capture-artifact.capture-template",
+      "capture_session_id": "capture-session.capture-template",
+      "lineage": {
+        "project_id": "project.capture-template",
+        "run_id": "capture-template",
+        "thread_id": "thread.capture-template",
+        "home_server_id": "home-server.capture-template",
+        "execution_host_id": "execution-host.capture-template",
+        "execution_environment_id": "execution-environment.capture-template",
+        "source_location_id": "source-location.capture-template"
+      },
+      "producer_kind": "pm_native",
+      "target": {
+        "target_id": "browser-page-target.capture-template",
+        "target_family": "browser_page",
+        "target_generation": 1,
+        "target_security_class": "ordinary",
+        "browser_session_id": "browser-session.capture-template",
+        "browser_workspace_id": "browser-workspace.capture-template",
+        "browser_page_id": "browser-page.capture-template",
+        "page_generation": 1
+      },
+      "requested_engine": "cef_shared_texture",
+      "effective_engine": "cef_shared_texture",
+      "requested_visibility": "headless_background",
+      "effective_visibility": "headless_background",
+      "dimensions": {
+        "width": 1280,
+        "height": 720,
+        "device_pixel_ratio": 1
+      },
+      "requested_cadence_fps": 60,
+      "effective_cadence_fps": 60,
+      "media_kind": "video",
+      "codec": "h264_high",
+      "segment_refs": [
+        "capture-segment-0.capture-template",
+        "capture-segment-1.capture-template"
+      ],
+      "clock_calibration_refs": [
+        "clock-calibration.capture-template"
+      ],
+      "health_receipt_refs": [
+        "capture-health-receipt-0.capture-template",
+        "capture-health-receipt-1.capture-template"
+      ],
+      "masking": {
+        "requested_stage": "none",
+        "effective_stage": "none",
+        "policy_ref": "policy:capture-mask:ordinary",
+        "profile_ref": "masking:profile:ordinary-none",
+        "display_only_counts_as_retained_redaction": false,
+        "privacy_review_state": "not_required"
+      },
+      "size_bytes": 92,
+      "content_hash": "1fd12c05b9ab3a8229a8dd28f3e34820cee459ffbe1ecd9bff49914aceabcdc4",
+      "retention_policy_ref": "retention:test-capture:ordinary",
+      "finalization_state": "complete",
+      "recovery_state": "not_needed",
+      "pm_browser_authority_conferred": false,
+      "created_at_utc": "2026-01-01T00:00:05Z"
+    },
+    "segments": [
+      {
+        "schema_id": "pm.test_capture.segment_manifest.v1",
+        "record_kind": "capture_segment_manifest",
+        "segment_id": "capture-segment-0.capture-template",
+        "capture_session_id": "capture-session.capture-template",
+        "stream_id": "capture-stream.capture-template",
+        "target": {
+          "target_id": "browser-page-target.capture-template",
+          "target_family": "browser_page",
+          "target_generation": 1,
+          "target_security_class": "ordinary",
+          "browser_session_id": "browser-session.capture-template",
+          "browser_workspace_id": "browser-workspace.capture-template",
+          "browser_page_id": "browser-page.capture-template",
+          "page_generation": 1
+        },
+        "sequence": 0,
+        "container": "matroska",
+        "nominal_duration_ms": 2000,
+        "starts_with_keyframe": true,
+        "codec": "h264_high",
+        "dimensions": {
+          "width": 1280,
+          "height": 720,
+          "device_pixel_ratio": 1
+        },
+        "cadence_fps": {
+          "requested": 60,
+          "effective": 60,
+          "reason_code": "motion_sensitive_profile"
+        },
+        "audio": {
+          "requested": "off",
+          "effective": "off",
+          "explicit_target_grant": false,
+          "codec": "none",
+          "sample_rate_hz": 0,
+          "microphone_inferred": false,
+          "system_audio_inferred": false
+        },
+        "masking": {
+          "requested_stage": "none",
+          "effective_stage": "none",
+          "policy_ref": "policy:capture-mask:ordinary",
+          "profile_ref": "masking:profile:ordinary-none",
+          "display_only_counts_as_retained_redaction": false,
+          "privacy_review_state": "not_required"
+        },
+        "wall_start_utc": "2026-01-01T00:00:01Z",
+        "wall_end_utc": "2026-01-01T00:00:03Z",
+        "monotonic_start_ns": 1000000000,
+        "monotonic_end_ns": 3000000000,
+        "clock_calibration": {
+          "calibration_id": "clock-calibration.capture-template",
+          "source_clock_domain": "cef-producer-monotonic.capture-template",
+          "reference_clock_domain": "test-capture-service-monotonic.capture-template",
+          "offset_ns": 1200,
+          "drift_ppm": 0.4,
+          "uncertainty_ns": 2500,
+          "method": "producer_timestamp_map",
+          "valid_from_monotonic_ns": 1000000000,
+          "valid_to_monotonic_ns": 5000000000
+        },
+        "frame_health": {
+          "delivered_frames": 120,
+          "dropped_frames": 0,
+          "repeated_frames": 0,
+          "black_frames": 0,
+          "blank_frames": 0,
+          "frozen_frames": 0,
+          "stale_frames": 0,
+          "corrupt_frames": 0,
+          "misordered_frames": 0,
+          "cadence_collapse_intervals": 0,
+          "health_state": "healthy"
+        },
+        "popup_composition_ref": null,
+        "content_hash": "e737ebfb7ef91e1213b3240ca426306bdb7c5b33834ff9df0038fa21ead6b9a5",
+        "byte_size": 46,
+        "previous_segment_hash": null,
+        "finalization_state": "finalized",
+        "recovery_disposition": "finalized",
+        "immutable": true,
+        "created_at_utc": "2026-01-01T00:00:03Z"
+      },
+      {
+        "schema_id": "pm.test_capture.segment_manifest.v1",
+        "record_kind": "capture_segment_manifest",
+        "segment_id": "capture-segment-1.capture-template",
+        "capture_session_id": "capture-session.capture-template",
+        "stream_id": "capture-stream.capture-template",
+        "target": {
+          "target_id": "browser-page-target.capture-template",
+          "target_family": "browser_page",
+          "target_generation": 1,
+          "target_security_class": "ordinary",
+          "browser_session_id": "browser-session.capture-template",
+          "browser_workspace_id": "browser-workspace.capture-template",
+          "browser_page_id": "browser-page.capture-template",
+          "page_generation": 1
+        },
+        "sequence": 1,
+        "container": "matroska",
+        "nominal_duration_ms": 2000,
+        "starts_with_keyframe": true,
+        "codec": "h264_high",
+        "dimensions": {
+          "width": 1280,
+          "height": 720,
+          "device_pixel_ratio": 1
+        },
+        "cadence_fps": {
+          "requested": 60,
+          "effective": 60,
+          "reason_code": "motion_sensitive_profile"
+        },
+        "audio": {
+          "requested": "off",
+          "effective": "off",
+          "explicit_target_grant": false,
+          "codec": "none",
+          "sample_rate_hz": 0,
+          "microphone_inferred": false,
+          "system_audio_inferred": false
+        },
+        "masking": {
+          "requested_stage": "none",
+          "effective_stage": "none",
+          "policy_ref": "policy:capture-mask:ordinary",
+          "profile_ref": "masking:profile:ordinary-none",
+          "display_only_counts_as_retained_redaction": false,
+          "privacy_review_state": "not_required"
+        },
+        "wall_start_utc": "2026-01-01T00:00:03Z",
+        "wall_end_utc": "2026-01-01T00:00:05Z",
+        "monotonic_start_ns": 3000000000,
+        "monotonic_end_ns": 5000000000,
+        "clock_calibration": {
+          "calibration_id": "clock-calibration.capture-template",
+          "source_clock_domain": "cef-producer-monotonic.capture-template",
+          "reference_clock_domain": "test-capture-service-monotonic.capture-template",
+          "offset_ns": 1200,
+          "drift_ppm": 0.4,
+          "uncertainty_ns": 2500,
+          "method": "producer_timestamp_map",
+          "valid_from_monotonic_ns": 1000000000,
+          "valid_to_monotonic_ns": 5000000000
+        },
+        "frame_health": {
+          "delivered_frames": 120,
+          "dropped_frames": 0,
+          "repeated_frames": 0,
+          "black_frames": 0,
+          "blank_frames": 0,
+          "frozen_frames": 0,
+          "stale_frames": 0,
+          "corrupt_frames": 0,
+          "misordered_frames": 0,
+          "cadence_collapse_intervals": 0,
+          "health_state": "healthy"
+        },
+        "popup_composition_ref": null,
+        "content_hash": "cd1c1b8f25636e5120584f443a13b39e4aea6ee34908a52878d474a03649124e",
+        "byte_size": 46,
+        "previous_segment_hash": "e737ebfb7ef91e1213b3240ca426306bdb7c5b33834ff9df0038fa21ead6b9a5",
+        "finalization_state": "finalized",
+        "recovery_disposition": "finalized",
+        "immutable": true,
+        "created_at_utc": "2026-01-01T00:00:05Z"
+      }
+    ],
+    "health": [
+      {
+        "schema_id": "pm.test_capture.health_receipt.v1",
+        "record_kind": "capture_health_receipt",
+        "health_receipt_id": "capture-health-receipt-0.capture-template",
+        "capture_session_id": "capture-session.capture-template",
+        "stream_id": "capture-stream.capture-template",
+        "interval_start_monotonic_ns": 1000000000,
+        "interval_end_monotonic_ns": 3000000000,
+        "previous_state": "healthy",
+        "current_state": "healthy",
+        "frame_health": {
+          "delivered_frames": 120,
+          "dropped_frames": 0,
+          "repeated_frames": 0,
+          "black_frames": 0,
+          "blank_frames": 0,
+          "frozen_frames": 0,
+          "stale_frames": 0,
+          "corrupt_frames": 0,
+          "misordered_frames": 0,
+          "cadence_collapse_intervals": 0,
+          "health_state": "healthy"
+        },
+        "requested_cadence_fps": 60,
+        "effective_cadence_fps": 60,
+        "effective_quality_changed": false,
+        "runtime_resource_governor_permit_ref": "governor:permit:capture:capture-template",
+        "retained_evidence_degraded": false,
+        "created_at_utc": "2026-01-01T00:00:03Z"
+      },
+      {
+        "schema_id": "pm.test_capture.health_receipt.v1",
+        "record_kind": "capture_health_receipt",
+        "health_receipt_id": "capture-health-receipt-1.capture-template",
+        "capture_session_id": "capture-session.capture-template",
+        "stream_id": "capture-stream.capture-template",
+        "interval_start_monotonic_ns": 3000000000,
+        "interval_end_monotonic_ns": 5000000000,
+        "previous_state": "healthy",
+        "current_state": "healthy",
+        "frame_health": {
+          "delivered_frames": 120,
+          "dropped_frames": 0,
+          "repeated_frames": 0,
+          "black_frames": 0,
+          "blank_frames": 0,
+          "frozen_frames": 0,
+          "stale_frames": 0,
+          "corrupt_frames": 0,
+          "misordered_frames": 0,
+          "cadence_collapse_intervals": 0,
+          "health_state": "healthy"
+        },
+        "requested_cadence_fps": 60,
+        "effective_cadence_fps": 60,
+        "effective_quality_changed": false,
+        "runtime_resource_governor_permit_ref": "governor:permit:capture:capture-template",
+        "retained_evidence_degraded": false,
+        "created_at_utc": "2026-01-01T00:00:05Z"
+      }
+    ]
+  }
+}
