@@ -2344,29 +2344,44 @@
        }
       },
       {
-       "path": "Plans/goal_run_stop_block_contracts/profile.json",
-       "line_start": 5,
-       "line_end": 5,
+       "path": "Plans/goal_run_stop_block_contracts/methods.json",
+       "line_start": 3,
+       "line_end": 3,
        "quote": "\"status\": \"PREPARED_WITHOUT_ADMISSION_NATIVE_NOT_RUN\"",
        "excerpt_sha256": "939a9794391b3900b345c28378f1a1fdc38b2751cf52954f94ac414b9840dc6f",
-       "file_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
+       "file_sha256": "4c60ce56a12b3c9f87135b3bf0689c137f77112669c907a941f54f51ee12a331",
        "quote_check": "exact_at_head",
        "quote_scope": "document",
        "excerpt_digest_convention": "whole_line",
        "source_citation": {
+        "path": "Plans/goal_run_stop_block_contracts/methods.json",
+        "line_start": 3,
+        "line_end": 3,
+        "quote": "\"status\": \"PREPARED_WITHOUT_ADMISSION_NATIVE_NOT_RUN\"",
+        "excerpt_sha256": "939a9794391b3900b345c28378f1a1fdc38b2751cf52954f94ac414b9840dc6f",
+        "file_sha256": "4c60ce56a12b3c9f87135b3bf0689c137f77112669c907a941f54f51ee12a331"
+       },
+       "superseded_citation": {
         "path": "Plans/goal_run_stop_block_contracts/profile.json",
         "line_start": 5,
         "line_end": 5,
         "quote": "\"status\": \"PREPARED_WITHOUT_ADMISSION_NATIVE_NOT_RUN\"",
         "excerpt_sha256": "939a9794391b3900b345c28378f1a1fdc38b2751cf52954f94ac414b9840dc6f",
-        "file_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15"
+        "file_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
+        "quote_check": "exact_at_head",
+        "quote_scope": "document",
+        "excerpt_digest_convention": "whole_line",
+        "reanchor": {
+         "method": "unchanged",
+         "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+         "graded_blob_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
+         "graded_line_start": 5,
+         "graded_line_end": 5
+        }
        },
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
-        "graded_line_start": 5,
-        "graded_line_end": 5
+       "locator_maintenance": {
+        "authority": "pm-ea-lead W3 step 2 rulings R1-R2 (2026-12-19)",
+        "reason": "Plans/goal_run_stop_block_contracts/profile.json never names this family; the same quoted line is at Plans/goal_run_stop_block_contracts/methods.json:3, which names goal_run.blocked and goal_run.stopped."
        }
       },
       {
@@ -5452,29 +5467,44 @@
        }
       },
       {
-       "path": "Plans/goal_run_stop_block_contracts/profile.json",
-       "line_start": 5,
-       "line_end": 5,
+       "path": "Plans/goal_run_stop_block_contracts/methods.json",
+       "line_start": 3,
+       "line_end": 3,
        "quote": "\"status\": \"PREPARED_WITHOUT_ADMISSION_NATIVE_NOT_RUN\"",
        "excerpt_sha256": "939a9794391b3900b345c28378f1a1fdc38b2751cf52954f94ac414b9840dc6f",
-       "file_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
+       "file_sha256": "4c60ce56a12b3c9f87135b3bf0689c137f77112669c907a941f54f51ee12a331",
        "quote_check": "exact_at_head",
        "quote_scope": "document",
        "excerpt_digest_convention": "whole_line",
        "source_citation": {
+        "path": "Plans/goal_run_stop_block_contracts/methods.json",
+        "line_start": 3,
+        "line_end": 3,
+        "quote": "\"status\": \"PREPARED_WITHOUT_ADMISSION_NATIVE_NOT_RUN\"",
+        "excerpt_sha256": "939a9794391b3900b345c28378f1a1fdc38b2751cf52954f94ac414b9840dc6f",
+        "file_sha256": "4c60ce56a12b3c9f87135b3bf0689c137f77112669c907a941f54f51ee12a331"
+       },
+       "superseded_citation": {
         "path": "Plans/goal_run_stop_block_contracts/profile.json",
         "line_start": 5,
         "line_end": 5,
         "quote": "\"status\": \"PREPARED_WITHOUT_ADMISSION_NATIVE_NOT_RUN\"",
         "excerpt_sha256": "939a9794391b3900b345c28378f1a1fdc38b2751cf52954f94ac414b9840dc6f",
-        "file_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15"
+        "file_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
+        "quote_check": "exact_at_head",
+        "quote_scope": "document",
+        "excerpt_digest_convention": "whole_line",
+        "reanchor": {
+         "method": "unchanged",
+         "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+         "graded_blob_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
+         "graded_line_start": 5,
+         "graded_line_end": 5
+        }
        },
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
-        "graded_line_start": 5,
-        "graded_line_end": 5
+       "locator_maintenance": {
+        "authority": "pm-ea-lead W3 step 2 rulings R1-R2 (2026-12-19)",
+        "reason": "Plans/goal_run_stop_block_contracts/profile.json never names this family; the same quoted line is at Plans/goal_run_stop_block_contracts/methods.json:3, which names goal_run.blocked and goal_run.stopped."
        }
       },
       {
