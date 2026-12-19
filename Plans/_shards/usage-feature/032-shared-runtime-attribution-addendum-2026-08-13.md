@@ -4,7 +4,7 @@ Source: `Plans/usage-feature.md`
 
 Source lines: L6401-L6480
 
-Source SHA256: `bf8cb3f0a1e2fdf2306f99b4e5164396b5f6df024cccee1dd46e93ef0c92ffe8`
+Source SHA256: `68665a3ce89576320a7b8f0bdfe867c41f60a89c1818ab662f8e06f5aa63ff41`
 
 ---
 
@@ -30,7 +30,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/usage-feature.md
 canonical_text: >-
-  Every real provider attempt creates one immutable deduplicated UsageRecord with exact purpose and Goal/Plan/thread/run/agent lineage, including silent, suppressed, failed, interrupted, replay, fallback, BSD, subagent, vision, compression, web, approval, MCP, skill, title, probe, attachment, and other helper calls. Unknown provider facts remain unknown and every genuine retry/fallback attempt remains independently attributable.
+  Every real provider attempt creates one immutable deduplicated UsageRecord with exact purpose and Goal/Plan/thread/run/agent lineage, including silent, suppressed, failed, interrupted, replay, fallback, BSD, subagent, vision, compression, web, approval, MCP, skill, title, probe, attachment, Scout competitive analysis, and other helper calls. A Scout competitive analysis call's lineage is the Scout run and the plan it reads, with the Scout run as the run, so each of its search, extraction, routing and judging calls gets one UsageRecord even when no chat thread is involved (Plans/Scout_Competitive_Analysis.md). Unknown provider facts remain unknown and every genuine retry/fallback attempt remains independently attributable.
 gui_related: false
 gui_classification_reason: This unit owns backend Usage identity, deduplication, purpose, lineage, and settlement facts.
 depends_on: [UF-085, UF-087, UF-088, SIR-009, SIR-010]

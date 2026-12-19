@@ -204,61 +204,335 @@
       "name": "card_pending_capability_item",
       "definition": "research_decision_card",
       "value": {
-        "schema_id": "pm.external_research.decision_card.v1",
-        "schema_version": "1.0.0",
+        "schema_id": "pm.external_research.decision_card.v2",
+        "schema_version": "2.0.0",
         "decision_card_id": "erdc-0001",
+        "card_version": 1,
         "decision_packet_id": "erdp-0001",
         "finding_ref": "ERF-0110",
         "finding_class": "capability",
         "plain_name": "Choose the storage format when you create a repository",
         "question": "Should Puppet Master let you pick the repository storage format when you create a new one?",
         "why_it_came_up": "The research found that the format is fixed at creation and cannot be changed later, so the choice has to be offered there or not at all.",
-        "what_you_get": "A choice at creation time, with the option disabled and explained whenever your installed tools cannot support it.",
-        "what_it_costs": "Setup gains one more decision, and Puppet Master has to keep evidence of which tools support which format.",
         "options": [
-          "Add the picker as described, evidence-gated",
-          "Keep the current default format and offer no choice"
+          {
+            "option_id": "add-format-picker",
+            "label": "Add the picker as described, evidence-gated",
+            "what_you_get": "A choice at creation time, with the option disabled and explained whenever your installed tools cannot support it.",
+            "what_it_costs": "Setup gains one more decision, and Puppet Master has to keep evidence of which tools support which format.",
+            "keeps_plan": false,
+            "suggested": true,
+            "chosen": false
+          },
+          {
+            "option_id": "keep-default-format",
+            "label": "Keep the current default format and offer no choice",
+            "what_you_get": "Setup stays as it is, with no new decision.",
+            "what_it_costs": "Every repository keeps the default format for good, because the format cannot be changed after creation.",
+            "keeps_plan": true,
+            "suggested": false,
+            "chosen": false
+          }
         ],
-        "recommendation": "Add the picker as described, evidence-gated.",
+        "suggestion_reason": "The format cannot be changed after creation, so the creation step is the only place the choice can be offered.",
+        "evidence": [
+          {
+            "text": "The repository format is fixed when the repository is created and cannot be changed later.",
+            "source_ref": "reports/jujutsu-research-2026-09-11/continuation3/final/README.md#F110"
+          }
+        ],
+        "hard": true,
         "allowed_responses": [
           "approve",
           "deny",
           "deny_with_changes",
           "ask_a_question"
         ],
+        "asked": true,
         "disposition": "pending",
-        "disposition_recorded_at_utc": null
+        "disposition_recorded_at_utc": null,
+        "answer_route": null,
+        "change_text": null
       }
     },
     {
       "name": "card_answered_product_choice_item",
       "definition": "research_decision_card",
       "value": {
-        "schema_id": "pm.external_research.decision_card.v1",
-        "schema_version": "1.0.0",
+        "schema_id": "pm.external_research.decision_card.v2",
+        "schema_version": "2.0.0",
         "decision_card_id": "erdc-0002",
+        "card_version": 1,
         "decision_packet_id": "erdp-0001",
         "finding_ref": "ERC-C4U-03",
         "finding_class": "product_choice",
         "plain_name": "Graph gestures as their own actions",
         "question": "Should graph gestures be their own set of actions rather than pictures of the existing ones?",
         "why_it_came_up": "The research found that the graph's gestures do not map onto the existing single-target actions.",
-        "what_you_get": "Graph actions that say what they do, instead of a picture of a different action.",
-        "what_it_costs": "A second action vocabulary to keep consistent with the first.",
         "options": [
-          "Give the graph its own action vocabulary",
-          "Keep the graph as a view over the existing actions",
-          "Defer until the graph view is built"
+          {
+            "option_id": "graph-own-actions",
+            "label": "Give the graph its own action vocabulary",
+            "what_you_get": "Graph actions that say what they do, instead of a picture of a different action.",
+            "what_it_costs": "A second action vocabulary to keep consistent with the first.",
+            "keeps_plan": false,
+            "suggested": false,
+            "chosen": false
+          },
+          {
+            "option_id": "graph-view-over-actions",
+            "label": "Keep the graph as a view over the existing actions",
+            "what_you_get": "One action vocabulary across the product.",
+            "what_it_costs": "Some graph gestures stay pictures of actions that do not quite match them.",
+            "keeps_plan": true,
+            "suggested": false,
+            "chosen": false
+          },
+          {
+            "option_id": "graph-actions-after-the-view",
+            "label": "Defer until the graph view is built",
+            "what_you_get": "The choice is made with the built graph view in front of you.",
+            "what_it_costs": "The graph view is built before its actions are settled, so part of it may need rework.",
+            "keeps_plan": false,
+            "suggested": false,
+            "chosen": false
+          }
         ],
-        "recommendation": null,
+        "suggestion_reason": null,
+        "evidence": [
+          {
+            "text": "The graph's gestures act on several changes at once, while each existing action acts on one target.",
+            "source_ref": "reports/jujutsu-research-2026-09-11/continuation4/adjudication/consolidated-candidates.json#C4U-03"
+          }
+        ],
+        "hard": false,
         "allowed_responses": [
           "approve",
           "deny",
           "deny_with_changes",
           "ask_a_question"
         ],
+        "asked": true,
         "disposition": "deny_with_changes",
-        "disposition_recorded_at_utc": "2026-09-17T05:00:40+00:00"
+        "disposition_recorded_at_utc": "2026-09-17T05:00:40+00:00",
+        "answer_route": "card",
+        "change_text": "Give the graph its own actions only for gestures that act on several changes at once, and keep the rest as views over the existing actions."
+      }
+    },
+    {
+      "name": "card_answered_with_an_option",
+      "definition": "research_decision_card",
+      "value": {
+        "schema_id": "pm.external_research.decision_card.v2",
+        "schema_version": "2.0.0",
+        "decision_card_id": "erdc-0003",
+        "card_version": 1,
+        "decision_packet_id": "erdp-0002",
+        "finding_ref": "ERF-0121",
+        "finding_class": "product_choice",
+        "plain_name": "Show the operation log beside the graph",
+        "question": "Should the commit graph show the repository's operation log beside it?",
+        "why_it_came_up": "The research found that people undo a mistaken command by finding it in the operation log, and the plans show that log only on a separate screen.",
+        "options": [
+          {
+            "option_id": "operation-log-beside-graph",
+            "label": "Show the operation log in a side panel next to the graph",
+            "what_you_get": "You can find and undo a recent command without leaving the graph.",
+            "what_it_costs": "The graph screen gets busier, and the side panel needs room on small windows.",
+            "keeps_plan": false,
+            "suggested": false,
+            "chosen": true
+          },
+          {
+            "option_id": "operation-log-own-screen",
+            "label": "Keep the operation log on its own screen",
+            "what_you_get": "The graph screen stays as planned.",
+            "what_it_costs": "Undoing a command still means switching screens to find it.",
+            "keeps_plan": true,
+            "suggested": false,
+            "chosen": false
+          }
+        ],
+        "suggestion_reason": null,
+        "evidence": [
+          {
+            "text": "Undo in the studied sessions went through the operation log, found by time and command name.",
+            "source_ref": "reports/jujutsu-research-2026-09-11/continuation4/README.md#operation-log"
+          }
+        ],
+        "hard": false,
+        "allowed_responses": [
+          "approve",
+          "deny",
+          "deny_with_changes",
+          "ask_a_question"
+        ],
+        "asked": true,
+        "disposition": "approve",
+        "disposition_recorded_at_utc": "2026-12-19T15:10:00+00:00",
+        "answer_route": "card",
+        "change_text": null
+      }
+    },
+    {
+      "name": "card_denied_by_keeping_the_plan",
+      "definition": "research_decision_card",
+      "value": {
+        "schema_id": "pm.external_research.decision_card.v2",
+        "schema_version": "2.0.0",
+        "decision_card_id": "erdc-0004",
+        "card_version": 1,
+        "decision_packet_id": "erdp-0002",
+        "finding_ref": "ERF-0122",
+        "finding_class": "capability",
+        "plain_name": "Remove abandoned changes automatically",
+        "question": "Should Puppet Master remove changes that nobody has touched for 30 days?",
+        "why_it_came_up": "The research found that abandoned changes pile up in long-lived repositories and slow the graph down.",
+        "options": [
+          {
+            "option_id": "remove-after-notice",
+            "label": "Remove abandoned changes after 30 days, with a notice first",
+            "what_you_get": "The graph stays short and fast.",
+            "what_it_costs": "A change you meant to come back to is lost if you miss the notice.",
+            "keeps_plan": false,
+            "suggested": true,
+            "chosen": false
+          },
+          {
+            "option_id": "keep-until-removed",
+            "label": "Keep every change until you remove it yourself",
+            "what_you_get": "No change is ever removed without you.",
+            "what_it_costs": "Long-lived repositories keep growing, and the graph gets slower.",
+            "keeps_plan": true,
+            "suggested": false,
+            "chosen": true
+          }
+        ],
+        "suggestion_reason": "Most abandoned changes in the studied repositories were never touched again, and the notice gives you a chance to keep one.",
+        "evidence": [
+          {
+            "text": "Abandoned changes made up most of the graph in the longest-lived studied repository.",
+            "source_ref": "reports/jujutsu-research-2026-09-11/continuation4/README.md#abandoned-changes"
+          }
+        ],
+        "hard": true,
+        "allowed_responses": [
+          "approve",
+          "deny",
+          "deny_with_changes",
+          "ask_a_question"
+        ],
+        "asked": true,
+        "disposition": "deny",
+        "disposition_recorded_at_utc": "2026-12-19T15:12:00+00:00",
+        "answer_route": "card",
+        "change_text": null
+      }
+    },
+    {
+      "name": "card_answered_by_accept_all_suggested_answers",
+      "definition": "research_decision_card",
+      "value": {
+        "schema_id": "pm.external_research.decision_card.v2",
+        "schema_version": "2.0.0",
+        "decision_card_id": "erdc-0005",
+        "card_version": 1,
+        "decision_packet_id": "erdp-0002",
+        "finding_ref": "ERF-0123",
+        "finding_class": "product_choice",
+        "plain_name": "Show how long ago each change was made",
+        "question": "Should the graph show each change's time as how long ago it was, such as 3 hours ago?",
+        "why_it_came_up": "The research found that people scanning the graph look for their most recent work first.",
+        "options": [
+          {
+            "option_id": "relative-times",
+            "label": "Show how long ago, with the full date when you point at it",
+            "what_you_get": "Recent work stands out at a glance.",
+            "what_it_costs": "Comparing two older changes takes a second look at their full dates.",
+            "keeps_plan": false,
+            "suggested": true,
+            "chosen": true
+          },
+          {
+            "option_id": "exact-times",
+            "label": "Keep showing the date and time",
+            "what_you_get": "Every time is exact at a glance.",
+            "what_it_costs": "Recent work is harder to spot among the dates.",
+            "keeps_plan": true,
+            "suggested": false,
+            "chosen": false
+          }
+        ],
+        "suggestion_reason": "Recent work was what people looked for first in every observed session.",
+        "evidence": [
+          {
+            "text": "Every observed session started by finding the most recent change.",
+            "source_ref": "reports/jujutsu-research-2026-09-11/continuation4/README.md#graph-sessions"
+          }
+        ],
+        "hard": false,
+        "allowed_responses": [
+          "approve",
+          "deny",
+          "deny_with_changes",
+          "ask_a_question"
+        ],
+        "asked": true,
+        "disposition": "approve",
+        "disposition_recorded_at_utc": "2026-12-19T15:14:00+00:00",
+        "answer_route": "accept_all",
+        "change_text": null
+      }
+    },
+    {
+      "name": "card_not_asked",
+      "definition": "research_decision_card",
+      "value": {
+        "schema_id": "pm.external_research.decision_card.v2",
+        "schema_version": "2.0.0",
+        "decision_card_id": "erdc-0006",
+        "card_version": 1,
+        "decision_packet_id": "erdp-0002",
+        "finding_ref": "ERF-0124",
+        "finding_class": "product_choice",
+        "plain_name": "Fold the side changes of a merge",
+        "question": "Should the graph fold each merge's side changes into one row until you open it?",
+        "why_it_came_up": "The research found that long merges push recent work off the screen.",
+        "options": [
+          {
+            "option_id": "fold-merge-sides",
+            "label": "Fold each merge's side changes into one row",
+            "what_you_get": "Recent work stays on screen after a long merge.",
+            "what_it_costs": "Seeing the side changes takes one more step.",
+            "keeps_plan": false,
+            "suggested": true,
+            "chosen": false
+          },
+          {
+            "option_id": "show-every-change",
+            "label": "Keep showing every change as its own row",
+            "what_you_get": "Every change stays visible without an extra step.",
+            "what_it_costs": "Long merges push recent work off the screen.",
+            "keeps_plan": true,
+            "suggested": false,
+            "chosen": false
+          }
+        ],
+        "suggestion_reason": "Long merges hid recent work in most observed sessions.",
+        "evidence": [
+          {
+            "text": "Long merges filled the visible graph in most observed sessions.",
+            "source_ref": "reports/jujutsu-research-2026-09-11/continuation4/README.md#graph-sessions"
+          }
+        ],
+        "hard": false,
+        "allowed_responses": [
+          "approve",
+          "deny",
+          "deny_with_changes",
+          "ask_a_question"
+        ],
+        "asked": false
       }
     },
     {
@@ -519,7 +793,7 @@
       "definition": "research_decision_packet",
       "base_valid": "packet_one_artifact_two_cards",
       "rejects_for": "presentation const one_at_a_time",
-      "reason": "Items are presented one at a time; presenting the whole packet as the decision surface is the form DL-036 replaced (ERS-005).",
+      "reason": "One detailed, individually answerable card is shown at a time and the overview of waiting cards is not an answerable card, so the whole packet is never the decision surface (PWIZ-133, ERS-005).",
       "patch": {
         "presentation": "all_at_once"
       }
@@ -559,7 +833,7 @@
       "definition": "research_decision_card",
       "base_valid": "card_pending_capability_item",
       "rejects_for": "allowed_responses maxItems 4",
-      "reason": "The DL-036 response set is fixed at four; an added response such as auto-approval is exactly what the decision flow forbids (ERS-005).",
+      "reason": "The four DL-036 response types stay fixed on a typed card; an added response such as auto-approval is exactly what the decision flow forbids, and Accept all suggested answers is a separate action, not a response (PWIZ-133, ERS-005).",
       "patch": {
         "allowed_responses": [
           "approve",
@@ -575,7 +849,7 @@
       "definition": "research_decision_card",
       "base_valid": "card_pending_capability_item",
       "rejects_for": "allowed_responses prefixItems order",
-      "reason": "The four responses are fixed in order, so a card cannot re-present them in a different order (ERS-005).",
+      "reason": "The four response types are fixed in order, so a card cannot re-present them in a different order (PWIZ-133, ERS-005).",
       "patch": {
         "allowed_responses": [
           "deny",
@@ -598,13 +872,161 @@
     {
       "name": "card_offering_a_single_option",
       "definition": "research_decision_card",
-      "base_valid": "card_pending_capability_item",
+      "base_valid": "card_answered_product_choice_item",
       "rejects_for": "options minItems 2",
       "reason": "A decision card presents the options; one option is not a decision (ERS-005).",
       "patch": {
         "options": [
-          "Add the picker as described, evidence-gated"
+          {
+            "option_id": "graph-view-over-actions",
+            "label": "Keep the graph as a view over the existing actions",
+            "what_you_get": "One action vocabulary across the product.",
+            "what_it_costs": "Some graph gestures stay pictures of actions that do not quite match them.",
+            "keeps_plan": true,
+            "suggested": false,
+            "chosen": false
+          }
         ]
+      }
+    },
+    {
+      "name": "card_with_no_option_that_keeps_the_plan",
+      "definition": "research_decision_card",
+      "base_valid": "card_pending_capability_item",
+      "rejects_for": "options contains keeps_plan true minContains 1",
+      "reason": "Exactly one option keeps the plan as it is, so the owner can always decline the change; without it, Deny has no option to choose (PWIZ-133).",
+      "patch": {
+        "options.1.keeps_plan": false
+      }
+    },
+    {
+      "name": "card_with_two_options_that_keep_the_plan",
+      "definition": "research_decision_card",
+      "base_valid": "card_pending_capability_item",
+      "rejects_for": "options contains keeps_plan true maxContains 1",
+      "reason": "Exactly one option keeps the plan as it is; with two, choosing either would record a denial that names no single plan to keep (PWIZ-133).",
+      "patch": {
+        "options.0.keeps_plan": true
+      }
+    },
+    {
+      "name": "card_suggesting_an_answer_that_is_not_one_of_its_options",
+      "definition": "research_decision_card",
+      "base_valid": "card_pending_capability_item",
+      "rejects_for": "suggestion_reason null unless an option is suggested",
+      "reason": "The suggested answer is one of the card's options; a suggestion that marks none of them suggests something the owner cannot choose (PWIZ-133).",
+      "patch": {
+        "options.0.suggested": false
+      }
+    },
+    {
+      "name": "card_suggestion_without_its_reason",
+      "definition": "research_decision_card",
+      "base_valid": "card_pending_capability_item",
+      "rejects_for": "a suggested option requires a non-empty suggestion_reason",
+      "reason": "A suggested answer is shown with its reason, so the owner can judge it rather than follow it (PWIZ-133).",
+      "patch": {
+        "suggestion_reason": null
+      }
+    },
+    {
+      "name": "card_suggesting_two_options",
+      "definition": "research_decision_card",
+      "base_valid": "card_pending_capability_item",
+      "rejects_for": "options contains suggested true maxContains 1",
+      "reason": "A card carries at most one suggested answer, so Accept all suggested answers can never pick between two (PWIZ-133).",
+      "patch": {
+        "options.1.suggested": true
+      }
+    },
+    {
+      "name": "card_with_no_evidence",
+      "definition": "research_decision_card",
+      "base_valid": "card_pending_capability_item",
+      "rejects_for": "evidence minItems 1",
+      "reason": "Every card carries at least the passages its finding cites, and every finding cites at least one (ERS-004, ERS-005).",
+      "patch": {
+        "evidence": []
+      }
+    },
+    {
+      "name": "card_evidence_without_its_source",
+      "definition": "research_decision_card",
+      "base_valid": "card_pending_capability_item",
+      "rejects_for": "decision_card_evidence_item.source_ref required",
+      "reason": "Each evidence item names its source, so the owner can check it (PWIZ-133).",
+      "remove": [
+        "evidence.0.source_ref"
+      ]
+    },
+    {
+      "name": "card_approved_with_the_option_that_keeps_the_plan",
+      "definition": "research_decision_card",
+      "base_valid": "card_denied_by_keeping_the_plan",
+      "rejects_for": "disposition approve requires a chosen option with keeps_plan false",
+      "reason": "Choosing the option that keeps the plan is a denial; recording it as an approval would change the plan the owner chose to keep (PWIZ-133).",
+      "patch": {
+        "disposition": "approve"
+      }
+    },
+    {
+      "name": "card_denied_with_an_option_that_changes_the_plan",
+      "definition": "research_decision_card",
+      "base_valid": "card_answered_with_an_option",
+      "rejects_for": "disposition deny requires a chosen option with keeps_plan true",
+      "reason": "Choosing an option that changes the plan is an approval; recording it as a denial would drop the change the owner chose (PWIZ-133).",
+      "patch": {
+        "disposition": "deny"
+      }
+    },
+    {
+      "name": "card_answered_with_two_options",
+      "definition": "research_decision_card",
+      "base_valid": "card_answered_with_an_option",
+      "rejects_for": "options contains chosen true maxContains 1",
+      "reason": "An answer chooses one option; the four response types admit no multi-selection (PWIZ-133).",
+      "patch": {
+        "options.1.chosen": true
+      }
+    },
+    {
+      "name": "card_denied_with_changes_without_the_owners_text",
+      "definition": "research_decision_card",
+      "base_valid": "card_answered_product_choice_item",
+      "rejects_for": "disposition deny_with_changes requires a non-empty change_text",
+      "reason": "None of these, something else records the owner's exact text; without it the denial says nothing about what they want instead (PWIZ-133).",
+      "patch": {
+        "change_text": null
+      }
+    },
+    {
+      "name": "card_answered_through_accept_all_without_a_suggestion",
+      "definition": "research_decision_card",
+      "base_valid": "card_answered_with_an_option",
+      "rejects_for": "answer_route accept_all requires the chosen option to be the suggested option",
+      "reason": "Accept all suggested answers records only a card's own suggested option and leaves a card with no suggestion as it is (PWIZ-133).",
+      "patch": {
+        "answer_route": "accept_all"
+      }
+    },
+    {
+      "name": "card_answered_by_a_dismissal",
+      "definition": "research_decision_card",
+      "base_valid": "card_answered_with_an_option",
+      "rejects_for": "answer_route closed enum card|accept_all|null",
+      "reason": "Silence never counts: a dismissal, a timeout or the end of a session answers nothing, so no such route can record an answer (PWIZ-133).",
+      "patch": {
+        "answer_route": "dismissal"
+      }
+    },
+    {
+      "name": "card_not_asked_with_a_disposition",
+      "definition": "research_decision_card",
+      "base_valid": "card_not_asked",
+      "rejects_for": "asked false forbids disposition",
+      "reason": "A card that was not asked is kept apart from a pending card and never carries a disposition (PWIZ-133).",
+      "patch": {
+        "disposition": "pending"
       }
     },
     {
