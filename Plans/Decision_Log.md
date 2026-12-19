@@ -64861,9 +64861,11 @@ canonical_text: |-
 
   Card WIZ-REVIEW-ORDER asked whether the Planning Wizard should use that order. Jared answered A at 11:26 PM EST: "Yes, as a small follow-up after Dec 11". The option read: "Users' plans get the same order: one read by a reviewer that finds a lot, then two other reviewers give the verdict in up to three rounds, and small findings never block. It names roles, never models. The frozen work isn't reopened." He noted: "The user can specify what models review for these rounds."
 
-  The order as built includes one exception to the three-round limit. Section 4 of /mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md (lines 546-550) says "a fresh start gets the final review's rounds again". If a real finding remains open after three rounds, the fixes are rebuilt from one combined brief and the final review alone starts over once, with up to three more rounds. Neither the wide read nor the check of its findings runs again. A real finding still open at the second limit leaves the feature blocked unless the user accepts it with findings open.
+  On 2026-12-03 the order as built included one exception to the three-round limit. Section 4 of /mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md (lines 546-550) said "a fresh start gets the final review's rounds again". If a real finding remained open after three rounds, the fixes were rebuilt from one combined brief and the final review alone started over once, with up to three more rounds, and the wide read did not count as one of its rounds. That exception is withdrawn, as the next paragraph records.
 
-  Plans/Planning_Wizard.md#PWIZ-129 records the order in the plan by roles: the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each. In the one Default models list that Plans/Settings_System.md owns (SSYS-077), Checking finished work has an advanced Review roles list, collapsed by default. The user can override the model for each role and each stand-in separately. Each override starts blank and shows the effective model and depth inherited from Checking finished work, which follows Everyday model under MS-109 when blank. Clearing an override restores inheritance. PWIZ-129's independence and stand-in rules apply to the resulting choices. Plans/Models_System.md owns how a role resolves to a model and the Auditor's loop that runs the order. The units under DL-2615 are not reopened.
+  On 2026-12-16 Jared limited review to three rounds in all for each piece of work. The program's coordinator relayed it that day: "Jared just directed three review rounds total across all versions and fixes of the same work." The shared rule that carries his limit counts every substantive read, including reads of the pieces, confirmations of fixes and the middle read; only a panel declared together on one unchanged candidate shares a round; no fix, version, new name or rewrite starts the count again; and the last allowed round ends review with no automatic restart, leaving the author to fix and run deterministic tests while any missing sign-off is held. On 2026-12-19 at 19:58Z he dropped the requirement for one reviewing model in every project: "tell all the threads to drop the sol review requirement. I dont want our usage wasted by lots of sol reviews everywhere in t3." Both supersede the order quoted above wherever they differ. The fresh start of the final review is withdrawn, the wide read counts as round two, and no review role requires any particular model. On 2026-12-19 the program's coordinator directed that users' plans follow the same limit (D863). Plans/Planning_Wizard.md#PWIZ-129 now records three rounds at most: the units' own reads as one panel, then the wide read with the better-way read and any confirmation, then the final review by two verdict reviewers with any confirmation still due. The restart condition of Plans/Planning_Wizard.md#PWIZ-125 and Plans/Progression_Gates.md#PG-062 is withdrawn with it.
+
+  Plans/Planning_Wizard.md#PWIZ-129 records the order in the plan by roles: the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each. In the one Default models list that Plans/Settings_System.md owns (SSYS-077), Checking finished work has an advanced Review roles list, collapsed by default. The user can override the model for each role and each stand-in separately. Each override starts blank and shows the effective model and depth inherited from Checking finished work, which follows Everyday model under MS-109 when blank. Clearing an override restores inheritance. PWIZ-129's independence and stand-in rules apply to the resulting choices. Plans/Models_System.md owns how a role resolves to a model and the Auditor's loop that runs the order. Apart from that withdrawn restart condition, the units under DL-2615 are not reopened.
 
   On 2026-12-09 the program's decisions lead chose option B under Plans/Decision_Policy.md section 2 for the yes that ends risky work in Jared's process. In users' plans, a feature that crosses a risky contract waits for the user's yes only where the user has turned on an approval that covers the final review's result, and otherwise its summary says in plain words that it was risky and was finished without the user's yes. Approvals in Plans/human-in-the-loop.md stay off by default. Three practices Jared adopted after 2026-12-02 are asked on card WIZ-NEW-PRACTICES and are not part of this entry.
 gui_related: true
@@ -64873,7 +64875,8 @@ depends_on: [DL-2615, PWIZ-028, PWIZ-126]
 unblocks: [PWIZ-129]
 acceptance_criteria:
   - "Plans/Planning_Wizard.md#PWIZ-129 exists, cites DL-2616 and names review roles, never models."
-  - "No unit under DL-2615 and no earlier Decision_Log entry is rewritten."
+  - "Apart from withdrawing the restart condition from PWIZ-125 and PG-062, no unit under DL-2615 and no earlier Decision_Log entry is rewritten."
+  - "PWIZ-129 allows at most three review rounds for a big feature, counts the units' reads, the wide read and every confirmation among them, never starts the final review over and requires no particular model for any role."
   - "The seven main settings stay seven. Distinct choices for all five roles and their stand-ins survive reload. Clearing any override restores the same inheritance as an initially blank choice, showing the effective model from Checking finished work or, if that is blank, Everyday model under MS-109."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -64890,13 +64893,18 @@ source_lineage:
   - "/mnt/Cursor/agent-reports/v1/writers/vm.t3-97774136/cards/vm.t3-97774136--WIZ-REVIEW-ORDER.json (Jared answered option A); SHA-256 35abd4e183e8ba6436a5e073bb05fd3ff44954236e0b34adedf85bc7742db792"
   - "pm-mail 1203050844-880c (pm7-build, 2026-12-03, relaying Jared at 11:26 PM EST on 2026-12-02): option A and his note on who picks the models"
   - "pm-mail 1209172123-a802 (opus-typed-decisions, 2026-12-09): option B for the yes that ends risky work, decided under Plans/Decision_Policy.md section 2, and card WIZ-NEW-PRACTICES for the later practices"
+  - "pm-mail 1216162505-d713 (codex-worknode-synthesis, 2026-12-16): Jared directed three review rounds total across all versions and fixes of the same work"
+  - "pm-mail 1219195932-2ef1 (codex-worknode-synthesis, 2026-12-19): Jared's words dropping the Sol review requirement, 19:58Z"
+  - "/mnt/Cursor/Agent-Guides/review-rounds.md, the shared rule for the limit of 2026-12-16 and the removal of 2026-12-19; SHA-256 59c07ecd4463424a8a10eac4421d0e7f269917a118e7dad453dc02e6c585845e"
+  - "pm-mail 1219231201-67fb (codex-worknode-synthesis, 2026-12-19, D863): users' plans follow the three-round limit and the fresh start of the final review is withdrawn"
 preserved_exact_tokens:
   - "DL-2616"
   - "WIZ-REVIEW-ORDER"
   - "WF21"
 negative_constraints:
   - "Do not read this entry as naming a model for any review role."
-  - "Do not rewrite any earlier Decision_Log entry or reopen the units under DL-2615."
+  - "Do not rewrite any earlier Decision_Log entry or reopen the units under DL-2615 beyond withdrawing the restart condition from PWIZ-125 and PG-062."
+  - "Do not read the order quoted from 2026-12-02 as allowing a fresh start of the final review, a round outside the three-round limit or a required model."
   - "Do not reseal governance artifacts or claim native execution proof from these Plan edits."
 owner_hints:
   - Plans/Decision_Log.md
@@ -64931,7 +64939,7 @@ depends_on: [DL-2615, DL-2616]
 unblocks: [PWIZ-130, PWIZ-131, PWIZ-132]
 acceptance_criteria:
   - "Plans/Planning_Wizard.md#PWIZ-130, PWIZ-131 and PWIZ-132 exist, cite DL-2623 and name roles, never models."
-  - "No unit under DL-2615 or DL-2616 and no earlier Decision_Log entry is rewritten."
+  - "DL-2623 rewrites no unit under DL-2615 or DL-2616 and no earlier Decision_Log entry."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: owner_decision_fidelity

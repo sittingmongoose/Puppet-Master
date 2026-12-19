@@ -41003,7 +41003,7 @@
     {
       "id": "ai.models.review-roles-confirmer",
       "label": "Confirmer",
-      "desc": "Checks only the wide reader’s findings and their fixes.",
+      "desc": "Checks only whether earlier findings were fixed, from the findings and their fixes.",
       "type": "model_picker",
       "default": "inherit",
       "scope": [

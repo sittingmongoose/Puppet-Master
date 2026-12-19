@@ -167805,7 +167805,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-18T04:40:11Z",
+  "generated_at_utc": "2026-12-19T23:22:11Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -222098,8 +222098,8 @@
       "source_location": {
         "heading": "DL-2623 - The plans the Planning Wizard writes carry reuse by two checks, nothing dropped without the user's words, and questioning the premise",
         "heading_level": 3,
-        "heading_line": 64908,
-        "line": 64910,
+        "heading_line": 64916,
+        "line": 64918,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -293447,8 +293447,8 @@
       "source_location": {
         "heading": "PWIZ-126 - A Blocking Finding Carries Its Evidence",
         "heading_level": 3,
-        "heading_line": 6266,
-        "line": 6268,
+        "heading_line": 6265,
+        "line": 6267,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293464,8 +293464,8 @@
       "source_location": {
         "heading": "PWIZ-127 - A Repeated Mistake Climbs To A Stronger Guard",
         "heading_level": 3,
-        "heading_line": 6324,
-        "line": 6326,
+        "heading_line": 6323,
+        "line": 6325,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293481,8 +293481,8 @@
       "source_location": {
         "heading": "PWIZ-128 - Honest Results",
         "heading_level": 3,
-        "heading_line": 6371,
-        "line": 6373,
+        "heading_line": 6370,
+        "line": 6372,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293496,10 +293496,10 @@
       "reasoning_tier": "high",
       "risk_class": "review_quality_drift",
       "source_location": {
-        "heading": "PWIZ-129 - The Last Review Of A Big Feature: One Wide Read, Then Two Verdict Reviewers In Up To Three Rounds",
+        "heading": "PWIZ-129 - The Review Of A Big Feature: Three Rounds In All, With One Wide Read And Two Verdict Reviewers",
         "heading_level": 3,
-        "heading_line": 6441,
-        "line": 6443,
+        "heading_line": 6440,
+        "line": 6442,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293515,8 +293515,8 @@
       "source_location": {
         "heading": "PWIZ-130 - Reuse Held By Two Checks: The Must-Call List And No Second Copy",
         "heading_level": 3,
-        "heading_line": 6586,
-        "line": 6588,
+        "heading_line": 6609,
+        "line": 6611,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293532,8 +293532,8 @@
       "source_location": {
         "heading": "PWIZ-131 - Nothing Asked For Is Dropped Without The User's Own Words",
         "heading_level": 3,
-        "heading_line": 6682,
-        "line": 6684,
+        "heading_line": 6705,
+        "line": 6707,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293549,8 +293549,8 @@
       "source_location": {
         "heading": "PWIZ-132 - After Two Failed Rounds On One Kind Of Mistake, The Next Round Questions The Premise",
         "heading_level": 3,
-        "heading_line": 6741,
-        "line": 6743,
+        "heading_line": 6764,
+        "line": 6766,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",

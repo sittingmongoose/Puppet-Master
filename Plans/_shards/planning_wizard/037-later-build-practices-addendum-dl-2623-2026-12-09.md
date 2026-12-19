@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6582-L6790
+Source lines: L6605-L6818
 
-Source SHA256: `822aa4425468d72649065f55b4b91d0cd24dac61f457adca6e736ff21b3fd34c`
+Source SHA256: `5dc98c34532062efa6cf268da8f07ed97055497fda73acffff568521d43fa07c`
 
 ---
 
@@ -175,17 +175,20 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  The plan carries this rule for every repair loop of the build: a unit's own review rounds, the final review of
+  The plan carries this rule for every repair loop of the build: a unit's own review rounds, the review rounds of
   PWIZ-129, the acceptance of checks under PWIZ-124 and the Auditor's audit-to-repair loop. After two failed rounds on
   one kind of mistake, the next round attacks the premise: before anyone tries the same kind of fix again, it asks
-  whether the unit of work, the check, or the approach is wrong. The Planning Wizard asks the user nothing and sets
-  nothing for this rule.
+  whether the unit of work, the check, or the approach is wrong. Where a limit leaves only one more review round, as
+  when rounds one and two of PWIZ-129 fail on one kind of mistake, the question is answered before that last round is
+  spent, so the last round reads what it decided. The Planning Wizard asks the user nothing and sets nothing for this
+  rule.
 
   The brief for that round says that two rounds failed on that kind of mistake and carries the question. Its answer
   goes the way the plan already sets: a wrong unit of work changes through a successor version of the plan, a wrong
   check goes back through acceptance under PWIZ-124, and a wrong approach is rebuilt from one combined brief.
-  Questioning the premise never cuts what was asked for, since a cut still needs the user's own words under PWIZ-131,
-  and it adds no round to any limit.
+  Questioning the premise never cuts what was asked for, since a cut still needs the user's own words under PWIZ-131.
+  It is the author's work in the repair brief, not a review read, and it adds no round to any limit: a successor
+  version, a check sent back or a rebuilt approach keeps the round count it had.
 
   Plans/Executor_Protocol.md owns recognising that two failed rounds share one kind of mistake, through the repeated
   failure signatures it owns under PWIZ-127. Once the right fix is known, PWIZ-127 still moves a repeated mistake to a
@@ -197,6 +200,7 @@ unblocks: []
 acceptance_criteria:
   - "After two failed rounds on one kind of mistake in any repair loop of the build, the next round's brief says so and asks whether the unit of work, the check or the approach is wrong before the same kind of fix is tried again."
   - "Its answer changes the unit through a successor plan version, sends the check back through acceptance, or rebuilds the approach from one combined brief, and it adds no round and cuts nothing."
+  - "Where the next review round is the last one a limit allows, as round three of PWIZ-129, the premise is questioned and answered in the repair brief before that round is dispatched. A successor plan version, a check sent back or a rebuilt approach keeps the round count it had."
   - "The Planning Wizard asks no question and sets no setting for this rule."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -213,6 +217,7 @@ preserved_exact_tokens:
 negative_constraints:
   - Do not try the same kind of fix a third time before the premise has been questioned.
   - Do not use questioning the premise to drop or weaken what was asked for.
+  - Do not spend the last review round a limit allows before the premise has been questioned.
 owner_hints: [Plans/Planning_Wizard.md, Plans/Executor_Protocol.md]
 ```
 

@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3319,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-18T04:43:01Z",
+  "generated_at_utc": "2026-12-19T23:25:02Z",
   "gui_related_units": {
     "count": 3964,
     "units": [
@@ -32613,10 +32613,10 @@
         "owner_doc": "Plans/Planning_Wizard.md",
         "plan_unit_id": "PWIZ-129",
         "source_location": {
-          "heading": "PWIZ-129 - The Last Review Of A Big Feature: One Wide Read, Then Two Verdict Reviewers In Up To Three Rounds",
+          "heading": "PWIZ-129 - The Review Of A Big Feature: Three Rounds In All, With One Wide Read And Two Verdict Reviewers",
           "heading_level": 3,
-          "heading_line": 6441,
-          "line": 6443,
+          "heading_line": 6440,
+          "line": 6442,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -48056,8 +48056,14 @@
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "822aa4425468d72649065f55b4b91d0cd24dac61f457adca6e736ff21b3fd34c",
+        "expected": "5dc98c34532062efa6cf268da8f07ed97055497fda73acffff568521d43fa07c",
         "source_path": "Plans/Planning_Wizard.md"
+      },
+      {
+        "actual": "741f79ab57b2277bae7cc1138ead91fdcb65c9f9579b350e93d303bc35ed349f",
+        "error": "pnc019_source_hash_stale",
+        "expected": "0b8f9b14f19fa1f6fec055b77a6634f608543aa66beb931d462cee873b511e9b",
+        "source_path": "Plans/Progression_Gates.md"
       },
       {
         "actual": "2254de5f0c79aaa6db2bf2d0e52e915c4d618c6d03f7b2223a87fea77c7c784f",

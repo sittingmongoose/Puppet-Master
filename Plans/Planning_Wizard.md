@@ -6221,10 +6221,9 @@ canonical_text: >-
   of that unit and needs no separate replay. A fresh agent session that built none of the feature's units replays its
   journey on the exact joined build under final review, identified by its commit, or by the fixed identity PWIZ-128
   gives a project that is not under Git. The replay runs before the final review's reviewers read, and it runs again
-  after any later change to that build, such as a fix, and whenever the final review starts over, even on the same
-  commit. The replay covers the roles, failure paths, retries and timing the plan names for that feature. If the plan
-  names none of those, the replay covers the journey's own Action, Result and Second look. The builders' own checks
-  and passing unit checks alone cannot satisfy the replay requirement.
+  after any later change to that build, such as a fix. The replay covers the roles, failure paths, retries and timing
+  the plan names for that feature. If the plan names none of those, the replay covers the journey's own Action, Result
+  and Second look. The builders' own checks and passing unit checks alone cannot satisfy the replay requirement.
 
   If only one model is available, a fresh session of that model replays the journey after the builders finish. The
   feature's summary says that the verifier used the same model. When a capability the replay needs is truly
@@ -6239,7 +6238,7 @@ gui_classification_reason: The done condition and what the replay covers are pla
 depends_on: [DL-2615, PWIZ-114, PWIZ-117, PWIZ-123]
 unblocks: []
 acceptance_criteria:
-  - "Every feature whose journey crosses more than one compiled unit has a done condition that requires a replay of the journey, by a fresh session that built none of its units, on the exact joined build under final review, before that review's reviewers read, and again after any later change to that build and whenever the final review starts over, covering the roles, failure paths, retries and timing the plan names, or the journey's own parts when none are named; a journey that compilation merged into one unit needs no separate replay."
+  - "Every feature whose journey crosses more than one compiled unit has a done condition that requires a replay of the journey, by a fresh session that built none of its units, on the exact joined build under final review, before that review's reviewers read, and again after any later change to that build, covering the roles, failure paths, retries and timing the plan names, or the journey's own parts when none are named; a journey that compilation merged into one unit needs no separate replay."
   - "With one model available the plan allows a fresh session of that model after the builders finish and requires the summary to say so; a replay that could not run never makes the feature done."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -6436,9 +6435,9 @@ ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Auto
 
 ## Review order for big work addendum (DL-2616, 2026-12-03)
 
-On the evening of 2026-12-02, Jared set the order of the last review for big work in his agent process and added "And I want to make sure nits dont block us." He then chose that the plans the Planning Wizard writes for users carry the same order, by roles, and wrote "The user can specify what models review for these rounds." On 2026-12-04 he chose on card WF21 that the reviewer that finds a lot reads big work once and a different reviewer confirms that its findings were fixed. Plans/Decision_Log.md#DL-2616 records his words. This unit adds that order to the verification the plan records under DL-2615 and changes no earlier unit.
+On the evening of 2026-12-02, Jared set the order of the last review for big work in his agent process and added "And I want to make sure nits dont block us." He then chose that the plans the Planning Wizard writes for users carry the same order, by roles, and wrote "The user can specify what models review for these rounds." On 2026-12-04 he chose on card WF21 that the reviewer that finds a lot reads big work once and a different reviewer confirms that its findings were fixed. On 2026-12-16 he limited the review of each piece of work to three rounds in all, across every version and fix, and on 2026-12-19 he dropped the requirement for any one reviewing model. Plans/Decision_Log.md#DL-2616 records his words. This unit adds that order, within his limit, to the verification the plan records under DL-2615. The only earlier change is that the replay of PWIZ-125 and PG-062 no longer runs for a fresh start of the final review, since the final review never starts over.
 
-### PWIZ-129 - The Last Review Of A Big Feature: One Wide Read, Then Two Verdict Reviewers In Up To Three Rounds
+### PWIZ-129 - The Review Of A Big Feature: Three Rounds In All, With One Wide Read And Two Verdict Reviewers
 
 ```yaml
 plan_unit_id: PWIZ-129
@@ -6446,108 +6445,126 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  For a big feature, the plan records the order of its last review by roles, never by model. A feature is big when its
+  For a big feature, the plan records the order of its review by roles, never by model. A feature is big when its
   journey under PWIZ-114 crosses more than one compiled unit of work, or when it crosses a contract that PWIZ-111
   records as risky. Every other feature keeps its units' own reviews and the Auditor's ordinary loop.
 
-  Each unit of work keeps the review it gets while it is built, and that review is the first step of the order. No new
-  pass of that kind runs over the finished feature. The rest runs on the finished feature, on the build that joins its
-  units, after the independent replay of PWIZ-125 where the feature has a journey that needs one, in three parts.
+  A big feature gets at most three review rounds in all, counted for the feature the user asked for from its first
+  build until it is accepted. Every read that judges the work counts: the reads of its units, the wide read, the
+  better-way read, each confirmation of a fix and the final review. A fix, a successor version of the plan, a rebuilt
+  approach, a new name or a new build of the same feature keeps the count and never starts it again. Reads share a
+  round only when the plan declares them together as one panel before any of them reports, each on work that does not
+  change while the panel reads it. A reader added after findings, or a read of changed work, uses the next round. The
+  builders' own checks, reruns of deterministic tests and the replay of PWIZ-125 are not review rounds. Three is a
+  ceiling, not a target: the order stops as soon as its required reads pass, and no rule, stand-in or shortage of
+  models adds a round.
 
   A finding matters when it shows a wrong result, a crash, lost work, a security hole, a decision of the user's
   broken, the feature unfinished, or the feature or its look made worse. Only a finding that is shown under PWIZ-126
-  and matters can start a fix, the check of the wide reader's findings, a fresh start or a hold. A fault older than
-  the commit the work started from, that no acceptance item and no journey needs, is listed once under PWIZ-126 and
-  never matters here; a failed acceptance item or journey matters whatever its cause.
+  and matters can start a fix, call for a confirmation or hold the feature. A fault older than the commit the work
+  started from, that no acceptance item and no journey needs, is listed once under PWIZ-126 and never matters here; a
+  failed acceptance item or journey matters whatever its cause.
 
-  First, the wide reader reads the whole feature once, starting from the journey's result where there is one, and
-  hunts for faults. It returns findings and gives no verdict. Its read is not one of the final review's rounds and
-  never repeats, also not after a fresh start. Beside it, the better-way reader reads the feature once for better ways
-  to build it. It gives no verdict, never blocks and never starts the check of the wide reader's findings. A
-  suggestion that is taken becomes work of its own, and a big one reaches the user as a choice before the fixes and
-  the final review. Where an acceptance item claims speed or memory, the better-way reader also looks for speed and
-  memory gains there and gives each one as numbers measured before and after on the same workload and the same
-  computer. A speed or memory number that an acceptance item states is held by that item's own check, not by this
-  read.
+  Round one is the review each unit of work gets while it is built. The plan declares those reads as one panel before
+  the build starts, with a reader for each unit that built none of it, so they share one round. Each reads its own
+  unit. No other pass of that kind runs over the finished feature. A fix that one of them asks for is confirmed in
+  round two.
 
-  Second, the check of the wide reader's findings runs only when its read left a finding that is shown and matters.
-  Otherwise this part is skipped whole and the final review starts next. Those findings become fixes first, and the
-  model that did the wide read never makes a fix for one of them. After those fixes, two reads start together. The
-  confirmer is given only the wide reader's findings and the fixes made for them. For each finding it answers fixed or
-  not fixed with PWIZ-126 evidence, or marks it not shown, and it raises nothing else; anything else it hands in is
-  listed and starts no fix. Only a finding marked fixed with evidence closes here. A finding marked not shown
-  closes nothing and starts no fix. Beside the confirmer, one of the two verdict reviewers reads the whole feature
-  fresh and hunts for faults. A finding answered not fixed, or a finding from the fresh read that is shown and
-  matters, becomes a fix the same way. Neither read repeats.
+  Round two runs on the finished feature, on the build that joins its units, after the independent replay of PWIZ-125
+  where the feature has a journey that needs one. The plan declares its reads as one panel. The wide reader reads the
+  whole feature once, starting from the journey's result where there is one, and hunts for faults. It returns findings
+  and gives no verdict. Beside it, the better-way reader reads the feature once for better ways to build it. It gives
+  no verdict, never blocks and never calls for a confirmation. A suggestion that is taken becomes work of its own, and
+  a big one reaches the user as a choice before the fixes and the final review. Where an acceptance item claims speed
+  or memory, the better-way reader also looks for speed and memory gains there and gives each one as numbers measured
+  before and after on the same workload and the same computer. A speed or memory number that an acceptance item states
+  is held by that item's own check, not by this read. When a fix from round one waits for confirmation, the confirmer
+  sits in the same panel. Neither the wide read nor the better-way read ever runs again.
 
-  Third, the final review gives the verdict. The two verdict reviewers each read the whole feature. It runs for up to
-  three rounds. Rounds after the first read only the fix, and a round that ends with no finding that matters open from
-  either reviewer ends it. Its first round also confirms the fixes the check asked for and any finding the confirmer
-  marked not shown.
+  The confirmer is given only the findings whose fixes are due and the fixes made for them. For each finding it
+  answers fixed or not fixed with PWIZ-126 evidence, or marks it not shown, and it raises nothing else; anything else
+  it hands in is listed and starts no fix. Only a finding marked fixed with evidence closes. A finding marked not
+  shown closes nothing and starts no fix, and the final review settles it. A finding from round two that is shown and
+  matters, and a finding answered not fixed, become fixes before round three. The model that did the wide read never
+  makes a fix for one of its findings.
+
+  Round three is the final review and gives the verdict. The plan declares its panel together on the fixed build. The
+  two verdict reviewers, two different models, each read the whole feature, including every fix made since round two,
+  and each gives a verdict. They also settle any finding the confirmer marked not shown. When a finding of the wide
+  read that is shown and matters, or a finding answered not fixed, waits for confirmation, the confirmer sits in the
+  same panel and answers for it as in round two. The feature passes when neither verdict reviewer leaves a finding
+  that matters open and every finding due for confirmation is closed as fixed with evidence.
 
   Small findings never block. Findings about style, naming or structure and unproven what-ifs are listed once under
   PWIZ-126. What an earlier reader of the feature listed as not blocking is handed to later readers as already listed,
   and they do not raise it again. A repeat starts no fix and no round.
 
-  At the final review's round limit, if every open finding needs made-up or impossible input, the feature passes and
-  each finding is recorded with its reason. If a real finding is still open, the fixes for the open findings are
-  rebuilt from one combined brief and the final review starts over once with up to three fresh rounds, without the
-  wide read or the check. Any replay required by PWIZ-125 runs again before the reviewers read, even on the same
-  build. If a real finding is open after that, the feature is reported blocked with its open findings under
-  PWIZ-128, never done. Only a reviewer's pass is limited this way: the user's own decision to accept the feature with
-  findings open ends the review, and the feature's summary records that decision in the user's words and lists each
-  open finding.
+  When rounds one and two fail on one kind of mistake, the premise is questioned under PWIZ-132 before round three is
+  spent, so the last round reads what that question decided. The question belongs to the repair brief; it is not a
+  review read and adds no round.
+
+  Round three is the last. No round starts after it: no fresh start of the final review, no repeat of any read, no
+  review of a redesign and no reader added after its findings. If every finding still open needs made-up or impossible
+  input, the feature passes and each finding is recorded with its reason. If a finding that matters is still open,
+  every finding stays recorded. Its author may fix it and rerun the deterministic checks and any replay PWIZ-125
+  requires, but no reader reads that fix, and the fix and its checks never sign the feature off. The feature is
+  reported blocked under PWIZ-128 with its open findings, any fixes made after round three with their check results,
+  and the missing verdict. It is never reported done or passed by default. Only a reviewer's pass is limited this way:
+  the user's own decision to accept the feature with findings open ends the review, and the feature's summary records
+  that decision in the user's words and lists each open finding.
 
   A feature that crosses a risky contract under PWIZ-111 waits for the user's yes to the final review's result only
   where the user has turned on an approval of Plans/human-in-the-loop.md that covers it, and it waits at that
-  approval's decision point. Approvals stay off by default, as Plans/human-in-the-loop.md#HITL-014 says. Whenever
-  no approval covers that result, even if other approvals are on, the feature finishes without the user's yes.
-  Its summary says in plain words that the feature touched something risky and why it finished without that yes.
-  For example, "This feature touched something risky. It was finished without your yes because no approval was set
-  for this step." No part of this order depends on a person deciding mid-run, as Plans/Decision_Policy.md section 4
+  approval's decision point. Approvals stay off by default, as Plans/human-in-the-loop.md#HITL-014 says. Whenever no
+  approval covers that result, even if other approvals are on, the feature finishes without the user's yes. Its
+  summary says in plain words that the feature touched something risky and why it finished without that yes. For
+  example, "This feature touched something risky. It was finished without your yes because no approval was set for
+  this step." No part of this order depends on a person deciding mid-run, as Plans/Decision_Policy.md section 4
   requires.
 
   No model gives a verdict on its own work. In the final review, every unit of the feature, fixes included, is read by
   at least one verdict reviewer that built none of it. Nobody confirms a fix it built. The model chosen as wide reader
-  never confirms, takes the fresh read in the check or gives a verdict, even as a stand-in or after a fresh start.
-  A stand-in that did the wide read in its place may still confirm under the other rules. No model holds both
-  seats of a pair, whether the confirmer and the fresh reader in the check or the two verdict reviewers in one
-  round. Each role has a stand-in that takes its seat when the role's model is unavailable or barred by these rules,
-  as when the user picks one model for both verdict reviewers. When the user's models are too few for these rules, as
-  with a single model, fresh sessions of the available models take the seats and the feature's summary says which rule
-  could not be met.
+  never confirms or gives a verdict, even as a stand-in. A stand-in that did the wide read in its place may still
+  confirm under the other rules. No model holds two seats of a pair: the two verdict reviewers, or the confirmer and a
+  verdict reviewer in the same round. Each role has a stand-in that takes its seat when the role's model is
+  unavailable or barred by these rules, as when the user picks one model for both verdict reviewers. When the user's
+  models are too few for these rules, as with a single model, fresh sessions of the available models take the seats
+  and the feature's summary says which rule could not be met. No role requires any particular model.
 
   The plan names the roles, the wide reader, the better-way reader, the confirmer and the two verdict reviewers, and a
   stand-in for each, never a model. In the one Default models list of Plans/Settings_System.md#SSYS-077, the user
   opens the advanced Review roles list under Checking finished work. It starts collapsed. The user can choose a
   different model for each role and each stand-in. Each override starts blank and shows the model and depth it
-  inherits from Checking finished work. If that job is blank too, it follows Everyday model under MS-109. Clearing
-  an override restores inheritance. The same stand-in and independence rules apply to chosen and inherited models.
-  No reader reviews its own work.
+  inherits from Checking finished work. If that job is blank too, it follows Everyday model under MS-109. Clearing an
+  override restores inheritance. The same stand-in and independence rules apply to chosen and inherited models. No
+  reader reviews its own work.
 
   Plans/Settings_System.md owns how the list offers these choices. The Planning Wizard asks no question about them
-  under PWIZ-115. Plans/Models_System.md owns how each role resolves to a model under the Auditor Model of MS-110
-  and owns the Auditor's audit-to-repair loop that runs this order. A role left with no usable model leaves the
-  work blocked as MS-109 says, never passed. The gates for user projects in Plans/Progression_Gates.md own the
-  check that each part ran in order. The plan's verification section records this order with Stage 4 of PWIZ-123.
-  The Planning Wizard's own audits of plan text keep the bounded review of PWIZ-028.
+  under PWIZ-115. Plans/Models_System.md owns how each role resolves to a model under the Auditor Model of MS-110 and
+  owns the Auditor's audit-to-repair loop that runs this order. A role left with no usable model leaves the work
+  blocked as MS-109 says, never passed. The gates for user projects in Plans/Progression_Gates.md own the check that
+  each part ran in order. The plan's verification section records this order with Stage 4 of PWIZ-123. The Planning
+  Wizard's own audits of plan text keep the bounded review of PWIZ-028.
 gui_related: true
 gui_classification_reason: The plan and feature summary name the roles. Settings shows their overrides and inherited models under Checking finished work.
 depends_on: [DL-2616, PWIZ-111, PWIZ-114, PWIZ-115, PWIZ-123, PWIZ-125, PWIZ-126, PWIZ-128, HITL-014]
 unblocks: []
 acceptance_criteria:
-  - "For each feature whose journey crosses more than one compiled unit or that crosses a risky contract under PWIZ-111, the plan records the order after each unit's own review and any PWIZ-125 replay the feature needs: the wide reader's single read with the better-way reader once beside it, the check of its findings only when it left a shown finding that matters, and a final review by two verdict reviewers in up to three rounds that gives the verdict."
-  - "The verification section records the order with Stage 4 of PWIZ-123. The gate refuses a review that misses a required part or runs the parts out of order."
+  - "For each feature whose journey crosses more than one compiled unit or that crosses a risky contract under PWIZ-111, the plan records at most three review rounds: round one, the units' own reads declared before the build as one panel; round two, after any PWIZ-125 replay the feature needs, the wide reader's single read with the better-way reader once beside it and the confirmer for any fix from round one; and round three, the final review by two verdict reviewers that gives the verdict, with the confirmer for any fix still due for confirmation."
+  - "The verification section records the order with Stage 4 of PWIZ-123. The gate refuses a review that misses a required part, runs the parts out of order or runs a review round after the third."
+  - "Every read that judges the feature counts toward the three rounds, including the units' reads, the wide read, the better-way read and every confirmation. Reads share a round only when the plan declared them together as one panel before any of them reported; a reader added after findings, or a read of changed work, uses the next round. The builders' checks, deterministic reruns and the PWIZ-125 replay use no round."
+  - "A fix, a successor plan version, a rebuilt approach, a new name or a new build of the same feature keeps the feature's round count. No stand-in, fresh session or shortage of models adds a round."
   - "An accepted suggestion from the better-way reader becomes work of its own. A big suggestion reaches the user as a choice before the fixes and the final review. For an item that claims speed or memory, the reader looks for gains and gives before and after numbers for each gain on the same workload and computer. The item's own check still holds its target."
-  - "In the check, the confirmer answers only on the wide reader's findings and their fixes, with fixed, not fixed or not shown, while one verdict reviewer reads the whole feature fresh, and neither read repeats."
+  - "The confirmer answers only on the findings whose fixes are due and their fixes, with fixed, not fixed or not shown, in the round after the fix: round two for fixes from round one, round three for fixes from round two. No read repeats."
   - "The model that did the wide read makes none of the fixes for its findings. The confirmer must show PWIZ-126 evidence for both fixed and not fixed. Fixed closes the finding, not fixed sends it back for a fix, and not shown closes nothing and starts no fix."
-  - "A shown finding that matters from the fresh read also gets a fix. In round one both verdict reviewers read the whole feature and confirm every fix the check called for and every finding the confirmer marked not shown. Later rounds read only the fix. The review stops as soon as neither reviewer has an open finding that matters."
-  - "The plan names the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each, and names no model; the models come from the one Default models list of SSYS-077, a blank role uses the model of the Checking finished work job of MS-109, which follows MS-109's own rule when it is blank too, and the wizard asks the user nothing about them."
+  - "In round three both verdict reviewers read the whole feature, including every fix made since round two, and settle every finding the confirmer marked not shown. The feature passes when neither has an open finding that matters and every finding due for confirmation is closed as fixed with evidence."
+  - "The plan names the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each, and names no model; the models come from the one Default models list of SSYS-077, a blank role uses the model of the Checking finished work job of MS-109, which follows MS-109's own rule when it is blank too, and the wizard asks the user nothing about them. No role requires any particular model."
   - "Only a finding with PWIZ-126 evidence that shows a wrong result, a crash, lost work, a security hole, a decision of the user's broken, the feature unfinished, or the feature or its look made worse starts a fix; findings about style, naming or structure, unproven what-ifs, an old fault that no acceptance item and no journey needs, which PWIZ-126 lists once, findings already listed as not blocking and the better-way reader's suggestions never block or start a round, while a failed acceptance item or journey stays open whatever its cause."
   - "No model gives a verdict on work it built or confirms a fix it built, the model chosen as wide reader never takes the confirmer's seat, no model holds both seats of a pair, and too few models leave fresh sessions in the seats with the summary naming the unmet rule."
-  - "If the user chooses the primary wide reader for the fresh read or either verdict seat, an eligible stand-in takes that seat when available. The primary wide reader cannot take those seats as a substitute or give a verdict even when the wide read found nothing. A different model that stood in for the wide read may still confirm if otherwise eligible."
-  - "At the round limit, findings that need made-up or impossible input alone let the feature pass with their reasons recorded. If the user accepts the feature with findings open, the review ends and the summary records the decision in the user's words and lists each open finding."
-  - "A real finding still open after three rounds triggers one fresh start of the final review from one combined repair brief, with up to three more verdict rounds. Any required PWIZ-125 replay runs again, even on the same build. Neither the wide read nor the check of its findings runs again or counts as a verdict round. There is no second restart. Unless the user accepts the feature with findings open, a real finding still open at the second limit leaves the feature reported blocked with its open findings, never done."
+  - "If the user chooses the primary wide reader for the confirmer's seat or either verdict seat, an eligible stand-in takes that seat when available. The primary wide reader cannot take those seats as a substitute or give a verdict even when the wide read found nothing. A different model that stood in for the wide read may still confirm if otherwise eligible."
+  - "When rounds one and two fail on one kind of mistake, the premise question of PWIZ-132 is answered in the repair brief before round three is dispatched, and it adds no round."
+  - "At the end of round three, findings that need made-up or impossible input alone let the feature pass with their reasons recorded. If the user accepts the feature with findings open, the review ends and the summary records the decision in the user's words and lists each open finding."
+  - "When the units' reads, the wide read and the final review each find a real fault, rounds one, two and three are the only rounds: no fourth read, no fresh start of the final review and no read of a later fix runs. A real finding still open after round three stays recorded; its author may fix it and rerun the deterministic checks and any PWIZ-125 replay, and the feature is reported blocked under PWIZ-128 with its open findings and its missing verdict, never done, unless the user accepts it with findings open."
   - "With approvals off by default or only an unrelated approval on, a risky feature finishes without waiting and its summary says in plain words that it touched something risky and finished without the user's yes. With an unrelated approval on it explains that no approval was set for this step. With a covering approval on, the feature waits for the user's yes to the final review's result at that approval's decision point under Plans/human-in-the-loop.md."
   - "Open Review roles under Checking finished work, choose distinct models for all five roles and their five stand-ins and reload. Each choice survives. Clear any override and it again shows the model and depth inherited from Checking finished work, following Everyday model under MS-109 when both are blank. The seven main settings stay seven."
 validation_surfaces:
@@ -6562,16 +6579,22 @@ source_lineage:
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.15, section 2 bullets \"The review order for big work\" and \"Less Astra, and one review rule everywhere\" (card WF21), section 4 (level two for Feature and Risky work) and section 4b, rule 5 (what matters); SHA-256 5362255a2f11dc76bdfda0389961051cb5f3acc50550aa42464e8fb4a89bd161"
   - "/mnt/Cursor/agent-reports/v1/writers/vm.t3-97774136/cards/vm.t3-97774136--WIZ-REVIEW-ORDER.json (Jared answered option A); SHA-256 35abd4e183e8ba6436a5e073bb05fd3ff44954236e0b34adedf85bc7742db792"
   - "pm-mail 1209172123-a802 (opus-typed-decisions, 2026-12-09): option B for the yes that ends risky work, decided under Plans/Decision_Policy.md section 2"
+  - "pm-mail 1216162505-d713 (codex-worknode-synthesis, 2026-12-16): Jared directed three review rounds total across all versions and fixes of the same work"
+  - "pm-mail 1219195932-2ef1 (codex-worknode-synthesis, 2026-12-19): Jared's words dropping the Sol review requirement, 19:58Z"
+  - "/mnt/Cursor/Agent-Guides/review-rounds.md, the shared rule for the limit of 2026-12-16 and the removal of 2026-12-19; SHA-256 59c07ecd4463424a8a10eac4421d0e7f269917a118e7dad453dc02e6c585845e"
+  - "pm-mail 1219231201-67fb (codex-worknode-synthesis, 2026-12-19, D863): users' plans follow the three-round limit and the fresh start of the final review is withdrawn"
 preserved_exact_tokens:
   - "wide reader"
   - "better-way reader"
   - "confirmer"
   - "verdict reviewers"
 negative_constraints:
-  - Do not name a model in the plan's review order or ask the user which model reviews.
-  - Do not repeat the wide reader's read or the confirmation, or count either as a round of the final review.
+  - Do not name a model in the plan's review order, require any particular model for a role, or ask the user which model reviews.
+  - Do not start the final review over, run a fourth review round, or reset the round count for a fix, a new version, a new name or a rebuild.
+  - Do not leave the wide read, the better-way read or any confirmation out of the three-round count, and do not repeat any of them.
+  - Do not let fixes made after round three, or their deterministic checks, sign the feature off.
   - Do not give the confirmer's seat to the model chosen as wide reader or to a model that built one of the fixes it confirms.
-  - Do not assign the model chosen as wide reader to the fresh read or either verdict seat, even as a stand-in.
+  - Do not assign the model chosen as wide reader to the confirmer's seat or either verdict seat, even as a stand-in.
   - Do not let a finding already listed as not blocking, or a suggestion of the better-way reader, block a later round.
   - Do not make a risky feature wait for a person while the user's approvals are off.
 owner_hints: [Plans/Planning_Wizard.md, Plans/Models_System.md, Plans/Settings_System.md, Plans/Progression_Gates.md, Plans/human-in-the-loop.md]
@@ -6746,17 +6769,20 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  The plan carries this rule for every repair loop of the build: a unit's own review rounds, the final review of
+  The plan carries this rule for every repair loop of the build: a unit's own review rounds, the review rounds of
   PWIZ-129, the acceptance of checks under PWIZ-124 and the Auditor's audit-to-repair loop. After two failed rounds on
   one kind of mistake, the next round attacks the premise: before anyone tries the same kind of fix again, it asks
-  whether the unit of work, the check, or the approach is wrong. The Planning Wizard asks the user nothing and sets
-  nothing for this rule.
+  whether the unit of work, the check, or the approach is wrong. Where a limit leaves only one more review round, as
+  when rounds one and two of PWIZ-129 fail on one kind of mistake, the question is answered before that last round is
+  spent, so the last round reads what it decided. The Planning Wizard asks the user nothing and sets nothing for this
+  rule.
 
   The brief for that round says that two rounds failed on that kind of mistake and carries the question. Its answer
   goes the way the plan already sets: a wrong unit of work changes through a successor version of the plan, a wrong
   check goes back through acceptance under PWIZ-124, and a wrong approach is rebuilt from one combined brief.
-  Questioning the premise never cuts what was asked for, since a cut still needs the user's own words under PWIZ-131,
-  and it adds no round to any limit.
+  Questioning the premise never cuts what was asked for, since a cut still needs the user's own words under PWIZ-131.
+  It is the author's work in the repair brief, not a review read, and it adds no round to any limit: a successor
+  version, a check sent back or a rebuilt approach keeps the round count it had.
 
   Plans/Executor_Protocol.md owns recognising that two failed rounds share one kind of mistake, through the repeated
   failure signatures it owns under PWIZ-127. Once the right fix is known, PWIZ-127 still moves a repeated mistake to a
@@ -6768,6 +6794,7 @@ unblocks: []
 acceptance_criteria:
   - "After two failed rounds on one kind of mistake in any repair loop of the build, the next round's brief says so and asks whether the unit of work, the check or the approach is wrong before the same kind of fix is tried again."
   - "Its answer changes the unit through a successor plan version, sends the check back through acceptance, or rebuilds the approach from one combined brief, and it adds no round and cuts nothing."
+  - "Where the next review round is the last one a limit allows, as round three of PWIZ-129, the premise is questioned and answered in the repair brief before that round is dispatched. A successor plan version, a check sent back or a rebuilt approach keeps the round count it had."
   - "The Planning Wizard asks no question and sets no setting for this rule."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -6784,6 +6811,7 @@ preserved_exact_tokens:
 negative_constraints:
   - Do not try the same kind of fix a third time before the premise has been questioned.
   - Do not use questioning the premise to drop or weaken what was asked for.
+  - Do not spend the last review round a limit allows before the premise has been questioned.
 owner_hints: [Plans/Planning_Wizard.md, Plans/Executor_Protocol.md]
 ```
 
