@@ -455,7 +455,7 @@ def event_authority_machine_inputs_from_selector(root: Path, historical_raw: byt
     old = json.loads(historical_raw.decode("utf-8"))
     paths = {row["path"] for row in old["sources"] if not row["path"].endswith(".md")}
     index_text = (root / "Plans/00-plans-index.md").read_text(encoding="utf-8")
-    for match in re.finditer(r"Plans/[A-Za-z0-9_./-]+\.(?:json|jsonl)", index_text):
+    for match in re.finditer(r"Plans/[A-Za-z0-9_./-]+\.(?:jsonl|json)", index_text):
         candidate = match.group(0).rstrip(".,;:)")
         if (root / candidate).is_file() and not candidate.startswith("Plans/.audits/"):
             paths.add(candidate)
