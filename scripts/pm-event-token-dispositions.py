@@ -18,6 +18,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from pm_event_token_custody import custody_case
+from pm_evidence_paths import EvidencePathError, resolve_evidence_input
 from pm_event_token_reconstruction import occurrence_case
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -160,6 +161,13 @@ def census_module(root):
     return module
 
 
+def evidence_input(root, path, *, environ=None):
+    try:
+        return resolve_evidence_input(root, path, environ=environ)
+    except EvidencePathError as exc:
+        raise InputError(str(exc)) from exc
+
+
 def edition_inputs(root, edition):
     """Rehash AND re-extract; recomputed hashes alone cannot bless an omission."""
     producer = census_module(root)
@@ -191,7 +199,7 @@ def edition_inputs(root, edition):
             raise InputError('unsafe edition artifact path')
         immutable = (relative.as_posix() == 'adjudication/EXPECTED_252_EVENT_TYPES.tsv'
                      or relative.as_posix().startswith('adjudication/source_groups/'))
-        physical = root / path if immutable else edition / relative
+        physical = evidence_input(root, path) if immutable else edition / relative
         observed_artifacts[path] = sha(physical.read_bytes())
     required = {AUDIT + '/' + x for x in ('CURRENT_EVENT_SOURCE_INVENTORY.json', 'EVENT_OCCURRENCES.jsonl', 'EVENT_FAMILY_DENOMINATOR_STATUS.json')}
     if not required <= set(observed_artifacts):
