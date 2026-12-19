@@ -77,7 +77,7 @@
     },
     {
       "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
-      "sha256": "945ad833860bb3f54cf71a228bbadb9457cef2b2af7e80cba0203d6804623e20"
+      "sha256": "6f1b61f37efddb5484caa0bdc4ba41b49f656a44cfa9cc137b86e533a0bddb74"
     },
     {
       "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/W3I-NEW-NAMES-LEDGER.jsonl",
@@ -469,11 +469,11 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.workspace.created.json",
-      "sha256": "be5cb108ec6068222dd4762f01a589fce21e8aacc31082049f2783bbe8c761ec"
+      "sha256": "af4983c3bcdbef5fb5c2410efaaa5878a8cf746036c154e941f722a267fc69b5"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.workspace.reset.json",
-      "sha256": "2d7ee5bb7aeaa7bc486eb9ea22b4c292a05dc9e856a0132a0c20202bc0fca317"
+      "sha256": "0bfb0b0992214087c051b058b224d33ced82c34c7d9f151e31aba26eb9c126a1"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/bsd.advice_emitted.json",
@@ -745,7 +745,7 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/context.compaction.completed.json",
-      "sha256": "c48a84d2f8121175a46ca659b615407aa0f7bf5d395d82f2c39a07229da03a4d"
+      "sha256": "74c578aeffec26962c3db4869230458fe0ea9d147d78afc718435a6ed65ce8e2"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/continuity.actor_identified.json",
