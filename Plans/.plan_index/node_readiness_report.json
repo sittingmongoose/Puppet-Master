@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3315,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-13T19:56:44Z",
+  "generated_at_utc": "2026-12-19T14:51:43Z",
   "gui_related_units": {
     "count": 3962,
     "units": [
@@ -43601,7 +43601,7 @@
     ]
   },
   "missing_required_metadata": [],
-  "next_required_action": "PNC-019 executable lifecycle certification is current; ordinary PlanCompile output may start only through the certified runtime compiler, Executor intake, activation, and Goal Runtime certification contracts, while this index still emits no NodeSeeds, WorkNodes, queues, runtime launches, final manifests, implementation files, or production build tasks.",
+  "next_required_action": "Materialize and run the PNC-019 executable lifecycle certification harness for Approve And Build through PlanCompile, Executor intake, activation, Orchestrator projection, testing evidence, restart/cancellation, and negative-case rejection before any PlanCompile runtime artifacts, NodeSeeds, WorkNodes, executable tasks, or final node queues are materialized.",
   "no_executable_build_tasks_created": true,
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
@@ -48005,31 +48005,249 @@
     }
   },
   "runtime_enablement_status": {
-    "artifact_generation_policy": "PlanUnit indexing still emits no NodeSeed, WorkNode, WorkGraph, queue, or executable runtime artifacts; ordinary PlanCompile output may start only through the certified runtime compiler, Executor intake, activation, and Goal Runtime certification contracts.",
+    "artifact_generation_policy": "PlanUnit indexing never emits NodeSeed, WorkNode, WorkGraph, queue, or executable runtime artifacts.",
     "bootstrap_authority_ref": "PNC-022",
     "bootstrap_authority_refs": [
       "PNC-022"
     ],
     "bootstrap_authorized": true,
     "bootstrap_scope": "pnc019_certification_harness_only",
-    "certification_authority": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
+    "certification_authority": "Goal Runtime completion receipt after Executor activation and receipt verification.",
     "certification_harness_specified": true,
     "compiler_contract_complete": true,
-    "disabled_guards": [],
-    "executable_lifecycle_certification_complete": true,
+    "disabled_guards": [
+      {
+        "evidence": "PNC-019 states that static contract fixtures are only preconditions; enabled runtime readiness requires an executable lifecycle certification harness proving Approve And Build through PlanCompile, Executor intake, activation, queued entrypoint, Orchestrator projection, restarts, cancellation, testing evidence, and negative-case rejection.",
+        "guard": "executable_lifecycle_certification_required",
+        "plan_unit_id": "PNC-019",
+        "source_location": {
+          "heading": "PNC-019 - Static Scenario Boundary And Executable Certification Requirement",
+          "heading_level": 3,
+          "heading_line": 1405,
+          "line": 1407,
+          "path": "Plans/Plan_To_Node_Compilation.md"
+        }
+      }
+    ],
+    "executable_lifecycle_certification_complete": false,
+    "executable_lifecycle_certification_failures": [
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Decision_Log.md"
+      },
+      {
+        "error": "event_authority_closure_frozen_pin_stale",
+        "path": "Plans/Decision_Log.md",
+        "pin": "holding_authority_source_sha256"
+      },
+      {
+        "error": "event_authority_closure_frozen_pin_stale",
+        "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+        "pin": "ledger_sha256"
+      },
+      {
+        "count": 278,
+        "error": "event_authority_closure_token_ledger_stale",
+        "sample": [
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "browser.session.navigated"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "browser.session.resized"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "chat.message.submitted"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "chat.plan_todo_updated"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "chat.subagent_spawned"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "chat.thread.worktree_bound"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.disable"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.edit"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.restore"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.update"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.validate_schema"
+          },
+          {
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.terminal.move_workgroup"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "context.compaction.failed"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "context.compaction.started"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "coordination.debug_mirror_exported"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "crew.completed"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "crew.coordination"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "crew.disbanded"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "crew.formed"
+          },
+          {
+            "detail": "stale pin: Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+            "exact_token": "crew.member_added"
+          }
+        ]
+      },
+      {
+        "added": [],
+        "changed": [
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.authenticated.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.device_code.issued.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.disconnected.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.token.polling.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.context_captured.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.context_share_revoked.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.context_shared.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_interrupted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_requested.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.install.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.install.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.remove.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.remove.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.update.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.update.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_context.compaction.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_coordination.agent_registered.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_dev.session.restarting.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_dev.session.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_dev.session.stopped.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_dev.session.stopping.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_doctor.custom_headless.checked.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_live.artifact.created.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_live.session.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_live.session.degraded.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_live.session.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_live.step.updated.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_persona.created.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_persona.deleted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_persona.exported.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_persona.imported.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_persona.updated.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_plugin.hook.blocked.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_plugin.hook.error.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_plugin.hook.invoked.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_plugin.load_failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_plugin.loaded.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_plugin.permission.override.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_plugin.tool.collision.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_plugin.tool.registered.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_preview.session.refreshed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_preview.session.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_preview.session.stopped.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_terminal.workgroup_moved.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_tool.custom_headless.skipped.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_wizard.deferred_payload.loaded.json"
+        ],
+        "error": "event_authority_closure_input_drift",
+        "removed": []
+      },
+      {
+        "error": "event_authority_closure_evidence_mismatch",
+        "sections": [
+          "depth"
+        ]
+      },
+      {
+        "bulk_registration_allowed": false,
+        "complete_denominator_known": false,
+        "corpus_complete": false,
+        "denominator_status": "UNKNOWN_OPEN",
+        "disposition": "unknown_or_unregistered_event_types_quarantine_without_checkpoint_advance",
+        "error": "event_denominator_unresolved",
+        "evidence_currentness": "live_rehashed_fail_closed_currentness_audit",
+        "evidence_refs": [
+          {
+            "artifact_id": "EVENT_FAMILY_DENOMINATOR_STATUS.json",
+            "claim": "UNKNOWN_OPEN current status",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json"
+          },
+          {
+            "artifact_id": "GROUP_ARTIFACT_MANIFEST.json",
+            "claim": "252 unique row-local findings quarantined without registry or checkpoint advance",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json"
+          }
+        ],
+        "quarantined_row_count": 252,
+        "registered_kernel_rows": 518
+      },
+      {
+        "bulk_registration_allowed": false,
+        "contract_depth_complete": false,
+        "error": "event_family_contract_depth_unresolved",
+        "evidence_refs": [
+          {
+            "artifact_id": "EVENT_FAMILY_DENOMINATOR_STATUS.json",
+            "claim": "UNKNOWN_OPEN current status",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json"
+          },
+          {
+            "artifact_id": "GROUP_ARTIFACT_MANIFEST.json",
+            "claim": "252 unique row-local findings quarantined without registry or checkpoint advance",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json"
+          }
+        ],
+        "quarantined_row_count": 252,
+        "registered_kernel_rows": 518
+      }
+    ],
     "executable_lifecycle_certification_ref": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
-    "ordinary_product_worknodes_allowed": true,
+    "ordinary_product_worknodes_allowed": false,
     "owner_doc": "Plans/Plan_To_Node_Compilation.md",
-    "pnc019_negative_case_count": 10,
-    "pnc019_positive_case_count": 9,
-    "runtime_blocked_by_ref": null,
-    "runtime_enabled": true,
+    "runtime_blocked_by_ref": "PNC-019",
+    "runtime_enabled": false,
     "runtime_enablement_ref": "PNC-007",
     "runtime_policy_snapshot_ref": "Plans/prd_planning_runtime_contracts.json",
-    "status": "runtime_certified_ready_for_plancompile"
+    "status": "blocked_runtime_certification_incomplete"
   },
   "schema_id": "pm.plan_index.node_readiness_report.v1",
   "source_plan_unit_index": "Plans/.plan_index/plan_units.jsonl",
-  "status": "ready_for_node_compile",
-  "status_reason": "Plans are indexed with required PlanUnit metadata and an accepted PlanCompile compiler contract; the PlanUnit index remains non-emitting and native runtime implementation must materialize artifacts only through the compiler, Executor intake, activation, and Goal Runtime certification contracts."
+  "status": "blocked_runtime_certification_incomplete",
+  "status_reason": "Plans are indexed with required PlanUnit metadata and the PlanCompile compiler contract is accepted, but native runtime readiness remains blocked by PNC-019 until an executable lifecycle certification harness passes and records evidence for the enabled runtime boundary."
 }
