@@ -384,6 +384,85 @@ EA_SOURCE_EXCLUSIONS = [
     {"pattern": "Concepts/**, reports/**, output/**", "reason": "prototype, report, or generated-output surfaces outside canonical Plans"},
     {"pattern": "src/**/*.rs", "reason": "no current Rust product implementation exists; runtime producer conformance is a later independent lane"},
 ]
+EA_SOURCE_EXCLUSION_READINGS = {
+    "Plans/.audits/**": {"globs": ("Plans/.audits/**",), "exceptions": ()},
+    "Plans/.evidence/**": {"globs": ("Plans/.evidence/**",), "exceptions": ()},
+    "Plans/_shards/**": {"globs": ("Plans/_shards/**",), "exceptions": ()},
+    "Plans/.plan_index/**": {"globs": ("Plans/.plan_index/**",), "exceptions": ()},
+    "Plans/.plan_migration/** except the two inherited registered hash/alias inputs": {
+        "globs": ("Plans/.plan_migration/**",), "exceptions": ("selector_hash_alias",)},
+    "Plans/ledgers/** except the historically registered ledger_registry.json and plan_unit.schema.json": {
+        "globs": ("Plans/ledgers/**",), "exceptions": ("registered_ledger_files",)},
+    "Plans/Spec_Lock.json, Plans/auto_decisions.jsonl": {
+        "globs": ("Plans/Spec_Lock.json", "Plans/auto_decisions.jsonl"), "exceptions": ()},
+    "Plans/.implementation_readiness/buildability_gate_report.json": {
+        "globs": ("Plans/.implementation_readiness/buildability_gate_report.json",), "exceptions": ()},
+    "Plans/.implementation_readiness/pnc019_certification_receipt.json": {
+        "globs": ("Plans/.implementation_readiness/pnc019_certification_receipt.json",), "exceptions": ()},
+    "other generated readiness outputs except machine inputs inherited from the registered August inventory or referenced by the live index": {
+        "globs": (), "exceptions": ()},
+    "Concepts/**, reports/**, output/**": {"globs": ("Concepts/**", "reports/**", "output/**"), "exceptions": ()},
+    "src/**/*.rs": {"globs": ("src/**/*.rs",), "exceptions": ()},
+}
+EA_SELECTOR_HASH_ALIAS_BASENAMES = ("anchor_aliases.json", "original_hashes.json")
+EA_REGISTERED_LEDGER_BASENAMES = ("ledger_registry.json", "plan_unit.schema.json")
+
+
+def _excluded_by(path: str, glob: str) -> bool:
+    if glob.endswith("/**"):
+        return path == glob[:-3] or path.startswith(glob[:-2])
+    return PurePosixPath(path).match(glob)
+
+
+def _selector_paths(root: Path) -> list[str]:
+    raw = (Path(root) / EA_HISTORICAL_INVENTORY_REL_PATH).read_bytes()
+    document = json.loads(raw.decode("utf-8"))
+    return [row["path"] for row in document["sources"]]
+
+
+def _registered_ledger_exceptions(root: Path) -> frozenset[str]:
+    found = sorted(path for path in _selector_paths(root)
+                   if path.startswith("Plans/ledgers/") and Path(path).name in EA_REGISTERED_LEDGER_BASENAMES)
+    if len(found) != 2:
+        raise ClosureInputError("the registered ledger exceptions are not the two pinned files: " + ", ".join(found))
+    return frozenset(found)
+
+
+def _selector_hash_alias_exceptions(root: Path) -> frozenset[str]:
+    root = Path(root)
+    index_text = (root / "Plans/00-plans-index.md").read_text(encoding="utf-8")
+    found = set()
+    for match in re.finditer(r"Plans/[A-Za-z0-9_./-]+\.(?:jsonl|json)", index_text):
+        candidate = match.group(0).rstrip(".,;:)")
+        if (candidate.startswith("Plans/.plan_migration/")
+                and Path(candidate).name in EA_SELECTOR_HASH_ALIAS_BASENAMES
+                and (root / candidate).is_file()):
+            found.add(candidate)
+    if len(found) != 2:
+        raise ClosureInputError("the inherited hash/alias exceptions are not the two index-named files: "
+                                + ", ".join(sorted(found)))
+    return frozenset(found)
+
+
+def event_authority_excluded_inputs(root: Path, paths: Iterable[str]) -> set[str]:
+    declared = [row["pattern"] for row in EA_SOURCE_EXCLUSIONS]
+    if len(set(declared)) != len(declared) or sorted(declared) != sorted(EA_SOURCE_EXCLUSION_READINGS):
+        raise ClosureInputError("every declared source exclusion needs exactly one machine reading")
+    exceptions: set[str] = set()
+    for reading in EA_SOURCE_EXCLUSION_READINGS.values():
+        for kind in reading["exceptions"]:
+            if kind == "registered_ledger_files":
+                exceptions |= _registered_ledger_exceptions(root)
+            elif kind == "selector_hash_alias":
+                exceptions |= _selector_hash_alias_exceptions(root)
+            else:
+                raise ClosureInputError("unknown source exclusion exception: " + str(kind))
+    return {path for path in paths
+            if path not in exceptions
+            and any(_excluded_by(path, glob)
+                    for reading in EA_SOURCE_EXCLUSION_READINGS.values() for glob in reading["globs"])}
+
+
 EA_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_./-])([a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+)(?![A-Za-z0-9_./-])")
 EA_EVENT_CUE_RE = re.compile(
     r"\b(?:event[_ -]?type|event family|eventrecord|persist(?:ed|s|ing)? event|"
@@ -476,6 +555,7 @@ def event_authority_required_sources(root: Path, *, historical_inventory: Path |
     direct = {p.relative_to(root).as_posix() for p in (root / "Plans").glob("*.md") if p.is_file()}
     machine = event_authority_machine_input_candidates(root, historical_inventory=historical_inventory)
     machine -= set(EA_DERIVED_VALIDATION_OUTPUTS)
+    machine -= event_authority_excluded_inputs(root, machine)
     required = {path: EA_MACHINE_INPUT_CLASS for path in machine}
     required.update({path: EA_DIRECT_PROSE_CLASS for path in direct})
     return required
