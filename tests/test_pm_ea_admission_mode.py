@@ -711,19 +711,10 @@ LANE_DEFECTS = [
 
 
 def attach_correction_history(root, repo, family):
-    """A corrected admission requires this fixture's own Git context.
-
-    Ordinary M1 and S5b fixtures keep their deliberately Gitless rebuild proof.
-    The isolated repo borrows immutable objects; no source checkout is edited.
-    """
     record = _read(repo, RECORDS+'/'+family+'.json')
     if not record.get('postfix_correction'):
         return False
-    subprocess.run(['git','init','--quiet',str(root)],check=True)
-    common = Path(subprocess.check_output(['git','-C',str(repo),'rev-parse','--path-format=absolute','--git-common-dir'],text=True).strip())
-    (root/'.git/objects/info/alternates').write_text(str(common/'objects')+'\n')
-    head = subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()
-    subprocess.run(['git','-C',str(root),'update-ref','HEAD',head],check=True)
+    admission_mode.git_backed_tree(root, repo)
     return True
 
 

@@ -593,6 +593,18 @@ def inputs(event_types, root: Path = ROOT) -> list[str]:
     return sorted(p for p in paths if (root / p).exists())
 
 
+def git_backed_tree(root, repo: Path = ROOT) -> str:
+    """Make ``root`` a git work tree that reads ``repo``'s own objects at ``repo``'s head; returns that head."""
+    root, repo = Path(root), Path(repo)
+    subprocess.run(["git", "init", "--quiet", str(root)], check=True)
+    common = Path(subprocess.check_output(
+        ["git", "-C", str(repo), "rev-parse", "--path-format=absolute", "--git-common-dir"], text=True).strip())
+    (root / ".git/objects/info/alternates").write_text(str(common / "objects") + "\n")
+    head = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+    subprocess.run(["git", "-C", str(root), "update-ref", "HEAD", head], check=True)
+    return head
+
+
 # --- registered-row revisions (S5b; DL-2435..DL-2442 and later) ------------------------------------------------
 #
 # A family already on the registry can have its row revised in place to a lane's pinned prepared successor
