@@ -19,11 +19,16 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import subprocess
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Callable
 
 TOKEN_LEDGER = "reports/fixture/TOKEN_DISPOSITIONS.jsonl"
+EA_SELECTOR_HASH_ALIAS_FILES = (
+    "Plans/.plan_migration/anchor_aliases.json",
+    "Plans/.plan_migration/original_hashes.json",
+)
 DEPTH_REGISTERED = "reports/fixture/depth-registered.json"
 DEPTH_ADMITTED = "reports/fixture/depth-admitted.json"
 DEPTH_DUPLICATE = "reports/fixture/depth-duplicate.json"
@@ -149,6 +154,19 @@ def _token_row(root: Path, helper: ModuleType, token: str, rule: str, occurrence
     }
 
 
+def _git(root: Path, *arguments: str) -> None:
+    subprocess.run(["git", *arguments], cwd=root, check=True, capture_output=True)
+
+
+def _commit_tree(root: Path, message: str = "fixture tree") -> None:
+    if not (root / ".git").exists():
+        _git(root, "init", "-q", "-b", "main")
+        _git(root, "config", "user.email", "fixture@invalid")
+        _git(root, "config", "user.name", "fixture")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "--allow-empty", "-m", message)
+
+
 def build(root: Path, helper: ModuleType, *, closed: bool) -> None:
     """Write the synthetic tree and an OPEN or CLOSED edition under `root`."""
     criteria = tuple(helper.EA_DEPTH_CRITERIA)
@@ -205,7 +223,10 @@ def build(root: Path, helper: ModuleType, *, closed: bool) -> None:
     _write(root, UNREQUIRED_FILE, '{"fixture_unrequired": true}\n')
     _write(root, VALIDATOR_STUB, "# fixture stand-in for the currentness tool\n")
     # the machine-input routes, and derived outputs that every route must leave out
-    _write(root, "Plans/00-plans-index.md", f"# Index\n\nMachine inputs: {INDEX_INPUT}, Plans/.plan_index/node_readiness_report.json, Plans/missing_input.json.\n")
+    for relative in EA_SELECTOR_HASH_ALIAS_FILES:
+        _write(root, relative, {})
+    _write(root, "Plans/00-plans-index.md", "# Index\n\nMachine inputs: {}, Plans/.plan_index/node_readiness_report.json, Plans/missing_input.json.\nInherited selector hash and alias inputs: {}.\n".format(
+        INDEX_INPUT, ", ".join(EA_SELECTOR_HASH_ALIAS_FILES)))
     for relative in (INDEX_INPUT, EXPLICIT_INPUT):
         _write(root, relative, {"fixture_machine_input": relative})
     _write(root, HISTORICAL_INPUT, {"type": "object", "additionalProperties": False, "title": "fixture change budget"})
@@ -405,6 +426,7 @@ def reseal(
     recensus: bool = True,
 ) -> None:
     """Rewrite every hash, pin and status field over the current inputs, as the generator would."""
+    _commit_tree(root)
     paths = _paths(helper)
     registry_raw = (root / helper.EVENT_FAMILY_REGISTRY_REL_PATH).read_bytes()
     registry = json.loads(registry_raw)
