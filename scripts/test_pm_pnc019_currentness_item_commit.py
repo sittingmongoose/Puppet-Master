@@ -202,6 +202,35 @@ class MutationBiteTests(unittest.TestCase):
             self.assertEqual(poisoned.matching_revision("doc.md", item, None)[1], old)
         finally:
             helper._DepthCitations.matching_revision = original
+def byte_stability_targets(rows, load):
+    locators = {}
+    for row in rows:
+        locators[row["json_pointer"]] = pointer_parent(load(row["assessment"]), row["json_pointer"])
+    cited = {locator["path"] for locator in locators.values()}
+    return sorted({row["assessment"] for row in rows} | cited), list(locators.values())
+def real_repo_doc(relative):
+    return json.loads((REPO / relative).read_text(encoding="utf-8"))
+class ByteStabilityCoverage(unittest.TestCase):
+    def test_every_row_and_cited_file_is_snapshotted(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "reports/depth").mkdir(parents=True)
+        (root / "Plans").mkdir(parents=True)
+        rows, cited = [], set()
+        for index in range(9):
+            assessment, path = "reports/depth/row%d.json" % index, "Plans/cited%d.md" % index
+            cited.add(path)
+            (root / assessment).write_text(json.dumps({"rows": [{"event_type": "e%d" % index, "cells": {
+                "c%d" % index: {"status": "PASS", "evidence": [{"path": path, "unit": "X-%d" % index}]}}}]}))
+            (root / path).write_bytes(b"evidence\n")
+            rows.append({"assessment": assessment,
+                         "json_pointer": "#/rows/0/cells/c%d/evidence/0/unit" % index})
+        files, locators = byte_stability_targets(
+            rows, lambda relative: json.loads((root / relative).read_text(encoding="utf-8")))
+        self.assertEqual(len(locators), len(rows))
+        self.assertEqual(sorted(locator["path"] for locator in locators), sorted(cited))
+        self.assertEqual(files, sorted({row["assessment"] for row in rows} | cited))
 class RealRepoItemCommitTests(unittest.TestCase):
     def sizing_rows(self):
         if SIZING is None:
@@ -222,13 +251,11 @@ class RealRepoItemCommitTests(unittest.TestCase):
             self.assertEqual(match[1], locator.get("commit"), row["json_pointer"])
     def test_real_repo_bytes_unchanged_by_resolution(self):
         rows = self.sizing_rows()
-        files = sorted({r["assessment"] for r in rows})
+        files, locators = byte_stability_targets(rows, real_repo_doc)
         before = {p: hashlib.sha256((REPO / p).read_bytes()).hexdigest() for p in files}
         status_before = git(REPO, "status", "--porcelain").stdout
         citations = _DepthCitations(REPO)
-        for row in rows[:8]:
-            doc = json.loads((REPO / row["assessment"]).read_text(encoding="utf-8"))
-            locator = pointer_parent(doc, row["json_pointer"])
+        for locator in locators:
             citations.matching_revision(locator["path"], locator, None, None)
         self.assertEqual(git(REPO, "status", "--porcelain").stdout, status_before)
         self.assertEqual({p: hashlib.sha256((REPO / p).read_bytes()).hexdigest() for p in files}, before)
