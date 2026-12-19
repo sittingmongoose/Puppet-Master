@@ -1,0 +1,114 @@
+{
+  "schema_id": "pm.ea.payload_edition_fixtures.v1",
+  "schema_version": "1.0.0",
+  "status": "draft_pending_jared_confirmation",
+  "authority": "Drafted for the post-S10 card E-CARDS-21 question E21-6; no registry row, Decision Log entry or checkpoint pin moves until Jared confirms.",
+  "editions": [
+    {
+      "edition_id": "F1-18",
+      "event_type": "safe_point.recovery_unavailable",
+      "owner_basis": "Plans/Contracts_V0.md#L600 blocked_sequence starts at 1",
+      "schema_path": "Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json",
+      "json_pointer": "#",
+      "schema_id": "https://puppetmaster.local/schemas/event_payloads/safe_point_recovery_unavailable/3.0.0",
+      "readers": [
+        {
+          "path": "Plans/event_payload_safe_point_recovery_unavailable.schema.json",
+          "sha256": "c364eca2e479bcf826a58839228dd74685795ade8474ec96aced8cf8dd2a6e04",
+          "editions": ["1.0.0", "2.0.0"]
+        }
+      ],
+      "bases": {
+        "episode": {
+          "schema_version": "3.0.0",
+          "project_id": "project-A",
+          "safe_point_id": "safe-point-A",
+          "run_id": "run-A",
+          "node_id": "node-A",
+          "attempt_id": "attempt-A",
+          "blocked_sequence": 1,
+          "snapshot_refs": ["snapshot-A"],
+          "preserved_local_work": true,
+          "recovery_unavailable_reason_code": "snapshot_missing",
+          "allowed_action_ids": ["open_details", "locate_and_verify_recovery", "replan", "abandon_recovery"],
+          "anchor_ref": "anchor-A",
+          "receipt_ref": "receipt-A"
+        }
+      },
+      "cases": [
+        {"case_id": "first-episode", "base": "episode", "changes": [], "expect": "accept"},
+        {"case_id": "later-episode", "base": "episode", "changes": [{"path": ["blocked_sequence"], "value": 7}], "expect": "accept"},
+        {"case_id": "episode-zero", "base": "episode", "changes": [{"path": ["blocked_sequence"], "value": 0}], "expect": {"keyword": "minimum", "instance_path": ["blocked_sequence"]}},
+        {"case_id": "episode-negative", "base": "episode", "changes": [{"path": ["blocked_sequence"], "value": -1}], "expect": {"keyword": "minimum", "instance_path": ["blocked_sequence"]}},
+        {"case_id": "prior-edition-version", "base": "episode", "changes": [{"path": ["schema_version"], "value": "2.0.0"}], "expect": {"keyword": "const", "instance_path": ["schema_version"]}}
+      ]
+    },
+    {
+      "edition_id": "F1-24",
+      "event_type": "goal.continuation_evaluated",
+      "owner_basis": "Plans/Goal_Runtime_System.md#GRS-1558 item 5: for the app source thread remains null",
+      "schema_path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
+      "json_pointer": "#/$defs/payload",
+      "schema_id": "https://puppetmaster.local/schemas/event_payloads/w3h/goal_continuation_evaluated/2.0.0/schema.json",
+      "readers": [
+        {
+          "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json",
+          "sha256": "e4e131fb973a6cdff93018ea7cb523c2aec03e30d8195a3e83ecc2410c4f1af7",
+          "editions": ["1.0.0"]
+        }
+      ],
+      "bases": {
+        "application": {
+          "schema_id": "pm.event_payload.goal_continuation_evaluated.application.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "application",
+          "project_id": null,
+          "server_id": "server-A",
+          "thread_id": null,
+          "owner_operation_id": "operation-A",
+          "source_record_ref": "source-record-A",
+          "source_receipt_ref": "source-receipt-A",
+          "continuation_id": "cont-1",
+          "goal_id": "goal-1",
+          "goal_revision": 5,
+          "owning_run_id": "run-9",
+          "result": "continue",
+          "next_attempt_ref": "attempt-2",
+          "completion_evidence_refs": [],
+          "blocked_reason_ref": null,
+          "user_stop_epoch": 3
+        },
+        "project": {
+          "schema_id": "pm.event_payload.goal_continuation_evaluated.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "project_id": "project-A",
+          "server_id": "server-A",
+          "thread_id": "thread-A",
+          "owner_operation_id": "operation-A",
+          "source_record_ref": "source-record-A",
+          "source_receipt_ref": "source-receipt-A",
+          "continuation_id": "cont-1",
+          "goal_id": "goal-1",
+          "goal_revision": 5,
+          "owning_run_id": "run-9",
+          "result": "continue",
+          "next_attempt_ref": "attempt-2",
+          "completion_evidence_refs": [],
+          "blocked_reason_ref": null,
+          "user_stop_epoch": 3
+        }
+      },
+      "cases": [
+        {"case_id": "application-source-null-thread", "base": "application", "changes": [], "expect": "accept"},
+        {"case_id": "application-source-actual-thread", "base": "application", "changes": [{"path": ["thread_id"], "value": "thread-A"}], "expect": "accept"},
+        {"case_id": "project-thread", "base": "project", "changes": [], "expect": "accept"},
+        {"case_id": "project-null-thread", "base": "project", "changes": [{"path": ["thread_id"], "value": null}], "expect": {"keyword": "type", "instance_path": ["thread_id"]}},
+        {"case_id": "application-empty-thread", "base": "application", "changes": [{"path": ["thread_id"], "value": ""}], "expect": {"keyword": "anyOf", "instance_path": ["thread_id"]}},
+        {"case_id": "application-missing-thread", "base": "application", "changes": [{"path": ["thread_id"], "delete": true}], "expect": {"keyword": "required", "instance_path": []}},
+        {"case_id": "application-missing-server", "base": "application", "changes": [{"path": ["server_id"], "delete": true}], "expect": {"keyword": "required", "instance_path": []}},
+        {"case_id": "prior-edition-version", "base": "project", "changes": [{"path": ["schema_version"], "value": "1.0.0"}], "expect": {"keyword": "const", "instance_path": ["schema_version"]}}
+      ]
+    }
+  ]
+}
