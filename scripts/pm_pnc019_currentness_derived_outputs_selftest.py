@@ -114,13 +114,46 @@ class DerivedOutputExclusionTests(unittest.TestCase):
                 before, after = self.edited_inventory(path)
                 self.assertNotEqual(after, before)
 
-    def test_exclusion_is_exactly_the_derived_outputs(self):
+    def test_the_source_set_drops_the_derived_outputs_and_the_declared_exclusions(self):
         derived = set(EARLIER_DERIVED_OUTPUTS) | set(CYCLE_TARGETS)
         self.assertEqual(sorted(HELPER.EA_DERIVED_VALIDATION_OUTPUTS), sorted(derived))
         candidates = HELPER.event_authority_machine_input_candidates(self.root)
         required = HELPER.event_authority_required_sources(self.root)
         machine = {p for p, cls in required.items() if cls == HELPER.EA_MACHINE_INPUT_CLASS}
-        self.assertEqual(sorted(candidates - machine), sorted(candidates & derived))
+        excluded = HELPER.event_authority_excluded_inputs(self.root, candidates)
+        self.assertEqual(sorted(candidates - machine),
+                         sorted((candidates & derived) | (candidates & excluded)),
+                         "the required set drops more than the derived outputs and the declared exclusions")
+        for path in self.exception_paths():
+            with self.subTest(path=path):
+                self.assertIn(path, required)
+                self.assertNotIn(path, excluded)
+
+    def exception_paths(self):
+        found = sorted(HELPER._selector_hash_alias_exceptions(self.root))
+        self.assertEqual(len(found), 2, f"the two index-named hash/alias inputs are not the exception set: {found}")
+        return found
+
+    def test_a_reading_matched_ledger_input_is_not_required(self):
+        candidates = HELPER.event_authority_machine_input_candidates(self.root)
+        required = HELPER.event_authority_required_sources(self.root)
+        derived = set(HELPER.EA_DERIVED_VALIDATION_OUTPUTS)
+        ledger = sorted(p for p in candidates if p.startswith("Plans/ledgers/") and p.endswith(".json"))
+        self.assertTrue(ledger, "no Plans/ledgers candidate in the tree")
+        dropped = [p for p in ledger if p not in required and p not in derived]
+        self.assertTrue(dropped, "no reading-matched Plans/ledgers input was dropped from the required set")
+        for path in dropped:
+            with self.subTest(path=path):
+                self.assertIn(path, candidates)
+                self.assertNotIn(path, required)
+
+    def test_a_candidate_matched_by_nothing_stays_required(self):
+        path = "Plans/runtime_integration_disposition.json"
+        candidates = HELPER.event_authority_machine_input_candidates(self.root)
+        required = HELPER.event_authority_required_sources(self.root)
+        self.assertIn(path, candidates)
+        self.assertNotIn(path, set(HELPER.EA_DERIVED_VALIDATION_OUTPUTS))
+        self.assertEqual(required.get(path), HELPER.EA_MACHINE_INPUT_CLASS)
 
     def test_exclusion_prose_already_names_both_targets(self):
         # The fix brings the source set in line with the recorded exclusions; their prose is unchanged.
