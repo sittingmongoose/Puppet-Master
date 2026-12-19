@@ -335,5 +335,49 @@ class FencedDeclarationExample(unittest.TestCase):
         self.assertEqual(declaration[1].groups(), (b"2", b"Plans/real.json"))
 
 
+class WrappedExceptionClause(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load()
+
+    def document(self, clause):
+        return (
+            b"# Depth\n\n"
+            b"this is a depth matrix for exactly the 3 depth families: `a.b`, `c.d`, `e.f`.\n\n"
+            b"## WU-1 - shared oracles of the depth families\n\n"
+            b"```yaml\n"
+            b"plan_unit_id: 'WU-1'\n"
+            b"```\n\n"
+            + clause +
+            b"QUOTE-ANCHOR.\n"
+        )
+
+    def shared(self, clause):
+        raw = self.document(clause)
+        windows = self.tool._DepthPlanWindows(raw, True)
+        lines = raw.split(b"\n")
+        first = next(index for index, line in enumerate(lines, 1) if b"for every family" in line)
+        last = next(index for index, line in enumerate(lines, 1) if b"QUOTE-ANCHOR." in line)
+        contexts = list(windows.contexts(first, last, b"QUOTE-ANCHOR.", None, normalized=False))
+        self.assertEqual(len(contexts), 1)
+        return contexts[0].shared_members
+
+    def test_a_clause_wrapped_across_lines_still_subtracts(self):
+        clause = b"The oracle holds for every family\nexcept `a.b`, as recorded.\n"
+        self.assertEqual(self.shared(clause), frozenset({b"c.d", b"e.f"}))
+
+    def test_a_clause_that_does_not_start_its_line_still_subtracts(self):
+        clause = b"The rule reads: for every family except `a.b`, as recorded.\n"
+        self.assertEqual(self.shared(clause), frozenset({b"c.d", b"e.f"}))
+
+    def test_a_line_leading_clause_still_subtracts(self):
+        clause = b"for every family except `a.b`, as recorded.\n"
+        self.assertEqual(self.shared(clause), frozenset({b"c.d", b"e.f"}))
+
+    def test_an_exception_outside_the_scope_fails_closed(self):
+        clause = b"The rule reads: for every family except `z.z`, as recorded.\n"
+        self.assertEqual(self.shared(clause), frozenset())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
