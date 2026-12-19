@@ -481,9 +481,9 @@ def main():
                          ('Plans/event_record.schema.json', ENVELOPE_SCHEMA)):
         check(shared.references_valid(schema, ROOT / path), 'schema closure: ' + path)
     contract = json.loads((ROOT / 'Plans/dch_stop_contracts.json').read_text())
-    check(contract['event_type'] == EVENT and contract['status'] == 'prepared_without_admission', 'exact prepared family')
+    check(contract['event_type'] == EVENT and contract['status'] == 'prepared_without_admission', 'exact family, phase-1 fixture discriminator')
     registry = json.loads((ROOT / 'Plans/event_family_registry.json').read_text())
-    check((note := registration_refusal(EVENT, registry)) is None, 'membership remains absent' + (note or ''))
+    check((note := registration_refusal(EVENT, registry)) is None, 'registered with its DL-077 admission' + (note or ''))
     applications = json.loads((ROOT / contract['retirement_application_ref']).read_text())['applications']
     check([a['event_type'] for a in applications] == ['chat_run.cancel_requested', 'chat_run.cancelled', 'chat_run.cancel_timeout'], 'three individual retirement applications')
     for application in applications:
@@ -540,13 +540,8 @@ def main():
 
 
 def registration_refusal(event, registry):
-    """None while `event` is unregistered (prepared) or registered as its exact, complete DL-077 admission.
-
-    Admission-aware mode (PNC-019 stream E; scripts/pm_ea_admission_mode.py): any other registration keeps the
-    preparation refusal, with the admission-mode code appended to its message.
-    """
     if not any(f.get('event_type') == event for f in registry['families']):
-        return None
+        return ' (registry row absent)'
     import pm_ea_admission_mode as admission_mode
     mode = admission_mode.verdict(event, root=ROOT, registry=registry)
     return None if mode['mode'] == 'admitted' else ' (admission mode refused: ' + mode['code'] + ')'
