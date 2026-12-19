@@ -65,5 +65,48 @@ class SelectorJsonlAlternation(unittest.TestCase):
             "See Plans/alpha.jsonl, Plans/beta.json and Plans/delta.jsonl.\n"))
 
 
+class NonMarkdownCitationBinding(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load()
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name).resolve() / "repo"
+        (self.root / "Plans").mkdir(parents=True)
+        (self.root / "Plans/fixture_events.json").write_text(json.dumps(
+            {"meta": {"owner": "unrelated"},
+             "families": [{"event_type": "alpha.beta", "note": "the family row"}]}), encoding="utf-8")
+        (self.root / "Plans/event_family_registry.json").write_text(json.dumps({"families": [
+            {"event_type": "alpha.beta", "family_id": "FX-1", "source_refs": ["Plans/owners.json"]}]}),
+            encoding="utf-8")
+        (self.root / "Plans/owners.json").write_text(json.dumps({"owner": "unrelated"}), encoding="utf-8")
+
+    def passes(self, item):
+        cell = {"status": "PASS", "evidence": [item]}
+        return self.tool._depth_cell_passes(
+            self.root, cell, criterion="producer", event_type="alpha.beta", family_id="FX-1",
+            citations=self.tool._DepthCitations(self.root))
+
+    def test_the_cited_value_naming_the_family_passes(self):
+        self.assertTrue(self.passes({"path": "Plans/fixture_events.json", "unit": "#/families/0"}))
+
+    def test_a_file_naming_the_family_elsewhere_refuses(self):
+        self.assertFalse(self.passes({"path": "Plans/fixture_events.json", "unit": "#/meta"}))
+
+    def test_a_citation_without_a_pointer_refuses(self):
+        self.assertFalse(self.passes({"path": "Plans/fixture_events.json"}))
+
+    def test_an_unresolvable_pointer_refuses(self):
+        self.assertFalse(self.passes({"path": "Plans/fixture_events.json", "unit": "#/families/9"}))
+
+    def test_a_registered_owner_reference_passes(self):
+        self.assertTrue(self.passes({"path": "Plans/owners.json"}))
+
+    def test_a_registered_owner_reference_for_another_path_refuses(self):
+        self.assertFalse(self.passes({"path": "Plans/fixture_events.json", "unit": "#/meta"}))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
