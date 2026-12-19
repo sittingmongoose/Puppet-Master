@@ -415,5 +415,55 @@ class LegacyChildSectionName(unittest.TestCase):
         self.assertEqual(compiled, b"ATS-1")
 
 
+class OwnerReferenceFallback(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load()
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name).resolve() / "repo"
+        (self.root / "Plans").mkdir(parents=True)
+        (self.root / "Plans/event_family_registry.json").write_text(json.dumps({"families": [{
+            "event_type": "a.b",
+            "family_id": "event-family-a-b",
+            "source_refs": [
+                "Plans/declared.schema.json#/$defs/thing",
+                "Plans/bare.schema.json",
+            ],
+        }]}), encoding="utf-8")
+        for name in ("declared", "bare", "other"):
+            (self.root / f"Plans/{name}.schema.json").write_text(
+                json.dumps({"$defs": {"thing": {"type": "object"}, "other": {"type": "string"}}}), encoding="utf-8")
+        self.citations = self.tool._DepthCitations(self.root, None)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def passes(self, path, pointer=None, key="unit"):
+        item = {"path": path}
+        if pointer is not None:
+            item[key] = pointer
+        return self.citations.json_value_names_family(path, item, "a.b", (b"a.b",))
+
+    def test_the_declared_pointer_reference_passes(self):
+        self.assertTrue(self.passes("Plans/declared.schema.json", "#/$defs/thing"))
+
+    def test_the_same_path_with_another_pointer_refuses(self):
+        self.assertFalse(self.passes("Plans/declared.schema.json", "#/$defs/other"))
+
+    def test_a_bare_reference_keeps_passing_a_pointer_citation(self):
+        self.assertTrue(self.passes("Plans/bare.schema.json", "#/$defs/thing"))
+
+    def test_a_pointer_reference_is_not_matched_by_its_bare_path(self):
+        self.assertFalse(self.passes("Plans/declared.schema.json"))
+
+    def test_a_bare_reference_without_a_pointer_still_passes(self):
+        self.assertTrue(self.passes("Plans/bare.schema.json"))
+
+    def test_a_bare_path_with_no_reference_refuses(self):
+        self.assertFalse(self.passes("Plans/other.schema.json"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

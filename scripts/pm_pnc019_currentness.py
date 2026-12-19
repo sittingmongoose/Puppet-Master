@@ -2004,7 +2004,17 @@ class _DepthCitations:
             rendered = json.dumps(value, sort_keys=True, ensure_ascii=False).encode().lower()
             if _depth_names_family(rendered, forms):
                 return True
-        return path in self.references_for(event_type)
+        return self.owner_reference(path, item, event_type)
+
+    def owner_reference(self, path: str, item: dict[str, Any], event_type: str) -> bool:
+        references = self.references_for(event_type)
+        if path in references:
+            return True
+        for key in ("unit", "json_pointer"):
+            pointer = item.get(key)
+            if isinstance(pointer, str) and pointer.startswith("#") and f"{path}{pointer}" in references:
+                return True
+        return False
 
     def references_for(self, event_type: str) -> frozenset[str]:
         if self.family_references is None:
