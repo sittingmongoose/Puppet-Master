@@ -1090,6 +1090,26 @@ def _strict_jsonl(raw: bytes) -> list[Any]:
     return [_strict_json(line) for line in raw.splitlines() if line.strip()]
 
 
+_MISSING = object()
+
+
+def _pointer_value(document: Any, pointer: str) -> Any:
+    node = document
+    for token in pointer.split("/"):
+        if not token:
+            continue
+        token = token.replace("~1", "/").replace("~0", "~")
+        if isinstance(node, list):
+            if not token.isdigit() or int(token) >= len(node):
+                return _MISSING
+            node = node[int(token)]
+        elif isinstance(node, dict) and token in node:
+            node = node[token]
+        else:
+            return _MISSING
+    return node
+
+
 def _safe_relative(value: Any) -> str:
     if (
         not isinstance(value, str)
@@ -1836,6 +1856,35 @@ class _DepthCitations:
             self.registered = _strict_json(raw)["families"] if raw is not None else ()
         return self.registered
 
+    def json_value_names_family(
+        self, path: str, item: dict[str, Any], event_type: str, forms: tuple[bytes, ...],
+    ) -> bool:
+        pointers = [item.get("unit"), item.get("json_pointer")]
+        for pointer in pointers:
+            if not isinstance(pointer, str) or not pointer.startswith("#"):
+                continue
+            raw = self.read(path)
+            if raw is None:
+                continue
+            try:
+                document = _strict_json(raw)
+            except (ClosureInputError, ValueError):
+                continue
+            value = _pointer_value(document, pointer[1:])
+            if value is _MISSING:
+                continue
+            rendered = json.dumps(value, sort_keys=True, ensure_ascii=False).encode().lower()
+            if _depth_names_family(rendered, forms):
+                return True
+        return path in self.references_for(event_type)
+
+    def references_for(self, event_type: str) -> frozenset[str]:
+        if self.family_references is None:
+            self.family_references = {
+                row["event_type"]: frozenset(row.get("source_refs", ())) for row in self.registered_families()
+            }
+        return self.family_references.get(event_type, frozenset())
+
     def referenced_contract(self, path: str, context: _DepthPlanContext, event_type: str) -> bool:
         if self.family_references is None:
             self.family_references = {
@@ -2051,7 +2100,7 @@ def _depth_cell_passes(
         if not path.startswith("Plans/"):
             continue
         if not path.endswith(".md"):
-            if citations.plan_names_family(path, forms):
+            if citations.json_value_names_family(path, item, event_type, forms):
                 return True
             continue
         declared = item.get("unit")
