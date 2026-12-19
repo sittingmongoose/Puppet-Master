@@ -361,12 +361,19 @@ class DepthCellRuleTests(unittest.TestCase):
         ):
             with self.subTest(spelling=spelling):
                 cite = self.cite("Plans/catalog.schema.json", f'{{"id": "{spelling}"}}')
+                cite["unit"] = "#/id"
                 self.assertTrue(self.passes(cite))
+
+    def test_a_bare_path_text_match_no_longer_passes(self):
+        cite = self.cite("Plans/catalog.schema.json", '{"id": "catalog.install.completed"}')
+        self.assertFalse(self.passes(cite))
 
     def test_payload_schema_must_name_the_family_at_both_boundaries(self):
         cite = self.cite("Plans/catalog.schema.json", '{"id": "pm.precatalog_install_completed.payload.v1"}')
+        cite["unit"] = "#/id"
         self.assertFalse(self.passes(cite))
         cite = self.cite("Plans/catalog.schema.json", '{"id": "pm.catalog_install_completedness.payload.v1"}')
+        cite["unit"] = "#/id"
         self.assertFalse(self.passes(cite))
 
 
