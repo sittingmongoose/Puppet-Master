@@ -1156,5 +1156,42 @@ class FrozenPassKeyInputs(unittest.TestCase):
         self.assertEqual(self.key(), before)
 
 
+class AdmissionInputsRoot(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        real = Path(self.tmp.name).resolve()
+        self.root = real / "linked"
+        self.root.symlink_to(real)
+        for name in ("Plans", "reports"):
+            (real / name).mkdir()
+        (real / "Plans/Spec_Lock.json").write_bytes(b"{}\n")
+        for relative in (admission_mode.DECISION_LOG, admission_mode.FROZEN, admission_mode.POST_AUGUST_RECEIPT,
+                         "reports/multi.json", "reports/holding.json", "reports/recount.json",
+                         "reports/dl-pattern.json"):
+            path = real / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"{}\n")
+        self.frozen = mock.Mock(ROOT=real / "Plans", MULTI_FAMILY_RECEIPT="reports/multi.json",
+                                HOLDING_RECEIPT="reports/holding.json", RECOUNT_CHANGE="reports/recount.json",
+                                DL_PATTERN_CHANGE="reports/dl-pattern.json")
+
+    def inputs(self):
+        with mock.patch.object(admission_mode, "frozen_module", lambda root: self.frozen):
+            return admission_mode.inputs([], self.root)
+
+    def test_a_symlinked_root_still_lists_the_spec_lock_and_the_frozen_receipts(self):
+        listed = self.inputs()
+        self.assertIn("Plans/Spec_Lock.json", listed)
+        for relative in ("reports/multi.json", "reports/holding.json", "reports/recount.json",
+                         "reports/dl-pattern.json"):
+            self.assertIn(relative, listed)
+
+    def test_every_listed_path_is_relative_and_present(self):
+        for relative in self.inputs():
+            self.assertFalse(Path(relative).is_absolute(), relative)
+            self.assertTrue((self.root / relative).is_file(), relative)
+
+
 if __name__ == "__main__":
     unittest.main()
