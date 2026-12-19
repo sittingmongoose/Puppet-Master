@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6436-L6603
+Source lines: L6436-L6605
 
-Source SHA256: `5dc98c34532062efa6cf268da8f07ed97055497fda73acffff568521d43fa07c`
+Source SHA256: `ff2c1d0b09da05fed2de5b76cf66c94eaeb06a5c9c650dbb807e37b80f12daeb`
 
 ---
 
@@ -22,7 +22,8 @@ owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
   For a big feature, the plan records the order of its review by roles, never by model. A feature is big when its
   journey under PWIZ-114 crosses more than one compiled unit of work, or when it crosses a contract that PWIZ-111
-  records as risky. Every other feature keeps its units' own reviews and the Auditor's ordinary loop.
+  records as risky. Every other feature keeps its units' own reviews and the Auditor's ordinary loop, within the same
+  limit of three review rounds in all that Plans/Models_System.md#MS-110 sets for that loop.
 
   A big feature gets at most three review rounds in all, counted for the feature the user asked for from its first
   build until it is accepted. Every read that judges the work counts: the reads of its units, the wide read, the
@@ -126,6 +127,7 @@ depends_on: [DL-2616, PWIZ-111, PWIZ-114, PWIZ-115, PWIZ-123, PWIZ-125, PWIZ-126
 unblocks: []
 acceptance_criteria:
   - "For each feature whose journey crosses more than one compiled unit or that crosses a risky contract under PWIZ-111, the plan records at most three review rounds: round one, the units' own reads declared before the build as one panel; round two, after any PWIZ-125 replay the feature needs, the wide reader's single read with the better-way reader once beside it and the confirmer for any fix from round one; and round three, the final review by two verdict reviewers that gives the verdict, with the confirmer for any fix still due for confirmation."
+  - "A feature that is not big keeps its units' own reviews and the Auditor's ordinary loop. Their reads, Auditor re-audits included, stop at three review rounds in all under MS-110, and running out of rounds never certifies the feature."
   - "The verification section records the order with Stage 4 of PWIZ-123. The gate refuses a review that misses a required part, runs the parts out of order or runs a review round after the third."
   - "Every read that judges the feature counts toward the three rounds, including the units' reads, the wide read, the better-way read and every confirmation. Reads share a round only when the plan declared them together as one panel before any of them reported; a reader added after findings, or a read of changed work, uses the next round. The builders' checks, deterministic reruns and the PWIZ-125 replay use no round."
   - "A fix, a successor plan version, a rebuilt approach, a new name or a new build of the same feature keeps the feature's round count. No stand-in, fresh session or shortage of models adds a round."

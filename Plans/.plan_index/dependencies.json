@@ -167805,7 +167805,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-19T23:22:11Z",
+  "generated_at_utc": "2026-12-19T23:41:26Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -222098,8 +222098,8 @@
       "source_location": {
         "heading": "DL-2623 - The plans the Planning Wizard writes carry reuse by two checks, nothing dropped without the user's words, and questioning the premise",
         "heading_level": 3,
-        "heading_line": 64916,
-        "line": 64918,
+        "heading_line": 64920,
+        "line": 64922,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -266519,8 +266519,8 @@
       "source_location": {
         "heading": "MS-111 - Plans-To-Code Model Resolution Receipt",
         "heading_level": 3,
-        "heading_line": 8088,
-        "line": 8090,
+        "heading_line": 8108,
+        "line": 8110,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266536,8 +266536,8 @@
       "source_location": {
         "heading": "MS-112 - Planning Product Role Routing Consumers",
         "heading_level": 3,
-        "heading_line": 8153,
-        "line": 8155,
+        "heading_line": 8173,
+        "line": 8175,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266604,8 +266604,8 @@
       "source_location": {
         "heading": "MS-116 - Vision Bridge Requested Effective Route Resolution",
         "heading_level": 3,
-        "heading_line": 8216,
-        "line": 8218,
+        "heading_line": 8236,
+        "line": 8238,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266621,8 +266621,8 @@
       "source_location": {
         "heading": "MS-117 - Teach Teacher Low End Model Setting",
         "heading_level": 3,
-        "heading_line": 8312,
-        "line": 8314,
+        "heading_line": 8332,
+        "line": 8334,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266638,8 +266638,8 @@
       "source_location": {
         "heading": "MS-118 - Free Models Wrapper Catalog And Route Readiness Identity",
         "heading_level": 3,
-        "heading_line": 8471,
-        "line": 8473,
+        "heading_line": 8491,
+        "line": 8493,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266655,8 +266655,8 @@
       "source_location": {
         "heading": "MS-119 - Free Models Auto Apply Source Resolver And Runtime Adapter Boundary",
         "heading_level": 3,
-        "heading_line": 8559,
-        "line": 8561,
+        "heading_line": 8579,
+        "line": 8581,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266672,8 +266672,8 @@
       "source_location": {
         "heading": "MS-120 - Free Models Top-10 Precedence And Deterministic Fallback Eligibility",
         "heading_level": 3,
-        "heading_line": 8649,
-        "line": 8651,
+        "heading_line": 8669,
+        "line": 8671,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266689,8 +266689,8 @@
       "source_location": {
         "heading": "MS-121 - Free Models Availability Reason Model And Setup Eligibility",
         "heading_level": 3,
-        "heading_line": 8891,
-        "line": 8893,
+        "heading_line": 8911,
+        "line": 8913,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266706,8 +266706,8 @@
       "source_location": {
         "heading": "MS-122 - First-Run Paid Provider And Free Models Sequencing",
         "heading_level": 3,
-        "heading_line": 8751,
-        "line": 8753,
+        "heading_line": 8771,
+        "line": 8773,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266723,8 +266723,8 @@
       "source_location": {
         "heading": "MS-123 - P0-PROVIDER-METADATA-REPLAY",
         "heading_level": 3,
-        "heading_line": 8985,
-        "line": 8987,
+        "heading_line": 9005,
+        "line": 9007,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266740,8 +266740,8 @@
       "source_location": {
         "heading": "MS-124 - P0-PROVIDER-CAPABILITY-EPOCH",
         "heading_level": 3,
-        "heading_line": 9070,
-        "line": 9072,
+        "heading_line": 9090,
+        "line": 9092,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266757,8 +266757,8 @@
       "source_location": {
         "heading": "MS-125 - P0-REASONING-REPLAY-MATRIX",
         "heading_level": 3,
-        "heading_line": 9151,
-        "line": 9153,
+        "heading_line": 9171,
+        "line": 9173,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266774,8 +266774,8 @@
       "source_location": {
         "heading": "MS-126 - P0-EFFORT-POLICY-SETTLEMENT",
         "heading_level": 3,
-        "heading_line": 9230,
-        "line": 9232,
+        "heading_line": 9250,
+        "line": 9252,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266791,8 +266791,8 @@
       "source_location": {
         "heading": "MS-127 - P0-PROVIDER-CAPABILITY-EPOCH-2",
         "heading_level": 3,
-        "heading_line": 9317,
-        "line": 9319,
+        "heading_line": 9337,
+        "line": 9339,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266808,8 +266808,8 @@
       "source_location": {
         "heading": "MS-128 - P1-MODEL-SELECTION-ROUTER",
         "heading_level": 3,
-        "heading_line": 9403,
-        "line": 9405,
+        "heading_line": 9423,
+        "line": 9425,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266825,8 +266825,8 @@
       "source_location": {
         "heading": "MS-129 - P2-MODEL-CATALOG-CONFIDENCE-UI",
         "heading_level": 3,
-        "heading_line": 9484,
-        "line": 9486,
+        "heading_line": 9504,
+        "line": 9506,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266842,8 +266842,8 @@
       "source_location": {
         "heading": "MS-130 - P0-ENTITLEMENT-QUOTA-SETTLEMENT",
         "heading_level": 3,
-        "heading_line": 9572,
-        "line": 9574,
+        "heading_line": 9592,
+        "line": 9594,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266859,8 +266859,8 @@
       "source_location": {
         "heading": "MS-131 - provider_policy",
         "heading_level": 3,
-        "heading_line": 9651,
-        "line": 9653,
+        "heading_line": 9671,
+        "line": 9673,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266876,8 +266876,8 @@
       "source_location": {
         "heading": "MS-132 - provider_metadata_replay",
         "heading_level": 3,
-        "heading_line": 9721,
-        "line": 9723,
+        "heading_line": 9741,
+        "line": 9743,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266893,8 +266893,8 @@
       "source_location": {
         "heading": "MS-133 - provider_error_observability",
         "heading_level": 3,
-        "heading_line": 9789,
-        "line": 9791,
+        "heading_line": 9809,
+        "line": 9811,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266910,8 +266910,8 @@
       "source_location": {
         "heading": "MS-134 - Platform Specs Retirement And Capability Snapshot Authority",
         "heading_level": 3,
-        "heading_line": 9857,
-        "line": 9859,
+        "heading_line": 9877,
+        "line": 9879,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266927,8 +266927,8 @@
       "source_location": {
         "heading": "MS-135 - Provider Capability, Fallback, Lifecycle, And Error Schema Closure",
         "heading_level": 3,
-        "heading_line": 9926,
-        "line": 9928,
+        "heading_line": 9946,
+        "line": 9948,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266944,8 +266944,8 @@
       "source_location": {
         "heading": "MS-136 - Model Capability Usage Signal Display Contract",
         "heading_level": 3,
-        "heading_line": 10354,
-        "line": 10356,
+        "heading_line": 10374,
+        "line": 10376,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266961,8 +266961,8 @@
       "source_location": {
         "heading": "MS-137 - Requested Effective Route And Capability Evidence Layers",
         "heading_level": 3,
-        "heading_line": 10425,
-        "line": 10427,
+        "heading_line": 10445,
+        "line": 10447,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266978,8 +266978,8 @@
       "source_location": {
         "heading": "Continuity Capability Snapshot Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 10474,
-        "line": 10478,
+        "heading_line": 10494,
+        "line": 10498,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -266995,8 +266995,8 @@
       "source_location": {
         "heading": "MS-139 - Original complete Models activation resolution custody",
         "heading_level": 3,
-        "heading_line": 10511,
-        "line": 10537,
+        "heading_line": 10531,
+        "line": 10557,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -267012,8 +267012,8 @@
       "source_location": {
         "heading": "MS-199 - Event Authority model.catalog_refreshed 1.0.0 — newly authored owner contract under DL-045.",
         "heading_level": 3,
-        "heading_line": 10595,
-        "line": 10597,
+        "heading_line": 10615,
+        "line": 10617,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -267029,8 +267029,8 @@
       "source_location": {
         "heading": "MS-200 - Auditor blocking findings carry evidence",
         "heading_level": 3,
-        "heading_line": 10801,
-        "line": 10803,
+        "heading_line": 10821,
+        "line": 10823,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -293515,8 +293515,8 @@
       "source_location": {
         "heading": "PWIZ-130 - Reuse Held By Two Checks: The Must-Call List And No Second Copy",
         "heading_level": 3,
-        "heading_line": 6609,
-        "line": 6611,
+        "heading_line": 6611,
+        "line": 6613,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293532,8 +293532,8 @@
       "source_location": {
         "heading": "PWIZ-131 - Nothing Asked For Is Dropped Without The User's Own Words",
         "heading_level": 3,
-        "heading_line": 6705,
-        "line": 6707,
+        "heading_line": 6707,
+        "line": 6709,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293549,8 +293549,8 @@
       "source_location": {
         "heading": "PWIZ-132 - After Two Failed Rounds On One Kind Of Mistake, The Next Round Questions The Premise",
         "heading_level": 3,
-        "heading_line": 6764,
-        "line": 6766,
+        "heading_line": 6766,
+        "line": 6768,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",

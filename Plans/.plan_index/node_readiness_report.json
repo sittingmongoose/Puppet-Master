@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3319,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-19T23:25:02Z",
+  "generated_at_utc": "2026-12-19T23:44:21Z",
   "gui_related_units": {
     "count": 3964,
     "units": [
@@ -27412,8 +27412,8 @@
         "source_location": {
           "heading": "MS-116 - Vision Bridge Requested Effective Route Resolution",
           "heading_level": 3,
-          "heading_line": 8216,
-          "line": 8218,
+          "heading_line": 8236,
+          "line": 8238,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27423,8 +27423,8 @@
         "source_location": {
           "heading": "MS-117 - Teach Teacher Low End Model Setting",
           "heading_level": 3,
-          "heading_line": 8312,
-          "line": 8314,
+          "heading_line": 8332,
+          "line": 8334,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27434,8 +27434,8 @@
         "source_location": {
           "heading": "MS-118 - Free Models Wrapper Catalog And Route Readiness Identity",
           "heading_level": 3,
-          "heading_line": 8471,
-          "line": 8473,
+          "heading_line": 8491,
+          "line": 8493,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27445,8 +27445,8 @@
         "source_location": {
           "heading": "MS-119 - Free Models Auto Apply Source Resolver And Runtime Adapter Boundary",
           "heading_level": 3,
-          "heading_line": 8559,
-          "line": 8561,
+          "heading_line": 8579,
+          "line": 8581,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27456,8 +27456,8 @@
         "source_location": {
           "heading": "MS-120 - Free Models Top-10 Precedence And Deterministic Fallback Eligibility",
           "heading_level": 3,
-          "heading_line": 8649,
-          "line": 8651,
+          "heading_line": 8669,
+          "line": 8671,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27467,8 +27467,8 @@
         "source_location": {
           "heading": "MS-121 - Free Models Availability Reason Model And Setup Eligibility",
           "heading_level": 3,
-          "heading_line": 8891,
-          "line": 8893,
+          "heading_line": 8911,
+          "line": 8913,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27478,8 +27478,8 @@
         "source_location": {
           "heading": "MS-122 - First-Run Paid Provider And Free Models Sequencing",
           "heading_level": 3,
-          "heading_line": 8751,
-          "line": 8753,
+          "heading_line": 8771,
+          "line": 8773,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27489,8 +27489,8 @@
         "source_location": {
           "heading": "MS-123 - P0-PROVIDER-METADATA-REPLAY",
           "heading_level": 3,
-          "heading_line": 8985,
-          "line": 8987,
+          "heading_line": 9005,
+          "line": 9007,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27500,8 +27500,8 @@
         "source_location": {
           "heading": "MS-125 - P0-REASONING-REPLAY-MATRIX",
           "heading_level": 3,
-          "heading_line": 9151,
-          "line": 9153,
+          "heading_line": 9171,
+          "line": 9173,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27511,8 +27511,8 @@
         "source_location": {
           "heading": "MS-126 - P0-EFFORT-POLICY-SETTLEMENT",
           "heading_level": 3,
-          "heading_line": 9230,
-          "line": 9232,
+          "heading_line": 9250,
+          "line": 9252,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27522,8 +27522,8 @@
         "source_location": {
           "heading": "MS-127 - P0-PROVIDER-CAPABILITY-EPOCH-2",
           "heading_level": 3,
-          "heading_line": 9317,
-          "line": 9319,
+          "heading_line": 9337,
+          "line": 9339,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27533,8 +27533,8 @@
         "source_location": {
           "heading": "MS-128 - P1-MODEL-SELECTION-ROUTER",
           "heading_level": 3,
-          "heading_line": 9403,
-          "line": 9405,
+          "heading_line": 9423,
+          "line": 9425,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27544,8 +27544,8 @@
         "source_location": {
           "heading": "MS-129 - P2-MODEL-CATALOG-CONFIDENCE-UI",
           "heading_level": 3,
-          "heading_line": 9484,
-          "line": 9486,
+          "heading_line": 9504,
+          "line": 9506,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27555,8 +27555,8 @@
         "source_location": {
           "heading": "MS-130 - P0-ENTITLEMENT-QUOTA-SETTLEMENT",
           "heading_level": 3,
-          "heading_line": 9572,
-          "line": 9574,
+          "heading_line": 9592,
+          "line": 9594,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27566,8 +27566,8 @@
         "source_location": {
           "heading": "MS-132 - provider_metadata_replay",
           "heading_level": 3,
-          "heading_line": 9721,
-          "line": 9723,
+          "heading_line": 9741,
+          "line": 9743,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27577,8 +27577,8 @@
         "source_location": {
           "heading": "MS-135 - Provider Capability, Fallback, Lifecycle, And Error Schema Closure",
           "heading_level": 3,
-          "heading_line": 9926,
-          "line": 9928,
+          "heading_line": 9946,
+          "line": 9948,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27588,8 +27588,8 @@
         "source_location": {
           "heading": "MS-136 - Model Capability Usage Signal Display Contract",
           "heading_level": 3,
-          "heading_line": 10354,
-          "line": 10356,
+          "heading_line": 10374,
+          "line": 10376,
           "path": "Plans/Models_System.md"
         }
       },
@@ -48056,7 +48056,7 @@
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "5dc98c34532062efa6cf268da8f07ed97055497fda73acffff568521d43fa07c",
+        "expected": "ff2c1d0b09da05fed2de5b76cf66c94eaeb06a5c9c650dbb807e37b80f12daeb",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
@@ -48234,7 +48234,7 @@
       {
         "edition_sha256": "a8e5b4b65a6d992b5a8dccd9a1fb783a0c6346f968c4eb2a3f9c16b96771119a",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "a074d4ee90a23338c34474710b92cac34ab687aeca318dd79e61e0a16356278f"
+        "recomputed_sha256": "1b70fbb9505fab12c23b29ff64f2de3228bf3ad20c07ce735978ff5dbc60c966"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

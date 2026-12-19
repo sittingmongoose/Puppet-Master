@@ -7247,7 +7247,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64968,
+      "line_count": 64972,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1028,
       "plan_unit_ids": [
@@ -8491,7 +8491,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "382e3dbc087b2465c59efca0f625a69718a2240bb65a9e53f984e1e388aca152",
+      "sha256": "ae3c4a20df54333828131eb564217d375cd1b26f101503221880001c6f04df12",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1028
@@ -11130,7 +11130,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "60d45d08ea150dc7602521c5910142c3052f3d0d5eb6c36f588cbbbed98c9b24",
+      "sha256": "bf51ded017f6fcb2b74c237dd6f2b979522f8a444f4b4b86a37ca0cb3b1c6164",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 668,
@@ -13746,7 +13746,7 @@
         "future Teacher thread model chips",
         "future model route resolver"
       ],
-      "line_count": 10856,
+      "line_count": 10876,
       "path": "Plans/Models_System.md",
       "plan_unit_count": 141,
       "plan_unit_ids": [
@@ -14030,7 +14030,7 @@
         "webresearch_tiering_automation_session_boundary",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "ede7a7b8c3025e5973b6ea6f64988761532e6d162fefb796859149488b54ddf2",
+      "sha256": "68f802bb0a12408b2c082f3665f57f9eb42e168f59899bd1eb2016098d3fbcfe",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 141
@@ -17469,7 +17469,7 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6818,
+      "line_count": 6820,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 59,
       "plan_unit_ids": [
@@ -17566,7 +17566,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "5dc98c34532062efa6cf268da8f07ed97055497fda73acffff568521d43fa07c",
+      "sha256": "ff2c1d0b09da05fed2de5b76cf66c94eaeb06a5c9c650dbb807e37b80f12daeb",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58,
@@ -25441,7 +25441,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-19T23:22:11Z",
+  "generated_at_utc": "2026-12-19T23:41:26Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
