@@ -486,7 +486,7 @@ def lane_gate(event_types, root: Path = ROOT) -> tuple[dict, list[str]]:
 
 def inputs(event_types, root: Path = ROOT) -> list[str]:
     """Repository-relative paths a disposable copy of the tree needs for these verdicts."""
-    root = Path(root)
+    root = Path(root).resolve()
     paths = {REGISTRY, DECISION_LOG, FROZEN, POST_AUGUST_RECEIPT, KNOWN37, "scripts/pm_ea_admission_mode.py",
              "scripts/pm_ea_reviewed_owner_corrections.json", "scripts/pm_ea_postfix_corrections.py",
              "scripts/pm_ea_payload_selectors.py"}
@@ -495,7 +495,7 @@ def inputs(event_types, root: Path = ROOT) -> list[str]:
         frozen = frozen_module(root)
         paths.add(frozen.MULTI_FAMILY_RECEIPT)
         paths.update((frozen.HOLDING_RECEIPT, frozen.RECOUNT_CHANGE, frozen.DL_PATTERN_CHANGE,
-                      str((frozen.ROOT / "Spec_Lock.json").relative_to(root))))
+                      str((Path(frozen.ROOT).resolve() / "Spec_Lock.json").relative_to(root))))
     except (OSError, ValueError, TypeError, AttributeError):
         pass
     # The correction proof is portable only with its immutable witness and
