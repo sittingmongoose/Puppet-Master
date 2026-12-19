@@ -1503,6 +1503,26 @@ def _depth_rows(root: Path, relative: str, cache: dict[str, _DepthAssessment]) -
 
 
 @lru_cache(maxsize=4096)
+def _depth_unfenced(raw: bytes) -> bytes:
+    out = bytearray(raw)
+    fence = None
+    opened = None
+    for marker in _DEPTH_MD_MARKER.finditer(raw):
+        if not marker[3]:
+            continue
+        if fence is None:
+            fence = marker[3]
+            opened = marker.start()
+        elif marker[3].startswith(fence) and not marker[4].strip():
+            out[opened:marker.end()] = b" " * (marker.end() - opened)
+            fence = None
+            opened = None
+    if fence is not None and opened is not None:
+        out[opened:] = b" " * (len(raw) - opened)
+    return bytes(out)
+
+
+@lru_cache(maxsize=4096)
 def _depth_family_forms(event_type: str | None, family_id: str | None) -> tuple[bytes, ...]:
     forms = {
         variant.encode("utf-8").lower()
@@ -1985,12 +2005,13 @@ class _DepthCitations:
 
     @staticmethod
     def group_declaration(enclosure: bytes) -> tuple[str, re.Match[bytes]] | None:
+        unenclosed = _depth_unfenced(enclosure)
         for kind, pattern in (
             ("manifest", _DEPTH_EXTERNAL_GROUP),
             ("owner_ranges", _DEPTH_NUMBERED_GROUP),
             ("fixture", _DEPTH_FIXTURE_GROUP),
         ):
-            if declaration := pattern.search(enclosure):
+            if declaration := pattern.search(unenclosed):
                 return kind, declaration
         return None
 
