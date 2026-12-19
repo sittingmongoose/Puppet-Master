@@ -465,5 +465,42 @@ class OwnerReferenceFallback(unittest.TestCase):
         self.assertFalse(self.passes("Plans/other.schema.json"))
 
 
+class ProducerSourceParity(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load()
+        spec = importlib.util.spec_from_file_location("producer_under_test", HERE / "pm-event-authority-currentness.py")
+        cls.producer = importlib.util.module_from_spec(spec)
+        sys.modules["producer_under_test"] = cls.producer
+        spec.loader.exec_module(cls.producer)
+
+    def required(self):
+        return set(self.tool.event_authority_required_sources(self.producer.ROOT))
+
+    def produced(self):
+        return {path.relative_to(self.producer.ROOT).as_posix() for path in self.producer.source_paths()}
+
+    def test_the_producer_and_the_closure_count_the_same_sources(self):
+        self.assertEqual(self.produced(), self.required())
+
+    def test_the_producer_machine_inputs_are_the_closure_machine_class(self):
+        required = self.tool.event_authority_required_sources(self.producer.ROOT)
+        self.assertEqual(
+            self.producer.machine_paths(),
+            {path for path, authority in required.items() if authority == self.tool.EA_MACHINE_INPUT_CLASS},
+        )
+
+    def test_a_new_unexcluded_machine_input_reaches_both_sets(self):
+        new = "Plans/fixture_new_input.json"
+        for module in (self.producer.ea_closure, self.tool):
+            original = module.event_authority_machine_input_candidates
+            self.addCleanup(setattr, module, "event_authority_machine_input_candidates", original)
+            module.event_authority_machine_input_candidates = (
+                lambda root, *, original=original, **kwargs: set(original(root, **kwargs)) | {new}
+            )
+        self.assertIn(new, self.producer.machine_paths())
+        self.assertIn(new, self.tool.event_authority_required_sources(self.producer.ROOT))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
