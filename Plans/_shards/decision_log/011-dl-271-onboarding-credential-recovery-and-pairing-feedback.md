@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L28749-L64846
 
-Source SHA256: `96b4ea14f103199cb0b6bcc3374f180dc6e5d116aa9544b4450d95994760fa35`
+Source SHA256: `6119ec5141f59ad9c51d853e8f50e177f50ca8bc7c849847af95a482eaf3a08e`
 
 ---
 
@@ -24359,7 +24359,7 @@ canonical_text: |-
 
   The registry moves from revision 2026-11-16.287 (506 families, SHA-256 11cbbbb869333ca166f000b3d86fbb1b4d3b1915ba8d08f45003c075dd9e001e) to 2026-11-16.288 (507 families, SHA-256 2af0157daa2c66604012c1bc01dc4f9ce7402d6d731f17c7aaaaab7859577835). The appended row, canonical SHA-256 7e9409c3d30ec2dace5028ca9e79b060d5eec521d5a73cdf482ab30d956fe1f1, has scope policy project_only, payload `pm.ds15.tool_custom_headless_skipped.payload.v1` at Plans/ds15_tool_custom_headless_skipped.schema.json#, semantic owner Plans/Section15_MVP_Promoted_Features_Spec.md#SMPFS-326, payload owner Plans/Section15_MVP_Promoted_Features_Spec.md#SMPFS-326 and retention RP-OPERATIONAL-2555D@1.0.0. Under DL-078's standing rule the PNC-019 checkpoint moves in the same commit: EVENT_FAMILY_REGISTRY_REVISION 2026-11-16.288 and EVENT_FAMILY_REGISTRY_KERNEL_ROW_COUNT 507 in scripts/pm_pnc019_currentness.py, and the approved checkpoint count in the two DL-078 test files.
 
-  Depth: reports/event-authority-20261116/admission-merge-2/depth/tool.custom_headless.skipped.json (SHA-256 333025030aeb75cbeb149b373f0baa045825ba46729558eb206c69e8356333f9) grades all twelve criteria PASS. Eleven are carried from the reviewed grade reports/event-authority-20261116/admission-merge-2/readiness-list.json (SHA-256 9662c60d40d2b247567d6007779c36ea6f450c77a2649f176ef42f62c028f792) with every cited quotation re-read at this commit's base, and membership_version is this registry row. Admission record: reports/event-authority-20260911/admission-records/tool.custom_headless.skipped.json.
+  Depth: reports/event-authority-20261116/admission-merge-2/depth/tool.custom_headless.skipped.json (SHA-256 e318b803c5917fff8cb4dd8f2a1e0879e4a4de2941fd6956825f51f5bb753524) grades all twelve criteria PASS. Eleven are carried from the reviewed grade reports/event-authority-20261116/admission-merge-2/readiness-list.json (SHA-256 9662c60d40d2b247567d6007779c36ea6f450c77a2649f176ef42f62c028f792) with every cited quotation re-read at this commit's base, and membership_version is this registry row. Admission record: reports/event-authority-20260911/admission-records/tool.custom_headless.skipped.json.
 
   Native execution stays NOT_RUN and every payload version's producer still requires owner adoption. This entry registers only `tool.custom_headless.skipped`. It changes no other family, validator, seal condition, retention assignment or holding bucket, and it grants no producer adoption, native claim, readiness clearance or governance seal. It lands only with its merge, after the merge's review pair and the coordinator's landing go.
 gui_related: false
@@ -25903,7 +25903,7 @@ canonical_text: 'Correction for browser.context_share_revoked only, under DL-077
   The correction moves the full registry from 2026-11-19.8, 518 families, SHA-256 1a13be381c92ff687e3f3cc49eed53aa80689e4e36332ab40636685c9b162ccc,
   to 2026-11-19.9, 518 families, SHA-256 21275b6079787147cf8907652912b4983113c77884a85f44142bdb65919507e7, without changing
   another family. Revision witness: reports/event-authority-20261116/admission-merge-3/corrections/browser.context_share_revoked.json.
-  Depth assessment: reports/event-authority-20261116/admission-merge-2/depth/browser.context_share_revoked.json, SHA-256 a7027caf63d9c0b68cd9618cd3410a63657a7c212dd5be56edbca351d530d07d.
+  Depth assessment: reports/event-authority-20261116/admission-merge-2/depth/browser.context_share_revoked.json, SHA-256 212b7bd31a087e0ced2f59a947e1aaa0e2ed3bded5e644b212d8d5d799dcb477.
 
 
   The original append checkpoints are preserved: before 2026-11-16.19 SHA-256 6f4d7cc2f5e98f707685227c0f42a4d52cb6aa5f4aa90b53934b1846bec4f2af;
@@ -25965,7 +25965,7 @@ canonical_text: 'Correction for browser.context_shared only, under DL-077 and DL
   The correction moves the full registry from 2026-11-19.9, 518 families, SHA-256 21275b6079787147cf8907652912b4983113c77884a85f44142bdb65919507e7,
   to 2026-11-19.10, 518 families, SHA-256 b3290c582f0fad7a5f843dd942fa6d3bffb16ed636614dfebd4aad3727aeb066, without changing
   another family. Revision witness: reports/event-authority-20261116/admission-merge-3/corrections/browser.context_shared.json.
-  Depth assessment: reports/event-authority-20261116/admission-merge-2/depth/browser.context_shared.json, SHA-256 3b420d4e5b56ceb6404d826d14cda36a6bbee07b7542cc618e9cd5beb6db4c82.
+  Depth assessment: reports/event-authority-20261116/admission-merge-2/depth/browser.context_shared.json, SHA-256 b5d6c5472628a99fc5f7a68a20e3c59fb6d600231cd8e8995a11a415df00b364.
 
 
   The original append checkpoints are preserved: before 2026-11-16.20 SHA-256 111a17ab633a198a96701fe42f95f2f7f6e6aac61c0efdb6cb513e34c815ffd5;
@@ -26704,7 +26704,7 @@ canonical_text: 'Correction for catalog.remove.completed only, under DL-077 and 
   The correction moves the full registry from 2026-11-19.21, 518 families, SHA-256 e32c9ec6d5c4127d87e5dc594bd742c9e14ff9a70a80627a550b8ee7d280792b,
   to 2026-11-19.22, 518 families, SHA-256 2ded6b3862c40e47ea1f98b7441a3521a21b5935e2a579ba6ac498d9193eb7f0, without changing
   another family. Revision witness: reports/event-authority-20261116/admission-merge-3/corrections/catalog.remove.completed.json.
-  Depth assessment: reports/event-authority-20261116/admission-merge-2/depth/catalog.remove.completed.json, SHA-256 4cb583aed676153003a526aebf34dfeba29ca06657faff90e4453f02624565b9.
+  Depth assessment: reports/event-authority-20261116/admission-merge-2/depth/catalog.remove.completed.json, SHA-256 db79adc69a1fd6803866f1ac27b3799c51a8c2b7ecf56a99c4308c71d2f843e6.
 
 
   The original append checkpoints are preserved: before 2026-11-16.98 SHA-256 4853878504095979ebb4e4ead17a78c6a1cf10a893e04549b3b78250c3aaa379;
@@ -26766,7 +26766,7 @@ canonical_text: 'Correction for catalog.remove.started only, under DL-077 and DL
   The correction moves the full registry from 2026-11-19.22, 518 families, SHA-256 2ded6b3862c40e47ea1f98b7441a3521a21b5935e2a579ba6ac498d9193eb7f0,
   to 2026-11-19.23, 518 families, SHA-256 2540a35477bb7c3fe3d6f12109ea0323c5c902adef5c63bf4119720e7da8e389, without changing
   another family. Revision witness: reports/event-authority-20261116/admission-merge-3/corrections/catalog.remove.started.json.
-  Depth assessment: reports/event-authority-20261116/admission-merge-2/depth/catalog.remove.started.json, SHA-256 a0fc24e8334e319280525dc4a862cc170bef74272f3dc84f5302727d3337d030.
+  Depth assessment: reports/event-authority-20261116/admission-merge-2/depth/catalog.remove.started.json, SHA-256 b3cf099d19cf62a83f2aa5e359f3fbd5a0a528011e5cdc1333f7262f5d514d15.
 
 
   The original append checkpoints are preserved: before 2026-11-16.99 SHA-256 05a72551616209580909e316a201a92b71e3ce86bd6fc15da68f3867a1b72264;
@@ -26828,7 +26828,7 @@ canonical_text: 'Correction for catalog.update.completed only, under DL-077 and 
   The correction moves the full registry from 2026-11-19.23, 518 families, SHA-256 2540a35477bb7c3fe3d6f12109ea0323c5c902adef5c63bf4119720e7da8e389,
   to 2026-11-19.24, 518 families, SHA-256 d822ed3ad442b2ea39d4c16c46196f88e50e8d0b1337fea0c2607bae490618ab, without changing
   another family. Revision witness: reports/event-authority-20261116/admission-merge-3/corrections/catalog.update.completed.json.
-  Depth assessment: reports/event-authority-20261116/admission-merge-2/depth/catalog.update.completed.json, SHA-256 a0aa942e103e0e26f2f8e2e11f03d66674c377c17e11dc314f2e3c151e43b78b.
+  Depth assessment: reports/event-authority-20261116/admission-merge-2/depth/catalog.update.completed.json, SHA-256 ff2574ef9d1482436d172b398b8f13567a3bb008ee93412f4b4b8bc8b6bb64d9.
 
 
   The original append checkpoints are preserved: before 2026-11-16.100 SHA-256 1d926ffc0000d9c8d0661a4e02effb6e157f3e485921ed7ac9485150cd1cb70b;
@@ -26890,7 +26890,7 @@ canonical_text: 'Correction for catalog.update.started only, under DL-077 and DL
   The correction moves the full registry from 2026-11-19.24, 518 families, SHA-256 d822ed3ad442b2ea39d4c16c46196f88e50e8d0b1337fea0c2607bae490618ab,
   to 2026-11-19.25, 518 families, SHA-256 06b62d85bee98d0d5268eddaf5afb5f9e1e6bcc4358025f7146be3a1ef674c91, without changing
   another family. Revision witness: reports/event-authority-20261116/admission-merge-3/corrections/catalog.update.started.json.
-  Depth assessment: reports/event-authority-20261116/admission-merge-2/depth/catalog.update.started.json, SHA-256 a50c8760b0df0e81d9ede7ebaa3634657e9b703a4782c2e355dea442af18c8f5.
+  Depth assessment: reports/event-authority-20261116/admission-merge-2/depth/catalog.update.started.json, SHA-256 b7ee382d5d167c9e9b60e1e1ed12450183fb067bdf665150e426b537ea1aee25.
 
 
   The original append checkpoints are preserved: before 2026-11-16.101 SHA-256 320f90061812c145ac19843fd808d9b401a44cd85ea929018349c5f2f63e58f7;
@@ -34177,7 +34177,7 @@ canonical_text: 'Correction for wizard.deferred_payload.loaded only, under DL-07
   to 2026-11-19.143, 518 families, SHA-256 9a3f2820e9a160936630c1245a0f479d0ce0d1a0e20871d2521cea30771d7b28, without changing
   another family. Revision witness: reports/event-authority-20261116/admission-merge-3/corrections/wizard.deferred_payload.loaded.json.
   Depth assessment: reports/event-authority-20261116/admission-merge-2/depth/wizard.deferred_payload.loaded.json, SHA-256
-  a1619321be0894e41220986e2028dd908fa45c45d3c34a97b889251650d58464.
+  f94677aa475d2939c6177c98f6f15147d76bf224a543e6832e93b448a82f2151.
 
 
   The original append checkpoints are preserved: before 2026-11-16.293 SHA-256 73f62c4fdddca145f2e7881c30541cf32d2f4dc1cbb1c8fb8e9428bb5aca6173;
@@ -34238,7 +34238,7 @@ canonical_text: 'Correction for wizard.opened only, under DL-077 and DL-400, res
   The correction moves the full registry from 2026-11-19.143, 518 families, SHA-256 9a3f2820e9a160936630c1245a0f479d0ce0d1a0e20871d2521cea30771d7b28,
   to 2026-11-19.144, 518 families, SHA-256 8e56bd6e131652580604cc6d7f734c6b994c1601433f5d79f2c99f2a98ee7d92, without changing
   another family. Revision witness: reports/event-authority-20261116/admission-merge-3/corrections/wizard.opened.json. Depth
-  assessment: reports/event-authority-20261116/admission-merge-2/depth/wizard.opened.json, SHA-256 63f35ffade893c17da3171489403426be5d352b7b177a7668abe0a75ccffc6f4.
+  assessment: reports/event-authority-20261116/admission-merge-2/depth/wizard.opened.json, SHA-256 2427833ef46cc15039a0e1c99b14c21e0f4de9e20cd545cb9dbdc6c5747517eb.
 
 
   The original append checkpoints are preserved: before 2026-11-16.294 SHA-256 bbdd96dabae4de692ba73caf8a03281eff7363523a1b2aa2db05b6dea25f5a3b;
