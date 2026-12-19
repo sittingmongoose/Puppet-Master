@@ -103,12 +103,39 @@ def frozen_pass_inputs(root: Path, frozen) -> tuple:
     return tuple(relatives)
 
 
+def _record_dir_entries(root: Path) -> tuple:
+    """Every entry the step scan reads, not only the JSON records."""
+    directory = root / RECORD_DIR
+    try:
+        paths = sorted(directory.iterdir())
+    except OSError:
+        return ()
+    return tuple((path.name, _content_sha256(path) if path.is_file() else None) for path in paths)
+
+
+def _depth_assessment_inputs(root: Path) -> tuple:
+    """Each record's own depth assessment, which the admission problem list reads."""
+    depths = {}
+    for path in sorted((root / RECORD_DIR).glob("*.json")):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        depth = record.get("depth_assessment") if isinstance(record, dict) else None
+        relative = depth.get("path") if isinstance(depth, dict) else None
+        if isinstance(relative, str) and relative not in depths:
+            depths[relative] = _content_sha256(root / relative)
+    return tuple(sorted(depths.items()))
+
+
 def frozen_pass_key(root: Path, registry: dict) -> tuple:
     root = Path(root).resolve()
     frozen = frozen_module(root)
-    records = tuple((path.name, _content_sha256(path)) for path in sorted((root / RECORD_DIR).glob("*.json")))
+    records = _record_dir_entries(root)
+    decisions = _content_sha256(root / DECISION_LOG)
+    depths = _depth_assessment_inputs(root)
     inputs = tuple((rel, _content_sha256(root / rel)) for rel in frozen_pass_inputs(root, frozen))
-    return hashlib.sha256(rendered(registry)).hexdigest(), records, inputs
+    return hashlib.sha256(rendered(registry)).hexdigest(), records, decisions, depths, inputs
 
 
 def post_august_issues(root: Path, registry: dict) -> list:

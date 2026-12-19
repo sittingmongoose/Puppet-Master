@@ -1108,5 +1108,53 @@ class RevisionGitRefusal(unittest.TestCase):
         self.assertEqual("git_refused", revision_git_refused_code())
 
 
+class FrozenPassKeyInputs(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name).resolve()
+        (self.root / "Plans").mkdir()
+        (self.root / "reports").mkdir()
+        self.write(admission_mode.DECISION_LOG, b"## DL-077\n")
+        self.write(admission_mode.POST_AUGUST_RECEIPT, b"receipt\n")
+        self.write("reports/depth.json", b'{"rows": []}')
+        self.write(admission_mode.RECORD_DIR + "/scheduler.pass.json", json.dumps(
+            {"event_type": "scheduler.pass",
+             "depth_assessment": {"path": "reports/depth.json", "sha256": "0" * 64}}).encode())
+        self.write(admission_mode.RECORD_DIR + "/notes.txt", b"note\n")
+        self.frozen = mock.Mock(ROOT=self.root / "Plans", MULTI_FAMILY_RECEIPT="reports/multi.json",
+                                HOLDING_RECEIPT="reports/holding.json", RECOUNT_CHANGE="reports/recount.json",
+                                DL_PATTERN_CHANGE="reports/dl-pattern.json")
+
+    def write(self, relative, raw):
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+
+    def key(self):
+        with mock.patch.object(admission_mode, "frozen_module", lambda root: self.frozen):
+            return admission_mode.frozen_pass_key(self.root, {"families": []})
+
+    def test_decision_log_edit_changes_the_key(self):
+        before = self.key()
+        self.write(admission_mode.DECISION_LOG, b"## DL-077\namended\n")
+        self.assertNotEqual(self.key(), before)
+
+    def test_depth_assessment_edit_changes_the_key(self):
+        before = self.key()
+        self.write("reports/depth.json", b'{"rows": [{"event_type": "scheduler.pass"}]}')
+        self.assertNotEqual(self.key(), before)
+
+    def test_non_json_record_dir_entry_edit_changes_the_key(self):
+        before = self.key()
+        self.write(admission_mode.RECORD_DIR + "/notes.txt", b"changed note\n")
+        self.assertNotEqual(self.key(), before)
+
+    def test_an_input_the_validation_never_reads_leaves_the_key_equal(self):
+        before = self.key()
+        self.write("Plans/unrelated.md", b"unrelated\n")
+        self.assertEqual(self.key(), before)
+
+
 if __name__ == "__main__":
     unittest.main()
