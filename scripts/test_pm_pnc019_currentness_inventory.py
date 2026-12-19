@@ -281,5 +281,59 @@ class BoundTreeFromCheckedCommit(unittest.TestCase):
             self.tool.closure_bound_input_paths(plain, token_ledger_path="t.jsonl", depth_assessment_paths=[])
 
 
+class FencedDeclarationExample(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load()
+
+    def declare(self, enclosure):
+        return self.tool._DepthCitations.group_declaration(enclosure)
+
+    def test_a_fenced_example_does_not_govern_the_enclosure(self):
+        enclosure = (
+            b"# Depth assessment\n\n"
+            b"```text\n"
+            b"for the exact 4 names in Plans/illustrative.json the depth is shown.\n"
+            b"```\n\n"
+            b"for the 51 Browser families of CV-2500..CV-2550 and SP-2500..SP-2550 the depth holds.\n"
+        )
+        declaration = self.declare(enclosure)
+        self.assertEqual(declaration[0], "owner_ranges")
+        self.assertEqual(declaration[1].groups(), (b"51", b"2500", b"2550", b"2500", b"2550"))
+
+    def test_a_manifest_declaration_after_a_closed_fence_still_governs(self):
+        enclosure = (
+            b"# Depth assessment\n\n"
+            b"~~~\n"
+            b"for the 3 Browser families of CV-1..CV-3 and SP-1..SP-3 here is an example.\n"
+            b"~~~\n\n"
+            b"for the exact 6 names in Plans/manifest.json the depth holds.\n"
+        )
+        declaration = self.declare(enclosure)
+        self.assertEqual(declaration[0], "manifest")
+        self.assertEqual(declaration[1].groups(), (b"6", b"Plans/manifest.json"))
+
+    def test_an_unclosed_fence_masks_to_the_end(self):
+        enclosure = (
+            b"# Depth assessment\n\n"
+            b"```text\n"
+            b"for the exact 6 names in Plans/manifest.json the depth holds.\n"
+        )
+        self.assertIsNone(self.declare(enclosure))
+
+    def test_a_longer_closing_fence_closes_the_region(self):
+        enclosure = (
+            b"# Depth assessment\n\n"
+            b"````text\n"
+            b"for the exact 6 names in Plans/manifest.json the depth holds.\n"
+            b"```\n"
+            b"`````\n\n"
+            b"for the exact 2 names in Plans/real.json the depth holds.\n"
+        )
+        declaration = self.declare(enclosure)
+        self.assertEqual(declaration[0], "manifest")
+        self.assertEqual(declaration[1].groups(), (b"2", b"Plans/real.json"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
