@@ -3943,12 +3943,13 @@
       {
        "path": "Plans/orchestrator-subagent-integration.md",
        "unit": "OSI-438 section (Coordination event authority, DL-045, 2026-09-25)",
-       "line_start": 3801,
+       "line_start": 3802,
        "line_end": 3802,
-       "quote": "<a id=\"coordination-event-authority-dl-045-2026-09-25\"></a>",
-       "excerpt_sha256": "016a88c4233a3ac93ec2d678d4c1ed1acceead8c21001134672cedecec3c5ffd",
+       "quote": "#### Coordination event authority (DL-045, 2026-09-25)",
+       "excerpt_sha256": "e196d7da8b649d06f0ed220a7936cab9ce7caf284c97103fa38b2df6368e3f63",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
