@@ -237,11 +237,11 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.context_share_revoked.json",
-      "sha256": "f46c144fcca7afa655692db0c9d2a1279aa5e2fe2842ff51a95c0b1d918b7447"
+      "sha256": "9ae6e26640a56e92b857840d007858a35a045b632cf923be7f61a9c57dee7026"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.context_shared.json",
-      "sha256": "fb0c303aff2eff7a0962c97023e207c4a87b9a52216f92189bf5a714a2c05ab2"
+      "sha256": "0787dceca9a377e04f6f0b2517424ec9b537f56dc4bccb2a802be62a6ebc128e"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/browser.controller_lease.granted.json",
@@ -581,19 +581,19 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/catalog.remove.completed.json",
-      "sha256": "cf2acd50064b83c18bbf71247c084105254754df18d82dafa9ea84c7d28a85d2"
+      "sha256": "9f0c7cd279c5767fe6cbcc9804f9e5ce9db7fbac877fabe3fece33a1574809c1"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/catalog.remove.started.json",
-      "sha256": "f79a8b8c7ee509ffb446571add60fd36fb4c1285c4afb6a8786ad3f338daba77"
+      "sha256": "4ffd45f7bc092923b82f62d6d556025cd89f31a16058861c0c34606dbe78d07d"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/catalog.update.completed.json",
-      "sha256": "f0e66dbe1b2735da10af651c3fb798df3208dcf82b49737ae9ced89add241215"
+      "sha256": "f409885acd0ac6ed78bca315dfe159dc6c4fc6c45f45504df482118cdf9dca08"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/catalog.update.started.json",
-      "sha256": "a3a2fefbdd17f53123f5d497b485ca359f1ffd079a3df208b0e92a26f93871f1"
+      "sha256": "c56c6b7e7ad33a79d216f945b6027a68bdc948d8f92782dff928f5fd8fccd826"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/chat.message.json",
@@ -1965,7 +1965,7 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/tool.custom_headless.skipped.json",
-      "sha256": "9a0baf02be0ef01105b869a89e2b89e948e9d4612d9f9dda515ca74fecf9183b"
+      "sha256": "a00ae238cb700f98629e53962857a21ade49291ebbe13f9ef0e3c5c120e6f88a"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/tool.denied.json",
@@ -1993,11 +1993,11 @@
     },
     {
       "path": "reports/event-authority-20260911/admission-records/wizard.deferred_payload.loaded.json",
-      "sha256": "dca5a16a773516c9af4d99d7946efd58070005604d2bde91cc6bba941c57023a"
+      "sha256": "7ac858d468526ba1f6625c22ecc2ff2ea4bd248d102656ff1e2ca5d263e80f62"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/wizard.opened.json",
-      "sha256": "f3caa5ee0aadf687c78af677f6af7c723b5c149d927388ba82ab246096f18a23"
+      "sha256": "de98dc90d61de1b9315d16d4dace31aad7a5359413a82557ac6d9a3223adde03"
     },
     {
       "path": "reports/event-authority-20260911/admission-records/wizard.unblocked.json",
