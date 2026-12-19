@@ -99,13 +99,17 @@ def machine_path_candidates() -> set[str]:
     return ea_closure.event_authority_machine_input_candidates(ROOT, historical_inventory=HISTORICAL_INVENTORY)
 
 
+def required_sources() -> dict[str, str]:
+    return ea_closure.event_authority_required_sources(ROOT, historical_inventory=HISTORICAL_INVENTORY)
+
+
 def machine_paths() -> set[str]:
-    return machine_path_candidates() - DERIVED_VALIDATION_OUTPUTS
+    return {path for path, authority in required_sources().items()
+            if authority == ea_closure.EA_MACHINE_INPUT_CLASS}
 
 
 def source_paths() -> list[Path]:
-    direct_md = {rel(p) for p in PLANS.glob("*.md") if p.is_file()}
-    selected = direct_md | machine_paths()
+    selected = set(required_sources())
     missing = sorted(p for p in selected if not (ROOT / p).is_file())
     if missing:
         raise RuntimeError(f"registered source inputs missing: {missing}")
