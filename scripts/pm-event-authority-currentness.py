@@ -743,6 +743,9 @@ def self_test() -> int:
             )
             tamper_matrix[name] = {"group": group, "expected_refusal": expected, "killed": killed, "errors": sorted(found)}
             tests[f"tampered_{name}_refused"] = killed
+        untracked = fixture.copy_tree(closed_root, base / "untracked-bound-input")
+        (untracked / ea_closure.EA_ADMISSION_RECORD_DIR_REL_PATH / "notes.txt").write_text("late addition\n")
+        tests["added_untracked_bound_input_changes_nothing"] = errors(untracked) == errors(closed_root)
 
         # The frozen check runs with its receipt redirected; its tracked receipt is untouched.
         frozen_root = base / "frozen"
