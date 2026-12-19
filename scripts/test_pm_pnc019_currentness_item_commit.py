@@ -71,14 +71,32 @@ class ItemCommitTests(unittest.TestCase):
         self.assertIsNone(self.resolve({"file_sha256": _sha256_bytes(b"side version\n"), "commit": self.old}))
     def test_non_ancestor_and_malformed_commits_are_ignored(self):
         self.assertIsNone(self.resolve({"file_sha256": _sha256_bytes(b"side version\n"), "commit": self.side}))
-        for bad in (self.old[:7], self.old.upper(), "garbage", "", "0" * 40, 12345, None):
+        blob = git(self.root, "hash-object", "-w", "doc.md").stdout.strip()
+        self.assertRegex(blob, "^[0-9a-f]{40}$")
+        self.assertEqual(git(self.root, "cat-file", "-t", blob).stdout.strip(), "blob")
+        for bad in (self.old[:7], self.old.upper(), "garbage", "", "0" * 40, blob, 12345, None):
             with self.subTest(commit=bad):
                 self.assertIsNone(self.resolve({"file_sha256": self.old_sha, "commit": bad}))
         self.assertIsNone(self.resolve({"file_sha256": self.old_sha, "commit": self.old[:7]}))
     def test_parent_commit_does_not_leak_to_child_locator(self):
-        child = {"file_sha256": self.old_sha}
-        match = self.citations.matching_revision("doc.md", child, None, None)
-        self.assertIsNone(match)
+        old_doc = b"# Title\n\n## Section\n\nold version\n"
+        (self.root / "doc.md").write_bytes(old_doc)
+        git(self.root, "add", "doc.md")
+        git(self.root, "commit", "-qm", "heading and section")
+        recorded = git(self.root, "rev-parse", "HEAD").stdout.strip()
+        (self.root / "doc.md").write_bytes(b"# Title\n\n## Section\n\nnew version\n")
+        git(self.root, "add", "doc.md")
+        git(self.root, "commit", "-qm", "later edit")
+        citations = _DepthCitations(self.root)
+        parent = {"path": "doc.md", "quote": "old version", "line_start": 5, "line_end": 5,
+                  "file_sha256": _sha256_bytes(old_doc), "commit": recorded}
+        child = {"path": "doc.md", "quote": "old version", "line_start": 5, "line_end": 5,
+                 "file_sha256": _sha256_bytes(old_doc)}
+        contexts = list(citations.verified_contexts("doc.md", dict(parent, source_citation=child), None))
+        self.assertEqual(len(contexts), 1)
+        self.assertEqual(contexts[0].revision, recorded)
+        contexts = list(citations.verified_contexts("doc.md", dict(child, source_citation=child), None))
+        self.assertEqual(contexts, [])
     def test_require_commit_prefers_head_over_own_commit(self):
         item = {"file_sha256": _sha256_bytes(b"old version\n"), "commit": self.old}
         citations = _DepthCitations(self.root)
@@ -127,6 +145,39 @@ class MutationBiteTests(unittest.TestCase):
             helper._DepthCitations.matching_revision = saved
         self.assertIsNotNone(match)
         self.assertEqual(match[1], side)
+    def test_parent_commit_leaking_to_the_child_locator_is_caught(self):
+        import pm_pnc019_currentness as helper
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        build_repo(root)
+        old_doc = b"# Title\n\n## Section\n\nold version\n"
+        (root / "doc.md").write_bytes(old_doc)
+        git(root, "add", "doc.md")
+        git(root, "commit", "-qm", "heading and section")
+        recorded = git(root, "rev-parse", "HEAD").stdout.strip()
+        (root / "doc.md").write_bytes(b"# Title\n\n## Section\n\nnew version\n")
+        git(root, "add", "doc.md")
+        git(root, "commit", "-qm", "later edit")
+        parent = {"path": "doc.md", "quote": "old version", "line_start": 5, "line_end": 5,
+                  "file_sha256": _sha256_bytes(old_doc), "commit": recorded}
+        child = {"path": "doc.md", "quote": "old version", "line_start": 5, "line_end": 5,
+                 "file_sha256": _sha256_bytes(old_doc)}
+        item = dict(parent, source_citation=child)
+        self.assertEqual(len(list(helper._DepthCitations(root).verified_contexts("doc.md", item, None))), 1)
+        original = helper._DepthCitations.verified_contexts
+        def leak(self_citations, path, locator, assessment_revision, maintenance_source=None, assessment_source=None):
+            own = locator.get("commit") if isinstance(locator, dict) else None
+            inherited = locator.get("source_citation") if isinstance(locator, dict) else None
+            if isinstance(own, str) and isinstance(inherited, dict) and "commit" not in inherited:
+                locator = dict(locator, source_citation=dict(inherited, commit=own))
+            return original(self_citations, path, locator, assessment_revision, maintenance_source, assessment_source)
+        helper._DepthCitations.verified_contexts = leak
+        try:
+            poisoned = helper._DepthCitations(root)
+            self.assertEqual(len(list(poisoned.verified_contexts("doc.md", item, None))), 2)
+        finally:
+            helper._DepthCitations.verified_contexts = original
     def test_own_commit_first_would_change_the_working_tree_match(self):
         import pm_pnc019_currentness as helper
         tmp = tempfile.TemporaryDirectory()
