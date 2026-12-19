@@ -22,6 +22,7 @@ import shutil
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Callable
+from pm_evidence_paths import excerpt_digest
 
 TOKEN_LEDGER = "reports/fixture/TOKEN_DISPOSITIONS.jsonl"
 DEPTH_REGISTERED = "reports/fixture/depth-registered.json"
@@ -661,10 +662,49 @@ def _t_token_pin_row_hash(root: Path, h: ModuleType) -> None:
     _edit_token(root, h, "fx.alias.recorded", change)
 
 
+def _refresh_evidence_pins(root: Path, h: ModuleType) -> set[str]:
+    raw = (root / EVENTS_DOC).read_bytes()
+    digest = _sha(raw)
+    lines = raw.decode().splitlines()
+    declared = [DEPTH_REGISTERED]
+    evidence = _paths(h)["evidence"]
+    if (root / evidence).exists():
+        declared = _read(root, evidence)["depth"]["declared_assessments"]
+    refreshed = set()
+
+    def visit(node: Any) -> None:
+        if isinstance(node, dict):
+            if node.get("path") == EVENTS_DOC and "file_sha256" in node:
+                node["file_sha256"] = digest
+                if "excerpt_sha256" in node:
+                    node["excerpt_sha256"] = excerpt_digest(node, lines)
+            for value in node.values():
+                visit(value)
+        elif isinstance(node, list):
+            for value in node:
+                visit(value)
+
+    for relative in [*declared, DEPTH_ADMITTED]:
+        document = _read(root, relative)
+        visit(document)
+        _write(root, relative, document)
+        refreshed.add(relative)
+    admitted = _sha((root / DEPTH_ADMITTED).read_bytes())
+    for record in sorted((root / h.EA_ADMISSION_RECORD_DIR_REL_PATH).glob("*.json")):
+        relative = record.relative_to(root).as_posix()
+        document = _read(root, relative)
+        pin = document.get("depth_assessment")
+        if isinstance(pin, dict) and pin.get("path") in refreshed:
+            pin["sha256"] = admitted
+            _write(root, relative, document)
+    return refreshed
+
+
 def _t_token_ledger_stale(root: Path, h: ModuleType) -> None:
     # a Plans document changed after the S6 ledger pinned its occurrence windows
     path = root / EVENTS_DOC
     path.write_bytes(path.read_bytes() + b"A later owner edit.\n")
+    _refresh_evidence_pins(root, h)
     reseal(root, h)
 
 
