@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L26960-L27227
+Source lines: L26960-L27234
 
-Source SHA256: `e59e1851d6a16437679e92e22bcbc21dbdc4acb49bc5363f9ffa1820a2624362`
+Source SHA256: `ea6dc3ae59d194202fcd8cc3844cd35c512e7c6e233bad180f9e91eace88e893`
 
 ---
 
@@ -180,7 +180,10 @@ canonical_text: >-
   card or accept_all, and the card version. A card that was not asked gets no review request and no disposition
   record. Accept all suggested answers checks each card it listed at its listed version and records, through the
   same path, an answer only for each eligible card with a suggested answer, as PWIZ-133 defines; it leaves every
-  other card as it is. Each refusal returns the shared UICommandResponse error
+  other card as it is. It is one operation per accept_all_id, its eligible cards fixed when the owner chose it and
+  each answer durably acknowledged on its own: a retry after an interrupted write records only the unacknowledged
+  cards that are still eligible and never writes an acknowledged answer again, and a completed operation returns its
+  recorded result (PWIZ-133, with its interrupted-write example). Each refusal returns the shared UICommandResponse error
   (Plans/ui_command_response.schema.json#/$defs/UICommandError) with no disposition or clarification dispatch. The
   codes are permission_denied for a response or Accept all action not from the trusted host user (agent or tool
   impersonation, or a client-asserted respondent); invalid_args, with offending_field set, for a question ID outside
@@ -227,7 +230,11 @@ acceptance_criteria:
 - Accept all suggested answers checks each card it listed at its listed packet and item revisions. It records approve
   or deny with the suggested option and route accept_all only for each card that is asked, still pending, unchanged,
   has a suggested answer and is eligible as PWIZ-133 defines; it names every other listed card in its result, touches
-  no unlisted card and replays to the same result.
+  no unlisted card and, once complete, replays to the same result. A retry of the same accept_all_id after an
+  interrupted write records only the cards not yet acknowledged that are still eligible, never records an
+  acknowledged card again or a suggestion against a card version that is no longer current, and a reused
+  accept_all_id with a different payload is refused as invalid_args; PWIZ-133's interrupted-write example holds here
+  unchanged.
 - Dismissal, timeout, pause, unavailable UI, switching cards, closing the panel and answer text alone cannot dispose
   or submit a decision. Existing questionnaire status and research disposition are separate, and general
   batch/multi-select/freeform behavior outside this profile is unchanged.

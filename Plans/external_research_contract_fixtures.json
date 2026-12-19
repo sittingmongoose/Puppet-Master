@@ -655,6 +655,36 @@
         "assertions_saved": 14,
         "run_manifest_ref": "ermf-0001"
       }
+    },
+    {
+      "name": "historical_card_v1_recording_an_ask_stays_readable",
+      "definition": "research_decision_card_v1",
+      "value": {
+        "schema_id": "pm.external_research.decision_card.v1",
+        "schema_version": "1.0.0",
+        "decision_card_id": "erdc-0001",
+        "decision_packet_id": "erdp-0001",
+        "finding_ref": "ERF-0110",
+        "finding_class": "capability",
+        "plain_name": "Choose the storage format when you create a repository",
+        "question": "Should Puppet Master let you pick the repository storage format when you create a new one?",
+        "why_it_came_up": "The research found that the format is fixed at creation and cannot be changed later, so the choice has to be offered there or not at all.",
+        "what_you_get": "A choice at creation time, with the option disabled and explained whenever your installed tools cannot support it.",
+        "what_it_costs": "Setup gains one more decision, and Puppet Master has to keep evidence of which tools support which format.",
+        "options": [
+          "Add the picker as described, evidence-gated",
+          "Keep the current default format and offer no choice"
+        ],
+        "recommendation": "Add the picker as described, evidence-gated.",
+        "allowed_responses": [
+          "approve",
+          "deny",
+          "deny_with_changes",
+          "ask_a_question"
+        ],
+        "disposition": "ask_a_question",
+        "disposition_recorded_at_utc": "2026-09-17T05:00:40+00:00"
+      }
     }
   ],
   "invalid": [
@@ -1127,6 +1157,17 @@
       "reason": "Another arm's artifact is admissible only when the job declares which arm it came from, so an inherited input can never be read as the job's own work (ERS-003).",
       "patch": {
         "admitted_inputs.3.declared_source_arm_id": null
+      }
+    },
+    {
+      "name": "card_recording_an_ask_as_its_disposition",
+      "definition": "research_decision_card",
+      "base_valid": "card_answered_product_choice_item",
+      "rejects_for": "card disposition enum without ask_a_question",
+      "reason": "An answered card cannot record an Ask as its disposition: a new Ask a question response keeps the card pending and never resolves it, and ask_a_question survives only as the disposition of a historical 1.0.0 card (DL-036, PWIZ-133).",
+      "patch": {
+        "disposition": "ask_a_question",
+        "change_text": null
       }
     }
   ]

@@ -2165,7 +2165,7 @@
         "tests/test_pm_evidence_artifact_binding_modes.py",
         "tests/test_pm_working_notebook_contracts.py"
       ],
-      "line_count": 16941,
+      "line_count": 16942,
       "path": "Plans/Automated_Testing_System.md",
       "plan_unit_count": 213,
       "plan_unit_ids": [
@@ -2488,7 +2488,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1",
+      "sha256": "a1d16054ecc4311d547b9111c13a92c1475e7dafe9aab05cd4b42e48f1ad067d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 211,
@@ -5294,7 +5294,7 @@
         "scripts/pm_event_numbers.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 58946,
+      "line_count": 58953,
       "path": "Plans/Contracts_V0.md",
       "plan_unit_count": 794,
       "plan_unit_ids": [
@@ -6488,7 +6488,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "e59e1851d6a16437679e92e22bcbc21dbdc4acb49bc5363f9ffa1820a2624362",
+      "sha256": "ea6dc3ae59d194202fcd8cc3844cd35c512e7c6e233bad180f9e91eace88e893",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 778,
@@ -9502,7 +9502,7 @@
         "Plans/external_research_contracts.schema.json",
         "Plans/usage-feature.md"
       ],
-      "line_count": 1108,
+      "line_count": 1109,
       "path": "Plans/External_Research.md",
       "plan_unit_count": 19,
       "plan_unit_ids": [
@@ -9546,7 +9546,7 @@
         "unapproved_scope_expansion",
         "unreviewed_canon_change"
       ],
-      "sha256": "b10278b70bc2aa6d7c4bc99afa508728f6e9399a03601cb43ded1e970a5e89ee",
+      "sha256": "2b4e5e87be85fb81fc3e274dda07d9d293d8acd3522d9cffc16cc8f1c49f3038",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -10301,7 +10301,7 @@
         "tests/fixtures/pm7_shared",
         "tests/fixtures/usage_gui"
       ],
-      "line_count": 55330,
+      "line_count": 55332,
       "path": "Plans/FinalGUISpec.md",
       "plan_unit_count": 680,
       "plan_unit_ids": [
@@ -11132,7 +11132,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "945edf2023b018628ae99c10c7fd8ddd50b85449017abe6021143c53abff3745",
+      "sha256": "4e1f5a46a9163805408b1fa8bfcd3b24d08afe59b7b4b0c2ca383c7a2465a06b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 668,
@@ -17478,7 +17478,7 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6584,
+      "line_count": 6601,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 56,
       "plan_unit_ids": [
@@ -17572,7 +17572,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "b8041dc880cfe77f829d7230a039ee432f99b4a635509a90ca1a497bed38b360",
+      "sha256": "a8d1a9f808e1db8ee59d843b8300fcee5c8e642a5de6af555b386a817a91a6f4",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 55,
@@ -20014,7 +20014,7 @@
         "unanswered_card_applied_as_change",
         "unmeasured_run_cost"
       ],
-      "sha256": "ad94127dcfb6632978fe48ddf584c74f534b0697601b278c481452a08e22e1a8",
+      "sha256": "2a4707f79275bbfccd91cee50048eddd34262167b212975326ebae90baf06609",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "draft": 25
@@ -25545,7 +25545,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-19T22:21:22Z",
+  "generated_at_utc": "2026-12-19T22:50:04Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

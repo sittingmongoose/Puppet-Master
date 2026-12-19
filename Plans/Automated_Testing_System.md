@@ -5102,13 +5102,13 @@ canonical_text: >-
   Plans/external_research_contracts.schema.json and Plans/external_research_contract_fixtures.json
   retain the External Research static contract family for Plans/External_Research.md: six closed
   record shapes (research job record, classified finding record, decision packet, decision card,
-  budget receipt and run manifest), 12 positive fixtures proving schema shape and the encoded
+  whose historical 1.0.0 edition stays readable beside 2.0.0, budget receipt and run manifest), 12 positive fixtures proving schema shape and the encoded
   invariants, and 30 negative fixtures each mutating one named positive so that it fails for
   exactly one named constraint, with one further positive and one further negative added under
-  question q-005 for the declared other-arm input class, and four further positives and fourteen
+  question q-005 for the declared other-arm input class, and five further positives and fifteen
   further negatives added under DL-2624 for the typed decision card of
-  Plans/Planning_Wizard.md#PWIZ-133, so the pair ships 17 positives and 45 negatives on the same
-  rule. The negatives prove that a decision record cannot be admitted as a research input, that
+  Plans/Planning_Wizard.md#PWIZ-133, one positive among them keeping a historical 1.0.0 card
+  readable, so the pair ships 18 positives and 46 negatives on the same rule. The negatives prove that a decision record cannot be admitted as a research input, that
   the frozen plans snapshot cannot enter before reconciliation, that a
   designed stop cannot be claimed after a time cut, that an adapter label is not an admissible
   source for the limit that bound a job, that a correction cannot be routed to a user decision and
@@ -5129,8 +5129,9 @@ canonical_text: >-
   deny_with_changes only with the owner's exact text; that an accept_all answer must choose the
   card's own suggested option, so a card with no suggestion cannot be answered through it; that no
   route other than an action on the card or Accept all suggested answers records an answer, so
-  silence answers nothing; and that a card that was not asked carries no disposition, so not asked
-  stays apart from pending. Ask a question re-presenting the card with its answer, Accept all
+  silence answers nothing; that a card that was not asked carries no disposition, so not asked
+  stays apart from pending; and that a new card cannot record an Ask as its disposition, while a
+  historical 1.0.0 card that did stays readable. Ask a question re-presenting the card with its answer, Accept all
   suggested answers answering only the eligible cards the overview listed, each at its listed
   version, and silence answering nothing at run time are PWIZ-133 behaviours this static family
   cannot execute, and they stay NOT_RUN. Whether Accept all suggested answers may answer a hard
@@ -5152,7 +5153,7 @@ acceptance_criteria:
   - Each negative fixture names the single constraint it must fail and the product rule behind it.
   - The authored CONTRACT_PAIRS cardinality matches EXPECTED_CONTRACT_PAIR_COUNT with the pair present exactly once.
   - No fixture success object is reported as handler, runtime, provider or readiness evidence.
-  - The typed decision card positives cover a pending card, an option answer, a keep-the-plan answer, a deny_with_changes answer with the owner's exact text, an accept_all answer and a card that was not asked, and each typed card negative fails for exactly one named constraint.
+  - The typed decision card positives cover a pending card, an option answer, a keep-the-plan answer, a deny_with_changes answer with the owner's exact text, an accept_all answer and a card that was not asked, a historical 1.0.0 card that recorded an Ask stays readable while a new card that records one is rejected, and each typed card negative fails for exactly one named constraint.
   - Ask a question re-presenting the card, Accept all suggested answers answering only eligible listed cards at their listed version, and silence answering nothing at run time are reported NOT_RUN, never as passed by this static family.
   - The hard-card case of Accept all suggested answers is checked as parameterised by PWIZ-133's rule, covering both outcomes and asserting neither.
 validation_surfaces:

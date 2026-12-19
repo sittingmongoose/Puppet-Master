@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3400,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-19T22:22:59Z",
+  "generated_at_utc": "2026-12-19T22:52:14Z",
   "gui_related_units": {
     "count": 3970,
     "units": [
@@ -5291,8 +5291,8 @@
         "source_location": {
           "heading": "Platform assurance and Apple-native proof — 2026-09-27",
           "heading_level": 2,
-          "heading_line": 5609,
-          "line": 5615,
+          "heading_line": 5610,
+          "line": 5616,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5302,8 +5302,8 @@
         "source_location": {
           "heading": "ATS-061 - Chat Presentation And Sound Acceptance Checks",
           "heading_level": 3,
-          "heading_line": 5653,
-          "line": 5655,
+          "heading_line": 5654,
+          "line": 5656,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5313,8 +5313,8 @@
         "source_location": {
           "heading": "ATS-062 - Collaborative Workflows Static Contract Family Registration",
           "heading_level": 3,
-          "heading_line": 5715,
-          "line": 5717,
+          "heading_line": 5716,
+          "line": 5718,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5324,8 +5324,8 @@
         "source_location": {
           "heading": "ATS-063 - Live Helper Text Acceptance Checks",
           "heading_level": 3,
-          "heading_line": 5818,
-          "line": 5820,
+          "heading_line": 5819,
+          "line": 5821,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5335,8 +5335,8 @@
         "source_location": {
           "heading": "ATS-064 - Pause All Automations Acceptance Checks",
           "heading_level": 3,
-          "heading_line": 5886,
-          "line": 5892,
+          "heading_line": 5887,
+          "line": 5893,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5346,8 +5346,8 @@
         "source_location": {
           "heading": "ATS-065 - ELI5 Resolution Forward-Only Switching And Explain This Reply Simply Checks",
           "heading_level": 3,
-          "heading_line": 5970,
-          "line": 5972,
+          "heading_line": 5971,
+          "line": 5973,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5357,8 +5357,8 @@
         "source_location": {
           "heading": "ATS-066 - Closure-Wave Command Identity And Wiring Checks",
           "heading_level": 3,
-          "heading_line": 6037,
-          "line": 6041,
+          "heading_line": 6038,
+          "line": 6042,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5368,8 +5368,8 @@
         "source_location": {
           "heading": "ATS-067 - GUI Test-Build Observability",
           "heading_level": 3,
-          "heading_line": 6108,
-          "line": 6110,
+          "heading_line": 6109,
+          "line": 6111,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5379,8 +5379,8 @@
         "source_location": {
           "heading": "ATS-075 - Home Panels Certification",
           "heading_level": 3,
-          "heading_line": 6180,
-          "line": 6182,
+          "heading_line": 6181,
+          "line": 6183,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5390,8 +5390,8 @@
         "source_location": {
           "heading": "ATS-076 - Terminal Tab Certification",
           "heading_level": 3,
-          "heading_line": 6393,
-          "line": 6395,
+          "heading_line": 6394,
+          "line": 6396,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5401,8 +5401,8 @@
         "source_location": {
           "heading": "ATS-077 - Appearance And Shell Acceptance",
           "heading_level": 3,
-          "heading_line": 6528,
-          "line": 6530,
+          "heading_line": 6529,
+          "line": 6531,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5412,8 +5412,8 @@
         "source_location": {
           "heading": "ATS-078 - Wonderer Passes And Grilling Confirmation Obligations",
           "heading_level": 3,
-          "heading_line": 6675,
-          "line": 6677,
+          "heading_line": 6676,
+          "line": 6678,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5423,8 +5423,8 @@
         "source_location": {
           "heading": "ATS-079 - Chat Room Automatic Rounds And Pause Boundary Obligations",
           "heading_level": 3,
-          "heading_line": 6797,
-          "line": 6799,
+          "heading_line": 6798,
+          "line": 6800,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5434,8 +5434,8 @@
         "source_location": {
           "heading": "ATS-085 - Complete Touch GUI Motion And Truthful Evidence Boundaries",
           "heading_level": 3,
-          "heading_line": 7260,
-          "line": 7262,
+          "heading_line": 7261,
+          "line": 7263,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5445,8 +5445,8 @@
         "source_location": {
           "heading": "ATS-086 - Markdown Streaming, Provenance, Preview, And Benchmark Calibration Oracles",
           "heading_level": 3,
-          "heading_line": 16396,
-          "line": 16398,
+          "heading_line": 16397,
+          "line": 16399,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5456,8 +5456,8 @@
         "source_location": {
           "heading": "ATS-403 - Extra testing by risk and claim",
           "heading_level": 3,
-          "heading_line": 16753,
-          "line": 16755,
+          "heading_line": 16754,
+          "line": 16756,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -8756,8 +8756,8 @@
         "source_location": {
           "heading": "CV-1461 - session_prompt.admitted Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53799,
-          "line": 53801,
+          "heading_line": 53806,
+          "line": 53808,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8767,8 +8767,8 @@
         "source_location": {
           "heading": "CV-1462 - session_prompt.cancelled Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53887,
-          "line": 53889,
+          "heading_line": 53894,
+          "line": 53896,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8778,8 +8778,8 @@
         "source_location": {
           "heading": "CV-1463 - session_prompt.expired Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53975,
-          "line": 53977,
+          "heading_line": 53982,
+          "line": 53984,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8789,8 +8789,8 @@
         "source_location": {
           "heading": "CV-1464 - session_prompt.rejected Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 54063,
-          "line": 54065,
+          "heading_line": 54070,
+          "line": 54072,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9185,8 +9185,8 @@
         "source_location": {
           "heading": "CV-3200 — config.validation.passed: saved tier-start setup-check history (E8-6 B)",
           "heading_level": 3,
-          "heading_line": 58690,
-          "line": 58712,
+          "heading_line": 58697,
+          "line": 58719,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9196,8 +9196,8 @@
         "source_location": {
           "heading": "CV-3201 — config.validation.warning: saved tier-start setup-check history (E8-6 B)",
           "heading_level": 3,
-          "heading_line": 58753,
-          "line": 58775,
+          "heading_line": 58760,
+          "line": 58782,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9262,8 +9262,8 @@
         "source_location": {
           "heading": "CV-360 - Placement Fields On Every Open Route",
           "heading_level": 3,
-          "heading_line": 32687,
-          "line": 32689,
+          "heading_line": 32694,
+          "line": 32696,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9273,8 +9273,8 @@
         "source_location": {
           "heading": "CV-361 - The workspace.layout_changed 2.0.0 Payload",
           "heading_level": 3,
-          "heading_line": 32778,
-          "line": 32780,
+          "heading_line": 32785,
+          "line": 32787,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9284,8 +9284,8 @@
         "source_location": {
           "heading": "CV-362 - The Terminal's Attribution, Write Grant And Refusal Fields",
           "heading_level": 3,
-          "heading_line": 32879,
-          "line": 32881,
+          "heading_line": 32886,
+          "line": 32888,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9295,8 +9295,8 @@
         "source_location": {
           "heading": "CV-676 — Preview subject UI versioned value",
           "heading_level": 3,
-          "heading_line": 42962,
-          "line": 42964,
+          "heading_line": 42969,
+          "line": 42971,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -21055,7 +21055,7 @@
           "heading": "F3-550 - Research Decision Card Fields Sequencing And Text Status",
           "heading_level": 3,
           "heading_line": 40122,
-          "line": 40226,
+          "line": 40228,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21065,8 +21065,8 @@
         "source_location": {
           "heading": "F3-552 — Operation History Navigation And Descriptions",
           "heading_level": 3,
-          "heading_line": 40282,
-          "line": 40284,
+          "heading_line": 40284,
+          "line": 40286,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21076,8 +21076,8 @@
         "source_location": {
           "heading": "F3-553 — Distinct Group Undo Redo And Selected Operation Reversal",
           "heading_level": 3,
-          "heading_line": 40355,
-          "line": 40357,
+          "heading_line": 40357,
+          "line": 40359,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21087,8 +21087,8 @@
         "source_location": {
           "heading": "F3-554 — Managed Rewrite Preview And Earlier State Browsing",
           "heading_level": 3,
-          "heading_line": 40426,
-          "line": 40428,
+          "heading_line": 40428,
+          "line": 40430,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21098,8 +21098,8 @@
         "source_location": {
           "heading": "F3-555 — Guided Change Editing And Structured Partial Selection",
           "heading_level": 3,
-          "heading_line": 40497,
-          "line": 40499,
+          "heading_line": 40499,
+          "line": 40501,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21109,8 +21109,8 @@
         "source_location": {
           "heading": "F3-556 — History Comparison Graph Assistance And Review Correspondence",
           "heading_level": 3,
-          "heading_line": 40576,
-          "line": 40578,
+          "heading_line": 40578,
+          "line": 40580,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21120,8 +21120,8 @@
         "source_location": {
           "heading": "F3-557 — Read Only Browsing Workspace Adoption And Visibility",
           "heading_level": 3,
-          "heading_line": 40656,
-          "line": 40658,
+          "heading_line": 40658,
+          "line": 40660,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21131,8 +21131,8 @@
         "source_location": {
           "heading": "F3-558 — Qualified Conflict Publication Bookmark Resolution And Review Stacks",
           "heading_level": 3,
-          "heading_line": 40723,
-          "line": 40725,
+          "heading_line": 40725,
+          "line": 40727,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21142,8 +21142,8 @@
         "source_location": {
           "heading": "F3-559 — History Maintenance And Sanitized Diagnostic Surfaces",
           "heading_level": 3,
-          "heading_line": 40798,
-          "line": 40800,
+          "heading_line": 40800,
+          "line": 40802,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21153,8 +21153,8 @@
         "source_location": {
           "heading": "F3-560 — Line Ending And Backup Completion Policy Presentation",
           "heading_level": 3,
-          "heading_line": 40865,
-          "line": 40867,
+          "heading_line": 40867,
+          "line": 40869,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21164,8 +21164,8 @@
         "source_location": {
           "heading": "F3-561 — Gate List Source And Enforcement Columns",
           "heading_level": 3,
-          "heading_line": 40937,
-          "line": 40939,
+          "heading_line": 40939,
+          "line": 40941,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21175,8 +21175,8 @@
         "source_location": {
           "heading": "F3-562 - Chat Transcript Turn Stage Presentation And Working Activity Promotion",
           "heading_level": 3,
-          "heading_line": 40981,
-          "line": 40983,
+          "heading_line": 40983,
+          "line": 40985,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21186,8 +21186,8 @@
         "source_location": {
           "heading": "F3-563 - Composer Busy Send Steer Queue Switch Default And Send Now",
           "heading_level": 3,
-          "heading_line": 41045,
-          "line": 41047,
+          "heading_line": 41047,
+          "line": 41049,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21197,8 +21197,8 @@
         "source_location": {
           "heading": "F3-564 - Chat Sound Cues In Notifications And Sounds With A Header Mute",
           "heading_level": 3,
-          "heading_line": 41098,
-          "line": 41100,
+          "heading_line": 41100,
+          "line": 41102,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21208,8 +21208,8 @@
         "source_location": {
           "heading": "F3-565 - Narrow Chat Pane Transcript Resilience",
           "heading_level": 3,
-          "heading_line": 41155,
-          "line": 41157,
+          "heading_line": 41157,
+          "line": 41159,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21219,8 +21219,8 @@
         "source_location": {
           "heading": "F3-566 - Wand Modules Redesign GUI Contract And Sheet Grammar",
           "heading_level": 3,
-          "heading_line": 41210,
-          "line": 41212,
+          "heading_line": 41212,
+          "line": 41214,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21230,8 +21230,8 @@
         "source_location": {
           "heading": "F3-567 - Composer Stack With The Dock And Capability Marks",
           "heading_level": 3,
-          "heading_line": 41399,
-          "line": 41401,
+          "heading_line": 41401,
+          "line": 41403,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21241,8 +21241,8 @@
         "source_location": {
           "heading": "F3-568 - Dialog Keyboard Scope And Escape Precedence",
           "heading_level": 3,
-          "heading_line": 41484,
-          "line": 41486,
+          "heading_line": 41486,
+          "line": 41488,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21252,8 +21252,8 @@
         "source_location": {
           "heading": "F3-569 - Run Card Budgets Width Tiers Receipts And Run Views",
           "heading_level": 3,
-          "heading_line": 41547,
-          "line": 41549,
+          "heading_line": 41549,
+          "line": 41551,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21263,8 +21263,8 @@
         "source_location": {
           "heading": "F3-570 - Reply One-Line Attachments From The Wand Modules",
           "heading_level": 3,
-          "heading_line": 41641,
-          "line": 41643,
+          "heading_line": 41643,
+          "line": 41645,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21274,8 +21274,8 @@
         "source_location": {
           "heading": "F3-571 - Back Seat Driver Advisor Note Placement",
           "heading_level": 3,
-          "heading_line": 41705,
-          "line": 41707,
+          "heading_line": 41707,
+          "line": 41709,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21285,8 +21285,8 @@
         "source_location": {
           "heading": "F3-572 - Dual-Copy Checklist For Expert And ELI5 Authored Copy",
           "heading_level": 3,
-          "heading_line": 41773,
-          "line": 41775,
+          "heading_line": 41775,
+          "line": 41777,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21296,8 +21296,8 @@
         "source_location": {
           "heading": "F3-573 - Schedule Message And Build At Sheets",
           "heading_level": 3,
-          "heading_line": 41834,
-          "line": 41836,
+          "heading_line": 41836,
+          "line": 41838,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21307,8 +21307,8 @@
         "source_location": {
           "heading": "F3-574 - Revert Confirm Sheet And Memory Chat Traces",
           "heading_level": 3,
-          "heading_line": 41900,
-          "line": 41902,
+          "heading_line": 41902,
+          "line": 41904,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21318,8 +21318,8 @@
         "source_location": {
           "heading": "F3-575 - Chat Header Title States",
           "heading_level": 3,
-          "heading_line": 41963,
-          "line": 41965,
+          "heading_line": 41965,
+          "line": 41967,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21329,8 +21329,8 @@
         "source_location": {
           "heading": "F3-576 - Additive Correction v4 Wording For The Wand Module Surfaces",
           "heading_level": 3,
-          "heading_line": 42019,
-          "line": 42021,
+          "heading_line": 42021,
+          "line": 42023,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21340,8 +21340,8 @@
         "source_location": {
           "heading": "F3-577 - Wand Rows For Back Seat Driver And Revert",
           "heading_level": 3,
-          "heading_line": 42078,
-          "line": 42080,
+          "heading_line": 42080,
+          "line": 42082,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21351,8 +21351,8 @@
         "source_location": {
           "heading": "F3-578 - Wand Multi-Agent Sidecar Gains Crew Auto Settings",
           "heading_level": 3,
-          "heading_line": 42128,
-          "line": 42130,
+          "heading_line": 42130,
+          "line": 42132,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21362,8 +21362,8 @@
         "source_location": {
           "heading": "F3-579 - Teach Sheet And Your Rules Document",
           "heading_level": 3,
-          "heading_line": 42207,
-          "line": 42209,
+          "heading_line": 42209,
+          "line": 42211,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21373,8 +21373,8 @@
         "source_location": {
           "heading": "F3-580 - Compact Activity Detail For Collaboration Runs And Back Seat Driver Context",
           "heading_level": 3,
-          "heading_line": 42292,
-          "line": 42294,
+          "heading_line": 42294,
+          "line": 42296,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21384,8 +21384,8 @@
         "source_location": {
           "heading": "F3-581 - ELI5 Sheet Quick Dot Reply Tick And Explain This Reply Simply",
           "heading_level": 3,
-          "heading_line": 42363,
-          "line": 42365,
+          "heading_line": 42365,
+          "line": 42367,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21395,8 +21395,8 @@
         "source_location": {
           "heading": "F3-582 — Skia Renderer Extensions",
           "heading_level": 3,
-          "heading_line": 42444,
-          "line": 42446,
+          "heading_line": 42446,
+          "line": 42448,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21406,8 +21406,8 @@
         "source_location": {
           "heading": "F3-583 — Leptos Web Client",
           "heading_level": 3,
-          "heading_line": 42522,
-          "line": 42524,
+          "heading_line": 42524,
+          "line": 42526,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21417,8 +21417,8 @@
         "source_location": {
           "heading": "F3-584 — Assistant Chat Neon Icon Grammar",
           "heading_level": 3,
-          "heading_line": 42630,
-          "line": 42632,
+          "heading_line": 42632,
+          "line": 42634,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21428,8 +21428,8 @@
         "source_location": {
           "heading": "F3-585 — Status Set And Status At A Glance",
           "heading_level": 3,
-          "heading_line": 42726,
-          "line": 42728,
+          "heading_line": 42728,
+          "line": 42730,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21439,8 +21439,8 @@
         "source_location": {
           "heading": "F3-586 — Working Activity Dark Disc",
           "heading_level": 3,
-          "heading_line": 42796,
-          "line": 42798,
+          "heading_line": 42798,
+          "line": 42800,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21450,8 +21450,8 @@
         "source_location": {
           "heading": "F3-587 — Composer Send And Stop Solid Living Control",
           "heading_level": 3,
-          "heading_line": 42853,
-          "line": 42855,
+          "heading_line": 42855,
+          "line": 42857,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21461,8 +21461,8 @@
         "source_location": {
           "heading": "F3-588 — Wand And Fast Mode Bolt Glyphs",
           "heading_level": 3,
-          "heading_line": 42924,
-          "line": 42926,
+          "heading_line": 42926,
+          "line": 42928,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21472,8 +21472,8 @@
         "source_location": {
           "heading": "F3-589 — Assistant Chat Under NieR Mode And Scene Changes",
           "heading_level": 3,
-          "heading_line": 42998,
-          "line": 43000,
+          "heading_line": 43000,
+          "line": 43002,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21483,8 +21483,8 @@
         "source_location": {
           "heading": "F3-590 — Chat Hover Labels Wait For Intent And Activity Previews Dwell",
           "heading_level": 3,
-          "heading_line": 43081,
-          "line": 43083,
+          "heading_line": 43083,
+          "line": 43085,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21494,8 +21494,8 @@
         "source_location": {
           "heading": "F3-591 — Opening More Keeps The Message Chrome On Its Row",
           "heading_level": 3,
-          "heading_line": 43160,
-          "line": 43162,
+          "heading_line": 43162,
+          "line": 43164,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21505,8 +21505,8 @@
         "source_location": {
           "heading": "F3-592 — Setup Sheet Step Tiles, A Readable In Your Chat Preview, And The Send Time Track",
           "heading_level": 3,
-          "heading_line": 43212,
-          "line": 43214,
+          "heading_line": 43214,
+          "line": 43216,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21516,8 +21516,8 @@
         "source_location": {
           "heading": "F3-593 — Goal, To-Dos And Subagents In Activity Detail",
           "heading_level": 3,
-          "heading_line": 43280,
-          "line": 43282,
+          "heading_line": 43282,
+          "line": 43284,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21527,8 +21527,8 @@
         "source_location": {
           "heading": "F3-594 — Agents Are Puppets",
           "heading_level": 3,
-          "heading_line": 43387,
-          "line": 43389,
+          "heading_line": 43389,
+          "line": 43391,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21538,8 +21538,8 @@
         "source_location": {
           "heading": "F3-595 — Cast Plates In Sheets And Run Views",
           "heading_level": 3,
-          "heading_line": 43502,
-          "line": 43504,
+          "heading_line": 43504,
+          "line": 43506,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21549,8 +21549,8 @@
         "source_location": {
           "heading": "F3-596 — The Ask Card's Look",
           "heading_level": 3,
-          "heading_line": 43625,
-          "line": 43627,
+          "heading_line": 43627,
+          "line": 43629,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21560,8 +21560,8 @@
         "source_location": {
           "heading": "F3-597 — The Assistant Chat Under The Retro Themes",
           "heading_level": 3,
-          "heading_line": 43689,
-          "line": 43691,
+          "heading_line": 43691,
+          "line": 43693,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21571,8 +21571,8 @@
         "source_location": {
           "heading": "F3-598 — NieR Mode In Product Onboarding And The Guided Tour",
           "heading_level": 3,
-          "heading_line": 43778,
-          "line": 43780,
+          "heading_line": 43780,
+          "line": 43782,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21582,8 +21582,8 @@
         "source_location": {
           "heading": "F3-599 — Onboarding And Guided Tour Sound Cues In Notifications And Sounds",
           "heading_level": 3,
-          "heading_line": 43911,
-          "line": 43913,
+          "heading_line": 43913,
+          "line": 43915,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21593,8 +21593,8 @@
         "source_location": {
           "heading": "F3-600 — The Hero Moments In The Five Theme Families (Q22)",
           "heading_level": 3,
-          "heading_line": 44505,
-          "line": 44507,
+          "heading_line": 44507,
+          "line": 44509,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21604,8 +21604,8 @@
         "source_location": {
           "heading": "F3-601 — A Cast Plate Keeps A Drawing At Every Team Size",
           "heading_level": 3,
-          "heading_line": 44084,
-          "line": 44086,
+          "heading_line": 44086,
+          "line": 44088,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21615,8 +21615,8 @@
         "source_location": {
           "heading": "F3-602 — A Run Card's Track Wraps Down And Shows Every Chat Room Round",
           "heading_level": 3,
-          "heading_line": 44161,
-          "line": 44163,
+          "heading_line": 44163,
+          "line": 44165,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21626,8 +21626,8 @@
         "source_location": {
           "heading": "F3-606 — The Transcript Plan Card's Status Zone And One Action Row",
           "heading_level": 3,
-          "heading_line": 44222,
-          "line": 44224,
+          "heading_line": 44224,
+          "line": 44226,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21637,8 +21637,8 @@
         "source_location": {
           "heading": "F3-607 — The Plan Card's Schedule Line Layout",
           "heading_level": 3,
-          "heading_line": 44296,
-          "line": 44298,
+          "heading_line": 44298,
+          "line": 44300,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21648,8 +21648,8 @@
         "source_location": {
           "heading": "F3-609 — The Ask Card Fits Long Answers",
           "heading_level": 3,
-          "heading_line": 44013,
-          "line": 44015,
+          "heading_line": 44015,
+          "line": 44017,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21659,8 +21659,8 @@
         "source_location": {
           "heading": "F3-612 — The Assistant Chat Paints The Stored Look From Its First Frame",
           "heading_level": 3,
-          "heading_line": 44633,
-          "line": 44635,
+          "heading_line": 44635,
+          "line": 44637,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21670,8 +21670,8 @@
         "source_location": {
           "heading": "F3-616 — Activity Detail Tabs, Collaboration Domain Tones And The Round's Last Polish",
           "heading_level": 3,
-          "heading_line": 44364,
-          "line": 44366,
+          "heading_line": 44366,
+          "line": 44368,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21681,8 +21681,8 @@
         "source_location": {
           "heading": "F3-617 — Technical Details Remains Only On A Setup Sheet's Advanced Page",
           "heading_level": 3,
-          "heading_line": 44429,
-          "line": 44431,
+          "heading_line": 44431,
+          "line": 44433,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21692,8 +21692,8 @@
         "source_location": {
           "heading": "F3-618 — The Left Rail's Geometry, Shelves And Type",
           "heading_level": 3,
-          "heading_line": 44693,
-          "line": 44695,
+          "heading_line": 44695,
+          "line": 44697,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21703,8 +21703,8 @@
         "source_location": {
           "heading": "F3-619 — Rail Statuses Are A Glyph And A Word, Counts Are Plain Numbers",
           "heading_level": 3,
-          "heading_line": 44774,
-          "line": 44776,
+          "heading_line": 44776,
+          "line": 44778,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21714,8 +21714,8 @@
         "source_location": {
           "heading": "F3-620 — Rail Text Fits By Layout, Never By Abbreviation",
           "heading_level": 3,
-          "heading_line": 44848,
-          "line": 44850,
+          "heading_line": 44850,
+          "line": 44852,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21725,8 +21725,8 @@
         "source_location": {
           "heading": "F3-621 — Rail Dropdowns Use The Chat Picker, And Rail Motion Follows The Theme Family",
           "heading_level": 3,
-          "heading_line": 44927,
-          "line": 44929,
+          "heading_line": 44929,
+          "line": 44931,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21736,8 +21736,8 @@
         "source_location": {
           "heading": "F3-622 — The Worktree Owner Dropdown And The Folding Publish Card",
           "heading_level": 3,
-          "heading_line": 45046,
-          "line": 45048,
+          "heading_line": 45048,
+          "line": 45050,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21747,8 +21747,8 @@
         "source_location": {
           "heading": "F3-623 — The Jujutsu Tab Strip, The Engine Switch And The Panel Frame",
           "heading_level": 3,
-          "heading_line": 45168,
-          "line": 45170,
+          "heading_line": 45170,
+          "line": 45172,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21758,8 +21758,8 @@
         "source_location": {
           "heading": "F3-624 — The Five Jujutsu Views",
           "heading_level": 3,
-          "heading_line": 45255,
-          "line": 45257,
+          "heading_line": 45257,
+          "line": 45259,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21769,8 +21769,8 @@
         "source_location": {
           "heading": "F3-625 — The Activity Bar's More Tray In The Polish Design",
           "heading_level": 3,
-          "heading_line": 45099,
-          "line": 45101,
+          "heading_line": 45101,
+          "line": 45103,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21780,8 +21780,8 @@
         "source_location": {
           "heading": "F3-628 — The Redesigned Usage Page's Presentation",
           "heading_level": 3,
-          "heading_line": 45354,
-          "line": 45356,
+          "heading_line": 45356,
+          "line": 45358,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21791,8 +21791,8 @@
         "source_location": {
           "heading": "F3-630 — The Universal Panel Model And Its Layout",
           "heading_level": 3,
-          "heading_line": 45736,
-          "line": 45738,
+          "heading_line": 45738,
+          "line": 45740,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21802,8 +21802,8 @@
         "source_location": {
           "heading": "F3-631 — One Tab Strip For Every Panel",
           "heading_level": 3,
-          "heading_line": 45883,
-          "line": 45885,
+          "heading_line": 45885,
+          "line": 45887,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21813,8 +21813,8 @@
         "source_location": {
           "heading": "F3-632 — The \"+\" Menu And The Empty Panel",
           "heading_level": 3,
-          "heading_line": 46062,
-          "line": 46064,
+          "heading_line": 46064,
+          "line": 46066,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21824,8 +21824,8 @@
         "source_location": {
           "heading": "F3-633 — The \"+N\" List Of Hidden Tabs",
           "heading_level": 3,
-          "heading_line": 46256,
-          "line": 46258,
+          "heading_line": 46258,
+          "line": 46260,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21835,8 +21835,8 @@
         "source_location": {
           "heading": "F3-634 — Opening Things In Panels",
           "heading_level": 3,
-          "heading_line": 46337,
-          "line": 46339,
+          "heading_line": 46339,
+          "line": 46341,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21846,8 +21846,8 @@
         "source_location": {
           "heading": "F3-635 — Tab Kinds, The Host Contract And The Keys",
           "heading_level": 3,
-          "heading_line": 46459,
-          "line": 46461,
+          "heading_line": 46461,
+          "line": 46463,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21857,8 +21857,8 @@
         "source_location": {
           "heading": "F3-636 — Narrow Windows: The Centre-Width Ladder",
           "heading_level": 3,
-          "heading_line": 46824,
-          "line": 46826,
+          "heading_line": 46826,
+          "line": 46828,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21868,8 +21868,8 @@
         "source_location": {
           "heading": "F3-637 — The Chat Column",
           "heading_level": 3,
-          "heading_line": 46926,
-          "line": 46928,
+          "heading_line": 46928,
+          "line": 46930,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21879,8 +21879,8 @@
         "source_location": {
           "heading": "F3-638 — The Dashboard Tab",
           "heading_level": 3,
-          "heading_line": 47127,
-          "line": 47129,
+          "heading_line": 47129,
+          "line": 47131,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21890,8 +21890,8 @@
         "source_location": {
           "heading": "F3-639 — The Code Editor Tab",
           "heading_level": 3,
-          "heading_line": 47251,
-          "line": 47253,
+          "heading_line": 47253,
+          "line": 47255,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21901,8 +21901,8 @@
         "source_location": {
           "heading": "F3-640 — The Terminal Tab's Chrome",
           "heading_level": 3,
-          "heading_line": 47754,
-          "line": 47756,
+          "heading_line": 47756,
+          "line": 47758,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21912,8 +21912,8 @@
         "source_location": {
           "heading": "F3-641 — What The Terminal Helps You Do",
           "heading_level": 3,
-          "heading_line": 47961,
-          "line": 47963,
+          "heading_line": 47963,
+          "line": 47965,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21923,8 +21923,8 @@
         "source_location": {
           "heading": "F3-642 — The Terminal's Appearance",
           "heading_level": 3,
-          "heading_line": 48097,
-          "line": 48099,
+          "heading_line": 48099,
+          "line": 48101,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21934,8 +21934,8 @@
         "source_location": {
           "heading": "F3-643 — Terminal Effects",
           "heading_level": 3,
-          "heading_line": 48261,
-          "line": 48263,
+          "heading_line": 48263,
+          "line": 48265,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21945,8 +21945,8 @@
         "source_location": {
           "heading": "F3-644 — The Editor's And The Terminal's Faces",
           "heading_level": 3,
-          "heading_line": 48479,
-          "line": 48481,
+          "heading_line": 48481,
+          "line": 48483,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21956,8 +21956,8 @@
         "source_location": {
           "heading": "F3-645 — Images In The Terminal",
           "heading_level": 3,
-          "heading_line": 48626,
-          "line": 48628,
+          "heading_line": 48628,
+          "line": 48630,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21967,8 +21967,8 @@
         "source_location": {
           "heading": "F3-646 — Agents And People In One Terminal",
           "heading_level": 3,
-          "heading_line": 48716,
-          "line": 48718,
+          "heading_line": 48718,
+          "line": 48720,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21978,8 +21978,8 @@
         "source_location": {
           "heading": "F3-647 — Panels And Tabs In Every Look",
           "heading_level": 3,
-          "heading_line": 47423,
-          "line": 47425,
+          "heading_line": 47425,
+          "line": 47427,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -21989,8 +21989,8 @@
         "source_location": {
           "heading": "F3-648 — No Side Stripes, No Emoji, No Pills: Presentation",
           "heading_level": 3,
-          "heading_line": 47595,
-          "line": 47597,
+          "heading_line": 47597,
+          "line": 47599,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22000,8 +22000,8 @@
         "source_location": {
           "heading": "F3-650 - The Editor And Terminal Customize Screens",
           "heading_level": 3,
-          "heading_line": 48828,
-          "line": 48830,
+          "heading_line": 48830,
+          "line": 48832,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22011,8 +22011,8 @@
         "source_location": {
           "heading": "F3-651 - Editor Appearance, Token Colors, Caret And Indentation",
           "heading_level": 3,
-          "heading_line": 48925,
-          "line": 48927,
+          "heading_line": 48927,
+          "line": 48929,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22022,8 +22022,8 @@
         "source_location": {
           "heading": "F3-652 - Liquid Glass Material And Motion",
           "heading_level": 3,
-          "heading_line": 48993,
-          "line": 48995,
+          "heading_line": 48995,
+          "line": 48997,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22033,8 +22033,8 @@
         "source_location": {
           "heading": "F3-653 - One Wallpaper Gallery For Every Look",
           "heading_level": 3,
-          "heading_line": 49202,
-          "line": 49204,
+          "heading_line": 49204,
+          "line": 49206,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22044,8 +22044,8 @@
         "source_location": {
           "heading": "F3-654 - Settled Text Contrast",
           "heading_level": 3,
-          "heading_line": 49295,
-          "line": 49297,
+          "heading_line": 49297,
+          "line": 49299,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22055,8 +22055,8 @@
         "source_location": {
           "heading": "F3-655 - Planning Wizard And Orchestrator Match The Look",
           "heading_level": 3,
-          "heading_line": 49379,
-          "line": 49381,
+          "heading_line": 49381,
+          "line": 49383,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22066,8 +22066,8 @@
         "source_location": {
           "heading": "F3-656 - Onboarding Art And Glass Controls",
           "heading_level": 3,
-          "heading_line": 49463,
-          "line": 49465,
+          "heading_line": 49465,
+          "line": 49467,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22077,8 +22077,8 @@
         "source_location": {
           "heading": "F3-657 - Resize Feedback On Every Divider",
           "heading_level": 3,
-          "heading_line": 49532,
-          "line": 49534,
+          "heading_line": 49534,
+          "line": 49536,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22088,8 +22088,8 @@
         "source_location": {
           "heading": "F3-658 - Shared Glyph Vocabulary And Presentation",
           "heading_level": 3,
-          "heading_line": 49593,
-          "line": 49595,
+          "heading_line": 49595,
+          "line": 49597,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22099,8 +22099,8 @@
         "source_location": {
           "heading": "F3-659 - The 5.6 Pro Chat In The Home Column",
           "heading_level": 3,
-          "heading_line": 49718,
-          "line": 49720,
+          "heading_line": 49720,
+          "line": 49722,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22110,8 +22110,8 @@
         "source_location": {
           "heading": "F3-660 - Pip Brand And Shared Drawing Kit",
           "heading_level": 3,
-          "heading_line": 49788,
-          "line": 49790,
+          "heading_line": 49790,
+          "line": 49792,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22121,8 +22121,8 @@
         "source_location": {
           "heading": "F3-661 - Project Box A And Same Frame Selection",
           "heading_level": 3,
-          "heading_line": 49924,
-          "line": 49926,
+          "heading_line": 49926,
+          "line": 49928,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22132,8 +22132,8 @@
         "source_location": {
           "heading": "F3-662 - One System Loading Indicator",
           "heading_level": 3,
-          "heading_line": 49989,
-          "line": 49991,
+          "heading_line": 49991,
+          "line": 49993,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22143,8 +22143,8 @@
         "source_location": {
           "heading": "F3-663 - Full Onboarding With Pip",
           "heading_level": 3,
-          "heading_line": 50051,
-          "line": 50053,
+          "heading_line": 50053,
+          "line": 50055,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22154,8 +22154,8 @@
         "source_location": {
           "heading": "F3-664 - Agents Processes And Resources Panel",
           "heading_level": 3,
-          "heading_line": 50245,
-          "line": 50247,
+          "heading_line": 50247,
+          "line": 50249,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22165,8 +22165,8 @@
         "source_location": {
           "heading": "F3-665 - Quit While Work Runs",
           "heading_level": 3,
-          "heading_line": 50313,
-          "line": 50315,
+          "heading_line": 50315,
+          "line": 50317,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22176,8 +22176,8 @@
         "source_location": {
           "heading": "F3-666 - The Record Inspector",
           "heading_level": 3,
-          "heading_line": 50372,
-          "line": 50374,
+          "heading_line": 50374,
+          "line": 50376,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22187,8 +22187,8 @@
         "source_location": {
           "heading": "F3-667 - Chat Opens From Render Pages And Loads Older",
           "heading_level": 3,
-          "heading_line": 50429,
-          "line": 50431,
+          "heading_line": 50431,
+          "line": 50433,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22198,8 +22198,8 @@
         "source_location": {
           "heading": "F3-668 - Split Projects Library And Project Details",
           "heading_level": 3,
-          "heading_line": 50485,
-          "line": 50487,
+          "heading_line": 50487,
+          "line": 50489,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22209,8 +22209,8 @@
         "source_location": {
           "heading": "F3-669 - One New Project Guided Surface",
           "heading_level": 3,
-          "heading_line": 50551,
-          "line": 50553,
+          "heading_line": 50553,
+          "line": 50555,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22220,8 +22220,8 @@
         "source_location": {
           "heading": "F3-670 - Settings Levels Rows Details And Managers",
           "heading_level": 3,
-          "heading_line": 50633,
-          "line": 50635,
+          "heading_line": 50635,
+          "line": 50637,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22231,8 +22231,8 @@
         "source_location": {
           "heading": "F3-671 - No Project Chat Coverage Conversion And Undo",
           "heading_level": 3,
-          "heading_line": 50716,
-          "line": 50718,
+          "heading_line": 50718,
+          "line": 50720,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22242,8 +22242,8 @@
         "source_location": {
           "heading": "F3-672 - Application Goal Crew Activity And Shared Work",
           "heading_level": 3,
-          "heading_line": 50812,
-          "line": 50814,
+          "heading_line": 50814,
+          "line": 50816,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22253,8 +22253,8 @@
         "source_location": {
           "heading": "F3-673 - Build Grant Review Targets Stop And Undo",
           "heading_level": 3,
-          "heading_line": 50879,
-          "line": 50881,
+          "heading_line": 50881,
+          "line": 50883,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22264,8 +22264,8 @@
         "source_location": {
           "heading": "F3-674 - App Plan Deep Plan Scheduled Tasks And Pause",
           "heading_level": 3,
-          "heading_line": 50943,
-          "line": 50945,
+          "heading_line": 50945,
+          "line": 50947,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22275,8 +22275,8 @@
         "source_location": {
           "heading": "F3-700 - alert.acknowledged event boundary",
           "heading_level": 3,
-          "heading_line": 52704,
-          "line": 52706,
+          "heading_line": 52706,
+          "line": 52708,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22286,8 +22286,8 @@
         "source_location": {
           "heading": "F3-701 - alert.dismissed event boundary",
           "heading_level": 3,
-          "heading_line": 52745,
-          "line": 52747,
+          "heading_line": 52747,
+          "line": 52749,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22297,8 +22297,8 @@
         "source_location": {
           "heading": "F3-702 - alert.rule_muted event boundary",
           "heading_level": 3,
-          "heading_line": 52786,
-          "line": 52788,
+          "heading_line": 52788,
+          "line": 52790,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22308,8 +22308,8 @@
         "source_location": {
           "heading": "F3-703 - alert.snoozed event boundary",
           "heading_level": 3,
-          "heading_line": 52827,
-          "line": 52829,
+          "heading_line": 52829,
+          "line": 52831,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22319,8 +22319,8 @@
         "source_location": {
           "heading": "F3-704 - panel.redocked chat-only current action boundary",
           "heading_level": 3,
-          "heading_line": 52868,
-          "line": 52870,
+          "heading_line": 52870,
+          "line": 52872,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22330,8 +22330,8 @@
         "source_location": {
           "heading": "F3-705 - panel.undocked chat-only current action boundary",
           "heading_level": 3,
-          "heading_line": 52916,
-          "line": 52918,
+          "heading_line": 52918,
+          "line": 52920,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22341,8 +22341,8 @@
         "source_location": {
           "heading": "F3-706 - bundle.note_created Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 52964,
-          "line": 52966,
+          "heading_line": 52966,
+          "line": 52968,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22352,8 +22352,8 @@
         "source_location": {
           "heading": "F3-707 - bundle.note_status_changed Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 53224,
-          "line": 53226,
+          "heading_line": 53226,
+          "line": 53228,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22363,8 +22363,8 @@
         "source_location": {
           "heading": "F3-708 - bundle.annotation_state_changed Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 53485,
-          "line": 53487,
+          "heading_line": 53487,
+          "line": 53489,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22374,8 +22374,8 @@
         "source_location": {
           "heading": "F3-709 - concern.assigned Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 53737,
-          "line": 53739,
+          "heading_line": 53739,
+          "line": 53741,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22385,8 +22385,8 @@
         "source_location": {
           "heading": "F3-710 - concern.evidence_linked Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 54007,
-          "line": 54009,
+          "heading_line": 54009,
+          "line": 54011,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22396,8 +22396,8 @@
         "source_location": {
           "heading": "F3-711 - concern.promoted Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 54268,
-          "line": 54270,
+          "heading_line": 54270,
+          "line": 54272,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22407,8 +22407,8 @@
         "source_location": {
           "heading": "F3-712 - concern.reopened Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 54532,
-          "line": 54534,
+          "heading_line": 54534,
+          "line": 54536,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22418,8 +22418,8 @@
         "source_location": {
           "heading": "F3-713 - concern.resolved Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 54793,
-          "line": 54795,
+          "heading_line": 54795,
+          "line": 54797,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22429,8 +22429,8 @@
         "source_location": {
           "heading": "F3-714 - concern.updated Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 55065,
-          "line": 55067,
+          "heading_line": 55067,
+          "line": 55069,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22440,8 +22440,8 @@
         "source_location": {
           "heading": "F3-716 - Search Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 51013,
-          "line": 51015,
+          "heading_line": 51015,
+          "line": 51017,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22451,8 +22451,8 @@
         "source_location": {
           "heading": "F3-717 - Notifications And Sounds Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 51579,
-          "line": 51581,
+          "heading_line": 51581,
+          "line": 51583,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22462,8 +22462,8 @@
         "source_location": {
           "heading": "F3-718 - Teacher Guided GUI Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 52273,
-          "line": 52275,
+          "heading_line": 52275,
+          "line": 52277,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -48151,13 +48151,13 @@
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "b8041dc880cfe77f829d7230a039ee432f99b4a635509a90ca1a497bed38b360",
+        "expected": "a8d1a9f808e1db8ee59d843b8300fcee5c8e642a5de6af555b386a817a91a6f4",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
         "actual": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
         "error": "pnc019_source_hash_stale",
-        "expected": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1",
+        "expected": "a1d16054ecc4311d547b9111c13a92c1475e7dafe9aab05cd4b42e48f1ad067d",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
@@ -48267,7 +48267,7 @@
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "7e88ded219b4508f1d2a93559b33e62edc6559708dbed888b7fa71fd37c43eba"
+        "recomputed_sha256": "38e34e9238f905f4325131159c08eff30cf1e0dbe18b9ce59fcaa0d304714659"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

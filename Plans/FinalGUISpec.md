@@ -40157,7 +40157,9 @@ acceptance_criteria:
 - Cards appear only in the decision cards panel tab, never in the chat transcript. The panel shows an overview of
   every waiting card and exactly one detailed card for response at a time; the owner picks it from the overview, with
   no fixed order, and the overview itself is not an answerable card. An agent may switch the panel to a card and point
-  at it, and never answers. The full artifact still exposes every item and recorded disposition through
+  at it, shown as a text label, and never answers; PWIZ-133's draft panel defaults keep an answered card detailed,
+  keep the owner's unsent edit through a switch and mark an arriving Ask a question reply in the overview, and nothing
+  is answered, selected or moved out of focus silently. The full artifact still exposes every item and recorded disposition through
   cmd.nav.open_subject at any point, without changing or submitting the detailed card. Completed items remain
   reviewable without being asked again.
 - The four responses are exactly Approve, Deny, Deny with changes and Ask a question. An option that changes the plan
