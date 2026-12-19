@@ -22,7 +22,6 @@ import copy
 import hashlib
 import importlib
 import json
-import os
 import sys
 from contextlib import contextmanager
 from pathlib import Path
@@ -30,6 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from blake3 import blake3  # noqa: E402
+from pm_w3h_payload_edition import BOUND  # noqa: E402
 from jsonschema import Draft202012Validator  # noqa: E402
 from referencing import Registry, Resource  # noqa: E402
 from referencing.exceptions import Unresolvable  # noqa: E402
@@ -76,8 +76,7 @@ def _read(path):
 
 ENVELOPE = _read('Plans/event_record.schema.json')
 RECEIPTS = _read('Plans/event_append_receipt_contracts.schema.json')
-PAYLOAD_EDITION_VARIABLE = 'PM_W3H_PAYLOAD_EDITION'
-BOUND_EDITIONS = dict(item.split('=', 1) for item in os.environ.get(PAYLOAD_EDITION_VARIABLE, '').split(',') if item)
+BOUND_EDITIONS = dict(BOUND)
 if not set(BOUND_EDITIONS) <= set(FAMILIES):
     raise ValueError('bound payload edition for a non-W3H family: ' + ', '.join(sorted(set(BOUND_EDITIONS) - set(FAMILIES))))
 SCHEMA_PATHS = {f: BOUND_EDITIONS.get(f, FAMILY_ROWS[f]['payload_schema_ref'].split('#')[0]) for f in FAMILIES}
