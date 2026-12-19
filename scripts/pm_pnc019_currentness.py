@@ -1523,6 +1523,11 @@ def _depth_unfenced(raw: bytes) -> bytes:
 
 
 @lru_cache(maxsize=4096)
+def _depth_unwrapped(text: bytes) -> bytes:
+    return b" ".join(text.split())
+
+
+@lru_cache(maxsize=4096)
 def _depth_family_forms(event_type: str | None, family_id: str | None) -> tuple[bytes, ...]:
     forms = {
         variant.encode("utf-8").lower()
@@ -1577,7 +1582,7 @@ _DEPTH_GROUP_SCOPE = re.compile(
     + _DEPTH_EVENT_LIST + rb")\."
 )
 _DEPTH_GROUP_EXCEPTIONS = re.compile(
-    rb"(?m)^ *(?:\*\*[^*\r\n]+\*\*[ \t]+)?for every family except (" + _DEPTH_EVENT_LIST + rb"),"
+    rb"(?:\*\*[^*\r\n]+\*\*[ \t]+)?for every family except (" + _DEPTH_EVENT_LIST + rb"),"
 )
 _DEPTH_EXTERNAL_GROUP = re.compile(rb"\bfor the exact ([0-9]+) names in (Plans/[a-zA-Z0-9_/-]+\.json)\b")
 
@@ -1717,7 +1722,7 @@ class _DepthPlanWindows:
         window = self.raw[start:end]
         if quote not in window and not (normalized and b" ".join(quote.split()) in b" ".join(window.split())):
             return
-        exceptions = _DEPTH_GROUP_EXCEPTIONS.search(window.lower())
+        exceptions = _DEPTH_GROUP_EXCEPTIONS.search(_depth_unwrapped(window.lower()))
         index = bisect_right(self.heading_offsets, start) - 1
         if index < 0:
             return
@@ -2041,7 +2046,7 @@ class _DepthCitations:
             self.external_groups[key] = members
         members = self.external_groups[key]
         excepted = frozenset(
-            event.decode() for match in _DEPTH_GROUP_EXCEPTIONS.finditer(context.window.lower())
+            event.decode() for match in _DEPTH_GROUP_EXCEPTIONS.finditer(_depth_unwrapped(context.window.lower()))
             for event in re.findall(_DEPTH_QUOTED_EVENT, match[1])
         )
         return members - excepted if excepted <= members else frozenset()
