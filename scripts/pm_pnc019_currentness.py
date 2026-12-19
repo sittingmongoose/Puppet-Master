@@ -1507,17 +1507,21 @@ def _depth_unfenced(raw: bytes) -> bytes:
     out = bytearray(raw)
     fence = None
     opened = None
+    record = False
     for marker in _DEPTH_MD_MARKER.finditer(raw):
         if not marker[3]:
             continue
         if fence is None:
             fence = marker[3]
             opened = marker.start()
+            record = _DEPTH_UNIT_ID.match(raw, opened) is not None
         elif marker[3].startswith(fence) and not marker[4].strip():
-            out[opened:marker.end()] = b" " * (marker.end() - opened)
+            if not record:
+                out[opened:marker.end()] = b" " * (marker.end() - opened)
             fence = None
             opened = None
-    if fence is not None and opened is not None:
+            record = False
+    if fence is not None and opened is not None and not record:
         out[opened:] = b" " * (len(raw) - opened)
     return bytes(out)
 
