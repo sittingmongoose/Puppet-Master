@@ -1522,6 +1522,18 @@ def _depth_unfenced(raw: bytes) -> bytes:
     return bytes(out)
 
 
+def _depth_group_declaration(enclosure: bytes) -> tuple[str, re.Match[bytes]] | None:
+    unenclosed = _depth_unfenced(enclosure)
+    for kind, pattern in (
+        ("manifest", _DEPTH_EXTERNAL_GROUP),
+        ("owner_ranges", _DEPTH_NUMBERED_GROUP),
+        ("fixture", _DEPTH_FIXTURE_GROUP),
+    ):
+        if declaration := pattern.search(unenclosed):
+            return kind, declaration
+    return None
+
+
 @lru_cache(maxsize=4096)
 def _depth_unwrapped(text: bytes) -> bytes:
     return b" ".join(text.split())
@@ -1710,7 +1722,10 @@ class _DepthPlanWindows:
                     title = self.headings[index][2].strip().lower()
                     if self.headings[unit][2].strip().lower().endswith(b" - " + title):
                         compiled = self.units[unit]
-            self.legacy_units[index] = stop, self.raw[start:stop], compiled
+            enclosure = self.raw[start:stop]
+            if compiled is not None and _depth_group_declaration(enclosure) is not None:
+                compiled = None
+            self.legacy_units[index] = stop, enclosure, compiled
         return self.legacy_units[index]
 
     def contexts(
@@ -2010,15 +2025,7 @@ class _DepthCitations:
 
     @staticmethod
     def group_declaration(enclosure: bytes) -> tuple[str, re.Match[bytes]] | None:
-        unenclosed = _depth_unfenced(enclosure)
-        for kind, pattern in (
-            ("manifest", _DEPTH_EXTERNAL_GROUP),
-            ("owner_ranges", _DEPTH_NUMBERED_GROUP),
-            ("fixture", _DEPTH_FIXTURE_GROUP),
-        ):
-            if declaration := pattern.search(unenclosed):
-                return kind, declaration
-        return None
+        return _depth_group_declaration(enclosure)
 
     def external_group_members(
         self, context: _DepthPlanContext, declaration: tuple[str, re.Match[bytes]],
