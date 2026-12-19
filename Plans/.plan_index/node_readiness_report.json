@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3401,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-19T23:29:27Z",
+  "generated_at_utc": "2026-12-19T23:48:38Z",
   "gui_related_units": {
     "count": 3970,
     "units": [
@@ -33968,8 +33968,8 @@
         "source_location": {
           "heading": "SCA-017 - Silence Is Never An Answer",
           "heading_level": 3,
-          "heading_line": 740,
-          "line": 742,
+          "heading_line": 743,
+          "line": 745,
           "path": "Plans/Scout_Competitive_Analysis.md"
         }
       },
@@ -33979,8 +33979,8 @@
         "source_location": {
           "heading": "SCA-018 - Answers Arrive Through The Typed Decision Cards Panel",
           "heading_level": 3,
-          "heading_line": 782,
-          "line": 784,
+          "heading_line": 785,
+          "line": 787,
           "path": "Plans/Scout_Competitive_Analysis.md"
         }
       },
@@ -48151,7 +48151,7 @@
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "8a79daae5243de47ba8b101183376cd4070489493257c85c6a6df293f9f92c5f",
+        "expected": "ed9114f18cd47b5eb344df275932a7b9413b3a3785b05bf48b817a20fbd30f1d",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
@@ -48267,7 +48267,7 @@
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "62702a7b337c6310ea59aeb7cf6f8a3f102d93fdbaad11520d21c06cf6197637"
+        "recomputed_sha256": "855bb4d1ea75af93bf676af8a84e4bbc86e418aadb2be0f1342b5304ca4fe2c3"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

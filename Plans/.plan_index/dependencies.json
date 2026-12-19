@@ -168607,7 +168607,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-19T23:27:49Z",
+  "generated_at_utc": "2026-12-19T23:46:58Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -298533,8 +298533,8 @@
       "source_location": {
         "heading": "SCA-014 - Must-Ask Labels",
         "heading_level": 3,
-        "heading_line": 612,
-        "line": 614,
+        "heading_line": 614,
+        "line": 616,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298550,8 +298550,8 @@
       "source_location": {
         "heading": "SCA-015 - The Must-Ask Cap And The Hard-Card Guard",
         "heading_level": 3,
-        "heading_line": 651,
-        "line": 653,
+        "heading_line": 653,
+        "line": 655,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298567,8 +298567,8 @@
       "source_location": {
         "heading": "SCA-016 - No Digest",
         "heading_level": 3,
-        "heading_line": 703,
-        "line": 705,
+        "heading_line": 706,
+        "line": 708,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298584,8 +298584,8 @@
       "source_location": {
         "heading": "SCA-017 - Silence Is Never An Answer",
         "heading_level": 3,
-        "heading_line": 740,
-        "line": 742,
+        "heading_line": 743,
+        "line": 745,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298601,8 +298601,8 @@
       "source_location": {
         "heading": "SCA-018 - Answers Arrive Through The Typed Decision Cards Panel",
         "heading_level": 3,
-        "heading_line": 782,
-        "line": 784,
+        "heading_line": 785,
+        "line": 787,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298618,8 +298618,8 @@
       "source_location": {
         "heading": "SCA-019 - The Per-Plan Decision Record",
         "heading_level": 3,
-        "heading_line": 822,
-        "line": 824,
+        "heading_line": 825,
+        "line": 827,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298635,8 +298635,8 @@
       "source_location": {
         "heading": "SCA-020 - Asked, Disposition And What WorkNode Creation Reads",
         "heading_level": 3,
-        "heading_line": 864,
-        "line": 866,
+        "heading_line": 867,
+        "line": 869,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298652,8 +298652,8 @@
       "source_location": {
         "heading": "SCA-021 - Two Tiers, Model-Agnostic, Configured Effort Kept",
         "heading_level": 3,
-        "heading_line": 905,
-        "line": 907,
+        "heading_line": 908,
+        "line": 910,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298669,8 +298669,8 @@
       "source_location": {
         "heading": "SCA-022 - Judges Exist Only In Tests",
         "heading_level": 3,
-        "heading_line": 947,
-        "line": 949,
+        "heading_line": 950,
+        "line": 952,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298686,8 +298686,8 @@
       "source_location": {
         "heading": "SCA-023 - No Reading Caps That Starve Coverage",
         "heading_level": 3,
-        "heading_line": 985,
-        "line": 987,
+        "heading_line": 988,
+        "line": 990,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298703,8 +298703,8 @@
       "source_location": {
         "heading": "SCA-024 - What Scout Measures And What Stops It",
         "heading_level": 3,
-        "heading_line": 1022,
-        "line": 1024,
+        "heading_line": 1025,
+        "line": 1027,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298720,8 +298720,8 @@
       "source_location": {
         "heading": "SCA-025 - Tunable Parameters Owned By Scout's Experiments",
         "heading_level": 3,
-        "heading_line": 1068,
-        "line": 1070,
+        "heading_line": 1071,
+        "line": 1073,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",

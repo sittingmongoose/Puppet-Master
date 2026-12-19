@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6450-L6603
+Source lines: L6450-L6604
 
-Source SHA256: `8a79daae5243de47ba8b101183376cd4070489493257c85c6a6df293f9f92c5f`
+Source SHA256: `ed9114f18cd47b5eb344df275932a7b9413b3a3785b05bf48b817a20fbd30f1d`
 
 ---
 
@@ -78,12 +78,13 @@ canonical_text: >-
   or the end of a session answers nothing, and no agent answers a card on the owner's behalf.
 
   Which cards are asked is the producing owner's rule. For Scout, Plans/Scout_Competitive_Analysis.md#SCA-015 asks
-  every hard card, except one that Puppet Master's own plan conversion records before questions as a repeat or as
-  already settled, and up to 10 soft cards per plan or plan part, counted apart from the hard cards and from the shared
+  every hard card, except one the deck's preparation records before questions as already settled, with its exact
+  binding source, and up to 10 soft cards per plan or plan part, counted apart from the hard cards and from the shared
   question counter (QMAX, Plans/Assistant_Plan_Runtime.md#QMAX-021). For an ordinary plan, before any card of a Scout
   deck is asked, the Wizard's deck preparation records one explicit primary owning unit for each card whose cited
   units fall in more than one plan part, never the first unit listed by default; a soft card whose home it cannot
-  settle stays not asked, with that reason shown (SCA-015). A card that was not asked is recorded as not
+  settle stays not asked, with that reason shown, and it records each card that SCA-015's one preparation rule treats
+  as already settled, with its exact binding source (SCA-015). A card that was not asked is recorded as not
   asked. It is kept apart from a card that was asked and is still pending, it is never listed as waiting, and it is
   never applied as a change. It leaves the plan text it cites standing as the owner's stated intent, which that text
   is only where it states the intent explicitly and completely; its suggestion supplies no default, creates no answer
@@ -122,7 +123,7 @@ acceptance_criteria:
   - "Not asked and asked-but-pending are separate states, in the record and on screen. A not-asked card is never listed as waiting and never applied as a change; PWIZ-010 carries it as a context record, never as an unresolved item, and its suggestion supplies no default, creates no answer and clears no blocker."
   - "Genuinely missing intent in the text a card cites stays a required clarification under DP-032 that blocks Approve And Build and Start Run, whether or not the card was asked."
   - "At Approve And Build a hard card still pending blocks approval; a soft card still pending does not block it, is never applied, leaves the plan text it cites standing and stays visible as pending in the panel and in the ApprovedPlanPack; nothing approves a card automatically."
-  - "For Scout, every hard card is asked, except one that Puppet Master's own plan conversion records before questions as a repeat or as already settled (SCA-015), and up to 10 soft cards per plan or plan part, counted apart from hard cards and from QMAX; for an ordinary plan the Wizard's deck preparation records each multi-part card's primary owning unit before questions, never by list order, and a soft card it cannot place stays not asked with its reason."
+  - "For Scout, every hard card is asked, except one the deck's preparation records before questions as already settled with its exact binding source (SCA-015), and up to 10 soft cards per plan or plan part, counted apart from hard cards and from QMAX; for an ordinary plan the Wizard's deck preparation records each multi-part card's primary owning unit before questions, never by list order, a soft card it cannot place stays not asked with its reason, and it records settled cards under SCA-015's one preparation rule."
   - "Each answer is recorded in SP-258's existing disposition set, with the card version, every offered option, the chosen option or the exact text where given, how it was given and when. Not asked is never written as a disposition."
   - "No card content, suggested answer or evidence counts as a decision, and every model call that drafts a card is attributed under UF-090."
 validation_surfaces:

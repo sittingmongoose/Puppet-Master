@@ -7250,7 +7250,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64929,
+      "line_count": 64930,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1027,
       "plan_unit_ids": [
@@ -8493,7 +8493,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "4a38a39a810b838828137870e4109a7a7d6c4442fc6ebdc57f7abb89ee85713c",
+      "sha256": "583dde8228631d4b16d44792310855e371c7915a0b9b69f136280b55ae1e357a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1027
@@ -17478,7 +17478,7 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6603,
+      "line_count": 6604,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 56,
       "plan_unit_ids": [
@@ -17572,7 +17572,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "8a79daae5243de47ba8b101183376cd4070489493257c85c6a6df293f9f92c5f",
+      "sha256": "ed9114f18cd47b5eb344df275932a7b9413b3a3785b05bf48b817a20fbd30f1d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 55,
@@ -19953,7 +19953,7 @@
         "Plans/storage-plan.md",
         "Plans/usage-feature.md"
       ],
-      "line_count": 1286,
+      "line_count": 1289,
       "path": "Plans/Scout_Competitive_Analysis.md",
       "plan_unit_count": 25,
       "plan_unit_ids": [
@@ -20014,7 +20014,7 @@
         "unanswered_card_applied_as_change",
         "unmeasured_run_cost"
       ],
-      "sha256": "ec27d69e9b68122e90af0face786ec9e883afdfa73abf305cda2acbdf5ac6381",
+      "sha256": "58014c11c356a112882605d0f3217ed96a759918be356857b79b96656b13f211",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "draft": 25
@@ -25545,7 +25545,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-19T23:27:49Z",
+  "generated_at_utc": "2026-12-19T23:46:58Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
