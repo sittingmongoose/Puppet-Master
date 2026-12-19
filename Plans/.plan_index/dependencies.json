@@ -105089,6 +105089,11 @@
     {
       "edge_type": "depends_on",
       "from": "SCA-015",
+      "to": "DL-2624"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SCA-015",
       "to": "SCA-014"
     },
     {
@@ -162009,6 +162014,11 @@
     {
       "edge_type": "unblocks",
       "from": "DL-2624",
+      "to": "SCA-015"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2624",
       "to": "SCA-018"
     },
     {
@@ -168597,7 +168607,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-19T22:50:04Z",
+  "generated_at_utc": "2026-12-19T23:27:49Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -183212,8 +183222,8 @@
       "source_location": {
         "heading": "ATS-055 — Successful native source contract preservation and acceptance obligations (2026-09-20)",
         "heading_level": 2,
-        "heading_line": 5191,
-        "line": 5193,
+        "heading_line": 5189,
+        "line": 5191,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183229,8 +183239,8 @@
       "source_location": {
         "heading": "ATS-056 — Certified producer source validation and native proof separation (2026-09-21)",
         "heading_level": 2,
-        "heading_line": 5285,
-        "line": 5287,
+        "heading_line": 5283,
+        "line": 5285,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183246,8 +183256,8 @@
       "source_location": {
         "heading": "ATS-057 — Twelve complete source-to-native acceptance facets with truthful NOT_RUN boundaries (2026-09-21)",
         "heading_level": 2,
-        "heading_line": 5345,
-        "line": 5347,
+        "heading_line": 5343,
+        "line": 5345,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183263,8 +183273,8 @@
       "source_location": {
         "heading": "ATS-058 — Coordination event oracles for the seven agent families (DL-045, 2026-09-25)",
         "heading_level": 2,
-        "heading_line": 5480,
-        "line": 5537,
+        "heading_line": 5478,
+        "line": 5535,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183280,8 +183290,8 @@
       "source_location": {
         "heading": "Platform assurance and Apple-native proof — 2026-09-27",
         "heading_level": 2,
-        "heading_line": 5610,
-        "line": 5616,
+        "heading_line": 5608,
+        "line": 5614,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183297,8 +183307,8 @@
       "source_location": {
         "heading": "ATS-061 - Chat Presentation And Sound Acceptance Checks",
         "heading_level": 3,
-        "heading_line": 5654,
-        "line": 5656,
+        "heading_line": 5652,
+        "line": 5654,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183314,8 +183324,8 @@
       "source_location": {
         "heading": "ATS-062 - Collaborative Workflows Static Contract Family Registration",
         "heading_level": 3,
-        "heading_line": 5716,
-        "line": 5718,
+        "heading_line": 5714,
+        "line": 5716,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183331,8 +183341,8 @@
       "source_location": {
         "heading": "ATS-063 - Live Helper Text Acceptance Checks",
         "heading_level": 3,
-        "heading_line": 5819,
-        "line": 5821,
+        "heading_line": 5817,
+        "line": 5819,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183348,8 +183358,8 @@
       "source_location": {
         "heading": "ATS-064 - Pause All Automations Acceptance Checks",
         "heading_level": 3,
-        "heading_line": 5887,
-        "line": 5893,
+        "heading_line": 5885,
+        "line": 5891,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183365,8 +183375,8 @@
       "source_location": {
         "heading": "ATS-065 - ELI5 Resolution Forward-Only Switching And Explain This Reply Simply Checks",
         "heading_level": 3,
-        "heading_line": 5971,
-        "line": 5973,
+        "heading_line": 5969,
+        "line": 5971,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183382,8 +183392,8 @@
       "source_location": {
         "heading": "ATS-066 - Closure-Wave Command Identity And Wiring Checks",
         "heading_level": 3,
-        "heading_line": 6038,
-        "line": 6042,
+        "heading_line": 6036,
+        "line": 6040,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183399,8 +183409,8 @@
       "source_location": {
         "heading": "ATS-067 - GUI Test-Build Observability",
         "heading_level": 3,
-        "heading_line": 6109,
-        "line": 6111,
+        "heading_line": 6107,
+        "line": 6109,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183416,8 +183426,8 @@
       "source_location": {
         "heading": "ATS-075 - Home Panels Certification",
         "heading_level": 3,
-        "heading_line": 6181,
-        "line": 6183,
+        "heading_line": 6179,
+        "line": 6181,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183433,8 +183443,8 @@
       "source_location": {
         "heading": "ATS-076 - Terminal Tab Certification",
         "heading_level": 3,
-        "heading_line": 6394,
-        "line": 6396,
+        "heading_line": 6392,
+        "line": 6394,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183450,8 +183460,8 @@
       "source_location": {
         "heading": "ATS-077 - Appearance And Shell Acceptance",
         "heading_level": 3,
-        "heading_line": 6529,
-        "line": 6531,
+        "heading_line": 6527,
+        "line": 6529,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183467,8 +183477,8 @@
       "source_location": {
         "heading": "ATS-078 - Wonderer Passes And Grilling Confirmation Obligations",
         "heading_level": 3,
-        "heading_line": 6676,
-        "line": 6678,
+        "heading_line": 6674,
+        "line": 6676,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183484,8 +183494,8 @@
       "source_location": {
         "heading": "ATS-079 - Chat Room Automatic Rounds And Pause Boundary Obligations",
         "heading_level": 3,
-        "heading_line": 6798,
-        "line": 6800,
+        "heading_line": 6796,
+        "line": 6798,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183501,8 +183511,8 @@
       "source_location": {
         "heading": "ATS-080 - Settings Layering Copy Readiness And Model Selection Acceptance",
         "heading_level": 3,
-        "heading_line": 6878,
-        "line": 6880,
+        "heading_line": 6876,
+        "line": 6878,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183518,8 +183528,8 @@
       "source_location": {
         "heading": "ATS-081 - Application Workflow Source Custody And Counterpart Limits",
         "heading_level": 3,
-        "heading_line": 6975,
-        "line": 6977,
+        "heading_line": 6973,
+        "line": 6975,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183535,8 +183545,8 @@
       "source_location": {
         "heading": "ATS-082 - Every Conversion Family And Cutover Undo Race",
         "heading_level": 3,
-        "heading_line": 7049,
-        "line": 7051,
+        "heading_line": 7047,
+        "line": 7049,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183552,8 +183562,8 @@
       "source_location": {
         "heading": "ATS-083 - Mode Grant Read Receiver And Computer Use Authority",
         "heading_level": 3,
-        "heading_line": 7117,
-        "line": 7119,
+        "heading_line": 7115,
+        "line": 7117,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183569,8 +183579,8 @@
       "source_location": {
         "heading": "ATS-084 - Shared Setup Forge Starter Backup And Project Action Acceptance",
         "heading_level": 3,
-        "heading_line": 7185,
-        "line": 7187,
+        "heading_line": 7183,
+        "line": 7185,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183586,8 +183596,8 @@
       "source_location": {
         "heading": "ATS-085 - Complete Touch GUI Motion And Truthful Evidence Boundaries",
         "heading_level": 3,
-        "heading_line": 7261,
-        "line": 7263,
+        "heading_line": 7259,
+        "line": 7261,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183603,8 +183613,8 @@
       "source_location": {
         "heading": "ATS-086 - Markdown Streaming, Provenance, Preview, And Benchmark Calibration Oracles",
         "heading_level": 3,
-        "heading_line": 16397,
-        "line": 16399,
+        "heading_line": 16395,
+        "line": 16397,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183620,8 +183630,8 @@
       "source_location": {
         "heading": "ATS-1110 - Original stopped source-path oracles",
         "heading_level": 3,
-        "heading_line": 12828,
-        "line": 12830,
+        "heading_line": 12826,
+        "line": 12828,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183637,8 +183647,8 @@
       "source_location": {
         "heading": "ATS-1111 - Original blocked source-path oracles",
         "heading_level": 3,
-        "heading_line": 12892,
-        "line": 12894,
+        "heading_line": 12890,
+        "line": 12892,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183654,8 +183664,8 @@
       "source_location": {
         "heading": "ATS-1112 - Fresh source and projection/checkpoint oracles",
         "heading_level": 3,
-        "heading_line": 12956,
-        "line": 12958,
+        "heading_line": 12954,
+        "line": 12956,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183671,8 +183681,8 @@
       "source_location": {
         "heading": "ATS-1113 - Whole original goal.blocked oracle contract",
         "heading_level": 3,
-        "heading_line": 13020,
-        "line": 13022,
+        "heading_line": 13018,
+        "line": 13020,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183688,8 +183698,8 @@
       "source_location": {
         "heading": "ATS-1114 - Whole original ordinary goal.completed oracle contract",
         "heading_level": 3,
-        "heading_line": 13067,
-        "line": 13069,
+        "heading_line": 13065,
+        "line": 13067,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183705,8 +183715,8 @@
       "source_location": {
         "heading": "ATS-1115 - Whole original approved verification exception goal.completed oracle contract",
         "heading_level": 3,
-        "heading_line": 13114,
-        "line": 13116,
+        "heading_line": 13112,
+        "line": 13114,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183722,8 +183732,8 @@
       "source_location": {
         "heading": "ATS-1116 - Goal update approval and complete original route oracles",
         "heading_level": 3,
-        "heading_line": 13232,
-        "line": 13234,
+        "heading_line": 13230,
+        "line": 13232,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183739,8 +183749,8 @@
       "source_location": {
         "heading": "ATS-1117 - Goal cancellation migration and three original route oracles",
         "heading_level": 3,
-        "heading_line": 13298,
-        "line": 13300,
+        "heading_line": 13296,
+        "line": 13298,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183756,8 +183766,8 @@
       "source_location": {
         "heading": "ATS-1118 - Three exact GoalRun producer and projector oracle suites",
         "heading_level": 3,
-        "heading_line": 13367,
-        "line": 13369,
+        "heading_line": 13365,
+        "line": 13367,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183773,8 +183783,8 @@
       "source_location": {
         "heading": "ATS-1119 - Ten separate complete historical Goal boundary oracle suites",
         "heading_level": 3,
-        "heading_line": 13163,
-        "line": 13165,
+        "heading_line": 13161,
+        "line": 13163,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183790,8 +183800,8 @@
       "source_location": {
         "heading": "ATS-1120 - W3 and W4 original-path reference successor qualification",
         "heading_level": 3,
-        "heading_line": 13425,
-        "line": 13427,
+        "heading_line": 13423,
+        "line": 13425,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183807,8 +183817,8 @@
       "source_location": {
         "heading": "ATS-1121 - Certified reference successor and full original tuple acceptance",
         "heading_level": 3,
-        "heading_line": 13484,
-        "line": 13486,
+        "heading_line": 13482,
+        "line": 13484,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183824,8 +183834,8 @@
       "source_location": {
         "heading": "ATS-1200 - Forge W3A oracle plan prepared contract",
         "heading_level": 3,
-        "heading_line": 13549,
-        "line": 13551,
+        "heading_line": 13547,
+        "line": 13549,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183841,8 +183851,8 @@
       "source_location": {
         "heading": "ATS-1210 — Source Control phase-1 oracle plans 1",
         "heading_level": 3,
-        "heading_line": 13620,
-        "line": 13622,
+        "heading_line": 13618,
+        "line": 13620,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183858,8 +183868,8 @@
       "source_location": {
         "heading": "ATS-1211 — Source Control phase-1 oracle plans 2",
         "heading_level": 3,
-        "heading_line": 13681,
-        "line": 13683,
+        "heading_line": 13679,
+        "line": 13681,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183875,8 +183885,8 @@
       "source_location": {
         "heading": "ATS-1212 — Source Control phase-1 oracle plans 3",
         "heading_level": 3,
-        "heading_line": 13742,
-        "line": 13744,
+        "heading_line": 13740,
+        "line": 13742,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183892,8 +183902,8 @@
       "source_location": {
         "heading": "ATS-1213 — Source Control phase-1 oracle plans 4",
         "heading_level": 3,
-        "heading_line": 13803,
-        "line": 13805,
+        "heading_line": 13801,
+        "line": 13803,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183909,8 +183919,8 @@
       "source_location": {
         "heading": "ATS-1214 — Source Control phase-1 oracle plans 5",
         "heading_level": 3,
-        "heading_line": 13864,
-        "line": 13866,
+        "heading_line": 13862,
+        "line": 13864,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183926,8 +183936,8 @@
       "source_location": {
         "heading": "ATS-1215 — Source Control phase-1 oracle plans 6",
         "heading_level": 3,
-        "heading_line": 13925,
-        "line": 13927,
+        "heading_line": 13923,
+        "line": 13925,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183943,8 +183953,8 @@
       "source_location": {
         "heading": "ATS-1216 — Source Control phase-1 oracle plans 7",
         "heading_level": 3,
-        "heading_line": 13986,
-        "line": 13988,
+        "heading_line": 13984,
+        "line": 13986,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183960,8 +183970,8 @@
       "source_location": {
         "heading": "ATS-1217 — Source Control phase-1 oracle plans 8",
         "heading_level": 3,
-        "heading_line": 14047,
-        "line": 14049,
+        "heading_line": 14045,
+        "line": 14047,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183977,8 +183987,8 @@
       "source_location": {
         "heading": "ATS-1218 — Source Control phase-1 oracle plans 9",
         "heading_level": 3,
-        "heading_line": 14108,
-        "line": 14110,
+        "heading_line": 14106,
+        "line": 14108,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -183994,8 +184004,8 @@
       "source_location": {
         "heading": "ATS-1219 — Source Control phase-1 oracle plans 10",
         "heading_level": 3,
-        "heading_line": 14169,
-        "line": 14171,
+        "heading_line": 14167,
+        "line": 14169,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184011,8 +184021,8 @@
       "source_location": {
         "heading": "ATS-1220 - testing.runtime_enabled_for_adapter prepared owner contract",
         "heading_level": 3,
-        "heading_line": 14233,
-        "line": 14235,
+        "heading_line": 14231,
+        "line": 14233,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184028,8 +184038,8 @@
       "source_location": {
         "heading": "ATS-1221 - W3C phase-1 per-family oracle plan",
         "heading_level": 3,
-        "heading_line": 14424,
-        "line": 14426,
+        "heading_line": 14422,
+        "line": 14424,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184045,8 +184055,8 @@
       "source_location": {
         "heading": "ATS-1222 - testing.receipt.recorded owner investigation boundary",
         "heading_level": 3,
-        "heading_line": 14536,
-        "line": 14538,
+        "heading_line": 14534,
+        "line": 14536,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184062,8 +184072,8 @@
       "source_location": {
         "heading": "ATS-1230 - BSD W3D phase-1 oracle plan",
         "heading_level": 3,
-        "heading_line": 15361,
-        "line": 15363,
+        "heading_line": 15359,
+        "line": 15361,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "draft",
@@ -184079,8 +184089,8 @@
       "source_location": {
         "heading": "ATS-1240 - W3E phase-1 per-family oracle plan",
         "heading_level": 3,
-        "heading_line": 14597,
-        "line": 14599,
+        "heading_line": 14595,
+        "line": 14597,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184096,8 +184106,8 @@
       "source_location": {
         "heading": "ATS-1241 - W3E phase-2 guard isolation and shared profile gate",
         "heading_level": 3,
-        "heading_line": 14655,
-        "line": 14657,
+        "heading_line": 14653,
+        "line": 14655,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184113,8 +184123,8 @@
       "source_location": {
         "heading": "ATS-1250 - W3F Per-Family Oracle Plan And Phase Boundary",
         "heading_level": 3,
-        "heading_line": 14721,
-        "line": 14723,
+        "heading_line": 14719,
+        "line": 14721,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184130,8 +184140,8 @@
       "source_location": {
         "heading": "ATS-1260 - W3G APR per-family oracle plans",
         "heading_level": 3,
-        "heading_line": 14776,
-        "line": 14778,
+        "heading_line": 14774,
+        "line": 14776,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184147,8 +184157,8 @@
       "source_location": {
         "heading": "ATS-1261 - W3G ERS per-family oracle plans",
         "heading_level": 3,
-        "heading_line": 14843,
-        "line": 14845,
+        "heading_line": 14841,
+        "line": 14843,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184164,8 +184174,8 @@
       "source_location": {
         "heading": "ATS-1262 - W3G GRS per-family oracle plans",
         "heading_level": 3,
-        "heading_line": 14906,
-        "line": 14908,
+        "heading_line": 14904,
+        "line": 14906,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184181,8 +184191,8 @@
       "source_location": {
         "heading": "ATS-1263 - W3G WN per-family oracle plans",
         "heading_level": 3,
-        "heading_line": 14962,
-        "line": 14964,
+        "heading_line": 14960,
+        "line": 14962,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184198,8 +184208,8 @@
       "source_location": {
         "heading": "ATS-1270 — W3H per-family oracle plans and phase-2 static results",
         "heading_level": 2,
-        "heading_line": 15025,
-        "line": 15027,
+        "heading_line": 15023,
+        "line": 15025,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184215,8 +184225,8 @@
       "source_location": {
         "heading": "ATS-1280 — `continuity.actor_identified` criterion-12 oracle plan",
         "heading_level": 3,
-        "heading_line": 15148,
-        "line": 15158,
+        "heading_line": 15146,
+        "line": 15156,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184232,8 +184242,8 @@
       "source_location": {
         "heading": "ATS-1281 — `continuity.provenance_recorded` criterion-12 oracle plan",
         "heading_level": 3,
-        "heading_line": 15201,
-        "line": 15211,
+        "heading_line": 15199,
+        "line": 15209,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184249,8 +184259,8 @@
       "source_location": {
         "heading": "ATS-1282 — `continuity.redaction_applied` criterion-12 oracle plan",
         "heading_level": 3,
-        "heading_line": 15254,
-        "line": 15264,
+        "heading_line": 15252,
+        "line": 15262,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184266,8 +184276,8 @@
       "source_location": {
         "heading": "ATS-1283 — `continuity.replay_checkpointed` criterion-12 oracle plan",
         "heading_level": 3,
-        "heading_line": 15307,
-        "line": 15317,
+        "heading_line": 15305,
+        "line": 15315,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184283,8 +184293,8 @@
       "source_location": {
         "heading": "ATS-210 - Current Goal writer and run projector oracles",
         "heading_level": 3,
-        "heading_line": 12581,
-        "line": 12583,
+        "heading_line": 12579,
+        "line": 12581,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184300,8 +184310,8 @@
       "source_location": {
         "heading": "ATS-211 - Historical Goal reader oracles",
         "heading_level": 3,
-        "heading_line": 12656,
-        "line": 12658,
+        "heading_line": 12654,
+        "line": 12656,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184317,8 +184327,8 @@
       "source_location": {
         "heading": "ATS-212 - Current goal_run.stopped and goal_run.blocked oracles",
         "heading_level": 3,
-        "heading_line": 12711,
-        "line": 12713,
+        "heading_line": 12709,
+        "line": 12711,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184334,8 +184344,8 @@
       "source_location": {
         "heading": "ATS-213 - Project Goal blocked and ordinary completed successor oracles",
         "heading_level": 3,
-        "heading_line": 12776,
-        "line": 12778,
+        "heading_line": 12774,
+        "line": 12776,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184351,8 +184361,8 @@
       "source_location": {
         "heading": "ATS-2200 - storage.deletion_lifecycle_changed oracle plan",
         "heading_level": 3,
-        "heading_line": 15542,
-        "line": 15550,
+        "heading_line": 15540,
+        "line": 15548,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184368,8 +184378,8 @@
       "source_location": {
         "heading": "ATS-2201 - storage.value_quarantine_changed oracle plan",
         "heading_level": 3,
-        "heading_line": 15580,
-        "line": 15587,
+        "heading_line": 15578,
+        "line": 15585,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184385,8 +184395,8 @@
       "source_location": {
         "heading": "ATS-2202 - restore_point.applied oracle plan",
         "heading_level": 3,
-        "heading_line": 15617,
-        "line": 15624,
+        "heading_line": 15615,
+        "line": 15622,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184402,8 +184412,8 @@
       "source_location": {
         "heading": "ATS-2203 - restore_point.corrupt oracle plan",
         "heading_level": 3,
-        "heading_line": 15654,
-        "line": 15658,
+        "heading_line": 15652,
+        "line": 15656,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184419,8 +184429,8 @@
       "source_location": {
         "heading": "ATS-2204 - safe_point.recovery_unavailable oracle plan",
         "heading_level": 3,
-        "heading_line": 15688,
-        "line": 15692,
+        "heading_line": 15686,
+        "line": 15690,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184436,8 +184446,8 @@
       "source_location": {
         "heading": "ATS-2205 - Boot, compaction, recovery, hold, platform and seglog oracle plan",
         "heading_level": 3,
-        "heading_line": 15722,
-        "line": 15732,
+        "heading_line": 15720,
+        "line": 15730,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184453,8 +184463,8 @@
       "source_location": {
         "heading": "ATS-2206 - Executable s3bo contract checks and remaining criterion-12 boundaries",
         "heading_level": 2,
-        "heading_line": 15998,
-        "line": 16012,
+        "heading_line": 15996,
+        "line": 16010,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184470,8 +184480,8 @@
       "source_location": {
         "heading": "ATS-230 - Shared static and native oracles of the collaborative workflow families",
         "heading_level": 3,
-        "heading_line": 7608,
-        "line": 7652,
+        "heading_line": 7606,
+        "line": 7650,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184487,8 +184497,8 @@
       "source_location": {
         "heading": "ATS-2300 - Executable oracles of the five DS families (post-August repair register)",
         "heading_level": 3,
-        "heading_line": 15428,
-        "line": 15430,
+        "heading_line": 15426,
+        "line": 15428,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184504,8 +184514,8 @@
       "source_location": {
         "heading": "ATS-2301 - Executable oracle of the three DL-300 families (PNC-019 S2)",
         "heading_level": 3,
-        "heading_line": 15481,
-        "line": 15483,
+        "heading_line": 15479,
+        "line": 15481,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184521,8 +184531,8 @@
       "source_location": {
         "heading": "ATS-231 - Oracles of collaboration.created",
         "heading_level": 3,
-        "heading_line": 7741,
-        "line": 7755,
+        "heading_line": 7739,
+        "line": 7753,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184538,8 +184548,8 @@
       "source_location": {
         "heading": "ATS-232 - Oracles of collaboration.started",
         "heading_level": 3,
-        "heading_line": 7817,
-        "line": 7831,
+        "heading_line": 7815,
+        "line": 7829,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184555,8 +184565,8 @@
       "source_location": {
         "heading": "ATS-233 - Oracles of collaboration.paused",
         "heading_level": 3,
-        "heading_line": 7893,
-        "line": 7907,
+        "heading_line": 7891,
+        "line": 7905,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184572,8 +184582,8 @@
       "source_location": {
         "heading": "ATS-234 - Oracles of collaboration.resumed",
         "heading_level": 3,
-        "heading_line": 7968,
-        "line": 7982,
+        "heading_line": 7966,
+        "line": 7980,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184589,8 +184599,8 @@
       "source_location": {
         "heading": "ATS-235 - Oracles of collaboration.cancelled",
         "heading_level": 3,
-        "heading_line": 8043,
-        "line": 8057,
+        "heading_line": 8041,
+        "line": 8055,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184606,8 +184616,8 @@
       "source_location": {
         "heading": "ATS-236 - Oracles of collaboration.completed",
         "heading_level": 3,
-        "heading_line": 8118,
-        "line": 8132,
+        "heading_line": 8116,
+        "line": 8130,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184623,8 +184633,8 @@
       "source_location": {
         "heading": "ATS-237 - Oracles of collaboration.failed",
         "heading_level": 3,
-        "heading_line": 8194,
-        "line": 8208,
+        "heading_line": 8192,
+        "line": 8206,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184640,8 +184650,8 @@
       "source_location": {
         "heading": "ATS-238 - Oracles of collaboration.participant_started",
         "heading_level": 3,
-        "heading_line": 8269,
-        "line": 8283,
+        "heading_line": 8267,
+        "line": 8281,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184657,8 +184667,8 @@
       "source_location": {
         "heading": "ATS-239 - Oracles of collaboration.participant_completed",
         "heading_level": 3,
-        "heading_line": 8345,
-        "line": 8359,
+        "heading_line": 8343,
+        "line": 8357,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184674,8 +184684,8 @@
       "source_location": {
         "heading": "ATS-240 - Oracles of collaboration.message_added",
         "heading_level": 3,
-        "heading_line": 8421,
-        "line": 8435,
+        "heading_line": 8419,
+        "line": 8433,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184691,8 +184701,8 @@
       "source_location": {
         "heading": "ATS-241 - Oracles of collaboration.artifact_added",
         "heading_level": 3,
-        "heading_line": 8497,
-        "line": 8511,
+        "heading_line": 8495,
+        "line": 8509,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184708,8 +184718,8 @@
       "source_location": {
         "heading": "ATS-242 - Oracles of collaboration.configuration_changed",
         "heading_level": 3,
-        "heading_line": 8573,
-        "line": 8587,
+        "heading_line": 8571,
+        "line": 8585,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184725,8 +184735,8 @@
       "source_location": {
         "heading": "ATS-243 - Oracles of brainstorm.proposal_added",
         "heading_level": 3,
-        "heading_line": 8649,
-        "line": 8663,
+        "heading_line": 8647,
+        "line": 8661,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184742,8 +184752,8 @@
       "source_location": {
         "heading": "ATS-244 - Oracles of brainstorm.vote_added",
         "heading_level": 3,
-        "heading_line": 8724,
-        "line": 8738,
+        "heading_line": 8722,
+        "line": 8736,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184759,8 +184769,8 @@
       "source_location": {
         "heading": "ATS-245 - Oracles of brainstorm.plan_synthesized",
         "heading_level": 3,
-        "heading_line": 8799,
-        "line": 8813,
+        "heading_line": 8797,
+        "line": 8811,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184776,8 +184786,8 @@
       "source_location": {
         "heading": "ATS-246 - Oracles of review.finding_added",
         "heading_level": 3,
-        "heading_line": 8874,
-        "line": 8888,
+        "heading_line": 8872,
+        "line": 8886,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184793,8 +184803,8 @@
       "source_location": {
         "heading": "ATS-247 - Oracles of review.finding_dispositioned",
         "heading_level": 3,
-        "heading_line": 8949,
-        "line": 8963,
+        "heading_line": 8947,
+        "line": 8961,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184810,8 +184820,8 @@
       "source_location": {
         "heading": "ATS-248 - Oracles of review.artifact_finalized",
         "heading_level": 3,
-        "heading_line": 9024,
-        "line": 9038,
+        "heading_line": 9022,
+        "line": 9036,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184827,8 +184837,8 @@
       "source_location": {
         "heading": "ATS-250 — Executor family oracles: attempt.completed, attempt.started",
         "heading_level": 2,
-        "heading_line": 9765,
-        "line": 9779,
+        "heading_line": 9763,
+        "line": 9777,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184844,8 +184854,8 @@
       "source_location": {
         "heading": "ATS-2500 - Browser Program prepared families criterion-12 oracles (s4b)",
         "heading_level": 3,
-        "heading_line": 15771,
-        "line": 15783,
+        "heading_line": 15769,
+        "line": 15781,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184861,8 +184871,8 @@
       "source_location": {
         "heading": "ATS-251 — Executor family oracles: node.blocked, node.completed",
         "heading_level": 2,
-        "heading_line": 9812,
-        "line": 9826,
+        "heading_line": 9810,
+        "line": 9824,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184878,8 +184888,8 @@
       "source_location": {
         "heading": "ATS-252 — Executor family oracles: node.started, node.unblocked",
         "heading_level": 2,
-        "heading_line": 9859,
-        "line": 9873,
+        "heading_line": 9857,
+        "line": 9871,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184895,8 +184905,8 @@
       "source_location": {
         "heading": "ATS-253 — Executor family oracles: plan.decomposition_degraded, remediation.resolved",
         "heading_level": 2,
-        "heading_line": 9906,
-        "line": 9920,
+        "heading_line": 9904,
+        "line": 9918,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184912,8 +184922,8 @@
       "source_location": {
         "heading": "ATS-254 — Executor family oracles: remediation.spawned, run.completed",
         "heading_level": 2,
-        "heading_line": 9954,
-        "line": 9968,
+        "heading_line": 9952,
+        "line": 9966,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184929,8 +184939,8 @@
       "source_location": {
         "heading": "ATS-255 — Executor family oracles: run.graph_integrity_failed, run.node_backoff_expired",
         "heading_level": 2,
-        "heading_line": 10001,
-        "line": 10015,
+        "heading_line": 9999,
+        "line": 10013,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184946,8 +184956,8 @@
       "source_location": {
         "heading": "ATS-256 — Executor family oracles: run.node_backoff_started, run.node_ready",
         "heading_level": 2,
-        "heading_line": 10049,
-        "line": 10063,
+        "heading_line": 10047,
+        "line": 10061,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184963,8 +184973,8 @@
       "source_location": {
         "heading": "ATS-257 — Executor family oracles: run.node_retry_scheduled, scheduler.pass",
         "heading_level": 2,
-        "heading_line": 10096,
-        "line": 10110,
+        "heading_line": 10094,
+        "line": 10108,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184980,8 +184990,8 @@
       "source_location": {
         "heading": "ATS-260 — DR artifact event contract oracles",
         "heading_level": 3,
-        "heading_line": 12092,
-        "line": 12094,
+        "heading_line": 12090,
+        "line": 12092,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184997,8 +185007,8 @@
       "source_location": {
         "heading": "ATS-275 - filesafe.command_denied, filesafe.destructive_override_denied oracles",
         "heading_level": 3,
-        "heading_line": 12135,
-        "line": 12137,
+        "heading_line": 12133,
+        "line": 12135,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185014,8 +185024,8 @@
       "source_location": {
         "heading": "ATS-276 - filesafe.destructive_override_granted, filesafe.destructive_override_requested oracles",
         "heading_level": 3,
-        "heading_line": 12229,
-        "line": 12231,
+        "heading_line": 12227,
+        "line": 12229,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185031,8 +185041,8 @@
       "source_location": {
         "heading": "ATS-277 - filesafe.guard_init_failed, filesafe.path_denied oracles",
         "heading_level": 3,
-        "heading_line": 12320,
-        "line": 12322,
+        "heading_line": 12318,
+        "line": 12320,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185048,8 +185058,8 @@
       "source_location": {
         "heading": "ATS-278 - filesafe.policy_degraded oracles",
         "heading_level": 3,
-        "heading_line": 12414,
-        "line": 12416,
+        "heading_line": 12412,
+        "line": 12414,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185065,8 +185075,8 @@
       "source_location": {
         "heading": "ATS-279 - safe_point.created, safe_point.restored oracles",
         "heading_level": 3,
-        "heading_line": 12492,
-        "line": 12494,
+        "heading_line": 12490,
+        "line": 12492,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185082,8 +185092,8 @@
       "source_location": {
         "heading": "ATS-280 - FileManager per-family event oracles",
         "heading_level": 3,
-        "heading_line": 11775,
-        "line": 11815,
+        "heading_line": 11773,
+        "line": 11813,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185099,8 +185109,8 @@
       "source_location": {
         "heading": "ATS-285 - Debug family independent event oracles",
         "heading_level": 3,
-        "heading_line": 7518,
-        "line": 7520,
+        "heading_line": 7516,
+        "line": 7518,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185116,8 +185126,8 @@
       "source_location": {
         "heading": "ATS-290 - DT per-family static and native oracles",
         "heading_level": 3,
-        "heading_line": 9102,
-        "line": 9104,
+        "heading_line": 9100,
+        "line": 9102,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185133,8 +185143,8 @@
       "source_location": {
         "heading": "ATS-291 - DT per-family static and native oracles",
         "heading_level": 3,
-        "heading_line": 9139,
-        "line": 9141,
+        "heading_line": 9137,
+        "line": 9139,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185150,8 +185160,8 @@
       "source_location": {
         "heading": "ATS-292 - DT per-family static and native oracles",
         "heading_level": 3,
-        "heading_line": 9176,
-        "line": 9178,
+        "heading_line": 9174,
+        "line": 9176,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185167,8 +185177,8 @@
       "source_location": {
         "heading": "ATS-293 - DT per-family static and native oracles",
         "heading_level": 3,
-        "heading_line": 9215,
-        "line": 9217,
+        "heading_line": 9213,
+        "line": 9215,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185184,8 +185194,8 @@
       "source_location": {
         "heading": "ATS-294 - DT per-family static and native oracles",
         "heading_level": 3,
-        "heading_line": 9254,
-        "line": 9256,
+        "heading_line": 9252,
+        "line": 9254,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185201,8 +185211,8 @@
       "source_location": {
         "heading": "ATS-295 - DT per-family static and native oracles",
         "heading_level": 3,
-        "heading_line": 9291,
-        "line": 9293,
+        "heading_line": 9289,
+        "line": 9291,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185218,8 +185228,8 @@
       "source_location": {
         "heading": "ATS-296 - DT per-family static and native oracles",
         "heading_level": 3,
-        "heading_line": 9330,
-        "line": 9332,
+        "heading_line": 9328,
+        "line": 9330,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185235,8 +185245,8 @@
       "source_location": {
         "heading": "ATS-297 - DT per-family static and native oracles",
         "heading_level": 3,
-        "heading_line": 9369,
-        "line": 9371,
+        "heading_line": 9367,
+        "line": 9369,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185252,8 +185262,8 @@
       "source_location": {
         "heading": "ATS-298 - DT per-family static and native oracles",
         "heading_level": 3,
-        "heading_line": 9408,
-        "line": 9410,
+        "heading_line": 9406,
+        "line": 9408,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185269,8 +185279,8 @@
       "source_location": {
         "heading": "ATS-300 - Event Authority format.applied positive and negative oracles",
         "heading_level": 3,
-        "heading_line": 11881,
-        "line": 11883,
+        "heading_line": 11879,
+        "line": 11881,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185286,8 +185296,8 @@
       "source_location": {
         "heading": "ATS-301 - Event Authority lsp.server.lifecycle_changed positive and negative oracles",
         "heading_level": 3,
-        "heading_line": 11921,
-        "line": 11923,
+        "heading_line": 11919,
+        "line": 11921,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185303,8 +185313,8 @@
       "source_location": {
         "heading": "ATS-302 - Event Authority model.catalog_refreshed positive and negative oracles",
         "heading_level": 3,
-        "heading_line": 11961,
-        "line": 11963,
+        "heading_line": 11959,
+        "line": 11961,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185320,8 +185330,8 @@
       "source_location": {
         "heading": "ATS-303 - Event Authority subagent.context_rehydrated positive and negative oracles",
         "heading_level": 3,
-        "heading_line": 12001,
-        "line": 12003,
+        "heading_line": 11999,
+        "line": 12001,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185337,8 +185347,8 @@
       "source_location": {
         "heading": "ATS-304 - Event Authority subagent.context_shrunk positive and negative oracles",
         "heading_level": 3,
-        "heading_line": 12041,
-        "line": 12043,
+        "heading_line": 12039,
+        "line": 12041,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185354,8 +185364,8 @@
       "source_location": {
         "heading": "ATS-305 — DCH",
         "heading_level": 3,
-        "heading_line": 9442,
-        "line": 9465,
+        "heading_line": 9440,
+        "line": 9463,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185371,8 +185381,8 @@
       "source_location": {
         "heading": "ATS-306 — Stop request, saved outcome and retirement contract oracles",
         "heading_level": 3,
-        "heading_line": 9687,
-        "line": 9693,
+        "heading_line": 9685,
+        "line": 9691,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185388,8 +185398,8 @@
       "source_location": {
         "heading": "ATS-3100 - goal_run.replanned v3 owner and family oracle suite",
         "heading_level": 3,
-        "heading_line": 15927,
-        "line": 15929,
+        "heading_line": 15925,
+        "line": 15927,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185405,8 +185415,8 @@
       "source_location": {
         "heading": "ATS-315 - Memory maintenance prepared event oracles",
         "heading_level": 3,
-        "heading_line": 10143,
-        "line": 10145,
+        "heading_line": 10141,
+        "line": 10143,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185422,8 +185432,8 @@
       "source_location": {
         "heading": "ATS-316 - Card 1b maintenance oracles",
         "heading_level": 3,
-        "heading_line": 10426,
-        "line": 10428,
+        "heading_line": 10424,
+        "line": 10426,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185439,8 +185449,8 @@
       "source_location": {
         "heading": "ATS-320 — doctor.custom_headless.checked positive/negative oracles.",
         "heading_level": 3,
-        "heading_line": 10483,
-        "line": 10485,
+        "heading_line": 10481,
+        "line": 10483,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185456,8 +185466,8 @@
       "source_location": {
         "heading": "ATS-3200 — config.validation.passed: prepared setup-history oracle obligations",
         "heading_level": 3,
-        "heading_line": 15831,
-        "line": 15837,
+        "heading_line": 15829,
+        "line": 15835,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185473,8 +185483,8 @@
       "source_location": {
         "heading": "ATS-3201 — config.validation.warning: prepared setup-history oracle obligations",
         "heading_level": 3,
-        "heading_line": 15878,
-        "line": 15884,
+        "heading_line": 15876,
+        "line": 15882,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185490,8 +185500,8 @@
       "source_location": {
         "heading": "ATS-322 — live.session.started positive/negative oracles.",
         "heading_level": 3,
-        "heading_line": 10602,
-        "line": 10604,
+        "heading_line": 10600,
+        "line": 10602,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185507,8 +185517,8 @@
       "source_location": {
         "heading": "ATS-323 — live.step.updated positive/negative oracles.",
         "heading_level": 3,
-        "heading_line": 10673,
-        "line": 10675,
+        "heading_line": 10671,
+        "line": 10673,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185524,8 +185534,8 @@
       "source_location": {
         "heading": "ATS-324 — live.artifact.created positive/negative oracles.",
         "heading_level": 3,
-        "heading_line": 10744,
-        "line": 10746,
+        "heading_line": 10742,
+        "line": 10744,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185541,8 +185551,8 @@
       "source_location": {
         "heading": "ATS-325 — live.session.completed positive/negative oracles.",
         "heading_level": 3,
-        "heading_line": 10815,
-        "line": 10817,
+        "heading_line": 10813,
+        "line": 10815,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185558,8 +185568,8 @@
       "source_location": {
         "heading": "ATS-326 — live.session.degraded positive/negative oracles.",
         "heading_level": 3,
-        "heading_line": 10886,
-        "line": 10888,
+        "heading_line": 10884,
+        "line": 10886,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185575,8 +185585,8 @@
       "source_location": {
         "heading": "ATS-327 — DS15 independent family semantic oracle sections",
         "heading_level": 3,
-        "heading_line": 10957,
-        "line": 10959,
+        "heading_line": 10955,
+        "line": 10957,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185592,8 +185602,8 @@
       "source_location": {
         "heading": "ATS-328 — DS15 independent family semantic oracle sections",
         "heading_level": 3,
-        "heading_line": 11022,
-        "line": 11024,
+        "heading_line": 11020,
+        "line": 11022,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185609,8 +185619,8 @@
       "source_location": {
         "heading": "ATS-329 — DS15 independent family semantic oracle sections",
         "heading_level": 3,
-        "heading_line": 11169,
-        "line": 11171,
+        "heading_line": 11167,
+        "line": 11169,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185626,8 +185636,8 @@
       "source_location": {
         "heading": "ATS-330 - alert.acknowledged contract oracles",
         "heading_level": 3,
-        "heading_line": 11378,
-        "line": 11380,
+        "heading_line": 11376,
+        "line": 11378,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185643,8 +185653,8 @@
       "source_location": {
         "heading": "ATS-331 - alert.dismissed contract oracles",
         "heading_level": 3,
-        "heading_line": 11435,
-        "line": 11437,
+        "heading_line": 11433,
+        "line": 11435,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185660,8 +185670,8 @@
       "source_location": {
         "heading": "ATS-332 - alert.rule_muted contract oracles",
         "heading_level": 3,
-        "heading_line": 11490,
-        "line": 11492,
+        "heading_line": 11488,
+        "line": 11490,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185677,8 +185687,8 @@
       "source_location": {
         "heading": "ATS-333 - alert.snoozed contract oracles",
         "heading_level": 3,
-        "heading_line": 11546,
-        "line": 11548,
+        "heading_line": 11544,
+        "line": 11546,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185694,8 +185704,8 @@
       "source_location": {
         "heading": "ATS-334 - Independent current chat panel event oracles",
         "heading_level": 3,
-        "heading_line": 11601,
-        "line": 11603,
+        "heading_line": 11599,
+        "line": 11601,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185711,8 +185721,8 @@
       "source_location": {
         "heading": "ATS-335 - DG6B per-family oracle obligations",
         "heading_level": 3,
-        "heading_line": 7428,
-        "line": 7430,
+        "heading_line": 7426,
+        "line": 7428,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185728,8 +185738,8 @@
       "source_location": {
         "heading": "ATS-336 - DG6B Persona exact-family oracle obligations",
         "heading_level": 3,
-        "heading_line": 7476,
-        "line": 7478,
+        "heading_line": 7474,
+        "line": 7476,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185745,8 +185755,8 @@
       "source_location": {
         "heading": "ATS-360 — DO exact-family static and native oracles",
         "heading_level": 3,
-        "heading_line": 7332,
-        "line": 7334,
+        "heading_line": 7330,
+        "line": 7332,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185762,8 +185772,8 @@
       "source_location": {
         "heading": "ATS-380 - Card 2 independent guard oracles",
         "heading_level": 3,
-        "heading_line": 11688,
-        "line": 11690,
+        "heading_line": 11686,
+        "line": 11688,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185779,8 +185789,8 @@
       "source_location": {
         "heading": "ATS-3880 - Executable s3bo family boundaries for the restore-point and recovery-unavailable families (C12-SR)",
         "heading_level": 2,
-        "heading_line": 16074,
-        "line": 16094,
+        "heading_line": 16072,
+        "line": 16092,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185796,8 +185806,8 @@
       "source_location": {
         "heading": "ATS-3900 - Executable s3bo family boundaries for the platform, seglog and Storage recovery families (C12-SS)",
         "heading_level": 2,
-        "heading_line": 16303,
-        "line": 16319,
+        "heading_line": 16301,
+        "line": 16317,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185813,8 +185823,8 @@
       "source_location": {
         "heading": "ATS-3920 - Executable s3bo family boundaries for the Storage compaction, deletion, hold and quarantine families (C12-SL)",
         "heading_level": 2,
-        "heading_line": 16164,
-        "line": 16225,
+        "heading_line": 16162,
+        "line": 16223,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185830,8 +185840,8 @@
       "source_location": {
         "heading": "ATS-401 - The Build Runs Rule Fixtures And Reports Unrecorded Needs",
         "heading_level": 3,
-        "heading_line": 16555,
-        "line": 16557,
+        "heading_line": 16553,
+        "line": 16555,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185847,8 +185857,8 @@
       "source_location": {
         "heading": "ATS-402 - Driver and feature map at project start",
         "heading_level": 3,
-        "heading_line": 16674,
-        "line": 16676,
+        "heading_line": 16672,
+        "line": 16674,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185864,8 +185874,8 @@
       "source_location": {
         "heading": "ATS-403 - Extra testing by risk and claim",
         "heading_level": 3,
-        "heading_line": 16754,
-        "line": 16756,
+        "heading_line": 16752,
+        "line": 16754,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185881,8 +185891,8 @@
       "source_location": {
         "heading": "ATS-404 - Honest results for what Puppet Master builds",
         "heading_level": 3,
-        "heading_line": 16823,
-        "line": 16825,
+        "heading_line": 16821,
+        "line": 16823,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -185898,8 +185908,8 @@
       "source_location": {
         "heading": "ATS-405 - Heavy practices stay off by default",
         "heading_level": 3,
-        "heading_line": 16897,
-        "line": 16899,
+        "heading_line": 16895,
+        "line": 16897,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -298557,8 +298567,8 @@
       "source_location": {
         "heading": "SCA-016 - No Digest",
         "heading_level": 3,
-        "heading_line": 700,
-        "line": 702,
+        "heading_line": 703,
+        "line": 705,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298574,8 +298584,8 @@
       "source_location": {
         "heading": "SCA-017 - Silence Is Never An Answer",
         "heading_level": 3,
-        "heading_line": 737,
-        "line": 739,
+        "heading_line": 740,
+        "line": 742,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298591,8 +298601,8 @@
       "source_location": {
         "heading": "SCA-018 - Answers Arrive Through The Typed Decision Cards Panel",
         "heading_level": 3,
-        "heading_line": 779,
-        "line": 781,
+        "heading_line": 782,
+        "line": 784,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298608,8 +298618,8 @@
       "source_location": {
         "heading": "SCA-019 - The Per-Plan Decision Record",
         "heading_level": 3,
-        "heading_line": 819,
-        "line": 821,
+        "heading_line": 822,
+        "line": 824,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298625,8 +298635,8 @@
       "source_location": {
         "heading": "SCA-020 - Asked, Disposition And What WorkNode Creation Reads",
         "heading_level": 3,
-        "heading_line": 861,
-        "line": 863,
+        "heading_line": 864,
+        "line": 866,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298642,8 +298652,8 @@
       "source_location": {
         "heading": "SCA-021 - Two Tiers, Model-Agnostic, Configured Effort Kept",
         "heading_level": 3,
-        "heading_line": 902,
-        "line": 904,
+        "heading_line": 905,
+        "line": 907,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298659,8 +298669,8 @@
       "source_location": {
         "heading": "SCA-022 - Judges Exist Only In Tests",
         "heading_level": 3,
-        "heading_line": 944,
-        "line": 946,
+        "heading_line": 947,
+        "line": 949,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298676,8 +298686,8 @@
       "source_location": {
         "heading": "SCA-023 - No Reading Caps That Starve Coverage",
         "heading_level": 3,
-        "heading_line": 982,
-        "line": 984,
+        "heading_line": 985,
+        "line": 987,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298693,8 +298703,8 @@
       "source_location": {
         "heading": "SCA-024 - What Scout Measures And What Stops It",
         "heading_level": 3,
-        "heading_line": 1019,
-        "line": 1021,
+        "heading_line": 1022,
+        "line": 1024,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -298710,8 +298720,8 @@
       "source_location": {
         "heading": "SCA-025 - Tunable Parameters Owned By Scout's Experiments",
         "heading_level": 3,
-        "heading_line": 1065,
-        "line": 1067,
+        "heading_line": 1068,
+        "line": 1070,
         "path": "Plans/Scout_Competitive_Analysis.md"
       },
       "status": "draft",
@@ -334016,12 +334026,12 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28372,
+    "depends_on_edge_count": 28373,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31772,
+    "edge_count": 31774,
     "node_count": 9730,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3400,
+    "unblocks_edge_count": 3401,
     "unresolved_reference_count": 0
   },
   "unresolved_references": []

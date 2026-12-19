@@ -491,7 +491,7 @@
           "items": {"$ref": "#/$defs/decision_card_evidence_item"}
         },
         "hard": {
-          "description": "True when the options differ in data_safety, security or cannot_undo as Plans/Scout_Competitive_Analysis.md#SCA-014 defines them, false for a soft card. Which cards Accept all suggested answers may answer is PWIZ-133's rule and is not encoded here.",
+          "description": "True when the options differ in data_safety, security or cannot_undo as Plans/Scout_Competitive_Analysis.md#SCA-014 defines them, false for a soft card. Accept all suggested answers never answers a hard card (Plans/Planning_Wizard.md#PWIZ-133), so answer_route accept_all requires hard false.",
           "type": "boolean"
         },
         "allowed_responses": {
@@ -517,7 +517,7 @@
         },
         "disposition_recorded_at_utc": {"$ref": "#/$defs/nullable_utc_timestamp"},
         "answer_route": {
-          "description": "card for an explicit owner action on the card, accept_all for the explicit Accept all suggested answers action, null while pending. No other route exists, so a dismissal, a timeout or any other silence cannot record an answer.",
+          "description": "card for an explicit owner action on the card, accept_all for the explicit Accept all suggested answers action, which never answers a hard card, null while pending. No other route exists, so a dismissal, a timeout or any other silence cannot record an answer.",
           "enum": ["card", "accept_all", null]
         },
         "change_text": {
@@ -672,6 +672,15 @@
                 }
               }
             }
+          }
+        },
+        {
+          "if": {
+            "properties": {"answer_route": {"const": "accept_all"}},
+            "required": ["answer_route"]
+          },
+          "then": {
+            "properties": {"hard": {"const": false}}
           }
         }
       ]

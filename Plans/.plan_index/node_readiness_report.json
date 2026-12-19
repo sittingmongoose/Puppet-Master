@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28372,
+    "depends_on_edge_count": 28373,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31772,
+    "edge_count": 31774,
     "node_count": 9730,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3400,
+    "unblocks_edge_count": 3401,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-19T22:52:14Z",
+  "generated_at_utc": "2026-12-19T23:29:27Z",
   "gui_related_units": {
     "count": 3970,
     "units": [
@@ -5291,8 +5291,8 @@
         "source_location": {
           "heading": "Platform assurance and Apple-native proof — 2026-09-27",
           "heading_level": 2,
-          "heading_line": 5610,
-          "line": 5616,
+          "heading_line": 5608,
+          "line": 5614,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5302,8 +5302,8 @@
         "source_location": {
           "heading": "ATS-061 - Chat Presentation And Sound Acceptance Checks",
           "heading_level": 3,
-          "heading_line": 5654,
-          "line": 5656,
+          "heading_line": 5652,
+          "line": 5654,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5313,8 +5313,8 @@
         "source_location": {
           "heading": "ATS-062 - Collaborative Workflows Static Contract Family Registration",
           "heading_level": 3,
-          "heading_line": 5716,
-          "line": 5718,
+          "heading_line": 5714,
+          "line": 5716,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5324,8 +5324,8 @@
         "source_location": {
           "heading": "ATS-063 - Live Helper Text Acceptance Checks",
           "heading_level": 3,
-          "heading_line": 5819,
-          "line": 5821,
+          "heading_line": 5817,
+          "line": 5819,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5335,8 +5335,8 @@
         "source_location": {
           "heading": "ATS-064 - Pause All Automations Acceptance Checks",
           "heading_level": 3,
-          "heading_line": 5887,
-          "line": 5893,
+          "heading_line": 5885,
+          "line": 5891,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5346,8 +5346,8 @@
         "source_location": {
           "heading": "ATS-065 - ELI5 Resolution Forward-Only Switching And Explain This Reply Simply Checks",
           "heading_level": 3,
-          "heading_line": 5971,
-          "line": 5973,
+          "heading_line": 5969,
+          "line": 5971,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5357,8 +5357,8 @@
         "source_location": {
           "heading": "ATS-066 - Closure-Wave Command Identity And Wiring Checks",
           "heading_level": 3,
-          "heading_line": 6038,
-          "line": 6042,
+          "heading_line": 6036,
+          "line": 6040,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5368,8 +5368,8 @@
         "source_location": {
           "heading": "ATS-067 - GUI Test-Build Observability",
           "heading_level": 3,
-          "heading_line": 6109,
-          "line": 6111,
+          "heading_line": 6107,
+          "line": 6109,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5379,8 +5379,8 @@
         "source_location": {
           "heading": "ATS-075 - Home Panels Certification",
           "heading_level": 3,
-          "heading_line": 6181,
-          "line": 6183,
+          "heading_line": 6179,
+          "line": 6181,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5390,8 +5390,8 @@
         "source_location": {
           "heading": "ATS-076 - Terminal Tab Certification",
           "heading_level": 3,
-          "heading_line": 6394,
-          "line": 6396,
+          "heading_line": 6392,
+          "line": 6394,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5401,8 +5401,8 @@
         "source_location": {
           "heading": "ATS-077 - Appearance And Shell Acceptance",
           "heading_level": 3,
-          "heading_line": 6529,
-          "line": 6531,
+          "heading_line": 6527,
+          "line": 6529,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5412,8 +5412,8 @@
         "source_location": {
           "heading": "ATS-078 - Wonderer Passes And Grilling Confirmation Obligations",
           "heading_level": 3,
-          "heading_line": 6676,
-          "line": 6678,
+          "heading_line": 6674,
+          "line": 6676,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5423,8 +5423,8 @@
         "source_location": {
           "heading": "ATS-079 - Chat Room Automatic Rounds And Pause Boundary Obligations",
           "heading_level": 3,
-          "heading_line": 6798,
-          "line": 6800,
+          "heading_line": 6796,
+          "line": 6798,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5434,8 +5434,8 @@
         "source_location": {
           "heading": "ATS-085 - Complete Touch GUI Motion And Truthful Evidence Boundaries",
           "heading_level": 3,
-          "heading_line": 7261,
-          "line": 7263,
+          "heading_line": 7259,
+          "line": 7261,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5445,8 +5445,8 @@
         "source_location": {
           "heading": "ATS-086 - Markdown Streaming, Provenance, Preview, And Benchmark Calibration Oracles",
           "heading_level": 3,
-          "heading_line": 16397,
-          "line": 16399,
+          "heading_line": 16395,
+          "line": 16397,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5456,8 +5456,8 @@
         "source_location": {
           "heading": "ATS-403 - Extra testing by risk and claim",
           "heading_level": 3,
-          "heading_line": 16754,
-          "line": 16756,
+          "heading_line": 16752,
+          "line": 16754,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -33968,8 +33968,8 @@
         "source_location": {
           "heading": "SCA-017 - Silence Is Never An Answer",
           "heading_level": 3,
-          "heading_line": 737,
-          "line": 739,
+          "heading_line": 740,
+          "line": 742,
           "path": "Plans/Scout_Competitive_Analysis.md"
         }
       },
@@ -33979,8 +33979,8 @@
         "source_location": {
           "heading": "SCA-018 - Answers Arrive Through The Typed Decision Cards Panel",
           "heading_level": 3,
-          "heading_line": 779,
-          "line": 781,
+          "heading_line": 782,
+          "line": 784,
           "path": "Plans/Scout_Competitive_Analysis.md"
         }
       },
@@ -48151,13 +48151,13 @@
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "a8d1a9f808e1db8ee59d843b8300fcee5c8e642a5de6af555b386a817a91a6f4",
+        "expected": "8a79daae5243de47ba8b101183376cd4070489493257c85c6a6df293f9f92c5f",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
         "actual": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
         "error": "pnc019_source_hash_stale",
-        "expected": "a1d16054ecc4311d547b9111c13a92c1475e7dafe9aab05cd4b42e48f1ad067d",
+        "expected": "2ecafcbf432f6fd8d6b48ceec503efa1799904cc74223e2cafb9f1337292795a",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
@@ -48267,7 +48267,7 @@
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "38e34e9238f905f4325131159c08eff30cf1e0dbe18b9ce59fcaa0d304714659"
+        "recomputed_sha256": "62702a7b337c6310ea59aeb7cf6f8a3f102d93fdbaad11520d21c06cf6197637"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6450-L6601
+Source lines: L6450-L6603
 
-Source SHA256: `a8d1a9f808e1db8ee59d843b8300fcee5c8e642a5de6af555b386a817a91a6f4`
+Source SHA256: `8a79daae5243de47ba8b101183376cd4070489493257c85c6a6df293f9f92c5f`
 
 ---
 
@@ -70,15 +70,16 @@ canonical_text: >-
   it: Accept all suggested answers
   leaves such a card as it is, to be answered on its own card. A PWIZ-112 deferral list is one, approved only by a
   decision that names each exact unit and shows its proposed disposition and the list's SHA-256 before the positive
-  action. Open question (Jared, card ACCEPT-ALL-1, posted 2026-12-19): may Accept all suggested
-  answers also answer a hard card, or is each hard card answered only on its own card? Either way every hard card is
-  shown and can be answered card by card, and silence answers nothing.
+  action. Accept all suggested answers never answers a hard card: every hard card stays shown and waits until the
+  owner answers it on its own card, so one click covers only soft cards with an explicit suggested answer (Jared's
+  answer A to card ACCEPT-ALL-1, Plans/Decision_Log.md#DL-2624). Silence answers nothing.
 
   Silence never counts. Dismissal, closing the panel, switching cards, a timeout, an end of input, a reload, a resume
   or the end of a session answers nothing, and no agent answers a card on the owner's behalf.
 
   Which cards are asked is the producing owner's rule. For Scout, Plans/Scout_Competitive_Analysis.md#SCA-015 asks
-  every hard card, and up to 10 soft cards per plan or plan part, counted apart from the hard cards and from the shared
+  every hard card, except one that Puppet Master's own plan conversion records before questions as a repeat or as
+  already settled, and up to 10 soft cards per plan or plan part, counted apart from the hard cards and from the shared
   question counter (QMAX, Plans/Assistant_Plan_Runtime.md#QMAX-021). For an ordinary plan, before any card of a Scout
   deck is asked, the Wizard's deck preparation records one explicit primary owning unit for each card whose cited
   units fall in more than one plan part, never the first unit listed by default; a soft card whose home it cannot
@@ -115,13 +116,13 @@ acceptance_criteria:
   - "Every typed decision card shows a plain name, a one-sentence question, why it came up, two or more options each with what you get and what it costs and exactly one keeping the plan as it is, the suggested answer with its reason when the producer has one and never an invented one, an evidence block whose items are tied to sources, and whether it is hard or soft under SCA-014's categories. Evidence is never invented: when none is available the card says so, and an absent item never satisfies evidence its producing owner requires."
   - "Cards appear only in their own panel tab, never in the chat transcript. The panel shows an overview of every waiting card and one detailed card at a time, which the owner picks in any order; the overview answers nothing; the agent can switch the panel to a card and point at it; the full artifact stays openable and lists every card, a not-asked card labelled not asked as context only, with any reason recorded for not asking it. A reload or resume reopens the last detailed card when it still waits at the same version, and otherwise the overview; navigation answers nothing. By default an answered card stays detailed with its status, an agent's switch keeps the owner's unsent edit with the card version it was written for, pointing is a text label, and an Ask a question reply that arrives while another card is detailed is marked in the overview without moving the panel; no response, selection or loss of focus happens silently."
   - "A card is answered only by an explicit owner action on the detailed card with one of the four response types: an option that changes the plan (approved), the option that keeps it (denied), None of these, something else with the owner's exact text read back (denied_with_changes), or Ask a question, which leaves the card pending until it is shown again with the answer."
-  - "Accept all suggested answers is one explicit panel action. It applies only to the cards the overview listed, at their listed versions, records each eligible card's own answer from its suggested option, and leaves cards with no suggestion, new or changed cards and not-asked cards as they are, leaves a card whose Ask a question still waits for its reply until the owner has the reply or answers it explicitly, leaves a card with an unsent edit that differs from its suggestion, and leaves a card whose owner requires a stricter approval, such as a PWIZ-112 deferral list, for its own card. Whether it may answer a hard card stays marked open until Jared answers card ACCEPT-ALL-1."
+  - "Accept all suggested answers is one explicit panel action. It applies only to the cards the overview listed, at their listed versions, records each eligible card's own answer from its suggested option, and leaves cards with no suggestion, new or changed cards and not-asked cards as they are, leaves a card whose Ask a question still waits for its reply until the owner has the reply or answers it explicitly, leaves a card with an unsent edit that differs from its suggestion, and leaves a card whose owner requires a stricter approval, such as a PWIZ-112 deferral list, for its own card. It never answers a hard card: every hard card stays shown and waits for the owner's answer on its own card."
   - "Accept all suggested answers is one operation: its eligible cards are fixed when the owner chooses it and each answer gets its own durable acknowledgement. After an interrupted write, a retry records only unacknowledged cards that are still eligible, never writes an acknowledged answer again or applies a suggestion to a changed card, and altered inputs need the owner's fresh choice; a completed operation returns its recorded result. In the five-card example, with two answers acknowledged before the failure and one card changed before the retry, the retry records two and names the changed card."
   - "Dismissal, closing the panel, switching cards, timeout, end of input, reload, resume and the end of a session answer no card and change no record. No agent answers a card for the owner."
   - "Not asked and asked-but-pending are separate states, in the record and on screen. A not-asked card is never listed as waiting and never applied as a change; PWIZ-010 carries it as a context record, never as an unresolved item, and its suggestion supplies no default, creates no answer and clears no blocker."
   - "Genuinely missing intent in the text a card cites stays a required clarification under DP-032 that blocks Approve And Build and Start Run, whether or not the card was asked."
   - "At Approve And Build a hard card still pending blocks approval; a soft card still pending does not block it, is never applied, leaves the plan text it cites standing and stays visible as pending in the panel and in the ApprovedPlanPack; nothing approves a card automatically."
-  - "For Scout, every hard card is asked, and up to 10 soft cards per plan or plan part, counted apart from hard cards and from QMAX; for an ordinary plan the Wizard's deck preparation records each multi-part card's primary owning unit before questions, never by list order, and a soft card it cannot place stays not asked with its reason."
+  - "For Scout, every hard card is asked, except one that Puppet Master's own plan conversion records before questions as a repeat or as already settled (SCA-015), and up to 10 soft cards per plan or plan part, counted apart from hard cards and from QMAX; for an ordinary plan the Wizard's deck preparation records each multi-part card's primary owning unit before questions, never by list order, and a soft card it cannot place stays not asked with its reason."
   - "Each answer is recorded in SP-258's existing disposition set, with the card version, every offered option, the chosen option or the exact text where given, how it was given and when. Not asked is never written as a disposition."
   - "No card content, suggested answer or evidence counts as a decision, and every model call that drafts a card is attributed under UF-090."
 validation_surfaces:
@@ -138,6 +139,7 @@ source_lineage:
   - Plans/Decision_Log.md#DL-2624
   - Plans/Decision_Log.md#DL-036
   - "/mnt/Cursor/agent-reports/v1/writers/windows.opus-typed-decisions/cards/windows.opus-typed-decisions--CARDS-1.json, Jared's answer A of 2026-12-07; SHA-256 abf559ea64f776678c11e736d1b6e130d1bc2daf0a82718481d72fe2bbc0861c"
+  - "/mnt/Cursor/agent-reports/v1/writers/windows.opus-typed-decisions/cards/windows.opus-typed-decisions--ACCEPT-ALL-1.json, withdrawn with Jared's answer A, relayed by synthesis on 2026-12-19; SHA-256 d205c1daa0355b7a07bf766f395765e1d2f6ad5a916623f357fcfa78c661a613"
   - Plans/Scout_Competitive_Analysis.md#SCA-015
 preserved_exact_tokens:
   - "Silence never counts"
@@ -148,7 +150,7 @@ preserved_exact_tokens:
   - "up to 10 soft cards"
 negative_constraints:
   - Do not treat silence, dismissal, closing the panel, a timeout, a reload, a resume or the end of a session as an answer.
-  - Do not state either answer on whether Accept all suggested answers may answer a hard card until Jared answers card ACCEPT-ALL-1.
+  - Do not let Accept all suggested answers answer a hard card.
   - Do not put typed decision cards in the chat transcript, and do not make the overview an answerable card.
   - Do not add a fifth response type, a default answer or multiple selection, and do not invent a suggested answer.
   - Do not merge not asked into pending, and do not write not asked as a disposition.

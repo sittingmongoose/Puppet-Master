@@ -1169,6 +1169,16 @@
         "disposition": "ask_a_question",
         "change_text": null
       }
+    },
+    {
+      "name": "hard_card_answered_through_accept_all",
+      "definition": "research_decision_card",
+      "base_valid": "card_answered_by_accept_all_suggested_answers",
+      "rejects_for": "answer_route accept_all requires hard false",
+      "reason": "Accept all suggested answers never answers a hard card: every hard card stays shown and waits until the owner answers it on its own card (Jared's answer A to card ACCEPT-ALL-1, DL-2624, PWIZ-133).",
+      "patch": {
+        "hard": true
+      }
     }
   ]
 }
