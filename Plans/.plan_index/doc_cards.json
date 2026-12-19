@@ -17414,14 +17414,15 @@
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
         "False": 28,
-        "True": 27
+        "True": 28
       },
-      "heading_count": 101,
+      "heading_count": 103,
       "implementation_surfaces": [
         "Plans/.implementation_readiness/buildability_gate_report.json",
         "Plans/.implementation_readiness/readiness_blockers.jsonl",
         "Plans/.plan_index/node_readiness_report.json",
         "Plans/00-plans-index.md",
+        "Plans/Assistant_Plan_Runtime.md",
         "Plans/Automated_Testing_System.md",
         "Plans/Contracts_V0.md",
         "Plans/Decision_Log.md",
@@ -17467,9 +17468,9 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6435,
+      "line_count": 6526,
       "path": "Plans/Planning_Wizard.md",
-      "plan_unit_count": 55,
+      "plan_unit_count": 56,
       "plan_unit_ids": [
         "PWIZ-001",
         "PWIZ-002",
@@ -17525,7 +17526,8 @@
         "PWIZ-125",
         "PWIZ-126",
         "PWIZ-127",
-        "PWIZ-128"
+        "PWIZ-128",
+        "PWIZ-133"
       ],
       "reasoning_tiers": [
         "high",
@@ -17534,6 +17536,7 @@
       "risk_classes": [
         "command_payload_shape_drift",
         "compile_authority_drift",
+        "decision_review_flow_drift",
         "design_bug_escape",
         "event_identity_custody",
         "false_buildability_enablement",
@@ -17559,10 +17562,10 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
+      "sha256": "d45f71dc73f472b3504a24aea05094083d4ef7288b299ecddde5dd16b339d2dd",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 54,
+        "accepted": 55,
         "retired": 1
       },
       "title": "Planning Wizard",
@@ -17571,13 +17574,14 @@
         "constraint": 1,
         "integration_contract": 4,
         "owner_boundary": 1,
-        "requirement": 47,
+        "requirement": 48,
         "source_lineage_disposition": 1
       },
       "validation_surfaces": [
         "Future Planning Wizard source pick local/SSH tests.",
         "Future policy-hidden source no-leak tests.",
         "Future research decision review integration, replay and accessible presentation receipts; not_run",
+        "Future typed decision card fixtures for option answers, Accept all suggested answers, hard cards, silence and not asked; not_run",
         "Manual review of the seal record, the scoped review, the repair round and the affected-rows re-review against this unit.",
         "Plans/backup_restore_system_contracts.schema.json",
         "Plans/forge_integration_contracts.schema.json",
@@ -25434,7 +25438,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-13T14:30:44Z",
+  "generated_at_utc": "2026-12-19T20:27:13Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25443,12 +25447,12 @@
     "docs_without_plan_units": 0,
     "gui_related_counts": {
       "False": 5740,
-      "True": 3962
+      "True": 3963
     },
-    "plan_unit_count": 9702,
+    "plan_unit_count": 9703,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9419,
+      "accepted": 9420,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25521,7 +25525,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6163,
+      "requirement": 6164,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,

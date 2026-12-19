@@ -7968,6 +7968,7 @@
     "PP-088",
     "SQR-008",
     "UCC-109",
+    "PWIZ-133",
     "UF-091",
     "UF-099",
     "UF-104",
@@ -97885,6 +97886,61 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "PWIZ-133",
+      "to": "ACD-459"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-133",
+      "to": "ACD-467"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-133",
+      "to": "CV-328"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-133",
+      "to": "DL-036"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-133",
+      "to": "ERS-001"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-133",
+      "to": "PWIZ-010"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-133",
+      "to": "PWIZ-027"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-133",
+      "to": "SCA-014"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-133",
+      "to": "SCA-015"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-133",
+      "to": "SP-258"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-133",
+      "to": "UF-090"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "RAP-001",
       "to": "RAP-002"
     },
@@ -164920,6 +164976,16 @@
     },
     {
       "edge_type": "unblocks",
+      "from": "PWIZ-133",
+      "to": "SCA-017"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-133",
+      "to": "SCA-020"
+    },
+    {
+      "edge_type": "unblocks",
       "from": "RAP-029",
       "to": "F3-397"
     },
@@ -167624,7 +167690,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-13T14:30:44Z",
+  "generated_at_utc": "2026-12-19T20:27:13Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -293274,6 +293340,23 @@
       "unit_type": "requirement"
     },
     {
+      "context_scope": "typed_decision_cards",
+      "gui_related": true,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-133",
+      "reasoning_tier": "high",
+      "risk_class": "decision_review_flow_drift",
+      "source_location": {
+        "heading": "PWIZ-133 - Typed Decision Cards",
+        "heading_level": 3,
+        "heading_line": 6441,
+        "line": 6443,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
       "context_scope": "runtime_artifacts_retired_bridge",
       "gui_related": false,
       "owner_doc": "Plans/Runtime_Artifacts_Panel.md",
@@ -332564,16 +332647,37 @@
   "schema_id": "pm.plan_index.dependencies.v1",
   "source_plan_unit_index": "Plans/.plan_index/plan_units.jsonl",
   "summary": {
-    "build_order_available": true,
+    "build_order_available": false,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28268,
+    "depends_on_edge_count": 28279,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31583,
-    "node_count": 9702,
+    "edge_count": 31596,
+    "node_count": 9703,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3315,
-    "unresolved_reference_count": 0
+    "unblocks_edge_count": 3317,
+    "unresolved_reference_count": 4
   },
-  "unresolved_references": []
+  "unresolved_references": [
+    {
+      "field": "depends_on",
+      "plan_unit_id": "PWIZ-133",
+      "target": "SCA-014"
+    },
+    {
+      "field": "depends_on",
+      "plan_unit_id": "PWIZ-133",
+      "target": "SCA-015"
+    },
+    {
+      "field": "unblocks",
+      "plan_unit_id": "PWIZ-133",
+      "target": "SCA-017"
+    },
+    {
+      "field": "unblocks",
+      "plan_unit_id": "PWIZ-133",
+      "target": "SCA-020"
+    }
+  ]
 }
