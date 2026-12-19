@@ -3958,7 +3958,8 @@
        "quote": "It is the semantic owner text for exactly seven families: `coordination.agent_registered`",
        "excerpt_sha256": "7c7db3c29735ba3165904ef3bfdc9b9384627affad4eb070014c23014dbc5668",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
@@ -3968,7 +3969,8 @@
        "quote": "`coordination.agent_registered`: \"records agent registration before execution\" in the canonical records list",
        "excerpt_sha256": "da421c46a34007c795fbc725593bf88e3ce0ab15aae081e99e1121cc32370804",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -4011,7 +4013,8 @@
        "quote": "Every coordination event is appended by `AgentCoordinator` through Storage's coordination append admission, `storage.coordination_append.v1@1.0.0` (SP-320).",
        "excerpt_sha256": "3fa17301a7351c9b706e1c7426086b9575504ed8d825716461033837498878e0",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
@@ -4021,7 +4024,8 @@
        "quote": "| `coordination.agent_registered` | `register_agent(RegisterAgent)` | the Orchestrator | once, before node execution; execution starts only after its first receipt returns |",
        "excerpt_sha256": "c62c840ff0ccc6fb02740a77895b1d794232c22d0b324d7e5d5b58446188b952",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
@@ -4031,7 +4035,8 @@
        "quote": "Coordination has no owner body apart from the event: the EventRecord is the coordination fact, so no body commit precedes the append.",
        "excerpt_sha256": "b1fe87125f35e6d5e1ce351713183466c837a0cad85d316858d2d39cf9ce4488",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
@@ -4041,7 +4046,8 @@
        "quote": "Storage admits the event, appends it and issues its first AppendReceipt. The coordinator returns that receipt, and only then does the caller continue.",
        "excerpt_sha256": "b1fe87125f35e6d5e1ce351713183466c837a0cad85d316858d2d39cf9ce4488",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
@@ -4051,7 +4057,8 @@
        "quote": "the coordinator resolves the original append only through the explicitly adopted SP-286/CV-339 `storage.first_append_receipt.resolve.v2`, as SP-320 binds it, and never asks for a first mint",
        "excerpt_sha256": "b1fe87125f35e6d5e1ce351713183466c837a0cad85d316858d2d39cf9ce4488",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -4204,7 +4211,8 @@
        "quote": "Registration carries no operation, because the Contracts row for `coordination.agent_registered` has no operation field, and no field is added.",
        "excerpt_sha256": "664b9b0a70895fb9f433d55d57c7028abcc7a9b0becf69f89e6d1ba53d1f0906",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       }
      ],
      "prior": {
@@ -4297,7 +4305,8 @@
        "quote": "A registered `agent_id` is never registered again, even after its terminal event.",
        "excerpt_sha256": "2a95792fba12e3c3eb4e85b8a1418036d345c79b1bb578086301b334e48654b0",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -4370,7 +4379,8 @@
        "quote": "The coordinator keeps the prepared payload for its retries, so a retry carries the same bytes. After a restart it does not rebuild a lost request; it reloads the agent's projection.",
        "excerpt_sha256": "b1fe87125f35e6d5e1ce351713183466c837a0cad85d316858d2d39cf9ce4488",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -4523,7 +4533,8 @@
        "quote": "This is an event contract, not a retention choice.",
        "excerpt_sha256": "f466211cd7f5c99e1893f4513e97a9cb8ae7a5b35f055af57ef847b5179c6139",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       }
      ],
      "prior": {
@@ -4626,7 +4637,8 @@
        "quote": "| `worktree_path` | the `RegisterAgent` example and the projection JSON example | `worktree_id`; no path is stored |",
        "excerpt_sha256": "f6eeae346d4d41e7c1d1aa10fde8e985e20680fb8473fb84d5ee40b76f4289a9",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       }
      ],
      "prior": {
@@ -4689,7 +4701,8 @@
        "quote": "it appends it as `coordination.agent_operation_updated` right after registration returns its first receipt, at `agent_revision` 2.",
        "excerpt_sha256": "664b9b0a70895fb9f433d55d57c7028abcc7a9b0becf69f89e6d1ba53d1f0906",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
@@ -4699,7 +4712,8 @@
        "quote": "a caller that must read it back waits until checkpoint coverage reaches the receipt's sequence (SP-320)",
        "excerpt_sha256": "b1fe87125f35e6d5e1ce351713183466c837a0cad85d316858d2d39cf9ce4488",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -4875,7 +4889,8 @@
        "quote": "**Legacy sketch fields.** These do not govern:",
        "excerpt_sha256": "3892357277090e8d58d4014bb9e041c859faf4c07a23b545e3d1814a8c1cb1e3",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/storage_value_registry.json",
