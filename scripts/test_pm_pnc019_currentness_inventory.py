@@ -379,5 +379,41 @@ class WrappedExceptionClause(unittest.TestCase):
         self.assertEqual(self.shared(clause), frozenset())
 
 
+class LegacyChildSectionName(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load()
+
+    def document(self, preamble):
+        return (
+            b"# Depth\n\n"
+            b"## Depth rule\n\n"
+            + preamble +
+            b"QUOTE-ANCHOR.\n\n"
+            b"## ATS-1 - Depth rule\n\n"
+            b"```yaml\n"
+            b"plan_unit_id: 'ATS-1'\n"
+            b"```\n"
+        )
+
+    def legacy(self, preamble):
+        raw = self.document(preamble)
+        windows = self.tool._DepthPlanWindows(raw, True)
+        index = next(i for i, heading in enumerate(windows.headings)
+                     if heading[2].strip() == b"Depth rule")
+        return windows.legacy_section(index)
+
+    def test_a_declaring_parent_does_not_take_the_child_name(self):
+        preamble = b"for the exact 6 names in Plans/manifest.json the depth holds.\n\n"
+        stop, enclosure, compiled = self.legacy(preamble)
+        self.assertIsNone(compiled)
+        self.assertIn(b"for the exact 6 names", enclosure)
+
+    def test_a_parent_without_a_declaration_still_takes_the_child_name(self):
+        preamble = b"The depth rule is described here.\n\n"
+        stop, enclosure, compiled = self.legacy(preamble)
+        self.assertEqual(compiled, b"ATS-1")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
