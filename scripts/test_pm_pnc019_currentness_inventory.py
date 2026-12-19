@@ -2,6 +2,7 @@
 from __future__ import annotations
 import importlib.util
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -180,6 +181,104 @@ class SourceExclusionReading(unittest.TestCase):
                         encoding="utf-8")
         with self.assertRaises(self.tool.ClosureInputError):
             self.required()
+
+
+class BoundTreeFromCheckedCommit(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load()
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name).resolve() / "repo"
+        (self.root / "audit").mkdir(parents=True)
+        (self.root / "records").mkdir(parents=True)
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "t@t.t")
+        self.git("config", "user.name", "t")
+        self.write("audit/kept.md", b"kept\n")
+        self.write("audit/receipts/ignored.md", b"ignored by prefix\n")
+        self.write("audit/__pycache__/cached.txt", b"cached\n")
+        self.write("audit/compiled.pyc", b"compiled\n")
+        self.write("records/one.json", b"{}\n")
+        self.git("add", "audit", "records")
+        self.git("commit", "-qm", "trees")
+        self.patches = [
+            mock.patch.object(self.tool, "EA_CLOSURE_BOUND_TREES", ("audit", "records")),
+            mock.patch.object(self.tool, "EA_CLOSURE_UNBOUND_PREFIXES", ("audit/receipts/",)),
+            mock.patch.object(self.tool, "EA_CLOSURE_BOUND_FILES", ("declared/file.json",)),
+        ]
+        for patch in self.patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True, text=True)
+
+    def write(self, relative, raw):
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+
+    def bound(self):
+        return self.tool.closure_bound_input_paths(
+            self.root, token_ledger_path="ledger/TOKEN_DISPOSITIONS.jsonl", depth_assessment_paths=["reports/depth.json"])
+
+    def disk_walk(self):
+        import os
+        paths = set()
+        for tree in ("audit", "records"):
+            for dirpath, dirnames, filenames in os.walk(self.root / tree):
+                dirnames[:] = sorted(name for name in dirnames if name != "__pycache__")
+                for name in sorted(filenames):
+                    if name.endswith(".pyc"):
+                        continue
+                    relative = (Path(dirpath) / name).relative_to(self.root).as_posix()
+                    if any(relative.startswith(prefix) for prefix in ("audit/receipts/",)):
+                        continue
+                    paths.add(relative)
+        return sorted(paths | {"declared/file.json", "ledger/TOKEN_DISPOSITIONS.jsonl", "reports/depth.json"})
+
+    def test_a_tracked_file_in_the_bound_tree_is_bound(self):
+        self.assertIn("audit/kept.md", self.bound())
+        self.assertIn("records/one.json", self.bound())
+
+    def test_an_untracked_file_in_the_bound_tree_is_not_bound(self):
+        self.write("audit/untracked.md", b"untracked\n")
+        self.assertNotIn("audit/untracked.md", self.bound())
+        self.assertIn("audit/untracked.md", self.disk_walk())
+        self.assertEqual(sorted(set(self.disk_walk()) - set(self.bound())), ["audit/untracked.md"])
+
+    def test_a_staged_but_uncommitted_file_is_not_bound(self):
+        self.write("audit/staged.md", b"staged\n")
+        self.git("add", "audit/staged.md")
+        self.assertNotIn("audit/staged.md", self.bound())
+
+    def test_a_modified_tracked_file_is_still_bound(self):
+        before = self.tool._sha_rel(self.root, "audit/kept.md")
+        self.write("audit/kept.md", b"changed\n")
+        self.assertIn("audit/kept.md", self.bound())
+        self.assertNotEqual(self.tool._sha_rel(self.root, "audit/kept.md"), before)
+
+    def test_the_pycache_and_pyc_filters_still_apply(self):
+        self.assertNotIn("audit/__pycache__/cached.txt", self.bound())
+        self.assertNotIn("audit/compiled.pyc", self.bound())
+
+    def test_the_unbound_prefix_is_still_filtered(self):
+        self.assertNotIn("audit/receipts/ignored.md", self.bound())
+
+    def test_the_declared_files_and_the_callers_inputs_are_still_bound(self):
+        bound = self.bound()
+        for relative in ("declared/file.json", "ledger/TOKEN_DISPOSITIONS.jsonl", "reports/depth.json"):
+            self.assertIn(relative, bound)
+
+    def test_a_root_without_git_refuses(self):
+        plain = Path(self.tmp.name).resolve() / "plain"
+        (plain / "audit").mkdir(parents=True)
+        (plain / "audit/x.md").write_bytes(b"x\n")
+        with self.assertRaises(self.tool.ClosureInputError):
+            self.tool.closure_bound_input_paths(plain, token_ledger_path="t.jsonl", depth_assessment_paths=[])
 
 
 if __name__ == "__main__":

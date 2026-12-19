@@ -1231,23 +1231,31 @@ def _names_token(text: str, token: str) -> bool:
     return re.search(r"(?<![A-Za-z0-9_.])" + re.escape(token) + r"(?![A-Za-z0-9_]|\.[A-Za-z0-9_])", text) is not None
 
 
+def _checked_tree_paths(root: Path, tree: str) -> list[str]:
+    try:
+        result = subprocess.run(
+            ["git", "--literal-pathspecs", "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", tree],
+            cwd=Path(root), capture_output=True,
+        )
+    except OSError as exc:
+        raise ClosureInputError("the bound tree is not readable from the checked commit: " + str(exc)) from exc
+    if result.returncode != 0:
+        raise ClosureInputError("the bound tree is not readable from the checked commit: " + tree)
+    return [name for name in result.stdout.decode("utf-8", errors="surrogateescape").split("\0") if name]
+
+
 def closure_bound_input_paths(root: Path, *, token_ledger_path: str, depth_assessment_paths: list[str]) -> list[str]:
     """Every non-inventoried file the closing evidence depends on."""
     paths = set(EA_CLOSURE_BOUND_FILES) | {token_ledger_path} | set(depth_assessment_paths)
-    base = Path(root)
     for tree in EA_CLOSURE_BOUND_TREES:
-        directory = base / tree
-        if not directory.is_dir():
-            continue
-        for dirpath, dirnames, filenames in os.walk(directory):
-            dirnames[:] = sorted(name for name in dirnames if name != "__pycache__")
-            for name in sorted(filenames):
-                if name.endswith(".pyc"):
-                    continue
-                relative = (Path(dirpath) / name).relative_to(base).as_posix()
-                if any(relative.startswith(prefix) for prefix in EA_CLOSURE_UNBOUND_PREFIXES):
-                    continue
-                paths.add(relative)
+        for relative in _checked_tree_paths(root, tree):
+            if any(part == "__pycache__" for part in relative.split("/")):
+                continue
+            if relative.rsplit("/", 1)[-1].endswith(".pyc"):
+                continue
+            if any(relative.startswith(prefix) for prefix in EA_CLOSURE_UNBOUND_PREFIXES):
+                continue
+            paths.add(relative)
     return sorted(paths)
 
 
