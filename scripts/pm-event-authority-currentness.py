@@ -227,12 +227,6 @@ def json_bytes(value: object) -> bytes:
     return (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
-def recount_map_pin(root: Path, path: str) -> tuple[Path, dict]:
-    source_map = Path(path).expanduser().resolve(strict=True)
-    relative = source_map.relative_to(Path(root).resolve())
-    return source_map, {"path": relative.as_posix(), "sha256": sha(source_map.read_bytes())}
-
-
 def run_frozen_check(root: Path, recount_source_map: str | None) -> tuple[dict, bytes, str, dict | None]:
     """Run the frozen seal check in-process with its receipt redirected to a temporary directory.
 
@@ -241,16 +235,17 @@ def run_frozen_check(root: Path, recount_source_map: str | None) -> tuple[dict, 
     """
     validator = Path(root) / ea_closure.EA_FROZEN_VALIDATOR_REL_PATH
     before = validator.read_bytes()
-    source_map, map_pin = None, None
+    map_pin = None
     if recount_source_map:
-        source_map, map_pin = recount_map_pin(root, recount_source_map)
+        source_map = Path(recount_source_map).expanduser().resolve(strict=True)
+        map_pin = {"path": str(source_map), "sha256": sha(source_map.read_bytes())}
     saved_env = os.environ.get("PM_EA_RECOUNT_SOURCE_MAP")
     saved_bytecode = sys.dont_write_bytecode
     with tempfile.TemporaryDirectory(prefix="pm-ea-frozen-check-") as td:
         try:
             sys.dont_write_bytecode = True
             if map_pin is not None:
-                os.environ["PM_EA_RECOUNT_SOURCE_MAP"] = str(source_map)
+                os.environ["PM_EA_RECOUNT_SOURCE_MAP"] = map_pin["path"]
             else:
                 os.environ.pop("PM_EA_RECOUNT_SOURCE_MAP", None)
             spec = importlib.util.spec_from_file_location("pm_ea_frozen_check_run", validator)

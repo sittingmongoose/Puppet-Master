@@ -444,16 +444,15 @@ def build(root, edition, readiness):
                        'occurrence_count': row['occurrence_count'], 'source_rows': refs + [ref],
                        'judgement_reason': reason})
     residual = [x for x in output if x['resolution_state'] == 'judgement']
-    states = Counter(x['resolution_state'] for x in output)
     summary = {
         'schema_id': 'pm.event_authority.token_disposition_sizing.v1',
-        'mode': SIZING_MODE, 'event_authority_closed': authority_closed(SIZING_MODE, residual, states['pending']),
+        'mode': 'sizing_only_not_final_s6_ledger', 'event_authority_closed': False,
         'complete_denominator_known': False, 'contract_depth_complete': False,
         'build_or_pnc019_authority': False, 'head': sources.head,
         'tokens': len(output), 'occurrences': sum(x['occurrence_count'] for x in output),
         'counts_by_class': {name: sum(x['class'] == name for x in output) for name, _ in RULES},
         'discovery_counts': dict(sorted(Counter(x['discovery_class'] for x in output).items())),
-        'counts_by_resolution_state': dict(sorted(states.items())),
+        'counts_by_resolution_state': dict(sorted(Counter(x['resolution_state'] for x in output).items())),
         'judgement_residue': len(residual), 'residue_tokens': [x['exact_token'] for x in residual],
         'edition': edition_meta, 'readiness_inputs': external,
         'authority_inputs': [{'path': p, 'sha256': sha(data)} for p, data in sorted(sources.blobs.items())],
@@ -480,14 +479,6 @@ def bundle(output, residual, summary):
         'RESIDUE.md': ('\n'.join(lines) + '\n').encode(),
         'RULES.md': ('\n'.join(rules) + '\n').encode(),
     }
-
-
-SIZING_MODE = 'sizing_only_not_final_s6_ledger'
-FINAL_LEDGER_MODE = 'final_s6_ledger'
-
-
-def authority_closed(mode, residual, pending):
-    return mode == FINAL_LEDGER_MODE and not residual and not pending
 
 
 def main():
