@@ -800,6 +800,7 @@ def _t_bound_input_drift(root: Path, h: ModuleType) -> None:
 
 def _t_bound_input_added(root: Path, h: ModuleType) -> None:
     _write(root, f"{h.EA_ADMISSION_RECORD_DIR_REL_PATH}/notes.txt", "late addition\n")
+    _commit_tree(root)
 
 
 def _t_frozen_validator_drift(root: Path, h: ModuleType) -> None:
