@@ -22,7 +22,6 @@ import shutil
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Callable
-from pm_evidence_paths import excerpt_digest
 
 TOKEN_LEDGER = "reports/fixture/TOKEN_DISPOSITIONS.jsonl"
 DEPTH_REGISTERED = "reports/fixture/depth-registered.json"
@@ -677,7 +676,10 @@ def _refresh_evidence_pins(root: Path, h: ModuleType) -> set[str]:
             if node.get("path") == EVENTS_DOC and "file_sha256" in node:
                 node["file_sha256"] = digest
                 if "excerpt_sha256" in node:
-                    node["excerpt_sha256"] = excerpt_digest(node, lines)
+                    quote = node["quote"]
+                    excerpt = quote if node.get("excerpt_digest_convention", "whole_line") == "literal_quote" else "\n".join(
+                        lines[node["line_start"] - 1:node["line_end"]])
+                    node["excerpt_sha256"] = _sha(excerpt.encode())
             for value in node.values():
                 visit(value)
         elif isinstance(node, list):
