@@ -104,7 +104,6 @@ def frozen_pass_inputs(root: Path, frozen) -> tuple:
 
 
 def _record_dir_entries(root: Path) -> tuple:
-    """Every entry the step scan reads, not only the JSON records."""
     directory = root / RECORD_DIR
     try:
         paths = sorted(directory.iterdir())
@@ -114,7 +113,6 @@ def _record_dir_entries(root: Path) -> tuple:
 
 
 def _depth_assessment_inputs(root: Path) -> tuple:
-    """Each record's own depth assessment, which the admission problem list reads."""
     depths = {}
     for path in sorted((root / RECORD_DIR).glob("*.json")):
         try:
