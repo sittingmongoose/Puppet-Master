@@ -203,7 +203,6 @@ def _then(first, second):
 
 
 def _step_tree(step, carrying):
-    """A clean three-row step: the step's rows moved to the end, its records pinning both sides and the real receipt."""
     step = tuple(sorted(step))
 
     def apply(root):

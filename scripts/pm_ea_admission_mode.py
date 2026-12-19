@@ -143,7 +143,6 @@ def _content_sha256(path: Path) -> str | None:
 
 
 def frozen_pass_inputs(root: Path, frozen) -> tuple:
-    """Repository-relative paths the frozen DL-077 pass reads besides the registry and the records."""
     relatives = [KNOWN37, FROZEN, POST_AUGUST_RECEIPT]
     for name in ("MULTI_FAMILY_RECEIPT", "HOLDING_RECEIPT", "RECOUNT_CHANGE", "DL_PATTERN_CHANGE"):
         value = getattr(frozen, name, None)
@@ -161,7 +160,6 @@ def frozen_pass_inputs(root: Path, frozen) -> tuple:
 
 
 def frozen_pass_key(root: Path, registry: dict) -> tuple:
-    """What the frozen pass judges, by content: the registry bytes, every record, and the files it reads."""
     root = Path(root).resolve()
     frozen = frozen_module(root)
     records = tuple((path.name, _content_sha256(path)) for path in sorted((root / RECORD_DIR).glob("*.json")))
@@ -170,7 +168,6 @@ def frozen_pass_key(root: Path, registry: dict) -> tuple:
 
 
 def post_august_issues(root: Path, registry: dict) -> list:
-    """The frozen seal check's own DL-077 pass over this tree's records, one issue per family: "family: problem"."""
     key = frozen_pass_key(root, registry)
     if key not in _POST_AUGUST:
         frozen = frozen_module(root)
@@ -181,7 +178,6 @@ def post_august_issues(root: Path, registry: dict) -> list:
 
 
 def unjudged_failures(root: Path, registry: dict) -> list:
-    """The frozen pass's own failures that name no registered family: it stopped before judging any of them."""
     families = {f.get("event_type") for f in registry.get("families") or () if isinstance(f, dict)}
     try:
         issues = post_august_issues(root, registry)
@@ -191,7 +187,6 @@ def unjudged_failures(root: Path, registry: dict) -> list:
 
 
 def step_problems(root: Path, registry: dict, event_type: str, record: dict, row: dict) -> list:
-    """What the frozen check reports for this record beyond its own record predicate: its DL-412 step judgment."""
     frozen = frozen_module(root)
     try:
         own = set(frozen.admission_record_problems(record, row))
@@ -272,10 +267,6 @@ def _pins_match(side: dict, doc) -> bool:
 
 
 def appended_rows(record: dict, root: Path) -> int | None:
-    """Rows this record appended: one for a single row, ``len(registry_step_event_types)`` for a step record, which
-    is how the frozen check's DL-412 predicate defines the step. None when the frozen check refuses that step shape
-    or when the difference between the record's two pinned counts is not exactly the step's length: steps 7 and 8
-    never take the step's size from the pins the record itself claims."""
     if STEP_FIELD not in record:
         return 1
     step = record[STEP_FIELD]
@@ -594,7 +585,6 @@ def inputs(event_types, root: Path = ROOT) -> list[str]:
 
 
 def git_backed_tree(root, repo: Path = ROOT) -> str:
-    """Make ``root`` a git work tree that reads ``repo``'s own objects at ``repo``'s head; returns that head."""
     root, repo = Path(root), Path(repo)
     subprocess.run(["git", "init", "--quiet", str(root)], check=True)
     common = Path(subprocess.check_output(

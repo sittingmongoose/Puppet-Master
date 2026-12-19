@@ -4148,9 +4148,6 @@ def _node_controls(context):
 
 
 def _node_pinned_resources(context, source, embedded):
-    """The NODE_PINNED_RESOURCES whose $id this node's own schema references by $ref and which the document does
-    not already embed. Each is an explicit pinned entry of the bank's closed preload; nothing else is added. A pin
-    the tree does not hold stays unbound, so its references refuse."""
     from referencing import Resource
     from referencing.jsonschema import DRAFT202012
     _, inv, _, _ = _mods()
