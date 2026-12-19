@@ -11,7 +11,10 @@ integer slot (scripts/pm_w3h_numbers.py). Exit 0 only when everything agrees.
 """
 import argparse
 import json
+import os
+import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -38,6 +41,27 @@ def run_cases(cases, record=None):
             rows_hit.setdefault(got[1], set()).add(f)
         per_family.setdefault(f, [0, 0])[0 if expected == ('accept',) else 1] += 1
     return failures, rows_hit, per_family
+
+
+def drafted_edition_runs(skip_numbers):
+    drafts = json.loads((ROOT / 'Plans/ea_payload_edition_fixtures.json').read_text())['editions']
+    runs = {}
+    for edition in drafts:
+        if edition['event_type'] not in m.FAMILIES:
+            continue
+        with tempfile.TemporaryDirectory(prefix='pm-w3h-edition-') as scratch:
+            out = Path(scratch) / 'result.json'
+            command = [sys.executable, '-B', str(Path(__file__).resolve()), '--json', str(out)]
+            env = dict(os.environ, **{m.PAYLOAD_EDITION_VARIABLE: edition['event_type'] + '=' + edition['schema_path']})
+            child = subprocess.run(command + (['--skip-numbers'] if skip_numbers else []), env=env, capture_output=True, text=True)
+            got = json.loads(out.read_text()) if out.is_file() else {}
+        runs[edition['edition_id']] = dict(
+            event_type=edition['event_type'], schema_path=edition['schema_path'], exit_code=child.returncode,
+            status='pass' if child.returncode == 0 and got.get('status') == 'pass' else 'fail',
+            cases=got.get('cases'), failure_count=got.get('failure_count'), rows_unwitnessed=got.get('rows_unwitnessed'),
+            numbers=(got.get('numbers') or {}).get('status'), failures=(got.get('failures') or [])[:25],
+            stderr_tail=child.stderr[-2000:] if child.returncode else '')
+    return runs
 
 
 def main():
@@ -73,6 +97,10 @@ def main():
         import pm_w3h_numbers as numbers
         result['numbers'] = numbers.run()
         if result['numbers']['status'] != 'pass':
+            result['status'] = 'fail'
+    if not m.BOUND_EDITIONS:
+        result['payload_editions'] = drafted_edition_runs(args.skip_numbers)
+        if any(run['status'] != 'pass' for run in result['payload_editions'].values()):
             result['status'] = 'fail'
     result['seconds'] = round(time.monotonic() - started, 1)
     text = json.dumps(result, indent=1, sort_keys=True, default=str)
