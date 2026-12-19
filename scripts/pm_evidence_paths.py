@@ -6,22 +6,10 @@ The default is the caller's existing repository path; no directory is guessed.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
 from typing import Mapping
-
-
-def excerpt_digest(item: Mapping[str, object], lines: list[str]) -> str | None:
-    if "excerpt_sha256" not in item:
-        return None
-    quote = item["quote"]
-    if item.get("excerpt_digest_convention", "whole_line") == "literal_quote":
-        excerpt = quote
-    else:
-        excerpt = "\n".join(lines[int(item["line_start"]) - 1:int(item["line_end"])])
-    return hashlib.sha256(str(excerpt).encode()).hexdigest()
 
 
 class EvidencePathError(RuntimeError):
