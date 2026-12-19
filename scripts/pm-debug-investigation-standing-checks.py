@@ -56,6 +56,14 @@ def main():
             destination = scratch / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / relative, destination)
+        common = Path(subprocess.check_output(
+            ['git', '-C', str(ROOT), 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+            text=True).strip())
+        subprocess.run(['git', 'init', '--quiet', str(scratch)], check=True)
+        (scratch / '.git/objects/info/alternates').write_text(str(common / 'objects') + '\n')
+        subprocess.run(['git', '-C', str(scratch), 'update-ref', 'HEAD',
+                        subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'],
+                                                text=True).strip()], check=True)
         originals = {relative: (scratch / relative).read_text() for relative in (CONSTANTS, RETAINED, SHARED_RULES)}
 
         def run(label, data, event=None, reject=False, mutate=None):
