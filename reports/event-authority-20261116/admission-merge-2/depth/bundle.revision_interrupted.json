@@ -256,7 +256,7 @@
       },
       {
        "path": "Plans/event_payloads/bundle_revision/revision_interrupted.schema.json",
-       "unit": "schema identity",
+       "unit": "#/properties/schema_id/const",
        "line_start": 56,
        "line_end": 63,
        "quote": "\"const\": \"pm.event_payload.bundle.revision_interrupted.v1\"\n    },\n    \"schema_version\": {\n      \"const\": \"1.0.0\"\n    },\n    \"event_type\": {\n      \"const\": \"bundle.revision_interrupted\"\n",
@@ -265,7 +265,7 @@
        "file_sha256": "5e0a27a92aed5964f099dca5d5eed6da55c395e63c7b46c00603c824eaf5cc32",
        "source_citation": {
         "path": "Plans/event_payloads/bundle_revision/revision_interrupted.schema.json",
-        "unit": "schema identity",
+        "unit": "#/properties/schema_id/const",
         "line_start": 56,
         "line_end": 63,
         "quote": "\"const\": \"pm.event_payload.bundle.revision_interrupted.v1\"\n    },\n    \"schema_version\": {\n      \"const\": \"1.0.0\"\n    },\n    \"event_type\": {\n      \"const\": \"bundle.revision_interrupted\"\n",
@@ -994,6 +994,24 @@
         "line_end": 185,
         "quote": "ok = all(a['first_is_earlier'] and not a['row_refused_first'] and a['backstop_refuses'] for a in attempts)",
         "file_sha256": "f96d834622f3920fcb5b15aba3cb43539b20d8f6f59e0bac260c6b3979ded6e2"
+       }
+      },
+      {
+       "path": "Plans/dcw_event_contract_fixtures.json",
+       "unit": "#/families/3",
+       "line_start": 34234,
+       "line_end": 34234,
+       "quote": "\"event_type\": \"bundle.revision_interrupted\",",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "023cd93e89db608a526fc61cba2960da593330068648681f25bfb5c6bac1a8b3",
+       "source_citation": {
+        "path": "Plans/dcw_event_contract_fixtures.json",
+        "unit": "#/families/3",
+        "line_start": 34234,
+        "line_end": 34234,
+        "quote": "\"event_type\": \"bundle.revision_interrupted\",",
+        "file_sha256": "023cd93e89db608a526fc61cba2960da593330068648681f25bfb5c6bac1a8b3"
        }
       }
      ],

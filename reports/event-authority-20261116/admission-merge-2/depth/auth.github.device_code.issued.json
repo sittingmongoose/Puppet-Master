@@ -205,6 +205,24 @@
         "excerpt_sha256": "5409f7b96d52337211d07a6529fe72870a8657dabc62bede68cc1812d0c007c4",
         "file_sha256": "809a42f2749f7eaa2dad44a2bd6275db6488270171b86e8d0f3950d2df50f180"
        }
+      },
+      {
+       "path": "Plans/event_family_registry.json",
+       "unit": "#/families/228/payload_schema_ref",
+       "line_start": 15928,
+       "line_end": 15928,
+       "quote": "\"json_pointer\": \"#/$defs/auth_github_device_code_issued\",",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "source_citation": {
+        "path": "Plans/event_family_registry.json",
+        "unit": "#/families/228/payload_schema_ref",
+        "line_start": 15928,
+        "line_end": 15928,
+        "quote": "\"json_pointer\": \"#/$defs/auth_github_device_code_issued\",",
+        "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30"
+       }
       }
      ],
      "carried_from": {

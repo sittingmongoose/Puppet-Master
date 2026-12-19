@@ -256,7 +256,7 @@
       },
       {
        "path": "Plans/event_payloads/bundle_revision/revision_completed.schema.json",
-       "unit": "schema identity",
+       "unit": "#/properties/schema_id/const",
        "line_start": 56,
        "line_end": 63,
        "quote": "\"const\": \"pm.event_payload.bundle.revision_completed.v1\"\n    },\n    \"schema_version\": {\n      \"const\": \"1.0.0\"\n    },\n    \"event_type\": {\n      \"const\": \"bundle.revision_completed\"\n",
@@ -265,7 +265,7 @@
        "file_sha256": "59d7eb06340a76d54b5fcab62268475cc1998557e8a23b2ba36dbe5666ce5f51",
        "source_citation": {
         "path": "Plans/event_payloads/bundle_revision/revision_completed.schema.json",
-        "unit": "schema identity",
+        "unit": "#/properties/schema_id/const",
         "line_start": 56,
         "line_end": 63,
         "quote": "\"const\": \"pm.event_payload.bundle.revision_completed.v1\"\n    },\n    \"schema_version\": {\n      \"const\": \"1.0.0\"\n    },\n    \"event_type\": {\n      \"const\": \"bundle.revision_completed\"\n    ",
@@ -1012,6 +1012,24 @@
         "line_end": 142,
         "quote": "yield witness('O075', 'bundle.revision_completed', completed, control(completed, 'append'),",
         "file_sha256": "c86a50adbde2a1e924d71d3cb62ba0b6a26d589331e267099fe5728d71adf39c"
+       }
+      },
+      {
+       "path": "Plans/dcw_event_contract_fixtures.json",
+       "unit": "#/families/2",
+       "line_start": 21984,
+       "line_end": 21984,
+       "quote": "\"event_type\": \"bundle.revision_completed\",",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "023cd93e89db608a526fc61cba2960da593330068648681f25bfb5c6bac1a8b3",
+       "source_citation": {
+        "path": "Plans/dcw_event_contract_fixtures.json",
+        "unit": "#/families/2",
+        "line_start": 21984,
+        "line_end": 21984,
+        "quote": "\"event_type\": \"bundle.revision_completed\",",
+        "file_sha256": "023cd93e89db608a526fc61cba2960da593330068648681f25bfb5c6bac1a8b3"
        }
       }
      ],

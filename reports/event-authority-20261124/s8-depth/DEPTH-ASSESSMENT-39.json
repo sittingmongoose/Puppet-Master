@@ -24954,7 +24954,7 @@
        "quote": "\"event_type\": \"workspace.layout_changed\",",
        "excerpt_sha256": "823078c66122dfbb670e848d5becd9541904aa9398f05e48969b25e147d3935b",
        "quote_check": "exact_at_head",
-       "unit": null,
+       "unit": "#/families/37",
        "reanchor": {
         "method": "diff_mapped",
         "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
@@ -24962,7 +24962,11 @@
         "graded_line_start": 2795,
         "graded_line_end": 2795
        },
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30"
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "locator_maintenance": {
+        "authority": "pm-ea-lead W3 step 4 (2026-12-19): re-cite the cells the non-.md depth rule refuses",
+        "reason": "The quoted line is the event_type of the registry membership row #/families/37 (workspace.layout_changed); the unit names that row."
+       }
       },
       {
        "path": "Plans/event_family_registry.json",
@@ -26043,7 +26047,7 @@
        "quote": "\"event_type\": \"terminal.workgroup_moved\",",
        "excerpt_sha256": "9549a316363ef38cdd6a5c7ab25ba711eb141f305ae09304e5bd876a71e02d24",
        "quote_check": "exact_at_head",
-       "unit": null,
+       "unit": "#/families/38",
        "reanchor": {
         "method": "diff_mapped",
         "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
@@ -26051,7 +26055,11 @@
         "graded_line_start": 2839,
         "graded_line_end": 2839
        },
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30"
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "locator_maintenance": {
+        "authority": "pm-ea-lead W3 step 4 (2026-12-19): re-cite the cells the non-.md depth rule refuses",
+        "reason": "The quoted line is the event_type of the registry membership row #/families/38 (terminal.workgroup_moved); the unit names that row."
+       }
       },
       {
        "path": "Plans/event_payloads/terminal_workgroup_moved.schema.json",
@@ -26176,6 +26184,21 @@
         "graded_line_end": 6
        },
        "file_sha256": "bba8fdd8aa0e8bd15e4358930e236c41ecb8c0972977826e0d9f71c81b9386d4"
+      },
+      {
+       "path": "Plans/event_payloads/terminal_workgroup_moved.schema.json",
+       "unit": "#/$id",
+       "line_start": 3,
+       "line_end": 3,
+       "quote": "\"$id\": \"https://puppetmaster.local/schemas/event_payloads/terminal_workgroup_moved/1.0.0\",",
+       "excerpt_sha256": "e77eba14920a3efb2bbbf4ad044b51b8389991a0436d30ca8832be176e21b421",
+       "file_sha256": "bba8fdd8aa0e8bd15e4358930e236c41ecb8c0972977826e0d9f71c81b9386d4",
+       "quote_check": "exact_at_head",
+       "added_by": "The closed schema cited by this cell is the family's registered payload schema: its $id equals the registry payload_schema_ref.schema_id https://puppetmaster.local/schemas/event_payloads/terminal_workgroup_moved/1.0.0.",
+       "locator_maintenance": {
+        "authority": "pm-ea-lead W3 step 4 (2026-12-19): re-cite the cells the non-.md depth rule refuses",
+        "reason": "The closed schema cited by this cell is the family's registered payload schema: its $id equals the registry payload_schema_ref.schema_id https://puppetmaster.local/schemas/event_payloads/terminal_workgroup_moved/1.0.0."
+       }
       }
      ],
      "prior": {
@@ -31173,6 +31196,21 @@
         "graded_blob_sha256": "cc89ad280b70f4f3895569c177af1d6a50b17205efcf88ffd7416e25fa4a8895",
         "graded_line_start": 860,
         "graded_line_end": 860
+       }
+      },
+      {
+       "path": "Plans/workflow_standard_source_contracts/schemas/goal-run-certified.v3.schema.json",
+       "unit": "#/$id",
+       "line_start": 824,
+       "line_end": 824,
+       "quote": "\"$id\": \"pm.goal_runtime_event.goal_run_certified.schema.v3\",",
+       "excerpt_sha256": "f2d7d3710e077ecbe9d4151d4825a899ffe08064fae887b3329c81e610520294",
+       "file_sha256": "cc89ad280b70f4f3895569c177af1d6a50b17205efcf88ffd7416e25fa4a8895",
+       "quote_check": "exact_at_head",
+       "added_by": "The closed schema cited by this cell is the family's registered payload schema: its $id equals the registry payload_schema_ref.schema_id pm.goal_runtime_event.goal_run_certified.schema.v3.",
+       "locator_maintenance": {
+        "authority": "pm-ea-lead W3 step 4 (2026-12-19): re-cite the cells the non-.md depth rule refuses",
+        "reason": "The closed schema cited by this cell is the family's registered payload schema: its $id equals the registry payload_schema_ref.schema_id pm.goal_runtime_event.goal_run_certified.schema.v3."
        }
       }
      ],
