@@ -48,7 +48,7 @@
  "method": {
   "grading": "Implementation-lane regrade for PNC-019 S2. Every quote re-checked at the worktree; moved lines re-anchored (tools/reanchor.py in the lane evidence); only the five DS oracle cells change status.",
   "checks_run": "drafts/PNC019/s2/checks/ds-checks.tsv in the lane evidence (18 checks, all exit 0).",
-  "evidence_items": 419
+  "evidence_items": 408
  },
  "status_counts": {
   "PASS": 72,
@@ -789,15 +789,6 @@
        "quote_check": "exact"
       },
       {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 18,
-       "line_end": 18,
-       "quote": "\"compaction_identifier_LF_fields\": [",
-       "excerpt_sha256": "007197c8ba34ea7273ce2d6fa14f53d82d41e8c67bc16f1f5f724251094eff1a",
-       "quote_check": "exact"
-      },
-      {
        "path": "Plans/event_payload_context_compaction_completed.schema.json",
        "unit": null,
        "line_start": 42,
@@ -1077,15 +1068,6 @@
        "line_end": 1043,
        "quote": "The BLAKE3 domain is the entire uncompressed canonical payload byte string",
        "excerpt_sha256": "24b7e8577b42f2a1ec9d403adc30b2e2c96e9eb2a19774074231b66122f9892e",
-       "quote_check": "exact"
-      },
-      {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
        "quote_check": "exact"
       },
       {
@@ -1683,24 +1665,6 @@
        "quote_check": "exact"
       },
       {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
-       "quote_check": "exact"
-      },
-      {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 24,
-       "line_end": 24,
-       "quote": "\"browser_identifier_LF_fields\": [",
-       "excerpt_sha256": "466ee304b80b07fadee0f030852a852c770e3c15c9a9a719b6b367fe127352d2",
-       "quote_check": "exact"
-      },
-      {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-2300",
        "line_start": 14156,
@@ -1971,15 +1935,6 @@
        "line_end": 1043,
        "quote": "The BLAKE3 domain is the entire uncompressed canonical payload byte string",
        "excerpt_sha256": "24b7e8577b42f2a1ec9d403adc30b2e2c96e9eb2a19774074231b66122f9892e",
-       "quote_check": "exact"
-      },
-      {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
        "quote_check": "exact"
       },
       {
@@ -2541,24 +2496,6 @@
        "quote_check": "exact"
       },
       {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
-       "quote_check": "exact"
-      },
-      {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 24,
-       "line_end": 24,
-       "quote": "\"browser_identifier_LF_fields\": [",
-       "excerpt_sha256": "466ee304b80b07fadee0f030852a852c770e3c15c9a9a719b6b367fe127352d2",
-       "quote_check": "exact"
-      },
-      {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-2300",
        "line_start": 14156,
@@ -2741,30 +2678,12 @@
        "quote_check": "exact"
       },
       {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
-       "quote_check": "exact"
-      },
-      {
        "path": "Plans/storage-plan.md",
        "unit": null,
        "line_start": 22223,
        "line_end": 22223,
        "quote": "### DL-270 SP-273/Home4 EventRecord body amendment",
        "excerpt_sha256": "5b7f46915503d1146ee4d698df653c57a4acf6f1fb1432efbfccdfe55aac5b7b",
-       "quote_check": "exact"
-      },
-      {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 16,
-       "line_end": 16,
-       "quote": "\"large_layout_tab_count\": 1200",
-       "excerpt_sha256": "3800044f36bf07380a7f200222b73043b9b9f2687a078ee55ac019adaabdff2e",
        "quote_check": "exact"
       }
      ],
@@ -3224,24 +3143,6 @@
        "line_end": 1043,
        "quote": "The BLAKE3 domain is the entire uncompressed canonical payload byte string",
        "excerpt_sha256": "24b7e8577b42f2a1ec9d403adc30b2e2c96e9eb2a19774074231b66122f9892e",
-       "quote_check": "exact"
-      },
-      {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
-       "quote_check": "exact"
-      },
-      {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 16,
-       "line_end": 16,
-       "quote": "\"large_layout_tab_count\": 1200",
-       "excerpt_sha256": "3800044f36bf07380a7f200222b73043b9b9f2687a078ee55ac019adaabdff2e",
        "quote_check": "exact"
       },
       {

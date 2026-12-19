@@ -4944,35 +4944,6 @@
         "graded_line_start": 79053,
         "graded_line_end": 79053
        }
-      },
-      {
-       "path": "Plans/goal_run_replan_contracts/projection.schema.json",
-       "unit": "#/$defs/checkpoint",
-       "line_start": 322,
-       "line_end": 322,
-       "quote": "\"const\": \"pm.storage_value.goal_run_history_v8_checkpoint.v1\"",
-       "excerpt_sha256": "f0acc187b14aa8cddb84267276a10e9e2bb79e66533af3fa255be31392ff266a",
-       "file_sha256": "cfab45ff17d4bb84bd006eb68211b94e1fb6e97c6759b2aab077c7f673a3f4e1",
-       "quote_check": "exact_at_head",
-       "quote_scope": "unit #/$defs/checkpoint, Plans/goal_run_replan_contracts/projection.schema.json:306-356",
-       "excerpt_digest_convention": "whole_line",
-       "source_citation": {
-        "path": "Plans/goal_run_replan_contracts/projection.schema.json",
-        "unit": "#/$defs/checkpoint",
-        "line_start": 322,
-        "line_end": 322,
-        "quote": "\"const\": \"pm.storage_value.goal_run_history_v8_checkpoint.v1\"",
-        "excerpt_sha256": "f0acc187b14aa8cddb84267276a10e9e2bb79e66533af3fa255be31392ff266a",
-        "file_sha256": "cfab45ff17d4bb84bd006eb68211b94e1fb6e97c6759b2aab077c7f673a3f4e1"
-       },
-       "json_pointer": "#/$defs/checkpoint",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "cfab45ff17d4bb84bd006eb68211b94e1fb6e97c6759b2aab077c7f673a3f4e1",
-        "graded_line_start": 322,
-        "graded_line_end": 322
-       }
       }
      ],
      "carried_from": {
@@ -11060,23 +11031,6 @@
        "file_sha256": "ea2ceff9451617d178277325c7648ba747d18e31597ad54108f6e859c8adb7f4"
       },
       {
-       "path": "Plans/platform_capability_consumer_contracts.schema.json",
-       "unit": "#/$defs/run_context_result",
-       "line_start": 102,
-       "line_end": 102,
-       "quote": "\"const\": \"none_required\"",
-       "excerpt_sha256": "d41ffd67ed28adccdc3d8c2d509c1671a526d4ed5f1855a0414e98e1bb0aacb9",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "e446289715d77c5fc068df3e7bdc12a99b930b28558b090f5160d1b687ebe3c5",
-        "graded_line_start": 102,
-        "graded_line_end": 102
-       },
-       "file_sha256": "e446289715d77c5fc068df3e7bdc12a99b930b28558b090f5160d1b687ebe3c5"
-      },
-      {
        "path": "Plans/storage-plan.md",
        "unit": "Passive read and complete source coverage",
        "line_start": 28991,
@@ -12395,23 +12349,6 @@
         "graded_line_end": 25889
        },
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
-      },
-      {
-       "path": "Plans/seglog_append_observability_contracts.schema.json",
-       "unit": "#/$defs/reader_checkpoint/properties/index_read_token",
-       "line_start": 977,
-       "line_end": 977,
-       "quote": "\"index_read_token\": {",
-       "excerpt_sha256": "c78bc57c10930f2fcbe0093764b90d5a8411a2e865435b8cdfa1305a8abac2ac",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "7e4c65c3dbe4fb3a35028ed89d4f83c60fbd6a8292421d10fe1592980fe54dc9",
-        "graded_line_start": 977,
-        "graded_line_end": 977
-       },
-       "file_sha256": "7e4c65c3dbe4fb3a35028ed89d4f83c60fbd6a8292421d10fe1592980fe54dc9"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -16483,23 +16420,6 @@
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
       },
       {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "#/retention_policies RP-RESTOREPOINT-90D-AFTER-RELEASE",
-       "line_start": 496,
-       "line_end": 496,
-       "quote": "\"anchor_kind\": \"reference_release\"",
-       "excerpt_sha256": "f0e92e35a12104b235575c3e8a4ac4586046dca501909402427259bbf07650f0",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "a49585ef77c22b5b8eeb4930b646097dfeb782a7260b60fb0834ff02dc275c37",
-        "graded_line_start": 496,
-        "graded_line_end": 496
-       },
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940"
-      },
-      {
        "path": "Plans/assistant-chat-design.md",
        "unit": "Immutable conversation restore-point lifecycle",
        "line_start": 1242,
@@ -19452,23 +19372,6 @@
      "representation": "exact_normative_owner",
      "finding": "Anchor and receipt custody unchanged and now with read-time access, scope and deletion checks at every disclosure.",
      "evidence": [
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "recovery_anchor_record",
-       "line_start": 23056,
-       "line_end": 23056,
-       "quote": "\"key_shape\": \"recovery_anchor_record.v1:{project_id}:{anchor_id}\"",
-       "excerpt_sha256": "3d953d9a0f03344bea7719fbac374fa69cf268a8c9e9875d40fa2075df9c6075",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "a49585ef77c22b5b8eeb4930b646097dfeb782a7260b60fb0834ff02dc275c37",
-        "graded_line_start": 23048,
-        "graded_line_end": 23048
-       },
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940"
-      },
       {
        "path": "Plans/storage-plan.md",
        "unit": "Recovery-unavailable event, receipt, and release",
@@ -25224,23 +25127,6 @@
        "file_sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc"
       },
       {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "b7a116f7f9d21198c8eef83cc13ce423c1721c893b62faf628e7b8304ca445d8",
-        "graded_line_start": 381,
-        "graded_line_end": 381
-       },
-       "file_sha256": "b7a116f7f9d21198c8eef83cc13ce423c1721c893b62faf628e7b8304ca445d8"
-      },
-      {
        "path": "Plans/storage-plan.md",
        "unit": null,
        "line_start": 26538,
@@ -25256,23 +25142,6 @@
         "graded_line_end": 26522
        },
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
-      },
-      {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 16,
-       "line_end": 16,
-       "quote": "\"large_layout_tab_count\": 1200",
-       "excerpt_sha256": "3800044f36bf07380a7f200222b73043b9b9f2687a078ee55ac019adaabdff2e",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "f96e8aa79ed22834dd061ace0722aa916fcfb2f1712399fe881c1871407c1426",
-        "graded_line_start": 16,
-        "graded_line_end": 16
-       },
-       "file_sha256": "f96e8aa79ed22834dd061ace0722aa916fcfb2f1712399fe881c1871407c1426"
       }
      ],
      "prior": {
@@ -26036,40 +25905,6 @@
         "graded_line_end": 1043
        },
        "file_sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc"
-      },
-      {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "b7a116f7f9d21198c8eef83cc13ce423c1721c893b62faf628e7b8304ca445d8",
-        "graded_line_start": 381,
-        "graded_line_end": 381
-       },
-       "file_sha256": "b7a116f7f9d21198c8eef83cc13ce423c1721c893b62faf628e7b8304ca445d8"
-      },
-      {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 16,
-       "line_end": 16,
-       "quote": "\"large_layout_tab_count\": 1200",
-       "excerpt_sha256": "3800044f36bf07380a7f200222b73043b9b9f2687a078ee55ac019adaabdff2e",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "f96e8aa79ed22834dd061ace0722aa916fcfb2f1712399fe881c1871407c1426",
-        "graded_line_start": 16,
-        "graded_line_end": 16
-       },
-       "file_sha256": "f96e8aa79ed22834dd061ace0722aa916fcfb2f1712399fe881c1871407c1426"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -30773,23 +30608,6 @@
        }
       },
       {
-       "path": "Plans/goal_run_cancelled_consumer_contracts/physical-families.json",
-       "unit": "families",
-       "line_start": 26,
-       "line_end": 26,
-       "quote": "\"key\": \"goal_run_started_cancelled_checkpoint.v1:K(storage_instance_id):K(project_id):K(goal_id):K(goal_run_id)\",",
-       "excerpt_sha256": "e72209d54319e4b0c9d06eb115badca8aaf2c6b5448f568a285b460ea3fb3d5c",
-       "file_sha256": "b41e2a8bfdea13cea278e7ef16c965efcbd94b172d1778b2ad81a86dc9c90ad8",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "4bf6d720d6885e12bd0667eb1b545ee444690f6c",
-        "graded_blob_sha256": "b41e2a8bfdea13cea278e7ef16c965efcbd94b172d1778b2ad81a86dc9c90ad8",
-        "graded_line_start": 26,
-        "graded_line_end": 26
-       }
-      },
-      {
        "path": "Plans/storage-plan.md",
        "unit": "SP-312 Exact delta registration",
        "line_start": 32100,
@@ -31810,23 +31628,6 @@
        }
       },
       {
-       "path": "Plans/goal_run_certified_consumer_contracts/physical-retention-install.json",
-       "unit": "families[1]",
-       "line_start": 19,
-       "line_end": 19,
-       "quote": "\"schema_id\": \"pm.goal_run_started_cancelled_certified_checkpoint.v1\",",
-       "excerpt_sha256": "9874175cafd33427b69a5493135a7b6fddf2b5030854aa26a8487faab640ba01",
-       "file_sha256": "8f5bfb1e0348ecb4d0e119bdc84d2a74bd54a1d34345ff8a47f8a017c16bf129",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "4bf6d720d6885e12bd0667eb1b545ee444690f6c",
-        "graded_blob_sha256": "8f5bfb1e0348ecb4d0e119bdc84d2a74bd54a1d34345ff8a47f8a017c16bf129",
-        "graded_line_start": 19,
-        "graded_line_end": 19
-       }
-      },
-      {
        "path": "Plans/goal_run_certified_consumer_contracts/protocol.md",
        "unit": "P5",
        "line_start": 69,
@@ -32601,23 +32402,6 @@
         "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
         "graded_line_start": 611,
         "graded_line_end": 611
-       }
-      },
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
        }
       },
       {
@@ -33468,23 +33252,6 @@
         "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
         "graded_line_start": 820,
         "graded_line_end": 820
-       }
-      },
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
        }
       },
       {
@@ -34344,23 +34111,6 @@
         "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
         "graded_line_start": 945,
         "graded_line_end": 945
-       }
-      },
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
        }
       },
       {
@@ -35250,23 +35000,6 @@
        }
       },
       {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
-       }
-      },
-      {
        "path": "Plans/storage-plan.md",
        "unit": "Known-37 retention assignment",
        "line_start": 19004,
@@ -36127,23 +35860,6 @@
         "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
         "graded_line_start": 1112,
         "graded_line_end": 1112
-       }
-      },
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
        }
       },
       {
@@ -37026,23 +36742,6 @@
         "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
         "graded_line_start": 1154,
         "graded_line_end": 1154
-       }
-      },
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
        }
       },
       {
@@ -37999,23 +37698,6 @@
         "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
         "graded_line_start": 1366,
         "graded_line_end": 1366
-       }
-      },
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
        }
       },
       {
