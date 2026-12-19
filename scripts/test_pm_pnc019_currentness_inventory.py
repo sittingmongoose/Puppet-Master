@@ -321,6 +321,29 @@ class FencedDeclarationExample(unittest.TestCase):
         )
         self.assertIsNone(self.declare(enclosure))
 
+    def test_a_planunit_record_declaration_governs(self):
+        enclosure = (
+            b"# Depth assessment\n\n"
+            b"```yaml\n"
+            b"plan_unit_id: ATS-1221\n"
+            b"canonical_text: 'for the exact 21 names in Plans/w3c_plan.json the depth holds.\n"
+            b"```\n\n"
+            b"The depth holds.\n"
+        )
+        declaration = self.declare(enclosure)
+        self.assertEqual(declaration[0], "manifest")
+        self.assertEqual(declaration[1].groups(), (b"21", b"Plans/w3c_plan.json"))
+
+    def test_a_yaml_fence_without_a_plan_unit_id_stays_masked(self):
+        enclosure = (
+            b"# Depth assessment\n\n"
+            b"```yaml\n"
+            b"the exact 21 names in Plans/w3c_plan.json are an example.\n"
+            b"```\n\n"
+            b"The depth holds.\n"
+        )
+        self.assertIsNone(self.declare(enclosure))
+
     def test_a_longer_closing_fence_closes_the_region(self):
         enclosure = (
             b"# Depth assessment\n\n"
