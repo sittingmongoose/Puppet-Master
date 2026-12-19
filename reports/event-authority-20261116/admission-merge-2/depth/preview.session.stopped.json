@@ -168,6 +168,24 @@
         "quote": "\"const\": \"1.0.0\"",
         "file_sha256": "3a63651336e952a8e2b7ab2c62f82b4d011a9f27f28eb4a4c1200b2d355b2f57"
        }
+      },
+      {
+       "path": "Plans/ds15_preview_session_stopped.schema.json",
+       "unit": "#/$id",
+       "line_start": 116,
+       "line_end": 116,
+       "quote": "\"$id\": \"pm.ds15.preview_session_stopped.payload.v1\",",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "3a63651336e952a8e2b7ab2c62f82b4d011a9f27f28eb4a4c1200b2d355b2f57",
+       "source_citation": {
+        "path": "Plans/ds15_preview_session_stopped.schema.json",
+        "unit": "#/$id",
+        "line_start": 116,
+        "line_end": 116,
+        "quote": "\"$id\": \"pm.ds15.preview_session_stopped.payload.v1\",",
+        "file_sha256": "3a63651336e952a8e2b7ab2c62f82b4d011a9f27f28eb4a4c1200b2d355b2f57"
+       }
       }
      ],
      "carried_from": {

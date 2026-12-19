@@ -283,7 +283,7 @@
       },
       {
        "path": "Plans/event_payloads/planning_wizard/wizard_deferred_payload_loaded.schema.json",
-       "unit": "schema identity",
+       "unit": "#/properties/schema_id/const",
        "line_start": 30,
        "line_end": 36,
        "quote": "\"const\": \"pm.event_payload.wizard.deferred_payload.loaded.v1\"\n    },\n    \"schema_version\": {\n      \"const\": \"1.0.0\"\n    },\n    \"event_type\": {\n      \"const\": \"wizard.deferred_payload.lo",
@@ -292,7 +292,7 @@
        "file_sha256": "6a70558fc4c92f125bb98c7d93571d24bf990592e27d9f9c8208a3ad351aafc8",
        "source_citation": {
         "path": "Plans/event_payloads/planning_wizard/wizard_deferred_payload_loaded.schema.json",
-        "unit": "schema identity",
+        "unit": "#/properties/schema_id/const",
         "line_start": 30,
         "line_end": 36,
         "quote": "\"const\": \"pm.event_payload.wizard.deferred_payload.loaded.v1\"\n    },\n    \"schema_version\": {\n      \"const\": \"1.0.0\"\n    },\n    \"event_type\": {\n      \"const\": \"wizard.deferred_payload.lo",
@@ -1072,6 +1072,24 @@
         "line_end": 270,
         "quote": "yield witness('O113', 'wizard.deferred_payload.loaded', loaded, control(loaded, 'append'), opened_other_seed,",
         "file_sha256": "c86a50adbde2a1e924d71d3cb62ba0b6a26d589331e267099fe5728d71adf39c"
+       }
+      },
+      {
+       "path": "Plans/dcw_event_contract_fixtures.json",
+       "unit": "#/families/5",
+       "line_start": 59444,
+       "line_end": 59444,
+       "quote": "\"event_type\": \"wizard.deferred_payload.loaded\",",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "023cd93e89db608a526fc61cba2960da593330068648681f25bfb5c6bac1a8b3",
+       "source_citation": {
+        "path": "Plans/dcw_event_contract_fixtures.json",
+        "unit": "#/families/5",
+        "line_start": 59444,
+        "line_end": 59444,
+        "quote": "\"event_type\": \"wizard.deferred_payload.loaded\",",
+        "file_sha256": "023cd93e89db608a526fc61cba2960da593330068648681f25bfb5c6bac1a8b3"
        }
       }
      ],

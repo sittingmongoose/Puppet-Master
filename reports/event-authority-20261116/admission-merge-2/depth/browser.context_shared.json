@@ -150,6 +150,24 @@
         "quote": "\"const\": \"1.0.0\"",
         "file_sha256": "7ce720b1a7fa95e0ba1fe0909b4e4cde6654601fbe04f7f60d007c305fe2194f"
        }
+      },
+      {
+       "path": "Plans/ds15_browser_context_shared.schema.json",
+       "unit": "#/$id",
+       "line_start": 3,
+       "line_end": 3,
+       "quote": "\"$id\": \"pm.ds15.browser_context_shared.payload.v1\",",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "7ce720b1a7fa95e0ba1fe0909b4e4cde6654601fbe04f7f60d007c305fe2194f",
+       "source_citation": {
+        "path": "Plans/ds15_browser_context_shared.schema.json",
+        "unit": "#/$id",
+        "line_start": 3,
+        "line_end": 3,
+        "quote": "\"$id\": \"pm.ds15.browser_context_shared.payload.v1\",",
+        "file_sha256": "7ce720b1a7fa95e0ba1fe0909b4e4cde6654601fbe04f7f60d007c305fe2194f"
+       }
       }
      ],
      "carried_from": {

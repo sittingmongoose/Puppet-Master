@@ -2577,7 +2577,7 @@
        "quote": "\"event_type\": \"workspace.layout_changed\",",
        "excerpt_sha256": "823078c66122dfbb670e848d5becd9541904aa9398f05e48969b25e147d3935b",
        "quote_check": "exact",
-       "unit": null
+       "unit": "#/families/37"
       },
       {
        "path": "Plans/event_family_registry.json",
@@ -3235,7 +3235,7 @@
        "quote": "\"event_type\": \"terminal.workgroup_moved\",",
        "excerpt_sha256": "9549a316363ef38cdd6a5c7ab25ba711eb141f305ae09304e5bd876a71e02d24",
        "quote_check": "exact",
-       "unit": null
+       "unit": "#/families/38"
       },
       {
        "path": "Plans/event_payloads/terminal_workgroup_moved.schema.json",
@@ -3320,6 +3320,15 @@
        "excerpt_sha256": "caf6261bd51214e3f0e1f79bb4be170af948f47d47080f04b366668a8b5af3bd",
        "quote_check": "exact",
        "unit": null
+      },
+      {
+       "path": "Plans/event_payloads/terminal_workgroup_moved.schema.json",
+       "unit": "#/$id",
+       "line_start": 3,
+       "line_end": 3,
+       "quote": "\"$id\": \"https://puppetmaster.local/schemas/event_payloads/terminal_workgroup_moved/1.0.0\",",
+       "excerpt_sha256": "e77eba14920a3efb2bbbf4ad044b51b8389991a0436d30ca8832be176e21b421",
+       "quote_check": "exact"
       }
      ],
      "prior": {
