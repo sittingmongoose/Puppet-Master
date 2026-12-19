@@ -1,60 +1,4 @@
 #!/usr/bin/env python3
-"""Admission-aware mode for the Event Authority lane checkers (PNC-019, stream E; tool issues T222 and T225).
-
-The lane checkers were written for the preparation phase: each one required its families to be absent from
-``Plans/event_family_registry.json``. After an admission merge a family is registered, and a checker must then
-accept it only through its exact, complete DL-077 admission record. Every lane checker asks this module for one
-verdict per family and keeps every preparation guard it had:
-
-``verdict(event_type, root=..., registry=..., prepared_row=...)`` returns a dict whose ``mode`` is
-
-``prepared``
-    The family is not on the registry, and no admission record names it. The checker runs exactly as it did
-    during preparation.
-``admitted``
-    The family is registered once, and its DL-077 record is exact and complete (below). The checker accepts the
-    registration in place of its "must remain unadmitted" guard.
-``refused``
-    Anything else. ``code`` names the first problem, in the order below; ``detail`` says what differed. The
-    checker refuses the family through its own preparation guard and adds ``code`` to the message.
-
-Admitted means all of these, checked in this order; the first that fails is the code:
-
- 1. exactly one registry row has the event type, and no other row has its family_id    registered_more_than_once
- 2. ``reports/event-authority-20260911/admission-records/<event_type>.json`` exists       registered_without_admission_record
- 3. it is one JSON object naming this event type, and no other record names it          admission_record_not_for_family
- 4. a record with ``registry_step_event_types`` is judged by the frozen seal check's own DL-412 multi-family
-    step acceptance, not by a rule of its own; a pass that could not run judged no step and is refused here
-    with its own failure as the detail                                     admission_record_step_unsupported
- 5. the live row's canonical SHA-256 equals the record's ``registry_row_sha256``        registry_row_differs_from_pinned_row
-    and, when the lane passes its own prepared row, that row's too                       registry_row_differs_from_prepared_row
- 6. the frozen seal check's own ``admission_record_problems(record, row)`` is empty      admission_record_incomplete
-    (schema id, implementation receipt bytes, family id, decision entry bytes, both registry pins' shape,
-    row hash, and the pinned 12/12 depth assessment with Plans evidence)
- 7. ``registry_before`` is this registry's own history at the pinned revision            registry_before_mismatch
- 8. ``registry_after`` is too                                                           registry_after_mismatch
-    Both are first rebuilt from the registry: its first N rows at the pinned revision, rendered as the registry is
-    written, must hash to the pinned SHA-256 (the registry document judged, or this tree's own registry file when a
-    caller judges a synthetic document). When that differs (an earlier row was revised after the admission), the
-    exact blob is looked up in the checkout's own git history instead, read-only: it must
-    have the pinned revision and family count.
- 9. the decision entry the record pins names the row hash and both registry pins         decision_entry_does_not_pin_admission
-10. the landing record the record names exists and names the event type                   admission_landing_record_missing
-
-A family that is not registered while an admission record names it is ``refused`` with
-``admission_record_without_registration``.
-
-The module reads files only. Its single subprocess is the read-only git lookup of steps 7 and 8, run with
-``git -C <root>`` and without inherited ``GIT_DIR``/``GIT_WORK_TREE``, and only when ``root`` is itself the top
-of a git work tree. It never edits the frozen validator, the registry or a record. ``native_execution`` stays
-NOT_RUN: this is static planning evidence.
-
-A family already registered whose row a lane revises in place to its pinned prepared successor (S5b) has no
-DL-077 record; ``revision_verdict`` judges it through its applied revision record instead (R1-R12 below).
-
-``python3 scripts/pm_ea_admission_mode.py [--json OUT] [event_type ...]`` prints the verdict of each named
-family (default: every family with an admission record and every registered family beyond the record set).
-"""
 
 from __future__ import annotations
 
@@ -286,14 +230,6 @@ def appended_rows(record: dict, root: Path) -> int | None:
 
 
 def registry_history_problem(record: dict, registry: dict, index: int, root: Path) -> tuple[str, dict] | None:
-    """Steps 7 and 8: (code, detail) when the record's registry pins are not this registry's own history.
-
-    First the rebuild, from the registry being judged and then from this tree's own registry file; when neither
-    proves both pins (or the row is not at the pinned position in either), the checkout's git history, when there is
-    one. Each route judges the before pin first, then the after pin; the rebuild route reports the first witness
-    whose row sits at the pinned position. A step record appends its whole step, so its own row sits among the last
-    ``appended_rows`` positions and the before state is the after state less exactly those rows.
-    """
     before, after = record["registry_before"], record["registry_after"]
     appended = appended_rows(record, root)
     if appended is None:
