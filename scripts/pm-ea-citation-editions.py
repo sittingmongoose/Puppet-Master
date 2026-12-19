@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from pm_evidence_paths import excerpt_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -43,10 +44,9 @@ def check(item):
     for key in ("line", "quote_line"):
         if key in item and (not 1 <= item[key] <= len(lines) or quote.splitlines()[0] not in lines[item[key] - 1]):
             problems.append("current " + key + " differs")
-    if "excerpt_sha256" in item:
-        excerpt = quote if item.get("excerpt_digest_convention", "whole_line") == "literal_quote" else "\n".join(lines[a - 1:b])
-        if hashlib.sha256(excerpt.encode()).hexdigest() != item["excerpt_sha256"]:
-            problems.append("current excerpt_sha256 differs")
+    excerpt = excerpt_digest(item, lines)
+    if excerpt is not None and excerpt != item["excerpt_sha256"]:
+        problems.append("current excerpt_sha256 differs")
     return problems
 
 

@@ -24,6 +24,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from functools import lru_cache
+from pm_evidence_paths import excerpt_digest
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -1522,6 +1523,11 @@ def _depth_unfenced(raw: bytes) -> bytes:
     return bytes(out)
 
 
+def _excerpt_matches(locator: dict[str, Any], raw: bytes) -> bool:
+    excerpt = excerpt_digest(locator, raw.decode().splitlines())
+    return excerpt is None or excerpt == locator["excerpt_sha256"]
+
+
 def _depth_group_declaration(enclosure: bytes) -> tuple[str, re.Match[bytes]] | None:
     unenclosed = _depth_unfenced(enclosure)
     for kind, pattern in (
@@ -1934,7 +1940,7 @@ class _DepthCitations:
             else:
                 candidates = self.legacy_sources(path, assessment_revision, assessment_source)
             for raw, revision in candidates:
-                if raw is None:
+                if raw is None or not _excerpt_matches(locator, raw):
                     continue
                 for context in self.windows_for(path, revision, raw).contexts(
                     first, last, quote.strip().encode(), revision,

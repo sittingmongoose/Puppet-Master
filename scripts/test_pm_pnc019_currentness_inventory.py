@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -413,6 +414,56 @@ class LegacyChildSectionName(unittest.TestCase):
         preamble = b"The depth rule is described here.\n\n"
         stop, enclosure, compiled = self.legacy(preamble)
         self.assertEqual(compiled, b"ATS-1")
+
+
+class ExcerptDigestBinding(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load()
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name).resolve() / "repo"
+        (self.root / "Plans").mkdir(parents=True)
+        self.body = (
+            b"# Doc\n\n"
+            b"## DOC-1 - Depth rule\n\n"
+            b"```yaml\n"
+            b"plan_unit_id: 'DOC-1'\n"
+            b"```\n\n"
+            b"The oracle holds for exactly 6 names.\n"
+            b"QUOTE-ANCHOR.\n"
+        )
+        (self.root / "Plans/doc.md").write_bytes(self.body)
+        for command in (["init", "-q", "-b", "main"], ["config", "user.email", "t@t.t"],
+                        ["config", "user.name", "t"], ["add", "-A"], ["commit", "-qm", "doc"]):
+            subprocess.run(["git", *command], cwd=self.root, check=True, capture_output=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def locator(self, excerpt):
+        line = self.body.split(b"\n").index(b"QUOTE-ANCHOR.") + 1
+        return {"path": "Plans/doc.md", "line_start": line, "line_end": line,
+                "quote": "QUOTE-ANCHOR.",
+                "file_sha256": hashlib.sha256(self.body).hexdigest(),
+                "excerpt_sha256": excerpt}
+
+    def contexts(self, excerpt):
+        citations = self.tool._DepthCitations(self.root, None)
+        return list(citations.verified_contexts("Plans/doc.md", self.locator(excerpt), None))
+
+    def test_a_matching_excerpt_binds(self):
+        self.assertEqual(len(self.contexts(hashlib.sha256(b"QUOTE-ANCHOR.").hexdigest())), 1)
+
+    def test_a_stale_excerpt_refuses(self):
+        self.assertEqual(len(self.contexts("0" * 64)), 0)
+
+    def test_a_stale_excerpt_under_the_literal_quote_convention_refuses(self):
+        locator = self.locator("0" * 64)
+        locator["excerpt_digest_convention"] = "literal_quote"
+        citations = self.tool._DepthCitations(self.root, None)
+        self.assertEqual(len(list(citations.verified_contexts("Plans/doc.md", locator, None))), 0)
 
 
 if __name__ == "__main__":
