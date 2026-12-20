@@ -536,14 +536,19 @@ class Proof:
         self.shape = shape
         self.families = families
         self.edges = {name: ordered_after(node) for name, node in nodes.items()}
-        self.identities = set()
+        self.identities = {}
         self.approvals = {}
         self.capture_sessions = set()
         self.activation = None
 
-    def reserve(self, *keys):
-        require(not duplicates(keys) and self.identities.isdisjoint(keys), "evidence identity collision")
-        self.identities.update(keys)
+    def reserve(self, owner, *keys):
+        require(not duplicates(keys) and self.identities.keys().isdisjoint(keys), "evidence identity collision")
+        self.identities.update(dict.fromkeys(keys, owner))
+
+    def incorporate(self, attempt):
+        for claims, incoming in ((self.identities, attempt.identities), (self.approvals, attempt.approvals)):
+            for key, owner in incoming.items():
+                require(claims.setdefault(key, owner) == owner, "conflicting evidence ownership")
 
     def build(self, node, complete=False):
         record = self.builds.get(node)
@@ -583,7 +588,7 @@ class Proof:
 
     def handoff(self, receipt, node, entry, blocked=False):
         require(not self.validate(receipt), "invalid TestRunReceipt")
-        self.reserve(receipt["receipt_id"], receipt["test_run_id"])
+        self.reserve((node, entry["acceptance_item_ref"], digest(receipt)), *run_identities(receipt))
         require(recorded_receipt(self.builds[node], receipt), "missing retained receipt")
         request = self.nodes[node]
         row = receipt["handoff"]
@@ -638,8 +643,9 @@ class Proof:
             require(matches(receipt, dict(status="passed", passed_count=len(rows), failed_count=0, failure_refs=[]))
                     and set(artifacts) <= set(receipt["evidence_refs"]), "missing passing proof")
         binding = self.nodes[node]["test_binding"]
-        if VISUAL in applicable_requirements(binding, entry):
-            self.capture(receipt, entry, revision, builders)
+        required = applicable_requirements(binding, entry)
+        if VISUAL in required:
+            self.capture(receipt, entry, revision, builders, required)
         return instant(receipt["started_at_utc"]), instant(receipt["ended_at_utc"])
 
     def history(self, receipt, approval, assignment, builders, first_start, driver_ref, driver_end, absence):
@@ -791,7 +797,7 @@ class Proof:
         return self.history(receipt, approval, assignment, builders, first_start, driver_ref, driver_end, absence)
 
 
-    def capture(self, receipt, entry, revision, builders):
+    def capture(self, receipt, entry, revision, builders, required):
         node = revision["worknode_ref"]
         request = self.nodes[node]
         build = self.builds[node]
@@ -816,7 +822,7 @@ class Proof:
         self.capture_sessions.add(proof["session_ref"])
         if "check_execution" in receipt:
             require(receipt["check_execution"]["session_ref"] == proof["session_ref"], "wrong capture session")
-        frames, start = self.film(receipt, record, build["capture_bytes"])
+        frames, start = self.film(receipt, record, build["capture_bytes"], required)
         rows = [o for o in observations(entry) if VISUAL in o.get("requirements", []) or VISUAL in unallocated(request["test_binding"])]
         require(len(rows) == len(recipe["steps"]) == len(proof["steps"]), "incomplete recording steps")
         last = -1
@@ -834,14 +840,17 @@ class Proof:
                     and start + Fraction(look, 60) <= instant(receipt["ended_at_utc"]), "action or assertion outside run")
             last = look
             results.append(observed["result_met"] and observed["second_look_met"])
-        if receipt["status"] == "passed" or len(rows) == len(observations(entry)):
-            require(all(results) == (receipt["status"] == "passed"), "assertion outcome disagrees with check")
+        failures = results.count(False)
+        require(failures <= receipt["failed_count"] and results.count(True) <= receipt["passed_count"]
+                and (len(rows) < len(observations(entry)) or (failures == 0) == (receipt["status"] == "passed")),
+                "assertion outcome disagrees with check")
         sheets = proof["sheets"]
         require(frame_coverage(frames, [(s["first_frame"], s["frame_count"]) for s in sheets]), "frame coverage")
         film = record["artifact"]["capture_artifact_id"]
         refs = [film, proof["assertion_ref"], *[s["ref"] for s in sheets]]
         require(not duplicates(refs) and set(refs) <= set(receipt["visual_evidence_refs"]), "missing capture artifacts")
-        self.reserve(ref, proof["profile_ref"], proof["capture_session_id"], proof["raw_capture_id"], *refs)
+        self.reserve(self.identities[receipt["receipt_id"]], ref, proof["profile_ref"],
+                     proof["capture_session_id"], proof["raw_capture_id"], *refs)
         for sheet in sheets:
             retained(build["capture_bytes"], sheet["ref"], sheet["sha256"])
         assertions = retained(build["capture_bytes"], proof["assertion_ref"], proof["assertion_sha256"])
@@ -849,7 +858,7 @@ class Proof:
                                                             recipe_sha256=proof["recipe_sha256"], steps=proof["steps"])),
                 "retained assertions differ from capture")
 
-    def film(self, receipt, record, bodies):
+    def film(self, receipt, record, bodies, required):
         session, raw, film, proof = (record[key] for key in ("session", "raw", "artifact", "proof"))
         segments, health = record["segments"], record["health"]
         family = next((f for f in self.families if f["$defs"]["test_capture_session"]["properties"]["schema_id"]["const"]
@@ -866,8 +875,12 @@ class Proof:
                     "desktop_gui": {"desktop_window", "desktop_region"},
                     "mobile_device": {"android_emulator", "android_device", "apple_simulator", "apple_device"}}
         surface = receipt["automation_surface"]
-        if surface in surfaces:
-            require(target["target_family"] in surfaces[surface], "film is from a different automation surface")
+        choices = {surface}
+        if surface == "mixed":
+            choices = {name for name, flag in (("browser", "browser_session_required"), ("mobile_device", "emulator_required"))
+                       if flag in required} or set(surfaces)
+        require(any(target["target_family"] in surfaces[name] for name in choices),
+                "film is from a different automation surface")
         require(matches(lineage, dict(project_id=project, run_id=receipt["test_run_id"]))
                 and matches(session, dict(state="complete", requested_target=target, capture_session_id=proof["capture_session_id"]))
                 and session["mode"] not in ("trace_only", "off") and target["target_id"] == proof["target_id"]
@@ -901,7 +914,7 @@ class Proof:
         for index, (part, report) in enumerate(zip(segments, health)):
             self.shape(part, "capture_segment_manifest", family)
             self.shape(report, "capture_health_receipt", family)
-            self.reserve(part["segment_id"], report["health_receipt_id"])
+            self.reserve(self.identities[receipt["receipt_id"]], part["segment_id"], report["health_receipt_id"])
             end = part["monotonic_end_ns"]
             wall_end = instant(part["wall_end_utc"])
             calibration = part["clock_calibration"]
@@ -958,15 +971,14 @@ def project_exception(proof, node, runs):
     source, nodes = proof.source, proof.nodes
     assignments = source["items"]
     visible, rejected = [], []
-    skipped, credit = {}, {}
+    skipped, attempts = {}, defaultdict(dict)
+    unordered = set()
     identities = set()
     affected = defaultdict(set)
     for item, assignment in assignments.items():
         if "not_run_ref" in assignment["binding"]:
             affected[assignment["worknode_ref"]].add(item)
     require(node in affected, "no applicable exception")
-    approvals = {}
-    proof_events = set()
     for receipt, decision in runs:
         blocked = "not_run_binding" in receipt
         require(blocked != ("check_execution" in receipt), "ambiguous run attribution")
@@ -990,22 +1002,25 @@ def project_exception(proof, node, runs):
             attempt = Proof(nodes, source, proof.builds, proof.events, proof.validate, proof.shape, proof.families)
             failures = issues(attempt.run, receipt, decision) if valid else ["invalid or unretained replay"]
             if failures:
-                require(replay, "ordinary proof failed")
+                require(replay or (valid and receipt["status"] != "passed"), "ordinary proof failed")
                 rejected.append(dict(item_ref=item, test_run_id=receipt.get("test_run_id"),
                                      receipt_id=receipt.get("receipt_id"), status=receipt.get("status"), errors=failures))
-                if not valid:
-                    continue
+            event = claim.get("replay_sequence")
+            if sequence(event):
+                require(event not in attempts[item], "ambiguous proof event")
+                attempts[item][event] = None if failures else receipt["test_run_id"]
             else:
-                for key, value in attempt.approvals.items():
-                    require(approvals.setdefault(key, value) == value, "approval collision")
-                event = claim["replay_sequence"]
-                require((item, event) not in proof_events, "ambiguous proof event")
-                proof_events.add((item, event))
-                if item not in credit or event > credit[item][0]:
-                    credit[item] = (event, receipt["test_run_id"])
+                unordered.add(item)
+            if not valid:
+                continue
+            proof.incorporate(attempt)
         visible.append((owner, receipt))
 
-
+    credit = {}
+    for item, events in attempts.items():
+        latest = events[max(events)]
+        if item not in unordered and latest is not None:
+            credit[item] = latest
     require(affected[node].intersection(skipped), "missing named exception")
     units = {}
     for name in {assignments[i]["worknode_ref"] for i in skipped}:
@@ -1034,7 +1049,7 @@ def project_exception(proof, node, runs):
     views = project_statuses(source, visible)
     for row in views["summary"]:
         item = row["item_ref"]
-        row["proof_credit"] = item in credit and credit[item][1] == row["test_run_id"]
+        row["proof_credit"] = credit.get(item) == row["test_run_id"]
         if item in skipped:
             row.update(completion_disposition=EXCEPTION,
                        completion_scope="feature" if split(assignments[item]["binding"]) else "unit")

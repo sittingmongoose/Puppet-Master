@@ -1730,6 +1730,9 @@ class Handoff(unittest.TestCase):
 
     def screen(self, family=0, observation=None):
         self.ordinary_parallel_run()
+        return self.prepare_screen(family, observation)
+
+    def prepare_screen(self, family=0, observation=None):
         profile = self.source["binding_profiles"]["read"]
         profile.update(browser_session_required=True, visual_evidence_required=True)
         profile["required_harnesses"].append("browser")
@@ -1763,6 +1766,8 @@ class Handoff(unittest.TestCase):
         build.update(recordings={}, capture_bytes={}, capture_issues={})
         runs = [build["prior_runs"][k]["receipt"] for k in approval["prior_receipt_refs"]] + [self.receipt]
         for run in runs:
+            if run["status"] == "failed":
+                run["failed_count"] = len(steps)
             self.capture_run(run, recipe, family)
         return [build["recordings"][run["capture_ref"]] for run in runs]
 
@@ -2361,6 +2366,191 @@ class Handoff(unittest.TestCase):
                 self.assertTrue(V.practice_stage_errors(SCHEMA, contract), (label, parts[i]))
             rules[index] = gate
         self.assertEqual(V.practice_stage_errors(SCHEMA, contract), [])
+
+    def test_handoff_schema_descriptions_are_strings(self):
+        pending = [SCHEMA]
+        while pending:
+            row = pending.pop()
+            if isinstance(row, list):
+                pending.extend(row)
+            if isinstance(row, dict):
+                if "description" in row:
+                    self.assertIsInstance(row["description"], str)
+                for name, value in row.items():
+                    if name in ("properties", "$defs", "patternProperties", "dependentSchemas"):
+                        pending.extend(value.values())
+                    elif name not in ("enum", "examples", "const", "default"):
+                        pending.append(value)
+
+    def project_attempts(self, blocked, *attempts):
+        runs = [(r, None) for r in blocked] + [(r, self.approval) for r in attempts]
+        return V.project_bound_exception(SCHEMA, list(self.requests.values()), self.source, "read",
+                                         self.builds, runs, driver_events=self.driver_events)
+
+    def retry(self, name, sequence):
+        attempt = deepcopy(self.receipt)
+        attempt.update(test_run_id="run:" + name, receipt_id="receipt:" + name)
+        attempt["handoff"]["receipt"] = attempt["receipt_id"]
+        attempt["check_execution"]["replay_sequence"] = sequence
+        self.record_run(attempt)
+        return attempt
+
+    def test_retained_failure_precedes_success_for_single_and_split_journeys(self):
+        for merged in (True, False):
+            self.setUp()
+            blocked = self.with_save_exception(include_read=True)
+            if merged:
+                self.separate_features()
+            failure = self.retry("retained", 19)
+            failure.update(status="failed", result="fail", failed_count=1, passed_count=1,
+                           failure_refs=["failure:reopen"])
+            self.record_run(failure)
+            self.assertEqual(V.validate_handoff_fixture(SCHEMA, "test_run_receipt", failure), [])
+            self.assertEqual(self.prove(), [])
+            for x, y in ((failure, self.receipt), (self.receipt, failure)):
+                with self.subTest(merged=merged, first=x["test_run_id"]):
+                    report = self.project_attempts(blocked, x, y)
+                    self.assertIsNotNone(report)
+                    self.assertEqual(report["proven"], ["save-and-reopen"])
+                    self.assertEqual(report["completion"]["summary"], report["disposition"])
+                    views = report["views"]
+                    for rows in (views["units"]["read"], views["features"]["notes"], views["summary"]):
+                        self.assertEqual({r["test_run_id"]: (r["status"], r["proof_credit"])
+                                          for r in rows if r["item_ref"] == "save-and-reopen"},
+                                         {"run:retained": ("failed", False), "run:5": ("passed", True)})
+
+    def test_later_failed_attempt_withholds_credit_and_equal_sequences_are_ambiguous(self):
+        blocked = self.with_save_exception(include_read=True)
+        failure = self.retry("latest", 21)
+        failure.update(status="failed", result="fail", failed_count=1, passed_count=1,
+                       started_at_utc="2026-01-01T00:00:07Z", ended_at_utc="2026-01-01T00:00:08Z",
+                       failure_refs=["failure:reopen"])
+        for seq in (21, 20):
+            failure["check_execution"]["replay_sequence"] = seq
+            self.record_run(failure)
+            self.assertEqual(V.validate_handoff_fixture(SCHEMA, "test_run_receipt", failure), [])
+            for x, y in ((failure, self.receipt), (self.receipt, failure)):
+                with self.subTest(event=seq, first=x["test_run_id"]):
+                    report = self.project_attempts(blocked, x, y)
+                    if seq == 20:
+                        self.assertIsNone(report)
+                        continue
+                    self.assertEqual(report["proven"], [])
+                    self.assertEqual(set(report["completion"]["units"]), {"read", "store"})
+                    self.assertIsNone(report["completion"]["features"]["notes"])
+                    self.assertIsNone(report["completion"]["summary"])
+                    self.assertFalse(any(r["proof_credit"] for r in report["views"]["summary"]))
+        self.assertEqual(self.project_attempts(blocked, self.receipt)["proven"], ["save-and-reopen"])
+
+    def test_missing_replay_evidence_cannot_promote_a_historical_pass(self):
+        blocked = self.with_save_exception(include_read=True)
+        for missing in ("session_ref", "replay_sequence", "retention"):
+            for seq in (19, 21):
+                run = self.retry("incomplete", seq)
+                if missing == "retention":
+                    del self.builds["read"]["executed_receipt_hashes"][run["test_run_id"]]
+                else:
+                    del run["check_execution"][missing]
+                    self.record_run(run)
+                for x, y in ((run, self.receipt), (self.receipt, run)):
+                    with self.subTest(missing=missing, seq=seq, first=x["test_run_id"]):
+                        report = self.project_attempts(blocked, x, y)
+                        self.assertEqual(set(report["completion"]["units"]), {"read", "store"})
+                        self.assertEqual(len(report["rejected_replays"]), 1)
+                        self.assertNotIn(run["test_run_id"], {row["test_run_id"] for row in report["views"]["summary"]})
+                        current = seq < 20 and missing != "replay_sequence"
+                        self.assertEqual(report["proven"], ["save-and-reopen"] if current else [])
+                        self.assertEqual(report["completion"]["summary"] is not None, current)
+
+    def test_exception_receipt_cannot_borrow_prior_run_identifiers(self):
+        blocked = self.with_save_exception(include_read=True)
+        prior = self.builds["read"]["prior_runs"]["receipt:base-journey"]["receipt"]
+        self.assertEqual(self.project_attempts(blocked, self.receipt)["proven"], ["save-and-reopen"])
+        for name in ("receipt_id", "test_run_id"):
+            copy = deepcopy(blocked[0])
+            copy[name] = prior[name]
+            copy["handoff"]["receipt"] = copy["receipt_id"]
+            self.builds["store"]["executed_receipt_hashes"][copy["test_run_id"]] = V.PRACTICES.digest(copy)
+            self.assertEqual(V.validate_handoff_fixture(SCHEMA, "test_run_receipt", copy), [])
+            with self.subTest(name=name):
+                self.assertIsNone(self.project_attempts([copy, blocked[1]], self.receipt))
+
+    def test_distinct_screen_attempts_can_share_only_the_same_immutable_baseline(self):
+        blocked = self.with_save_exception(include_read=True)
+        self.separate_features()
+        self.prepare_screen()
+        later = self.retry("second", 21)
+        self.capture_run(later, self.approval["recording_recipe"], 0)
+        records = self.builds["read"]["recordings"]
+        latest = records[later["capture_ref"]]
+        spec = latest["proof"]
+        fresh = spec["profile_ref"]
+        for collision in (False, True):
+            spec["profile_ref"] = records[self.receipt["capture_ref"]]["proof"]["profile_ref"] if collision else fresh
+            self.builds["read"]["capture_issues"][later["capture_ref"]] = V.PRACTICES.digest(latest)
+            self.assertEqual(V.validate_bound_run(SCHEMA, list(self.requests.values()), self.source, later,
+                                                   self.approval, self.builds), [])
+            for x, y in ((self.receipt, later), (later, self.receipt)):
+                with self.subTest(collision=collision, first=x["test_run_id"]):
+                    result = self.project_attempts(blocked, x, y)
+                    if collision:
+                        self.assertIsNone(result)
+                    else:
+                        self.assertEqual([r["test_run_id"] for r in result["views"]["summary"]
+                                          if r["proof_credit"]], ["run:second"])
+
+    def test_mixed_surface_still_requires_the_selected_capture_family(self):
+        for requirement, allowed in (("browser_session_required", "browser_page"),
+                                     ("emulator_required", "android_emulator")):
+            for target in ("browser_page", "android_emulator", "desktop_window", "frame_sequence"):
+                with self.subTest(requirement=requirement, target=target):
+                    self.setUp()
+                    self.screen()
+                    self.source["binding_profiles"]["read"]["browser_session_required"] = False
+                    self.source["binding_profiles"]["read"][requirement] = True
+                    old = self.builds["read"]["prior_runs"]["receipt:base-journey"]["receipt"]
+                    for obj in (self.receipt, self.approval, old):
+                        obj["automation_surface"] = "mixed"
+                    sample = self.fixture["capture_template"]
+                    for container, field in ((sample["session"], "requested_target"),
+                                             (sample["session"], "effective_target"),
+                                             (sample["artifact"], "target"), (sample["raw"], "target"),
+                                             *((part, "target") for part in sample["segments"])):
+                        container[field].update(target_family=target, device_id="android-7", window_id="desk",
+                                                stream_id="feed")
+                    self.rebind()
+                    self.film_runs()
+                    if allowed == target:
+                        self.assertEqual(self.prove(), [])
+                    else:
+                        self.assertIn("automation surface", str(self.prove()))
+
+    def test_recorded_baseline_failure_count_covers_failed_steps(self):
+        self.screen()
+        prior = self.builds["read"]["prior_runs"]["receipt:base-journey"]["receipt"]
+        prior.update(passed_count=0, failed_count=2)
+        self.record_run(prior)
+        self.assertEqual(self.prove(), [])
+        for passes in (0, 1):
+            prior.update(passed_count=passes, failed_count=1)
+            self.record_run(prior)
+            with self.subTest(passes=passes):
+                self.assertIn("assertion outcome", str(self.prove()))
+
+    def test_recording_views_keep_the_recording_owner_exclusion(self):
+        _, final = self.screen()
+        self.assertEqual(self.prove(), [])
+        context = V.evidence_context(SCHEMA, self.requests, self.source, self.builds, self.driver_events)
+        for kind, original in (("recording_recipe", self.approval["recording_recipe"]),
+                               ("capture_proof", final["proof"])):
+            context.shape(original, kind)
+            for view in ("protected_auth_login", "AuthBrowserSession:2", "auth_browser_session",
+                         "auth-browser-session", "protected-auth"):
+                with self.subTest(kind=kind, view=view):
+                    record = deepcopy(original)
+                    record["steps"][0]["view_refs"].append(view)
+                    with self.assertRaises(ValueError):
+                        context.shape(record, kind)
 
 if __name__ == "__main__":
     unittest.main()
