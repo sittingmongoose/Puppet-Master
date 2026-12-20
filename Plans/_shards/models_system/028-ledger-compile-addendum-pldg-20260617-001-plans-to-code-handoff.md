@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L7982-L8166
+Source lines: L7982-L8176
 
-Source SHA256: `68f802bb0a12408b2c082f3665f57f9eb42e168f59899bd1eb2016098d3fbcfe`
+Source SHA256: `01760ea18c273d30c5f5131b2155fd435df0e5f2c0fc5cc657a8f0a8215ece3d`
 
 ---
 
@@ -60,6 +60,13 @@ canonical_text: >-
   reported blocked under PWIZ-128. It is never certified because its rounds ran out. Only the user's own
   decision to accept it with findings open ends that hold. The requirements-quality steps of the Auditor
   loop over the project pack keep the bounds Plans/Decision_Policy.md gives them.
+
+  Routing a repair from failure evidence that has already been captured, by classifying it and assigning
+  the next repair step, is not a review read and uses no round. That routing alone never certifies the
+  work, overturns or closes a finding, or approves a repair. Any new assessment of the work or fresh
+  opinion on its merits is a review read whatever it is called, including a high-end adjudication under
+  Plans/Executor_Protocol.md#EP-102. It uses a remaining round and does not run once the rounds are spent.
+  Hands-off root-cause repair, normal escalation and deterministic checks go on as EP-102 sets them.
 gui_related: true
 gui_classification_reason: This unit defines user-facing Settings labels and GUI/frontend model routing labels.
 depends_on: [MS-109]
@@ -73,6 +80,7 @@ acceptance_criteria:
   - Expanding Review roles under Checking finished work adds no job row. Distinct choices for each PWIZ-129 role and stand-in survive reload. Blank and cleared overrides show and follow the effective Checking finished work model and depth, including MS-109 inheritance from Everyday model.
   - "On a user's build, the units' reviews and the Auditor's audits and re-audits of one requested piece of work stop at three review rounds in all, counted across fixes, versions and rebuilds, and sooner when the work is certified, blocked or under a stricter rule."
   - "After the third round only bounded repair and deterministic checks run. Work with a finding that matters still open is reported blocked under PWIZ-128 with its findings, evidence and missing sign-off, and running out of rounds never certifies it."
+  - "Classifying captured failure evidence and assigning the next repair step uses no round and cannot certify the work, overturn or close a finding, or approve a repair. A new assessment of the work, however it is titled, high-end adjudication included, uses a remaining round and does not run after the third."
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
@@ -97,6 +105,7 @@ source_lineage:
   - pldg-20260617-001-plans-to-code-handoff:corr-0003
   - Plans/Decision_Log.md#DL-2616
   - "pm-mail 1219233508-e0e9 (codex-worknode-synthesis, 2026-12-19, D874): the ordinary Auditor loop on a user's build follows the three-round limit"
+  - "pm-mail 1219235253-d413 (codex-worknode-synthesis, 2026-12-19, D886): routing captured failure evidence uses no round; any new assessment, high-end adjudication included, uses a remaining round; transcribes Jared on 2026-12-16: \"It's 3 review rounds period.\" and \"We need to make a change to the way reviews work in T3 and all our projects.\""
 preserved_exact_tokens:
   - "Default Model"
   - "Overseer Model"
@@ -125,6 +134,7 @@ negative_constraints:
   - Do not call the deterministic scheduler a model-backed Executor agent.
   - Do not certify work, close a finding or give a verdict because its review rounds ran out.
   - Do not run a fourth review round on a user's build or reset the count for a fix, a new version or a rebuild.
+  - Do not let routing of failure evidence reassess the work, or run a high-end adjudication after the rounds are spent.
 stale_retired_dispositions:
   - "Plan Wizard conversation is retained only as a legacy source token from the plans-to-code handoff cycle; current model-setting prose uses Planning Wizard."
 owner_hints:
