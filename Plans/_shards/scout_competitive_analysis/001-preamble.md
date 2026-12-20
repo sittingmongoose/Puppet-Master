@@ -4,7 +4,7 @@ Source: `Plans/Scout_Competitive_Analysis.md`
 
 Source lines: L1-L5
 
-Source SHA256: `58014c11c356a112882605d0f3217ed96a759918be356857b79b96656b13f211`
+Source SHA256: `7489f1ee37e46e51b158dd80ec586351bf24f8a2794a449f7be0f96faca8ea2a`
 
 ---
 

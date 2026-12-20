@@ -20014,7 +20014,7 @@
         "unanswered_card_applied_as_change",
         "unmeasured_run_cost"
       ],
-      "sha256": "58014c11c356a112882605d0f3217ed96a759918be356857b79b96656b13f211",
+      "sha256": "7489f1ee37e46e51b158dd80ec586351bf24f8a2794a449f7be0f96faca8ea2a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "draft": 25
@@ -25545,7 +25545,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-19T23:46:58Z",
+  "generated_at_utc": "2026-12-20T00:12:05Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
