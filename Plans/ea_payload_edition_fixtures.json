@@ -1,8 +1,8 @@
 {
   "schema_id": "pm.ea.payload_edition_fixtures.v1",
   "schema_version": "1.0.0",
-  "status": "draft_pending_jared_confirmation",
-  "authority": "Drafted for the post-S10 card E-CARDS-21 question E21-6; no registry row, Decision Log entry or checkpoint pin moves until Jared confirms.",
+  "status": "private_draft_pending_checks",
+  "authority": "E21-6 and E21-7 require complete checks, review and checkpoint steps before each landing. No live adoption.",
   "editions": [
     {
       "edition_id": "F1-18",

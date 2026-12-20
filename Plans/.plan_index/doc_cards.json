@@ -6487,7 +6487,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+      "sha256": "b91d7ea5b3ddcbfdbe9cba55d5d2559014996600f695e9947c826837bd514664",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 778,
@@ -7087,10 +7087,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 777,
+        "False": 778,
         "True": 249
       },
-      "heading_count": 1266,
+      "heading_count": 1267,
       "implementation_surfaces": [
         ".claude/CLAUDE.md",
         ".gitignore",
@@ -7247,9 +7247,9 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64846,
+      "line_count": 64884,
       "path": "Plans/Decision_Log.md",
-      "plan_unit_count": 1026,
+      "plan_unit_count": 1027,
       "plan_unit_ids": [
         "DL-400",
         "DL-401",
@@ -8276,7 +8276,8 @@
         "DL-2621",
         "DL-2622",
         "DL-2615",
-        "DL-2617"
+        "DL-2617",
+        "DL-2623"
       ],
       "reasoning_tiers": [
         "high",
@@ -8489,15 +8490,15 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "96b4ea14f103199cb0b6bcc3374f180dc6e5d116aa9544b4450d95994760fa35",
+      "sha256": "195fbfe4acb4255f02381d169643bbd2e9f0f74f566c1fb8d3513c7cffc75cd6",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 1026
+        "accepted": 1027
       },
       "title": "Decision Log",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "decision": 910,
+        "decision": 911,
         "decision_record": 24,
         "requirement": 91
       },
@@ -8537,6 +8538,8 @@
         "future native Settings/owner search, Details, Reset and readiness evidence; not_run",
         "future placement gate/ranking/pin/recovery fixtures",
         "git check-ignore --no-index",
+        "python3 -B scripts/pm-implementation-readiness.py validate",
+        "python3 -B scripts/pm_ea_payload_editions.py",
         "python3 -B scripts/pm_goal_dg5_matrix_gap_v1_selftest.py",
         "python3 -m unittest discover -s tests -p test_pm_settings_draft_transfer.py",
         "python3 -m unittest tests.test_event_authority_holding_bucket",
@@ -9359,7 +9362,7 @@
         "unverified_execution_completion",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1",
+      "sha256": "d24d1e93fbdd3d2c1326db5fa3d7e914764b9a430872faf27c62c1ee2feee4cf",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 159,
@@ -22789,7 +22792,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+      "sha256": "ea6959102a4a5a7a81e045cd221845fa4d5278affa5f2d586843002dc813e020",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 785,
@@ -25434,7 +25437,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-13T14:30:44Z",
+  "generated_at_utc": "2026-12-20T00:10:34Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25442,13 +25445,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5740,
+      "False": 5741,
       "True": 3962
     },
-    "plan_unit_count": 9702,
+    "plan_unit_count": 9703,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9419,
+      "accepted": 9420,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25482,7 +25485,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 933,
+      "decision": 934,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,

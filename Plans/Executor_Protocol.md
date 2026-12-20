@@ -10586,7 +10586,7 @@ command_payload_definitions:
           gap_note: "Canon requires command_kind metadata on recovery commands (UI_Command_Catalog.md:6852) but states no value here; domain_action because the command commits a typed result and receipt and releases the recovery anchor (Plans/Contracts_V0.md:336-338)."
         - key: field:blocked_sequence
           choice: "minimum 1"
-          gap_note: "Canon disagrees on the lower bound: Plans/Contracts_V0.md:600 says blocked_sequence starts at 1 (and OrchestratorNodeApprovalRequestV1 has minimum 1), while Plans/event_payload_safe_point_recovery_unavailable.schema.json, the event this command answers, allows minimum 0. The definition follows Contracts_V0.md:600; not settled here."
+          gap_note: "Resolved by DL-2623. Contracts_V0.md requires blocked_sequence to start at 1. The 3.0.0 recovery event enforces it. Historical readers retain their original bounds."
         - key: field:allowed_action_id
           choice: "required in args; not a field of the closed LocateAndVerifyRecoveryRequest"
           gap_note: "The overlay requires allowed_action_id on every runtime recovery command (UI_Command_Catalog.md:8858), but the closed request's field list (Plans/Commands_System.md:4374) has none; the handler admits the action from it and does not forward it."
@@ -10729,7 +10729,7 @@ command_payload_definitions:
           gap_note: "Canon requires command_kind metadata on recovery commands (UI_Command_Catalog.md:6852) but states no value here; domain_action because the command commits a typed result and receipt and releases the recovery anchor as abandoned_by_user (Plans/Contracts_V0.md:336-338)."
         - key: field:blocked_sequence
           choice: "minimum 1"
-          gap_note: "Canon disagrees on the lower bound: Plans/Contracts_V0.md:600 says blocked_sequence starts at 1, while Plans/event_payload_safe_point_recovery_unavailable.schema.json, the event this command answers, allows minimum 0. The definition follows Contracts_V0.md:600; not settled here."
+          gap_note: "Resolved by DL-2623. Contracts_V0.md requires blocked_sequence to start at 1. The 3.0.0 recovery event enforces it. Historical readers retain their original bounds."
         - key: field:allowed_action_id
           choice: "required in args; not a field of the closed AbandonRecoveryRequest"
           gap_note: "The overlay requires allowed_action_id on every runtime recovery command (UI_Command_Catalog.md:8858), but the closed request's field list (Plans/Commands_System.md:4376) has none; the handler admits the action from it and does not forward it."

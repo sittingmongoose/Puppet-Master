@@ -19655,7 +19655,7 @@ This family is `canonical_non_rebuildable`, requires mandatory backup, restore f
 
 ### Recovery-unavailable event, receipt, and release
 
-The v2 event reasons are exactly `snapshot_missing | snapshot_corrupt | snapshot_scope_unsupported | snapshot_identity_stale | snapshot_unanchored`. Its allowed actions are exactly the base or conditional isolated-successor arrays issued by FileSafe/Executor. The anchor is established only with event, blocked episode, holds, preserved local work, action list, and establishing receipt as one durability unit.
+The v3 event requires `blocked_sequence` of at least 1. Its reasons are exactly `snapshot_missing | snapshot_corrupt | snapshot_scope_unsupported | snapshot_identity_stale | snapshot_unanchored`. Its allowed actions are exactly the base or conditional isolated-successor arrays issued by FileSafe/Executor. The anchor is established only with event, blocked episode, holds, preserved local work, action list, and establishing receipt as one durability unit.
 
 The sole receipt family is `recovery_unavailable_resolution_receipt`, schema `pm.storage_value.recovery_unavailable_resolution_receipt.v1@1.0.0`, key `recovery_unavailable_resolution_receipt.v1:{project_id}:{anchor_id}:{receipt_id}`, `redb_and_seglog`, `messagepack_canonical`, launch-critical, and present once in both required-family arrays. All 30 fields are required; nullable fields are `attempt_id, reason_code, confirmation_ref, recovery_source_ref, release_reason, verified_manifest_sha256, verification_evidence_ref`. `cleanup_performed=false`.
 
@@ -28643,7 +28643,7 @@ owner_hints:
 
 **Consumer and checkpoint.** The recovery UI, Run Graph actions, the Runtime Artifacts projection and Executor retry admission read canonical anchor state (`recovery_anchor_record`, the resolution receipts) and the current ordered `allowed_action_ids`, not an event checkpoint; none keeps an event cursor. The only event consumer is `reader.storage.recovery_unavailable_history@1.0.0`, a passive on-demand history view that adopts SP-278 by name, reads through `reader.storage.event_record_index@1.0.0` over the generic checkpoint `event_record_index_checkpoint.v1:{storage_instance_id}`, adopts DL-076's nine-field durable token, stores no checkpoint of its own and returns unavailable rather than an empty history when coverage does not verify.
 
-**Compatibility and withdrawal.** The v2 writer, the v1 reader and `MIG-SAFE-POINT-RECOVERY-UNAVAILABLE-PAYLOAD-001@1.0.0` stay as written. Withdrawal of v2 sets a writer cutoff on the durability-unit writer, drains or fences pending obligations through SP-286, keeps every anchor, hold and receipt (withdrawal never releases an anchor), and fences `reader.storage.recovery_unavailable_history@1.0.0` and its tokens.
+**Compatibility and withdrawal.** The 3.0.0 writer requires `blocked_sequence` to start at 1 under Contracts_V0. The 2.0.0 and 1.0.0 readers and `MIG-SAFE-POINT-RECOVERY-UNAVAILABLE-PAYLOAD-001@1.0.0` retain their historical semantics. Never renumber an existing episode. Withdrawal of v3 sets a writer cutoff on the durability-unit writer, drains or fences pending obligations through SP-286, keeps every anchor, hold and receipt (withdrawal never releases an anchor), and fences `reader.storage.recovery_unavailable_history@1.0.0` and its tokens.
 
 Oracle plans: ATS-2202, ATS-2203 and ATS-2204.
 
@@ -28652,7 +28652,7 @@ plan_unit_id: SP-2204
 unit_type: storage_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: safe_point.recovery_unavailable@2.0.0 has an exact emitter (filesafe.recovery_unavailable.durability_unit.v1),
+canonical_text: safe_point.recovery_unavailable@3.0.0 has an exact emitter (filesafe.recovery_unavailable.durability_unit.v1),
   a commit-then-append order under SP-286 in which the event's own first AppendReceipt is the establishing receipt,
   the per-anchor sru_ identity, read-time disclosure checks, canonical-state consumers with SP-278 history and a
   writer-cutoff withdrawal protocol.

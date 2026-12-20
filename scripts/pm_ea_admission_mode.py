@@ -626,6 +626,29 @@ def _replaced(doc: dict, event_type: str, row: dict, revision: str) -> bytes | N
     return rendered(rebuilt)
 
 
+def _rewind_revisions(current, pending, states):
+    while pending:
+        for rec in pending:
+            after, before = rec["registry_after"], rec["registry_before"]
+            if before["family_count"] != after["family_count"] or len(current["families"]) < after["family_count"]:
+                continue
+            if hashlib.sha256(_prefix(current, after["revision"], after["family_count"])).hexdigest() != after["sha256"]:
+                continue
+            prefix = dict(current, families=current["families"][:after["family_count"]])
+            if [r for r in prefix["families"] if r.get("event_type") == rec["registry_row"].get("event_type")] != [rec["registry_row"]]:
+                continue
+            earlier = _replaced(prefix, rec["registry_row"].get("event_type"), rec["before_row"], before["revision"])
+            if earlier is None or hashlib.sha256(earlier).hexdigest() != before["sha256"]:
+                continue
+            current = json.loads(earlier.decode("utf-8"))
+            states.append(current)
+            pending.remove(rec)
+            break
+        else:
+            break
+    return current
+
+
 def revision_states(doc: dict, root: Path = ROOT) -> list[dict]:
     """Registry states before each in-place row revision, newest first, rebuilt from ``doc`` without git.
 
@@ -654,7 +677,9 @@ def revision_states(doc: dict, root: Path = ROOT) -> list[dict]:
                             for s in ("registry_before", "registry_after"))):
                 pending.append(rec)
     from pm_ea_postfix_corrections import prior_states
-    states = prior_states(doc, root)
+    states = []
+    current = _rewind_revisions(doc, pending, states)
+    states.extend(prior_states(current, root))
     current = states[-1] if states else doc
     # The four FIX1 owner-role corrections follow S5b. Reconstruct that exact
     # prior registry first so earlier append proofs still work without Git.
@@ -681,23 +706,7 @@ def revision_states(doc: dict, root: Path = ROOT) -> list[dict]:
             current = earlier
     except (OSError, ValueError, KeyError, TypeError):
         pass  # No witness from this path; all callers still require exact pins.
-    while pending:
-        for rec in pending:
-            after, before = rec["registry_after"], rec["registry_before"]
-            if before["family_count"] != after["family_count"] or len(current["families"]) < after["family_count"]:
-                continue
-            if hashlib.sha256(_prefix(current, after["revision"], after["family_count"])).hexdigest() != after["sha256"]:
-                continue
-            prefix = dict(current, families=current["families"][:after["family_count"]])
-            earlier = _replaced(prefix, rec["registry_row"].get("event_type"), rec["before_row"], before["revision"])
-            if earlier is None or hashlib.sha256(earlier).hexdigest() != before["sha256"]:
-                continue
-            current = json.loads(earlier.decode("utf-8"))
-            states.append(current)
-            pending.remove(rec)
-            break
-        else:
-            break
+    _rewind_revisions(current, pending, states)
     _STATES[key] = states
     return states
 

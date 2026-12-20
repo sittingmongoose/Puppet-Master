@@ -844,6 +844,29 @@ def run_predecessor_scenarios(module, repo: Path = REPO) -> list[dict]:
     return results
 
 
+class EditionHistory(unittest.TestCase):
+    def test_revision_reveals_only_the_exact_preceding_correction(self):
+        from pm_ea_postfix_corrections import DIRECTORY, pin
+
+        def registry(revision):
+            return dict(registry_revision=str(revision), families=[
+                dict(event_type="one", family_revision=str(revision)), dict(event_type="two")])
+
+        with tempfile.TemporaryDirectory(prefix="pm-ea-history-") as scratch:
+            root = Path(scratch)
+            for step, directory in enumerate((DIRECTORY, REVISION_DIR), 1):
+                before, after = registry(step), registry(step + 1)
+                record = dict(event_type="one", registry_row=after["families"][0], before_row=before["families"][0],
+                              registry_before=pin(admission_mode.rendered(before)),
+                              registry_after=pin(admission_mode.rendered(after)))
+                (root / directory).mkdir(parents=True)
+                (root / directory / "one.json").write_text(json.dumps(record))
+            self.assertEqual(admission_mode.revision_states(registry(3), root), [registry(2), registry(1)])
+            changed = registry(3)
+            changed["families"][1]["event_type"] = "other"
+            self.assertEqual(admission_mode.revision_states(changed, root), [])
+
+
 class AdmissionModeStandingNegatives(unittest.TestCase):
     def test_every_scenario_has_its_expected_verdict(self):
         results = run_scenarios(admission_mode)

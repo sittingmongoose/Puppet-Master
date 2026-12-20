@@ -1,0 +1,62 @@
+{
+ "revisions": [
+  {
+   "event_type": "safe_point.recovery_unavailable",
+   "before_row_sha256": "9769e31640c48120774e8c1390243c727e4052bd4ed42a8ed85062a8431757be",
+   "registry_row": {
+    "family_id": "event-family-safe-point-recovery-unavailable",
+    "family_revision": "3.0.0",
+    "event_type": "safe_point.recovery_unavailable",
+    "scope_policy": "project_only",
+    "semantic_owner_doc": "Plans/FileSafe.md",
+    "payload_owner_doc": "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
+    "payload_schema_id": "https://puppetmaster.local/schemas/event_payloads/safe_point_recovery_unavailable/3.0.0",
+    "legacy": {
+     "aliases": [],
+     "admitted_extensions": [],
+     "identity_json_pointers": {
+      "project_id": [
+       "/payload/project_id"
+      ],
+      "run_id": [
+       "/payload/run_id"
+      ],
+      "node_id": [
+       "/payload/node_id"
+      ],
+      "attempt_id": [
+       "/payload/attempt_id"
+      ]
+     },
+     "referenced_event_id_pointer": null,
+     "redaction": {
+      "mode": "reject_unhandled_secrets",
+      "transform_id": null,
+      "transform_version": null
+     }
+    },
+    "source_refs": [
+     "Plans/Contracts_V0.md#retention-compaction-deletion-quarantine-and-recovery-unavailable-events",
+     "Plans/storage-plan.md#case-l-6-safe-point-restore-transaction-restore-point-and-required-mvp-persistence",
+     "Plans/Contracts_V0.md#L600",
+     "Plans/event_payload_safe_point_recovery_unavailable.schema.json#",
+     "Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json#"
+    ],
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-SAFEPOINT-90D-AFTER-RELEASE",
+     "policy_version": "1.0.0"
+    },
+    "payload_schema_ref": {
+     "path": "Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json",
+     "json_pointer": "#",
+     "schema_id": "https://puppetmaster.local/schemas/event_payloads/safe_point_recovery_unavailable/3.0.0"
+    }
+   },
+   "grade_source": {
+    "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+    "sha256": "f3767b0dc0ce480e2ff50cd5aa8cd8a3a1281e4287f18ca111b5e5dd46692db6"
+   }
+  }
+ ]
+}

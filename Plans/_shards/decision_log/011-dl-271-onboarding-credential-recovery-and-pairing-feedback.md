@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28749-L64846
+Source lines: L28749-L64884
 
-Source SHA256: `96b4ea14f103199cb0b6bcc3374f180dc6e5d116aa9544b4450d95994760fa35`
+Source SHA256: `195fbfe4acb4255f02381d169643bbd2e9f0f74f566c1fb8d3513c7cffc75cd6`
 
 ---
 
@@ -36106,3 +36106,41 @@ owner_hints: [Plans/Decision_Log.md, Plans/Project_Output_Artifacts.md, Plans/Mi
 ```
 
 ContractRef: ContractName:Plans/Project_Output_Artifacts.md#POA-052, ContractName:Plans/MiscPlan.md, ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Jujutsu_Integration.md#JJI-004
+
+### DL-2623: Event Authority revises safe_point.recovery_unavailable
+
+```yaml
+plan_unit_id: DL-2623
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: Jared on E21-6 and E21-7, including related editions, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). F1-18 follows Contracts_V0. A new blocked episode starts at 1. Both the 2.0.0 body and the 1.0.0 reader remain available for historical reads. safe_point.recovery_unavailable moves from 2.0.0 to 3.0.0. Registry 2026-11-19.145 (e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30) becomes 2026-12-19.1 (f1393611d799ee0b64334fe8433fae2a0d9416b86499a5413584af047a3413b5). Canonical row SHA-256 changes from 9769e31640c48120774e8c1390243c727e4052bd4ed42a8ed85062a8431757be to eab4400837ccc74be5c9db890cc6054e2771b962971b97501c4f19c4f21f2938. The 12/12 assessment is reports/event-authority-20261116/admission-merge-2/revisions/safe_point.recovery_unavailable.json (66d7b1315d4ac400521bf30a8c4fa7230bc5aded8911f134a91dc7dbae247b2d). The registry retains 518 families. DL-078 checkpoint pins and the legacy golden track the draft. Each landing requires its own gates, review and checkpoint. Native execution remains NOT_RUN. No producer adoption, live switch or governance seal is granted.
+gui_related: false
+gui_classification_reason: Persisted record contract only.
+depends_on:
+- DL-078
+- DL-400
+unblocks: []
+acceptance_criteria:
+- Each selected row matches its assessment and every historical reader retains its original contract.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm-implementation-readiness.py validate
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/event_family_registry.json
+- scripts/pm_pnc019_currentness.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- reports/event-authority-20261116/admission-merge-2/DL-2623-revision-input.json SHA-256 c518bfef273d9e89860a636b078a435771ff9b3207799e928b7e234fa9b9f336
+preserved_exact_tokens:
+- safe_point.recovery_unavailable
+- 2026-12-19.1
+negative_constraints:
+- No live adoption or seal.
+```
