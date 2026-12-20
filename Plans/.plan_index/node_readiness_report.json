@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28280,
+    "depends_on_edge_count": 28282,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31595,
-    "node_count": 9708,
+    "edge_count": 31597,
+    "node_count": 9709,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3315,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-20T02:12:50Z",
+  "generated_at_utc": "2026-12-20T02:39:20Z",
   "gui_related_units": {
     "count": 3962,
     "units": [
@@ -3883,8 +3883,8 @@
         "source_location": {
           "heading": "ACD-613 — chat.thread_archived",
           "heading_level": 3,
-          "heading_line": 33096,
-          "line": 33102,
+          "heading_line": 33097,
+          "line": 33103,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4037,8 +4037,8 @@
         "source_location": {
           "heading": "ACD-627 — chat.response_stop_requested — request authority",
           "heading_level": 3,
-          "heading_line": 33181,
-          "line": 33191,
+          "heading_line": 33182,
+          "line": 33192,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4048,8 +4048,8 @@
         "source_location": {
           "heading": "ACD-628 — saved assistant-turn Stop outcome",
           "heading_level": 3,
-          "heading_line": 33275,
-          "line": 33283,
+          "heading_line": 33276,
+          "line": 33284,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4103,8 +4103,8 @@
         "source_location": {
           "heading": "ACD-641 - Shared Rust Markdown Pipeline, Provenance, Parser Caps, And Agent Syntax",
           "heading_level": 3,
-          "heading_line": 33572,
-          "line": 33574,
+          "heading_line": 33573,
+          "line": 33575,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4114,8 +4114,8 @@
         "source_location": {
           "heading": "ACD-642 - Intra-Message Block Sealing, Streaming Highlighting, Caches, And Selection Pinning",
           "heading_level": 3,
-          "heading_line": 33665,
-          "line": 33667,
+          "heading_line": 33666,
+          "line": 33668,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4125,8 +4125,8 @@
         "source_location": {
           "heading": "ACD-643 - Shared Rust Sanitizer Allowlist, URL And Image Trust Policy, And TeX Math Rendering",
           "heading_level": 3,
-          "heading_line": 33791,
-          "line": 33793,
+          "heading_line": 33792,
+          "line": 33794,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -43606,10 +43606,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9708,
+  "plan_unit_count": 9709,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4995,
+      "high": 4996,
       "low": 13,
       "medium": 53,
       "standard": 4647
@@ -44870,7 +44870,7 @@
       "event_authority_payload_depth_drift": 1,
       "event_authority_registration_checkpoint_drift": 1,
       "event_authority_retention": 2,
-      "event_authority_revision": 14,
+      "event_authority_revision": 15,
       "event_authority_seal_check_drift": 1,
       "event_catalog_payload_owner_drift": 1,
       "event_contract_drift": 1,
@@ -47892,7 +47892,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9425,
+      "accepted": 9426,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47926,7 +47926,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 939,
+      "decision": 940,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -48034,7 +48034,7 @@
       {
         "actual": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
         "error": "pnc019_source_hash_stale",
-        "expected": "fcd748f9dab6c7b64016a9ebb9d59a3473dfa4932a140f8b70f4fe62f5b4a4b0",
+        "expected": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51",
         "source_path": "Plans/event_family_registry.json"
       },
       {
@@ -48058,7 +48058,7 @@
       {
         "actual": "9bd023918606df7861c38a7ffed4e7482b06d77cae3f25442591656abc6909a1",
         "error": "pnc019_source_hash_stale",
-        "expected": "9ec69e71ae645f60bdad842b99bacd10d8d9cb396c200e0a13f249065ccf3e59",
+        "expected": "502e776aafb78b753c4bb5253d28ec13acc58e0572e232f4f4512ab1cd34ac11",
         "source_path": "scripts/pm_pnc019_currentness.py"
       },
       {
@@ -48087,6 +48087,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/assistant-chat-design.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/event_family_registry.json"
       },
       {
@@ -48102,10 +48106,12 @@
         "error": "event_authority_closure_source_set_mismatch",
         "extra": [
           "Plans/automation_authority_contracts.schema.json",
+          "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json",
           "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json"
         ],
         "omitted": [
           "Plans/chat_permission_audit_payloads.schema.json",
+          "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json",
           "Plans/event_payload_run_started.v3.schema.json",
           "Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json",
           "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
@@ -48117,7 +48123,7 @@
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "c2a5fb69b64d9d64ec8e5c8c2344d70218f24d6cfa7e9c3abcdecb3275b32d41"
+        "recomputed_sha256": "382fe2a49c84d1e2fb1b6ab7af35c5442e8523e5a5e771982533202d104c1c97"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48359,6 +48365,17 @@
           "redaction_custody",
           "consumers_checkpoints",
           "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "chat.thread_worktree_unbound",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions"
         ]
       },
       {
@@ -49283,6 +49300,7 @@
         "non_pass": [
           "owner_doc",
           "producer",
+          "scope_identity",
           "replay_idempotency",
           "redaction_custody",
           "transitions",
@@ -49290,7 +49308,7 @@
         ]
       },
       {
-        "count": 2086,
+        "count": 2109,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
@@ -49382,6 +49400,7 @@
           "reports/event-authority-20261116/admission-merge-2/revisions/approval.denied.json",
           "reports/event-authority-20261116/admission-merge-2/revisions/approval.granted.json",
           "reports/event-authority-20261116/admission-merge-2/revisions/approval.requested.json",
+          "reports/event-authority-20261116/admission-merge-2/revisions/chat.thread_worktree_unbound.json",
           "reports/event-authority-20261116/admission-merge-2/revisions/goal.continuation_evaluated.json",
           "reports/event-authority-20261116/admission-merge-2/revisions/tool.denied.json",
           "reports/event-authority-20261116/admission-merge-2/revisions/tool.invoked.json"
@@ -49392,6 +49411,7 @@
           "reports/event-authority-20260911/admission-records/approval.denied.json",
           "reports/event-authority-20260911/admission-records/approval.granted.json",
           "reports/event-authority-20260911/admission-records/approval.requested.json",
+          "reports/event-authority-20260911/admission-records/chat.thread_worktree_unbound.json",
           "reports/event-authority-20260911/admission-records/goal.continuation_evaluated.json",
           "reports/event-authority-20260911/admission-records/tool.denied.json",
           "reports/event-authority-20260911/admission-records/tool.invoked.json"
@@ -49402,6 +49422,7 @@
           "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
           "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
           "reports/event-authority-20261116/admission-merge-2/depth/approval.requested.json",
+          "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json",
           "reports/event-authority-20261116/admission-merge-2/depth/tool.denied.json",
           "reports/event-authority-20261116/admission-merge-2/depth/tool.invoked.json"
         ]

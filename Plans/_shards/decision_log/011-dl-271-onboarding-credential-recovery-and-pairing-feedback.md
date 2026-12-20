@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28749-L65074
+Source lines: L28749-L65111
 
-Source SHA256: `50c5aca0beaf9cffab94e5ce9205d97ccb65224fc5a46dd198a6740c80b34d45`
+Source SHA256: `bd07862176035a9f605b3a7190c228f6d479c6c6243494c7028c26894abec179`
 
 ---
 
@@ -36331,6 +36331,43 @@ source_lineage:
 preserved_exact_tokens:
 - tool.invoked
 - 2026-12-19.10
+negative_constraints:
+- No live adoption or seal.
+```
+### DL-2629: Workspace cleanup has its own unbind reason
+
+```yaml
+plan_unit_id: DL-2629
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: Jared on E21-6 and E21-7, including related editions, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). Synthesis selected A on E21-5. The 2.0.0 payload admits `cleanup_rule` in both Project and application scope. Keep both 1.0.0 readers for historical records. A mere trigger never removes the binding. chat.thread_worktree_unbound moves from 1.0.0 to 2.0.0. Registry 2026-12-19.10 (fcd748f9dab6c7b64016a9ebb9d59a3473dfa4932a140f8b70f4fe62f5b4a4b0) becomes 2026-12-19.11 (da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51). Canonical row SHA-256 changes from 99cee1a9498a8fc0856e015840e7aa13c80c61148e5e9701a523f6206aaf3fd1 to ce903d74f4ca9871fe1c4598b0004551b1684124d53056fe8e6942945b0c7c03. The 12/12 assessment is reports/event-authority-20261116/admission-merge-2/revisions/chat.thread_worktree_unbound.json (239036315a8eecafd599ab7b2d22d5398fe68397638ca19b4e024d81db129fbf). Original DL-077 append for chat.thread_worktree_unbound remains 2026-11-16.117 (d958488e8b810d0094c4c071d8e10ecbaaaff136a6ccebb85ad30a78fcd43934) to 2026-11-16.118 (7fabbcdb79da535eff7c88ba3cae7378a123d2f3beae3dc10263c21b64ccad7e). The registry retains 518 families. DL-078 checkpoint pins and the legacy golden track the draft. Each landing requires its own gates, review and checkpoint. Native execution remains NOT_RUN. No producer adoption, live switch or governance seal is granted.
+gui_related: false
+gui_classification_reason: Persisted record contract only.
+depends_on:
+- DL-078
+- DL-400
+unblocks: []
+acceptance_criteria:
+- Each selected row matches its assessment and every historical reader retains its original contract.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm-implementation-readiness.py validate
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/event_family_registry.json
+- scripts/pm_pnc019_currentness.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- reports/event-authority-20261116/admission-merge-2/DL-2629-revision-input.json SHA-256 b61be58deae66e127a99dcd0308cb1dfcda359a8abf0ed0e3735ce911b0e29f0
+preserved_exact_tokens:
+- chat.thread_worktree_unbound
+- 2026-12-19.11
 negative_constraints:
 - No live adoption or seal.
 ```

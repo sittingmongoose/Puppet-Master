@@ -5061,6 +5061,7 @@
     "DL-2626",
     "DL-2627",
     "DL-2628",
+    "DL-2629",
     "DL-412",
     "DL-413",
     "DL-520",
@@ -55337,6 +55338,16 @@
     {
       "edge_type": "depends_on",
       "from": "DL-2628",
+      "to": "DL-400"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2629",
+      "to": "DL-078"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2629",
       "to": "DL-400"
     },
     {
@@ -167690,7 +167701,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-20T02:09:54Z",
+  "generated_at_utc": "2026-12-20T02:36:30Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -177290,8 +177301,8 @@
       "source_location": {
         "heading": "ACD-571 - Bundle Revision Requested Event Semantics",
         "heading_level": 3,
-        "heading_line": 33364,
-        "line": 33366,
+        "heading_line": 33365,
+        "line": 33367,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -177307,8 +177318,8 @@
       "source_location": {
         "heading": "ACD-572 - Bundle Revision Started Event Semantics",
         "heading_level": 3,
-        "heading_line": 33415,
-        "line": 33417,
+        "heading_line": 33416,
+        "line": 33418,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -177324,8 +177335,8 @@
       "source_location": {
         "heading": "ACD-573 - Bundle Revision Completed Event Semantics",
         "heading_level": 3,
-        "heading_line": 33466,
-        "line": 33468,
+        "heading_line": 33467,
+        "line": 33469,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -177341,8 +177352,8 @@
       "source_location": {
         "heading": "ACD-574 - Bundle Revision Interrupted Event Semantics",
         "heading_level": 3,
-        "heading_line": 33517,
-        "line": 33519,
+        "heading_line": 33518,
+        "line": 33520,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -177409,8 +177420,8 @@
       "source_location": {
         "heading": "ACD-613 — chat.thread_archived",
         "heading_level": 3,
-        "heading_line": 33096,
-        "line": 33102,
+        "heading_line": 33097,
+        "line": 33103,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -177647,8 +177658,8 @@
       "source_location": {
         "heading": "ACD-627 — chat.response_stop_requested — request authority",
         "heading_level": 3,
-        "heading_line": 33181,
-        "line": 33191,
+        "heading_line": 33182,
+        "line": 33192,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -177664,8 +177675,8 @@
       "source_location": {
         "heading": "ACD-628 — saved assistant-turn Stop outcome",
         "heading_level": 3,
-        "heading_line": 33275,
-        "line": 33283,
+        "heading_line": 33276,
+        "line": 33284,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -177749,8 +177760,8 @@
       "source_location": {
         "heading": "ACD-641 - Shared Rust Markdown Pipeline, Provenance, Parser Caps, And Agent Syntax",
         "heading_level": 3,
-        "heading_line": 33572,
-        "line": 33574,
+        "heading_line": 33573,
+        "line": 33575,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -177766,8 +177777,8 @@
       "source_location": {
         "heading": "ACD-642 - Intra-Message Block Sealing, Streaming Highlighting, Caches, And Selection Pinning",
         "heading_level": 3,
-        "heading_line": 33665,
-        "line": 33667,
+        "heading_line": 33666,
+        "line": 33668,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -177783,8 +177794,8 @@
       "source_location": {
         "heading": "ACD-643 - Shared Rust Sanitizer Allowlist, URL And Image Trust Policy, And TeX Math Rendering",
         "heading_level": 3,
-        "heading_line": 33791,
-        "line": 33793,
+        "heading_line": 33792,
+        "line": 33794,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -222053,6 +222064,23 @@
         "heading_level": 3,
         "heading_line": 65038,
         "line": 65040,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
+      "context_scope": "event_authority_pnc019",
+      "gui_related": false,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2629",
+      "reasoning_tier": "high",
+      "risk_class": "event_authority_revision",
+      "source_location": {
+        "heading": "DL-2629: Workspace cleanup has its own unbind reason",
+        "heading_level": 3,
+        "heading_line": 65075,
+        "line": 65077,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -332735,10 +332763,10 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28280,
+    "depends_on_edge_count": 28282,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31595,
-    "node_count": 9708,
+    "edge_count": 31597,
+    "node_count": 9709,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3315,
     "unresolved_reference_count": 0

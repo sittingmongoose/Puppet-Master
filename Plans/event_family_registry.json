@@ -2,7 +2,7 @@
   "$schema": "https://puppetmaster.local/schemas/event_family_registry/1.0.0/event_family_registry.schema.json",
   "schema_id": "pm.event_family_registry.v1",
   "schema_version": "2.0.0",
-  "registry_revision": "2026-12-19.10",
+  "registry_revision": "2026-12-19.11",
   "owner_doc": "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
   "unknown_event_disposition": "quarantine_without_checkpoint_advance",
   "families": [
@@ -22472,16 +22472,16 @@
     },
     {
       "family_id": "event-family-chat-thread-worktree-unbound",
-      "family_revision": "1.0.0",
+      "family_revision": "2.0.0",
       "event_type": "chat.thread_worktree_unbound",
       "scope_policy": "application_or_project",
       "semantic_owner_doc": "Plans/assistant-chat-design.md#ACD-626",
       "payload_owner_doc": "Plans/Contracts_V0.md#CV-646",
-      "payload_schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v1",
+      "payload_schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v2",
       "payload_schema_ref": {
-        "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json",
+        "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json",
         "json_pointer": "#/$defs/project",
-        "schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v1"
+        "schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v2"
       },
       "legacy": {
         "aliases": [],
@@ -22508,7 +22508,9 @@
         "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json#/$defs/application",
         "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json#/$defs/project",
         "Plans/dch_event_contracts.json#/rows/16",
-        "reports/event-authority-20261116/admission-merge-2/readiness-list.json"
+        "reports/event-authority-20261116/admission-merge-2/readiness-list.json",
+        "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json#/$defs/project",
+        "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json#/$defs/application"
       ],
       "retention_policy_ref": {
         "registry_schema_id": "pm.storage_value_registry.v2",
@@ -22518,11 +22520,11 @@
       "payload_versions": [
         {
           "scope_kind": "application",
-          "payload_schema_id": "pm.dch_event.chat_thread_worktree_unbound.application.v1",
+          "payload_schema_id": "pm.dch_event.chat_thread_worktree_unbound.application.v2",
           "payload_schema_ref": {
-            "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json",
+            "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json",
             "json_pointer": "#/$defs/application",
-            "schema_id": "pm.dch_event.chat_thread_worktree_unbound.application.v1"
+            "schema_id": "pm.dch_event.chat_thread_worktree_unbound.application.v2"
           },
           "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
           "producer_admission": "requires_owner_adoption",
@@ -22537,11 +22539,11 @@
         },
         {
           "scope_kind": "project",
-          "payload_schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v1",
+          "payload_schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v2",
           "payload_schema_ref": {
-            "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json",
+            "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json",
             "json_pointer": "#/$defs/project",
-            "schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v1"
+            "schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v2"
           },
           "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
           "producer_admission": "requires_owner_adoption",

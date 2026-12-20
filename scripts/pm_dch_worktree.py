@@ -124,7 +124,7 @@ def owner_outcome(m, family, p, original):
     elif action=='renamed':m.require('wt_renamed',dict(status=o['status'],old_branch=b['worktree']['branch_name'],
         payload_old=p['old_branch_name'],new_branch=a['worktree']['branch_name'],payload_new=p['new_branch_name']))
     elif action=='unbound':m.require('wt_unbound',dict(origin=o['origin'],
-        expected_origin='path_revalidation' if p['reason']=='path_missing' else 'explicit_cleanup',reason=p['reason'],path_exists=o['path_exists']))
+        expected_origin={'path_missing':'path_revalidation','cleanup_rule':'cleanup_rule'}.get(p['reason'],'explicit_cleanup'),reason=p['reason'],path_exists=o['path_exists']))
     else:raise ValueError('not a CH1 family: '+family)
 
 
@@ -209,6 +209,34 @@ def checks(m):
         before = copy.deepcopy(data)
         ok = m.worktree_event_valid(o['record'], rows[family], original_ref, data)
         yield family + ': CH1 committed worktree source ' + original_ref, ok and data == before
+        if family == 'chat.thread_worktree_unbound':
+            yield from cleanup_checks(m, original_ref, o, rows[family])
+
+
+def cleanup_checks(m, original_ref, original, row):
+    event = row['event_type']
+    scope = original['record']['scope_kind']
+    registry = json.loads((ROOT/'Plans/event_family_registry.json').read_text())
+    selected, = [entry for entry in registry['families'] if entry['event_type'] == event]
+    version, = [v for v in selected['payload_versions'] if v['scope_kind'] == scope]
+    path = version['payload_schema_ref']['path']
+    fixtures = json.loads((ROOT/'Plans/ea_payload_edition_fixtures.json').read_text())
+    edition, = [entry for entry in fixtures['editions']
+                if entry['event_type'] == event and entry['schema_path'] == path
+                and entry['json_pointer'] == version['payload_schema_ref']['json_pointer']]
+    payload = edition['bases']['valid']
+    owner = copy.deepcopy(original)
+    owner['intent']['reason'] = payload['reason']
+    owner['result'] = copy.deepcopy(payload)
+    owner['record'].update(payload=payload, payload_schema_id=version['payload_schema_id'])
+    owner['commitment']['sha256'] = full_value_commitment(owner['record'])
+    owner['operation']['outcome'].update(origin='cleanup_rule', path_exists=False)
+    current = dict(row, payload_schema_ref=path)
+    expected = ('wt_unbound', 'WU01_origin', 'worktree_refused')
+    for origin in ('cleanup_rule', 'explicit_cleanup', 'path_revalidation'):
+        owner['operation']['outcome']['origin'] = origin
+        refusal = m.worktree_event_outcome(owner['record'], current, original_ref, {original_ref: [owner]})
+        yield original_ref + ': cleanup origin ' + origin, refusal == (None if origin == 'cleanup_rule' else expected)
 
 
 def publication_checks(m):
