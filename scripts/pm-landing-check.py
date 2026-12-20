@@ -848,20 +848,6 @@ def run_datetime_inventory(
     slot_pool=None,
 ) -> dict[str, Any]:
     owner = _completion_owner()
-    dt_preflight = owner.check_datetime_inventory_preflight(root)
-    if not dt_preflight["ok"]:
-        return owner.default_report(
-            DATETIME_INVENTORY_CHECK,
-            [
-                {
-                    "path": DATETIME_INVENTORY_SCRIPT,
-                    "error": "dependency_preflight_failed",
-                    "detail": owner.format_datetime_preflight_refusal(dt_preflight),
-                    "preflight_failures": dt_preflight["failures"],
-                }
-            ],
-            datetime_inventory_preflight=dt_preflight,
-        )
     held = slot_pool.hold(DATETIME_INVENTORY_CHECK) if slot_pool is not None else nullcontext()
     with held:
         command = [sys.executable, DATETIME_INVENTORY_SCRIPT, "--root", str(root)]
@@ -2920,15 +2906,6 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         None if args.record_baseline else args.base,
         args.record_baseline,
     )
-    datetime_preflight: dict[str, Any] | None = None
-    if run_datetime:
-        datetime_preflight = _completion_owner().check_datetime_inventory_preflight(root)
-        if not datetime_preflight["ok"]:
-            print(
-                f"pm-landing-check: {_completion_owner().format_datetime_preflight_refusal(datetime_preflight)}",
-                file=sys.stderr,
-            )
-            return 3
     active_checks = (*CHECKS, DATETIME_INVENTORY_CHECK) if run_datetime else CHECKS
 
     items: list[dict[str, Any]] = []
@@ -3290,7 +3267,6 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                 "baseline_currency": currency,
                 "dependency_preflight": preflight,
                 "datetime_inventory_triggered": run_datetime,
-                "datetime_inventory_preflight": datetime_preflight,
                 "readiness_audit_source": str(audit_source),
                 "readiness_audit_inputs": audit_inputs,
                 "branch_units": len(units),

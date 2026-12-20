@@ -1412,33 +1412,37 @@ class ValidatorCompletionAndPreflightTests(unittest.TestCase):
                 self.assertEqual(report["status"], "fail")
                 self.assertEqual(report["failures"][0]["failures"][0]["error"], "dependency_preflight_failed")
 
-    def test_datetime_inventory_loader_preflight_checks_modules_and_generators(self) -> None:
-        live = self.completion.check_datetime_inventory_preflight(ROOT)
-        self.assertTrue(live["ok"], live)
-        self.assertEqual(live["modules"]["yaml"]["status"], "ok")
-        self.assertEqual(live["modules"]["markdown_it"]["status"], "ok")
-        self.assertEqual(live["generators"]["pm_plan_index"]["status"], "ok")
-        self.assertEqual(live["generators"]["pm_shard_plans"]["status"], "ok")
-
-        def missing_yaml(name: str):
-            if name == "yaml":
-                raise ModuleNotFoundError("No module named 'yaml'")
-            return __import__(name)
-
-        bad_mod = self.completion.check_datetime_inventory_preflight(ROOT, import_module=missing_yaml)
-        self.assertFalse(bad_mod["ok"])
-        self.assertEqual(bad_mod["modules"]["yaml"]["status"], "error")
-        self.assertIn("PyYAML", self.completion.format_datetime_preflight_refusal(bad_mod))
-
-        bad_gen_root = self.tmp / "bad_gen"
-        (bad_gen_root / "scripts").mkdir(parents=True)
-        (bad_gen_root / "scripts/pm-plan-index.py").write_text("x = 1\n", encoding="utf-8")
-        (bad_gen_root / "scripts/pm-shard-plans.py").write_text(
-            "def split_markdown(*a, **k): return []\n"
-            "def extract_shard_body_bytes(*a, **k): return b''\n",
-            encoding="utf-8",
+    def test_datetime_inventory_failed_scan_and_zero_node_stop_rows(self) -> None:
+        self.assertEqual(
+            self.completion.crash_failure_kind(
+                {"error": "scan_failed", "detail": "module 'pm_plan_index' has no attribute 'cached_plan_doc'"}
+            ),
+            "scan_failed",
         )
-        bad_gen = self.completion.check_datetime_inventory_preflight(bad_gen_root)
-        self.assertFalse(bad_gen["ok"])
-        self.assertEqual(bad_gen["generators"]["pm_plan_index"]["status"], "error")
-        self.assertIn("cached_plan_doc", bad_gen["generators"]["pm_plan_index"]["detail"])
+        self.assertEqual(
+            self.completion.crash_failure_kind(
+                {"error": "scan_read_failed", "path": "Plans/A.md", "detail": "No module named 'yaml'"}
+            ),
+            "scan_read_failed",
+        )
+        zero_rows = self.completion.datetime_inventory_scan_stop_rows(
+            {"status": "pass", "nodes": 0, "node_comparison": "run", "failures": []}
+        )
+        self.assertEqual([row["error"] for row in zero_rows], ["datetime_inventory_zero_nodes"])
+        not_run_rows = self.completion.datetime_inventory_scan_stop_rows(
+            {"status": "fail", "nodes": 526, "node_comparison": "not_run_inventory_rows_unbound", "failures": []}
+        )
+        self.assertEqual([row["error"] for row in not_run_rows], ["datetime_inventory_scan_failed"])
+        fatal_already = self.completion.datetime_inventory_scan_stop_rows(
+            {
+                "status": "fail",
+                "nodes": 0,
+                "node_comparison": "run",
+                "failures": [{"error": "scan_failed", "detail": "module 'pm_plan_index' has no attribute 'cached_plan_doc'"}],
+            }
+        )
+        self.assertEqual(fatal_already, [])
+        clean_rows = self.completion.datetime_inventory_scan_stop_rows(
+            {"status": "pass", "nodes": 526, "node_comparison": "run", "failures": []}
+        )
+        self.assertEqual(clean_rows, [])

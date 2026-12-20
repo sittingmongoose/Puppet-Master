@@ -157,11 +157,10 @@ whose failures are truncated (other than the readiness growth counter), a subche
 stopped part way (an exception, missing import, unreadable/incomplete report, or failed/zero-node
 date-time inventory scan — reported under `crashed`, never as a plain `new` row), or a stale
 date-time inventory fingerprint on a schema the branch touched; 3 the check could not run, the
-dependency or loader preflight failed (missing or wrong-version packages from
-`scripts/requirements-executor-events.txt`, or missing date-time inventory runtime modules /
-generators before any check runs), readiness audit input identity could not be established or matched,
-or a subcheck timed out, was killed by a signal, or crashed/stopped part way while recording a
-baseline. A subcheck that timed out or was killed by a signal in a landing run lifts an exit 0 to 1
+dependency preflight failed (missing or wrong-version packages from
+`scripts/requirements-executor-events.txt` before any check runs), readiness audit input identity
+could not be established or matched, or a subcheck timed out, was killed by a signal, or
+crashed/stopped part way while recording a baseline. A subcheck that timed out or was killed by a signal in a landing run lifts an exit 0 to 1
 and changes no other exit code; a non-signal, non-timeout crash stops the landing with exit 2. A
 subcheck keyed from its export is not truncated; one whose export falls back is, and the summary says
 why.
@@ -717,15 +716,12 @@ subcheck, export, or outer check finished and reported cleanly:
   always stops a landing check with exit 2 and a named row under `crashed` (never a plain off-branch
   `new` row), excludes the crashed subcheck from `resolved_buckets` and pairing, and refuses
   `--record-baseline` with exit 3.
-- **Deterministic dependency and loader preflight:** Before running any check, `pm-landing-check.py`
-  (and `pm-plans-verify.py` `run-gates` / `audit-governance`) parses
+- **Deterministic dependency preflight:** Before running any check, `pm-landing-check.py` (and
+  `pm-plans-verify.py` `run-gates` / `audit-governance`) parses
   `scripts/requirements-executor-events.txt` with the Python standard library, checks every declared
   package version against its PEP 440 specifier, records the installed versions in the report, and
   refuses immediately (exit 3 in `pm-landing-check.py`) naming missing or mismatched packages. It
-  installs nothing and modifies no profile or site folder. Whenever the date-time inventory check is
-  triggered, a loader preflight also verifies `PyYAML`, `markdown-it-py`, `jsonschema`, and that the
-  generator callables in `scripts/pm-plan-index.py` and `scripts/pm-shard-plans.py` load cleanly
-  before the scan runs.
+  installs nothing and modifies no profile or site folder.
 - **Date-time inventory at landing (`LC-DATETIME-INVENTORY-UNCHECKED`):** When a landing branch
   touches any schema path that has rows in `Plans/event_datetime_inventory.json` (at `HEAD` or
   `--base`) or touches `Plans/event_datetime_inventory.json`,

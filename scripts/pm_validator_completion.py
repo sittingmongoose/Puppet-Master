@@ -2,15 +2,12 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import hashlib
-import importlib
 import importlib.metadata
-import importlib.util
 import json
 from pathlib import Path
 import platform
 import re
 import signal
-import sys
 from typing import Any, Callable
 
 EXCERPT_LIMIT = 8000
@@ -47,15 +44,6 @@ CRASH_CODES = frozenset({
 })
 DEFAULT_REQUIREMENTS_REL = "scripts/requirements-executor-events.txt"
 DATETIME_INVENTORY_REL = "Plans/event_datetime_inventory.json"
-DATETIME_MODULE_CHECKS = (
-    ("yaml", "PyYAML", "safe_load"),
-    ("markdown_it", "markdown-it-py", "MarkdownIt"),
-    ("jsonschema", "jsonschema", "Draft202012Validator"),
-)
-DATETIME_GENERATOR_CHECKS = (
-    ("pm_plan_index", "scripts/pm-plan-index.py", ("cached_plan_doc", "normalize_unit", "acceptance_units")),
-    ("pm_shard_plans", "scripts/pm-shard-plans.py", ("split_markdown", "extract_shard_body_bytes")),
-)
 
 _REQ_NAME_RE = re.compile(r"^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)\s*(.*)$")
 _CLAUSE_RE = re.compile(r"^(===|==|!=|<=|>=|~=|<|>)\s*([^\s,]+)$")
@@ -751,87 +739,3 @@ def format_dependency_summary(result: dict[str, Any]) -> str:
         for name, info in sorted(packages.items())
     )
     return f"dependencies ({result.get('requirements_file') or DEFAULT_REQUIREMENTS_REL}): {versions}"
-
-
-def check_datetime_inventory_preflight(
-    root: Path,
-    *,
-    import_module: Callable[[str], Any] | None = None,
-    version_lookup: Callable[[str], str] | None = None,
-) -> dict[str, Any]:
-    root_path = Path(root).resolve()
-    importer = import_module or importlib.import_module
-    lookup = version_lookup or importlib.metadata.version
-    modules: dict[str, dict[str, Any]] = {}
-    generators: dict[str, dict[str, Any]] = {}
-    failures: list[dict[str, str]] = []
-
-    for mod_name, dist_name, attr_name in DATETIME_MODULE_CHECKS:
-        try:
-            installed = lookup(dist_name)
-        except importlib.metadata.PackageNotFoundError:
-            installed = None
-        try:
-            loaded = importer(mod_name)
-            attr = getattr(loaded, attr_name, None)
-            if not callable(attr):
-                raise AttributeError(f"{mod_name}.{attr_name} is not callable")
-        except Exception as exc:
-            detail = f"{type(exc).__name__}: {exc}"
-            modules[mod_name] = {"package": dist_name, "installed": installed, "status": "error", "detail": detail}
-            failures.append({"target": mod_name, "package": dist_name, "detail": detail})
-        else:
-            modules[mod_name] = {"package": dist_name, "installed": installed, "status": "ok"}
-
-    for gen_name, rel_path, callables in DATETIME_GENERATOR_CHECKS:
-        script_path = root_path / rel_path
-        if not script_path.is_file():
-            detail = f"{rel_path} is missing"
-            generators[gen_name] = {"path": rel_path, "status": "missing", "detail": detail}
-            failures.append({"target": rel_path, "package": gen_name, "detail": detail})
-            continue
-        probe_name = f"_pm_preflight_{gen_name}"
-        spec = importlib.util.spec_from_file_location(probe_name, script_path)
-        if spec is None or spec.loader is None:
-            detail = f"cannot load spec for {rel_path}"
-            generators[gen_name] = {"path": rel_path, "status": "error", "detail": detail}
-            failures.append({"target": rel_path, "package": gen_name, "detail": detail})
-            continue
-        module = importlib.util.module_from_spec(spec)
-        saved_bytecode = sys.dont_write_bytecode
-        saved_path = list(sys.path)
-        sys.dont_write_bytecode = True
-        try:
-            if str(script_path.parent) not in sys.path:
-                sys.path.insert(0, str(script_path.parent))
-            sys.modules[probe_name] = module
-            spec.loader.exec_module(module)
-            missing_callables = [name for name in callables if not callable(getattr(module, name, None))]
-            if missing_callables:
-                detail = f"missing callable(s): {', '.join(missing_callables)}"
-                generators[gen_name] = {"path": rel_path, "status": "error", "detail": detail}
-                failures.append({"target": rel_path, "package": gen_name, "detail": detail})
-            else:
-                generators[gen_name] = {"path": rel_path, "status": "ok", "callables": list(callables)}
-        except Exception as exc:
-            detail = f"{type(exc).__name__}: {exc}"
-            generators[gen_name] = {"path": rel_path, "status": "error", "detail": detail}
-            failures.append({"target": rel_path, "package": gen_name, "detail": detail})
-        finally:
-            sys.modules.pop(probe_name, None)
-            sys.path[:] = saved_path
-            sys.dont_write_bytecode = saved_bytecode
-
-    return {
-        "ok": not failures,
-        "modules": modules,
-        "generators": generators,
-        "failures": failures,
-    }
-
-
-def format_datetime_preflight_refusal(result: dict[str, Any]) -> str:
-    failures = result.get("failures") or []
-    parts = [f"{row['target']} ({row['package']}): {row['detail']}" for row in failures]
-    detail = "; ".join(parts) if parts else "unknown loader failure"
-    return f"datetime inventory preflight failed: {detail}"

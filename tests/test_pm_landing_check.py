@@ -5360,17 +5360,6 @@ class DateTimeInventoryLandingCheck(LandingRun):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(json.dumps({"title": Path(p).stem}), encoding="utf-8")
         (self.repo / "scripts").mkdir(parents=True, exist_ok=True)
-        (self.repo / "scripts/pm-plan-index.py").write_text(
-            "def cached_plan_doc(path): return None\n"
-            "def normalize_unit(*a, **k): return {}\n"
-            "def acceptance_units(*a, **k): return []\n",
-            encoding="utf-8",
-        )
-        (self.repo / "scripts/pm-shard-plans.py").write_text(
-            "def split_markdown(*a, **k): return []\n"
-            "def extract_shard_body_bytes(*a, **k): return b''\n",
-            encoding="utf-8",
-        )
         self.set_datetime_report({"status": "pass", "nodes": 2, "node_comparison": "run", "failures": []})
         subprocess.run(["git", "add", "."], cwd=self.repo, check=True, capture_output=True)
         subprocess.run(["git", "commit", "-m", "datetime setup"], cwd=self.repo, check=True, capture_output=True)
@@ -5517,23 +5506,63 @@ class DateTimeInventoryLandingCheck(LandingRun):
                 self.assertFalse(any(row["error"] == expected_error for row in data["new"]), data["new"])
                 self.assertTrue(any(row["error"] == expected_error for row in data["crashed"]), data["crashed"])
 
-    def test_datetime_loader_preflight_refuses_before_scan_when_generator_broken(self):
+    def test_failed_scan_from_missing_dependency_stops_compare_and_refuses_baseline(self):
         self.setup_datetime_repo()
         self.record()
         self.touch("Plans/schema_a.schema.json")
-        marker = self.repo / "datetime_ran.marker"
+
+        self.set_datetime_report(
+            {
+                "status": "fail",
+                "nodes": 0,
+                "node_comparison": "run",
+                "failures": [
+                    {"error": "scan_read_failed", "path": "Plans/A.md", "detail": "No module named 'yaml'"},
+                    {"error": "scan_failed", "detail": "module 'pm_plan_index' has no attribute 'cached_plan_doc'"},
+                ],
+            },
+            exit_code=1,
+        )
+        refused_json = self.repo / "refused-missing-yaml-json.json"
+        rec_code, rec_out = self.run_main(
+            "--root", str(self.repo), "--record-baseline", "--baseline", str(refused_json)
+        )
+        self.assertEqual(rec_code, 3, rec_out + self.stderr)
+        self.assertFalse(refused_json.exists())
+
+        cmp_code, cmp_out = self.compare("--json")
+        self.assertEqual(cmp_code, 2, cmp_out + self.stderr)
+        data = json.loads(cmp_out)
+        self.assertGreaterEqual(data["blocking"], 1)
+        self.assertEqual(data["new"], [])
+        crashed_errors = {row["error"] for row in data["crashed"]}
+        self.assertIn("scan_read_failed", crashed_errors)
+        self.assertIn("scan_failed", crashed_errors)
+
         (self.repo / "scripts/pm_event_datetime_inventory.py").write_text(
-            f"from pathlib import Path\nPath({str(marker)!r}).write_text('ran')\n"
-            "print('{\"status\": \"pass\", \"nodes\": 2, \"node_comparison\": \"run\", \"failures\": []}')\n",
+            "raise ModuleNotFoundError(\"No module named 'yaml'\")\n",
             encoding="utf-8",
         )
-        (self.repo / "scripts").mkdir(parents=True, exist_ok=True)
-        (self.repo / "scripts/pm-plan-index.py").write_text("x = 1\n", encoding="utf-8")
-        code, out = self.compare("--json")
-        self.assertEqual(code, 3, out + self.stderr)
-        self.assertIn("datetime inventory preflight failed", self.stderr)
-        self.assertIn("cached_plan_doc", self.stderr)
-        self.assertFalse(marker.exists())
+        refused_tb = self.repo / "refused-missing-yaml-tb.json"
+        rec_tb_code, rec_tb_out = self.run_main(
+            "--root", str(self.repo), "--record-baseline", "--baseline", str(refused_tb)
+        )
+        self.assertEqual(rec_tb_code, 3, rec_tb_out + self.stderr)
+        self.assertFalse(refused_tb.exists())
+
+        cmp_tb_code, cmp_tb_out = self.compare("--json")
+        self.assertEqual(cmp_tb_code, 2, cmp_tb_out + self.stderr)
+        tb_data = json.loads(cmp_tb_out)
+        self.assertGreaterEqual(tb_data["blocking"], 1)
+        self.assertEqual(tb_data["new"], [])
+        self.assertTrue(
+            any(
+                row["error"] == "validator_no_output"
+                and "No module named 'yaml'" in row["fields"].get("stderr_excerpt", "")
+                for row in tb_data["crashed"]
+            ),
+            tb_data["crashed"],
+        )
 
     def test_deleting_rows_from_inventory_still_triggers_via_base_inventory(self):
         self.setup_datetime_repo()
