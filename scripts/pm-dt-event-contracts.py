@@ -1014,7 +1014,10 @@ PM_NATIVE_EXECUTION_PATHS = ('pm_site_reader', 'pm_fetch_fallback')
 def batch_steps(parent, children, attempt_facts=()):
     p = parent['event']['payload']; pm = p['meta']
     declared = pm['child_tool_use_ids']
+    refused = (pm.get('non_execution_reason') == 'invalid_input' and pm.get('error_code') == 'invalid_input'
+               and p['success'] is False and 'execution_path' not in pm)
     yield 'batch_parent', {'parent_role': pm.get('batch_role'), 'child_count': len(children),
+                           'refused_before_processing': refused,
                            'declared_child_ids': declared, 'child_ids': [v['event']['payload']['tool_use_id'] for v in children],
                            'distinct_declared': len(set(declared)),
                            'nonbool_success': [i for i, child in enumerate(children) if type(child['event']['payload']['success']) is not bool]}
@@ -1048,7 +1051,7 @@ def batch_steps(parent, children, attempt_facts=()):
             route_facts['route_missing'].append(index)
     yield 'batch_child', facts
     yield 'batch_child_route', route_facts
-    yield 'batch_success', {'parent_success': p['success'], 'any_child_succeeded': any(v['event']['payload']['success'] is True for v in children), 'all_children_succeeded': all(v['event']['payload']['success'] is True for v in children)}
+    yield 'batch_success', {'parent_success': p['success'], 'any_child_succeeded': any(v['event']['payload']['success'] is True for v in children), 'all_children_succeeded': bool(children) and all(v['event']['payload']['success'] is True for v in children)}
 
 
 def batch_join(parent, children, attempt_facts=()):
@@ -2684,6 +2687,57 @@ def checker_inputs():
             'mirrors': mirrors}
 
 
+def dispatch_source_checks(contract, fixture, schemas, check):
+    key = contract['event_type'].replace('.', '_')
+    props = schemas[key]['properties']
+    selected = dict(contract, payload_schema_id=props['schema_id']['const'])
+    for variant in fixture['positive_variants']:
+        prepared, completed, event = [copy.deepcopy(variant[k]) for k in ('prepared', 'completed', 'event')]
+        payload = event['payload']
+        meta = payload.get('meta')
+        if not meta:
+            continue
+        kind = '_application_source' if event['scope_kind'] == 'application' else '_source'
+        source = schemas[key + kind]['properties']
+        for field in ('schema_id', 'schema_version'):
+            prepared[field] = completed[field] = source[field]['const']
+            payload[field] = props[field]['const']
+        event['payload_schema_id'] = selected['payload_schema_id']
+        if meta.get('batch_role') == 'parent':
+            meta['non_execution_reason'] = 'batch_aggregate'
+        elif 'execution_path' not in meta:
+            meta['non_execution_reason'] = 'capability_unavailable'
+        elif meta.get('cache_state') == 'miss':
+            meta['cache_state'] = 'expired_used_for_diff'
+        completed['payload'] = payload
+        completed['owner_result']['meta'] = copy.deepcopy(meta)
+        completed['prepared_sha256'] = source_digest(prepared)
+        facts = verified_fixture_attempt_facts(fixture, variant['case'])
+        def result():
+            return source_valid(selected, prepared, completed, event, schemas, verified_attempt_facts=facts)
+        check(result() == 'accepted', variant['case'] + ': actual dispatch outcome')
+        if meta.get('batch_role') == 'parent':
+            payload['success'] = completed['owner_result']['success'] = False
+            meta.update(child_tool_use_ids=[], non_execution_reason='invalid_input', error_code='invalid_input')
+            completed['owner_result']['meta'] = copy.deepcopy(meta)
+            for record in (prepared, completed):
+                record['before']['web_request']['child_tool_use_ids'] = []
+            completed['prepared_sha256'] = source_digest(prepared)
+            check(result() == 'accepted', variant['case'] + ': refused before processing')
+            parent = dict(event=event)
+            check(batch_join(parent, []), variant['case'] + ': no children on refusal')
+            meta['non_execution_reason'] = 'batch_aggregate'
+            check(not batch_join(parent, []), variant['case'] + ': no empty processed batch')
+        elif 'execution_path' in meta:
+            route = meta['execution_path']
+            meta['execution_path'] = (next(path for path in PM_NATIVE_EXECUTION_PATHS if path != route)
+                                      if route in PM_NATIVE_EXECUTION_PATHS else route + '-different')
+            check(result() == 'transition_refused', variant['case'] + ': owner route differs')
+        else:
+            meta.update(non_execution_reason='invalid_input', error_code='invalid_input')
+            check(result() == 'transition_refused', variant['case'] + ': owner refusal differs')
+
+
 def audit_source_checks(contract, fixture, schemas, check):
     name = contract['event_type']
     key = name.replace('.', '_')
@@ -2727,6 +2781,9 @@ def family_checks(c, inputs, check):
             check(storage_schemas[ref]['value_schema'] == schemas[definition], name + ': exact Storage schema mirror ' + definition)
     for document in inputs['documents'].values():
         definitions = document.get('$defs', {})
+        meta = definitions.get(slug, {}).get('properties', {}).get('meta', {})
+        if 'non_execution_reason' in meta.get('properties', {}):
+            dispatch_source_checks(c, f, definitions, check)
         if 'tool_pattern' in definitions.get(slug, {}).get('properties', {}):
             audit_source_checks(c, f, definitions, check)
     identifier_checks(c, f, schemas, check)

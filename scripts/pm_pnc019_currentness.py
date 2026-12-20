@@ -88,7 +88,7 @@ EVENT_FAMILY_REGISTRY_SCHEMA_VERSION = "2.0.0"
 # move with the next reseal, not here.
 # FIX1/T259: four owner-role corrections; membership/count and historical admission pins unchanged.
 # Checkpoint data only: denominator and contract-depth clearance remain false.
-EVENT_FAMILY_REGISTRY_REVISION = "2026-12-19.9"
+EVENT_FAMILY_REGISTRY_REVISION = "2026-12-19.10"
 EVENT_FAMILY_REGISTRY_KERNEL_ROW_COUNT = 518
 EVENT_FAMILY_QUARANTINED_ROW_COUNT = 252
 EVENT_FAMILY_DENOMINATOR_STATUS = "UNKNOWN_OPEN"

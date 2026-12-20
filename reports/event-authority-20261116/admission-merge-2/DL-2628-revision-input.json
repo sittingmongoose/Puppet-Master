@@ -1,0 +1,155 @@
+{
+ "revisions": [
+  {
+   "event_type": "tool.invoked",
+   "before_row_sha256": "c94926c36b67ec83687fc29e4801ada77c08bcc961e9e978b4b1b5b4ba38167c",
+   "registry_row": {
+    "family_id": "event-family-tool-invoked",
+    "family_revision": "2.0.0",
+    "event_type": "tool.invoked",
+    "scope_policy": "application_or_project",
+    "semantic_owner_doc": "Plans/Contracts_V0.md#CV-613",
+    "payload_owner_doc": "Plans/Contracts_V0.md#CV-613",
+    "payload_schema_id": "pm.event_payload.tool_invoked.v2",
+    "payload_schema_ref": {
+     "path": "Plans/tool_invoked.v2.schema.json",
+     "json_pointer": "#/$defs/tool_invoked",
+     "schema_id": "pm.event_payload.tool_invoked.v2"
+    },
+    "legacy": {
+     "aliases": [],
+     "admitted_extensions": [],
+     "identity_json_pointers": {
+      "project_id": [],
+      "thread_id": [
+       "/payload/thread_id"
+      ],
+      "run_id": [
+       "/payload/run_id"
+      ],
+      "node_id": [
+       "/payload/node_id"
+      ],
+      "attempt_id": [
+       "/payload/attempt_id"
+      ]
+     },
+     "referenced_event_id_pointer": null,
+     "redaction": {
+      "mode": "reject_unhandled_secrets",
+      "transform_id": null,
+      "transform_version": null
+     }
+    },
+    "source_refs": [
+     "Plans/Contracts_V0.md#CV-613",
+     "Plans/storage-plan.md#SP-593",
+     "Plans/dt_event_contracts.schema.json#/$defs/tool_invoked",
+     "Plans/dt_event_contracts.json#/families/13",
+     "reports/event-authority-20261116/admission-merge-2/readiness-list.json",
+     "Plans/tool_invoked.v2.schema.json#/$defs/tool_invoked"
+    ],
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-RUNTIME-365D",
+     "policy_version": "1.0.0"
+    },
+    "payload_versions": [
+     {
+      "scope_kind": "application",
+      "payload_schema_id": "pm.event_payload.tool_invoked.v2",
+      "payload_schema_ref": {
+       "path": "Plans/tool_invoked.v2.schema.json",
+       "json_pointer": "#/$defs/tool_invoked",
+       "schema_id": "pm.event_payload.tool_invoked.v2"
+      },
+      "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+      "producer_admission": "requires_owner_adoption",
+      "append_owner_ref": "Plans/Contracts_V0.md#CV-613",
+      "read_owner_ref": "Plans/Contracts_V0.md#CV-613",
+      "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+      "retention_policy_ref": {
+       "registry_schema_id": "pm.storage_value_registry.v2",
+       "policy_id": "RP-RUNTIME-365D",
+       "policy_version": "1.0.0"
+      }
+     },
+     {
+      "scope_kind": "project",
+      "payload_schema_id": "pm.event_payload.tool_invoked.v2",
+      "payload_schema_ref": {
+       "path": "Plans/tool_invoked.v2.schema.json",
+       "json_pointer": "#/$defs/tool_invoked",
+       "schema_id": "pm.event_payload.tool_invoked.v2"
+      },
+      "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+      "producer_admission": "requires_owner_adoption",
+      "append_owner_ref": "Plans/Contracts_V0.md#CV-613",
+      "read_owner_ref": "Plans/Contracts_V0.md#CV-613",
+      "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+      "retention_policy_ref": {
+       "registry_schema_id": "pm.storage_value_registry.v2",
+       "policy_id": "RP-RUNTIME-365D",
+       "policy_version": "1.0.0"
+      }
+     }
+    ],
+    "payload_selection_policy": "exact_scope_and_schema_id_no_fallback"
+   },
+   "grade_source": {
+    "path": "reports/event-authority-20261116/admission-merge-2/depth/tool.invoked.json",
+    "sha256": "f475a6fc866c928bcb7f82e9e056de2337b67a73663f996d94874119f1fee478"
+   },
+   "predecessor_admission": {
+    "schema_id": "pm.assurance.event_authority.post_august_admission_record.v1",
+    "event_type": "tool.invoked",
+    "family_id": "event-family-tool-invoked",
+    "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
+    "decision_ref": "Plans/Decision_Log.md#DL-2590",
+    "decision_section_sha256": "c60b1fee973545614fa94b2b85c56dd9331be58ee0979379f17f8f2115f4e519",
+    "registry_before": {
+     "revision": "2026-11-16.291",
+     "sha256": "c9be126046fa84f3a4b0e6c8b3f7481bc2effcc7b669c81ef7fcb218cb3dbb96",
+     "family_count": 510
+    },
+    "registry_after": {
+     "revision": "2026-11-16.292",
+     "sha256": "f6a6ab6aaca5acbee8ca025c3d1a4acdae45a9efaacab1ec25e2247a7a4dfacf",
+     "family_count": 511
+    },
+    "registry_row_sha256": "c94926c36b67ec83687fc29e4801ada77c08bcc961e9e978b4b1b5b4ba38167c",
+    "depth_assessment": {
+     "path": "reports/event-authority-20261116/admission-merge-2/depth/tool.invoked.json",
+     "sha256": "f475a6fc866c928bcb7f82e9e056de2337b67a73663f996d94874119f1fee478"
+    },
+    "admission_landing": {
+     "branch": "plans/ea-merge2-apply-20261116",
+     "commit": null,
+     "record": "reports/event-authority-20261116/admission-merge-2/LANDING.md",
+     "note": "The landing commit is this family's commit on the branch once the merge lands. A record cannot name the commit that contains it, so the landing record names it."
+    },
+    "criteria_not_passing_at_recording": [],
+    "status_at_recording": "complete_depth",
+    "recorded_by": "codex-gpt-6.1-sol:ea-merge2-apply-20261116",
+    "recorded_at_utc": "2026-11-16T04:20:00Z",
+    "notes": [
+     "admission-merge-2 (EA-P2 B), written by pm-ea-admission-writer.v1 from the manifest row for this family; one commit holds the registry append, this record, its Decision Log entry, its depth assessment, its KEEP_REGISTERED ledger row and the DL-078 checkpoint pins.",
+     "The decision entry is DL-2428, which DL-096 makes Jared's decision entry for this family.",
+     "registry_before is the registry at this commit's parent. If main's registry moves before the landing, the writer runs again on the new base and this record, its entry and the pins are taken again.",
+     "Written under DL-077. The seal check recomputes completeness from the pinned assessment; the two fields ending in _at_recording are informational only."
+    ],
+    "evidence_maintenance": {
+     "authority": "MERGE3A R3 / refresh existing Storage citation locators and pins",
+     "source_commit": "b0406eb571822837b6e09415da4bf3446a58619d",
+     "source_record_sha256": "8c4fe192bda7dc17c7d32624568bd4caa288c09293c1b23bcebb825e17b8ecd8",
+     "source_assessment_sha256": "2c58ff3162b5080e9eadd1deb84e6d0f0bfb44b127e8e2c8686d9c2a577b8ea3",
+     "source_decision_section_sha256": "de1ccfef4a55611a15d51fb3a17c7ed29fefdbbd9b934c1b94a6fa21709371fe",
+     "original_registry_checkpoints_preserved": true
+    },
+    "original_admission_decision_ref": "Plans/Decision_Log.md#DL-2428",
+    "postfix_correction": "reports/event-authority-20261116/admission-merge-3/corrections/tool.invoked.json"
+   },
+   "predecessor_admission_canonical_sha256": "36cc46b483b69fc1d5cd1f02e8f6402fe3390f72f89a01394111e06469f29da3"
+  }
+ ]
+}

@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28749-L65037
+Source lines: L28749-L65074
 
-Source SHA256: `79b4236b247beb4b3e4ae89c01f25c930d190d7ea0a46f08c4aa3a8a122479a2`
+Source SHA256: `50c5aca0beaf9cffab94e5ce9205d97ccb65224fc5a46dd198a6740c80b34d45`
 
 ---
 
@@ -36294,6 +36294,43 @@ preserved_exact_tokens:
 - approval.chat_tool_resolved
 - tool.denied
 - 2026-12-19.9
+negative_constraints:
+- No live adoption or seal.
+```
+### DL-2628: Web dispatch, comparison cache state and refused batches
+
+```yaml
+plan_unit_id: DL-2628
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: Jared on E21-6 and E21-7, including related editions, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). Synthesis selected A on E21-3, E21-4a and E21-4b. Use the owner-authenticated dispatch result. Record the actual execution_path on dispatch, including a failed attempt, or on a served cache hit. Otherwise require non_execution_reason. Use capability_unavailable for unavailable routing, invalid_input for pre-routing rejection, or batch_aggregate for a processed parent. The support tier alone proves none of these outcomes. expired_used_for_diff requires a fresh fetch and counts as a non-hit. Only an invalid batch refused before processing has zero children. Jared on E21-4c, “Fail if nothing was delivered” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). Keep success with a warning when another requested format was served. tool.invoked moves from 1.0.0 to 2.0.0. Registry 2026-12-19.9 (daa4beeb9a6b86a5b82d27ab42dd1a81d520ad5bdce5192dcce7eaac99eadd1f) becomes 2026-12-19.10 (fcd748f9dab6c7b64016a9ebb9d59a3473dfa4932a140f8b70f4fe62f5b4a4b0). Canonical row SHA-256 changes from c94926c36b67ec83687fc29e4801ada77c08bcc961e9e978b4b1b5b4ba38167c to f84928843ed116e1048693aa4e1d8b479ad9d1410433de7cc7a4e39911887a90. The 12/12 assessment is reports/event-authority-20261116/admission-merge-2/revisions/tool.invoked.json (dfb5c5890328d074b54a5017839a325ddb794a6340511034e1075047be133118). Original DL-077 append for tool.invoked remains 2026-11-16.291 (c9be126046fa84f3a4b0e6c8b3f7481bc2effcc7b669c81ef7fcb218cb3dbb96) to 2026-11-16.292 (f6a6ab6aaca5acbee8ca025c3d1a4acdae45a9efaacab1ec25e2247a7a4dfacf). The registry retains 518 families. DL-078 checkpoint pins and the legacy golden track the draft. Each landing requires its own gates, review and checkpoint. Native execution remains NOT_RUN. No producer adoption, live switch or governance seal is granted.
+gui_related: false
+gui_classification_reason: Persisted record contract only.
+depends_on:
+- DL-078
+- DL-400
+unblocks: []
+acceptance_criteria:
+- Each selected row matches its assessment and every historical reader retains its original contract.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm-implementation-readiness.py validate
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/event_family_registry.json
+- scripts/pm_pnc019_currentness.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- reports/event-authority-20261116/admission-merge-2/DL-2628-revision-input.json SHA-256 b6ff09a9ee830376bce8ffec082a686904fbf7db1f84233a310d65b0d7d538c0
+preserved_exact_tokens:
+- tool.invoked
+- 2026-12-19.10
 negative_constraints:
 - No live adoption or seal.
 ```

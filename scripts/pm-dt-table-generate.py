@@ -509,7 +509,7 @@ phase('tr_worktree_deleted_b', 'transition worktree.deleted: locks, sessions and
 # ------------------------------------------------------------------ batch, codec, accounting, schema, retention
 phase('batch_parent', 'batch_join: parent role, child list and child success types.', [
     ('BJ01_parent_role', '/parent/payload/meta/batch_role', 'is parent', 'batch_refused', "value['parent_role'] != 'parent'"),
-    ('BJ02_children', '/children', 'is nonempty', 'batch_refused', "value['child_count'] == 0"),
+    ('BJ02_children', '/children', 'is empty exactly for a failed invalid-input batch refused before processing', 'batch_refused', "(value['child_count'] == 0) != value['refused_before_processing']"),
     ('BJ03_child_ids', '/parent/payload/meta/child_tool_use_ids', 'equals the child tool_use_ids in order', 'batch_refused',
      "value['declared_child_ids'] != value['child_ids']"),
     ('BJ04_unique_children', '/parent/payload/meta/child_tool_use_ids', 'names each child once', 'batch_refused',

@@ -2018,6 +2018,1001 @@
         }
       ],
       "resources": []
+    },
+    {
+      "edition_id": "E21-3-4",
+      "event_type": "tool.invoked",
+      "owner_basis": "SP-211, CV-613 and DL-2620",
+      "schema_path": "Plans/tool_invoked.v2.schema.json",
+      "json_pointer": "#/$defs/tool_invoked",
+      "schema_id": "https://puppetmaster.local/schemas/tool_invoked/2.0.0",
+      "readers": [
+        {
+          "path": "Plans/dt_event_contracts.schema.json",
+          "sha256": "ca7aa52feab9480b4e993e2b206e52a08cd5954bf2ca74fb812e7b3964c8754b"
+        }
+      ],
+      "bases": {
+        "failed_attempt_is_counted_as_error": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "fixture-id",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false
+        },
+        "authenticated_application_source": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "fixture-id",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false
+        },
+        "web_map_edges_and_ref": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webmap",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "map",
+            "tool_id": "webmap",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_map_composed",
+            "provider_fallback_occurred": false,
+            "root_url": "https://example.com",
+            "nodes_count": 3,
+            "edges_count": 2,
+            "map_ref": "map:1",
+            "sources_ref": "sources:1",
+            "source_count": 3
+          }
+        },
+        "web_read_source_and_body_refs": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "status": 200,
+            "cache_state": "miss",
+            "content_ref": "payload:read-1",
+            "sources_ref": "sources:read-1",
+            "source_user_message_id": "message-1"
+          }
+        },
+        "web_extract_content_ref": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webextract",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "extract",
+            "tool_id": "webextract",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_extract_composed",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "content_ref": "payload:extract-1",
+            "content_format": "structured",
+            "extract_receipt_ref": "extract:1"
+          }
+        },
+        "web_research_summary_refs": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "deep_research",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "research",
+            "tool_id": "deep_research",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_research_composed",
+            "provider_fallback_occurred": false,
+            "task_preview": "Compare stored sources",
+            "answer_summary_ref": "payload:summary-1",
+            "sources_ref": "sources:research-1",
+            "sources_used_count": 2
+          }
+        },
+        "batch_parent": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "batch_webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "batch_webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "parent",
+            "child_tool_use_ids": [
+              "tool-url-1",
+              "tool-url-2"
+            ],
+            "non_execution_reason": "batch_aggregate"
+          }
+        },
+        "batch_url_1": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "provider_firecrawl_scrape",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "status": 200,
+            "cache_state": "miss",
+            "provenance_badge": "read",
+            "sources_ref": "sources:child-1"
+          },
+          "provider_attempt_ref": "provider-attempt-url-1"
+        },
+        "batch_url_2": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-2",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/2",
+            "status": 200,
+            "cache_state": "miss",
+            "provenance_badge": "read",
+            "sources_ref": "sources:child-2"
+          }
+        },
+        "web_no_route_capability_unavailable": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "unavailable",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "cache_state": "miss",
+            "error_code": "adapter_unavailable",
+            "non_execution_reason": "capability_unavailable"
+          }
+        },
+        "batch_child_cache_hit": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "status": 200,
+            "cache_state": "hit",
+            "provenance_badge": "read",
+            "sources_ref": "sources:child-1"
+          }
+        },
+        "batch_child_unrouted": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "cache_state": "miss",
+            "provenance_badge": "read",
+            "error_code": "adapter_unavailable",
+            "non_execution_reason": "capability_unavailable"
+          }
+        },
+        "web_read_cache_hit": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "status": 200,
+            "cache_state": "hit",
+            "content_ref": "payload:read-1",
+            "sources_ref": "sources:read-1",
+            "source_user_message_id": "message-1"
+          }
+        },
+        "web_read_routed_failure": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "status": 404,
+            "cache_state": "miss",
+            "source_user_message_id": "message-1",
+            "error_code": "content_not_found"
+          }
+        },
+        "batch_child_cache_hit_application": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "provenance_badge": "read",
+            "execution_path": "pm_site_reader",
+            "status": 200,
+            "cache_state": "hit",
+            "sources_ref": "sources:child-1"
+          }
+        },
+        "batch_child_unrouted_application": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "unavailable",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "provenance_badge": "read",
+            "cache_state": "miss",
+            "error_code": "adapter_unavailable",
+            "non_execution_reason": "capability_unavailable"
+          }
+        },
+        "batch_child_native_read": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "status": 200,
+            "cache_state": "miss",
+            "provenance_badge": "read",
+            "sources_ref": "sources:child-1"
+          }
+        },
+        "batch_child_native_read_application": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "provenance_badge": "read",
+            "execution_path": "pm_site_reader",
+            "status": 200,
+            "cache_state": "miss",
+            "sources_ref": "sources:child-1"
+          }
+        },
+        "batch_parent_application": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "batch_webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "batch_webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "parent",
+            "child_tool_use_ids": [
+              "tool-url-1"
+            ],
+            "non_execution_reason": "batch_aggregate"
+          }
+        },
+        "batch_parent_application_failed": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "batch_webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "batch_webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "unavailable",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "parent",
+            "child_tool_use_ids": [
+              "tool-url-1"
+            ],
+            "error_code": "adapter_unavailable",
+            "non_execution_reason": "batch_aggregate"
+          }
+        },
+        "batch_child_provider_fallback": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_fetch_fallback",
+            "provider_fallback_occurred": true,
+            "provider_fallback_summary": "provider attempt failed; pm_fetch_fallback ran",
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "status": 200,
+            "cache_state": "miss",
+            "provenance_badge": "read",
+            "sources_ref": "sources:child-1"
+          },
+          "provider_attempt_ref": "provider-attempt-url-1"
+        },
+        "refused_batch": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "batch_webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "batch_webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "parent",
+            "child_tool_use_ids": [],
+            "non_execution_reason": "invalid_input",
+            "error_code": "invalid_input"
+          }
+        },
+        "refused_single": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "unavailable",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "cache_state": "miss",
+            "error_code": "invalid_input",
+            "non_execution_reason": "invalid_input"
+          }
+        },
+        "expired": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "provider_firecrawl_scrape",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "status": 200,
+            "cache_state": "expired_used_for_diff",
+            "provenance_badge": "read",
+            "sources_ref": "sources:child-1"
+          },
+          "provider_attempt_ref": "provider-attempt-url-1"
+        },
+        "unavailable_native": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "unavailable",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "status": 200,
+            "cache_state": "miss",
+            "content_ref": "payload:read-1",
+            "sources_ref": "sources:read-1",
+            "source_user_message_id": "message-1"
+          }
+        }
+      },
+      "cases": [
+        {
+          "case_id": "failed_attempt_is_counted_as_error",
+          "base": "failed_attempt_is_counted_as_error",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "authenticated_application_source",
+          "base": "authenticated_application_source",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_map_edges_and_ref",
+          "base": "web_map_edges_and_ref",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_read_source_and_body_refs",
+          "base": "web_read_source_and_body_refs",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_extract_content_ref",
+          "base": "web_extract_content_ref",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_research_summary_refs",
+          "base": "web_research_summary_refs",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_parent",
+          "base": "batch_parent",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_url_1",
+          "base": "batch_url_1",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_url_2",
+          "base": "batch_url_2",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_no_route_capability_unavailable",
+          "base": "web_no_route_capability_unavailable",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_cache_hit",
+          "base": "batch_child_cache_hit",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_unrouted",
+          "base": "batch_child_unrouted",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_read_cache_hit",
+          "base": "web_read_cache_hit",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_read_routed_failure",
+          "base": "web_read_routed_failure",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_cache_hit_application",
+          "base": "batch_child_cache_hit_application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_unrouted_application",
+          "base": "batch_child_unrouted_application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_native_read",
+          "base": "batch_child_native_read",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_native_read_application",
+          "base": "batch_child_native_read_application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_parent_application",
+          "base": "batch_parent_application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_parent_application_failed",
+          "base": "batch_parent_application_failed",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_provider_fallback",
+          "base": "batch_child_provider_fallback",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "refused_batch",
+          "base": "refused_batch",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "refused_single",
+          "base": "refused_single",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "expired",
+          "base": "expired",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unavailable_native",
+          "base": "unavailable_native",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unexpected-cache-state",
+          "base": "expired",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "cache_state"
+              ],
+              "value": "expired"
+            }
+          ],
+          "expect": {
+            "keyword": "enum",
+            "instance_path": [
+              "meta",
+              "cache_state"
+            ]
+          }
+        },
+        {
+          "case_id": "expired-provider-missing-ref",
+          "base": "expired",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unexplained",
+          "base": "web_no_route_capability_unavailable",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "non_execution_reason"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "contradictory",
+          "base": "web_no_route_capability_unavailable",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "execution_path"
+              ],
+              "value": "pm_site_reader"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "wrong-reason",
+          "base": "refused_single",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "error_code"
+              ],
+              "value": "adapter_unavailable"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "meta",
+              "error_code"
+            ]
+          }
+        },
+        {
+          "case_id": "refused-with-child",
+          "base": "refused_batch",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "child_tool_use_ids"
+              ],
+              "value": [
+                "child-one"
+              ]
+            }
+          ],
+          "expect": {
+            "keyword": "maxItems",
+            "instance_path": [
+              "meta",
+              "child_tool_use_ids"
+            ]
+          }
+        },
+        {
+          "case_id": "unprocessed-success",
+          "base": "refused_batch",
+          "changes": [
+            {
+              "path": [
+                "success"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "success"
+            ]
+          }
+        },
+        {
+          "case_id": "empty-processed",
+          "base": "batch_parent",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "child_tool_use_ids"
+              ],
+              "value": []
+            }
+          ],
+          "expect": {
+            "keyword": "minItems",
+            "instance_path": [
+              "meta",
+              "child_tool_use_ids"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-route-reason",
+          "base": "refused_single",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "non_execution_reason"
+              ],
+              "value": "undocumented"
+            }
+          ],
+          "expect": {
+            "keyword": "enum",
+            "instance_path": [
+              "meta",
+              "non_execution_reason"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
