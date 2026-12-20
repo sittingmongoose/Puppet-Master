@@ -48,7 +48,7 @@
  "method": {
   "grading": "Implementation-lane regrade for PNC-019 S2. Every quote re-checked at the worktree; moved lines re-anchored (tools/reanchor.py in the lane evidence); only the five DS oracle cells change status.",
   "checks_run": "drafts/PNC019/s2/checks/ds-checks.tsv in the lane evidence (18 checks, all exit 0).",
-  "evidence_items": 408
+  "evidence_items": 409
  },
  "status_counts": {
   "PASS": 72,
