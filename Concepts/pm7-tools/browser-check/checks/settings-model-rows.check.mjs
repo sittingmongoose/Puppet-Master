@@ -122,7 +122,7 @@ const ctlSel = (id, scope) => scope === 'panel'
 async function reach(t, f, id) {
 	const place = PLACE[id] || 'models';
 	/* a row already on screen (the Models page's nine) is pressed where it is */
-	if (['models', 'bsd'].includes(place) && (await f.evaluate(CTL, [id, 'page'])).found) return 'page';
+	if (['models', 'bsd'].includes(place) && (await f.evaluate(CTL, [id, 'page'])).found) { await unfold(t, f, id, 'page'); return 'page'; }
 	const narrow = SIZE[0] < 1200;
 	if (narrow) await settingsAt(t, f, 1920, 1080);
 	let scope = null;
@@ -145,7 +145,7 @@ const FOLDED = ([id, scope]) => {
 	return summary ? [...document.querySelectorAll('details:not([open]) > summary')].indexOf(summary) : -1;
 };
 async function unfold(t, f, id, scope) {
-	for (let i = 0; i < 4 && !(await f.evaluate(CTL, [id, scope])).found; i++) {
+	for (let i = 0; i < 4; i++) {
 		const at = await f.evaluate(FOLDED, [id, scope]);
 		if (at < 0) return;
 		const summary = f.locator('details:not([open]) > summary').nth(at);
