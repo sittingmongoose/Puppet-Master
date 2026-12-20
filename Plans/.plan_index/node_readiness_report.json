@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28272,
+    "depends_on_edge_count": 28274,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31587,
-    "node_count": 9704,
+    "edge_count": 31589,
+    "node_count": 9705,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3315,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-20T00:47:51Z",
+  "generated_at_utc": "2026-12-20T01:06:09Z",
   "gui_related_units": {
     "count": 3962,
     "units": [
@@ -36696,8 +36696,8 @@
         "source_location": {
           "heading": "SP-244 - Debug Workspace Persistence Keys",
           "heading_level": 3,
-          "heading_line": 19770,
-          "line": 19772,
+          "heading_line": 19772,
+          "line": 19774,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36707,8 +36707,8 @@
         "source_location": {
           "heading": "SP-245 - Home Workspace Layout Transaction And Recovery",
           "heading_level": 3,
-          "heading_line": 19720,
-          "line": 19722,
+          "heading_line": 19722,
+          "line": 19724,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36718,8 +36718,8 @@
         "source_location": {
           "heading": "SP-248 - Usage View-State Persistence Surface",
           "heading_level": 3,
-          "heading_line": 20004,
-          "line": 20006,
+          "heading_line": 20006,
+          "line": 20008,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36729,8 +36729,8 @@
         "source_location": {
           "heading": "SP-249 - Settled Widget Layout Versioning Migration And Write Boundary",
           "heading_level": 3,
-          "heading_line": 20103,
-          "line": 20105,
+          "heading_line": 20105,
+          "line": 20107,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36740,8 +36740,8 @@
         "source_location": {
           "heading": "SP-250 - Home Workspace Cross-Axis And Semantic Preset Persistence",
           "heading_level": 3,
-          "heading_line": 20196,
-          "line": 20198,
+          "heading_line": 20198,
+          "line": 20200,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36751,8 +36751,8 @@
         "source_location": {
           "heading": "SP-252 - Product Onboarding Draft-First Storage Migration",
           "heading_level": 3,
-          "heading_line": 20346,
-          "line": 20348,
+          "heading_line": 20348,
+          "line": 20350,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36762,8 +36762,8 @@
         "source_location": {
           "heading": "Slot migration-generation custody and activation",
           "heading_level": 3,
-          "heading_line": 27309,
-          "line": 27333,
+          "heading_line": 27311,
+          "line": 27335,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36773,8 +36773,8 @@
         "source_location": {
           "heading": "SP-279 — Storage integrity finding custody and checkpoint-free read",
           "heading_level": 3,
-          "heading_line": 29144,
-          "line": 29146,
+          "heading_line": 29146,
+          "line": 29148,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36784,8 +36784,8 @@
         "source_location": {
           "heading": "SP-330 - The v2 Home Layout Record, Its Transaction And The Migration From v1",
           "heading_level": 3,
-          "heading_line": 34680,
-          "line": 34682,
+          "heading_line": 34682,
+          "line": 34684,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36795,8 +36795,8 @@
         "source_location": {
           "heading": "SP-331 - Terminal Appearance Storage",
           "heading_level": 3,
-          "heading_line": 34845,
-          "line": 34847,
+          "heading_line": 34847,
+          "line": 34849,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36806,8 +36806,8 @@
         "source_location": {
           "heading": "SP-332 - Terminal Records Re-Scoped To One Session Per Tab, And Saved Scrollback",
           "heading_level": 3,
-          "heading_line": 34967,
-          "line": 34969,
+          "heading_line": 34969,
+          "line": 34971,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36817,8 +36817,8 @@
         "source_location": {
           "heading": "SP-333 - Editor Appearance And Wallpaper Settings Levels",
           "heading_level": 3,
-          "heading_line": 35066,
-          "line": 35068,
+          "heading_line": 35068,
+          "line": 35070,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36828,8 +36828,8 @@
         "source_location": {
           "heading": "SP-338 - Render-Ready Chat Pages And The Open-Path Gate",
           "heading_level": 3,
-          "heading_line": 35439,
-          "line": 35441,
+          "heading_line": 35441,
+          "line": 35443,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36839,8 +36839,8 @@
         "source_location": {
           "heading": "SP-339 - No Always-On JSON Copies; Dump, Inspect, Tail And Export",
           "heading_level": 3,
-          "heading_line": 35505,
-          "line": 35507,
+          "heading_line": 35507,
+          "line": 35509,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36850,8 +36850,8 @@
         "source_location": {
           "heading": "SP-340 - redb Value Limits, Two Files, Quick Repair And Scheduled Compaction",
           "heading_level": 3,
-          "heading_line": 35579,
-          "line": 35581,
+          "heading_line": 35581,
+          "line": 35583,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36861,8 +36861,8 @@
         "source_location": {
           "heading": "SP-341 - Parquet Archive, DuckDB On Demand And Kept Usage History",
           "heading_level": 3,
-          "heading_line": 35632,
-          "line": 35634,
+          "heading_line": 35634,
+          "line": 35636,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36872,8 +36872,8 @@
         "source_location": {
           "heading": "SP-656 — Preview subject UI and runtime identity mapping",
           "heading_level": 3,
-          "heading_line": 51483,
-          "line": 51485,
+          "heading_line": 51485,
+          "line": 51487,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -43606,10 +43606,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9704,
+  "plan_unit_count": 9705,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4991,
+      "high": 4992,
       "low": 13,
       "medium": 53,
       "standard": 4647
@@ -44870,7 +44870,7 @@
       "event_authority_payload_depth_drift": 1,
       "event_authority_registration_checkpoint_drift": 1,
       "event_authority_retention": 2,
-      "event_authority_revision": 10,
+      "event_authority_revision": 11,
       "event_authority_seal_check_drift": 1,
       "event_catalog_payload_owner_drift": 1,
       "event_contract_drift": 1,
@@ -47892,7 +47892,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9421,
+      "accepted": 9422,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47926,7 +47926,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 935,
+      "decision": 936,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -48040,7 +48040,7 @@
       {
         "actual": "6ad71ecd5465cc3ef84e363a7c79ed23a630ae7a54383576aa7a4a7c7d9f55f8",
         "error": "pnc019_source_hash_stale",
-        "expected": "9b70cf928a7bcdd8db8658ab1edf1e6585f7b72da89e9246766639a2ab2b0d57",
+        "expected": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
         "source_path": "Plans/storage_value_registry.json"
       },
       {
@@ -48104,7 +48104,7 @@
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "b6ef15e21d15d5d42f64cc890f86518cc1293dab930effa9a5a4820139a1a596"
+        "recomputed_sha256": "4f5512bd2af3ce4b3b2a71b65198acd87d902ce5f2a33f856b6a8faa71582cb9"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

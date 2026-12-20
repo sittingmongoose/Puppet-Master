@@ -90,7 +90,7 @@ def episode(attempt=None):
 
 
 def anchor_value(ep, event_id, state='recovery_unavailable', release=None, release_ref=None):
-    return {'schema_id': 'pm.storage_value.recovery_anchor_record.v1', 'schema_version': '1.0.0',
+    return {'schema_id': ANCHOR_SCHEMA['properties']['schema_id']['const'], 'schema_version': ANCHOR_SCHEMA['properties']['schema_version']['const'],
             'anchor_id': ep['anchor_id'], 'project_id': ep['project_id'], 'blocked_sequence': ep['blocked_sequence'],
             'run_id': ep['run_id'], 'node_id': ep['node_id'], 'attempt_id': ep['attempt_id'],
             'safe_point_id': ep['safe_point_id'], 'snapshot_refs': list(ep['snapshot_refs']), 'anchor_state': state,
@@ -216,7 +216,7 @@ def expect_run(sr, run):
 def receipt_for(sr, run, outcome, reason, anchor_before, anchor_after):
     ep = sr['episode']; req = run['request']; locate = req['command_id'] == 'cmd.runtime.locate_and_verify_recovery'
     success = outcome in SUCCESS
-    return {'schema_id': 'pm.storage_value.recovery_unavailable_resolution_receipt.v1', 'schema_version': '1.0.0',
+    return {'schema_id': RECEIPT_SCHEMA['properties']['schema_id']['const'], 'schema_version': RECEIPT_SCHEMA['properties']['schema_version']['const'],
             'receipt_id': run['receipt_id'], 'project_id': ep['project_id'], 'anchor_id': ep['anchor_id'],
             'anchor_ref': ANCHOR_REF, 'safe_point_id': ep['safe_point_id'], 'run_id': ep['run_id'],
             'node_id': ep['node_id'], 'blocked_sequence': ep['blocked_sequence'], 'attempt_id': ep['attempt_id'],
@@ -384,9 +384,9 @@ def operands(case, put, common):
     receipts = [r['receipt'] for r in runs if isinstance(r.get('receipt'), dict)]
     numbers = []
     for receipt in receipts:
-        numbers += s.integer_errors(receipt, [('blocked_sequence', 0, None)])
+        numbers += s.integer_errors(receipt, [('blocked_sequence', RECEIPT_SCHEMA['properties']['blocked_sequence']['minimum'], None)])
     for _name, value in anchors(sr):
-        numbers += s.integer_errors(value, [('blocked_sequence', 0, None)])
+        numbers += s.integer_errors(value, [('blocked_sequence', ANCHOR_SCHEMA['properties']['blocked_sequence']['minimum'], None)])
     put('sr_sru_numbers', numbers)
     # An unadmitted integer is refused by the shared number row first.
     put('sr_sru_receipt_join', left if not numbers else [], right if not numbers else [], applies=not numbers)

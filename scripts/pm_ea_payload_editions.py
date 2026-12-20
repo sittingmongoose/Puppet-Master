@@ -25,8 +25,23 @@ def apply_change(value, change):
         target[last] = copy.deepcopy(change['value'])
 
 
+def storage_schema(document, family_id):
+    row, = (item for item in document['families'] if item['family_id'] == family_id)
+    schema = row['value_schema']
+    if (schema['properties']['schema_version']['const'] != row['schema_version']
+            or schema['properties']['schema_id']['const'] != row['value_schema_id']):
+        raise ValueError(family_id + ': storage identity differs from value schema')
+    return schema
+
+
 def edition_validator(edition):
     document = json.loads((ROOT / edition['schema_path']).read_text())
+    if 'storage_family_id' in edition:
+        schema = storage_schema(document, edition['storage_family_id'])
+        Draft202012Validator.check_schema(schema)
+        if schema['properties']['schema_id']['const'] != edition['schema_id']:
+            raise ValueError(edition['edition_id'] + ': storage edition differs')
+        return Draft202012Validator(schema)
     Draft202012Validator.check_schema(document)
     if document.get('$id') != edition['schema_id']:
         raise ValueError(edition['edition_id'] + ': schema $id differs from the fixture schema_id')
@@ -42,7 +57,12 @@ def leaf_errors(validator, instance):
 def check_edition(edition):
     failures = []
     for reader in edition['readers']:
-        digest = hashlib.sha256((ROOT / reader['path']).read_bytes()).hexdigest()
+        raw = (ROOT / reader['path']).read_bytes()
+        if 'storage_family_id' in reader:
+            schema = storage_schema(json.loads(raw), reader['storage_family_id'])
+            old = schema['$defs'][reader['definition']]
+            raw = json.dumps(old, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
+        digest = hashlib.sha256(raw).hexdigest()
         if digest != reader['sha256']:
             failures.append(dict(edition=edition['edition_id'], reader=reader['path'], problem='reader bytes changed', sha256=digest))
     validator = edition_validator(edition)

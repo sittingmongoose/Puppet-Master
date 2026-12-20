@@ -15,7 +15,10 @@
         {
           "path": "Plans/event_payload_safe_point_recovery_unavailable.schema.json",
           "sha256": "c364eca2e479bcf826a58839228dd74685795ade8474ec96aced8cf8dd2a6e04",
-          "editions": ["1.0.0", "2.0.0"]
+          "editions": [
+            "1.0.0",
+            "2.0.0"
+          ]
         }
       ],
       "bases": {
@@ -27,20 +30,95 @@
           "node_id": "node-A",
           "attempt_id": "attempt-A",
           "blocked_sequence": 1,
-          "snapshot_refs": ["snapshot-A"],
+          "snapshot_refs": [
+            "snapshot-A"
+          ],
           "preserved_local_work": true,
           "recovery_unavailable_reason_code": "snapshot_missing",
-          "allowed_action_ids": ["open_details", "locate_and_verify_recovery", "replan", "abandon_recovery"],
+          "allowed_action_ids": [
+            "open_details",
+            "locate_and_verify_recovery",
+            "replan",
+            "abandon_recovery"
+          ],
           "anchor_ref": "anchor-A",
           "receipt_ref": "receipt-A"
         }
       },
       "cases": [
-        {"case_id": "first-episode", "base": "episode", "changes": [], "expect": "accept"},
-        {"case_id": "later-episode", "base": "episode", "changes": [{"path": ["blocked_sequence"], "value": 7}], "expect": "accept"},
-        {"case_id": "episode-zero", "base": "episode", "changes": [{"path": ["blocked_sequence"], "value": 0}], "expect": {"keyword": "minimum", "instance_path": ["blocked_sequence"]}},
-        {"case_id": "episode-negative", "base": "episode", "changes": [{"path": ["blocked_sequence"], "value": -1}], "expect": {"keyword": "minimum", "instance_path": ["blocked_sequence"]}},
-        {"case_id": "prior-edition-version", "base": "episode", "changes": [{"path": ["schema_version"], "value": "2.0.0"}], "expect": {"keyword": "const", "instance_path": ["schema_version"]}}
+        {
+          "case_id": "first-episode",
+          "base": "episode",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "later-episode",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": 7
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "episode-zero",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": 0
+            }
+          ],
+          "expect": {
+            "keyword": "minimum",
+            "instance_path": [
+              "blocked_sequence"
+            ]
+          }
+        },
+        {
+          "case_id": "episode-negative",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": -1
+            }
+          ],
+          "expect": {
+            "keyword": "minimum",
+            "instance_path": [
+              "blocked_sequence"
+            ]
+          }
+        },
+        {
+          "case_id": "prior-edition-version",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "2.0.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        }
       ]
     },
     {
@@ -54,7 +132,9 @@
         {
           "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json",
           "sha256": "e4e131fb973a6cdff93018ea7cb523c2aec03e30d8195a3e83ecc2410c4f1af7",
-          "editions": ["1.0.0"]
+          "editions": [
+            "1.0.0"
+          ]
         }
       ],
       "bases": {
@@ -100,14 +180,322 @@
         }
       },
       "cases": [
-        {"case_id": "application-source-null-thread", "base": "application", "changes": [], "expect": "accept"},
-        {"case_id": "application-source-actual-thread", "base": "application", "changes": [{"path": ["thread_id"], "value": "thread-A"}], "expect": "accept"},
-        {"case_id": "project-thread", "base": "project", "changes": [], "expect": "accept"},
-        {"case_id": "project-null-thread", "base": "project", "changes": [{"path": ["thread_id"], "value": null}], "expect": {"keyword": "type", "instance_path": ["thread_id"]}},
-        {"case_id": "application-empty-thread", "base": "application", "changes": [{"path": ["thread_id"], "value": ""}], "expect": {"keyword": "anyOf", "instance_path": ["thread_id"]}},
-        {"case_id": "application-missing-thread", "base": "application", "changes": [{"path": ["thread_id"], "delete": true}], "expect": {"keyword": "required", "instance_path": []}},
-        {"case_id": "application-missing-server", "base": "application", "changes": [{"path": ["server_id"], "delete": true}], "expect": {"keyword": "required", "instance_path": []}},
-        {"case_id": "prior-edition-version", "base": "project", "changes": [{"path": ["schema_version"], "value": "1.0.0"}], "expect": {"keyword": "const", "instance_path": ["schema_version"]}}
+        {
+          "case_id": "application-source-null-thread",
+          "base": "application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "application-source-actual-thread",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "thread_id"
+              ],
+              "value": "thread-A"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "project-thread",
+          "base": "project",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "project-null-thread",
+          "base": "project",
+          "changes": [
+            {
+              "path": [
+                "thread_id"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "thread_id"
+            ]
+          }
+        },
+        {
+          "case_id": "application-empty-thread",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "thread_id"
+              ],
+              "value": ""
+            }
+          ],
+          "expect": {
+            "keyword": "anyOf",
+            "instance_path": [
+              "thread_id"
+            ]
+          }
+        },
+        {
+          "case_id": "application-missing-thread",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "thread_id"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "application-missing-server",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "server_id"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "prior-edition-version",
+          "base": "project",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "1.0.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "E21-7-recovery_anchor_record",
+      "event_type": "recovery_anchor_record",
+      "owner_basis": "Contracts_V0 blocked_sequence starts at 1",
+      "schema_path": "Plans/storage_value_registry.json",
+      "storage_family_id": "recovery_anchor_record",
+      "schema_id": "pm.storage_value.recovery_anchor_record.v2",
+      "readers": [
+        {
+          "path": "Plans/storage_value_registry.json",
+          "storage_family_id": "recovery_anchor_record",
+          "definition": "recovery_anchor_record_1_0_0_compatibility_reader",
+          "sha256": "05ab91d3c2460ad15b5df61fa231464a588c03af272bcd123fdbb03007655a0c"
+        }
+      ],
+      "bases": {
+        "episode": {
+          "project_id": "project-A",
+          "anchor_id": "anchor-A",
+          "blocked_sequence": 1,
+          "run_id": "run-A",
+          "node_id": "node-A",
+          "attempt_id": null,
+          "safe_point_id": "safe-point-A",
+          "redaction_profile": "no_secrets",
+          "snapshot_refs": [
+            "snapshot-A"
+          ],
+          "anchor_state": "recovery_unavailable",
+          "set_event_ref": "event-A",
+          "release_event_ref": null,
+          "release_reason": null,
+          "schema_id": "pm.storage_value.recovery_anchor_record.v2",
+          "schema_version": "2.0.0"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "first",
+          "base": "episode",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "later",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": 7
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "zero",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": 0
+            }
+          ],
+          "expect": {
+            "keyword": "minimum",
+            "instance_path": [
+              "blocked_sequence"
+            ]
+          }
+        },
+        {
+          "case_id": "wrong-version",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "1.0.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "E21-7-recovery_unavailable_resolution_receipt",
+      "event_type": "recovery_unavailable_resolution_receipt",
+      "owner_basis": "Contracts_V0 blocked_sequence starts at 1",
+      "schema_path": "Plans/storage_value_registry.json",
+      "storage_family_id": "recovery_unavailable_resolution_receipt",
+      "schema_id": "pm.storage_value.recovery_unavailable_resolution_receipt.v2",
+      "readers": [
+        {
+          "path": "Plans/storage_value_registry.json",
+          "storage_family_id": "recovery_unavailable_resolution_receipt",
+          "definition": "recovery_unavailable_resolution_receipt_1_0_0_compatibility_reader",
+          "sha256": "015b48e81d35f49cc81904f279504f4db361243c624308f03209d36a0c31f028"
+        }
+      ],
+      "bases": {
+        "episode": {
+          "project_id": "project-A",
+          "anchor_id": "anchor-A",
+          "blocked_sequence": 1,
+          "run_id": "run-A",
+          "node_id": "node-A",
+          "attempt_id": null,
+          "safe_point_id": "safe-point-A",
+          "redaction_profile": "no_secrets",
+          "receipt_id": "receipt-A",
+          "anchor_ref": "anchor-A",
+          "command_id": "cmd.runtime.locate_and_verify_recovery",
+          "idempotency_key": "operation-A",
+          "canonical_request_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "resolution_kind": "owner_verified_recovery",
+          "outcome": "applied",
+          "reason_code": null,
+          "actor_ref": "actor-A",
+          "confirmation_ref": null,
+          "recovery_source_ref": "recovery-A",
+          "before_anchor_state": "recovery_unavailable",
+          "after_anchor_state": "released",
+          "release_reason": "resolved",
+          "before_snapshot_refs": [
+            "snapshot-A"
+          ],
+          "after_snapshot_refs": [
+            "snapshot-A"
+          ],
+          "verified_manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "verification_evidence_ref": "proof-A",
+          "cleanup_performed": false,
+          "completed_at_utc": "2026-12-19T00:00:00Z",
+          "schema_id": "pm.storage_value.recovery_unavailable_resolution_receipt.v2",
+          "schema_version": "2.0.0"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "first",
+          "base": "episode",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "later",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": 7
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "zero",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": 0
+            }
+          ],
+          "expect": {
+            "keyword": "minimum",
+            "instance_path": [
+              "blocked_sequence"
+            ]
+          }
+        },
+        {
+          "case_id": "wrong-version",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "1.0.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        }
       ]
     }
   ]

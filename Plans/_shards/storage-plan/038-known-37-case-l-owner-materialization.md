@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L19591-L19676
+Source lines: L19591-L19678
 
-Source SHA256: `2f5d99b9233940b6d517e372b6e4d84e4af15ada559cfcb7e0351e676f9bfe1c`
+Source SHA256: `6d1fce1cc5abf935119dea45dabf08ecf15797d2ae2cfddcd2ec4c1dbb07a9bc`
 
 ---
 
@@ -77,7 +77,9 @@ This family is `canonical_non_rebuildable`, requires mandatory backup, restore f
 
 The v3 event requires `blocked_sequence` of at least 1. Its reasons are exactly `snapshot_missing | snapshot_corrupt | snapshot_scope_unsupported | snapshot_identity_stale | snapshot_unanchored`. Its allowed actions are exactly the base or conditional isolated-successor arrays issued by FileSafe/Executor. The anchor is established only with event, blocked episode, holds, preserved local work, action list, and establishing receipt as one durability unit.
 
-The sole receipt family is `recovery_unavailable_resolution_receipt`, schema `pm.storage_value.recovery_unavailable_resolution_receipt.v1@1.0.0`, key `recovery_unavailable_resolution_receipt.v1:{project_id}:{anchor_id}:{receipt_id}`, `redb_and_seglog`, `messagepack_canonical`, launch-critical, and present once in both required-family arrays. All 30 fields are required; nullable fields are `attempt_id, reason_code, confirmation_ref, recovery_source_ref, release_reason, verified_manifest_sha256, verification_evidence_ref`. `cleanup_performed=false`.
+The anchor `pm.storage_value.recovery_anchor_record.v2@2.0.0` and its resolution receipt both require `blocked_sequence` of at least 1. Read 1.0.0 values with their original definitions. Preserve existing keys, episode numbers and replay identities.
+
+The sole receipt family is `recovery_unavailable_resolution_receipt`, schema `pm.storage_value.recovery_unavailable_resolution_receipt.v2@2.0.0`, key `recovery_unavailable_resolution_receipt.v1:{project_id}:{anchor_id}:{receipt_id}`, `redb_and_seglog`, `messagepack_canonical`, launch-critical, and present once in both required-family arrays. All 30 fields are required; nullable fields are `attempt_id, reason_code, confirmation_ref, recovery_source_ref, release_reason, verified_manifest_sha256, verification_evidence_ref`. `cleanup_performed=false`.
 
 Receipt command is `cmd.runtime.locate_and_verify_recovery | cmd.runtime.abandon_recovery`; resolution is `owner_verified_recovery | abandoned_by_user`; outcomes are `applied | replayed | refused | failed_recoverable`. Locate success releases `resolved` with verified refs/hash/evidence. Abandon success releases `abandoned_by_user` with confirmation and no cleanup. Every nonsuccess preserves `recovery_unavailable`, null release, and the before snapshot set. Replay returns the original result/receipt and performs no second transition. The authority is indefinite, `canonical_dual_homed`, `restore_backup_then_replay`, mandatory-backup, fail-closed, and never deleted by age, exit, archive, completion, pressure, worktree unbinding, compaction, or cleanup.
 

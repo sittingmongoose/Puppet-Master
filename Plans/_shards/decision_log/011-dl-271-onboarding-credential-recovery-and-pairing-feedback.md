@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28749-L64921
+Source lines: L28749-L64958
 
-Source SHA256: `47a4744bea3f9c441a954637ac87caae36672a2b3bfe403d843ef4b8c42df82c`
+Source SHA256: `f23975f9c5f04aefd42187a24982cc0eb3af0efaba829dbe8eae9786e745f909`
 
 ---
 
@@ -36180,4 +36180,41 @@ preserved_exact_tokens:
 - 2026-12-19.2
 negative_constraints:
 - No live adoption or seal.
+```
+### DL-2625: Stored recovery records start at one
+
+```yaml
+plan_unit_id: DL-2625
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: Jared on E21-7 and E21-6, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). Storage registry SHA-256 changes from 9b70cf928a7bcdd8db8658ab1edf1e6585f7b72da89e9246766639a2ab2b0d57 to 696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49. The registry format remains 2.0.0. Both value families move from 1.0.0 to 2.0.0. New writers start blocked_sequence at 1. Preserve the exact 1.0.0 readers, physical keys, replay identities and lifetimes. The event checkpoint remains unchanged. Each landing requires gates, review and checkpoint. Native execution is NOT_RUN. recovery_anchor_record canonical row SHA-256 changes from 78560e9e4a612e898bc732cdf65c50f9ad28c338f1f704e7675f338150e9f7f7 to eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127. The 12/12 assessment is reports/event-authority-20261116/admission-merge-2/revisions/recovery_anchor_record.json (8c30d5b9d47cf92961fe6e2ec285aa5a06b507c5bf9c8be8992cf6852d04ee4b). recovery_unavailable_resolution_receipt canonical row SHA-256 changes from 8df86040608b375a66c293e044dd62575a9408b529f28502294eda774b661733 to c2e2e631d82b16b7a94e2a2bb8f4d77476a3a2e368e913915ef656ff99462104. The 12/12 assessment is reports/event-authority-20261116/admission-merge-2/revisions/recovery_unavailable_resolution_receipt.json (2f9edc5ab1f165439da2b847adeeb2fedc1a6dfe785e0bff6aff4765a9dae34d).
+gui_related: false
+gui_classification_reason: Stored recovery records only.
+depends_on:
+- DL-078
+- DL-2623
+unblocks: []
+acceptance_criteria:
+- Both stored values reject zero for new episodes and retain original readers.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/storage_value_registry.json
+- scripts/pm_ea_payload_editions.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- Contracts_V0 blocked episode sequence
+- E21-7
+preserved_exact_tokens:
+- recovery_anchor_record
+- recovery_unavailable_resolution_receipt
+negative_constraints:
+- No episode renumbering or producer adoption.
 ```
