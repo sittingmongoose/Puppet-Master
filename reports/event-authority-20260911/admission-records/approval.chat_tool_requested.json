@@ -4,7 +4,7 @@
  "family_id": "event-family-approval-chat-tool-requested",
  "implementation_receipt_sha256": "5fa9bc51f4bfa9dfcc19cb1cc2c51ea40cbbd7a94b2c9fa339268e7d2c87245e",
  "decision_ref": "Plans/Decision_Log.md#DL-2627",
- "decision_section_sha256": "5606b735f81eea10bb39cee8dbe0268c20299cc476b882783bbfd2574ea4fc60",
+ "decision_section_sha256": "1b46f7ddf23f9f2ad64b2d2a5550bd02246c5602e500f93b1f38b9dbbd13cf16",
  "registry_before": {
   "revision": "2026-10-09.1",
   "sha256": "4ffde4e80c0671c7240c65b7903e6cabc0c6112bc88afc3fc2faca2a044370fe",

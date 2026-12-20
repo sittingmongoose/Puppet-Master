@@ -4,7 +4,7 @@
  "family_id": "event-family-tool-invoked",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2628",
- "decision_section_sha256": "920befba2bfc0628f44a53459c4c2c2dfacb026bdeb5a66af1251f8663844c3d",
+ "decision_section_sha256": "9d205d7115cbe3bc627bc5b57fce82491863bc1db131ac57e79b71b4d0128021",
  "registry_before": {
   "revision": "2026-11-16.291",
   "sha256": "c9be126046fa84f3a4b0e6c8b3f7481bc2effcc7b669c81ef7fcb218cb3dbb96",
