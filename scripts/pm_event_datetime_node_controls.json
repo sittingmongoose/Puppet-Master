@@ -2395,6 +2395,150 @@
      "compatibility_event_type": null
     }
    }
+  },
+  "a7169c5fd0add25a4c8df10f7392e5160167ab9a2528561c3742ae52b4601e07": {
+   "source": {
+    "path": "Plans/ea_payload_edition_fixtures.json",
+    "origin": "json",
+    "pointer": "/editions/8/bases/valid",
+    "envelope_control": "053e67354166d31446f0ad9fe55641a6e01e33d5f2fdb0d4feca2653e416ff9b"
+   },
+   "value": {
+    "schema_id": "pm.event.v0",
+    "schema_version": "2.0.0",
+    "scope_kind": "project",
+    "event_id": "s2dl300@1:30303030303030302d303030302d343030302d383030302d303030303030303030306132:6f703a617070726f76616c2e636861745f746f6f6c5f7265717565737465642f7265712d31:617070726f76616c2e636861745f746f6f6c5f726571756573746564",
+    "event_type": "approval.chat_tool_requested",
+    "project_id": "proj-alpha",
+    "thread_id": "thread-1",
+    "run_id": "run-1",
+    "node_id": null,
+    "attempt_id": null,
+    "actor_ref": "agent:run-1",
+    "requested_account_ref": null,
+    "effective_account_ref": null,
+    "occurred_at_utc": "2026-11-14T10:00:00.250Z",
+    "observed_at_utc": "2026-11-14T10:00:01Z",
+    "persisted_at_utc": "2026-11-14T10:00:01.5Z",
+    "sequence_id": 41,
+    "producer_sequence_id": 7,
+    "correlation_id": "corr-1",
+    "causation_event_id": null,
+    "parent_event_id": null,
+    "idempotency_key": "s2dl300@1:6f703a617070726f76616c2e636861745f746f6f6c5f7265717565737465642f7265712d31",
+    "payload_schema_id": "pm.chat_tool_approval_request.v2",
+    "payload": null,
+    "payload_ref": {
+     "ref": "payload:v1:874c99be9c3289405f1fdbb97e69bb66c87c29f3ae6d7b492cf94f77727ff5f2",
+     "blake3_id": "874c99be9c3289405f1fdbb97e69bb66c87c29f3ae6d7b492cf94f77727ff5f2",
+     "byte_size": 1596,
+     "media_type": "application/msgpack"
+    },
+    "redaction_profile": "secret_refs_only",
+    "replay_policy": "dedupe_by_idempotency_key",
+    "migration": {
+     "migrated_from_schema_id": null,
+     "migrated_from_schema_version": null,
+     "migration_id": null,
+     "compatibility_event_type": null
+    }
+   }
+  },
+  "98bb7494e91587589deb0b0c9d1fab40f557da7eaf8e2015986736d3a9d58917": {
+   "source": {
+    "path": "Plans/ea_payload_edition_fixtures.json",
+    "origin": "json",
+    "pointer": "/editions/9/bases/valid",
+    "envelope_control": "e502847def460d6633269b52d8baae44096d03fc884ae5e1e60545381ae6eb97"
+   },
+   "value": {
+    "schema_id": "pm.event.v0",
+    "schema_version": "2.0.0",
+    "scope_kind": "project",
+    "event_id": "s2dl300@1:30303030303030302d303030302d343030302d383030302d303030303030303030306132:6f703a617070726f76616c2e636861745f746f6f6c5f7265736f6c7665642f7265712d31:617070726f76616c2e636861745f746f6f6c5f7265736f6c766564",
+    "event_type": "approval.chat_tool_resolved",
+    "project_id": "proj-alpha",
+    "thread_id": "thread-1",
+    "run_id": "run-1",
+    "node_id": null,
+    "attempt_id": null,
+    "actor_ref": "user:alice",
+    "requested_account_ref": null,
+    "effective_account_ref": null,
+    "occurred_at_utc": "2026-11-14T10:00:00.250Z",
+    "observed_at_utc": "2026-11-14T10:00:01Z",
+    "persisted_at_utc": "2026-11-14T10:00:01.5Z",
+    "sequence_id": 41,
+    "producer_sequence_id": 7,
+    "correlation_id": "corr-1",
+    "causation_event_id": "s2dl300@1:30303030303030302d303030302d343030302d383030302d303030303030303030306132:6f703a617070726f76616c2e636861745f746f6f6c5f7265717565737465642f7265712d31:617070726f76616c2e636861745f746f6f6c5f726571756573746564",
+    "parent_event_id": null,
+    "idempotency_key": "s2dl300@1:6f703a617070726f76616c2e636861745f746f6f6c5f7265736f6c7665642f7265712d31",
+    "payload_schema_id": "pm.chat_tool_approval_result.v2",
+    "payload": null,
+    "payload_ref": {
+     "ref": "payload:v1:a5937365cfaf2e33b5f3762710e795f515eff5b8467663586b97325e84a3ecdb",
+     "blake3_id": "a5937365cfaf2e33b5f3762710e795f515eff5b8467663586b97325e84a3ecdb",
+     "byte_size": 755,
+     "media_type": "application/msgpack"
+    },
+    "redaction_profile": "secret_refs_only",
+    "replay_policy": "dedupe_by_idempotency_key",
+    "migration": {
+     "migrated_from_schema_id": null,
+     "migrated_from_schema_version": null,
+     "migration_id": null,
+     "compatibility_event_type": null
+    }
+   }
+  },
+  "816e74813bbd71274a1bed4036237c7830cc0875ca0fa3dbbb97f2a60e6a7468": {
+   "source": {
+    "path": "scripts/pm_w3h_events.py",
+    "origin": "build_world",
+    "pointer": "goal.continuation_evaluated/project/settled/external/publication/prepared_event",
+    "payload_edition": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json"
+   },
+   "value": {
+    "schema_id": "pm.event.v0",
+    "schema_version": "2.0.0",
+    "scope_kind": "project",
+    "event_id": "w3h@1:73746f72652d7733682d61:6f703a676f616c2e636f6e74696e756174696f6e5f6576616c75617465642f636f6e742d312f30303031:676f616c2e636f6e74696e756174696f6e5f6576616c7561746564",
+    "event_type": "goal.continuation_evaluated",
+    "project_id": "proj-alpha",
+    "thread_id": "thread-1",
+    "run_id": "run-9",
+    "node_id": null,
+    "attempt_id": null,
+    "actor_ref": "user:alice",
+    "requested_account_ref": null,
+    "effective_account_ref": null,
+    "occurred_at_utc": "2026-11-05T10:00:00.250Z",
+    "observed_at_utc": "2026-11-05T10:00:01Z",
+    "persisted_at_utc": "2026-11-05T10:00:01.5Z",
+    "sequence_id": 41,
+    "producer_sequence_id": 7,
+    "correlation_id": "corr-1",
+    "causation_event_id": null,
+    "parent_event_id": null,
+    "idempotency_key": "w3h@1:6f703a676f616c2e636f6e74696e756174696f6e5f6576616c75617465642f636f6e742d312f30303031",
+    "payload_schema_id": "pm.event_payload.goal_continuation_evaluated.v2",
+    "payload": null,
+    "payload_ref": {
+     "ref": "payload:v1:c70cf3d8fe24e7c934ed28e33801b6b19c63fb1137ac6f2a5b9342e8db283ac0",
+     "blake3_id": "c70cf3d8fe24e7c934ed28e33801b6b19c63fb1137ac6f2a5b9342e8db283ac0",
+     "byte_size": 512,
+     "media_type": "application/msgpack"
+    },
+    "redaction_profile": "secret_refs_only",
+    "replay_policy": "dedupe_by_idempotency_key",
+    "migration": {
+     "migrated_from_schema_id": null,
+     "migrated_from_schema_version": null,
+     "migration_id": null,
+     "compatibility_event_type": null
+    }
+   }
   }
  },
  "nodes": [
@@ -4802,6 +4946,42 @@
     "origin": "json",
     "pointer": "/coordinator/resources/3/schema/$defs/event_record_1_0_0_compatibility_reader",
     "node_sha256": "5a145f16797fbfb4f3d0b891198848e5499075f09aae32a46b0e962c90ae17a5"
+   }
+  },
+  {
+   "path": "Plans/event_payloads/s2/approval_chat_tool_requested.v2.schema.json",
+   "origin": "json",
+   "pointer": "/$defs/external_prepared_event",
+   "control": "a7169c5fd0add25a4c8df10f7392e5160167ab9a2528561c3742ae52b4601e07",
+   "source": {
+    "path": "Plans/event_payloads/s2/approval_chat_tool_requested.v2.schema.json",
+    "origin": "json",
+    "pointer": "/$defs/external_prepared_event",
+    "node_sha256": "f9c7d0c83ad1dd6851a794f776f68510bfd4a650f976e69ebc24df3501cd2283"
+   }
+  },
+  {
+   "path": "Plans/event_payloads/s2/approval_chat_tool_resolved.v2.schema.json",
+   "origin": "json",
+   "pointer": "/$defs/external_prepared_event",
+   "control": "98bb7494e91587589deb0b0c9d1fab40f557da7eaf8e2015986736d3a9d58917",
+   "source": {
+    "path": "Plans/event_payloads/s2/approval_chat_tool_resolved.v2.schema.json",
+    "origin": "json",
+    "pointer": "/$defs/external_prepared_event",
+    "node_sha256": "ca6770b418f20fd0d98850b5d3eca7461fd925f3bd7bccfe03f509f4cf11d884"
+   }
+  },
+  {
+   "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
+   "origin": "json",
+   "pointer": "/$defs/external_prepared_event",
+   "control": "816e74813bbd71274a1bed4036237c7830cc0875ca0fa3dbbb97f2a60e6a7468",
+   "source": {
+    "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
+    "origin": "json",
+    "pointer": "/$defs/external_prepared_event",
+    "node_sha256": "3c906fa95511507e239ce098737572179e2e651da5a73b9d2f2e6be38cf0920d"
    }
   }
  ]
