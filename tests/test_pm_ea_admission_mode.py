@@ -845,6 +845,24 @@ def run_predecessor_scenarios(module, repo: Path = REPO) -> list[dict]:
 
 
 class EditionHistory(unittest.TestCase):
+    def test_edition_admission_needs_the_exact_revision_manifest(self):
+        family = "goal.continuation_evaluated"
+        path = REPO / RECORDS / (family + ".json")
+        record = json.loads(path.read_text())
+        self.assertEqual(admission_mode.verdict(family)["mode"], "admitted")
+        record["edition_manifest"]["sha256"] = "0" * 64
+        read_text = Path.read_text
+
+        def changed(candidate, *args, **kwargs):
+            if candidate == path:
+                return json.dumps(record)
+            return read_text(candidate, *args, **kwargs)
+
+        with mock.patch.object(Path, "read_text", changed):
+            result = admission_mode.verdict(family)
+        self.assertEqual(result["code"], "admission_record_incomplete")
+        self.assertEqual(result["detail"], "edition pins differ from admission")
+
     def test_revision_reveals_only_the_exact_preceding_correction(self):
         from pm_ea_postfix_corrections import DIRECTORY, pin
 

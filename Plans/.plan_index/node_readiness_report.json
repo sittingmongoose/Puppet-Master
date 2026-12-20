@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28270,
+    "depends_on_edge_count": 28272,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31585,
-    "node_count": 9703,
+    "edge_count": 31587,
+    "node_count": 9704,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3315,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-20T00:13:29Z",
+  "generated_at_utc": "2026-12-20T00:47:51Z",
   "gui_related_units": {
     "count": 3962,
     "units": [
@@ -9185,8 +9185,8 @@
         "source_location": {
           "heading": "CV-3200 — config.validation.passed: saved tier-start setup-check history (E8-6 B)",
           "heading_level": 3,
-          "heading_line": 58599,
-          "line": 58621,
+          "heading_line": 58600,
+          "line": 58622,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9196,8 +9196,8 @@
         "source_location": {
           "heading": "CV-3201 — config.validation.warning: saved tier-start setup-check history (E8-6 B)",
           "heading_level": 3,
-          "heading_line": 58662,
-          "line": 58684,
+          "heading_line": 58663,
+          "line": 58685,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -43606,10 +43606,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9703,
+  "plan_unit_count": 9704,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4990,
+      "high": 4991,
       "low": 13,
       "medium": 53,
       "standard": 4647
@@ -44870,7 +44870,7 @@
       "event_authority_payload_depth_drift": 1,
       "event_authority_registration_checkpoint_drift": 1,
       "event_authority_retention": 2,
-      "event_authority_revision": 9,
+      "event_authority_revision": 10,
       "event_authority_seal_check_drift": 1,
       "event_catalog_payload_owner_drift": 1,
       "event_contract_drift": 1,
@@ -47892,7 +47892,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9420,
+      "accepted": 9421,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47926,7 +47926,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 934,
+      "decision": 935,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -48034,8 +48034,14 @@
       {
         "actual": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
         "error": "pnc019_source_hash_stale",
-        "expected": "f1393611d799ee0b64334fe8433fae2a0d9416b86499a5413584af047a3413b5",
+        "expected": "3cb315d3b88a58b23c37565cf512c0ade7b3e78c54b7c20a413f0d64e0a3f73e",
         "source_path": "Plans/event_family_registry.json"
+      },
+      {
+        "actual": "6ad71ecd5465cc3ef84e363a7c79ed23a630ae7a54383576aa7a4a7c7d9f55f8",
+        "error": "pnc019_source_hash_stale",
+        "expected": "9b70cf928a7bcdd8db8658ab1edf1e6585f7b72da89e9246766639a2ab2b0d57",
+        "source_path": "Plans/storage_value_registry.json"
       },
       {
         "actual": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1",
@@ -48044,9 +48050,15 @@
         "source_path": "Plans/Executor_Protocol.md"
       },
       {
+        "actual": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126",
+        "error": "pnc019_source_hash_stale",
+        "expected": "04c654ccc485581d954680e95a2a63933dd0da301ad09898f26ade4710db80e0",
+        "source_path": "Plans/Goal_Runtime_System.md"
+      },
+      {
         "actual": "9bd023918606df7861c38a7ffed4e7482b06d77cae3f25442591656abc6909a1",
         "error": "pnc019_source_hash_stale",
-        "expected": "ae46e0fc5974734afbfcea5d526964018d0996377d4fae40b4917ddeb272e037",
+        "expected": "49d95a6b103f48b81a061cdf0015f8ef27fe79601ca94b813a03fd529479f2bd",
         "source_path": "scripts/pm_pnc019_currentness.py"
       },
       {
@@ -48063,6 +48075,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Goal_Runtime_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/event_family_registry.json"
       },
       {
@@ -48070,18 +48086,25 @@
         "source_path": "Plans/storage-plan.md"
       },
       {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/storage_value_registry.json"
+      },
+      {
         "duplicates": [],
         "error": "event_authority_closure_source_set_mismatch",
-        "extra": [],
+        "extra": [
+          "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json"
+        ],
         "omitted": [
-          "Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json"
+          "Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json",
+          "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json"
         ],
         "reclassed": []
       },
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "c2ab2988e1257a16cdbf228d0ab1d30efaa7be178bee97bfc69f5e0610d4bef5"
+        "recomputed_sha256": "b6ef15e21d15d5d42f64cc890f86518cc1293dab930effa9a5a4820139a1a596"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48513,6 +48536,53 @@
       {
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "discovery.verified",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "goal.continuation_evaluated",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "goal.paused",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "goal.resumed",
         "non_pass": [
           "owner_doc",
           "producer",
@@ -49118,12 +49188,16 @@
         ]
       },
       {
-        "count": 2002,
+        "count": 2082,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
             "detail": "stale pin: Plans/storage-plan.md",
             "exact_token": "active_generation.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Goal_Runtime_System.md",
+            "exact_token": "affected_scope.scope_kind"
           },
           {
             "detail": "stale pin: Plans/event_family_registry.json",
@@ -49148,6 +49222,10 @@
           {
             "detail": "stale pin: Plans/Contracts_V0.md",
             "exact_token": "all_writers.v8"
+          },
+          {
+            "detail": "stale pin: Plans/Goal_Runtime_System.md",
+            "exact_token": "allowed_scope.write_allowed"
           },
           {
             "detail": "stale pin: Plans/Contracts_V0.md",
@@ -49192,15 +49270,19 @@
           {
             "detail": "stale pin: Plans/event_family_registry.json",
             "exact_token": "approval.timeout"
-          },
-          {
-            "detail": "stale pin: Plans/event_family_registry.json",
-            "exact_token": "artifacts.capture_provenance.inspected"
-          },
-          {
-            "detail": "stale pin: Plans/event_family_registry.json",
-            "exact_token": "artifacts.demonstration_video.created"
           }
+        ]
+      },
+      {
+        "added": [
+          "reports/event-authority-20261116/admission-merge-2/revisions/goal.continuation_evaluated.json"
+        ],
+        "changed": [
+          "reports/event-authority-20260911/admission-records/goal.continuation_evaluated.json"
+        ],
+        "error": "event_authority_closure_input_drift",
+        "removed": [
+          "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json"
         ]
       },
       {

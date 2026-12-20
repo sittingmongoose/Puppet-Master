@@ -2,7 +2,7 @@
   "$schema": "https://puppetmaster.local/schemas/event_family_registry/1.0.0/event_family_registry.schema.json",
   "schema_id": "pm.event_family_registry.v1",
   "schema_version": "2.0.0",
-  "registry_revision": "2026-12-19.1",
+  "registry_revision": "2026-12-19.2",
   "owner_doc": "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
   "unknown_event_disposition": "quarantine_without_checkpoint_advance",
   "families": [
@@ -10413,16 +10413,16 @@
     },
     {
       "family_id": "event-family-goal-continuation-evaluated",
-      "family_revision": "1.0.0",
+      "family_revision": "2.0.0",
       "event_type": "goal.continuation_evaluated",
       "scope_policy": "application_or_project",
       "semantic_owner_doc": "Plans/Goal_Runtime_System.md#GRS-1558",
       "payload_owner_doc": "Plans/Contracts_V0.md#CV-1558",
-      "payload_schema_id": "pm.event_payload.goal_continuation_evaluated.v1",
+      "payload_schema_id": "pm.event_payload.goal_continuation_evaluated.v2",
       "payload_schema_ref": {
-        "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json",
+        "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
         "json_pointer": "#/$defs/payload",
-        "schema_id": "pm.event_payload.goal_continuation_evaluated.v1"
+        "schema_id": "pm.event_payload.goal_continuation_evaluated.v2"
       },
       "legacy": {
         "aliases": [],
@@ -10447,7 +10447,8 @@
         "Plans/Contracts_V0.md#CV-1558",
         "Plans/storage-plan.md#SP-1558",
         "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json#/$defs/payload",
-        "reports/event-authority-20261105/W3H-self-grade.json"
+        "reports/event-authority-20261105/W3H-self-grade.json",
+        "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json#/$defs/payload"
       ],
       "retention_policy_ref": {
         "registry_schema_id": "pm.storage_value_registry.v2",
@@ -10457,11 +10458,11 @@
       "payload_versions": [
         {
           "scope_kind": "application",
-          "payload_schema_id": "pm.event_payload.goal_continuation_evaluated.application.v1",
+          "payload_schema_id": "pm.event_payload.goal_continuation_evaluated.application.v2",
           "payload_schema_ref": {
-            "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json",
+            "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
             "json_pointer": "#/$defs/payload",
-            "schema_id": "pm.event_payload.goal_continuation_evaluated.application.v1"
+            "schema_id": "pm.event_payload.goal_continuation_evaluated.application.v2"
           },
           "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
           "producer_admission": "requires_owner_adoption",
@@ -10476,11 +10477,11 @@
         },
         {
           "scope_kind": "project",
-          "payload_schema_id": "pm.event_payload.goal_continuation_evaluated.v1",
+          "payload_schema_id": "pm.event_payload.goal_continuation_evaluated.v2",
           "payload_schema_ref": {
-            "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json",
+            "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
             "json_pointer": "#/$defs/payload",
-            "schema_id": "pm.event_payload.goal_continuation_evaluated.v1"
+            "schema_id": "pm.event_payload.goal_continuation_evaluated.v2"
           },
           "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
           "producer_admission": "requires_owner_adoption",

@@ -64882,3 +64882,40 @@ preserved_exact_tokens:
 negative_constraints:
 - No live adoption or seal.
 ```
+### DL-2624: Event Authority revises goal.continuation_evaluated
+
+```yaml
+plan_unit_id: DL-2624
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: Jared on E21-6 and E21-7, including related editions, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). F1-24 preserves the DL-619 payload and publication readers. Under GRS-1558 an application evaluation may have no chat. Project scope still requires a thread, both scopes require a Server, and continuing still requires an eligible thread. goal.continuation_evaluated moves from 1.0.0 to 2.0.0. Registry 2026-12-19.1 (f1393611d799ee0b64334fe8433fae2a0d9416b86499a5413584af047a3413b5) becomes 2026-12-19.2 (3cb315d3b88a58b23c37565cf512c0ade7b3e78c54b7c20a413f0d64e0a3f73e). Canonical row SHA-256 changes from f4b892b81882347033a04683da072bb559208d5e8d6f8c5c66977d19646bce7b to f364216198fc2f19fdec0bc6b7853ba19b9255117ec5bd8719954171ac8e1d86. The 12/12 assessment is reports/event-authority-20261116/admission-merge-2/revisions/goal.continuation_evaluated.json (eb5410b1ff980595b7d3e160aeee7045ef440f74a46de05a23ed90958d90ebc1). Original DL-077 append for goal.continuation_evaluated remains 2026-11-15.99 (9b4af643fc268a075c2c351125b4bdf200e3c267b80ee3680ec2edab15f27755) to 2026-11-15.100 (3dec1a658cbfd91c56f3e205aa36021b867bd045def0842d3bdb4761bd528a81). The registry retains 518 families. DL-078 checkpoint pins and the legacy golden track the draft. Each landing requires its own gates, review and checkpoint. Native execution remains NOT_RUN. No producer adoption, live switch or governance seal is granted.
+gui_related: false
+gui_classification_reason: Persisted record contract only.
+depends_on:
+- DL-078
+- DL-400
+unblocks: []
+acceptance_criteria:
+- Each selected row matches its assessment and every historical reader retains its original contract.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm-implementation-readiness.py validate
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/event_family_registry.json
+- scripts/pm_pnc019_currentness.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- reports/event-authority-20261116/admission-merge-2/DL-2624-revision-input.json SHA-256 6e9d197a06b03861e311429a00f538f2325d10841c65db36141c4f0349c078b3
+preserved_exact_tokens:
+- goal.continuation_evaluated
+- 2026-12-19.2
+negative_constraints:
+- No live adoption or seal.
+```

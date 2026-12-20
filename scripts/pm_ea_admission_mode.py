@@ -322,6 +322,36 @@ def registry_history_problem(record: dict, registry: dict, index: int, root: Pat
     return None
 
 
+def _edition_predecessor(root, registry, record, row):
+    event = row["event_type"]
+    depth = record["depth_assessment"]
+    paths = revision_records(event, root)
+    if paths != [depth["path"]]:
+        raise ValueError("missing or ambiguous edition assessment")
+    revision = json.loads((root / paths[0]).read_text(encoding="utf-8"))
+    manifest = revision["manifest"]
+    result = revision_verdict(event, root=root, registry=registry, successor_row=row,
+                              predecessor=revision["before_row"])
+    if result["mode"] != "revised":
+        raise ValueError(result.get("code", "unproved revision"))
+    if (manifest != record["edition_manifest"] or result["decision_ref"] != record["decision_ref"]
+            or result["record_sha256"] != depth["sha256"]):
+        raise ValueError("edition pins differ from admission")
+    entries = json.loads((root / manifest["path"]).read_text(encoding="utf-8"))["revisions"]
+    item = next(entry for entry in entries if entry["event_type"] == event)
+    original = item["predecessor_admission"]
+    if canonical_sha256(original) != item["predecessor_admission_canonical_sha256"]:
+        raise ValueError("predecessor admission digest differs")
+    expected = dict(original, **{k: record[k] for k in ("decision_ref", "decision_section_sha256",
+                    "registry_row_sha256", "depth_assessment", "edition_manifest")})
+    if record != expected or original["event_type"] != event:
+        raise ValueError("edition changed original admission fields")
+    problems = frozen_module(root).admission_record_problems(original, result["before_row"])
+    if problems:
+        raise ValueError("incomplete predecessor admission: " + str(problems))
+    return original
+
+
 def verdict(event_type: str, *, root: Path = ROOT, registry: dict | None = None, prepared_row: dict | None = None) -> dict:
     """The admission verdict of one family (see the module docstring for the ten steps and their codes)."""
     root = Path(root)
@@ -377,9 +407,17 @@ def verdict(event_type: str, *, root: Path = ROOT, registry: dict | None = None,
     if prepared_row is not None and canonical_sha256(prepared_row) != row_sha:
         return _refused(event_type, "registry_row_differs_from_prepared_row",
                         {"prepared": canonical_sha256(prepared_row), "pinned": row_sha})
-    if record.get("postfix_correction"):
+    original = record
+    depth = record.get("depth_assessment")
+    path = depth.get("path") if isinstance(depth, dict) else None
+    if "edition_manifest" in record or (isinstance(path, str) and Path(path).match(REVISION_DIR_GLOB + "/*.json")):
+        try:
+            original = _edition_predecessor(root, registry, record, row)
+        except (OSError, KeyError, AttributeError, TypeError, ValueError, StopIteration) as exc:
+            return _refused(event_type, "admission_record_incomplete", str(exc))
+    if original.get("postfix_correction"):
         from pm_ea_postfix_corrections import problem as correction_problem
-        correction_failure = correction_problem(record, root)
+        correction_failure = correction_problem(original, root)
         if correction_failure:
             return _refused(event_type, *correction_failure)
     # 6. Complete under the frozen seal check's own record predicate.
@@ -391,7 +429,7 @@ def verdict(event_type: str, *, root: Path = ROOT, registry: dict | None = None,
     if problems:
         return _refused(event_type, "admission_record_incomplete", problems)
     # 7 and 8. Both registry pins are this registry's own history.
-    problem = registry_history_problem(record, registry, index, root)
+    problem = registry_history_problem(original, registry, index, root)
     if problem is not None:
         return _refused(event_type, *problem)
     # 9. The decision entry pins this admission.
@@ -503,6 +541,13 @@ def inputs(event_types, root: Path = ROOT) -> list[str]:
             continue
         if isinstance(manifest, dict) and isinstance(manifest.get("path"), str):
             paths.add(manifest["path"])
+            try:
+                items = json.loads((root / manifest["path"]).read_text(encoding="utf-8"))["revisions"]
+                for item in items:
+                    if "predecessor_admission" in item:
+                        paths.add(item["predecessor_admission"]["depth_assessment"]["path"])
+            except (OSError, ValueError, TypeError, KeyError):
+                continue
     for et in event_types:
         path = root / RECORD_DIR / (et + ".json")
         if not path.is_file():

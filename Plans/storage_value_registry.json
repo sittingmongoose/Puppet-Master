@@ -272919,8 +272919,8 @@
       "tier": "later_gui_or_feature_projection",
       "key_shape": "ea_w3h_goal_continuation_evaluated.v1:{hex(storage_instance_id)}:{hex(scope_partition)}:{hex(owner_operation_id)}",
       "compatibility_key_shapes": [],
-      "value_schema_id": "pm.storage_value.w3h.goal_continuation_evaluated.publication.v1",
-      "value_schema_ref": "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json#/$defs/publication",
+      "value_schema_id": "pm.storage_value.w3h.goal_continuation_evaluated.publication.v2",
+      "value_schema_ref": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json#/$defs/publication",
       "owner_doc": "Plans/storage-plan.md#SP-1558",
       "producer": [
         "storage.w3h.goal_continuation_evaluated.append.v1@1.0.0"
@@ -272929,7 +272929,7 @@
         "storage.w3h.goal_continuation_evaluated.recovery_read.v1@1.0.0",
         "original Storage coherent backup/restore owner"
       ],
-      "schema_version": "1.0.0",
+      "schema_version": "2.0.0",
       "encoding": "messagepack_canonical",
       "required_fields": [
         "schema_id",
@@ -272951,7 +272951,7 @@
         "full_value_commitment"
       ],
       "replay_behavior": "SP-1558: resolve only the exact authentic original source/event/full-value receipt; same scoped identity/digest returns first result, different digest conflicts; no source effect, timer or command is replayed.",
-      "migration": "No alias or backfill; only authentic original source issuance can enroll custody. Unknown editions fail closed.",
+      "migration": "Select publication 1.0.0 at Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json#/$defs/publication for v1 only. Preserve its original bytes and key. No alias or backfill; only authentic original source issuance can enroll custody. Unknown editions fail closed.",
       "retention_compaction": "SP-1558: canonical non-rebuildable original publication custody under RP-GOAL-THREAD-LIFETIME@1.0.0 (Card 1 G29), exactly the event lifetime and owner deletion visibility. Pending effects/results, unresolved append/acknowledgement, receipt/recovery/live-reference/legal-hold/backup dependencies fence cleanup. Only eligible settled closure may be removed; never disposable-index eviction/rebuild or body reconstruction. Event plus journal are one logical audit fact with no count cap; SP-286 receipt lifetime remains independently authoritative.",
       "retention_policy_ref": "RP-GOAL-THREAD-LIFETIME",
       "redaction_no_secret_rule": "Content-free exact original source/result refs and frozen event only. No secret/body copies; SP-337 externalizes body above 16 KiB; measure full journal and refuse oversize before source effects.",
@@ -272975,10 +272975,10 @@
         ],
         "properties": {
           "schema_id": {
-            "const": "pm.storage_value.w3h.goal_continuation_evaluated.publication.v1"
+            "const": "pm.storage_value.w3h.goal_continuation_evaluated.publication.v2"
           },
           "schema_version": {
-            "const": "1.0.0"
+            "const": "2.0.0"
           },
           "storage_instance_id": {
             "type": "string",
@@ -273030,7 +273030,7 @@
             ]
           },
           "prepared_event": {
-            "$ref": "https://puppetmaster.local/schemas/event_payloads/w3h/goal_continuation_evaluated/1.0.0/schema.json#/$defs/prepared_event"
+            "$ref": "https://puppetmaster.local/schemas/event_payloads/w3h/goal_continuation_evaluated/2.0.0/schema.json#/$defs/prepared_event"
           },
           "first_append_receipt": {
             "anyOf": [
