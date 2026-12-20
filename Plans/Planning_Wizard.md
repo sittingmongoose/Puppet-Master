@@ -6437,7 +6437,7 @@ ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Auto
 
 On the evening of 2026-12-02, Jared set the order of the last review for big work in his agent process and added "And I want to make sure nits dont block us." He then chose that the plans the Planning Wizard writes for users carry the same order, by roles, and wrote "The user can specify what models review for these rounds." On 2026-12-04 he chose on card WF21 that the reviewer that finds a lot reads big work once and a different reviewer confirms that its findings were fixed. On 2026-12-16 he limited the review of each piece of work to three rounds in all, across every version and fix, and on 2026-12-19 he dropped the requirement for any one reviewing model. Plans/Decision_Log.md#DL-2616 records his words. This unit adds that order, within his limit, to the verification the plan records under DL-2615. The only earlier change is that the replay of PWIZ-125 and PG-062 no longer runs for a fresh start of the final review, since the final review never starts over.
 
-### PWIZ-129 - The Review Of A Big Feature: Three Rounds In All, With One Wide Read And Two Verdict Reviewers
+### PWIZ-129 - Review Limits And The Order Of A Feature Review
 
 ```yaml
 plan_unit_id: PWIZ-129
@@ -6445,20 +6445,45 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  For a big feature, the plan records the order of its review by roles, never by model. A feature is big when its
-  journey under PWIZ-114 crosses more than one compiled unit of work, or when it crosses a contract that PWIZ-111
-  records as risky. Every other feature keeps its units' own reviews and the Auditor's ordinary loop, within the same
-  limit of three review rounds in all that Plans/Models_System.md#MS-110 sets for that loop.
+  This unit owns the review limits of every feature the user asks PM to build, big or small, and
+  Plans/Models_System.md#MS-110 and the build surfaces refer to it. Each feature gets at most three review rounds in
+  all, counted for the feature the user asked for from its first build until it is accepted. Every substantive read
+  that judges the work counts: the reads of its units, each Auditor audit and re-audit under MS-110, the wide read,
+  the better-way read, each confirmation of a fix and the final review. A judgment of the work's merits is a review
+  read whatever it is called, even when it is run or named as QA or a test. A fix, a successor version of the plan, a
+  rebuilt approach, a new name or a new build of the same feature keeps the count and never starts it again. Reads
+  share a round only when the plan declares them together as one panel before any of them reports, each on work that
+  does not change while the panel reads it. A reader added after findings, or a read of changed work, uses the next
+  round. The builders' own checks, reruns of deterministic tests, QA and test runs that only run checks already
+  defined, the research done before a build, and the replay of PWIZ-125 are not review rounds and keep their own
+  scopes. Three is a ceiling, not a target: review stops as soon as its required reads pass, and no rule, stand-in or
+  shortage of models adds a round. A stricter limit stays exactly as it is and stops review sooner, such as the
+  bounded seal acceptance of PWIZ-028 or the bounds Plans/Decision_Policy.md gives the Auditor's requirements loop
+  over the project pack.
 
-  A big feature gets at most three review rounds in all, counted for the feature the user asked for from its first
-  build until it is accepted. Every read that judges the work counts: the reads of its units, the wide read, the
-  better-way read, each confirmation of a fix and the final review. A fix, a successor version of the plan, a rebuilt
-  approach, a new name or a new build of the same feature keeps the count and never starts it again. Reads share a
-  round only when the plan declares them together as one panel before any of them reports, each on work that does not
-  change while the panel reads it. A reader added after findings, or a read of changed work, uses the next round. The
-  builders' own checks, reruns of deterministic tests and the replay of PWIZ-125 are not review rounds. Three is a
-  ceiling, not a target: the order stops as soon as its required reads pass, and no rule, stand-in or shortage of
-  models adds a round.
+  A feature is big when its journey under PWIZ-114 crosses more than one compiled unit of work, or when it crosses a
+  contract that PWIZ-111 records as risky. Every other feature is small. A small feature's review starts with one
+  lower-cost independent read: a single reader that built none of the work, chosen through the existing model
+  selection of Checking finished work under MS-110 and run at its configured effort, never a panel. That read is the
+  Auditor's first audit. When it is clean, the review stops there. When it shows a finding that matters, the builders
+  repair it and a re-audit in the next round confirms the fix, within the three rounds. This adds no setting, changes
+  no user override and sets no default.
+
+  When the last round a feature may use leaves a finding that matters open, review is over for that feature: no read
+  repeats and no reader is added. The Overseer leads the diagnosis from the evidence already captured, which is
+  routing under MS-110 and not a review read, and records that evidence. It gives the work back to its author for one
+  bounded repair: replacing the tangled layer at its owner, fixing a single shown defect, or retrying a sound
+  implementation with a stated testable hypothesis and a measurable stop, and it records the repair and its stop. When
+  the diagnosis does not show the cause, no repair is tried and the work stays held. The author reruns the
+  deterministic checks and any replay PWIZ-125 requires, but no reader reads that repair, and the fix and its checks
+  never sign the feature off. The feature keeps its findings, evidence, status, unresolved blockers and required
+  approvals and is reported blocked under PWIZ-128 with its open findings, the Overseer's evidence, any repair made
+  after the last round with its check results, and the missing verdict. It is never reported done or passed by
+  default. Only a reviewer's pass is limited this way: the user's own decision to accept the feature with findings
+  open ends the review, and the feature's summary records that decision in the user's words and lists each open
+  finding.
+
+  For a big feature, the plan records the order of its review by roles, never by model.
 
   A finding matters when it shows a wrong result, a crash, lost work, a security hole, a decision of the user's
   broken, the feature unfinished, or the feature or its look made worse. Only a finding that is shown under PWIZ-126
@@ -6507,12 +6532,7 @@ canonical_text: >-
   Round three is the last. No round starts after it: no fresh start of the final review, no repeat of any read, no
   review of a redesign and no reader added after its findings. If every finding still open needs made-up or impossible
   input, the feature passes and each finding is recorded with its reason. If a finding that matters is still open,
-  every finding stays recorded. Its author may fix it and rerun the deterministic checks and any replay PWIZ-125
-  requires, but no reader reads that fix, and the fix and its checks never sign the feature off. The feature is
-  reported blocked under PWIZ-128 with its open findings, any fixes made after round three with their check results,
-  and the missing verdict. It is never reported done or passed by default. Only a reviewer's pass is limited this way:
-  the user's own decision to accept the feature with findings open ends the review, and the feature's summary records
-  that decision in the user's words and lists each open finding.
+  every finding stays recorded and the feature is held as a failed last round, as set out above.
 
   A feature that crosses a risky contract under PWIZ-111 waits for the user's yes to the final review's result only
   where the user has turned on an approval of Plans/human-in-the-loop.md that covers it, and it waits at that
@@ -6552,7 +6572,10 @@ depends_on: [DL-2616, PWIZ-111, PWIZ-114, PWIZ-115, PWIZ-123, PWIZ-125, PWIZ-126
 unblocks: []
 acceptance_criteria:
   - "For each feature whose journey crosses more than one compiled unit or that crosses a risky contract under PWIZ-111, the plan records at most three review rounds: round one, the units' own reads declared before the build as one panel; round two, after any PWIZ-125 replay the feature needs, the wide reader's single read with the better-way reader once beside it and the confirmer for any fix from round one; and round three, the final review by two verdict reviewers that gives the verdict, with the confirmer for any fix still due for confirmation."
-  - "A feature that is not big keeps its units' own reviews and the Auditor's ordinary loop. Their reads, Auditor re-audits included, stop at three review rounds in all under MS-110, and running out of rounds never certifies the feature."
+  - "A small feature's review starts with one lower-cost independent read through the existing selection of Checking finished work at its configured effort, never a panel, and stops at once when that read is clean. Its reads, Auditor re-audits included, stop at three review rounds in all under this unit, and running out of rounds never certifies the feature. No setting, user override or default is added."
+  - "PWIZ-129 is the one owner of the review limits of every feature. MS-110 and F3-396 refer to it and state no limit of their own."
+  - "When the last round a feature may use fails, no reader is added. The Overseer diagnoses from the captured evidence and records it; the author makes one bounded repair, the tangled layer replaced at its owner, a single shown defect fixed, or a sound retry with a testable hypothesis and a measurable stop, that only deterministic checks follow; a cause that is not shown stays held, reported blocked under PWIZ-128."
+  - "A judgment of the work's merits counts as a review read even when it is called QA or a test. Deterministic reruns, QA and test runs of defined checks and pre-build research keep their own scopes. PWIZ-028 and the requirements loop of Plans/Decision_Policy.md keep their stricter bounds unchanged."
   - "The verification section records the order with Stage 4 of PWIZ-123. The gate refuses a review that misses a required part, runs the parts out of order or runs a review round after the third."
   - "Every read that judges the feature counts toward the three rounds, including the units' reads, the wide read, the better-way read and every confirmation. Reads share a round only when the plan declared them together as one panel before any of them reported; a reader added after findings, or a read of changed work, uses the next round. The builders' checks, deterministic reruns and the PWIZ-125 replay use no round."
   - "A fix, a successor plan version, a rebuilt approach, a new name or a new build of the same feature keeps the feature's round count. No stand-in, fresh session or shortage of models adds a round."
@@ -6585,6 +6608,8 @@ source_lineage:
   - "pm-mail 1219195932-2ef1 (codex-worknode-synthesis, 2026-12-19): Jared's words dropping the Sol review requirement, 19:58Z"
   - "/mnt/Cursor/Agent-Guides/review-rounds.md, the shared rule for the limit of 2026-12-16 and the removal of 2026-12-19; SHA-256 59c07ecd4463424a8a10eac4421d0e7f269917a118e7dad453dc02e6c585845e"
   - "pm-mail 1219231201-67fb (codex-worknode-synthesis, 2026-12-19, D863): users' plans follow the three-round limit and the fresh start of the final review is withdrawn"
+  - "pm-mail 1220063031-091c (codex-worknode-synthesis, 2026-12-20, D1070): every feature of a user's build shares the ceiling under one owner; small work starts with one lower-cost independent read; a failed final goes to diagnosis, never an extra reader"
+  - "T3 message from codex-worknode-synthesis (2026-12-20, D1071): the Overseer leads that diagnosis and records the evidence, the repair and a measurable stop; the first read uses existing selection and configured effort; heading Review limits and the order of a feature review"
 preserved_exact_tokens:
   - "wide reader"
   - "better-way reader"
@@ -6599,6 +6624,9 @@ negative_constraints:
   - Do not assign the model chosen as wide reader to the confirmer's seat or either verdict seat, even as a stand-in.
   - Do not let a finding already listed as not blocking, or a suggestion of the better-way reader, block a later round.
   - Do not make a risky feature wait for a person while the user's approvals are off.
+  - Do not add a reader, a read or a round after the last round a feature may use, even to diagnose a failure.
+  - Do not add a model setting, change a user override or set a default for the first read of a small feature.
+  - Do not treat a judgment of the work's merits as QA or a test to keep it out of the count.
 owner_hints: [Plans/Planning_Wizard.md, Plans/Models_System.md, Plans/Settings_System.md, Plans/Progression_Gates.md, Plans/human-in-the-loop.md]
 ```
 

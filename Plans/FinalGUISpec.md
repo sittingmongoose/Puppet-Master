@@ -28147,6 +28147,7 @@ gui_related: true
 gui_classification_reason: This unit defines visible Settings labels and help text for model routing.
 depends_on:
 - MS-110
+- PWIZ-129
 - ACD-438
 unblocks:
 - OP-023
