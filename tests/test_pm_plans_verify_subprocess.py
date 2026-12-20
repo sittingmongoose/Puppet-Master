@@ -1151,3 +1151,294 @@ class AuditClosureCompleteExportTests(unittest.TestCase):
                     check=True,
                 )
                 self.assertIn("landing_closure_export_v1", proc.stdout)
+
+
+class ValidatorCompletionAndPreflightTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        completion_path = ROOT / "scripts/pm_validator_completion.py"
+        spec = importlib.util.spec_from_file_location("pm_validator_completion_test", completion_path)
+        assert spec is not None and spec.loader is not None
+        self.completion = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.completion)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_late_signal_after_valid_json_report_is_always_killed(self) -> None:
+        stub = self.tmp / "late_signal_subcheck.py"
+        write_stub_validator(
+            stub,
+            "import json, os, signal, sys\n"
+            "path = sys.argv[sys.argv.index('--report') + 1]\n"
+            "with open(path, 'w', encoding='utf-8') as handle:\n"
+            "    json.dump({'check': 'json-syntax', 'status': 'pass', 'failures': []}, handle)\n"
+            "os.kill(os.getpid(), signal.SIGTERM)\n",
+        )
+        import argparse
+
+        with mock.patch.object(pm_plans_verify.sys, "executable", str(stub)):
+            report = pm_plans_verify._run_subprocess_check(
+                "json_syntax",
+                argparse.Namespace(),
+                timeout_seconds=10,
+            )
+        self.assertEqual(report["status"], "fail")
+        self.assertEqual(len(report["failures"]), 1)
+        self.assertEqual(report["failures"][0]["error"], "validator_killed_by_signal")
+        self.assertEqual(report["failures"][0]["signal"], int(signal.SIGTERM))
+        self.assertEqual(report["failures"][0]["signal_name"], "SIGTERM")
+
+    def test_all_validator_wrappers_reject_late_signal_after_valid_json(self) -> None:
+        import argparse
+
+        def killed(payload: dict) -> subprocess.CompletedProcess:
+            return subprocess.CompletedProcess(
+                args=["python3", "validator.py"],
+                returncode=-int(signal.SIGTERM),
+                stdout=json.dumps(payload),
+                stderr="",
+            )
+
+        with mock.patch.object(
+            pm_plans_verify,
+            "run_validator_subprocess",
+            return_value=(killed({"status": "pass", "failures": []}), None),
+        ):
+            for name, fn, ns in (
+                ("pm7", pm_plans_verify.cmd_validate_pm7_gui_fixtures, argparse.Namespace(subcheck_timeout_seconds=10)),
+                ("gui", pm_plans_verify.cmd_validate_gui_asset_policy, argparse.Namespace(subcheck_timeout_seconds=10)),
+                ("wn", pm_plans_verify.cmd_validate_working_notebook_contracts, argparse.Namespace(subcheck_timeout_seconds=10)),
+            ):
+                with self.subTest(wrapper=name):
+                    report = fn(ns)
+                    self.assertEqual(report["status"], "fail")
+                    self.assertEqual(report["failures"][0]["error"], "validator_killed_by_signal")
+
+        with mock.patch.object(
+            pm_plans_verify,
+            "run_validator_subprocess",
+            return_value=(killed({"valid": True, "failures": []}), None),
+        ):
+            report = pm_plans_verify.cmd_validate_touch_closure(argparse.Namespace(subcheck_timeout_seconds=10))
+            self.assertEqual(report["status"], "fail")
+            self.assertEqual(report["failures"][0]["error"], "validator_killed_by_signal")
+
+        with mock.patch.object(
+            pm_plans_verify,
+            "run_validator_subprocess",
+            return_value=(killed({"status": "pass", "errors": [], "warnings": []}), None),
+        ):
+            report = pm_plans_verify.cmd_validate_audit_closure(
+                argparse.Namespace(
+                    registry="Plans/.audits/_semantic_closure_registry.jsonl",
+                    subcheck_timeout_seconds=10,
+                )
+            )
+            self.assertEqual(report["status"], "fail")
+            self.assertEqual(report["failures"][0]["error"], "validator_killed_by_signal")
+
+        def shard_write_then_kill(name, argv, **_kwargs):
+            report_path = Path(argv[argv.index("--report") + 1])
+            report_path.write_text(json.dumps({"check": "check-shards", "status": "pass", "failures": []}), encoding="utf-8")
+            return killed({"check": "check-shards", "status": "pass", "failures": []}), None
+
+        with mock.patch.object(pm_plans_verify, "run_validator_subprocess", side_effect=shard_write_then_kill):
+            report = pm_plans_verify.cmd_check_shards(argparse.Namespace(report=None, subcheck_timeout_seconds=10))
+            self.assertEqual(report["status"], "fail")
+            self.assertEqual(report["failures"][0]["error"], "validator_killed_by_signal")
+
+        ledger_root = self.tmp / "Plans/ledgers/v2/pldg-sample"
+        ledger_root.mkdir(parents=True)
+        with (
+            mock.patch.object(pm_plans_verify, "PLANS", self.tmp / "Plans"),
+            mock.patch.object(pm_plans_verify, "ROOT", self.tmp),
+            mock.patch.object(
+                pm_plans_verify,
+                "run_validator_subprocess",
+                return_value=(killed({"status": "pass", "errors": [], "warnings": []}), None),
+            ),
+        ):
+            report = pm_plans_verify.cmd_validate_bootstrap_ledgers(
+                argparse.Namespace(ledger_id=["pldg-sample"], timeout_seconds=10)
+            )
+            self.assertEqual(report["status"], "fail")
+            self.assertEqual(report["failures"][0]["error"], "validator_killed_by_signal")
+
+    def test_working_notebook_handles_pass_and_unexpected_error(self) -> None:
+        import argparse
+
+        ok_proc = subprocess.CompletedProcess(
+            args=["python3"],
+            returncode=0,
+            stdout=json.dumps({"status": "pass", "checks": [{"name": "a", "status": "pass"}]}),
+            stderr="",
+        )
+        with mock.patch.object(pm_plans_verify, "run_validator_subprocess", return_value=(ok_proc, None)):
+            report = pm_plans_verify.cmd_validate_working_notebook_contracts(
+                argparse.Namespace(subcheck_timeout_seconds=10)
+            )
+        self.assertEqual(report["status"], "pass")
+        self.assertEqual(report["failures"], [])
+
+        crash_proc = subprocess.CompletedProcess(
+            args=["python3"],
+            returncode=1,
+            stdout=json.dumps({"status": "fail", "unexpected_error": "ModuleNotFoundError('blake3')"}),
+            stderr="",
+        )
+        with mock.patch.object(pm_plans_verify, "run_validator_subprocess", return_value=(crash_proc, None)):
+            report = pm_plans_verify.cmd_validate_working_notebook_contracts(
+                argparse.Namespace(subcheck_timeout_seconds=10)
+            )
+        self.assertEqual(report["status"], "fail")
+        self.assertEqual(report["failures"][0]["error"], "validator_exception")
+
+    def test_completion_owner_rejects_nonzero_pass_and_incomplete_reports(self) -> None:
+        ok, report = self.completion.evaluate_validator_result(
+            "demo",
+            2,
+            json.dumps({"status": "pass", "failures": []}),
+            "",
+        )
+        self.assertFalse(ok)
+        self.assertEqual(report["failures"][0]["error"], "validator_failed_without_reported_failures")
+
+        ok, report = self.completion.evaluate_validator_result(
+            "demo",
+            0,
+            json.dumps({"status": "pass", "failures": [{"error": "unexpected"}]}),
+            "",
+        )
+        self.assertFalse(ok)
+        self.assertEqual(report["failures"][0]["error"], "validator_report_incomplete")
+
+        ok, report = self.completion.evaluate_validator_result(
+            "demo",
+            0,
+            json.dumps(["not", "an", "object"]),
+            "",
+        )
+        self.assertFalse(ok)
+        self.assertEqual(report["failures"][0]["error"], "validator_report_incomplete")
+
+        ok, report = self.completion.evaluate_validator_result(
+            "demo",
+            0,
+            json.dumps({"status": "pass", "failures": []}),
+            "",
+        )
+        self.assertTrue(ok)
+        self.assertEqual(report["status"], "pass")
+
+    def test_crash_failure_kind_classifies_crashes_and_excludes_infrastructure(self) -> None:
+        self.assertEqual(
+            self.completion.crash_failure_kind(
+                {"check": "crashed", "section": "frozen_graphs", "detail": "ModuleNotFoundError: blake3"}
+            ),
+            "subcheck_crashed",
+        )
+        self.assertEqual(
+            self.completion.crash_failure_kind({"code": "validator_exception", "detail": "boom"}),
+            "validator_exception",
+        )
+        self.assertEqual(
+            self.completion.crash_failure_kind({"error": "missing_foo_validator_unavailable"}),
+            "missing_foo_validator_unavailable",
+        )
+        self.assertIsNone(self.completion.crash_failure_kind({"error": "subprocess_timeout"}))
+        self.assertIsNone(self.completion.crash_failure_kind({"error": "validator_killed_by_signal"}))
+        self.assertIsNone(self.completion.crash_failure_kind({"error": "stale_hash", "path": "Plans/A.md"}))
+
+    def test_pep440_specifier_matching_and_declared_dependency_preflight(self) -> None:
+        self.assertTrue(self.completion.version_matches_specifier("1.0.11", ">=1.0"))
+        self.assertTrue(self.completion.version_matches_specifier("0.1.4", "==0.1.4"))
+        self.assertFalse(self.completion.version_matches_specifier("0.1.3", "==0.1.4"))
+        self.assertFalse(self.completion.version_matches_specifier("4.17.9", ">=4.18"))
+        self.assertTrue(self.completion.version_matches_specifier("1.2.4", "~=1.2"))
+        self.assertFalse(self.completion.version_matches_specifier("2.0.0", "~=1.2"))
+        self.assertTrue(self.completion.version_matches_specifier("4.19.2", "==4.19.*"))
+        self.assertFalse(self.completion.version_matches_specifier("1.0.0rc1", ">=1.0"))
+
+        live = self.completion.check_declared_dependencies(ROOT)
+        self.assertTrue(live["ok"], live)
+        for pkg in ("blake3", "jsonschema", "msgpack", "rfc8785"):
+            self.assertEqual(live["packages"][pkg]["status"], "ok")
+            self.assertTrue(live["packages"][pkg]["installed"])
+
+        import importlib.metadata
+
+        def missing_blake3(name: str) -> str:
+            if name == "blake3":
+                raise importlib.metadata.PackageNotFoundError(name)
+            return {"jsonschema": "4.19.2", "msgpack": "1.2.4", "rfc8785": "0.1.3"}[name]
+
+        bad = self.completion.check_declared_dependencies(ROOT, version_lookup=missing_blake3)
+        self.assertFalse(bad["ok"])
+        self.assertEqual([row["package"] for row in bad["missing"]], ["blake3"])
+        self.assertEqual([row["package"] for row in bad["mismatched"]], ["rfc8785"])
+        refusal = self.completion.format_dependency_refusal(bad)
+        self.assertIn("blake3>=1.0", refusal)
+        self.assertIn("rfc8785 0.1.3", refusal)
+
+        broken_root = self.tmp / "broken_reqs"
+        (broken_root / "scripts").mkdir(parents=True)
+        (broken_root / "scripts/requirements-executor-events.txt").write_text("-r other.txt\n", encoding="utf-8")
+        malformed = self.completion.check_declared_dependencies(broken_root, fallback_dir=ROOT / "scripts")
+        self.assertFalse(malformed["ok"])
+        self.assertIn("unsupported requirement syntax", malformed["error"])
+
+    def test_run_gates_and_audit_governance_fail_before_subchecks_on_missing_dep(self) -> None:
+        import argparse
+
+        failed_preflight = {
+            "ok": False,
+            "requirements_file": "scripts/requirements-executor-events.txt",
+            "requirements_sha256": "0" * 64,
+            "python": "3.14.0",
+            "packages": {"blake3": {"specifier": ">=1.0", "installed": None, "status": "missing"}},
+            "missing": [{"package": "blake3", "specifier": ">=1.0"}],
+            "mismatched": [],
+            "error": None,
+        }
+        for fn in (pm_plans_verify.cmd_run_gates, pm_plans_verify.cmd_audit_governance):
+            with (
+                self.subTest(fn=fn.__name__),
+                mock.patch.object(pm_plans_verify, "check_declared_dependencies", return_value=failed_preflight),
+                mock.patch.object(pm_plans_verify, "run_aggregate_checks", side_effect=AssertionError("must not run")),
+            ):
+                report = fn(argparse.Namespace(quiet_progress=True, subcheck_timeout_seconds=10, jobs=1))
+                self.assertEqual(report["status"], "fail")
+                self.assertEqual(report["failures"][0]["failures"][0]["error"], "dependency_preflight_failed")
+
+    def test_datetime_inventory_loader_preflight_checks_modules_and_generators(self) -> None:
+        live = self.completion.check_datetime_inventory_preflight(ROOT)
+        self.assertTrue(live["ok"], live)
+        self.assertEqual(live["modules"]["yaml"]["status"], "ok")
+        self.assertEqual(live["modules"]["markdown_it"]["status"], "ok")
+        self.assertEqual(live["generators"]["pm_plan_index"]["status"], "ok")
+        self.assertEqual(live["generators"]["pm_shard_plans"]["status"], "ok")
+
+        def missing_yaml(name: str):
+            if name == "yaml":
+                raise ModuleNotFoundError("No module named 'yaml'")
+            return __import__(name)
+
+        bad_mod = self.completion.check_datetime_inventory_preflight(ROOT, import_module=missing_yaml)
+        self.assertFalse(bad_mod["ok"])
+        self.assertEqual(bad_mod["modules"]["yaml"]["status"], "error")
+        self.assertIn("PyYAML", self.completion.format_datetime_preflight_refusal(bad_mod))
+
+        bad_gen_root = self.tmp / "bad_gen"
+        (bad_gen_root / "scripts").mkdir(parents=True)
+        (bad_gen_root / "scripts/pm-plan-index.py").write_text("x = 1\n", encoding="utf-8")
+        (bad_gen_root / "scripts/pm-shard-plans.py").write_text(
+            "def split_markdown(*a, **k): return []\n"
+            "def extract_shard_body_bytes(*a, **k): return b''\n",
+            encoding="utf-8",
+        )
+        bad_gen = self.completion.check_datetime_inventory_preflight(bad_gen_root)
+        self.assertFalse(bad_gen["ok"])
+        self.assertEqual(bad_gen["generators"]["pm_plan_index"]["status"], "error")
+        self.assertIn("cached_plan_doc", bad_gen["generators"]["pm_plan_index"]["detail"])

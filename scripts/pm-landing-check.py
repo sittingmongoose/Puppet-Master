@@ -249,6 +249,36 @@ READINESS_SUBCHECKS = {
 }
 
 CHECKS = ("run-gates", "audit-governance", "plan-migration-validate")
+DATETIME_INVENTORY_CHECK = "datetime-inventory"
+DATETIME_INVENTORY_REL = "Plans/event_datetime_inventory.json"
+DATETIME_EXCLUSIONS_REL = "scripts/pm_event_datetime_exclusions.json"
+DATETIME_INVENTORY_SCHEMA_REL = "scripts/pm_event_datetime_inventory.schema.json"
+DATETIME_INVENTORY_SCRIPT = "scripts/pm_event_datetime_inventory.py"
+DATETIME_CONTROL_PATHS = frozenset({
+    DATETIME_INVENTORY_REL,
+    DATETIME_EXCLUSIONS_REL,
+    DATETIME_INVENTORY_SCHEMA_REL,
+})
+
+_COMPLETION_OWNER: Any = None
+
+
+def _completion_owner() -> Any:
+    global _COMPLETION_OWNER
+    if _COMPLETION_OWNER is None:
+        path = Path(__file__).resolve().with_name("pm_validator_completion.py")
+        spec = importlib.util.spec_from_file_location("pm_validator_completion_owner", path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("scripts/pm_validator_completion.py cannot be loaded")
+        module = importlib.util.module_from_spec(spec)
+        saved_bytecode = sys.dont_write_bytecode
+        sys.dont_write_bytecode = True
+        try:
+            spec.loader.exec_module(module)
+        finally:
+            sys.dont_write_bytecode = saved_bytecode
+        _COMPLETION_OWNER = module
+    return _COMPLETION_OWNER
 
 # The exports brief of 2026-09-24: the commands whose report is a complete export of the rows the
 # aggregates count. Read in scripts/pm-plans-verify.py at bc1d99c11e: both aggregates re-invoke every
@@ -725,40 +755,185 @@ def run_check(name: str, root: Path, run_dir: str, timeout_seconds: int,
                 except BaseException:
                     proc.kill()
                     raise
-        payload = report_file.read_text(encoding="utf-8") if report_file and report_file.exists() else stdout
-        try:
-            report = json.loads(payload)
-        except Exception as exc:  # noqa: BLE001 - a check that cannot be parsed stops the landing.
+        ok, report = _completion_owner().evaluate_validator_result(
+            name,
+            returncode,
+            stdout,
+            stderr_tail,
+            report_path=report_file,
+            require_status=False,
+            require_items_list=False,
+        )
+        if not ok:
+            failures = report.get("failures") if isinstance(report, dict) else []
+            first = failures[0] if isinstance(failures, list) and failures and isinstance(failures[0], dict) else {}
+            error = first.get("error", "validator_failed")
+            detail = first.get("detail") or first.get("signal_name") or ""
+            suffix = f" ({detail})" if detail else ""
             raise RuntimeError(
-                f"{name}: could not read the check's JSON output ({exc}); "
+                f"{name}: check did not complete cleanly: {error}{suffix}; "
                 f"returncode={returncode}; stderr tail: {stderr_tail}"
-            ) from exc
-    if not isinstance(report, dict):
-        raise RuntimeError(f"{name}: the check's JSON output is not an object")
+            )
     return report
 
 
-# ------------------------------------------------------------------------------- normalizing keys
+def _parse_datetime_inventory_paths(raw_bytes: bytes, source_label: str) -> set[str]:
+    try:
+        doc = json.loads(raw_bytes.decode("utf-8"))
+    except (UnicodeError, ValueError) as exc:
+        raise RuntimeError(f"cannot read {source_label}: {exc}") from exc
+    nodes = doc.get("nodes") if isinstance(doc, dict) else None
+    if not isinstance(nodes, list):
+        raise RuntimeError(f"{source_label} has no nodes list")
+    paths: set[str] = set()
+    for row in nodes:
+        if isinstance(row, dict) and isinstance(row.get("path"), str) and row["path"]:
+            paths.add(row["path"])
+    return paths
 
 
-def aggregate_reports(runner, jobs: int) -> dict[str, dict[str, Any]]:
-    """Run each of CHECKS through `runner`, concurrently when `jobs` allows, and keep their reports.
+def datetime_inventory_paths(root: Path, base: str | None = None) -> set[str]:
+    paths: set[str] = set()
+    on_disk = root / DATETIME_INVENTORY_REL
+    if on_disk.exists() or on_disk.is_symlink():
+        try:
+            data = on_disk.read_bytes()
+        except OSError as exc:
+            raise RuntimeError(f"cannot read {DATETIME_INVENTORY_REL}: {exc}") from exc
+        paths.update(_parse_datetime_inventory_paths(data, DATETIME_INVENTORY_REL))
+    if base:
+        shown = subprocess.run(
+            ["git", "--no-optional-locks", "show", f"{base}:{DATETIME_INVENTORY_REL}"],
+            cwd=root,
+            capture_output=True,
+        )
+        if shown.returncode == 0:
+            paths.update(_parse_datetime_inventory_paths(shown.stdout, f"{base}:{DATETIME_INVENTORY_REL}"))
+    return paths
 
-    Every check gets its own temp directory and report path (`run_check`), so overlapping them
-    shares no file. The reports are returned under their names, and a check that could not be read
-    is raised in CHECKS order: the first unreadable check is still the one the serial loop named.
-    `jobs == 1` is the serial loop itself.
-    """
+
+def should_run_datetime_inventory(
+    root: Path,
+    touched: list[str],
+    base: str | None,
+    record_baseline: bool,
+) -> bool:
+    on_disk = root / DATETIME_INVENTORY_REL
+    has_inventory = on_disk.exists() or on_disk.is_symlink()
+    has_script = (root / DATETIME_INVENTORY_SCRIPT).is_file()
+    if record_baseline:
+        if not has_inventory:
+            return False
+        if not has_script:
+            raise RuntimeError(f"{DATETIME_INVENTORY_SCRIPT} is missing while {DATETIME_INVENTORY_REL} is present")
+        return True
+    if any(path in DATETIME_CONTROL_PATHS for path in touched):
+        if not has_script:
+            raise RuntimeError(f"{DATETIME_INVENTORY_SCRIPT} is missing while a datetime-inventoried path changed")
+        return True
+    inventory_paths = datetime_inventory_paths(root, base)
+    if not inventory_paths and not has_inventory:
+        return False
+    if not any(path in inventory_paths for path in touched):
+        return False
+    if not has_script:
+        raise RuntimeError(f"{DATETIME_INVENTORY_SCRIPT} is missing while a datetime-inventoried path changed")
+    return True
+
+
+def run_datetime_inventory(
+    root: Path,
+    timeout_seconds: int,
+    base_env: dict[str, str] | None = None,
+    slot_pool=None,
+) -> dict[str, Any]:
+    owner = _completion_owner()
+    dt_preflight = owner.check_datetime_inventory_preflight(root)
+    if not dt_preflight["ok"]:
+        return owner.default_report(
+            DATETIME_INVENTORY_CHECK,
+            [
+                {
+                    "path": DATETIME_INVENTORY_SCRIPT,
+                    "error": "dependency_preflight_failed",
+                    "detail": owner.format_datetime_preflight_refusal(dt_preflight),
+                    "preflight_failures": dt_preflight["failures"],
+                }
+            ],
+            datetime_inventory_preflight=dt_preflight,
+        )
+    held = slot_pool.hold(DATETIME_INVENTORY_CHECK) if slot_pool is not None else nullcontext()
+    with held:
+        command = [sys.executable, DATETIME_INVENTORY_SCRIPT, "--root", str(root)]
+        env = target_environment(base_env)
+        proc = subprocess.Popen(
+            command,
+            cwd=root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+            env=env,
+        )
+        try:
+            out, err = proc.communicate(timeout=timeout_seconds if timeout_seconds > 0 else None)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            except OSError:
+                try:
+                    proc.kill()
+                except OSError:
+                    pass
+            try:
+                proc.communicate(timeout=5)
+            except Exception:
+                pass
+            return owner.default_report(
+                DATETIME_INVENTORY_CHECK,
+                [
+                    {
+                        "path": DATETIME_INVENTORY_SCRIPT,
+                        "error": "subprocess_timeout",
+                        "timeout_seconds": timeout_seconds,
+                    }
+                ],
+            )
+    ok, report = owner.evaluate_validator_result(
+        DATETIME_INVENTORY_CHECK,
+        proc.returncode,
+        out or "",
+        err or "",
+        extra_failure_fields={"path": DATETIME_INVENTORY_SCRIPT},
+        required_keys=("nodes", "node_comparison"),
+    )
+    if not ok:
+        return report
+    stop_rows = owner.datetime_inventory_scan_stop_rows(report, DATETIME_INVENTORY_REL)
+    if stop_rows:
+        failures = list(report.get("failures") or [])
+        failures.extend(stop_rows)
+        report["failures"] = failures
+        report["status"] = "fail"
+    report.setdefault("check", DATETIME_INVENTORY_CHECK)
+    return report
+
+
+def aggregate_reports(
+    runner,
+    jobs: int,
+    checks: tuple[str, ...] = CHECKS,
+) -> dict[str, dict[str, Any]]:
     if jobs <= 1:
-        return {check: runner(check) for check in CHECKS}
-    with ThreadPoolExecutor(max_workers=len(CHECKS), thread_name_prefix="pm-landing-check") as pool:
-        futures = {check: pool.submit(runner, check) for check in CHECKS}
+        return {check: runner(check) for check in checks}
+    with ThreadPoolExecutor(max_workers=len(checks), thread_name_prefix="pm-landing-check") as pool:
+        futures = {check: pool.submit(runner, check) for check in checks}
         reports: dict[str, dict[str, Any]] = {}
         first_error: BaseException | None = None
-        for check in CHECKS:
+        for check in checks:
             try:
                 reports[check] = futures[check].result()
-            except BaseException as exc:  # noqa: BLE001 - re-raised below in CHECKS order
+            except BaseException as exc:
                 if first_error is None:
                     first_error = exc
         if first_error is not None:
@@ -851,17 +1026,27 @@ def type_tag(value: Any) -> str:
 
 def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "RenameContext | None" = None,
               snapshot_run_dir: str | None = None) -> dict[str, Any]:
-    """Turn one raw failure into {key, check, subcheck, error, path, fields, stale}."""
     if not isinstance(failure, dict):
         raw: dict[str, Any] = {"error": str(failure)}
     else:
         raw = failure
     scrubbed = scrub(raw, root)
     error = str(scrubbed.get("error", "")) if not isinstance(scrubbed.get("error"), (dict, list)) else "<structured>"
+    crash_kind = _completion_owner().crash_failure_kind(raw)
+    if not error and crash_kind is not None:
+        error = crash_kind
     path = str(scrubbed.get("path", "")) if not isinstance(scrubbed.get("path"), (dict, list)) else ""
+    if not path and check == DATETIME_INVENTORY_CHECK:
+        node = raw.get("node")
+        if isinstance(node, list) and node and isinstance(node[0], str):
+            path = strip_root(node[0], root)
+        elif isinstance(node, dict) and isinstance(node.get("path"), str):
+            path = strip_root(node["path"], root)
+        elif error in {"inventory_schema", "inventory_unreadable", "datetime_inventory_scan_failed", "datetime_inventory_zero_nodes"}:
+            path = DATETIME_INVENTORY_REL
     rest = {k: v for k, v in scrubbed.items() if k not in {"error", "path"}}
     fingerprint = hashlib.sha256(canonical(rest).encode("utf-8")).hexdigest()[:12] if rest else "-"
-    stale = is_staleness(error, scrubbed, raw)
+    stale = False if crash_kind is not None else is_staleness(error, scrubbed, raw)
     if (stale and CURRENT_SNAPSHOT_EXACT_RE.match(error) and context is not None
             and path in context.touched):
         prefixes = snapshot_run_prefixes_from(resolved_snapshot_run_dir(root, snapshot_run_dir))
@@ -874,11 +1059,8 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
         "error": error,
         "path": path,
         "fields": rest,
-        "stale": stale or renamed_shard_ref(error, raw, root, context),
-        # The unscrubbed failure, for the branch-path match only. Scrubbing replaces the measured
-        # `actual`/`expected` with a type tag, and some failures name a document only inside those
-        # lists, so matching against the scrubbed fields would miss them. Keys starting with an
-        # underscore are dropped before anything is printed.
+        "stale": False if crash_kind is not None else (stale or renamed_shard_ref(error, raw, root, context)),
+        "_crashed": crash_kind is not None,
         "_raw": raw,
     }
 
@@ -1081,6 +1263,20 @@ def split_infrastructure(items: list[dict[str, Any]]) -> tuple[list[dict[str, An
     infrastructure = [infrastructure_row(item) for item in items if item["error"] in INFRASTRUCTURE_ERRORS]
     rest = [item for item in items if item["error"] not in INFRASTRUCTURE_ERRORS]
     return infrastructure, rest
+
+
+def split_crashed(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    owner = _completion_owner()
+    crashed: list[dict[str, Any]] = []
+    rest: list[dict[str, Any]] = []
+    for item in items:
+        raw = item.get("_raw") if isinstance(item.get("_raw"), dict) else item
+        is_crash = bool(item.get("_crashed")) or owner.crash_failure_kind(raw) is not None
+        if is_crash:
+            crashed.append(item)
+        else:
+            rest.append(item)
+    return crashed, rest
 
 
 def infrastructure_row(item: dict[str, Any]) -> dict[str, Any]:
@@ -1318,20 +1514,13 @@ def blocking_items(
     on_branch: list[dict[str, Any]],
     grown: list[dict[str, Any]],
     subcheck_growth: list[dict[str, Any]],
+    crashed: list[dict[str, Any]] | tuple[dict[str, Any], ...] = (),
 ) -> list[dict[str, Any]]:
-    """What stops a landing, by the rule in AGENTS.md.
-
-    A failure on a file the branch touched that is neither governance staleness nor pre-existing
-    (`standing` on the item, rule 2, which includes `unknown-pre-existing`); a bucket that grew whose
-    error kind is not staleness; and a rise in a truncated subcheck, whose added failures nothing can
-    match against the branch's paths, unless it is the readiness growth counter of stale readiness
-    rows (`stale` on the row). A failure that is new but names none of the branch's files does not
-    stop the landing: it is reported and pushed, exactly as the shard-check rule reads.
-    """
     return (
         [item for item in on_branch if not item["stale"] and not item.get("standing")]
         + [row for row in grown if not row["stale"]]
         + [row for row in subcheck_growth if row["truncated"] and not row.get("stale")]
+        + [public(item) for item in crashed]
     )
 
 
@@ -1341,15 +1530,9 @@ def exit_code(
     subcheck_growth: list[Any],
     blocking: list[Any],
     infrastructure: list[Any] | tuple[Any, ...] = (),
+    crashed: list[Any] | tuple[Any, ...] = (),
 ) -> int:
-    """0 only for a complete run with nothing to report (review L-08).
-
-    A subcheck that did not finish - killed at its bound, or by a signal from outside - hides whatever
-    it would have reported, so a run with one was not fully verified. Exit 1 means reported, nothing
-    stops the landing, which is exactly that, so it lifts 0 to 1. It never turns a 1 into a 2 or a 2
-    into a 1: a result nobody read is not evidence either way.
-    """
-    if not reported and not grown and not subcheck_growth and not infrastructure:
+    if not reported and not grown and not subcheck_growth and not infrastructure and not crashed:
         return 0
     return 2 if blocking else 1
 
@@ -1462,7 +1645,7 @@ def extract(check: str, report: dict[str, Any], root: Path,
     """
     items: list[dict[str, Any]] = []
     counts: dict[str, dict[str, int]] = {}
-    if check == "plan-migration-validate":
+    if check in {"plan-migration-validate", DATETIME_INVENTORY_CHECK}:
         failures = report.get("failures") or []
         counts[""] = {"reported": len(failures), "sampled": len(failures)}
         items.extend(normalize(check, "", failure, root, context, snapshot_run_dir) for failure in failures)
@@ -1678,16 +1861,10 @@ def build_baseline(
     untracked_inputs: list[str],
     export_items: list[dict[str, Any]] | tuple[dict[str, Any], ...] = (),
     readiness_inputs: dict[str, Any] | None = None,
+    checks: tuple[str, ...] = CHECKS,
+    dependency_preflight: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """The baseline document. `items` are the rows the checks printed; `export_items` the complete rows
-    of the subchecks keyed from their export (the exports brief), whose counts carry `exported`.
-
-    `buckets` holds the printed rows of every subcheck, the exported ones included, because a landing
-    whose export falls back compares its printed sample with the baseline's printed sample, as before.
-    `export_buckets` holds the exported rows, which a landing keyed from its own export, or printing
-    every failure, compares with instead.
-    """
-    return {
+    doc: dict[str, Any] = {
         "schema_id": BASELINE_SCHEMA_ID,
         "recorded_at_utc": utc_now(),
         "commit": commit,
@@ -1701,13 +1878,14 @@ def build_baseline(
                 "failure_total": sum(c["reported"] for c in counts.get(check, {}).values()),
                 "subchecks": {name: counts[check][name] for name in sorted(counts.get(check, {}))},
             }
-            for check in CHECKS
+            for check in checks
         },
         "buckets": bucket_rows(items, max_fingerprints),
-        # Complete-export subchecks record fingerprints for every row regardless of --max-fingerprints,
-        # so large exported buckets (e.g. >200 audit-closure rows) never degrade to count-only.
         "export_buckets": bucket_rows(list(export_items), None),
     }
+    if dependency_preflight is not None:
+        doc["dependency_preflight"] = dependency_preflight
+    return doc
 
 
 def bucket_rows(items: list[dict[str, Any]], max_fingerprints: int | None) -> list[dict[str, Any]]:
@@ -1912,15 +2090,10 @@ def subcheck_totals(
     counts: dict[str, dict[str, dict[str, int]]],
     listed: dict[str, dict[str, int]],
     did_not_finish: set[tuple[str, str]],
+    checks: tuple[str, ...] = CHECKS,
 ) -> dict[str, int | None]:
-    """Every subcheck's total in this run by `check/subcheck`, passing ones too; None for one that did not finish
-    (timed out or killed).
-
-    Reported only, for comparing one run with the next (scripts/pm-land.py does, inside a batch). Nothing here
-    judges it, and the baseline does not record it.
-    """
     totals: dict[str, int | None] = {}
-    for check in CHECKS:
+    for check in checks:
         here, others = counts.get(check) or {}, listed.get(check) or {}
         for name in sorted(set(here) | set(others)):
             total = None if (check, name) in did_not_finish else here[name]["reported"] if name in here else others[name]
@@ -1943,6 +2116,7 @@ def write_row_report(
     validate_inputs: Callable[[], None] | None = None,
     nonstale_fingerprints: dict[str, set[str] | None] | None = None,
     snapshot_run_id: str | None = None,
+    checks: tuple[str, ...] = CHECKS,
 ) -> None:
     """--row-report: every row each subcheck gave in this run, for telling what one run added since another.
 
@@ -1985,7 +2159,7 @@ def write_row_report(
              "kind_stale": is_staleness_kind(item["error"]),
              "grown_stale": bool(grown and grown["stale"]), "names": names})
     subchecks = {}
-    for name, total in subcheck_totals(counts, listed, did_not_finish).items():
+    for name, total in subcheck_totals(counts, listed, did_not_finish, checks=checks).items():
         mine = rows.get(name, [])
         complete = total is not None and len(mine) == total
         subchecks[name] = {"reported": total, "complete": complete, "rows": mine if complete else []}
@@ -2098,6 +2272,7 @@ def pair_validators(
     changed: str | None,
     keyed: set[tuple[str, str]] | frozenset[tuple[str, str]] = frozenset(),
     killed_checks: set[tuple[str, str]] | frozenset[tuple[str, str]] = frozenset(),
+    crashed_checks: set[tuple[str, str]] | frozenset[tuple[str, str]] = frozenset(),
 ) -> list[dict[str, Any]]:
     """Review L-07: which run-gates copies of a validator are judged by their audit-governance copy.
 
@@ -2156,10 +2331,22 @@ def pair_validators(
         row["audit_governance"], row["audit_governance_counts"] = twin, other
         unmatched = 0
         if ("run-gates", name) in did_not_finish:
-            outcome = "was killed by a signal" if ("run-gates", name) in killed_checks else "timed out"
+            outcome = (
+                "crashed or stopped part way"
+                if ("run-gates", name) in crashed_checks
+                else "was killed by a signal"
+                if ("run-gates", name) in killed_checks
+                else "timed out"
+            )
             row["reason"] = f"the run-gates copy {outcome}"
         elif ("audit-governance", twin) in did_not_finish:
-            outcome = "was killed by a signal" if ("audit-governance", twin) in killed_checks else "timed out"
+            outcome = (
+                "crashed or stopped part way"
+                if ("audit-governance", twin) in crashed_checks
+                else "was killed by a signal"
+                if ("audit-governance", twin) in killed_checks
+                else "timed out"
+            )
             row["reason"] = f"the audit-governance copy {outcome}"
         elif changed:
             row["reason"] = changed
@@ -2249,17 +2436,34 @@ def run_export(root: Path, argv: list[str], timeout_seconds: int,
                 return {"report": None, "timed_out": True, "error": None,
                         "elapsed_seconds": round(time.monotonic() - started, 1)}
             elapsed = round(time.monotonic() - started, 1)
-            written = report_file.is_file() and report_file.stat().st_size > 0
-            payload = report_file.read_text(encoding="utf-8") if written else out
-    try:
-        report = json.loads(payload)
-    except Exception as exc:  # noqa: BLE001 - an unreadable export only means the truncated rule applies.
-        return {"report": None, "timed_out": False, "elapsed_seconds": elapsed,
-                "error": f"its report is not JSON ({exc}); returncode {proc.returncode}; "
-                         f"stderr tail: {(err or '')[-300:].strip()}"}
-    if not isinstance(report, dict) or not isinstance(report.get("failures"), list):
-        return {"report": None, "timed_out": False, "elapsed_seconds": elapsed,
-                "error": "its report holds no list of failures"}
+            ok, report = _completion_owner().evaluate_validator_result(
+                argv[0] if argv else "export",
+                proc.returncode,
+                out or "",
+                err or "",
+                report_path=report_file,
+            )
+    if not ok:
+        failures = report.get("failures") if isinstance(report, dict) else []
+        first = failures[0] if isinstance(failures, list) and failures and isinstance(failures[0], dict) else {}
+        kind = first.get("error", "")
+        if kind == KILLED_ERROR:
+            return {"report": report, "timed_out": False, "error": None, "elapsed_seconds": elapsed}
+        if kind in {"validator_output_not_json", "validator_no_output"}:
+            message = (
+                f"its report is not JSON ({first.get('detail', kind)}); "
+                f"returncode {proc.returncode}; stderr tail: {(err or '')[-300:].strip()}"
+            )
+        elif kind == "validator_report_incomplete" and first.get("detail") in {
+            "validator report is not a JSON object",
+            "failures is not a list",
+            "missing failures list",
+        }:
+            message = "its report holds no list of failures"
+        else:
+            detail = first.get("detail") or kind or "export did not complete cleanly"
+            message = f"{detail}; returncode {proc.returncode}; stderr tail: {(err or '')[-300:].strip()}"
+        return {"report": None, "timed_out": False, "elapsed_seconds": elapsed, "error": message}
     return {"report": report, "timed_out": False, "error": None, "elapsed_seconds": elapsed}
 
 
@@ -2564,6 +2768,18 @@ def main() -> int:
         sparse_first = bool(sparse_paths(root)) and not args.allow_sparse
     except OSError:
         sparse_first = False
+    preflight: dict[str, Any] | None = None
+    if not sparse_first:
+        preflight = _completion_owner().check_declared_dependencies(
+            root,
+            fallback_dir=Path(__file__).resolve().parent,
+        )
+        if not preflight["ok"]:
+            print(
+                f"pm-landing-check: {_completion_owner().format_dependency_refusal(preflight)}",
+                file=sys.stderr,
+            )
+            return 3
     if args.record_baseline and not sparse_first:
         refused = ignored_input_guard(root, args.allow_missing_inputs)
         if refused is not None:
@@ -2576,14 +2792,13 @@ def main() -> int:
     try:
         source_identity = readiness_source_identity(source_path, allow_missing=allow_missing_source)
         source = source_identity[0]
-        # One scratch directory for the run's worker slots, outside the repository.
         try:
             args.slots_root = Path(tempfile.mkdtemp(prefix="pm-landing-check-slots-"))
         except OSError:
             pass
         with ExitStack() as scratch, readiness_audit_source(root, source):
             return check_main(args, root, source_path, source_identity, scratch,
-                              allow_missing_source=allow_missing_source)
+                              allow_missing_source=allow_missing_source, preflight=preflight)
     except (RuntimeError, OSError) as exc:
         print(f"pm-landing-check: {exc}", file=sys.stderr)
         return 3
@@ -2594,7 +2809,7 @@ def main() -> int:
 
 def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                source_identity: ReadinessSourceIdentity, scratch: ExitStack, *,
-               allow_missing_source: bool) -> int:
+               allow_missing_source: bool, preflight: dict[str, Any] | None = None) -> int:
     audit_source = source_identity[0]
     baseline_path = Path(args.baseline)
     if not baseline_path.is_absolute():
@@ -2627,6 +2842,18 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         print("pm-landing-check: --row-report must name a file outside the repository; nothing is written inside it.",
               file=sys.stderr)
         return 3
+
+    if preflight is None:
+        preflight = _completion_owner().check_declared_dependencies(
+            root,
+            fallback_dir=Path(__file__).resolve().parent,
+        )
+        if not preflight["ok"]:
+            print(
+                f"pm-landing-check: {_completion_owner().format_dependency_refusal(preflight)}",
+                file=sys.stderr,
+            )
+            return 3
 
     checked_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
                                     text=True).stdout.strip()
@@ -2686,6 +2913,23 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                 return 2
         print(f"pm-landing-check: cannot resolve the plan-migration run: {run_target_problem}", file=sys.stderr)
         return 3
+
+    run_datetime = should_run_datetime_inventory(
+        root,
+        touched,
+        None if args.record_baseline else args.base,
+        args.record_baseline,
+    )
+    datetime_preflight: dict[str, Any] | None = None
+    if run_datetime:
+        datetime_preflight = _completion_owner().check_datetime_inventory_preflight(root)
+        if not datetime_preflight["ok"]:
+            print(
+                f"pm-landing-check: {_completion_owner().format_datetime_preflight_refusal(datetime_preflight)}",
+                file=sys.stderr,
+            )
+            return 3
+    active_checks = (*CHECKS, DATETIME_INVENTORY_CHECK) if run_datetime else CHECKS
 
     items: list[dict[str, Any]] = []
     counts: dict[str, dict[str, dict[str, int]]] = {}
@@ -2765,7 +3009,13 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
 
     def consume(check: str, report: dict[str, Any]) -> None:
         nonlocal after
-        statuses[check] = str(report.get("status", "unknown"))
+        status = report.get("status")
+        if status not in {"pass", "fail"} or not isinstance(report.get("failures"), list):
+            raise RuntimeError(
+                f"{check}: incomplete check report (status={status!r}, "
+                f"failures={type(report.get('failures')).__name__})"
+            )
+        statuses[check] = str(status)
         check_items, check_counts = extract(check, report, root, rename_context, snapshot_run_dir)
         items.extend(check_items)
         counts[check] = check_counts
@@ -2774,8 +3024,11 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             after = tree_state(root)
 
     def run_with_readiness_check(check: str) -> dict[str, Any]:
-        report = run_check(check, root, run_dir, args.subcheck_timeout_seconds, jobs, child_env,
-                           supports_jobs)
+        if check == DATETIME_INVENTORY_CHECK:
+            report = run_datetime_inventory(root, args.subcheck_timeout_seconds, child_env, export_pool)
+        else:
+            report = run_check(check, root, run_dir, args.subcheck_timeout_seconds, jobs, child_env,
+                               supports_jobs)
         if keep_dir is not None:
             (keep_dir / f"{check}.json").write_text(
                 json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8")
@@ -2784,14 +3037,12 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         return report
 
     if jobs <= 1:
-        for check in CHECKS:
+        for check in active_checks:
             consume(check, run_with_readiness_check(check))
     else:
-        reports = aggregate_reports(run_with_readiness_check, jobs)
-        for check in CHECKS:
+        reports = aggregate_reports(run_with_readiness_check, jobs, checks=active_checks)
+        for check in active_checks:
             consume(check, reports[check])
-        # The pairing below asks whether both aggregates ran the same validator code; with the three
-        # checks overlapping, that window ends when all of them have finished.
         after = tree_state(root)
 
     commit = subprocess.run(
@@ -2803,26 +3054,30 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         row["limit_seconds"] = args.subcheck_timeout_seconds
     did_not_finish = {(row["check"], row["subcheck"]) for row in infrastructure}
     killed_checks = {(row["check"], row["subcheck"]) for row in infrastructure if row.get("kind") == "killed"}
+    crashed_items, items = split_crashed(items)
+    crashed_subchecks = {(item["check"], item["subcheck"]) for item in crashed_items}
+    incomplete = did_not_finish | crashed_subchecks
 
-    if args.record_baseline and infrastructure:
-        # A baseline describes what each subcheck reports on main; a subcheck that was killed reported
-        # nothing, and recording it as passing or as failing once would mislead every later landing.
-        print("pm-landing-check: not recording a baseline: these subchecks did not finish, so what "
-              "they report is unknown:", file=sys.stderr)
-        for row in infrastructure:
-            print(describe_infrastructure(row), file=sys.stderr)
-        if killed_checks:
-            print("pm-landing-check: a validator killed by a signal was stopped from outside; rerun when it "
-                  "finishes, and raise --subcheck-timeout-seconds for one killed at its bound.",
+    if args.record_baseline and (infrastructure or crashed_items):
+        if infrastructure:
+            print("pm-landing-check: not recording a baseline: these subchecks did not finish, so what "
+                  "they report is unknown:", file=sys.stderr)
+            for row in infrastructure:
+                print(describe_infrastructure(row), file=sys.stderr)
+            if killed_checks:
+                print("pm-landing-check: a validator killed by a signal was stopped from outside; rerun when it "
+                      "finishes, and raise --subcheck-timeout-seconds for one killed at its bound.",
+                      file=sys.stderr)
+            else:
+                print(f"pm-landing-check: rerun with a --subcheck-timeout-seconds above "
+                      f"{args.subcheck_timeout_seconds}.", file=sys.stderr)
+        if crashed_items:
+            print("pm-landing-check: not recording a baseline: these subchecks crashed or stopped part way:",
                   file=sys.stderr)
-        else:
-            print(f"pm-landing-check: rerun with a --subcheck-timeout-seconds above "
-                  f"{args.subcheck_timeout_seconds}.", file=sys.stderr)
+            for item in crashed_items:
+                print(describe(item, "crashed"), file=sys.stderr)
         return 3
 
-    # The exports brief: a run-gates or audit-governance subcheck that prints only a sample is keyed from
-    # the complete report its command writes, when that report's total equals the printed total and the
-    # baseline holds its rows in full. A baseline is recorded from exports too, so that landings can be.
     sampled = {check: {name for name, counted in (counts.get(check) or {}).items()
                        if counted["sampled"] < counted["reported"]}
                for check in ("run-gates", "audit-governance")}
@@ -2830,10 +3085,10 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     if any(sampled.values()):
         try:
             argv_map = aggregate_subcheck_argv(root, sampled, args.subcheck_timeout_seconds)
-        except Exception as exc:  # noqa: BLE001 - an unreadable map only means that nothing is keyed from an export.
+        except Exception as exc:
             argv_map = f"{type(exc).__name__}: {exc}"
     exported, export_rows = key_from_exports(
-        root, counts, None if args.record_baseline else (baseline.get("checks") or {}), did_not_finish, argv_map,
+        root, counts, None if args.record_baseline else (baseline.get("checks") or {}), incomplete, argv_map,
         args.subcheck_timeout_seconds, keep_dir, items, context=rename_context, env=child_env,
         slot_pool=export_pool, export_commands=export_commands, no_export_commands=no_export_commands,
         snapshot_run_dir=snapshot_run_dir)
@@ -2848,14 +3103,16 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     if args.record_baseline:
         untracked = untracked_check_inputs(root)
         doc = build_baseline(commit, run_dir, items, counts, statuses, args.max_fingerprints, untracked,
-                             [item for key in sorted(exported) for item in exported[key]], audit_inputs)
+                             [item for key in sorted(exported) for item in exported[key]], audit_inputs,
+                             checks=active_checks, dependency_preflight=preflight)
         payload = json.dumps(doc, indent=1, sort_keys=True) + "\n"
         require_final_edition()
         baseline_path.parent.mkdir(parents=True, exist_ok=True)
         baseline_path.write_text(payload, encoding="utf-8")
         print(f"pm-landing-check: baseline written to {baseline_label} at commit {commit}")
+        print(f"  {_completion_owner().format_dependency_summary(preflight)}")
         print(f"  readiness audit source: {audit_source}; {len(audit_inputs['files'])} inputs bound by presence and SHA-256")
-        for check in CHECKS:
+        for check in active_checks:
             entry = doc["checks"][check]
             print(f"  {check:24s} {entry['status']:5s} {entry['failure_total']:7d} failures "
                   f"in {plural(len(entry['subchecks']), 'check')}")
@@ -2877,28 +3134,21 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     baseline_checks = baseline.get("checks") or {}
     current_partial = {(check, name) for check in counts for name, counted in counts[check].items()
                        if keyed_rows(counted) < counted["reported"]}
-    # A subcheck the baseline recorded from its export is compared with those complete rows wherever this
-    # run keys every one of its failures too; where it is a sample now, the printed samples are compared,
-    # as before, because the baseline keeps its printed rows as well.
     from_export = {
         (check, name)
         for check, entry in baseline_checks.items()
         for name, counted in ((entry or {}).get("subchecks") or {}).items()
         if int(counted.get("sampled", 0)) < int(counted.get("reported", 0)) <= int(counted.get("exported", 0) or 0)
-    } - current_partial - did_not_finish
+    } - current_partial - incomplete
     known, baseline_counts = baseline_index(baseline, from_export)
     known_nonstale, baseline_nonstale_counts = baseline_closure_nonstale(baseline, from_export)
     direct, derived = split_touched(touched)
     tokens = path_tokens(direct)
     units = units_of_touched_docs(root, direct)
-    # A subcheck that timed out has no total to compare, so it is left out of every comparison.
     compared = {
-        check: {name: counted for name, counted in counts[check].items() if (check, name) not in did_not_finish}
+        check: {name: counted for name, counted in counts[check].items() if (check, name) not in incomplete}
         for check in counts
     }
-    # Review L-07: a run-gates copy judged by its complete audit-governance copy is taken out of the
-    # judgement: its rows are the same failures the audit-governance rows list in full, and its total
-    # is not used for growth. The baseline keeps both copies, for a landing where they do not pair.
     names = {
         check: set(listed.get(check) or {}) | set(counts.get(check) or {})
         | set(((baseline.get("checks") or {}).get(check) or {}).get("subchecks") or {})
@@ -2907,10 +3157,11 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     try:
         commands: dict[tuple[str, str], str] | str = aggregate_subcheck_commands(
             root, names, args.subcheck_timeout_seconds)
-    except Exception as exc:  # noqa: BLE001 - an unreadable map only means that no copy is paired.
+    except Exception as exc:
         commands = f"{type(exc).__name__}: {exc}"
-    pairs = pair_validators(counts, listed, baseline.get("checks") or {}, did_not_finish, items, commands,
-                            version_change(before, after), keyed_now | from_export, killed_checks)
+    pairs = pair_validators(counts, listed, baseline.get("checks") or {}, incomplete, items, commands,
+                            version_change(before, after), keyed_now | from_export, killed_checks,
+                            crashed_checks=crashed_subchecks)
     paired = {("run-gates", row["run_gates"]) for row in pairs if row["paired"]}
     all_items = items
     items = [item for item in items if (item["check"], item["subcheck"]) not in paired]
@@ -2947,12 +3198,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             fingerprints = known_nonstale[name] if closure_split and name in known_nonstale else known.get(name, set())
             fingerprint = item["key"].rsplit("|", 1)[1]
             fresh = fingerprints is not None and fingerprint not in fingerprints
-        # Rule 2: a failure that is not staleness, in a bucket the baseline holds whose count has not
-        # risen, is pre-existing, content changed or not. It never blocks and is reported with both
-        # counts whenever it would have been reported at all: on a branch file, or with new content.
-        # Only against a current baseline; against a stale one every failure is judged as before.
-        # For complete audit-closure buckets recording `nonstale_count`, compare non-stale counts so
-        # resolving a stale hash never excuses a newly introduced non-stale closure error.
+        hits = names_branch_path(item, tokens, root, units, snapshot_run_id)
+        datetime_touched = item["check"] == DATETIME_INVENTORY_CHECK and bool(hits)
         snapshot_backstop = False
         if plan_migration_touched and snapshot_run_id:
             if CURRENT_SNAPSHOT_EXACT_RE.match(item["error"]) and item["path"].startswith(snapshot_prefixes):
@@ -2961,9 +3208,11 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                 raw = item.get("_raw") if isinstance(item.get("_raw"), dict) else {}
                 fields = item.get("fields") if isinstance(item.get("fields"), dict) else {}
                 snapshot_backstop = (raw.get("terminal_run_id") or fields.get("terminal_run_id")) == snapshot_run_id
-        if snapshot_backstop:
+        if snapshot_backstop or datetime_touched:
             item["stale"] = False
-        if item["stale"] or not rule_two or snapshot_backstop:
+        if snapshot_backstop and not hits:
+            hits = list(plan_migration_touched)
+        if item["stale"] or not rule_two or snapshot_backstop or datetime_touched:
             standing = None
             standing_counts = None
         elif closure_split:
@@ -2972,7 +3221,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         else:
             standing = standing_of(run_counts[name], baseline_counts.get(name))
             standing_counts = (baseline_counts.get(name), run_counts[name])
-        covered = (None if standing or item["stale"] or not rule_two or snapshot_backstop
+        covered = (None if standing or item["stale"] or not rule_two or snapshot_backstop or datetime_touched
                    else unknown_covered.get((item["check"], item["subcheck"])))
         if covered is not None:
             standing = UNKNOWN_PRE_EXISTING
@@ -2982,23 +3231,15 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             counted = {"standing": standing, "baseline_count": standing_counts[0], "count": standing_counts[1]}
         else:
             counted = {}
-        hits = names_branch_path(item, tokens, root, units, snapshot_run_id)
-        if snapshot_backstop and not hits:
-            hits = list(plan_migration_touched)
-        # What the row is, for the line of a subcheck keyed from its export.
         item["_class"] = ("staleness" if item["stale"] else standing if standing else "blocking" if hits
                           else "new" if fresh else "in a baseline bucket")
         if fresh and not standing:
             new_items.append(item)
         if standing == UNKNOWN_PRE_EXISTING:
-            # Only the rows that would be reported at all: one that names no branch path is not
-            # blocking, and listing every other row of a large sampled subcheck would drown the report.
             if hits:
                 unknown_pre_existing.append({**public(item), **counted, "branch_paths": hits})
         elif standing and (fresh or hits):
             pre_existing.append({**public(item), **counted, "branch_paths": hits})
-            # Same bucket count, different content, on a file the branch touched: the brief's rule
-            # excuses it, but it may be one failure fixed and another added. Say so.
             changed_on_branch += 1 if (fresh and hits) else 0
         if hits:
             on_branch.append({**public(item), "branch_paths": hits, **counted})
@@ -3009,10 +3250,6 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                             if (item["check"], item["subcheck"]) == (row["check"], row["subcheck"]))
             row["classes"] = dict(sorted(tally.items(), key=lambda pair: (-pair[1], pair[0])))
 
-    # The same whole-bucket classification the --row-report writer asks for each row, so `grown_stale` and the
-    # check cannot disagree: closure uses one error kind for stale hashes and other failures, a recorded
-    # fingerprint proves one baseline occurrence, and growth is excused only when that accounts for every current
-    # non-stale row. Sampled and paired subchecks do not enter the evidence in the first place.
     seen_buckets, renamed_buckets, nonstale_closure_fingerprints = bucket_evidence(items, partial)
     grown = grown_buckets(seen_buckets, baseline_counts, renamed_buckets, known, nonstale_closure_fingerprints,
                           baseline_nonstale_counts, known_nonstale)
@@ -3020,10 +3257,11 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     for row in subcheck_growth:
         row["stale"] = readiness_counter_is_staleness(row, items, run_counts, baseline_counts,
                                                       {item["key"] for item in on_branch})
+    skipped_checks = {(DATETIME_INVENTORY_CHECK, "")} if not run_datetime else set()
     resolved = sorted(
         name for name in set(baseline_counts) - set(seen_buckets)
-        if bucket_subcheck(name) not in partial and bucket_subcheck(name) not in did_not_finish
-        and bucket_subcheck(name) not in paired
+        if bucket_subcheck(name) not in partial and bucket_subcheck(name) not in incomplete
+        and bucket_subcheck(name) not in paired and bucket_subcheck(name) not in skipped_checks
     )
 
     reported_keys = (
@@ -3033,15 +3271,15 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         | {item["key"] for item in unknown_pre_existing}
     )
     reported = [item for item in items if item["key"] in reported_keys]
-    blocking = blocking_items(on_branch, grown, subcheck_growth)
-    totals = subcheck_totals(counts, listed, did_not_finish)
+    blocking = blocking_items(on_branch, grown, subcheck_growth, crashed_items)
+    totals = subcheck_totals(counts, listed, incomplete, checks=active_checks)
 
     inventory_message = pm7_inventory_stale(touched, root)
     pointer_message = snapshot_pointer_refusal(snapshot_pointer_problem, plan_migration_touched)
     if args.row_report:
         write_row_report(Path(args.row_report).resolve(), root, args.base, touched, all_items, counts, listed,
-                         did_not_finish, partial, paired, known, require_final_edition, known_nonstale,
-                         snapshot_run_id=snapshot_run_id)
+                         incomplete, partial, paired, known, require_final_edition, known_nonstale,
+                         snapshot_run_id=snapshot_run_id, checks=active_checks)
     else:
         require_final_edition()
 
@@ -3050,6 +3288,9 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             {
                 "schema_id": "pm.landing_check.report.v1",
                 "baseline_currency": currency,
+                "dependency_preflight": preflight,
+                "datetime_inventory_triggered": run_datetime,
+                "datetime_inventory_preflight": datetime_preflight,
                 "readiness_audit_source": str(audit_source),
                 "readiness_audit_inputs": audit_inputs,
                 "branch_units": len(units),
@@ -3074,12 +3315,13 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                         "baseline_failure_total": (baseline.get("checks", {}).get(check) or {}).get("failure_total", 0),
                         "subchecks": {name: counts[check][name] for name in sorted(counts[check])},
                     }
-                    for check in CHECKS
+                    for check in active_checks
                 },
                 "new": [public(item) for item in new_items],
                 "on_branch": on_branch,
                 "pre_existing": pre_existing,
                 "unknown_pre_existing": unknown_pre_existing,
+                "crashed": [public(item) for item in crashed_items],
                 "grown_buckets": grown,
                 "grown_subchecks": subcheck_growth,
                 "rename_excuse_lost": dict(sorted(rename_context.why.items())) if rename_context else {},
@@ -3087,8 +3329,6 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                 "resolved_buckets": resolved,
                 "subcheck_totals": totals,
                 "bucket_counts": seen_buckets,
-                # The text report's "N of them with changed content on files this branch touched": a batch
-                # reads it as its own trigger input, and it is printed only when nothing blocks.
                 "changed_on_branch": changed_on_branch,
                 "infrastructure": infrastructure,
                 "subcheck_timeout_seconds": args.subcheck_timeout_seconds,
@@ -3104,18 +3344,24 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                 print(line)
         print(f"pm-landing-check: baseline {baseline_label} recorded at "
               f"{str(baseline.get('commit'))[:12]}; this checkout is at {commit[:12]}")
+        print(f"  {_completion_owner().format_dependency_summary(preflight)}")
         print(f"  readiness audit source: {audit_source}; {len(audit_inputs['files'])} inputs match the baseline")
         if rule_two:
             print(f"  the baseline is current, so rule 2 applies: {currency['reason']}")
-        for check in CHECKS:
+        for check in active_checks:
             total = sum(c["reported"] for c in counts[check].values())
             was = baseline.get("checks", {}).get(check, {}).get("failure_total", 0)
+            notes = []
             infra = sum(1 for row in infrastructure if row["check"] == check)
-            note = f", {plural(infra, 'infrastructure result')} among them" if infra else ""
+            if infra:
+                notes.append(f"{plural(infra, 'infrastructure result')} among them")
+            crashed_n = sum(1 for item in crashed_items if item["check"] == check)
+            if crashed_n:
+                notes.append(f"{plural(crashed_n, 'crashed subcheck')} among them")
+            note = f", {'; '.join(notes)}" if notes else ""
             print(f"  {check:24s} {statuses[check]:5s} {total:7d} failures (baseline {was}){note}")
         print(f"  branch paths from git diff --no-renames --name-only {args.base}..HEAD: {len(touched)}")
         if rename_context and rename_context.why:
-            # T88: whose work it is: an evidence file the renamed-shard rule found not left alone, and why
             print(f"  renamed-shard rule: {len(rename_context.why)} evidence file(s) not left alone, so their missing_ref rows keep their class:")
             for where, why in sorted(rename_context.why.items())[:20]:
                 print(f"    {where}: {why}")
@@ -3136,13 +3382,13 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             print("  compared with the complete rows the baseline recorded from their export, since they print every "
                   "failure now: " + ", ".join(sorted(f"{c}/{s}" for c, s in from_export - keyed_now)))
         truncated = [
-            f"{check}/{name}" for check in CHECKS for name in sorted(counts[check])
+            f"{check}/{name}" for check in active_checks for name in sorted(counts[check])
             if keyed_rows(counts[check][name]) < counts[check][name]["reported"] and (check, name) not in paired
         ]
         if truncated:
             hidden = sum(
                 counts[check][name]["reported"] - keyed_rows(counts[check][name])
-                for check in CHECKS for name in counts[check] if (check, name) not in paired
+                for check in active_checks for name in counts[check] if (check, name) not in paired
             )
             print(f"  {len(truncated)} subchecks print only part of their failures: "
                   f"{hidden} failures are never keyed, and the on-branch match runs over the rest")
@@ -3169,8 +3415,6 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         off = "" if rule_two else " (rule 2 is off: the baseline is stale, see the first lines)"
         print(f"Pre-existing, in a baseline bucket whose count has not risen (never blocks): {len(pre_existing)}{off}")
         if pre_existing:
-            # Rule 2 counts against the baseline's commit, not main: a failure main fixed after that
-            # commit and this branch brings back reads as pre-existing.
             print(f"  counted against the baseline recorded at {str(baseline.get('commit'))[:12]}, not against "
                   "main: a failure main fixed after that commit and this branch brings back reads as pre-existing")
         for item in pre_existing[:40]:
@@ -3229,26 +3473,34 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             print(describe(item, item_tag(item, True)))
         if len(on_branch_listed) > 40:
             print(f"  ... {len(on_branch_listed) - 40} more")
+        if crashed_items:
+            print(f"Crashed or part-finished subchecks (always stops the landing): {len(crashed_items)}")
+            for item in crashed_items[:40]:
+                print(describe(item, "crashed"))
+            if len(crashed_items) > 40:
+                print(f"  ... {len(crashed_items) - 40} more")
         print(f"Infrastructure results, not failures of this tree (never new, growth or blocking): "
               f"{len(infrastructure)}")
         for row in infrastructure:
             print(describe_infrastructure(row))
         print(f"Gone since the baseline (nothing to do): {len(resolved)}")
-        # One line each: a validator's error text can hold a newline, and it is part of the bucket's id.
         for name in resolved:
             print(f"  [gone] {escape_newlines(name)}")
         print(f"Subcheck totals this run: {len(totals)}")
         killed_totals = {f"{check}/{subcheck or '-'}" for check, subcheck in killed_checks}
+        crashed_totals = {f"{check}/{subcheck or '-'}" for check, subcheck in crashed_subchecks}
         for name, total in totals.items():
             if name in killed_totals:
                 print(f"  [total] {name}  killed by a signal")
+            elif name in crashed_totals:
+                print(f"  [total] {name}  crashed")
             else:
                 print(f"  [total] {name}  {'timed out' if total is None else total}")
         print(f"Bucket counts this run: {len(seen_buckets)}")
         for name, count in sorted(seen_buckets.items()):
             print(f"  [count] {escape_newlines(name)}  {count}")
         print()
-        if not reported and not grown and not subcheck_growth:
+        if not reported and not grown and not subcheck_growth and not crashed_items:
             if infrastructure:
                 print("Nothing reported by the subchecks that finished. This is not a clean result: the "
                       "subchecks named below did not finish, so the run was not fully verified and exits 1, "
@@ -3294,7 +3546,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                   "reports by the same rules before pushing main.")
 
     return apply_pm7_inventory(
-        apply_pm7_inventory(exit_code(reported, grown, subcheck_growth, blocking, infrastructure),
+        apply_pm7_inventory(exit_code(reported, grown, subcheck_growth, blocking, infrastructure, crashed_items),
                             inventory_message, args.json),
         pointer_message, args.json)
 

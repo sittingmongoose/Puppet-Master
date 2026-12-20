@@ -152,13 +152,19 @@ against a current baseline" and "Pre-existing and improved failures" below), fai
 that are new but name none of the branch's files, or a subcheck that did not finish (it timed out, or
 a validator was killed by a signal - an OOM kill or a watchdog), so that the run was
 not fully verified; 2 something it reports does stop the landing, meaning a failure on the branch's
-files that is neither staleness, pre-existing, nor `unknown-pre-existing`, non-stale bucket growth, or a rise in a subcheck
-whose failures are truncated, other than the readiness growth
-counter; 3 the check could not run, readiness audit input identity could not be established or matched,
-or a subcheck timed out or a validator was killed while recording a
-baseline. A subcheck
-that did not finish in a landing run lifts an exit 0 to 1 and changes no other exit code. A subcheck
-keyed from its export is not truncated; one whose export falls back is, and the summary says why.
+files that is neither staleness, pre-existing, nor `unknown-pre-existing`, non-stale bucket growth, a rise in a subcheck
+whose failures are truncated (other than the readiness growth counter), a subcheck that crashed or
+stopped part way (an exception, missing import, unreadable/incomplete report, or failed/zero-node
+date-time inventory scan — reported under `crashed`, never as a plain `new` row), or a stale
+date-time inventory fingerprint on a schema the branch touched; 3 the check could not run, the
+dependency or loader preflight failed (missing or wrong-version packages from
+`scripts/requirements-executor-events.txt`, or missing date-time inventory runtime modules /
+generators before any check runs), readiness audit input identity could not be established or matched,
+or a subcheck timed out, was killed by a signal, or crashed/stopped part way while recording a
+baseline. A subcheck that timed out or was killed by a signal in a landing run lifts an exit 0 to 1
+and changes no other exit code; a non-signal, non-timeout crash stops the landing with exit 2. A
+subcheck keyed from its export is not truncated; one whose export falls back is, and the summary says
+why.
 
 **It refuses a sparse worktree**, with exit 3, in both modes. The three checks read the whole
 repository, so every file outside a sparse cone reads as missing: a dry run at `ecb77f4e6c` on a
@@ -688,11 +694,51 @@ network mount, and finds nothing when run on its own (0 failures at `e44b9186fb`
 terminal.workgroup_moved landing of 2026-09-24 the 180-second bound killed it in both aggregates, and
 the two timeout rows read as new failures and lifted two subcheck totals from 0 to 1.
 
-A baseline is never recorded from a run in which a subcheck timed out: `--record-baseline` exits 3
-and writes nothing, because a baseline that says a subcheck passed, or failed once, when it never
-finished would mislead every landing after it. Rerun with a larger `--subcheck-timeout-seconds`. For
-the refresh after a Plans landing, complete that retry before committing the follow-up and releasing
-the landing lock. The older baseline remains in place; rule 2 applies only while it is no more than seven days older than the base.
+A baseline is never recorded from a run in which a subcheck timed out, was killed by a signal, or
+crashed/stopped part way: `--record-baseline` exits 3 and writes nothing, because a baseline that
+says a subcheck passed, or failed once, when it never finished would mislead every landing after it.
+Rerun with a larger `--subcheck-timeout-seconds` for a timeout, or fix the dependency/crash first.
+For the refresh after a Plans landing, complete that retry before committing the follow-up and
+releasing the landing lock. The older baseline remains in place; rule 2 applies only while it is no
+more than seven days older than the base.
+
+## Validator completion, dependency preflight, and date-time inventory
+
+`scripts/pm_validator_completion.py` is the single decision owner for whether a validator, aggregate
+subcheck, export, or outer check finished and reported cleanly:
+
+- **Signal death after JSON output (`TOOLS-LCPAR-LATE-SIGNAL`):** A negative return code is always
+  classified as `validator_killed_by_signal` before any report file or stdout JSON is read, across
+  every validator wrapper in `pm-plans-verify.py`, every aggregate subcheck, `run_export`, and
+  `run_check`. A killed validator or export never counts as complete.
+- **Crashed or part-finished subchecks (`LANDHOST-PYDEPS-1070TI-20261212`):** A non-signal,
+  non-timeout crash (an unhandled exception, missing import, part-finished section emitting a
+  `crashed` row, unreadable/non-JSON/incomplete report, or a nonzero exit claiming `status: "pass"`)
+  always stops a landing check with exit 2 and a named row under `crashed` (never a plain off-branch
+  `new` row), excludes the crashed subcheck from `resolved_buckets` and pairing, and refuses
+  `--record-baseline` with exit 3.
+- **Deterministic dependency and loader preflight:** Before running any check, `pm-landing-check.py`
+  (and `pm-plans-verify.py` `run-gates` / `audit-governance`) parses
+  `scripts/requirements-executor-events.txt` with the Python standard library, checks every declared
+  package version against its PEP 440 specifier, records the installed versions in the report, and
+  refuses immediately (exit 3 in `pm-landing-check.py`) naming missing or mismatched packages. It
+  installs nothing and modifies no profile or site folder. Whenever the date-time inventory check is
+  triggered, a loader preflight also verifies `PyYAML`, `markdown-it-py`, `jsonschema`, and that the
+  generator callables in `scripts/pm-plan-index.py` and `scripts/pm-shard-plans.py` load cleanly
+  before the scan runs.
+- **Date-time inventory at landing (`LC-DATETIME-INVENTORY-UNCHECKED`):** When a landing branch
+  touches any schema path that has rows in `Plans/event_datetime_inventory.json` (at `HEAD` or
+  `--base`) or touches `Plans/event_datetime_inventory.json`,
+  `scripts/pm_event_datetime_exclusions.json`, or `scripts/pm_event_datetime_inventory.schema.json`
+  (and always during `--record-baseline` when the inventory exists), `pm-landing-check.py` runs
+  `scripts/pm_event_datetime_inventory.py --root <root>` on complete repository inputs (including
+  purpose citations under `reports/`). A stale fingerprint or other inventory failure on a touched
+  schema always stops the landing (exit 2, never excused by staleness or rule 2). Failures on
+  untouched schemas follow the existing baseline rules. Any fatal scan failure
+  (`scan_exclusions_invalid`, `scan_failed`, `scan_read_failed`, `scan_walk_failed`,
+  `inventory_unreadable`), `node_comparison != "run"`, or zero scanned nodes (`nodes <= 0`) stops the
+  landing (exit 2) and refuses `--record-baseline` (exit 3); a zero-node scan never becomes a
+  baseline or a pass.
 
 ## Which paths count as the branch's
 

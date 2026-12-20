@@ -28,6 +28,14 @@ from urllib.parse import urlparse
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pm_readiness_audit import AUDIT_REL, SNAPSHOT_CAPABILITY, audit_input, logical_path, snapshot_for, tree_paths
+from pm_validator_completion import (
+    EXCERPT_LIMIT as _EXCERPT_LIMIT,
+    check_declared_dependencies,
+    classify_process_result,
+    evaluate_validator_result,
+    format_dependency_refusal,
+    signal_name as _signal_name,
+)
 from pm_wiring_inventory import command_handler_bindings, wiring_command_excluded
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -544,70 +552,20 @@ def subcheck_alarm(seconds: int, name: str):
         signal.signal(signal.SIGALRM, old_handler)
 
 
-# How many characters of validator stdout/stderr we keep in aggregate reports.
-_EXCERPT_LIMIT = 8000
-
-
-def _signal_name(signum: int) -> str:
-    try:
-        return signal.Signals(signum).name
-    except ValueError:
-        return f"SIG{signum}"
-
-
 def classify_validator_result(
     check_name: str,
     proc: subprocess.CompletedProcess,
     *,
     extra_failure_fields: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
-    """Classify a finished validator subprocess result before attempting JSON parsing.
-
-    Returns a structured ``report_status`` failure when the result cannot be a clean
-    JSON report (process killed by a signal such as -9 / OOM, or empty output), and
-    ``None`` when the result looks like parseable JSON output (the caller should then
-    attempt ``json.loads``). This keeps a killed/OOMed validator from being mislabeled
-    as a generic ``validator_output_not_json`` JSON-parse defect.
-
-    On POSIX a negative returncode means the child was terminated by signal
-    ``-returncode`` (e.g. ``-9`` == SIGKILL, the signature of an external OOM-kill or
-    watchdog kill). Such a process can emit nothing, so we surface it explicitly.
-    """
-    extra_failure_fields = extra_failure_fields or {}
-    rc = proc.returncode
-    stdout = proc.stdout or ""
-    stderr = proc.stderr or ""
-    if rc is not None and rc < 0:
-        signum = -rc
-        return report_status(
-            check_name,
-            [
-                {
-                    "error": "validator_killed_by_signal",
-                    "signal": signum,
-                    "signal_name": _signal_name(signum),
-                    "returncode": rc,
-                    "likely_cause": "external_oom_or_signal_kill",
-                    "stdout_excerpt": stdout[-_EXCERPT_LIMIT:],
-                    "stderr_excerpt": stderr[-_EXCERPT_LIMIT:],
-                    **extra_failure_fields,
-                }
-            ],
-        )
-    if not stdout.strip():
-        return report_status(
-            check_name,
-            [
-                {
-                    "error": "validator_no_output",
-                    "returncode": rc,
-                    "stdout_excerpt": stdout[-_EXCERPT_LIMIT:],
-                    "stderr_excerpt": stderr[-_EXCERPT_LIMIT:],
-                    **extra_failure_fields,
-                }
-            ],
-        )
-    return None
+    return classify_process_result(
+        check_name,
+        proc.returncode,
+        proc.stdout or "",
+        proc.stderr or "",
+        extra_failure_fields=extra_failure_fields,
+        make_report=report_status,
+    )
 
 
 def parse_validator_json(
@@ -615,43 +573,17 @@ def parse_validator_json(
     proc: subprocess.CompletedProcess,
     *,
     extra_failure_fields: dict[str, Any] | None = None,
+    report_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Parse a validator subprocess JSON report with bounded, explicit error taxonomy.
-
-    Pre-classifies signal death and empty output (see ``classify_validator_result``)
-    so a killed/OOMed validator is never reported as a misleading JSON-parse defect.
-    On a genuine malformed-JSON case, emits ``validator_output_not_json`` with a
-    bounded stdout excerpt and the parse detail.
-    """
-    early_failure = classify_validator_result(
-        check_name, proc, extra_failure_fields=extra_failure_fields
+    _ok, report = evaluate_validator_result(
+        check_name,
+        proc.returncode,
+        proc.stdout or "",
+        proc.stderr or "",
+        report_path=report_path,
+        extra_failure_fields=extra_failure_fields,
+        make_report=report_status,
     )
-    if early_failure is not None:
-        return early_failure
-    extra_failure_fields = extra_failure_fields or {}
-    try:
-        report = json.loads(proc.stdout)
-    except Exception as exc:  # noqa: BLE001 - verifier records malformed validator output.
-        return report_status(
-            check_name,
-            [
-                {
-                    "error": "validator_output_not_json",
-                    "detail": str(exc),
-                    "returncode": proc.returncode,
-                    "stdout_excerpt": (proc.stdout or "")[-_EXCERPT_LIMIT:],
-                    "stderr_excerpt": (proc.stderr or "")[-_EXCERPT_LIMIT:],
-                    **extra_failure_fields,
-                }
-            ],
-        )
-    if proc.returncode != 0 and report.get("status") == "pass":
-        report["status"] = "fail"
-        report.setdefault("failures", []).append(
-            {"error": "validator_failed_without_reported_failures", "returncode": proc.returncode, **extra_failure_fields}
-        )
-    if proc.stderr:
-        report.setdefault("stderr", proc.stderr[-_EXCERPT_LIMIT:])
     return report
 
 
@@ -827,24 +759,14 @@ def _run_subprocess_check(
                 aggregate_child=True,
             )
         if timeout_report is not None:
-            # Rewrite the check name to the aggregate subcheck name the caller expects.
             timeout_report["check"] = _aggregate_check_name(name)
             return timeout_report
-        # The child wrote its report to the temp file; prefer that (it can be large),
-        # but fall back to stdout for validators that only print.
-        report: dict[str, Any] | None = None
-        if temp_path.exists() and temp_path.stat().st_size > 0:
-            try:
-                report = load_json(temp_path)
-            except Exception:  # noqa: BLE001 - fall through to stdout classification
-                report = None
-        if report is None:
-            report = parse_validator_json(
-                _aggregate_check_name(name),
-                proc,
-                extra_failure_fields={"command_id": command_id},
-            )
-        # Normalize the check name to the aggregate subcheck name the caller expects.
+        report = parse_validator_json(
+            _aggregate_check_name(name),
+            proc,
+            extra_failure_fields={"command_id": command_id},
+            report_path=temp_path,
+        )
         report["check"] = _aggregate_check_name(name)
         return report
     finally:
@@ -965,6 +887,8 @@ _AGGREGATE_NAMES_WITH_TIMEOUT_ARG = {
     "case_l_non_event_materialization",
     "validate_implementation_readiness",
     "implementation_readiness",
+    "validate_pm7_gui_fixtures",
+    "pm7_gui_fixtures",
     "validate_gui_asset_policy",
     "gui_asset_policy",
 }
@@ -2085,23 +2009,33 @@ def cmd_check_shards(args: argparse.Namespace) -> dict[str, Any]:
         report_path = str(temp_path)
         report_file = temp_path
     timeout_seconds = int(getattr(args, "subcheck_timeout_seconds", 0) or 0)
-    proc, timeout_report = run_validator_subprocess(
-        "check-shards",
-        [sys.executable, "scripts/pm-shard-plans.py", "--check", "--report", report_path],
-        timeout_seconds=timeout_seconds,
-    )
-    if timeout_report is not None:
+    try:
+        proc, timeout_report = run_validator_subprocess(
+            "check-shards",
+            [sys.executable, "scripts/pm-shard-plans.py", "--check", "--report", report_path],
+            timeout_seconds=timeout_seconds,
+            extra_failure_fields={"path": "scripts/pm-shard-plans.py"},
+        )
+        if timeout_report is not None:
+            return timeout_report
+        ok, report = evaluate_validator_result(
+            "check-shards",
+            proc.returncode,
+            proc.stdout or "",
+            proc.stderr or "",
+            report_path=report_file,
+            extra_failure_fields={"path": "scripts/pm-shard-plans.py"},
+            make_report=report_status,
+        )
+        report["check"] = "check-shards"
+        if ok:
+            report["command_exit_code"] = proc.returncode
+            report["stdout_excerpt"] = (proc.stdout or "")[-4000:]
+            report["stderr_excerpt"] = (proc.stderr or "")[-4000:]
+        return report
+    finally:
         if temp_path is not None:
             temp_path.unlink(missing_ok=True)
-        return timeout_report
-    report = load_json(report_file)
-    if temp_path is not None:
-        temp_path.unlink(missing_ok=True)
-    report["check"] = "check-shards"
-    report["command_exit_code"] = proc.returncode
-    report["stdout_excerpt"] = proc.stdout[-4000:]
-    report["stderr_excerpt"] = proc.stderr[-4000:]
-    return report
 
 
 def cmd_check_project_artifact_requirements(args: argparse.Namespace) -> dict[str, Any]:
@@ -4193,24 +4127,28 @@ def cmd_validate_pm7_gui_fixtures(args: argparse.Namespace) -> dict[str, Any]:
     validator = ROOT / "scripts/pm-validate-pm7-gui-fixtures.py"
     if not validator.exists():
         return report_status("validate-pm7-gui-fixtures", [{"path": rel(validator), "error": "missing_pm7_gui_fixture_validator"}])
-    proc = subprocess.run(
+    timeout_seconds = int(getattr(args, "subcheck_timeout_seconds", 300) or 300)
+    proc, timeout_report = run_validator_subprocess(
+        "validate-pm7-gui-fixtures",
         [sys.executable, str(validator.relative_to(ROOT)), "validate"],
-        cwd=ROOT,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        timeout=300,
+        timeout_seconds=timeout_seconds,
+        extra_failure_fields={"path": rel(validator)},
     )
-    try:
-        raw = json.loads(proc.stdout)
-    except Exception:
-        raw = {"status": "fail", "failures": [{"error": "invalid_validator_output", "output": proc.stdout[-4000:]}]}
-    failures = list(raw.get("failures", []))
-    if proc.returncode != 0 and not failures:
-        failures.append({"error": "pm7_gui_fixture_validator_nonzero", "exit_code": proc.returncode, "output": proc.stdout[-4000:]})
+    if timeout_report is not None:
+        return timeout_report
+    ok, raw = evaluate_validator_result(
+        "validate-pm7-gui-fixtures",
+        proc.returncode,
+        proc.stdout or "",
+        proc.stderr or "",
+        extra_failure_fields={"path": rel(validator)},
+        make_report=report_status,
+    )
+    if not ok:
+        return raw
     return report_status(
         "validate-pm7-gui-fixtures",
-        failures,
+        list(raw.get("failures", [])),
         usage_fixture_file_count=raw.get("usage_fixture_file_count"),
         usage_fixture_count=raw.get("usage_fixture_count"),
         shared_fixture_file_count=raw.get("shared_fixture_file_count"),
@@ -4818,33 +4756,20 @@ def cmd_validate_gui_asset_policy(args: argparse.Namespace) -> dict[str, Any]:
     )
     if timeout_report is not None:
         return timeout_report
-    # Classify signal death / empty output explicitly so a killed/OOMed GUI asset
-    # validator is not mislabeled as a JSON defect.
-    early_failure = classify_validator_result(
+    ok, raw_report = evaluate_validator_result(
         "validate-gui-asset-policy",
-        proc,
+        proc.returncode,
+        proc.stdout or "",
+        proc.stderr or "",
         extra_failure_fields={"path": rel(validator)},
+        pass_statuses=("pass", "not_applicable"),
+        fail_statuses=("fail",),
+        require_items_list=False,
+        allow_empty_items_on_fail=True,
+        make_report=report_status,
     )
-    if early_failure is not None:
-        return early_failure
-    raw_report: dict[str, Any] = {}
-    try:
-        parsed = json.loads(proc.stdout)
-        if isinstance(parsed, dict):
-            raw_report = parsed
-        else:
-            failures.append({"path": rel(validator), "error": "gui_asset_policy_report_not_object"})
-    except json.JSONDecodeError as exc:
-        failures.append(
-            {
-                "path": rel(validator),
-                "error": "gui_asset_policy_report_invalid_json",
-                "detail": str(exc),
-                "stdout_excerpt": (proc.stdout or "")[-_EXCERPT_LIMIT:],
-                "stderr_excerpt": (proc.stderr or "")[-_EXCERPT_LIMIT:],
-                "returncode": proc.returncode,
-            }
-        )
+    if not ok:
+        return raw_report
 
     raw_status = raw_report.get("status")
     if raw_status not in {"pass", "not_applicable"}:
@@ -4855,14 +4780,6 @@ def cmd_validate_gui_asset_policy(args: argparse.Namespace) -> dict[str, Any]:
                 "status": raw_status,
                 "policy_state": raw_report.get("policy_state"),
                 "failures": raw_report.get("failures", [])[:50] if isinstance(raw_report.get("failures"), list) else [],
-            }
-        )
-    if proc.returncode != 0 and raw_status in {"pass", "not_applicable"}:
-        failures.append(
-            {
-                "path": rel(validator),
-                "error": "gui_asset_policy_exit_nonzero_with_passing_status",
-                "returncode": proc.returncode,
             }
         )
 
@@ -7052,24 +6969,32 @@ def cmd_validate_bootstrap_ledgers(args: argparse.Namespace) -> dict[str, Any]:
             failures.append({"ledger_id": ledger_id, "path": rel(ledger_dir), "error": "missing_bootstrap_ledger"})
             ledgers.append({"ledger_id": ledger_id, "status": "fail"})
             continue
-        try:
-            proc = subprocess.run(
-                [sys.executable, str(validator), str(ledger_dir)],
-                cwd=ROOT,
-                text=True,
-                capture_output=True,
-                timeout=timeout_seconds,
-                check=False,
-            )
-        except subprocess.TimeoutExpired:
-            failures.append({"ledger_id": ledger_id, "path": rel(ledger_dir), "error": "bootstrap_ledger_validate_timeout"})
+        proc, timeout_report = run_validator_subprocess(
+            "validate-bootstrap-ledgers",
+            [sys.executable, str(validator), str(ledger_dir)],
+            timeout_seconds=timeout_seconds,
+            extra_failure_fields={"ledger_id": ledger_id, "path": rel(ledger_dir)},
+        )
+        if timeout_report is not None:
+            failures.extend(timeout_report.get("failures", []))
             ledgers.append({"ledger_id": ledger_id, "status": "fail"})
             continue
 
-        try:
-            report = json.loads(proc.stdout)
-        except json.JSONDecodeError:
-            report = {"status": "fail", "errors": ["validator_output_not_json"], "stdout": proc.stdout[-4000:], "stderr": proc.stderr[-4000:]}
+        ok, report = evaluate_validator_result(
+            "validate-bootstrap-ledgers",
+            proc.returncode,
+            proc.stdout or "",
+            proc.stderr or "",
+            extra_failure_fields={"ledger_id": ledger_id, "path": rel(ledger_dir)},
+            items_field="errors",
+            require_items_list=False,
+            allow_empty_items_on_fail=True,
+            make_report=report_status,
+        )
+        if not ok:
+            failures.extend(report.get("failures", []))
+            ledgers.append({"ledger_id": ledger_id, "status": "fail"})
+            continue
         status = report.get("status")
         ledgers.append(
             {
@@ -7260,10 +7185,47 @@ def cmd_validate_working_notebook_contracts(args: argparse.Namespace) -> dict[st
     )
     if timeout_report is not None:
         return timeout_report
-    return parse_validator_json(
-        "validate-working-notebook-contracts", proc,
+    ok, report = evaluate_validator_result(
+        "validate-working-notebook-contracts",
+        proc.returncode,
+        proc.stdout or "",
+        proc.stderr or "",
         extra_failure_fields={"path": rel(validator)},
+        require_items_list=False,
+        allow_empty_items_on_fail=True,
+        make_report=report_status,
     )
+    if not ok:
+        return report
+    if "unexpected_error" in report:
+        return report_status(
+            "validate-working-notebook-contracts",
+            [
+                {
+                    "path": rel(validator),
+                    "error": "validator_exception",
+                    "detail": str(report["unexpected_error"]),
+                    "returncode": proc.returncode,
+                }
+            ],
+        )
+    if report.get("status") == "pass":
+        report.setdefault("failures", [])
+    elif not report.get("failures"):
+        failed_checks = [
+            {"path": rel(validator), "error": "working_notebook_check_failed", "check": entry.get("name"), "detail": entry.get("detail")}
+            for entry in (report.get("checks") or [])
+            if isinstance(entry, dict) and entry.get("status") != "pass"
+        ]
+        report["failures"] = failed_checks or [
+            {
+                "path": rel(validator),
+                "error": "validator_failed_without_reported_failures",
+                "returncode": proc.returncode,
+            }
+        ]
+    report.setdefault("check", "validate-working-notebook-contracts")
+    return report
 
 
 def cmd_validate_server_command_gap(args: argparse.Namespace) -> dict[str, Any]:
@@ -7370,42 +7332,23 @@ def cmd_validate_touch_closure(args: argparse.Namespace) -> dict[str, Any]:
     )
     if timeout_report is not None:
         return timeout_report
-    early_failure = classify_validator_result(
+    ok, report = evaluate_validator_result(
         "validate-touch-closure",
-        proc,
+        proc.returncode,
+        proc.stdout or "",
+        proc.stderr or "",
         extra_failure_fields={"path": rel(validator)},
+        status_field=None,
+        valid_field="valid",
+        items_field="failures",
+        require_items_list=True,
+        allow_empty_items_on_fail=False,
+        make_report=report_status,
     )
-    if early_failure is not None:
-        return early_failure
-    try:
-        report = json.loads(proc.stdout)
-    except Exception as exc:  # noqa: BLE001 - preserve fail-closed validator behavior.
-        return report_status(
-            "validate-touch-closure",
-            [
-                {
-                    "path": rel(validator),
-                    "error": "validator_output_not_json",
-                    "detail": str(exc),
-                    "returncode": proc.returncode,
-                    "stdout_excerpt": (proc.stdout or "")[-_EXCERPT_LIMIT:],
-                    "stderr_excerpt": (proc.stderr or "")[-_EXCERPT_LIMIT:],
-                }
-            ],
-        )
+    if not ok:
+        return report
     report["check"] = "validate-touch-closure"
     report["status"] = "pass" if report.get("valid") is True and proc.returncode == 0 else "fail"
-    if report["status"] == "fail" and not report.get("failures"):
-        report["failures"] = [
-            {
-                "path": rel(validator),
-                "error": "validator_failed_without_reported_failures",
-                "returncode": proc.returncode,
-                "valid": report.get("valid"),
-            }
-        ]
-    if proc.stderr:
-        report["stderr"] = proc.stderr[-_EXCERPT_LIMIT:]
     return report
 
 
@@ -7498,32 +7441,19 @@ def cmd_validate_audit_closure(args: argparse.Namespace) -> dict[str, Any]:
     )
     if timeout_report is not None:
         return timeout_report
-    # Classify signal death / empty output explicitly before parsing, so a killed
-    # validator is never mislabeled as a generic JSON-parse defect.
-    early_failure = classify_validator_result(
+    ok, raw_report = evaluate_validator_result(
         "validate-audit-closure",
-        proc,
+        proc.returncode,
+        proc.stdout or "",
+        proc.stderr or "",
         extra_failure_fields={"path": rel(validator), "registry": rel(registry)},
+        items_field="errors",
+        require_items_list=True,
+        allow_empty_items_on_fail=True,
+        make_report=report_status,
     )
-    if early_failure is not None:
-        return early_failure
-    try:
-        raw_report = json.loads(proc.stdout)
-    except Exception as exc:  # noqa: BLE001 - verifier records malformed validator output.
-        return report_status(
-            "validate-audit-closure",
-            [
-                {
-                    "path": rel(validator),
-                    "registry": rel(registry),
-                    "error": "validator_output_not_json",
-                    "detail": str(exc),
-                    "stdout_excerpt": (proc.stdout or "")[-_EXCERPT_LIMIT:],
-                    "stderr_excerpt": (proc.stderr or "")[-_EXCERPT_LIMIT:],
-                    "returncode": proc.returncode,
-                }
-            ],
-        )
+    if not ok:
+        return raw_report
 
     failures: list[dict[str, Any]] = []
     for detail in raw_report.get("errors", []):
@@ -7533,10 +7463,6 @@ def cmd_validate_audit_closure(args: argparse.Namespace) -> dict[str, Any]:
                 "error": "audit_closure_validator_error",
                 "detail": detail,
             }
-        )
-    if proc.returncode != 0 and raw_report.get("status") == "pass":
-        failures.append(
-            {"path": rel(validator), "registry": rel(registry), "error": "validator_failed_without_reported_failures", "returncode": proc.returncode}
         )
 
     reopened_rows: list[dict[str, Any]] = []
@@ -7652,6 +7578,22 @@ def run_gates_check_specs(timeout_seconds: int) -> list[tuple[str, Any, argparse
 def cmd_run_gates(args: argparse.Namespace) -> dict[str, Any]:
     progress = progress_enabled(args)
     timeout_seconds = subcheck_timeout_seconds(args)
+    preflight = check_declared_dependencies(ROOT, fallback_dir=Path(__file__).resolve().parent)
+    if not preflight["ok"]:
+        failure = {
+            "error": "dependency_preflight_failed",
+            "path": preflight["requirements_file"],
+            "detail": format_dependency_refusal(preflight),
+            "missing": preflight["missing"],
+            "mismatched": preflight["mismatched"],
+        }
+        return report_status(
+            "run-gates",
+            [{"check": "dependency_preflight", "status": "fail", "failures": [failure]}],
+            checks={"dependency_preflight": {"status": "fail", "failures": 1, "failure_samples": [failure]}},
+            dependency_preflight=preflight,
+            subcheck_timeout_seconds=timeout_seconds,
+        )
     checks = run_aggregate_checks(
         run_gates_check_specs(timeout_seconds),
         progress=progress,
@@ -7667,6 +7609,7 @@ def cmd_run_gates(args: argparse.Namespace) -> dict[str, Any]:
         "run-gates",
         failures,
         checks={name: compact_gate_report(report) for name, report in checks},
+        dependency_preflight=preflight,
         subcheck_timeout_seconds=timeout_seconds,
     )
 
@@ -7715,6 +7658,21 @@ def audit_governance_check_specs(timeout_seconds: int) -> list[tuple[str, Any, a
 def cmd_audit_governance(args: argparse.Namespace) -> dict[str, Any]:
     progress = progress_enabled(args)
     timeout_seconds = subcheck_timeout_seconds(args)
+    preflight = check_declared_dependencies(ROOT, fallback_dir=Path(__file__).resolve().parent)
+    if not preflight["ok"]:
+        failure = {
+            "error": "dependency_preflight_failed",
+            "path": preflight["requirements_file"],
+            "detail": format_dependency_refusal(preflight),
+            "missing": preflight["missing"],
+            "mismatched": preflight["mismatched"],
+        }
+        return report_status(
+            "audit-governance",
+            [{"check": "dependency_preflight", "failures": [failure]}],
+            dependency_preflight=preflight,
+            subcheck_timeout_seconds=timeout_seconds,
+        )
     checks = run_aggregate_checks(
         audit_governance_check_specs(timeout_seconds),
         progress=progress,
@@ -7764,6 +7722,7 @@ def cmd_audit_governance(args: argparse.Namespace) -> dict[str, Any]:
         touch_closure=compact_gate_report(check_map["touch_closure"]),
         audit_closure=compact_gate_report(check_map["audit_closure"]),
         audit_status_index=compact_gate_report(check_map["audit_status_index"]),
+        dependency_preflight=preflight,
         subcheck_timeout_seconds=timeout_seconds,
     )
 
@@ -7837,6 +7796,7 @@ def main() -> int:
         "validate-case-l-non-event-materialization",
         "validate-implementation-readiness",
         "validate-plan-migration",
+        "validate-pm7-gui-fixtures",
         "validate-gui-asset-policy",
         "validate-audit-closure",
         "validate-audit-status-index",

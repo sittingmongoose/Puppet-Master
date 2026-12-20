@@ -5180,3 +5180,397 @@ class TargetJobsNegotiation(unittest.TestCase):
         self.assertEqual(M.target_worker_support(ROOT), (True, True))
         self.assertTrue(M.target_readiness_snapshot_support(ROOT))
         self.assertTrue(M.target_closure_export_support(ROOT))
+
+
+class CrashedSubchecksAndPreflight(LandingRun):
+    def test_dec12_crashed_section_stops_landing_with_named_row_never_new(self):
+        self.stub(gates={"validate_approval_scope_contracts": [{"error": "old_scope_issue", "path": "Plans/A.md"}]})
+        self.record()
+        self.touch("Plans/Touched.md")
+        crash_row = {
+            "check": "crashed",
+            "detail": "ModuleNotFoundError: import of blake3 halted; None in sys.modules",
+            "section": "frozen_graphs",
+        }
+        self.stub(gates={"validate_approval_scope_contracts": [crash_row]})
+        code, out = self.compare("--json")
+        self.assertEqual(code, 2, out)
+        data = json.loads(out)
+        self.assertEqual(data["blocking"], 1)
+        self.assertEqual(data["new"], [])
+        self.assertEqual(len(data["crashed"]), 1)
+        self.assertEqual(data["crashed"][0]["error"], "subcheck_crashed")
+        self.assertEqual(data["crashed"][0]["subcheck"], "validate_approval_scope_contracts")
+        self.assertIsNone(data["subcheck_totals"]["run-gates/validate_approval_scope_contracts"])
+        self.assertEqual(data["resolved_buckets"], [])
+        code_txt, txt = self.compare()
+        self.assertEqual(code_txt, 2, txt)
+        self.assertIn("Crashed or part-finished subchecks (always stops the landing): 1", txt)
+        self.assertIn("subcheck_crashed", txt)
+        self.assertIn("[total] run-gates/validate_approval_scope_contracts  crashed", txt)
+
+    def test_crashed_subcheck_refuses_record_baseline(self):
+        for row in (
+            {"check": "crashed", "detail": "ModuleNotFoundError: blake3", "section": "frozen_graphs"},
+            {"error": "subcheck_exception", "message": "boom"},
+        ):
+            with self.subTest(row=row):
+                target = self.repo / "refused-baseline.json"
+                if target.exists():
+                    target.unlink()
+                self.stub(gates={"validate_approval_scope_contracts": [row]})
+                code, out = self.run_main(
+                    "--root", str(self.repo), "--record-baseline", "--baseline", str(target)
+                )
+                self.assertEqual(code, 3, out + self.stderr)
+                self.assertFalse(target.exists())
+                self.assertIn("crashed or stopped part way", self.stderr)
+
+    def test_dependency_preflight_refuses_before_running_checks_and_records_versions(self):
+        self.stub()
+        self.record()
+        self.touch("Plans/Touched.md")
+        code, out = self.compare("--json")
+        self.assertEqual(code, 0, out)
+        data = json.loads(out)
+        self.assertTrue(data["dependency_preflight"]["ok"])
+        for pkg in ("blake3", "jsonschema", "msgpack", "rfc8785"):
+            self.assertEqual(data["dependency_preflight"]["packages"][pkg]["status"], "ok")
+        code_txt, txt = self.compare()
+        self.assertEqual(code_txt, 0, txt)
+        self.assertIn("dependencies (scripts/requirements-executor-events.txt):", txt)
+
+        ran = []
+        original_run = self.module.run_check
+        self.module.run_check = lambda *a, **k: (ran.append(1), original_run(*a, **k))[1]
+        failed = {
+            "ok": False,
+            "requirements_file": "scripts/requirements-executor-events.txt",
+            "requirements_sha256": "0" * 64,
+            "python": "3.14.0",
+            "packages": {"blake3": {"specifier": ">=1.0", "installed": None, "status": "missing"}},
+            "missing": [{"package": "blake3", "specifier": ">=1.0"}],
+            "mismatched": [{"package": "rfc8785", "specifier": "==0.1.4", "installed": "0.1.3"}],
+            "error": None,
+        }
+        owner = self.module._completion_owner()
+        with patch.object(owner, "check_declared_dependencies", return_value=failed):
+            code_bad, out_bad = self.compare("--json")
+        self.assertEqual(code_bad, 3, out_bad + self.stderr)
+        self.assertEqual(ran, [])
+        self.assertIn("blake3>=1.0", self.stderr)
+        self.assertIn("rfc8785 0.1.3", self.stderr)
+
+    def test_python_s_subprocess_refuses_missing_packages_without_touching_profiles(self):
+        self.stub()
+        baseline_file = self.repo / "refused-python-s.json"
+        proc = subprocess.run(
+            [
+                sys.executable, "-s", "-B", str(ROOT / "scripts/pm-landing-check.py"),
+                "--root", str(self.repo), "--record-baseline", "--baseline", str(baseline_file),
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 3, proc.stdout + proc.stderr)
+        self.assertIn("dependency preflight failed", proc.stderr)
+        self.assertIn("blake3>=1.0", proc.stderr)
+        self.assertIn("rfc8785==0.1.4", proc.stderr)
+        self.assertFalse(baseline_file.exists())
+
+
+class LateSignalCompletion(LandingRun):
+    def test_run_export_rejects_late_sigterm_after_valid_json_report_written(self):
+        (self.repo / "scripts").mkdir(parents=True, exist_ok=True)
+        (self.repo / "scripts/pm-plans-verify.py").write_text(
+            textwrap.dedent("""
+                import json, os, signal, sys
+                args = sys.argv[1:]
+                path = args[args.index("--report") + 1]
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump({"check": args[0], "status": "fail", "failures": [{"error": "e"}]}, handle)
+                os.kill(os.getpid(), signal.SIGTERM)
+            """),
+            encoding="utf-8",
+        )
+        result = M.run_export(self.repo, ["validate-evidence"], 30)
+        self.assertFalse(result["timed_out"])
+        self.assertIsNone(result["error"])
+        self.assertEqual(result["report"]["failures"][0]["error"], "validator_killed_by_signal")
+        self.assertEqual(result["report"]["failures"][0]["signal_name"], "SIGTERM")
+
+        counts = {"run-gates": {"validate_evidence": {"reported": 60, "sampled": 50}}}
+        argv_map = {("run-gates", "validate_evidence"): ["validate-evidence"]}
+        exported, decisions = M.key_from_exports(self.repo, counts, None, set(), argv_map, 30)
+        self.assertEqual(exported, {})
+        self.assertEqual(decisions[0]["case"], "export_killed")
+        self.assertFalse(decisions[0]["keyed"])
+
+    def test_run_check_rejects_late_sigterm_after_valid_json_report_written(self):
+        (self.repo / "scripts").mkdir(parents=True, exist_ok=True)
+        (self.repo / "scripts/pm-plans-verify.py").write_text(
+            textwrap.dedent("""
+                import json, os, signal, sys
+                if "--help" in sys.argv:
+                    print("usage: pm-plans-verify.py run-gates [--jobs N] [--subcheck-timeout-seconds N] [--report FILE]")
+                    raise SystemExit(0)
+                args = sys.argv[1:]
+                path = args[args.index("--report") + 1]
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump({"check": args[0], "status": "pass", "failures": []}, handle)
+                os.kill(os.getpid(), signal.SIGTERM)
+            """),
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(RuntimeError, "validator_killed_by_signal.*SIGTERM"):
+            M.run_check("run-gates", self.repo, "Plans/.plan_migration/run-001", 30, 1, None, False)
+
+    def test_incomplete_outer_check_report_refuses_with_exit_3(self):
+        self.stub()
+        self.record()
+        self.touch("Plans/Touched.md")
+        with patch.object(self.module, "run_check", return_value={"status": "unknown", "failures": "bad"}):
+            code, out = self.compare("--json")
+        self.assertEqual(code, 3, out + self.stderr)
+        self.assertIn("incomplete check report", self.stderr)
+
+
+class DateTimeInventoryLandingCheck(LandingRun):
+    def setup_datetime_repo(self, inventory_paths=("Plans/schema_a.schema.json", "Plans/schema_b.schema.json")):
+        self.stub()
+        nodes = [
+            {
+                "path": p,
+                "origin": "json",
+                "pointer": "/$defs/Item",
+                "fields": ["observed_at_utc"],
+                "resource_pointer": "",
+                "resource_id": f"https://example.invalid/{Path(p).name}",
+                "resource_sha256": "a" * 64,
+                "node_sha256": "b" * 64,
+            }
+            for p in inventory_paths
+        ]
+        (self.repo / "Plans/event_datetime_inventory.json").write_text(
+            json.dumps({"nodes": nodes}, indent=2), encoding="utf-8"
+        )
+        for p in inventory_paths:
+            target = self.repo / p
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps({"title": Path(p).stem}), encoding="utf-8")
+        (self.repo / "scripts").mkdir(parents=True, exist_ok=True)
+        (self.repo / "scripts/pm-plan-index.py").write_text(
+            "def cached_plan_doc(path): return None\n"
+            "def normalize_unit(*a, **k): return {}\n"
+            "def acceptance_units(*a, **k): return []\n",
+            encoding="utf-8",
+        )
+        (self.repo / "scripts/pm-shard-plans.py").write_text(
+            "def split_markdown(*a, **k): return []\n"
+            "def extract_shard_body_bytes(*a, **k): return b''\n",
+            encoding="utf-8",
+        )
+        self.set_datetime_report({"status": "pass", "nodes": 2, "node_comparison": "run", "failures": []})
+        subprocess.run(["git", "add", "."], cwd=self.repo, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "datetime setup"], cwd=self.repo, check=True, capture_output=True)
+        self.base = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=self.repo, check=True, capture_output=True, text=True
+        ).stdout.strip()
+
+    def set_datetime_report(self, report, exit_code=None):
+        code = (0 if report.get("status") == "pass" else 1) if exit_code is None else exit_code
+        (self.repo / "scripts/pm_event_datetime_inventory.py").write_text(
+            f"import json, sys\nprint(json.dumps({report!r}))\nraise SystemExit({code})\n",
+            encoding="utf-8",
+        )
+
+    def test_unrelated_branch_skips_datetime_inventory_and_keeps_baseline_buckets(self):
+        self.setup_datetime_repo()
+        untouched_row = {
+            "error": "inventory_node_changed",
+            "node": ["Plans/schema_b.schema.json", "json", "/$defs/Item"],
+            "field": "resource_sha256",
+        }
+        self.set_datetime_report({"status": "fail", "nodes": 2, "node_comparison": "run", "failures": [untouched_row]})
+        self.record()
+        self.set_datetime_report({"status": "fail", "nodes": 0, "node_comparison": "not_run", "failures": []})
+        self.touch("Plans/Unrelated.md")
+        code, out = self.compare("--json")
+        self.assertEqual(code, 0, out + self.stderr)
+        data = json.loads(out)
+        self.assertFalse(data["datetime_inventory_triggered"])
+        self.assertEqual(data["resolved_buckets"], [])
+        self.assertNotIn("datetime-inventory", data["checks"])
+
+    def test_touched_schema_stale_fingerprint_stops_landing_even_if_in_baseline(self):
+        self.setup_datetime_repo()
+        row_a = {
+            "error": "inventory_node_changed",
+            "node": ["Plans/schema_a.schema.json", "json", "/$defs/Item"],
+            "field": "resource_sha256",
+        }
+        row_b = {
+            "error": "inventory_node_changed",
+            "node": ["Plans/schema_b.schema.json", "json", "/$defs/Item"],
+            "field": "resource_sha256",
+        }
+        self.set_datetime_report({"status": "fail", "nodes": 2, "node_comparison": "run", "failures": [row_a, row_b]})
+        self.record()
+        self.touch("Plans/schema_a.schema.json")
+        code, out = self.compare("--json")
+        self.assertEqual(code, 2, out + self.stderr)
+        data = json.loads(out)
+        self.assertTrue(data["datetime_inventory_triggered"])
+        self.assertEqual(data["blocking"], 1)
+        self.assertEqual(len(data["on_branch"]), 1)
+        self.assertEqual(data["on_branch"][0]["path"], "Plans/schema_a.schema.json")
+        self.assertNotIn("standing", data["on_branch"][0])
+
+    def test_untouched_schema_stale_fingerprint_follows_existing_baseline_rules(self):
+        self.setup_datetime_repo()
+        row_b = {
+            "error": "inventory_node_changed",
+            "node": ["Plans/schema_b.schema.json", "json", "/$defs/Item"],
+            "field": "resource_sha256",
+        }
+        self.set_datetime_report({"status": "fail", "nodes": 2, "node_comparison": "run", "failures": [row_b]})
+        self.record()
+        self.touch("Plans/schema_a.schema.json")
+        code_ok, out_ok = self.compare("--json")
+        self.assertEqual(code_ok, 0, out_ok + self.stderr)
+
+        row_b_extra = {
+            "error": "inventory_node_changed",
+            "node": ["Plans/schema_b.schema.json", "json", "/$defs/Second"],
+            "field": "node_sha256",
+        }
+        self.set_datetime_report({"status": "fail", "nodes": 2, "node_comparison": "run", "failures": [row_b, row_b_extra]})
+        code_grow, out_grow = self.compare("--json")
+        self.assertEqual(code_grow, 2, out_grow + self.stderr)
+        self.assertEqual(len(json.loads(out_grow)["grown_buckets"]), 1)
+
+        row_c_new = {
+            "error": "inventory_node_changed",
+            "node": ["Plans/schema_c.schema.json", "json", "/$defs/Other"],
+            "field": "resource_sha256",
+        }
+        self.set_datetime_report({"status": "fail", "nodes": 2, "node_comparison": "run", "failures": [row_b, row_c_new]})
+        code_off, out_off = self.compare("--json")
+        self.assertEqual(code_off, 1, out_off + self.stderr)
+        data_off = json.loads(out_off)
+        self.assertEqual(data_off["blocking"], 0)
+        self.assertEqual(len(data_off["new"]), 1)
+        self.assertEqual(data_off["new"][0]["path"], "Plans/schema_c.schema.json")
+
+    def test_scan_failure_or_zero_nodes_stops_compare_and_refuses_baseline(self):
+        self.setup_datetime_repo()
+        self.record()
+        self.touch("Plans/schema_a.schema.json")
+
+        cases = (
+            (
+                "scan_exclusions_invalid",
+                {
+                    "status": "fail",
+                    "nodes": 0,
+                    "node_comparison": "run",
+                    "failures": [{"error": "scan_exclusions_invalid", "detail": "exclusion_purpose_citation_unreadable"}],
+                },
+                "scan_exclusions_invalid",
+            ),
+            (
+                "zero_nodes_pass",
+                {"status": "pass", "nodes": 0, "node_comparison": "run", "failures": []},
+                "datetime_inventory_zero_nodes",
+            ),
+            (
+                "comparison_not_run",
+                {
+                    "status": "fail",
+                    "nodes": 2,
+                    "node_comparison": "not_run_inventory_rows_unbound",
+                    "failures": [{"error": "inventory_node_changed", "node": ["Plans/schema_b.schema.json", "json", "/$defs/Item"], "field": "resource_sha256"}],
+                },
+                "datetime_inventory_scan_failed",
+            ),
+            (
+                "fail_without_failures",
+                {"status": "fail", "nodes": 2, "node_comparison": "run", "failures": []},
+                "validator_failed_without_reported_failures",
+            ),
+        )
+        for label, report, expected_error in cases:
+            with self.subTest(case=label):
+                self.set_datetime_report(report)
+                refused = self.repo / f"refused-{label}.json"
+                rec_code, rec_out = self.run_main(
+                    "--root", str(self.repo), "--record-baseline", "--baseline", str(refused)
+                )
+                self.assertEqual(rec_code, 3, rec_out + self.stderr)
+                self.assertFalse(refused.exists())
+
+                cmp_code, cmp_out = self.compare("--json")
+                self.assertEqual(cmp_code, 2, cmp_out + self.stderr)
+                data = json.loads(cmp_out)
+                self.assertGreaterEqual(data["blocking"], 1)
+                self.assertFalse(any(row["error"] == expected_error for row in data["new"]), data["new"])
+                self.assertTrue(any(row["error"] == expected_error for row in data["crashed"]), data["crashed"])
+
+    def test_datetime_loader_preflight_refuses_before_scan_when_generator_broken(self):
+        self.setup_datetime_repo()
+        self.record()
+        self.touch("Plans/schema_a.schema.json")
+        marker = self.repo / "datetime_ran.marker"
+        (self.repo / "scripts/pm_event_datetime_inventory.py").write_text(
+            f"from pathlib import Path\nPath({str(marker)!r}).write_text('ran')\n"
+            "print('{\"status\": \"pass\", \"nodes\": 2, \"node_comparison\": \"run\", \"failures\": []}')\n",
+            encoding="utf-8",
+        )
+        (self.repo / "scripts").mkdir(parents=True, exist_ok=True)
+        (self.repo / "scripts/pm-plan-index.py").write_text("x = 1\n", encoding="utf-8")
+        code, out = self.compare("--json")
+        self.assertEqual(code, 3, out + self.stderr)
+        self.assertIn("datetime inventory preflight failed", self.stderr)
+        self.assertIn("cached_plan_doc", self.stderr)
+        self.assertFalse(marker.exists())
+
+    def test_deleting_rows_from_inventory_still_triggers_via_base_inventory(self):
+        self.setup_datetime_repo()
+        self.record()
+        (self.repo / "Plans/event_datetime_inventory.json").write_text(
+            json.dumps({"nodes": []}, indent=2), encoding="utf-8"
+        )
+        self.touch("Plans/schema_a.schema.json")
+        unclassified = {
+            "error": "unclassified_schema_node",
+            "node": {"path": "Plans/schema_a.schema.json", "origin": "json", "pointer": "/$defs/Item"},
+        }
+        self.set_datetime_report({"status": "fail", "nodes": 2, "node_comparison": "run", "failures": [unclassified]})
+        code, out = self.compare("--json")
+        self.assertEqual(code, 2, out + self.stderr)
+        data = json.loads(out)
+        self.assertTrue(data["datetime_inventory_triggered"])
+        self.assertEqual(data["blocking"], 1)
+        self.assertEqual(data["on_branch"][0]["path"], "Plans/schema_a.schema.json")
+
+    def test_corrupted_inventory_when_touched_runs_check_and_stops_with_exit_2(self):
+        self.setup_datetime_repo()
+        self.record()
+        (self.repo / "Plans/event_datetime_inventory.json").write_text("{not json", encoding="utf-8")
+        subprocess.run(["git", "add", "Plans/event_datetime_inventory.json"], cwd=self.repo, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "corrupt inventory"], cwd=self.repo, check=True, capture_output=True)
+        self.set_datetime_report(
+            {
+                "status": "fail",
+                "nodes": 0,
+                "node_comparison": "not_run_inventory_rows_unbound",
+                "failures": [{"error": "inventory_unreadable", "detail": "Expecting property name"}],
+            }
+        )
+        code, out = self.compare("--json")
+        self.assertEqual(code, 2, out + self.stderr)
+        data = json.loads(out)
+        self.assertTrue(data["datetime_inventory_triggered"])
+        self.assertEqual(data["blocking"], 1)
+        self.assertEqual(data["crashed"][0]["error"], "inventory_unreadable")
