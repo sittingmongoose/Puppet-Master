@@ -25107,6 +25107,8 @@ ContractRef: ContractName:Plans/Decision_Log.md#DL-045, ContractName:Plans/Contr
 
 ### SP-265 - Run-start filtered index checkpoint and four-reader boundary
 
+**Run-start payload edition.** The existing index binding reads `Plans/event_payload_run_started.v3.schema.json` for 3.0.0 and retains the exact 2.0.0 and 1.0.0 readers for their own versions. Preserve the five CV-299 instruction provenance fields through replay. Never reconstruct them from current rules.
+
 **Versioned successor qualification.** The surrounding predecessor v1 binding, four v1 reader IDs and v1 stored digest meanings are preserved compatibility-only. Current v2 use requires the explicit SP-265/SP-281 successor contract, `pm.storage_value.run_started_index_checkpoint.v2@2.0.0`, `storage.run_started_index.v2@2.0.0` and the four named .v2 reader successors at2.0.0, with verified full rebuild, existing withdrawal/history and exact SP-278 frontier selection. Original v1 values never self-upgrade. See `Plans/event_index_consumer_adoption.schema.json#/$defs/run_started_checkpoint_v2`.
 
 ```yaml

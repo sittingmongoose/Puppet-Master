@@ -497,6 +497,402 @@
           }
         }
       ]
+    },
+    {
+      "edition_id": "E21-1",
+      "event_type": "run.started",
+      "owner_basis": "ARC-003, CV-299 and PP-057",
+      "schema_path": "Plans/event_payload_run_started.v3.schema.json",
+      "json_pointer": "#",
+      "schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/3.0.0",
+      "readers": [
+        {
+          "path": "Plans/event_payload_run_started.schema.json",
+          "sha256": "2da4539e895411cc665128e3162d42244e730766dbafc48bdf844e2d357d7f13"
+        }
+      ],
+      "bases": {
+        "valid": {
+          "schema_version": "3.0.0",
+          "project_id": "project-A",
+          "run_id": "run-A",
+          "requested_effective_snapshot_ref": "requested_effective_runtime.v1:project~QQ:run-A:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "requested_runtime_mode": "ask",
+          "runtime_mode": "ask",
+          "requested_mode_overlay": "none",
+          "effective_mode_overlay": "none",
+          "strategy": "hte",
+          "requested_strategy": null,
+          "strategy_resolution_reason": "read_only_mode_forces_hte",
+          "requested_platform": "local",
+          "effective_platform": "local",
+          "requested_model": "local/model",
+          "effective_model": "local/model",
+          "requested_account_id": null,
+          "effective_account_id": null,
+          "requested_persona": "agent",
+          "effective_persona": "agent",
+          "ts": "2026-12-19T00:00:00Z",
+          "instruction_bundle_ref": "bundle-A",
+          "rules_application_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "rules_project_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "dry_method_effective_state": "applied",
+          "dry_method_reason": "Required by the active rules"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "state-applied",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "applied"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "state-not_material",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "not_material"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "state-degraded_rules_missing",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "degraded_rules_missing"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "state-degraded_rules_stale",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "degraded_rules_stale"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "state-disabled_by_user",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "disabled_by_user"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "state-blocked_owner_unresolved",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "blocked_owner_unresolved"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "state-caveated_owner_unresolved",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "caveated_owner_unresolved"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "missing-instruction_bundle_ref",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "instruction_bundle_ref"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "missing-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "missing-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "missing-dry_method_effective_state",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "missing-dry_method_reason",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_reason"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "short-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_application_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "null-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "rules_application_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "newline-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_application_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "short-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_project_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "null-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "rules_project_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "newline-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_project_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "empty-instruction_bundle_ref",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "instruction_bundle_ref"
+              ],
+              "value": ""
+            }
+          ],
+          "expect": {
+            "keyword": "minLength",
+            "instance_path": [
+              "instruction_bundle_ref"
+            ]
+          }
+        },
+        {
+          "case_id": "empty-dry_method_reason",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_reason"
+              ],
+              "value": ""
+            }
+          ],
+          "expect": {
+            "keyword": "minLength",
+            "instance_path": [
+              "dry_method_reason"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-state",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "unknown"
+            }
+          ],
+          "expect": {
+            "keyword": "enum",
+            "instance_path": [
+              "dry_method_effective_state"
+            ]
+          }
+        },
+        {
+          "case_id": "no-project",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "project_id"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "project_id"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

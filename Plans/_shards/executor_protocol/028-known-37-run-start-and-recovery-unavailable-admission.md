@@ -4,7 +4,7 @@ Source: `Plans/Executor_Protocol.md`
 
 Source lines: L7528-L7536
 
-Source SHA256: `d24d1e93fbdd3d2c1326db5fa3d7e914764b9a430872faf27c62c1ee2feee4cf`
+Source SHA256: `25c319cdb63f5f10aa67f5643271f9fc01f9c895c5db9d66d4d40872399169fc`
 
 ---
 
@@ -12,7 +12,7 @@ Source SHA256: `d24d1e93fbdd3d2c1326db5fa3d7e914764b9a430872faf27c62c1ee2feee4cf
 
 Status: `STATICALLY_MATERIALIZED`; dispatch/runtime behavior is `NOT_EXECUTABLE_UNDER_THIS_TRANSACTION`.
 
-Before `run.started`, Executor assembles and persists one complete immutable `pm.requested_effective_runtime@1.0.0` record, resolves its exact key/ref/digest and all six owner refs, copies the minimum v2 joins, and requires envelope/payload/snapshot equality. The sequence is `candidate -> admission_validated -> runtime_identity_resolved -> activated -> start_recorded`; the barrier event is durable before provider/tool execution attributable to the run. Same semantic start replays the original; a different digest is an idempotency conflict. Thin, missing, mutable, stale, secret-bearing, or historically unresolvable snapshots fail closed.
+Before `run.started`, Executor assembles and persists one complete immutable `pm.requested_effective_runtime@1.0.0` record, resolves its exact key/ref/digest and all six owner refs, copies the minimum runtime joins, and requires envelope/payload/snapshot equality. The Project-only `run.started` 3.0.0 payload records `instruction_bundle_ref`, `rules_application_sha256`, `rules_project_sha256`, `dry_method_effective_state` and `dry_method_reason` from the same frozen instruction bundle under ARC-003, CV-299 and PP-057. Both rule fingerprints are required lowercase SHA-256 values. The sequence is `candidate -> admission_validated -> runtime_identity_resolved -> activated -> start_recorded`; the barrier event is durable before provider/tool execution attributable to the run. Same semantic start replays the original; a different digest is an idempotency conflict. Thin, missing, mutable, stale, secret-bearing, or historically unresolvable snapshots fail closed.
 
 For a `recovery_unavailable` episode, Executor revalidates `project_id, run_id, node_id, blocked_sequence, safe_point_id, anchor_ref, snapshot_refs, reason`, current ordered membership, permission/storage access, exclusivity, and pre/post-attempt identity. Pre-attempt event/request/result omits `attempt_id`; its anchor/receipt carries required-present null. Post-attempt surfaces require the exact existing prior attempt ID.
 

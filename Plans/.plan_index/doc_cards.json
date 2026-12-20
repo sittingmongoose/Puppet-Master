@@ -6487,7 +6487,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "59b0749734b9be52a32313052e555fc26cf5abe79860ca382a1f40f03f7e459c",
+      "sha256": "6404bbe28fd25c33cf2236353fac3d77319badac13ec034d9e6ab85d9400ddc3",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 778,
@@ -7087,10 +7087,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 780,
+        "False": 781,
         "True": 249
       },
-      "heading_count": 1269,
+      "heading_count": 1270,
       "implementation_surfaces": [
         ".claude/CLAUDE.md",
         ".gitignore",
@@ -7248,9 +7248,9 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64958,
+      "line_count": 64995,
       "path": "Plans/Decision_Log.md",
-      "plan_unit_count": 1029,
+      "plan_unit_count": 1030,
       "plan_unit_ids": [
         "DL-400",
         "DL-401",
@@ -8280,7 +8280,8 @@
         "DL-2617",
         "DL-2623",
         "DL-2624",
-        "DL-2625"
+        "DL-2625",
+        "DL-2626"
       ],
       "reasoning_tiers": [
         "high",
@@ -8493,15 +8494,15 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "f23975f9c5f04aefd42187a24982cc0eb3af0efaba829dbe8eae9786e745f909",
+      "sha256": "0b20e63e0ad2c3913faf655508606fc60f000ce1bf3c0a8980c7ed930f13682c",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 1029
+        "accepted": 1030
       },
       "title": "Decision Log",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "decision": 913,
+        "decision": 914,
         "decision_record": 24,
         "requirement": 91
       },
@@ -9365,7 +9366,7 @@
         "unverified_execution_completion",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "d24d1e93fbdd3d2c1326db5fa3d7e914764b9a430872faf27c62c1ee2feee4cf",
+      "sha256": "25c319cdb63f5f10aa67f5643271f9fc01f9c895c5db9d66d4d40872399169fc",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 159,
@@ -21804,7 +21805,7 @@
         "scripts/pm_home_layout_v2_slot_receipt.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 80302,
+      "line_count": 80304,
       "path": "Plans/storage-plan.md",
       "plan_unit_count": 806,
       "plan_unit_ids": [
@@ -22795,7 +22796,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "6d1fce1cc5abf935119dea45dabf08ecf15797d2ae2cfddcd2ec4c1dbb07a9bc",
+      "sha256": "50ea2953dae48193236e9f2e2b5d71afa3a6515e20759d8efe6f66140955e991",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 785,
@@ -25440,7 +25441,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-20T01:03:13Z",
+  "generated_at_utc": "2026-12-20T01:22:35Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25448,13 +25449,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5743,
+      "False": 5744,
       "True": 3962
     },
-    "plan_unit_count": 9705,
+    "plan_unit_count": 9706,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9422,
+      "accepted": 9423,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25488,7 +25489,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 936,
+      "decision": 937,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,

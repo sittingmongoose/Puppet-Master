@@ -1,0 +1,58 @@
+{
+ "revisions": [
+  {
+   "event_type": "run.started",
+   "before_row_sha256": "6acb12f590cb8176c604ffe276fb2690ebe955ce90b64b2b44fb60a530c59c00",
+   "registry_row": {
+    "family_id": "event-family-run-started",
+    "family_revision": "3.0.0",
+    "event_type": "run.started",
+    "scope_policy": "project_only",
+    "semantic_owner_doc": "Plans/Executor_Protocol.md",
+    "payload_owner_doc": "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
+    "payload_schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/3.0.0",
+    "legacy": {
+     "aliases": [],
+     "admitted_extensions": [],
+     "identity_json_pointers": {
+      "project_id": [
+       "/payload/project_id"
+      ],
+      "run_id": [
+       "/payload/run_id"
+      ],
+      "thread_id": [
+       "/payload/thread_id"
+      ]
+     },
+     "referenced_event_id_pointer": null,
+     "redaction": {
+      "mode": "reject_unhandled_secrets",
+      "transform_id": null,
+      "transform_version": null
+     }
+    },
+    "source_refs": [
+     "Plans/Contracts_V0.md#runtime-event-catalog-carry-through",
+     "Plans/Contracts_V0.md#runtime-lineage-route-and-blocked-state-closure",
+     "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
+     "Plans/event_payload_run_started.v3.schema.json#"
+    ],
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-RUNTIME-365D",
+     "policy_version": "1.0.0"
+    },
+    "payload_schema_ref": {
+     "path": "Plans/event_payload_run_started.v3.schema.json",
+     "json_pointer": "#",
+     "schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/3.0.0"
+    }
+   },
+   "grade_source": {
+    "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+    "sha256": "f3767b0dc0ce480e2ff50cd5aa8cd8a3a1281e4287f18ca111b5e5dd46692db6"
+   }
+  }
+ ]
+}

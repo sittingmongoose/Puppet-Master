@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28749-L64958
+Source lines: L28749-L64995
 
-Source SHA256: `f23975f9c5f04aefd42187a24982cc0eb3af0efaba829dbe8eae9786e745f909`
+Source SHA256: `0b20e63e0ad2c3913faf655508606fc60f000ce1bf3c0a8980c7ed930f13682c`
 
 ---
 
@@ -36217,4 +36217,41 @@ preserved_exact_tokens:
 - recovery_unavailable_resolution_receipt
 negative_constraints:
 - No episode renumbering or producer adoption.
+```
+### DL-2626: Run start retains the instruction bundle and rules provenance
+
+```yaml
+plan_unit_id: DL-2626
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: 'Jared on E21-6 and E21-7, including related editions, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). Synthesis selected A on E21-1. The Project-only `run.started` 3.0.0 payload records `instruction_bundle_ref`, `rules_application_sha256`, `rules_project_sha256`, `dry_method_effective_state` and `dry_method_reason` from the same frozen instruction bundle under ARC-003, CV-299 and PP-057. Both rule fingerprints are required lowercase SHA-256 values. Retain the previous two readers. OPEN under ARC-003: a run without a Project would have a null Project fingerprint. This family cannot carry that case until application scope is admitted separately. run.started moves from 2.0.0 to 3.0.0. Registry 2026-12-19.2 (3cb315d3b88a58b23c37565cf512c0ade7b3e78c54b7c20a413f0d64e0a3f73e) becomes 2026-12-19.3 (d1293c72ae0864d0e76d7eda668360d74420f49c58ee99baa1f3ee73a5f6cc7f). Canonical row SHA-256 changes from 6acb12f590cb8176c604ffe276fb2690ebe955ce90b64b2b44fb60a530c59c00 to 4ad04e6f672dffb4a8bd4e3f86c0c64b5c92ebefac5a95a0577b5f5cbb866a90. The 12/12 assessment is reports/event-authority-20261116/admission-merge-2/revisions/run.started.json (247fc3856f177469d8a3d117e66513f4dee0f3e4f6cd80dd2186873d2fc41071). The registry retains 518 families. DL-078 checkpoint pins and the legacy golden track the draft. Each landing requires its own gates, review and checkpoint. Native execution remains NOT_RUN. No producer adoption, live switch or governance seal is granted.'
+gui_related: false
+gui_classification_reason: Persisted record contract only.
+depends_on:
+- DL-078
+- DL-400
+unblocks: []
+acceptance_criteria:
+- Each selected row matches its assessment and every historical reader retains its original contract.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm-implementation-readiness.py validate
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/event_family_registry.json
+- scripts/pm_pnc019_currentness.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- reports/event-authority-20261116/admission-merge-2/DL-2626-revision-input.json SHA-256 09773705325e23dd0bab355b47c0f09b7bd89fc602ddc311455489da34cb1bdc
+preserved_exact_tokens:
+- run.started
+- 2026-12-19.3
+negative_constraints:
+- No live adoption or seal.
 ```

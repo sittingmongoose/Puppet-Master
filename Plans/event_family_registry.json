@@ -2,7 +2,7 @@
   "$schema": "https://puppetmaster.local/schemas/event_family_registry/1.0.0/event_family_registry.schema.json",
   "schema_id": "pm.event_family_registry.v1",
   "schema_version": "2.0.0",
-  "registry_revision": "2026-12-19.2",
+  "registry_revision": "2026-12-19.3",
   "owner_doc": "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
   "unknown_event_disposition": "quarantine_without_checkpoint_advance",
   "families": [
@@ -1904,12 +1904,12 @@
     },
     {
       "family_id": "event-family-run-started",
-      "family_revision": "2.0.0",
+      "family_revision": "3.0.0",
       "event_type": "run.started",
       "scope_policy": "project_only",
       "semantic_owner_doc": "Plans/Executor_Protocol.md",
       "payload_owner_doc": "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
-      "payload_schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/2.0.0",
+      "payload_schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/3.0.0",
       "legacy": {
         "aliases": [],
         "admitted_extensions": [],
@@ -1934,7 +1934,8 @@
       "source_refs": [
         "Plans/Contracts_V0.md#runtime-event-catalog-carry-through",
         "Plans/Contracts_V0.md#runtime-lineage-route-and-blocked-state-closure",
-        "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe"
+        "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
+        "Plans/event_payload_run_started.v3.schema.json#"
       ],
       "retention_policy_ref": {
         "registry_schema_id": "pm.storage_value_registry.v2",
@@ -1942,9 +1943,9 @@
         "policy_version": "1.0.0"
       },
       "payload_schema_ref": {
-        "path": "Plans/event_payload_run_started.schema.json",
+        "path": "Plans/event_payload_run_started.v3.schema.json",
         "json_pointer": "#",
-        "schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/2.0.0"
+        "schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/3.0.0"
       }
     },
     {

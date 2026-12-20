@@ -1,0 +1,1074 @@
+{
+ "schema_id": "pm.assurance.event_authority.registered_revision_depth.v1",
+ "assessment_kind": "registered_family_twelve_criteria",
+ "native_execution": "NOT_RUN",
+ "registry_before": {
+  "revision": "2026-12-19.2",
+  "family_count": 518,
+  "sha256": "3cb315d3b88a58b23c37565cf512c0ade7b3e78c54b7c20a413f0d64e0a3f73e"
+ },
+ "registry_after": {
+  "revision": "2026-12-19.3",
+  "family_count": 518,
+  "sha256": "d1293c72ae0864d0e76d7eda668360d74420f49c58ee99baa1f3ee73a5f6cc7f"
+ },
+ "decision_ref": "Plans/Decision_Log.md#DL-2626",
+ "before_row": {
+  "family_id": "event-family-run-started",
+  "family_revision": "2.0.0",
+  "event_type": "run.started",
+  "scope_policy": "project_only",
+  "semantic_owner_doc": "Plans/Executor_Protocol.md",
+  "payload_owner_doc": "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
+  "payload_schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/2.0.0",
+  "legacy": {
+   "aliases": [],
+   "admitted_extensions": [],
+   "identity_json_pointers": {
+    "project_id": [
+     "/payload/project_id"
+    ],
+    "run_id": [
+     "/payload/run_id"
+    ],
+    "thread_id": [
+     "/payload/thread_id"
+    ]
+   },
+   "referenced_event_id_pointer": null,
+   "redaction": {
+    "mode": "reject_unhandled_secrets",
+    "transform_id": null,
+    "transform_version": null
+   }
+  },
+  "source_refs": [
+   "Plans/Contracts_V0.md#runtime-event-catalog-carry-through",
+   "Plans/Contracts_V0.md#runtime-lineage-route-and-blocked-state-closure",
+   "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe"
+  ],
+  "retention_policy_ref": {
+   "registry_schema_id": "pm.storage_value_registry.v2",
+   "policy_id": "RP-RUNTIME-365D",
+   "policy_version": "1.0.0"
+  },
+  "payload_schema_ref": {
+   "path": "Plans/event_payload_run_started.schema.json",
+   "json_pointer": "#",
+   "schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/2.0.0"
+  }
+ },
+ "registry_row": {
+  "family_id": "event-family-run-started",
+  "family_revision": "3.0.0",
+  "event_type": "run.started",
+  "scope_policy": "project_only",
+  "semantic_owner_doc": "Plans/Executor_Protocol.md",
+  "payload_owner_doc": "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
+  "payload_schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/3.0.0",
+  "legacy": {
+   "aliases": [],
+   "admitted_extensions": [],
+   "identity_json_pointers": {
+    "project_id": [
+     "/payload/project_id"
+    ],
+    "run_id": [
+     "/payload/run_id"
+    ],
+    "thread_id": [
+     "/payload/thread_id"
+    ]
+   },
+   "referenced_event_id_pointer": null,
+   "redaction": {
+    "mode": "reject_unhandled_secrets",
+    "transform_id": null,
+    "transform_version": null
+   }
+  },
+  "source_refs": [
+   "Plans/Contracts_V0.md#runtime-event-catalog-carry-through",
+   "Plans/Contracts_V0.md#runtime-lineage-route-and-blocked-state-closure",
+   "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
+   "Plans/event_payload_run_started.v3.schema.json#"
+  ],
+  "retention_policy_ref": {
+   "registry_schema_id": "pm.storage_value_registry.v2",
+   "policy_id": "RP-RUNTIME-365D",
+   "policy_version": "1.0.0"
+  },
+  "payload_schema_ref": {
+   "path": "Plans/event_payload_run_started.v3.schema.json",
+   "json_pointer": "#",
+   "schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/3.0.0"
+  }
+ },
+ "rows": [
+  {
+   "event_type": "run.started",
+   "family_id": "event-family-run-started",
+   "family_revision": "3.0.0",
+   "cells": {
+    "membership_version": {
+     "status": "PASS",
+     "representation": "exact_registry_membership",
+     "finding": "Revision 2026-12-19.3 replaces #/families/27 with run.started@3.0.0 (4ad04e6f672dffb4a8bd4e3f86c0c64b5c92ebefac5a95a0577b5f5cbb866a90).",
+     "evidence": [
+      {
+       "path": "Plans/event_family_registry.json",
+       "json_pointer": "#/families/27",
+       "line_start": 1905,
+       "line_end": 1950,
+       "quote": "\"event_type\": \"run.started\"",
+       "quote_line": 1908,
+       "file_sha256": "d1293c72ae0864d0e76d7eda668360d74420f49c58ee99baa1f3ee73a5f6cc7f",
+       "quote_check": "exact"
+      }
+     ]
+    },
+    "owner_doc": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "The whole-document semantic anchor Executor_Protocol.md holds the governing run-start barrier and EP-116. The Case L-5 payload route is acceptable (clarification 1), and SP-265 owns the index/checkpoint. The Contracts runtime catalog row in source_refs still shows requested_effective_snapshot_ref as optional (a stale minimum; Contracts l.324 and v2 require it). Not an anchor defect.",
+     "evidence": [
+      {
+       "path": "Plans/event_family_registry.json",
+       "unit": "#/families/27",
+       "line_start": 1910,
+       "line_end": 1910,
+       "quote": "\"semantic_owner_doc\": \"Plans/Executor_Protocol.md\"",
+       "excerpt_sha256": "fc71b1d167db90c8f192b52ca929a65ec4dcc1bafcde4c7a429e0805d9762f17",
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
+        "graded_line_start": 1866,
+        "graded_line_end": 1866
+       }
+      },
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "EP-116",
+       "line_start": 7380,
+       "line_end": 7380,
+       "quote": "plan_unit_id: EP-116",
+       "excerpt_sha256": "a16681882befa40444d717d038b23f8d91f9c6fb0ae1f87eab0c2e1a773b40c5",
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "426ea0ce180a1efa1c43471a84043ae2ca517c2416f859f9784e6c0af17dc8fe",
+        "graded_line_start": 7380,
+        "graded_line_end": 7380
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Case L-5",
+       "line_start": 18451,
+       "line_end": 18451,
+       "quote": "### Case L-5. EventRecord persistence, legacy normalization, and dedupe",
+       "excerpt_sha256": "9ee76de1c36cdeca7642b5a3c7708c1e930ed76a670d813c322adf7c50a537da",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 18435,
+        "graded_line_end": 18435
+       }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "Runtime event catalog carry-through",
+       "line_start": 937,
+       "line_end": 937,
+       "quote": "`requested_effective_snapshot_ref?`",
+       "excerpt_sha256": "f72dbe128877cab3c6ede5f465428adb7c75f9e64b6ba1575aeb2ccf330156c4",
+       "file_sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "8739726276ab1980f995281db4a4467a42e4308a5bad7c4af725b78053d81c85",
+        "graded_line_start": 937,
+        "graded_line_end": 937
+       }
+      }
+     ],
+     "prior": {
+      "source": "s3a before grade at 3c33510c57 (reports/event-authority-20261114/PNC019-S3A-grades-before.json)",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "f3767b0dc0ce480e2ff50cd5aa8cd8a3a1281e4287f18ca111b5e5dd46692db6",
+      "field": "owner_doc",
+      "status": "PASS"
+     }
+    },
+    "producer": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Executor's start barrier is exact. It persists the immutable requested_effective_runtime snapshot and six owner joins, runs candidate->admission_validated->runtime_identity_resolved->activated->start_recorded, and gets the synced barrier AppendReceipt before attributable work. Recovery explicitly adopts SP-286/CV-339 resolve.v2 and, for full-value claims, resolve_full_value.v1. Uncertain appends are resolved before dispatch.",
+     "evidence": [
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Run-start consumer binding and recovery read boundary - 2026-09-11",
+       "line_start": 7353,
+       "line_end": 7353,
+       "quote": "obtains the synced barrier AppendReceipt before attributable provider/tool work",
+       "excerpt_sha256": "132d1634a5556b0b46db0b881277b8b3dc4b35ce869155d5c879bc1613e988e4",
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "426ea0ce180a1efa1c43471a84043ae2ca517c2416f859f9784e6c0af17dc8fe",
+        "graded_line_start": 7353,
+        "graded_line_end": 7353
+       }
+      },
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Original run-start first-receipt recovery adoption",
+       "line_start": 7367,
+       "line_end": 7367,
+       "quote": "Executor explicitly adopts SP-286/CV-339's `storage.first_append_receipt.resolve.v2`",
+       "excerpt_sha256": "8f3d610d5e118ce10f7daa871ea1e5449b367a36d6c691e8bb3e93ca530e5fd8",
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "426ea0ce180a1efa1c43471a84043ae2ca517c2416f859f9784e6c0af17dc8fe",
+        "graded_line_start": 7367,
+        "graded_line_end": 7367
+       }
+      },
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Original run-start first-receipt recovery adoption",
+       "line_start": 7369,
+       "line_end": 7369,
+       "quote": "this owner explicitly adopts `storage.first_append_receipt.resolve_full_value.v1`",
+       "excerpt_sha256": "d4e360d1b5244d667e6cfbd901985b566bdff5428666397ed8135a105d9af930",
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "426ea0ce180a1efa1c43471a84043ae2ca517c2416f859f9784e6c0af17dc8fe",
+        "graded_line_start": 7369,
+        "graded_line_end": 7369
+       }
+      },
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Original run-start first-receipt recovery adoption",
+       "line_start": 7371,
+       "line_end": 7371,
+       "quote": "Uncertain append is resolved by the actual Storage owner before any dependent start acknowledgement or attributable dispatch.",
+       "excerpt_sha256": "61a2d445a49a09388bcc29af432f2bfc12512cb3ad72a8d393bcc8ff0e4637e7",
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "426ea0ce180a1efa1c43471a84043ae2ca517c2416f859f9784e6c0af17dc8fe",
+        "graded_line_start": 7371,
+        "graded_line_end": 7371
+       }
+      }
+     ],
+     "prior": {
+      "source": "s3a before grade at 3c33510c57 (reports/event-authority-20261114/PNC019-S3A-grades-before.json)",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "f3767b0dc0ce480e2ff50cd5aa8cd8a3a1281e4287f18ca111b5e5dd46692db6",
+      "field": "producer",
+      "status": "PASS"
+     }
+    },
+    "closed_payload_schema": {
+     "status": "PASS",
+     "representation": "closed_successor",
+     "finding": "The Project-only `run.started` 3.0.0 payload records `instruction_bundle_ref`, `rules_application_sha256`, `rules_project_sha256`, `dry_method_effective_state` and `dry_method_reason` from the same frozen instruction bundle under ARC-003, CV-299 and PP-057. Both rule fingerprints are required lowercase SHA-256 values.",
+     "evidence": [
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "sha256": "25c319cdb63f5f10aa67f5643271f9fc01f9c895c5db9d66d4d40872399169fc",
+       "line_start": 7532,
+       "line_end": 7532,
+       "quote": "The Project-only `run.started` 3.0.0 payload",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/event_payload_run_started.v3.schema.json",
+       "sha256": "7a2324aa89eb07a98340312935eb8c3bf983bd94732d3640822395ef8c072b0f",
+       "line_start": 660,
+       "line_end": 660,
+       "quote": "https://puppetmaster.local/schemas/event_payloads/run_started/3.0.0",
+       "quote_check": "exact"
+      }
+     ],
+     "prior": {
+      "source": "s3a before grade at 3c33510c57 (reports/event-authority-20261114/PNC019-S3A-grades-before.json)",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "f3767b0dc0ce480e2ff50cd5aa8cd8a3a1281e4287f18ca111b5e5dd46692db6",
+      "field": "closed_payload_schema",
+      "status": "PASS"
+     }
+    },
+    "scope_identity": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "The replay policy is dedupe_by_idempotency_key. The idempotency_key is run-start: plus SHA-256 of RFC8785([project_id, run_id]), and event_id is evt_run_start_ plus SHA-256 of RFC8785([storage_instance_id, project_id, run_id]). Historical identities take precedence. The scope is the reversible project partition, and envelope, payload and snapshot equality are required.",
+     "evidence": [
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "sha256": "25c319cdb63f5f10aa67f5643271f9fc01f9c895c5db9d66d4d40872399169fc",
+       "line_start": 7532,
+       "line_end": 7532,
+       "quote": "The Project-only `run.started` 3.0.0 payload",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Run-start consumer binding and recovery read boundary - 2026-09-11",
+       "line_start": 7355,
+       "line_end": 7355,
+       "quote": "`idempotency_key = \"run-start:\" + lowerhex(SHA256(RFC8785([project_id, run_id])))`",
+       "excerpt_sha256": "b96de341ec4add8e70fd6dace991f43a3d62cb730c831d22c8a8513d8a2f0ddf",
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "426ea0ce180a1efa1c43471a84043ae2ca517c2416f859f9784e6c0af17dc8fe",
+        "graded_line_start": 7355,
+        "graded_line_end": 7355
+       }
+      },
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Run-start consumer binding and recovery read boundary - 2026-09-11",
+       "line_start": 7357,
+       "line_end": 7357,
+       "quote": "If it does, preserve and replay that original event ID/key; never mint the new-formula identity for the same existing run.",
+       "excerpt_sha256": "fe8a1844460d43dee87e24996ec84137bf58bbf86a1fa958c7487ebd3fefa19d",
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "426ea0ce180a1efa1c43471a84043ae2ca517c2416f859f9784e6c0af17dc8fe",
+        "graded_line_start": 7357,
+        "graded_line_end": 7357
+       }
+      },
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Known-37 run-start and recovery-unavailable admission",
+       "line_start": 7303,
+       "line_end": 7303,
+       "quote": "requires envelope/payload/snapshot equality",
+       "excerpt_sha256": "3579fb2435f89d240a79dcf6dd6ba6e236f66816a86233078f281ee3d29aefd0",
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "426ea0ce180a1efa1c43471a84043ae2ca517c2416f859f9784e6c0af17dc8fe",
+        "graded_line_start": 7303,
+        "graded_line_end": 7303
+       }
+      }
+     ],
+     "prior": {
+      "source": "s3a before grade at 3c33510c57 (reports/event-authority-20261114/PNC019-S3A-grades-before.json)",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "f3767b0dc0ce480e2ff50cd5aa8cd8a3a1281e4287f18ca111b5e5dd46692db6",
+      "field": "scope_identity",
+      "status": "PASS"
+     }
+    },
+    "replay_idempotency": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "The same semantic start returns the original durable result and preserves authored bytes. A different snapshot or intent is idempotency_conflict; uncertain truth is dedupe_unavailable and blocks dispatch. A missing acknowledgement never re-appends. An intact issued receipt replays unchanged after lost delivery. Checkpoint resume is inclusive and never repeats effects.",
+     "evidence": [
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Run-start consumer binding and recovery read boundary - 2026-09-11",
+       "line_start": 7357,
+       "line_end": 7357,
+       "quote": "Absence of a UI row or missing caller acknowledgement is never permission to append or execute again.",
+       "excerpt_sha256": "fe8a1844460d43dee87e24996ec84137bf58bbf86a1fa958c7487ebd3fefa19d",
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "426ea0ce180a1efa1c43471a84043ae2ca517c2416f859f9784e6c0af17dc8fe",
+        "graded_line_start": 7357,
+        "graded_line_end": 7357
+       }
+      },
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Original run-start first-receipt recovery adoption",
+       "line_start": 7369,
+       "line_end": 7369,
+       "quote": "An intact already-issued receipt replays unchanged after lost delivery or interrupted dependent acknowledgement.",
+       "excerpt_sha256": "d4e360d1b5244d667e6cfbd901985b566bdff5428666397ed8135a105d9af930",
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "426ea0ce180a1efa1c43471a84043ae2ca517c2416f859f9784e6c0af17dc8fe",
+        "graded_line_start": 7369,
+        "graded_line_end": 7369
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Run-start index consumers and checkpoint - 2026-09-11",
+       "line_start": 24479,
+       "line_end": 24479,
+       "quote": "The run-start binding never creates a replacement event or a second dispatch to repair a missing acknowledgement.",
+       "excerpt_sha256": "e10b780603459eb30d288775c50e9e89d8a54c6ad14ec2cb87ac94b2289af0d6",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 24463,
+        "graded_line_end": 24463
+       }
+      }
+     ],
+     "prior": {
+      "source": "s3a before grade at 3c33510c57 (reports/event-authority-20261114/PNC019-S3A-grades-before.json)",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "f3767b0dc0ce480e2ff50cd5aa8cd8a3a1281e4287f18ca111b5e5dd46692db6",
+      "field": "replay_idempotency",
+      "status": "PASS"
+     }
+    },
+    "retention": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "The source event keeps RP-RUNTIME-365D@1.0.0 (run-completion anchor, per-run/project caps, latest-25 preservation), and index rows keep RP-EVENT-INDEX-SOURCE. The checkpoint is RP-PROJECTION-3GEN with a concrete same-key history and a first-withdrawal anchor. The requested_effective_runtime snapshot is retained at least as long as referencing events. No new policy.",
+     "evidence": [
+      {
+       "path": "Plans/event_family_registry.json",
+       "unit": "#/families/27",
+       "line_start": 1941,
+       "line_end": 1941,
+       "quote": "\"policy_id\": \"RP-RUNTIME-365D\"",
+       "excerpt_sha256": "ff4d0a8da38a8f3056162d8a1f66e9cc6a187fe4827aa9f5f6c952963259f7b3",
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
+        "graded_line_start": 1897,
+        "graded_line_end": 1897
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Run-start index consumers and checkpoint - 2026-09-11",
+       "line_start": 24483,
+       "line_end": 24483,
+       "quote": "The source event remains under **`RP-RUNTIME-365D@1.0.0`**",
+       "excerpt_sha256": "eef534a190e8f62fbce6c6518a81da2dc1a7a87e1667a2679e01f1dbe87b4642",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 24467,
+        "graded_line_end": 24467
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Run-start index consumers and checkpoint - 2026-09-11",
+       "line_start": 24483,
+       "line_end": 24483,
+       "quote": "The new disposable checkpoint is explicitly assigned existing **`RP-PROJECTION-3GEN@1.0.0`**",
+       "excerpt_sha256": "eef534a190e8f62fbce6c6518a81da2dc1a7a87e1667a2679e01f1dbe87b4642",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 24467,
+        "graded_line_end": 24467
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Requested/effective runtime custody",
+       "line_start": 19045,
+       "line_end": 19045,
+       "quote": "It is retained at least as long as every referencing EventRecord/hold.",
+       "excerpt_sha256": "4aa307e79259d3b0e276d240cc32aef039e7c8e2c2d3196d8cbccab883de3210",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 19029,
+        "graded_line_end": 19029
+       }
+      }
+     ],
+     "prior": {
+      "source": "s3a before grade at 3c33510c57 (reports/event-authority-20261114/PNC019-S3A-grades-before.json)",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "f3767b0dc0ce480e2ff50cd5aa8cd8a3a1281e4287f18ca111b5e5dd46692db6",
+      "field": "retention",
+      "status": "PASS"
+     }
+    },
+    "redaction_custody": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "There are no-secret and access checks before exposure, and checkpoints hold only IDs, hashes and non-secret refs. Deletion tombstones are evaluated at read/publication and after restore. The runtime snapshot is canonical_non_rebuildable with mandatory backup and a mutation fence, and missing canonical records are never rebuilt from the checkpoint or event.",
+     "evidence": [
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Run-start index consumers and checkpoint - 2026-09-11",
+       "line_start": 24487,
+       "line_end": 24487,
+       "quote": "Checkpoint values contain only IDs, hashes, cursors and non-secret Storage refs",
+       "excerpt_sha256": "e934e009c0b31f28b1ba671f9e163c292e2c1c6dffaae56f3b45c1898e52bb2d",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 24471,
+        "graded_line_end": 24471
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Run-start index consumers and checkpoint - 2026-09-11",
+       "line_start": 24489,
+       "line_end": 24489,
+       "quote": "Deletion is evaluated from actual owner tombstones at read/publication time and after restore, not from an old checkpoint.",
+       "excerpt_sha256": "416d2357f9ab7d1f65027a3dd8d225009ee82b46a2cfd03d09b07637843e56ec",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 24473,
+        "graded_line_end": 24473
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Requested/effective runtime custody",
+       "line_start": 19045,
+       "line_end": 19045,
+       "quote": "This family is `canonical_non_rebuildable`, requires mandatory backup, restore from backup, user disclosure on loss, and a mutation fence while unresolved.",
+       "excerpt_sha256": "4aa307e79259d3b0e276d240cc32aef039e7c8e2c2d3196d8cbccab883de3210",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 19029,
+        "graded_line_end": 19029
+       }
+      }
+     ],
+     "prior": {
+      "source": "s3a before grade at 3c33510c57 (reports/event-authority-20261114/PNC019-S3A-grades-before.json)",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "f3767b0dc0ce480e2ff50cd5aa8cd8a3a1281e4287f18ca111b5e5dd46692db6",
+      "field": "redaction_custody",
+      "status": "PASS"
+     }
+    },
+    "transitions": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "The start sequence candidate->...->start_recorded is explicit, with the barrier before attributable work. The two ordered, non-circular barriers (generic index publication, then filtered checkpoint) are explicit, as is the checkpoint's terminal current|degraded->withdrawn. A late start fact cannot revive a terminal run.",
+     "evidence": [
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Known-37 run-start and recovery-unavailable admission",
+       "line_start": 7303,
+       "line_end": 7303,
+       "quote": "The sequence is `candidate -> admission_validated -> runtime_identity_resolved -> activated -> start_recorded`",
+       "excerpt_sha256": "3579fb2435f89d240a79dcf6dd6ba6e236f66816a86233078f281ee3d29aefd0",
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "426ea0ce180a1efa1c43471a84043ae2ca517c2416f859f9784e6c0af17dc8fe",
+        "graded_line_start": 7303,
+        "graded_line_end": 7303
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Run-start index consumers and checkpoint - 2026-09-11",
+       "line_start": 24468,
+       "line_end": 24468,
+       "quote": "The two ordered barriers are explicit and are not circular:",
+       "excerpt_sha256": "9fae29b4429d7b9130a5a0280ac94ca1961d16f82f7ec5e1a9ac66e0de4e7307",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 24452,
+        "graded_line_end": 24452
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Run-start index consumers and checkpoint - 2026-09-11",
+       "line_start": 24485,
+       "line_end": 24485,
+       "quote": "For this new checkpoint, the exact terminal transition is `current|degraded -> withdrawn`.",
+       "excerpt_sha256": "72e95e4b6729198fcf5fbe12771ea115a8fa1d266229c9fd1d60f790d35eea6b",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 24469,
+        "graded_line_end": 24469
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Run-start index consumers and checkpoint - 2026-09-11",
+       "line_start": 24479,
+       "line_end": 24479,
+       "quote": "A late start fact cannot turn a terminal, stopped, superseded or historical run into a current running run.",
+       "excerpt_sha256": "e10b780603459eb30d288775c50e9e89d8a54c6ad14ec2cb87ac94b2289af0d6",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 24463,
+        "graded_line_end": 24463
+       }
+      }
+     ],
+     "prior": {
+      "source": "s3a before grade at 3c33510c57 (reports/event-authority-20261114/PNC019-S3A-grades-before.json)",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "f3767b0dc0ce480e2ff50cd5aa8cd8a3a1281e4287f18ca111b5e5dd46692db6",
+      "field": "transitions",
+      "status": "PASS"
+     }
+    },
+    "consumers_checkpoints": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "The v2 projector storage.run_started_index.v2@2.0.0 serves four named v2 readers. Key and v2 value schema are exact, with CAS, rebuild and withdrawal rules. SP-278 is adopted by name. The persisted current_selection_sha256 hashes exactly the nine durable token fields, and the redb snapshot ID is pinned live and not persisted, which is consistent with DL-076.",
+     "evidence": [
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Exact successor registration and routing",
+       "line_start": 25991,
+       "line_end": 25991,
+       "quote": "Its current value is newly versioned `pm.storage_value.run_started_index_checkpoint.v2@2.0.0`",
+       "excerpt_sha256": "0ab28290d623d452b9c95e0de9d8eaef1a493273a3aa41aace69c232f8b9b238",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 25975,
+        "graded_line_end": 25975
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Exact successor registration and routing",
+       "line_start": 25991,
+       "line_end": 25991,
+       "quote": "Its four current reader successors are `run_graph.run_start_context.v2@2.0.0`",
+       "excerpt_sha256": "0ab28290d623d452b9c95e0de9d8eaef1a493273a3aa41aace69c232f8b9b238",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 25975,
+        "graded_line_end": 25975
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Exact current selection and cursor joins",
+       "line_start": 26025,
+       "line_end": 26025,
+       "quote": "The redb read-snapshot ID is separately pinned and revalidated before commit/disclosure; it is not persisted in this digest.",
+       "excerpt_sha256": "3ee997d6fc53ec1d79341d06b354b448cd34a1ab7e0075acafa229a75834506c",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 26009,
+        "graded_line_end": 26009
+       }
+      },
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Run-start consumer binding and recovery read boundary - 2026-09-11",
+       "line_start": 7349,
+       "line_end": 7349,
+       "quote": "the current reader is `executor.run_start_recovery_evidence.v2@2.0.0` through `storage.run_started_index.v2@2.0.0` and the SP-265/SP-278 successor contract",
+       "excerpt_sha256": "bac70392f6300efd4a25865d61bca5a2d503e24acf192a198dbeba612c1c8735",
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "426ea0ce180a1efa1c43471a84043ae2ca517c2416f859f9784e6c0af17dc8fe",
+        "graded_line_start": 7349,
+        "graded_line_end": 7349
+       }
+      }
+     ],
+     "prior": {
+      "source": "s3a before grade at 3c33510c57 (reports/event-authority-20261114/PNC019-S3A-grades-before.json)",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "f3767b0dc0ce480e2ff50cd5aa8cd8a3a1281e4287f18ca111b5e5dd46692db6",
+      "field": "consumers_checkpoints",
+      "status": "PASS"
+     }
+    },
+    "compatibility_withdrawal": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Retain 2.0.0 and its earlier readers at the pinned predecessor path. Apply the original withdrawal protocol to the new writer. Compatibility: the exact v1 reader pointer and MIG-RUN-STARTED-PAYLOAD-001@1.0.0 with no rewrite/append, and v1 checkpoint and readers compatibility-only. Withdrawal order is explicit: writer withdrawal stops new start writes at Executor admission, consumer-only withdrawal fences dependent readers, and successors come only via StorageMigrationCoordinator rebuild with verification.",
+     "evidence": [
+      {
+       "path": "Plans/event_payload_run_started.schema.json",
+       "sha256": "2da4539e895411cc665128e3162d42244e730766dbafc48bdf844e2d357d7f13",
+       "line_start": 46,
+       "line_end": 46,
+       "quote": "https://puppetmaster.local/schemas/event_payloads/run_started/2.0.0",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Run-start index consumers and checkpoint - 2026-09-11",
+       "line_start": 24491,
+       "line_end": 24491,
+       "quote": "Compatibility remains exact: `run.started` v1 reads only through `Plans/event_payload_run_started.schema.json#/$defs/run_started_1_0_0_compatibility_reader`",
+       "excerpt_sha256": "2fad5eacf0ac8979cd49ea83f074a262c9b2bbd1cb67b3271a374887424002ec",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 24475,
+        "graded_line_end": 24475
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Run-start index consumers and checkpoint - 2026-09-11",
+       "line_start": 24493,
+       "line_end": 24493,
+       "quote": "Withdrawal order is: if the event writer is withdrawn, stop new writes at the existing Executor run-start admission boundary",
+       "excerpt_sha256": "0b0ee8727edc3be951f563da9c341dfe177f19638ec2254c46003383157c3909",
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 24477,
+        "graded_line_end": 24477
+       }
+      },
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Run-start consumer binding and recovery read boundary - 2026-09-11",
+       "line_start": 7361,
+       "line_end": 7361,
+       "quote": "Withdrawal of the run-start writer itself stops new activation/start writes until the explicit compatible successor is adopted",
+       "excerpt_sha256": "6f7f22cea6047d00aee250885b705cbafd5661d1b65d7880114996ea1d945902",
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "426ea0ce180a1efa1c43471a84043ae2ca517c2416f859f9784e6c0af17dc8fe",
+        "graded_line_start": 7361,
+        "graded_line_end": 7361
+       }
+      }
+     ],
+     "prior": {
+      "source": "s3a before grade at 3c33510c57 (reports/event-authority-20261114/PNC019-S3A-grades-before.json)",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Re-read at the lane head; every cited quote re-found; no change in substance since the before grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "f3767b0dc0ce480e2ff50cd5aa8cd8a3a1281e4287f18ca111b5e5dd46692db6",
+      "field": "compatibility_withdrawal",
+      "status": "PASS"
+     }
+    },
+    "positive_negative_oracles": {
+     "status": "PASS",
+     "representation": "executable_oracle_with_real_vector_phase_tables_complete_boundary_kill_ledger_and_schema_closure",
+     "finding": "278 checker and owner-schema rows evaluated by run.started's complete calls: CLOSED 265 / CLOSED_BY_PROOF 13 (CLOSED = gated tool 004bdedd63 PASS on real observation vectors and a run.started witness whose cut makes the complete checker accept and whose restoration repeats the refusal, or a declared duplicate set whose joint cut accepts with each site refusing alone; CLOSED_BY_PROOF = source-bound earlier-clause proof or a run-confirmed presence/typed justification). Schema clause closure roots 16, uncovered 0. Declared-target ledger (3269 attempts, invalid ones listed apart), distinct-copy joins killed 61, shared number corpus 173/173 agree (0 crashes), sealed-receipt retained reads with store snapshots (11/11 unchanged). Global date-time inventory NOT_RUN (base predates S1 T198); native NOT_RUN. The edition fixtures exercise the new boundary and unchanged neighbors.",
+     "evidence": [
+      {
+       "path": "Plans/ea_payload_edition_fixtures.json",
+       "sha256": "15b46f393203bcb6270bdbdbcf1eb58e479f57bf0a87a2c05a5f6b266b19b422",
+       "line_start": 503,
+       "line_end": 503,
+       "quote": "\"event_type\": \"run.started\"",
+       "quote_check": "exact"
+      },
+      {
+       "path": "reports/event-authority-20261115/PNC019-C12-GO-core.json",
+       "unit": "C12-GO core: family record",
+       "line_start": 340,
+       "line_end": 340,
+       "quote": "\"family\": \"run.started\"",
+       "excerpt_sha256": "15f3378313897df2c08e59bb7212708c788ed6765613eb975ea711121a83c24b",
+       "file_sha256": "642dddb6d2e89abc1aefc8538d374f9a2e67928f301885362ed0fc8049b5caaa",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "unchanged",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "642dddb6d2e89abc1aefc8538d374f9a2e67928f301885362ed0fc8049b5caaa",
+        "graded_line_start": 340,
+        "graded_line_end": 340
+       }
+      },
+      {
+       "path": "reports/event-authority-20261115/PNC019-C12-GO-core.json",
+       "unit": "C12-GO core: family coverage matrix status",
+       "line_start": 341,
+       "line_end": 341,
+       "quote": "\"run.started_matrix\": \"",
+       "excerpt_sha256": "c7e37540d58ccac2336b714377732021f56ab0090849c95152ad970add504371",
+       "file_sha256": "642dddb6d2e89abc1aefc8538d374f9a2e67928f301885362ed0fc8049b5caaa",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "unchanged",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "642dddb6d2e89abc1aefc8538d374f9a2e67928f301885362ed0fc8049b5caaa",
+        "graded_line_start": 341,
+        "graded_line_end": 341
+       }
+      },
+      {
+       "path": "reports/event-authority-20261115/PNC019-C12-GO-core.json",
+       "unit": "C12-GO core: schema clause closure (lane GC standard)",
+       "line_start": 345,
+       "line_end": 345,
+       "quote": "\"run.started_schema_closure\": \"",
+       "excerpt_sha256": "e1b9979d50ea8316f3eba746154c40e860d7b6c57561e61703a90b1ad59df977",
+       "file_sha256": "642dddb6d2e89abc1aefc8538d374f9a2e67928f301885362ed0fc8049b5caaa",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "unchanged",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "642dddb6d2e89abc1aefc8538d374f9a2e67928f301885362ed0fc8049b5caaa",
+        "graded_line_start": 345,
+        "graded_line_end": 345
+       }
+      },
+      {
+       "path": "scripts/pm_goal_guard_sweep.py",
+       "unit": "GH1 kill rule: cut accepts and restoration repeats the refusal",
+       "line_start": 571,
+       "line_end": 571,
+       "quote": "record['kill'] = 'KILLED'",
+       "excerpt_sha256": "1c4cfe8d2b203a98ba1c49cf6c5a6ac2bd5f6e6cb915914bdb2c6f33c74a797f",
+       "file_sha256": "9fce49d02d85f072308b82aafc1a35b181048344850b84f3826f72016f5aa5f9",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "072c96573b3c6f55ef6eb358bdb106d86e725e5ee3adf1e375890b111e2f7615",
+        "graded_line_start": 566,
+        "graded_line_end": 566
+       }
+      },
+      {
+       "path": "scripts/pm_goal_go_sweep.py",
+       "unit": "GO phase-table manifest (gated tool on real vectors)",
+       "line_start": 37,
+       "line_end": 37,
+       "quote": "MANIFEST = ROOT / 'scripts/pm_goal_go_rows.json'",
+       "excerpt_sha256": "b60cb4c3dab8f0c00b636241b95fd43f269eb096afd164f83d5831e767340a3e",
+       "file_sha256": "a0b0327b8f13aec2b53bf662c7cae6aa3754880e55fd3064ba585c47ae483f5b",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "unchanged",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "a0b0327b8f13aec2b53bf662c7cae6aa3754880e55fd3064ba585c47ae483f5b",
+        "graded_line_start": 37,
+        "graded_line_end": 37
+       }
+      },
+      {
+       "path": "scripts/pm_goal_go_run_started.py",
+       "unit": "complete consumer boundary: Storage uint64 sequence before joins",
+       "line_start": 232,
+       "line_end": 232,
+       "quote": "gate.require('run.started/storage_sequence_uint64', storage_u64(bundle['event']['sequence_id']))",
+       "excerpt_sha256": "138a37c6ddf03d112209b5fa3f3fc1695bec6b4b816a352a489cd275e81fd0e7",
+       "file_sha256": "f5fe21147752c6ba2341d7c955eeaa096f3e6f51b4d6d2d76ce7c6122a0576f1",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "unchanged",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "f5fe21147752c6ba2341d7c955eeaa096f3e6f51b4d6d2d76ce7c6122a0576f1",
+        "graded_line_start": 232,
+        "graded_line_end": 232
+       }
+      },
+      {
+       "path": "scripts/pm_goal_go_run_started.py",
+       "unit": "snapshot/payload distinct-copy runtime joins",
+       "line_start": 189,
+       "line_end": 189,
+       "quote": "g.require('run.started/runtime/' + key, snapshot[key] == payload[key])",
+       "excerpt_sha256": "a841189db3c5eb09d2b5798910d3e7b549e8c2ef1b9e05c5020c86721b01178e",
+       "file_sha256": "f5fe21147752c6ba2341d7c955eeaa096f3e6f51b4d6d2d76ce7c6122a0576f1",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "unchanged",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "f5fe21147752c6ba2341d7c955eeaa096f3e6f51b4d6d2d76ce7c6122a0576f1",
+        "graded_line_start": 189,
+        "graded_line_end": 189
+       }
+      },
+      {
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "run.started owner oracles (RUN-P01.., RUN-N01..)",
+       "quote": "### run.started owner oracles",
+       "role": "plans_owner_oracle_set",
+       "superseded_citation": {
+        "path": "Plans/Automated_Testing_System.md",
+        "unit": "dry-run Plans citation",
+        "line_start": 2761,
+        "line_end": 2761,
+        "quote": "### run.started owner oracles",
+        "quote_check": "exact-dry-run-placeholder"
+       },
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "c2af0dedf955033c5a325da1a7a2ed72f8d3edef977438160db83ff564d21514",
+        "graded_line_start": 2765,
+        "graded_line_end": 2765
+       },
+       "line_start": 2765,
+       "line_end": 2765,
+       "file_sha256": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635",
+       "quote_check": "exact_at_head"
+      }
+     ],
+     "prior": {
+      "source": "reports/event-authority-20261115/PNC019-S3AO-grades-core.json",
+      "status": "PASS (does not stand: reviews/PNC019-s3ao-c12-conformance/REVIEW.md G1-G3, G5, G6)"
+     },
+     "change": "regraded",
+     "change_reason": "C12-GO closes the s3ao conformance gaps for this family on GH1's machinery.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "f3767b0dc0ce480e2ff50cd5aa8cd8a3a1281e4287f18ca111b5e5dd46692db6",
+      "field": "positive_negative_oracles",
+      "status": "PASS"
+     }
+    }
+   }
+  }
+ ],
+ "manifest": {
+  "path": "reports/event-authority-20261116/admission-merge-2/DL-2626-revision-input.json",
+  "sha256": "09773705325e23dd0bab355b47c0f09b7bd89fc602ddc311455489da34cb1bdc"
+ }
+}

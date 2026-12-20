@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28274,
+    "depends_on_edge_count": 28276,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31589,
-    "node_count": 9705,
+    "edge_count": 31591,
+    "node_count": 9706,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3315,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-20T01:06:09Z",
+  "generated_at_utc": "2026-12-20T01:25:32Z",
   "gui_related_units": {
     "count": 3962,
     "units": [
@@ -36762,8 +36762,8 @@
         "source_location": {
           "heading": "Slot migration-generation custody and activation",
           "heading_level": 3,
-          "heading_line": 27311,
-          "line": 27335,
+          "heading_line": 27313,
+          "line": 27337,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36773,8 +36773,8 @@
         "source_location": {
           "heading": "SP-279 — Storage integrity finding custody and checkpoint-free read",
           "heading_level": 3,
-          "heading_line": 29146,
-          "line": 29148,
+          "heading_line": 29148,
+          "line": 29150,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36784,8 +36784,8 @@
         "source_location": {
           "heading": "SP-330 - The v2 Home Layout Record, Its Transaction And The Migration From v1",
           "heading_level": 3,
-          "heading_line": 34682,
-          "line": 34684,
+          "heading_line": 34684,
+          "line": 34686,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36795,8 +36795,8 @@
         "source_location": {
           "heading": "SP-331 - Terminal Appearance Storage",
           "heading_level": 3,
-          "heading_line": 34847,
-          "line": 34849,
+          "heading_line": 34849,
+          "line": 34851,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36806,8 +36806,8 @@
         "source_location": {
           "heading": "SP-332 - Terminal Records Re-Scoped To One Session Per Tab, And Saved Scrollback",
           "heading_level": 3,
-          "heading_line": 34969,
-          "line": 34971,
+          "heading_line": 34971,
+          "line": 34973,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36817,8 +36817,8 @@
         "source_location": {
           "heading": "SP-333 - Editor Appearance And Wallpaper Settings Levels",
           "heading_level": 3,
-          "heading_line": 35068,
-          "line": 35070,
+          "heading_line": 35070,
+          "line": 35072,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36828,8 +36828,8 @@
         "source_location": {
           "heading": "SP-338 - Render-Ready Chat Pages And The Open-Path Gate",
           "heading_level": 3,
-          "heading_line": 35441,
-          "line": 35443,
+          "heading_line": 35443,
+          "line": 35445,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36839,8 +36839,8 @@
         "source_location": {
           "heading": "SP-339 - No Always-On JSON Copies; Dump, Inspect, Tail And Export",
           "heading_level": 3,
-          "heading_line": 35507,
-          "line": 35509,
+          "heading_line": 35509,
+          "line": 35511,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36850,8 +36850,8 @@
         "source_location": {
           "heading": "SP-340 - redb Value Limits, Two Files, Quick Repair And Scheduled Compaction",
           "heading_level": 3,
-          "heading_line": 35581,
-          "line": 35583,
+          "heading_line": 35583,
+          "line": 35585,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36861,8 +36861,8 @@
         "source_location": {
           "heading": "SP-341 - Parquet Archive, DuckDB On Demand And Kept Usage History",
           "heading_level": 3,
-          "heading_line": 35634,
-          "line": 35636,
+          "heading_line": 35636,
+          "line": 35638,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36872,8 +36872,8 @@
         "source_location": {
           "heading": "SP-656 — Preview subject UI and runtime identity mapping",
           "heading_level": 3,
-          "heading_line": 51485,
-          "line": 51487,
+          "heading_line": 51487,
+          "line": 51489,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -43606,10 +43606,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9705,
+  "plan_unit_count": 9706,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4992,
+      "high": 4993,
       "low": 13,
       "medium": 53,
       "standard": 4647
@@ -44870,7 +44870,7 @@
       "event_authority_payload_depth_drift": 1,
       "event_authority_registration_checkpoint_drift": 1,
       "event_authority_retention": 2,
-      "event_authority_revision": 11,
+      "event_authority_revision": 12,
       "event_authority_seal_check_drift": 1,
       "event_catalog_payload_owner_drift": 1,
       "event_contract_drift": 1,
@@ -47892,7 +47892,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9422,
+      "accepted": 9423,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47926,7 +47926,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 936,
+      "decision": 937,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -48034,7 +48034,7 @@
       {
         "actual": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
         "error": "pnc019_source_hash_stale",
-        "expected": "3cb315d3b88a58b23c37565cf512c0ade7b3e78c54b7c20a413f0d64e0a3f73e",
+        "expected": "d1293c72ae0864d0e76d7eda668360d74420f49c58ee99baa1f3ee73a5f6cc7f",
         "source_path": "Plans/event_family_registry.json"
       },
       {
@@ -48046,7 +48046,7 @@
       {
         "actual": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1",
         "error": "pnc019_source_hash_stale",
-        "expected": "d24d1e93fbdd3d2c1326db5fa3d7e914764b9a430872faf27c62c1ee2feee4cf",
+        "expected": "25c319cdb63f5f10aa67f5643271f9fc01f9c895c5db9d66d4d40872399169fc",
         "source_path": "Plans/Executor_Protocol.md"
       },
       {
@@ -48058,7 +48058,7 @@
       {
         "actual": "9bd023918606df7861c38a7ffed4e7482b06d77cae3f25442591656abc6909a1",
         "error": "pnc019_source_hash_stale",
-        "expected": "49d95a6b103f48b81a061cdf0015f8ef27fe79601ca94b813a03fd529479f2bd",
+        "expected": "4a179a92707dc6f0cafa45f1db3427fb4ec30ebedb42b2cef08e7b96a8e3de79",
         "source_path": "scripts/pm_pnc019_currentness.py"
       },
       {
@@ -48096,6 +48096,7 @@
           "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json"
         ],
         "omitted": [
+          "Plans/event_payload_run_started.v3.schema.json",
           "Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json",
           "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json"
         ],
@@ -48104,7 +48105,7 @@
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "4f5512bd2af3ce4b3b2a71b65198acd87d902ce5f2a33f856b6a8faa71582cb9"
+        "recomputed_sha256": "aab3b7586c9802d37ee755834b5a8c936c8c50bd1114d530f37917e91eb09cbe"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48556,6 +48557,7 @@
         "non_pass": [
           "owner_doc",
           "producer",
+          "scope_identity",
           "replay_idempotency",
           "retention",
           "redaction_custody",
@@ -48971,6 +48973,11 @@
           "consumers_checkpoints",
           "compatibility_withdrawal"
         ]
+      },
+      {
+        "error": "event_authority_closure_depth_row_missing",
+        "event_type": "run.started",
+        "family_revision": "3.0.0"
       },
       {
         "error": "event_authority_closure_depth_row_missing",
