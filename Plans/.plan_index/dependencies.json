@@ -5059,6 +5059,7 @@
     "DL-2623",
     "DL-2624",
     "DL-2626",
+    "DL-2627",
     "DL-412",
     "DL-413",
     "DL-520",
@@ -55315,6 +55316,16 @@
     {
       "edge_type": "depends_on",
       "from": "DL-2626",
+      "to": "DL-400"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2627",
+      "to": "DL-078"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2627",
       "to": "DL-400"
     },
     {
@@ -167668,7 +167679,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-20T01:22:35Z",
+  "generated_at_utc": "2026-12-20T01:43:47Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -194285,8 +194296,8 @@
       "source_location": {
         "heading": "CV-1110 - Whole fresh stop/block source and method resource bank",
         "heading_level": 3,
-        "heading_line": 47296,
-        "line": 47298,
+        "heading_line": 47304,
+        "line": 47306,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -194319,8 +194330,8 @@
       "source_location": {
         "heading": "CV-1120 - Closed blocked lifecycle source methods and results",
         "heading_level": 3,
-        "heading_line": 47358,
-        "line": 47360,
+        "heading_line": 47366,
+        "line": 47368,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -194336,8 +194347,8 @@
       "source_location": {
         "heading": "CV-1121 - Closed completed lifecycle source methods and results",
         "heading_level": 3,
-        "heading_line": 47445,
-        "line": 47447,
+        "heading_line": 47453,
+        "line": 47455,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -194353,8 +194364,8 @@
       "source_location": {
         "heading": "CV-1122 - Closed exception lifecycle source methods and results",
         "heading_level": 3,
-        "heading_line": 47532,
-        "line": 47534,
+        "heading_line": 47540,
+        "line": 47542,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -194387,8 +194398,8 @@
       "source_location": {
         "heading": "CV-1130 - Goal update approval closed request and resolution roots",
         "heading_level": 3,
-        "heading_line": 47630,
-        "line": 47632,
+        "heading_line": 47638,
+        "line": 47640,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -194404,8 +194415,8 @@
       "source_location": {
         "heading": "CV-1131 - Goal cancellation source migration roots and original realms",
         "heading_level": 3,
-        "heading_line": 47685,
-        "line": 47687,
+        "heading_line": 47693,
+        "line": 47695,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -194421,8 +194432,8 @@
       "source_location": {
         "heading": "CV-1136 - Explicit older cancelled-v3 scoped-routing successor",
         "heading_level": 3,
-        "heading_line": 47739,
-        "line": 47747,
+        "heading_line": 47747,
+        "line": 47755,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -194438,8 +194449,8 @@
       "source_location": {
         "heading": "CV-1137 - Certified reference successor whole roots and scoped methods",
         "heading_level": 3,
-        "heading_line": 47804,
-        "line": 47806,
+        "heading_line": 47812,
+        "line": 47814,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195254,8 +195265,8 @@
       "source_location": {
         "heading": "CV-1250 — source_control.backend.detected closed payload and joins",
         "heading_level": 3,
-        "heading_line": 47862,
-        "line": 47864,
+        "heading_line": 47870,
+        "line": 47872,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195271,8 +195282,8 @@
       "source_location": {
         "heading": "CV-1251 — source_control.backend.selected closed payload and joins",
         "heading_level": 3,
-        "heading_line": 47931,
-        "line": 47933,
+        "heading_line": 47939,
+        "line": 47941,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195288,8 +195299,8 @@
       "source_location": {
         "heading": "CV-1252 — source_control.checkpoint.created closed payload and joins",
         "heading_level": 3,
-        "heading_line": 47999,
-        "line": 48001,
+        "heading_line": 48007,
+        "line": 48009,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195305,8 +195316,8 @@
       "source_location": {
         "heading": "CV-1253 — source_control.checkpoint.restored closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48068,
-        "line": 48070,
+        "heading_line": 48076,
+        "line": 48078,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195322,8 +195333,8 @@
       "source_location": {
         "heading": "CV-1254 — source_control.remote.fetch_completed closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48138,
-        "line": 48140,
+        "heading_line": 48146,
+        "line": 48148,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195339,8 +195350,8 @@
       "source_location": {
         "heading": "CV-1255 — source_control.remote.fetch_started closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48208,
-        "line": 48210,
+        "heading_line": 48216,
+        "line": 48218,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195356,8 +195367,8 @@
       "source_location": {
         "heading": "CV-1256 — source_control.remote.publish_completed closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48277,
-        "line": 48279,
+        "heading_line": 48285,
+        "line": 48287,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195373,8 +195384,8 @@
       "source_location": {
         "heading": "CV-1257 — source_control.remote.publish_started closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48348,
-        "line": 48350,
+        "heading_line": 48356,
+        "line": 48358,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195390,8 +195401,8 @@
       "source_location": {
         "heading": "CV-1258 — source_control.remote.sync_completed closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48418,
-        "line": 48420,
+        "heading_line": 48426,
+        "line": 48428,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195407,8 +195418,8 @@
       "source_location": {
         "heading": "CV-1259 — source_control.remote.sync_started closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48492,
-        "line": 48494,
+        "heading_line": 48500,
+        "line": 48502,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195441,8 +195452,8 @@
       "source_location": {
         "heading": "CV-1260 — source_control.repository.bound closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48565,
-        "line": 48567,
+        "heading_line": 48573,
+        "line": 48575,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195458,8 +195469,8 @@
       "source_location": {
         "heading": "CV-1261 — source_control.repository.unbound closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48634,
-        "line": 48636,
+        "heading_line": 48642,
+        "line": 48644,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195475,8 +195486,8 @@
       "source_location": {
         "heading": "CV-1262 — source_control.status.refreshed closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48703,
-        "line": 48705,
+        "heading_line": 48711,
+        "line": 48713,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195492,8 +195503,8 @@
       "source_location": {
         "heading": "CV-1263 — source_control.workspace.created closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48772,
-        "line": 48774,
+        "heading_line": 48780,
+        "line": 48782,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195509,8 +195520,8 @@
       "source_location": {
         "heading": "CV-1264 — source_control.workspace.opened closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48841,
-        "line": 48843,
+        "heading_line": 48849,
+        "line": 48851,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195526,8 +195537,8 @@
       "source_location": {
         "heading": "CV-1265 — source_control.workspace.removed closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48910,
-        "line": 48912,
+        "heading_line": 48918,
+        "line": 48920,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195543,8 +195554,8 @@
       "source_location": {
         "heading": "CV-1266 — source_control.workspace.switched closed payload and joins",
         "heading_level": 3,
-        "heading_line": 48979,
-        "line": 48981,
+        "heading_line": 48987,
+        "line": 48989,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195560,8 +195571,8 @@
       "source_location": {
         "heading": "CV-1267 — source_control.writer_lease.granted closed payload and joins",
         "heading_level": 3,
-        "heading_line": 49048,
-        "line": 49050,
+        "heading_line": 49056,
+        "line": 49058,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195577,8 +195588,8 @@
       "source_location": {
         "heading": "CV-1268 — source_control.writer_lease.lost closed payload and joins",
         "heading_level": 3,
-        "heading_line": 49117,
-        "line": 49119,
+        "heading_line": 49125,
+        "line": 49127,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195662,8 +195673,8 @@
       "source_location": {
         "heading": "CV-1300 - artifacts.capture_provenance.inspected closed payload",
         "heading_level": 3,
-        "heading_line": 49192,
-        "line": 49194,
+        "heading_line": 49200,
+        "line": 49202,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195679,8 +195690,8 @@
       "source_location": {
         "heading": "CV-1301 - artifacts.demonstration_video.created closed payload",
         "heading_level": 3,
-        "heading_line": 49286,
-        "line": 49288,
+        "heading_line": 49294,
+        "line": 49296,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195696,8 +195707,8 @@
       "source_location": {
         "heading": "CV-1302 - artifacts.demonstration_video.failed closed payload",
         "heading_level": 3,
-        "heading_line": 49380,
-        "line": 49382,
+        "heading_line": 49388,
+        "line": 49390,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195713,8 +195724,8 @@
       "source_location": {
         "heading": "CV-1303 - testing.capture.bookmarked closed payload",
         "heading_level": 3,
-        "heading_line": 49474,
-        "line": 49476,
+        "heading_line": 49482,
+        "line": 49484,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195730,8 +195741,8 @@
       "source_location": {
         "heading": "CV-1304 - testing.capture.clip_saved closed payload",
         "heading_level": 3,
-        "heading_line": 49568,
-        "line": 49570,
+        "heading_line": 49576,
+        "line": 49578,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195747,8 +195758,8 @@
       "source_location": {
         "heading": "CV-1305 - testing.capture.effective_quality_changed closed payload",
         "heading_level": 3,
-        "heading_line": 49662,
-        "line": 49664,
+        "heading_line": 49670,
+        "line": 49672,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195764,8 +195775,8 @@
       "source_location": {
         "heading": "CV-1306 - testing.capture.health_degraded closed payload",
         "heading_level": 3,
-        "heading_line": 49757,
-        "line": 49759,
+        "heading_line": 49765,
+        "line": 49767,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195781,8 +195792,8 @@
       "source_location": {
         "heading": "CV-1307 - testing.capture.health_recovered closed payload",
         "heading_level": 3,
-        "heading_line": 49851,
-        "line": 49853,
+        "heading_line": 49859,
+        "line": 49861,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195798,8 +195809,8 @@
       "source_location": {
         "heading": "CV-1308 - testing.capture.interrupted closed payload",
         "heading_level": 3,
-        "heading_line": 49945,
-        "line": 49947,
+        "heading_line": 49953,
+        "line": 49955,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195815,8 +195826,8 @@
       "source_location": {
         "heading": "CV-1309 - testing.capture.paused closed payload",
         "heading_level": 3,
-        "heading_line": 50039,
-        "line": 50041,
+        "heading_line": 50047,
+        "line": 50049,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195849,8 +195860,8 @@
       "source_location": {
         "heading": "CV-1310 - testing.capture.provenance_rejected closed payload",
         "heading_level": 3,
-        "heading_line": 50133,
-        "line": 50135,
+        "heading_line": 50141,
+        "line": 50143,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195866,8 +195877,8 @@
       "source_location": {
         "heading": "CV-1311 - testing.capture.provenance_verified closed payload",
         "heading_level": 3,
-        "heading_line": 50227,
-        "line": 50229,
+        "heading_line": 50235,
+        "line": 50237,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195883,8 +195894,8 @@
       "source_location": {
         "heading": "CV-1312 - testing.capture.redaction_applied closed payload",
         "heading_level": 3,
-        "heading_line": 50321,
-        "line": 50323,
+        "heading_line": 50329,
+        "line": 50331,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195900,8 +195911,8 @@
       "source_location": {
         "heading": "CV-1313 - testing.capture.resumed closed payload",
         "heading_level": 3,
-        "heading_line": 50415,
-        "line": 50417,
+        "heading_line": 50423,
+        "line": 50425,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195917,8 +195928,8 @@
       "source_location": {
         "heading": "CV-1314 - testing.capture.segment_corrupt closed payload",
         "heading_level": 3,
-        "heading_line": 50509,
-        "line": 50511,
+        "heading_line": 50517,
+        "line": 50519,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195934,8 +195945,8 @@
       "source_location": {
         "heading": "CV-1315 - testing.capture.segment_finalized closed payload",
         "heading_level": 3,
-        "heading_line": 50603,
-        "line": 50605,
+        "heading_line": 50611,
+        "line": 50613,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195951,8 +195962,8 @@
       "source_location": {
         "heading": "CV-1316 - testing.capture.segment_recovered closed payload",
         "heading_level": 3,
-        "heading_line": 50697,
-        "line": 50699,
+        "heading_line": 50705,
+        "line": 50707,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195968,8 +195979,8 @@
       "source_location": {
         "heading": "CV-1317 - testing.capture.started closed payload",
         "heading_level": 3,
-        "heading_line": 50791,
-        "line": 50793,
+        "heading_line": 50799,
+        "line": 50801,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -195985,8 +195996,8 @@
       "source_location": {
         "heading": "CV-1318 - testing.capture.stopped closed payload",
         "heading_level": 3,
-        "heading_line": 50885,
-        "line": 50887,
+        "heading_line": 50893,
+        "line": 50895,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196002,8 +196013,8 @@
       "source_location": {
         "heading": "CV-1319 - testing.capture.target_changed closed payload",
         "heading_level": 3,
-        "heading_line": 50979,
-        "line": 50981,
+        "heading_line": 50987,
+        "line": 50989,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196036,8 +196047,8 @@
       "source_location": {
         "heading": "CV-1320 - testing.runtime_enabled_for_adapter closed payload",
         "heading_level": 3,
-        "heading_line": 51073,
-        "line": 51075,
+        "heading_line": 51081,
+        "line": 51083,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196104,8 +196115,8 @@
       "source_location": {
         "heading": "CV-1350 - bsd.advice_emitted payload and original identity",
         "heading_level": 3,
-        "heading_line": 57488,
-        "line": 57490,
+        "heading_line": 57496,
+        "line": 57498,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196121,8 +196132,8 @@
       "source_location": {
         "heading": "CV-1351 - bsd.assignment_paused payload and original identity",
         "heading_level": 3,
-        "heading_line": 57548,
-        "line": 57550,
+        "heading_line": 57556,
+        "line": 57558,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196138,8 +196149,8 @@
       "source_location": {
         "heading": "CV-1352 - bsd.assignment_resumed payload and original identity",
         "heading_level": 3,
-        "heading_line": 57608,
-        "line": 57610,
+        "heading_line": 57616,
+        "line": 57618,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196155,8 +196166,8 @@
       "source_location": {
         "heading": "CV-1353 - bsd.assignment_started payload and original identity",
         "heading_level": 3,
-        "heading_line": 57668,
-        "line": 57670,
+        "heading_line": 57676,
+        "line": 57678,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196172,8 +196183,8 @@
       "source_location": {
         "heading": "CV-1354 - bsd.assignment_stopped payload and original identity",
         "heading_level": 3,
-        "heading_line": 57728,
-        "line": 57730,
+        "heading_line": 57736,
+        "line": 57738,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196189,8 +196200,8 @@
       "source_location": {
         "heading": "CV-1355 - bsd.finding_cleared payload and original identity",
         "heading_level": 3,
-        "heading_line": 57788,
-        "line": 57790,
+        "heading_line": 57796,
+        "line": 57798,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196206,8 +196217,8 @@
       "source_location": {
         "heading": "CV-1356 - bsd.finding_held payload and original identity",
         "heading_level": 3,
-        "heading_line": 57848,
-        "line": 57850,
+        "heading_line": 57856,
+        "line": 57858,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196223,8 +196234,8 @@
       "source_location": {
         "heading": "CV-1357 - bsd.finding_reconfirmed payload and original identity",
         "heading_level": 3,
-        "heading_line": 57908,
-        "line": 57910,
+        "heading_line": 57916,
+        "line": 57918,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196240,8 +196251,8 @@
       "source_location": {
         "heading": "CV-1358 - bsd.finding_suppressed payload and original identity",
         "heading_level": 3,
-        "heading_line": 57968,
-        "line": 57970,
+        "heading_line": 57976,
+        "line": 57978,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196257,8 +196268,8 @@
       "source_location": {
         "heading": "CV-1359 - bsd.output_quarantined payload and original identity",
         "heading_level": 3,
-        "heading_line": 58028,
-        "line": 58030,
+        "heading_line": 58036,
+        "line": 58038,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196291,8 +196302,8 @@
       "source_location": {
         "heading": "CV-1360 - bsd.policy_changed payload and original identity",
         "heading_level": 3,
-        "heading_line": 58088,
-        "line": 58090,
+        "heading_line": 58096,
+        "line": 58098,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196308,8 +196319,8 @@
       "source_location": {
         "heading": "CV-1361 - bsd.review_failed payload and original identity",
         "heading_level": 3,
-        "heading_line": 58148,
-        "line": 58150,
+        "heading_line": 58156,
+        "line": 58158,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196325,8 +196336,8 @@
       "source_location": {
         "heading": "CV-1362 - bsd.review_started payload and original identity",
         "heading_level": 3,
-        "heading_line": 58208,
-        "line": 58210,
+        "heading_line": 58216,
+        "line": 58218,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196342,8 +196353,8 @@
       "source_location": {
         "heading": "CV-1363 - bsd.review_timed_out payload and original identity",
         "heading_level": 3,
-        "heading_line": 58268,
-        "line": 58270,
+        "heading_line": 58276,
+        "line": 58278,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196359,8 +196370,8 @@
       "source_location": {
         "heading": "CV-1364 - bsd.workflow_binding_created payload and original identity",
         "heading_level": 3,
-        "heading_line": 58328,
-        "line": 58330,
+        "heading_line": 58336,
+        "line": 58338,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "draft",
@@ -196444,8 +196455,8 @@
       "source_location": {
         "heading": "CV-1400 - backup.destination_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 51162,
-        "line": 51164,
+        "heading_line": 51170,
+        "line": 51172,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196461,8 +196472,8 @@
       "source_location": {
         "heading": "CV-1401 - backup.state_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 51249,
-        "line": 51251,
+        "heading_line": 51257,
+        "line": 51259,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196478,8 +196489,8 @@
       "source_location": {
         "heading": "CV-1402 - remote_access.private_endpoint_state_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 51334,
-        "line": 51336,
+        "heading_line": 51342,
+        "line": 51344,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196495,8 +196506,8 @@
       "source_location": {
         "heading": "CV-1403 - remote_access.proxy_state_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 51417,
-        "line": 51419,
+        "heading_line": 51425,
+        "line": 51427,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196512,8 +196523,8 @@
       "source_location": {
         "heading": "CV-1404 - remote_access.public_security_violation_detected exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 51499,
-        "line": 51501,
+        "heading_line": 51507,
+        "line": 51509,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196529,8 +196540,8 @@
       "source_location": {
         "heading": "CV-1405 - remote_access.remote_link_state_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 51582,
-        "line": 51584,
+        "heading_line": 51590,
+        "line": 51592,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196546,8 +196557,8 @@
       "source_location": {
         "heading": "CV-1406 - remote_access.route_migration_state_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 51664,
-        "line": 51666,
+        "heading_line": 51672,
+        "line": 51674,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196563,8 +196574,8 @@
       "source_location": {
         "heading": "CV-1407 - remote_access.route_preference_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 51747,
-        "line": 51749,
+        "heading_line": 51755,
+        "line": 51757,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196580,8 +196591,8 @@
       "source_location": {
         "heading": "CV-1408 - remote_access.route_state_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 51827,
-        "line": 51829,
+        "heading_line": 51835,
+        "line": 51837,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196597,8 +196608,8 @@
       "source_location": {
         "heading": "CV-1409 - remote_access.route_test_completed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 51909,
-        "line": 51911,
+        "heading_line": 51917,
+        "line": 51919,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196631,8 +196642,8 @@
       "source_location": {
         "heading": "CV-1410 - restore.state_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 51991,
-        "line": 51993,
+        "heading_line": 51999,
+        "line": 52001,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196648,8 +196659,8 @@
       "source_location": {
         "heading": "CV-1411 - server.catalog_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 52076,
-        "line": 52078,
+        "heading_line": 52084,
+        "line": 52086,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196665,8 +196676,8 @@
       "source_location": {
         "heading": "CV-1412 - server.client_pairing_state_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 52155,
-        "line": 52157,
+        "heading_line": 52163,
+        "line": 52165,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196682,8 +196693,8 @@
       "source_location": {
         "heading": "CV-1413 - server.client_revoked exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 52237,
-        "line": 52239,
+        "heading_line": 52245,
+        "line": 52247,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196699,8 +196710,8 @@
       "source_location": {
         "heading": "CV-1414 - server.client_trust_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 52317,
-        "line": 52319,
+        "heading_line": 52325,
+        "line": 52327,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196716,8 +196727,8 @@
       "source_location": {
         "heading": "CV-1415 - server.connection_state_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 52397,
-        "line": 52399,
+        "heading_line": 52405,
+        "line": 52407,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196733,8 +196744,8 @@
       "source_location": {
         "heading": "CV-1416 - server.discovery_expired exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 52479,
-        "line": 52481,
+        "heading_line": 52487,
+        "line": 52489,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196750,8 +196761,8 @@
       "source_location": {
         "heading": "CV-1417 - server.discovery_observed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 52560,
-        "line": 52562,
+        "heading_line": 52568,
+        "line": 52570,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196767,8 +196778,8 @@
       "source_location": {
         "heading": "CV-1418 - server.endpoint_changed exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 52641,
-        "line": 52643,
+        "heading_line": 52649,
+        "line": 52651,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196784,8 +196795,8 @@
       "source_location": {
         "heading": "CV-1419 - server.identity_mismatch_detected exact prepared payload dispatch",
         "heading_level": 3,
-        "heading_line": 52729,
-        "line": 52731,
+        "heading_line": 52737,
+        "line": 52739,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196869,8 +196880,8 @@
       "source_location": {
         "heading": "CV-1450 - autonomy.ceiling_checked Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 52818,
-        "line": 52820,
+        "heading_line": 52826,
+        "line": 52828,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196886,8 +196897,8 @@
       "source_location": {
         "heading": "CV-1451 - discovery.backpressure Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 52907,
-        "line": 52909,
+        "heading_line": 52915,
+        "line": 52917,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196903,8 +196914,8 @@
       "source_location": {
         "heading": "CV-1452 - discovery.candidates_returned Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 52996,
-        "line": 52998,
+        "heading_line": 53004,
+        "line": 53006,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196920,8 +196931,8 @@
       "source_location": {
         "heading": "CV-1453 - discovery.disabled Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 53085,
-        "line": 53087,
+        "heading_line": 53093,
+        "line": 53095,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196937,8 +196948,8 @@
       "source_location": {
         "heading": "CV-1454 - discovery.fallback Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 53174,
-        "line": 53176,
+        "heading_line": 53182,
+        "line": 53184,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196954,8 +196965,8 @@
       "source_location": {
         "heading": "CV-1455 - discovery.invoked Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 53263,
-        "line": 53265,
+        "heading_line": 53271,
+        "line": 53273,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196971,8 +196982,8 @@
       "source_location": {
         "heading": "CV-1456 - discovery.selected Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 53352,
-        "line": 53354,
+        "heading_line": 53360,
+        "line": 53362,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -196988,8 +196999,8 @@
       "source_location": {
         "heading": "CV-1457 - discovery.unsupported Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 53441,
-        "line": 53443,
+        "heading_line": 53449,
+        "line": 53451,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197005,8 +197016,8 @@
       "source_location": {
         "heading": "CV-1458 - discovery.verified Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 53530,
-        "line": 53532,
+        "heading_line": 53538,
+        "line": 53540,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197022,8 +197033,8 @@
       "source_location": {
         "heading": "CV-1459 - planning.question_budget_exhausted Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 54060,
-        "line": 54062,
+        "heading_line": 54068,
+        "line": 54070,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197056,8 +197067,8 @@
       "source_location": {
         "heading": "CV-1460 - run.graph_canonical_locked Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 53619,
-        "line": 53621,
+        "heading_line": 53627,
+        "line": 53629,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197073,8 +197084,8 @@
       "source_location": {
         "heading": "CV-1461 - session_prompt.admitted Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 53708,
-        "line": 53710,
+        "heading_line": 53716,
+        "line": 53718,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197090,8 +197101,8 @@
       "source_location": {
         "heading": "CV-1462 - session_prompt.cancelled Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 53796,
-        "line": 53798,
+        "heading_line": 53804,
+        "line": 53806,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197107,8 +197118,8 @@
       "source_location": {
         "heading": "CV-1463 - session_prompt.expired Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 53884,
-        "line": 53886,
+        "heading_line": 53892,
+        "line": 53894,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197124,8 +197135,8 @@
       "source_location": {
         "heading": "CV-1464 - session_prompt.rejected Resolved Payload And Owner Contract",
         "heading_level": 3,
-        "heading_line": 53972,
-        "line": 53974,
+        "heading_line": 53980,
+        "line": 53982,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197209,8 +197220,8 @@
       "source_location": {
         "heading": "CV-1500 - assistant_plan.build_started: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 54137,
-        "line": 54139,
+        "heading_line": 54145,
+        "line": 54147,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197226,8 +197237,8 @@
       "source_location": {
         "heading": "CV-1501 - assistant_plan.cancelled: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 54213,
-        "line": 54215,
+        "heading_line": 54221,
+        "line": 54223,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197243,8 +197254,8 @@
       "source_location": {
         "heading": "CV-1502 - assistant_plan.completed: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 54289,
-        "line": 54291,
+        "heading_line": 54297,
+        "line": 54299,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197260,8 +197271,8 @@
       "source_location": {
         "heading": "CV-1503 - assistant_plan.created: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 54365,
-        "line": 54367,
+        "heading_line": 54373,
+        "line": 54375,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197277,8 +197288,8 @@
       "source_location": {
         "heading": "CV-1504 - assistant_plan.exported: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 54441,
-        "line": 54443,
+        "heading_line": 54449,
+        "line": 54451,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197294,8 +197305,8 @@
       "source_location": {
         "heading": "CV-1505 - assistant_plan.version_created: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 54517,
-        "line": 54519,
+        "heading_line": 54525,
+        "line": 54527,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197311,8 +197322,8 @@
       "source_location": {
         "heading": "CV-1506 - assistant_plan.wizard_handoff_created: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 54593,
-        "line": 54595,
+        "heading_line": 54601,
+        "line": 54603,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197328,8 +197339,8 @@
       "source_location": {
         "heading": "CV-1507 - external_research.budget_denied: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 54669,
-        "line": 54671,
+        "heading_line": 54677,
+        "line": 54679,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197345,8 +197356,8 @@
       "source_location": {
         "heading": "CV-1508 - external_research.finding_classified: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 54744,
-        "line": 54746,
+        "heading_line": 54752,
+        "line": 54754,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197362,8 +197373,8 @@
       "source_location": {
         "heading": "CV-1509 - external_research.job_terminal: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 54819,
-        "line": 54821,
+        "heading_line": 54827,
+        "line": 54829,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197396,8 +197407,8 @@
       "source_location": {
         "heading": "CV-1510 - external_research.packet_delivered: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 54894,
-        "line": 54896,
+        "heading_line": 54902,
+        "line": 54904,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197413,8 +197424,8 @@
       "source_location": {
         "heading": "CV-1511 - external_research.topic_started: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 54969,
-        "line": 54971,
+        "heading_line": 54977,
+        "line": 54979,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197430,8 +197441,8 @@
       "source_location": {
         "heading": "CV-1512 - goal.paused: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 55044,
-        "line": 55046,
+        "heading_line": 55052,
+        "line": 55054,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197447,8 +197458,8 @@
       "source_location": {
         "heading": "CV-1513 - goal.resumed: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 55115,
-        "line": 55117,
+        "heading_line": 55123,
+        "line": 55125,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197464,8 +197475,8 @@
       "source_location": {
         "heading": "CV-1514 - notebook.checkpoint_committed: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 55186,
-        "line": 55188,
+        "heading_line": 55194,
+        "line": 55196,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197481,8 +197492,8 @@
       "source_location": {
         "heading": "CV-1515 - notebook.checkpoint_failed: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 55262,
-        "line": 55264,
+        "heading_line": 55270,
+        "line": 55272,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197498,8 +197509,8 @@
       "source_location": {
         "heading": "CV-1516 - notebook.entry_committed: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 55338,
-        "line": 55340,
+        "heading_line": 55346,
+        "line": 55348,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197515,8 +197526,8 @@
       "source_location": {
         "heading": "CV-1517 - notebook.entry_superseded: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 55414,
-        "line": 55416,
+        "heading_line": 55422,
+        "line": 55424,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197532,8 +197543,8 @@
       "source_location": {
         "heading": "CV-1518 - notebook.transition_state_changed: closed payload and identity",
         "heading_level": 3,
-        "heading_line": 55490,
-        "line": 55492,
+        "heading_line": 55498,
+        "line": 55500,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197617,8 +197628,8 @@
       "source_location": {
         "heading": "CV-1550 — `assistant_plan.schedule_invalidated` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 55566,
-        "line": 55570,
+        "heading_line": 55574,
+        "line": 55578,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197634,8 +197645,8 @@
       "source_location": {
         "heading": "CV-1551 — `docker.compose.scenario.deleted` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 55626,
-        "line": 55630,
+        "heading_line": 55634,
+        "line": 55638,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197651,8 +197662,8 @@
       "source_location": {
         "heading": "CV-1552 — `docker.compose.scenario.edited` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 55686,
-        "line": 55690,
+        "heading_line": 55694,
+        "line": 55698,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197668,8 +197679,8 @@
       "source_location": {
         "heading": "CV-1553 — `docker.compose.scenario.run` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 55746,
-        "line": 55750,
+        "heading_line": 55754,
+        "line": 55758,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197685,8 +197696,8 @@
       "source_location": {
         "heading": "CV-1554 — `docker.compose.scenario.saved` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 55806,
-        "line": 55810,
+        "heading_line": 55814,
+        "line": 55818,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197702,8 +197713,8 @@
       "source_location": {
         "heading": "CV-1555 — `execution_window.created` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 55866,
-        "line": 55870,
+        "heading_line": 55874,
+        "line": 55878,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197719,8 +197730,8 @@
       "source_location": {
         "heading": "CV-1556 — `execution_window.invalidated` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 55926,
-        "line": 55930,
+        "heading_line": 55934,
+        "line": 55938,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197736,8 +197747,8 @@
       "source_location": {
         "heading": "CV-1557 — `execution_window.updated` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 55986,
-        "line": 55990,
+        "heading_line": 55994,
+        "line": 55998,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197753,8 +197764,8 @@
       "source_location": {
         "heading": "CV-1558 — `goal.continuation_evaluated` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56046,
-        "line": 56050,
+        "heading_line": 56054,
+        "line": 56058,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197770,8 +197781,8 @@
       "source_location": {
         "heading": "CV-1559 — `named_plan.archived` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56107,
-        "line": 56111,
+        "heading_line": 56115,
+        "line": 56119,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197804,8 +197815,8 @@
       "source_location": {
         "heading": "CV-1560 — `named_plan.child_refs_changed` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56167,
-        "line": 56171,
+        "heading_line": 56175,
+        "line": 56179,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197821,8 +197832,8 @@
       "source_location": {
         "heading": "CV-1561 — `named_plan.created` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56227,
-        "line": 56231,
+        "heading_line": 56235,
+        "line": 56239,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197838,8 +197849,8 @@
       "source_location": {
         "heading": "CV-1562 — `named_plan.priority_changed` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56287,
-        "line": 56291,
+        "heading_line": 56295,
+        "line": 56299,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197855,8 +197866,8 @@
       "source_location": {
         "heading": "CV-1563 — `named_plan.renamed` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56347,
-        "line": 56351,
+        "heading_line": 56355,
+        "line": 56359,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197872,8 +197883,8 @@
       "source_location": {
         "heading": "CV-1564 — `named_plan.restored` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56407,
-        "line": 56411,
+        "heading_line": 56415,
+        "line": 56419,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197889,8 +197900,8 @@
       "source_location": {
         "heading": "CV-1565 — `runtime.automation_pause_changed` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56467,
-        "line": 56471,
+        "heading_line": 56475,
+        "line": 56479,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197906,8 +197917,8 @@
       "source_location": {
         "heading": "CV-1566 — `runtime.quota_resume_attempted` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56527,
-        "line": 56531,
+        "heading_line": 56535,
+        "line": 56539,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197923,8 +197934,8 @@
       "source_location": {
         "heading": "CV-1567 — `runtime.quota_resume_consent_changed` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56587,
-        "line": 56591,
+        "heading_line": 56595,
+        "line": 56599,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197940,8 +197951,8 @@
       "source_location": {
         "heading": "CV-1568 — `runtime.quota_wait_started` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56647,
-        "line": 56651,
+        "heading_line": 56655,
+        "line": 56659,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197957,8 +197968,8 @@
       "source_location": {
         "heading": "CV-1569 — `scheduled_dispatch.cancelled` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56707,
-        "line": 56711,
+        "heading_line": 56715,
+        "line": 56719,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -197991,8 +198002,8 @@
       "source_location": {
         "heading": "CV-1570 — `scheduled_dispatch.created` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56767,
-        "line": 56771,
+        "heading_line": 56775,
+        "line": 56779,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -198008,8 +198019,8 @@
       "source_location": {
         "heading": "CV-1571 — `scheduled_dispatch.dispatched` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56827,
-        "line": 56831,
+        "heading_line": 56835,
+        "line": 56839,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -198025,8 +198036,8 @@
       "source_location": {
         "heading": "CV-1572 — `scheduled_dispatch.failed` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56887,
-        "line": 56891,
+        "heading_line": 56895,
+        "line": 56899,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -198042,8 +198053,8 @@
       "source_location": {
         "heading": "CV-1573 — `scheduled_dispatch.held` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 56947,
-        "line": 56951,
+        "heading_line": 56955,
+        "line": 56959,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -198059,8 +198070,8 @@
       "source_location": {
         "heading": "CV-1574 — `scheduled_dispatch.updated` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 57007,
-        "line": 57011,
+        "heading_line": 57015,
+        "line": 57019,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -198076,8 +198087,8 @@
       "source_location": {
         "heading": "CV-1575 — `todo.created` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 57067,
-        "line": 57071,
+        "heading_line": 57075,
+        "line": 57079,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -198093,8 +198104,8 @@
       "source_location": {
         "heading": "CV-1576 — `todo.dependency_changed` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 57127,
-        "line": 57131,
+        "heading_line": 57135,
+        "line": 57139,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -198110,8 +198121,8 @@
       "source_location": {
         "heading": "CV-1577 — `todo.removed_from_current_list` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 57187,
-        "line": 57191,
+        "heading_line": 57195,
+        "line": 57199,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -198127,8 +198138,8 @@
       "source_location": {
         "heading": "CV-1578 — `todo.reordered` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 57247,
-        "line": 57251,
+        "heading_line": 57255,
+        "line": 57259,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -198144,8 +198155,8 @@
       "source_location": {
         "heading": "CV-1579 — `todo.status_changed` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 57307,
-        "line": 57311,
+        "heading_line": 57315,
+        "line": 57319,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -198178,8 +198189,8 @@
       "source_location": {
         "heading": "CV-1580 — `todo.updated` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 57367,
-        "line": 57371,
+        "heading_line": 57375,
+        "line": 57379,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -198195,8 +198206,8 @@
       "source_location": {
         "heading": "CV-1581 — `todo.work_bound` closed payload and identity (newly authored)",
         "heading_level": 2,
-        "heading_line": 57427,
-        "line": 57431,
+        "heading_line": 57435,
+        "line": 57439,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -199504,8 +199515,8 @@
       "source_location": {
         "heading": "CV-2300 — `settings.layer.changed` producer, identity and replay (newly authored, DL-411)",
         "heading_level": 2,
-        "heading_line": 58391,
-        "line": 58393,
+        "heading_line": 58399,
+        "line": 58401,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -199521,8 +199532,8 @@
       "source_location": {
         "heading": "CV-2301 — `approval.chat_tool_requested` producer, identity and replay (newly authored, DL-411)",
         "heading_level": 2,
-        "heading_line": 58460,
-        "line": 58462,
+        "heading_line": 58468,
+        "line": 58472,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -199538,8 +199549,8 @@
       "source_location": {
         "heading": "CV-2302 — `approval.chat_tool_resolved` producer, pairing, identity and replay (newly authored, DL-411)",
         "heading_level": 2,
-        "heading_line": 58529,
-        "line": 58531,
+        "heading_line": 58539,
+        "line": 58543,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -201782,8 +201793,8 @@
       "source_location": {
         "heading": "CV-3100 - Current goal_run.replanned v3 payload contract",
         "heading_level": 3,
-        "heading_line": 58728,
-        "line": 58730,
+        "heading_line": 58740,
+        "line": 58742,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -201799,8 +201810,8 @@
       "source_location": {
         "heading": "CV-3101 - goal_run.replanned numbers, date-time and retained recipes",
         "heading_level": 3,
-        "heading_line": 58785,
-        "line": 58787,
+        "heading_line": 58797,
+        "line": 58799,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -201986,8 +201997,8 @@
       "source_location": {
         "heading": "CV-3200 — config.validation.passed: saved tier-start setup-check history (E8-6 B)",
         "heading_level": 3,
-        "heading_line": 58600,
-        "line": 58622,
+        "heading_line": 58612,
+        "line": 58634,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -202003,8 +202014,8 @@
       "source_location": {
         "heading": "CV-3201 — config.validation.warning: saved tier-start setup-check history (E8-6 B)",
         "heading_level": 3,
-        "heading_line": 58663,
-        "line": 58685,
+        "heading_line": 58675,
+        "line": 58697,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -202734,8 +202745,8 @@
       "source_location": {
         "heading": "CV-420 - Current goal_run.stopped v3 payload contract",
         "heading_level": 3,
-        "heading_line": 46960,
-        "line": 46962,
+        "heading_line": 46968,
+        "line": 46970,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -202751,8 +202762,8 @@
       "source_location": {
         "heading": "CV-421 - Current goal_run.blocked v3 payload contract",
         "heading_level": 3,
-        "heading_line": 47016,
-        "line": 47018,
+        "heading_line": 47024,
+        "line": 47026,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -202768,8 +202779,8 @@
       "source_location": {
         "heading": "CV-422 - Prepared goal.blocked Project v3 qualification",
         "heading_level": 3,
-        "heading_line": 47072,
-        "line": 47074,
+        "heading_line": 47080,
+        "line": 47082,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -202785,8 +202796,8 @@
       "source_location": {
         "heading": "CV-423 - Prepared goal.completed Project v3 qualification",
         "heading_level": 3,
-        "heading_line": 47118,
-        "line": 47120,
+        "heading_line": 47126,
+        "line": 47128,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -202802,8 +202813,8 @@
       "source_location": {
         "heading": "CV-424 - Historical-only goal.evidence_captured qualification",
         "heading_level": 3,
-        "heading_line": 47164,
-        "line": 47166,
+        "heading_line": 47172,
+        "line": 47174,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -202819,8 +202830,8 @@
       "source_location": {
         "heading": "CV-425 - Historical-only goal.receipt_recorded qualification",
         "heading_level": 3,
-        "heading_line": 47208,
-        "line": 47210,
+        "heading_line": 47216,
+        "line": 47218,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -202836,8 +202847,8 @@
       "source_location": {
         "heading": "CV-426 - Historical-only goal.tool_check_recorded qualification",
         "heading_level": 3,
-        "heading_line": 47252,
-        "line": 47254,
+        "heading_line": 47260,
+        "line": 47262,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203176,8 +203187,8 @@
       "source_location": {
         "heading": "CV-500 — attempt.completed prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 40487,
-        "line": 40502,
+        "heading_line": 40495,
+        "line": 40510,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203193,8 +203204,8 @@
       "source_location": {
         "heading": "CV-501 — attempt.started prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 40541,
-        "line": 40556,
+        "heading_line": 40549,
+        "line": 40564,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203210,8 +203221,8 @@
       "source_location": {
         "heading": "CV-502 — node.blocked prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 40595,
-        "line": 40610,
+        "heading_line": 40603,
+        "line": 40618,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203227,8 +203238,8 @@
       "source_location": {
         "heading": "CV-503 — node.completed prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 40649,
-        "line": 40664,
+        "heading_line": 40657,
+        "line": 40672,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203244,8 +203255,8 @@
       "source_location": {
         "heading": "CV-504 — node.started prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 40703,
-        "line": 40718,
+        "heading_line": 40711,
+        "line": 40726,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203261,8 +203272,8 @@
       "source_location": {
         "heading": "CV-505 — node.unblocked prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 40757,
-        "line": 40772,
+        "heading_line": 40765,
+        "line": 40780,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203278,8 +203289,8 @@
       "source_location": {
         "heading": "CV-506 — plan.decomposition_degraded prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 40811,
-        "line": 40826,
+        "heading_line": 40819,
+        "line": 40834,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203295,8 +203306,8 @@
       "source_location": {
         "heading": "CV-507 — remediation.resolved prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 40865,
-        "line": 40880,
+        "heading_line": 40873,
+        "line": 40888,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203312,8 +203323,8 @@
       "source_location": {
         "heading": "CV-508 — remediation.spawned prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 40919,
-        "line": 40934,
+        "heading_line": 40927,
+        "line": 40942,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203329,8 +203340,8 @@
       "source_location": {
         "heading": "CV-509 — run.completed prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 40973,
-        "line": 40988,
+        "heading_line": 40981,
+        "line": 40996,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203346,8 +203357,8 @@
       "source_location": {
         "heading": "CV-510 — run.graph_integrity_failed prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 41027,
-        "line": 41042,
+        "heading_line": 41035,
+        "line": 41050,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203363,8 +203374,8 @@
       "source_location": {
         "heading": "CV-511 — run.node_backoff_expired prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 41081,
-        "line": 41096,
+        "heading_line": 41089,
+        "line": 41104,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203380,8 +203391,8 @@
       "source_location": {
         "heading": "CV-512 — run.node_backoff_started prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 41135,
-        "line": 41150,
+        "heading_line": 41143,
+        "line": 41158,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203397,8 +203408,8 @@
       "source_location": {
         "heading": "CV-513 — run.node_ready prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 41189,
-        "line": 41204,
+        "heading_line": 41197,
+        "line": 41212,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203414,8 +203425,8 @@
       "source_location": {
         "heading": "CV-514 — run.node_retry_scheduled prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 41243,
-        "line": 41258,
+        "heading_line": 41251,
+        "line": 41266,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203431,8 +203442,8 @@
       "source_location": {
         "heading": "CV-515 — scheduler.pass prepared Event Authority contract",
         "heading_level": 2,
-        "heading_line": 41297,
-        "line": 41312,
+        "heading_line": 41305,
+        "line": 41320,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203448,8 +203459,8 @@
       "source_location": {
         "heading": "CV-520 — runtime_artifact.api_web_call",
         "heading_level": 3,
-        "heading_line": 44754,
-        "line": 44756,
+        "heading_line": 44762,
+        "line": 44764,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203465,8 +203476,8 @@
       "source_location": {
         "heading": "CV-521 — runtime_artifact.artifact_version",
         "heading_level": 3,
-        "heading_line": 44790,
-        "line": 44792,
+        "heading_line": 44798,
+        "line": 44800,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203482,8 +203493,8 @@
       "source_location": {
         "heading": "CV-522 — runtime_artifact.before_after_snapshot",
         "heading_level": 3,
-        "heading_line": 44826,
-        "line": 44828,
+        "heading_line": 44834,
+        "line": 44836,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203499,8 +203510,8 @@
       "source_location": {
         "heading": "CV-523 — runtime_artifact.browser_recording",
         "heading_level": 3,
-        "heading_line": 44862,
-        "line": 44864,
+        "heading_line": 44870,
+        "line": 44872,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203516,8 +203527,8 @@
       "source_location": {
         "heading": "CV-524 — runtime_artifact.code_diff",
         "heading_level": 3,
-        "heading_line": 44899,
-        "line": 44901,
+        "heading_line": 44907,
+        "line": 44909,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203533,8 +203544,8 @@
       "source_location": {
         "heading": "CV-525 — runtime_artifact.context_snapshot",
         "heading_level": 3,
-        "heading_line": 44935,
-        "line": 44937,
+        "heading_line": 44943,
+        "line": 44945,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203550,8 +203561,8 @@
       "source_location": {
         "heading": "CV-526 — runtime_artifact.cost_usage",
         "heading_level": 3,
-        "heading_line": 44971,
-        "line": 44973,
+        "heading_line": 44979,
+        "line": 44981,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203567,8 +203578,8 @@
       "source_location": {
         "heading": "CV-527 — runtime_artifact.document",
         "heading_level": 3,
-        "heading_line": 45009,
-        "line": 45011,
+        "heading_line": 45017,
+        "line": 45019,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203584,8 +203595,8 @@
       "source_location": {
         "heading": "CV-528 — runtime_artifact.evidence",
         "heading_level": 3,
-        "heading_line": 45045,
-        "line": 45047,
+        "heading_line": 45053,
+        "line": 45055,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203601,8 +203612,8 @@
       "source_location": {
         "heading": "CV-529 — runtime_artifact.failed_attempts",
         "heading_level": 3,
-        "heading_line": 45081,
-        "line": 45083,
+        "heading_line": 45089,
+        "line": 45091,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203618,8 +203629,8 @@
       "source_location": {
         "heading": "CV-530 — runtime_artifact.hitl_approval",
         "heading_level": 3,
-        "heading_line": 45117,
-        "line": 45119,
+        "heading_line": 45125,
+        "line": 45127,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203635,8 +203646,8 @@
       "source_location": {
         "heading": "CV-531 — runtime_artifact.implementation_plan",
         "heading_level": 3,
-        "heading_line": 45153,
-        "line": 45155,
+        "heading_line": 45161,
+        "line": 45163,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203652,8 +203663,8 @@
       "source_location": {
         "heading": "CV-532 — runtime_artifact.reasoning_summary",
         "heading_level": 3,
-        "heading_line": 45189,
-        "line": 45191,
+        "heading_line": 45197,
+        "line": 45199,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203669,8 +203680,8 @@
       "source_location": {
         "heading": "CV-533 — runtime_artifact.restore_point",
         "heading_level": 3,
-        "heading_line": 45225,
-        "line": 45227,
+        "heading_line": 45233,
+        "line": 45235,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203686,8 +203697,8 @@
       "source_location": {
         "heading": "CV-534 — runtime_artifact.screenshot",
         "heading_level": 3,
-        "heading_line": 45262,
-        "line": 45264,
+        "heading_line": 45270,
+        "line": 45272,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203703,8 +203714,8 @@
       "source_location": {
         "heading": "CV-535 — runtime_artifact.subagent_lineage",
         "heading_level": 3,
-        "heading_line": 45298,
-        "line": 45300,
+        "heading_line": 45306,
+        "line": 45308,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203720,8 +203731,8 @@
       "source_location": {
         "heading": "CV-536 — runtime_artifact.suggested_next_steps",
         "heading_level": 3,
-        "heading_line": 45334,
-        "line": 45336,
+        "heading_line": 45342,
+        "line": 45344,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203737,8 +203748,8 @@
       "source_location": {
         "heading": "CV-537 — runtime_artifact.tool_llm_trace",
         "heading_level": 3,
-        "heading_line": 45370,
-        "line": 45372,
+        "heading_line": 45378,
+        "line": 45380,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203754,8 +203765,8 @@
       "source_location": {
         "heading": "CV-538 — runtime_artifact.validation_test",
         "heading_level": 3,
-        "heading_line": 45408,
-        "line": 45410,
+        "heading_line": 45416,
+        "line": 45418,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203771,8 +203782,8 @@
       "source_location": {
         "heading": "CV-550 - filesafe.command_denied closed contract",
         "heading_level": 3,
-        "heading_line": 46175,
-        "line": 46177,
+        "heading_line": 46183,
+        "line": 46185,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203788,8 +203799,8 @@
       "source_location": {
         "heading": "CV-551 - filesafe.destructive_override_denied closed contract",
         "heading_level": 3,
-        "heading_line": 46258,
-        "line": 46260,
+        "heading_line": 46266,
+        "line": 46268,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203805,8 +203816,8 @@
       "source_location": {
         "heading": "CV-552 - filesafe.destructive_override_granted closed contract",
         "heading_level": 3,
-        "heading_line": 46345,
-        "line": 46347,
+        "heading_line": 46353,
+        "line": 46355,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203822,8 +203833,8 @@
       "source_location": {
         "heading": "CV-553 - filesafe.destructive_override_requested closed contract",
         "heading_level": 3,
-        "heading_line": 46433,
-        "line": 46435,
+        "heading_line": 46441,
+        "line": 46443,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203839,8 +203850,8 @@
       "source_location": {
         "heading": "CV-554 - filesafe.guard_init_failed closed contract",
         "heading_level": 3,
-        "heading_line": 46518,
-        "line": 46520,
+        "heading_line": 46526,
+        "line": 46528,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203856,8 +203867,8 @@
       "source_location": {
         "heading": "CV-555 - filesafe.path_denied closed contract",
         "heading_level": 3,
-        "heading_line": 46601,
-        "line": 46603,
+        "heading_line": 46609,
+        "line": 46611,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203873,8 +203884,8 @@
       "source_location": {
         "heading": "CV-556 - filesafe.policy_degraded closed contract",
         "heading_level": 3,
-        "heading_line": 46684,
-        "line": 46686,
+        "heading_line": 46692,
+        "line": 46694,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203890,8 +203901,8 @@
       "source_location": {
         "heading": "CV-557 - safe_point.created closed contract",
         "heading_level": 3,
-        "heading_line": 46771,
-        "line": 46773,
+        "heading_line": 46779,
+        "line": 46781,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203907,8 +203918,8 @@
       "source_location": {
         "heading": "CV-558 - safe_point.restored closed contract",
         "heading_level": 3,
-        "heading_line": 46867,
-        "line": 46869,
+        "heading_line": 46875,
+        "line": 46877,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -203924,8 +203935,8 @@
       "source_location": {
         "heading": "CV-560 - FileManager exact payload routes",
         "heading_level": 3,
-        "heading_line": 44030,
-        "line": 44099,
+        "heading_line": 44038,
+        "line": 44107,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204094,8 +204105,8 @@
       "source_location": {
         "heading": "CV-590 - Bundle Revision Requested Closed Event Contract",
         "heading_level": 3,
-        "heading_line": 45443,
-        "line": 45445,
+        "heading_line": 45451,
+        "line": 45453,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204111,8 +204122,8 @@
       "source_location": {
         "heading": "CV-591 - Bundle Revision Started Closed Event Contract",
         "heading_level": 3,
-        "heading_line": 45559,
-        "line": 45561,
+        "heading_line": 45567,
+        "line": 45569,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204128,8 +204139,8 @@
       "source_location": {
         "heading": "CV-592 - Bundle Revision Completed Closed Event Contract",
         "heading_level": 3,
-        "heading_line": 45675,
-        "line": 45677,
+        "heading_line": 45683,
+        "line": 45685,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204145,8 +204156,8 @@
       "source_location": {
         "heading": "CV-593 - Bundle Revision Interrupted Closed Event Contract",
         "heading_level": 3,
-        "heading_line": 45791,
-        "line": 45793,
+        "heading_line": 45799,
+        "line": 45801,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204162,8 +204173,8 @@
       "source_location": {
         "heading": "CV-594 - Deferred Intake wizard.opened Payload And Identity",
         "heading_level": 3,
-        "heading_line": 45908,
-        "line": 45910,
+        "heading_line": 45916,
+        "line": 45918,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204179,8 +204190,8 @@
       "source_location": {
         "heading": "CV-595 - Deferred Intake wizard.deferred_payload.loaded Payload And Identity",
         "heading_level": 3,
-        "heading_line": 45956,
-        "line": 45958,
+        "heading_line": 45964,
+        "line": 45966,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204196,8 +204207,8 @@
       "source_location": {
         "heading": "CV-596 - Planning Run wizard.blocked Complete Event Contract",
         "heading_level": 3,
-        "heading_line": 46004,
-        "line": 46006,
+        "heading_line": 46012,
+        "line": 46014,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204213,8 +204224,8 @@
       "source_location": {
         "heading": "CV-597 - Planning Run wizard.unblocked Complete Event Contract",
         "heading_level": 3,
-        "heading_line": 46090,
-        "line": 46092,
+        "heading_line": 46098,
+        "line": 46100,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204231,7 +204242,7 @@
         "heading": "CV-600 - approval.requested prepared event contract",
         "heading_level": 3,
         "heading_line": 35492,
-        "line": 35494,
+        "line": 35496,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204247,8 +204258,8 @@
       "source_location": {
         "heading": "CV-601 - approval.granted prepared event contract",
         "heading_level": 3,
-        "heading_line": 35532,
-        "line": 35534,
+        "heading_line": 35534,
+        "line": 35538,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204264,8 +204275,8 @@
       "source_location": {
         "heading": "CV-602 - approval.denied prepared event contract",
         "heading_level": 3,
-        "heading_line": 35572,
-        "line": 35574,
+        "heading_line": 35576,
+        "line": 35580,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204281,8 +204292,8 @@
       "source_location": {
         "heading": "CV-603 - approval.timeout prepared event contract",
         "heading_level": 3,
-        "heading_line": 35612,
-        "line": 35614,
+        "heading_line": 35618,
+        "line": 35620,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204298,8 +204309,8 @@
       "source_location": {
         "heading": "CV-604 - config.migrated prepared event contract",
         "heading_level": 3,
-        "heading_line": 35652,
-        "line": 35654,
+        "heading_line": 35658,
+        "line": 35660,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204315,8 +204326,8 @@
       "source_location": {
         "heading": "CV-605 - gate.evaluation_started prepared event contract",
         "heading_level": 3,
-        "heading_line": 35762,
-        "line": 35764,
+        "heading_line": 35768,
+        "line": 35770,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204332,8 +204343,8 @@
       "source_location": {
         "heading": "CV-606 - gate.failed prepared event contract",
         "heading_level": 3,
-        "heading_line": 35803,
-        "line": 35805,
+        "heading_line": 35809,
+        "line": 35811,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204349,8 +204360,8 @@
       "source_location": {
         "heading": "CV-607 - gate.passed prepared event contract",
         "heading_level": 3,
-        "heading_line": 35844,
-        "line": 35846,
+        "heading_line": 35850,
+        "line": 35852,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204366,8 +204377,8 @@
       "source_location": {
         "heading": "CV-608 - requirements.clarification_requested prepared event contract",
         "heading_level": 3,
-        "heading_line": 35885,
-        "line": 35887,
+        "heading_line": 35891,
+        "line": 35893,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204383,8 +204394,8 @@
       "source_location": {
         "heading": "CV-609 - run.background_enqueued prepared event contract",
         "heading_level": 3,
-        "heading_line": 35997,
-        "line": 35999,
+        "heading_line": 36003,
+        "line": 36005,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204400,8 +204411,8 @@
       "source_location": {
         "heading": "CV-610 - tool.denied prepared event contract",
         "heading_level": 3,
-        "heading_line": 36107,
-        "line": 36109,
+        "heading_line": 36113,
+        "line": 36117,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204417,8 +204428,8 @@
       "source_location": {
         "heading": "CV-611 - tool.execution_completed prepared event contract",
         "heading_level": 3,
-        "heading_line": 36224,
-        "line": 36226,
+        "heading_line": 36232,
+        "line": 36234,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204434,8 +204445,8 @@
       "source_location": {
         "heading": "CV-612 - tool.execution_started prepared event contract",
         "heading_level": 3,
-        "heading_line": 36333,
-        "line": 36335,
+        "heading_line": 36341,
+        "line": 36343,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204451,8 +204462,8 @@
       "source_location": {
         "heading": "CV-613 - tool.invoked prepared event contract",
         "heading_level": 3,
-        "heading_line": 36442,
-        "line": 36444,
+        "heading_line": 36450,
+        "line": 36452,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204468,8 +204479,8 @@
       "source_location": {
         "heading": "CV-614 - usage.event prepared event contract",
         "heading_level": 3,
-        "heading_line": 36553,
-        "line": 36555,
+        "heading_line": 36561,
+        "line": 36563,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204485,8 +204496,8 @@
       "source_location": {
         "heading": "CV-615 - worktree.created prepared event contract",
         "heading_level": 3,
-        "heading_line": 36759,
-        "line": 36761,
+        "heading_line": 36767,
+        "line": 36769,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204502,8 +204513,8 @@
       "source_location": {
         "heading": "CV-616 - worktree.deleted prepared event contract",
         "heading_level": 3,
-        "heading_line": 36874,
-        "line": 36876,
+        "heading_line": 36882,
+        "line": 36884,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204519,8 +204530,8 @@
       "source_location": {
         "heading": "CV-620 - Event Authority format.applied closed payload",
         "heading_level": 3,
-        "heading_line": 44141,
-        "line": 44143,
+        "heading_line": 44149,
+        "line": 44151,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204536,8 +204547,8 @@
       "source_location": {
         "heading": "CV-621 - Event Authority lsp.server.lifecycle_changed closed payload",
         "heading_level": 3,
-        "heading_line": 44197,
-        "line": 44199,
+        "heading_line": 44205,
+        "line": 44207,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204553,8 +204564,8 @@
       "source_location": {
         "heading": "CV-622 - Event Authority model.catalog_refreshed closed payload",
         "heading_level": 3,
-        "heading_line": 44253,
-        "line": 44255,
+        "heading_line": 44261,
+        "line": 44263,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204570,8 +204581,8 @@
       "source_location": {
         "heading": "CV-623 - Event Authority subagent.context_rehydrated closed payload",
         "heading_level": 3,
-        "heading_line": 44470,
-        "line": 44472,
+        "heading_line": 44478,
+        "line": 44480,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204587,8 +204598,8 @@
       "source_location": {
         "heading": "CV-624 - Event Authority subagent.context_shrunk closed payload",
         "heading_level": 3,
-        "heading_line": 44526,
-        "line": 44528,
+        "heading_line": 44534,
+        "line": 44536,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204604,8 +204615,8 @@
       "source_location": {
         "heading": "CV-625 - Event Authority project.added closed payload",
         "heading_level": 3,
-        "heading_line": 44582,
-        "line": 44584,
+        "heading_line": 44590,
+        "line": 44592,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204621,8 +204632,8 @@
       "source_location": {
         "heading": "CV-626 - Event Authority project.created closed payload",
         "heading_level": 3,
-        "heading_line": 44638,
-        "line": 44640,
+        "heading_line": 44646,
+        "line": 44648,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204638,8 +204649,8 @@
       "source_location": {
         "heading": "CV-627 - Event Authority git.clone.completed closed payload",
         "heading_level": 3,
-        "heading_line": 44694,
-        "line": 44696,
+        "heading_line": 44702,
+        "line": 44704,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204655,8 +204666,8 @@
       "source_location": {
         "heading": "CV-630 — bundle.selection_forward_blocked",
         "heading_level": 3,
-        "heading_line": 36999,
-        "line": 37013,
+        "heading_line": 37007,
+        "line": 37021,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204672,8 +204683,8 @@
       "source_location": {
         "heading": "CV-631 — bundle.selection_sent_to_chat",
         "heading_level": 3,
-        "heading_line": 37196,
-        "line": 37210,
+        "heading_line": 37204,
+        "line": 37218,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204689,8 +204700,8 @@
       "source_location": {
         "heading": "CV-632 — chat.message",
         "heading_level": 3,
-        "heading_line": 37393,
-        "line": 37407,
+        "heading_line": 37401,
+        "line": 37415,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204706,8 +204717,8 @@
       "source_location": {
         "heading": "CV-633 — chat.thread_archived",
         "heading_level": 3,
-        "heading_line": 40185,
-        "line": 40201,
+        "heading_line": 40193,
+        "line": 40209,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204723,8 +204734,8 @@
       "source_location": {
         "heading": "CV-634 — chat.thread_created",
         "heading_level": 3,
-        "heading_line": 37588,
-        "line": 37602,
+        "heading_line": 37596,
+        "line": 37610,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204740,8 +204751,8 @@
       "source_location": {
         "heading": "CV-635 — chat.thread_deleted",
         "heading_level": 3,
-        "heading_line": 37785,
-        "line": 37799,
+        "heading_line": 37793,
+        "line": 37807,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204757,8 +204768,8 @@
       "source_location": {
         "heading": "CV-636 — chat.thread_worktree_bound",
         "heading_level": 3,
-        "heading_line": 37982,
-        "line": 37996,
+        "heading_line": 37990,
+        "line": 38004,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204774,8 +204785,8 @@
       "source_location": {
         "heading": "CV-637 — chat.thread_worktree_create_failed",
         "heading_level": 3,
-        "heading_line": 38179,
-        "line": 38193,
+        "heading_line": 38187,
+        "line": 38201,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204791,8 +204802,8 @@
       "source_location": {
         "heading": "CV-638 — chat.thread_worktree_merge_failed",
         "heading_level": 3,
-        "heading_line": 38376,
-        "line": 38390,
+        "heading_line": 38384,
+        "line": 38398,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204808,8 +204819,8 @@
       "source_location": {
         "heading": "CV-639 — chat.thread_worktree_merged",
         "heading_level": 3,
-        "heading_line": 38573,
-        "line": 38587,
+        "heading_line": 38581,
+        "line": 38595,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204825,8 +204836,8 @@
       "source_location": {
         "heading": "CV-640 — chat.thread_worktree_pr_created",
         "heading_level": 3,
-        "heading_line": 38770,
-        "line": 38784,
+        "heading_line": 38778,
+        "line": 38792,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204842,8 +204853,8 @@
       "source_location": {
         "heading": "CV-641 — chat.thread_worktree_pr_failed",
         "heading_level": 3,
-        "heading_line": 38967,
-        "line": 38981,
+        "heading_line": 38975,
+        "line": 38989,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204859,8 +204870,8 @@
       "source_location": {
         "heading": "CV-642 — chat.thread_worktree_pre_merge_test_failed",
         "heading_level": 3,
-        "heading_line": 39164,
-        "line": 39180,
+        "heading_line": 39172,
+        "line": 39188,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204876,8 +204887,8 @@
       "source_location": {
         "heading": "CV-643 — chat.thread_worktree_pre_merge_test_passed",
         "heading_level": 3,
-        "heading_line": 39373,
-        "line": 39389,
+        "heading_line": 39381,
+        "line": 39397,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204893,8 +204904,8 @@
       "source_location": {
         "heading": "CV-644 — chat.thread_worktree_pre_merge_test_started",
         "heading_level": 3,
-        "heading_line": 39582,
-        "line": 39598,
+        "heading_line": 39590,
+        "line": 39606,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204910,8 +204921,8 @@
       "source_location": {
         "heading": "CV-645 — chat.thread_worktree_renamed",
         "heading_level": 3,
-        "heading_line": 39791,
-        "line": 39805,
+        "heading_line": 39799,
+        "line": 39813,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204927,8 +204938,8 @@
       "source_location": {
         "heading": "CV-646 — chat.thread_worktree_unbound",
         "heading_level": 3,
-        "heading_line": 39988,
-        "line": 40002,
+        "heading_line": 39996,
+        "line": 40010,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204944,8 +204955,8 @@
       "source_location": {
         "heading": "CV-647 — chat.response_stop_requested — closed payload and replay",
         "heading_level": 3,
-        "heading_line": 40393,
-        "line": 40401,
+        "heading_line": 40401,
+        "line": 40409,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204961,8 +204972,8 @@
       "source_location": {
         "heading": "CV-650 - memory.dedup_sweep.completed payload contract",
         "heading_level": 3,
-        "heading_line": 41351,
-        "line": 41353,
+        "heading_line": 41359,
+        "line": 41361,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204978,8 +204989,8 @@
       "source_location": {
         "heading": "CV-651 - memory.dedup_sweep.started payload contract",
         "heading_level": 3,
-        "heading_line": 41413,
-        "line": 41415,
+        "heading_line": 41421,
+        "line": 41423,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -204995,8 +205006,8 @@
       "source_location": {
         "heading": "CV-652 - memory.index.lexical.rebuild.completed payload contract",
         "heading_level": 3,
-        "heading_line": 41473,
-        "line": 41475,
+        "heading_line": 41481,
+        "line": 41483,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205012,8 +205023,8 @@
       "source_location": {
         "heading": "CV-653 - memory.index.lexical.rebuild.started payload contract",
         "heading_level": 3,
-        "heading_line": 41523,
-        "line": 41525,
+        "heading_line": 41531,
+        "line": 41533,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205029,8 +205040,8 @@
       "source_location": {
         "heading": "CV-654 - memory.index.semantic.rebuild.completed payload contract",
         "heading_level": 3,
-        "heading_line": 41571,
-        "line": 41573,
+        "heading_line": 41579,
+        "line": 41581,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205046,8 +205057,8 @@
       "source_location": {
         "heading": "CV-655 - memory.index.semantic.rebuild.started payload contract",
         "heading_level": 3,
-        "heading_line": 41621,
-        "line": 41623,
+        "heading_line": 41629,
+        "line": 41631,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205063,8 +205074,8 @@
       "source_location": {
         "heading": "CV-656 - memory.verification_sweep.completed payload contract",
         "heading_level": 3,
-        "heading_line": 41669,
-        "line": 41671,
+        "heading_line": 41677,
+        "line": 41679,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205080,8 +205091,8 @@
       "source_location": {
         "heading": "CV-657 - memory.verification_sweep.started payload contract",
         "heading_level": 3,
-        "heading_line": 41723,
-        "line": 41725,
+        "heading_line": 41731,
+        "line": 41733,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205097,8 +205108,8 @@
       "source_location": {
         "heading": "CV-658 - memory.prune_archive.completed Card 1b contract",
         "heading_level": 3,
-        "heading_line": 41775,
-        "line": 41777,
+        "heading_line": 41783,
+        "line": 41785,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205114,8 +205125,8 @@
       "source_location": {
         "heading": "CV-659 - memory.prune_archive.started Card 1b contract",
         "heading_level": 3,
-        "heading_line": 41841,
-        "line": 41843,
+        "heading_line": 41849,
+        "line": 41851,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205131,8 +205142,8 @@
       "source_location": {
         "heading": "CV-660 — doctor.custom_headless.checked closed payload.",
         "heading_level": 3,
-        "heading_line": 41907,
-        "line": 41909,
+        "heading_line": 41915,
+        "line": 41917,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205148,8 +205159,8 @@
       "source_location": {
         "heading": "CV-662 — live.session.started closed payload.",
         "heading_level": 3,
-        "heading_line": 42030,
-        "line": 42032,
+        "heading_line": 42038,
+        "line": 42040,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205165,8 +205176,8 @@
       "source_location": {
         "heading": "CV-663 — live.step.updated closed payload.",
         "heading_level": 3,
-        "heading_line": 42105,
-        "line": 42107,
+        "heading_line": 42113,
+        "line": 42115,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205182,8 +205193,8 @@
       "source_location": {
         "heading": "CV-664 — live.artifact.created closed payload.",
         "heading_level": 3,
-        "heading_line": 42177,
-        "line": 42179,
+        "heading_line": 42185,
+        "line": 42187,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205199,8 +205210,8 @@
       "source_location": {
         "heading": "CV-665 — live.session.completed closed payload.",
         "heading_level": 3,
-        "heading_line": 42252,
-        "line": 42254,
+        "heading_line": 42260,
+        "line": 42262,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205216,8 +205227,8 @@
       "source_location": {
         "heading": "CV-666 — live.session.degraded closed payload.",
         "heading_level": 3,
-        "heading_line": 42327,
-        "line": 42329,
+        "heading_line": 42335,
+        "line": 42337,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205233,8 +205244,8 @@
       "source_location": {
         "heading": "CV-667 — browser.context_captured closed payload",
         "heading_level": 3,
-        "heading_line": 42402,
-        "line": 42404,
+        "heading_line": 42410,
+        "line": 42412,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205250,8 +205261,8 @@
       "source_location": {
         "heading": "CV-668 — dev.session.started closed payload",
         "heading_level": 3,
-        "heading_line": 42463,
-        "line": 42465,
+        "heading_line": 42471,
+        "line": 42473,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205267,8 +205278,8 @@
       "source_location": {
         "heading": "CV-669 — dev.session.stopping closed payload",
         "heading_level": 3,
-        "heading_line": 42515,
-        "line": 42517,
+        "heading_line": 42523,
+        "line": 42525,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205284,8 +205295,8 @@
       "source_location": {
         "heading": "CV-670 — dev.session.stopped closed payload",
         "heading_level": 3,
-        "heading_line": 42567,
-        "line": 42569,
+        "heading_line": 42575,
+        "line": 42577,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205301,8 +205312,8 @@
       "source_location": {
         "heading": "CV-671 — dev.session.restarting closed payload",
         "heading_level": 3,
-        "heading_line": 42619,
-        "line": 42621,
+        "heading_line": 42627,
+        "line": 42629,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205318,8 +205329,8 @@
       "source_location": {
         "heading": "CV-672 — preview.session.started closed payload",
         "heading_level": 3,
-        "heading_line": 42671,
-        "line": 42673,
+        "heading_line": 42679,
+        "line": 42681,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205335,8 +205346,8 @@
       "source_location": {
         "heading": "CV-673 — preview.session.refreshed closed payload",
         "heading_level": 3,
-        "heading_line": 42723,
-        "line": 42725,
+        "heading_line": 42731,
+        "line": 42733,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205352,8 +205363,8 @@
       "source_location": {
         "heading": "CV-674 — preview.session.stopped closed payload",
         "heading_level": 3,
-        "heading_line": 42775,
-        "line": 42777,
+        "heading_line": 42783,
+        "line": 42785,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205369,8 +205380,8 @@
       "source_location": {
         "heading": "CV-675 — Developer workflow/DAP versioned codec",
         "heading_level": 3,
-        "heading_line": 42827,
-        "line": 42829,
+        "heading_line": 42835,
+        "line": 42837,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205386,8 +205397,8 @@
       "source_location": {
         "heading": "CV-676 — Preview subject UI versioned value",
         "heading_level": 3,
-        "heading_line": 42871,
-        "line": 42873,
+        "heading_line": 42879,
+        "line": 42881,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205403,8 +205414,8 @@
       "source_location": {
         "heading": "CV-677 — catalog.install.started payload contract",
         "heading_level": 3,
-        "heading_line": 42911,
-        "line": 42913,
+        "heading_line": 42919,
+        "line": 42921,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205420,8 +205431,8 @@
       "source_location": {
         "heading": "CV-678 — catalog.install.completed payload contract",
         "heading_level": 3,
-        "heading_line": 42953,
-        "line": 42955,
+        "heading_line": 42961,
+        "line": 42963,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205437,8 +205448,8 @@
       "source_location": {
         "heading": "CV-680 - alert.acknowledged exact payload and storage route",
         "heading_level": 3,
-        "heading_line": 42994,
-        "line": 42996,
+        "heading_line": 43002,
+        "line": 43004,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205454,8 +205465,8 @@
       "source_location": {
         "heading": "CV-681 - alert.dismissed exact payload and storage route",
         "heading_level": 3,
-        "heading_line": 43035,
-        "line": 43037,
+        "heading_line": 43043,
+        "line": 43045,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205471,8 +205482,8 @@
       "source_location": {
         "heading": "CV-682 - alert.rule_muted exact payload and storage route",
         "heading_level": 3,
-        "heading_line": 43076,
-        "line": 43078,
+        "heading_line": 43084,
+        "line": 43086,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205488,8 +205499,8 @@
       "source_location": {
         "heading": "CV-683 - alert.snoozed exact payload and storage route",
         "heading_level": 3,
-        "heading_line": 43117,
-        "line": 43119,
+        "heading_line": 43125,
+        "line": 43127,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205505,8 +205516,8 @@
       "source_location": {
         "heading": "CV-684 - panel.redocked current payload and historical reader",
         "heading_level": 3,
-        "heading_line": 43158,
-        "line": 43160,
+        "heading_line": 43166,
+        "line": 43168,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205522,8 +205533,8 @@
       "source_location": {
         "heading": "CV-685 - panel.undocked current payload and historical reader",
         "heading_level": 3,
-        "heading_line": 43204,
-        "line": 43206,
+        "heading_line": 43212,
+        "line": 43214,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205539,8 +205550,8 @@
       "source_location": {
         "heading": "CV-686 - concern.created closed current payload and authority route",
         "heading_level": 3,
-        "heading_line": 43250,
-        "line": 43252,
+        "heading_line": 43258,
+        "line": 43260,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205590,8 +205601,8 @@
       "source_location": {
         "heading": "CV-692 - config.migrated canon family row (F4-211)",
         "heading_level": 3,
-        "heading_line": 35693,
-        "line": 35695,
+        "heading_line": 35699,
+        "line": 35701,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205607,8 +205618,8 @@
       "source_location": {
         "heading": "CV-693 - requirements.clarification_requested canon family row (F4-212)",
         "heading_level": 3,
-        "heading_line": 35928,
-        "line": 35930,
+        "heading_line": 35934,
+        "line": 35936,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205624,8 +205635,8 @@
       "source_location": {
         "heading": "CV-694 - run.background_enqueued canon family row (F4-213)",
         "heading_level": 3,
-        "heading_line": 36037,
-        "line": 36039,
+        "heading_line": 36043,
+        "line": 36045,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205641,8 +205652,8 @@
       "source_location": {
         "heading": "CV-695 - tool.denied canon family row (F4-206)",
         "heading_level": 3,
-        "heading_line": 36149,
-        "line": 36151,
+        "heading_line": 36157,
+        "line": 36159,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205658,8 +205669,8 @@
       "source_location": {
         "heading": "CV-696 - tool.execution_completed canon family row (F4-207)",
         "heading_level": 3,
-        "heading_line": 36264,
-        "line": 36266,
+        "heading_line": 36272,
+        "line": 36274,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205675,8 +205686,8 @@
       "source_location": {
         "heading": "CV-697 - tool.execution_started canon family row (F4-208)",
         "heading_level": 3,
-        "heading_line": 36373,
-        "line": 36375,
+        "heading_line": 36381,
+        "line": 36383,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205692,8 +205703,8 @@
       "source_location": {
         "heading": "CV-698 - tool.invoked canon family row (F4-209)",
         "heading_level": 3,
-        "heading_line": 36484,
-        "line": 36486,
+        "heading_line": 36492,
+        "line": 36494,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205709,8 +205720,8 @@
       "source_location": {
         "heading": "CV-699 - worktree.created canon family row (F4-214)",
         "heading_level": 3,
-        "heading_line": 36802,
-        "line": 36804,
+        "heading_line": 36810,
+        "line": 36812,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205726,8 +205737,8 @@
       "source_location": {
         "heading": "CV-700 - worktree.deleted canon family row (F4-215)",
         "heading_level": 3,
-        "heading_line": 36917,
-        "line": 36919,
+        "heading_line": 36925,
+        "line": 36927,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205760,8 +205771,8 @@
       "source_location": {
         "heading": "CV-780 - browser.session.created identity replay and withdrawal",
         "heading_level": 3,
-        "heading_line": 43333,
-        "line": 43335,
+        "heading_line": 43341,
+        "line": 43343,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205777,8 +205788,8 @@
       "source_location": {
         "heading": "CV-781 - browser.session.state_changed identity replay and withdrawal",
         "heading_level": 3,
-        "heading_line": 43449,
-        "line": 43451,
+        "heading_line": 43457,
+        "line": 43459,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205794,8 +205805,8 @@
       "source_location": {
         "heading": "CV-782 - browser.session.closed identity replay and withdrawal",
         "heading_level": 3,
-        "heading_line": 43565,
-        "line": 43567,
+        "heading_line": 43573,
+        "line": 43575,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205811,8 +205822,8 @@
       "source_location": {
         "heading": "CV-783 - browser.session.promoted identity replay and withdrawal",
         "heading_level": 3,
-        "heading_line": 43681,
-        "line": 43683,
+        "heading_line": 43689,
+        "line": 43691,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205828,8 +205839,8 @@
       "source_location": {
         "heading": "CV-784 - browser.session.takeover_state_changed identity replay and withdrawal",
         "heading_level": 3,
-        "heading_line": 43797,
-        "line": 43799,
+        "heading_line": 43805,
+        "line": 43807,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -205845,8 +205856,8 @@
       "source_location": {
         "heading": "CV-785 - memory.gist_state_changed identity replay and withdrawal",
         "heading_level": 3,
-        "heading_line": 43913,
-        "line": 43915,
+        "heading_line": 43921,
+        "line": 43923,
         "path": "Plans/Contracts_V0.md"
       },
       "status": "accepted",
@@ -221997,6 +222008,23 @@
         "heading_level": 3,
         "heading_line": 64959,
         "line": 64961,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
+      "context_scope": "event_authority_pnc019",
+      "gui_related": false,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2627",
+      "reasoning_tier": "high",
+      "risk_class": "event_authority_revision",
+      "source_location": {
+        "heading": "DL-2627: Permission audit fields on the six applicable records",
+        "heading_level": 3,
+        "heading_line": 64996,
+        "line": 64998,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -332679,10 +332707,10 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28276,
+    "depends_on_edge_count": 28278,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31591,
-    "node_count": 9706,
+    "edge_count": 31593,
+    "node_count": 9707,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3315,
     "unresolved_reference_count": 0

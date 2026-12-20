@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28276,
+    "depends_on_edge_count": 28278,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31591,
-    "node_count": 9706,
+    "edge_count": 31593,
+    "node_count": 9707,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3315,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-20T01:25:32Z",
+  "generated_at_utc": "2026-12-20T01:46:36Z",
   "gui_related_units": {
     "count": 3962,
     "units": [
@@ -8756,8 +8756,8 @@
         "source_location": {
           "heading": "CV-1461 - session_prompt.admitted Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53708,
-          "line": 53710,
+          "heading_line": 53716,
+          "line": 53718,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8767,8 +8767,8 @@
         "source_location": {
           "heading": "CV-1462 - session_prompt.cancelled Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53796,
-          "line": 53798,
+          "heading_line": 53804,
+          "line": 53806,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8778,8 +8778,8 @@
         "source_location": {
           "heading": "CV-1463 - session_prompt.expired Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53884,
-          "line": 53886,
+          "heading_line": 53892,
+          "line": 53894,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -8789,8 +8789,8 @@
         "source_location": {
           "heading": "CV-1464 - session_prompt.rejected Resolved Payload And Owner Contract",
           "heading_level": 3,
-          "heading_line": 53972,
-          "line": 53974,
+          "heading_line": 53980,
+          "line": 53982,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9185,8 +9185,8 @@
         "source_location": {
           "heading": "CV-3200 — config.validation.passed: saved tier-start setup-check history (E8-6 B)",
           "heading_level": 3,
-          "heading_line": 58600,
-          "line": 58622,
+          "heading_line": 58612,
+          "line": 58634,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9196,8 +9196,8 @@
         "source_location": {
           "heading": "CV-3201 — config.validation.warning: saved tier-start setup-check history (E8-6 B)",
           "heading_level": 3,
-          "heading_line": 58663,
-          "line": 58685,
+          "heading_line": 58675,
+          "line": 58697,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -9295,8 +9295,8 @@
         "source_location": {
           "heading": "CV-676 — Preview subject UI versioned value",
           "heading_level": 3,
-          "heading_line": 42871,
-          "line": 42873,
+          "heading_line": 42879,
+          "line": 42881,
           "path": "Plans/Contracts_V0.md"
         }
       },
@@ -43606,10 +43606,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9706,
+  "plan_unit_count": 9707,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4993,
+      "high": 4994,
       "low": 13,
       "medium": 53,
       "standard": 4647
@@ -44870,7 +44870,7 @@
       "event_authority_payload_depth_drift": 1,
       "event_authority_registration_checkpoint_drift": 1,
       "event_authority_retention": 2,
-      "event_authority_revision": 12,
+      "event_authority_revision": 13,
       "event_authority_seal_check_drift": 1,
       "event_catalog_payload_owner_drift": 1,
       "event_contract_drift": 1,
@@ -47892,7 +47892,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9423,
+      "accepted": 9424,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47926,7 +47926,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 937,
+      "decision": 938,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -48034,13 +48034,13 @@
       {
         "actual": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
         "error": "pnc019_source_hash_stale",
-        "expected": "d1293c72ae0864d0e76d7eda668360d74420f49c58ee99baa1f3ee73a5f6cc7f",
+        "expected": "daa4beeb9a6b86a5b82d27ab42dd1a81d520ad5bdce5192dcce7eaac99eadd1f",
         "source_path": "Plans/event_family_registry.json"
       },
       {
         "actual": "6ad71ecd5465cc3ef84e363a7c79ed23a630ae7a54383576aa7a4a7c7d9f55f8",
         "error": "pnc019_source_hash_stale",
-        "expected": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+        "expected": "34c1e9cded8d2c73a69e1f08a5bc1c2a06fad0bb29dd41f5e82abc6e7c64df4b",
         "source_path": "Plans/storage_value_registry.json"
       },
       {
@@ -48058,7 +48058,7 @@
       {
         "actual": "9bd023918606df7861c38a7ffed4e7482b06d77cae3f25442591656abc6909a1",
         "error": "pnc019_source_hash_stale",
-        "expected": "4a179a92707dc6f0cafa45f1db3427fb4ec30ebedb42b2cef08e7b96a8e3de79",
+        "expected": "0a8a720eda99092d7b8d1f065accf086e993fb6ae98bc30907cf3df8d78e8038",
         "source_path": "scripts/pm_pnc019_currentness.py"
       },
       {
@@ -48079,6 +48079,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Permissions_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/event_family_registry.json"
       },
       {
@@ -48093,19 +48097,22 @@
         "duplicates": [],
         "error": "event_authority_closure_source_set_mismatch",
         "extra": [
+          "Plans/automation_authority_contracts.schema.json",
           "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json"
         ],
         "omitted": [
+          "Plans/chat_permission_audit_payloads.schema.json",
           "Plans/event_payload_run_started.v3.schema.json",
           "Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json",
-          "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json"
+          "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
+          "Plans/permission_audit_payloads.schema.json"
         ],
         "reclassed": []
       },
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "aab3b7586c9802d37ee755834b5a8c936c8c50bd1114d530f37917e91eb09cbe"
+        "recomputed_sha256": "7167132e74de005e5198cdb3420817cc0f0edf929b4e4c9e5ab0ecfc64e4997c"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48116,6 +48123,67 @@
         "error": "event_authority_closure_frozen_pin_stale",
         "path": "Plans/event_family_registry.json",
         "pin": "registry_sha256"
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "approval.chat_tool_requested",
+        "non_pass": [
+          "producer",
+          "replay_idempotency",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "approval.chat_tool_resolved",
+        "non_pass": [
+          "producer",
+          "replay_idempotency",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "approval.denied",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "approval.granted",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "approval.requested",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints"
+        ]
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49195,6 +49263,16 @@
         ]
       },
       {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "tool.denied",
+        "non_pass": [
+          "owner_doc",
+          "replay_idempotency",
+          "redaction_custody",
+          "consumers_checkpoints"
+        ]
+      },
+      {
         "count": 2082,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
@@ -49282,14 +49360,30 @@
       },
       {
         "added": [
-          "reports/event-authority-20261116/admission-merge-2/revisions/goal.continuation_evaluated.json"
+          "reports/event-authority-20261116/admission-merge-2/revisions/approval.chat_tool_requested.json",
+          "reports/event-authority-20261116/admission-merge-2/revisions/approval.chat_tool_resolved.json",
+          "reports/event-authority-20261116/admission-merge-2/revisions/approval.denied.json",
+          "reports/event-authority-20261116/admission-merge-2/revisions/approval.granted.json",
+          "reports/event-authority-20261116/admission-merge-2/revisions/approval.requested.json",
+          "reports/event-authority-20261116/admission-merge-2/revisions/goal.continuation_evaluated.json",
+          "reports/event-authority-20261116/admission-merge-2/revisions/tool.denied.json"
         ],
         "changed": [
-          "reports/event-authority-20260911/admission-records/goal.continuation_evaluated.json"
+          "reports/event-authority-20260911/admission-records/approval.chat_tool_requested.json",
+          "reports/event-authority-20260911/admission-records/approval.chat_tool_resolved.json",
+          "reports/event-authority-20260911/admission-records/approval.denied.json",
+          "reports/event-authority-20260911/admission-records/approval.granted.json",
+          "reports/event-authority-20260911/admission-records/approval.requested.json",
+          "reports/event-authority-20260911/admission-records/goal.continuation_evaluated.json",
+          "reports/event-authority-20260911/admission-records/tool.denied.json"
         ],
         "error": "event_authority_closure_input_drift",
         "removed": [
-          "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json"
+          "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
+          "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
+          "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+          "reports/event-authority-20261116/admission-merge-2/depth/approval.requested.json",
+          "reports/event-authority-20261116/admission-merge-2/depth/tool.denied.json"
         ]
       },
       {

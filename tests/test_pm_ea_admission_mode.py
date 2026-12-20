@@ -845,6 +845,19 @@ def run_predecessor_scenarios(module, repo: Path = REPO) -> list[dict]:
 
 
 class EditionHistory(unittest.TestCase):
+    def test_dl300_checks_the_whole_historical_scope_transition(self):
+        from pm_ea_postfix_corrections import git_output
+
+        commit = admission_mode.DL300_COMMIT
+        record = _read(REPO, RECORDS + "/settings.layer.changed.json")
+        before, after = [git_output(["-C", REPO, "show", rev + ":" + REGISTRY]) for rev in (commit + "^", commit)]
+        self.assertTrue(admission_mode.dl300_scope_step(record, REPO, before, after))
+        edited = json.loads(after)
+        edited["families"][0]["family_revision"] = "99.0.0"
+        self.assertFalse(admission_mode.dl300_scope_step(record, REPO, before, admission_mode.rendered(edited)))
+        self.assertFalse(admission_mode.dl300_scope_step(dict(record, decision_ref="Plans/Decision_Log.md#DL-412"),
+                                                       REPO, before, after))
+
     def test_edition_admission_needs_the_exact_revision_manifest(self):
         family = "goal.continuation_evaluated"
         path = REPO / RECORDS / (family + ".json")

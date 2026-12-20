@@ -978,6 +978,9 @@ def source_steps(c, prepared, completed, event, schemas, resolved_payload, paylo
                            'captured_key': completed['idempotency_key'], 'captured_event_id': completed['event_id']}
     web = completed['before'].get('web_request') if c['event_type'] == 'tool.invoked' else None
     runtime_mismatches = [k for k, v in completed['runtime_context'].items() if canonical(p.get(k)) != canonical(v)]
+    for field in ('tool_pattern', 'requesting_context'):
+        if p.get(field) != completed['before'].get(field):
+            runtime_mismatches.append(field)
     if (child_request is not None and 'provider_attempt_ref' not in runtime_mismatches
             and not batch_child_provider_join(prepared, child_request, completed, verified_attempt_facts)):
         runtime_mismatches.append('provider_attempt_ref')
@@ -2642,7 +2645,30 @@ def references_refusal(errors):
 
 def checker_inputs():
     schema_document = load('Plans/dt_event_contracts.schema.json')
-    storage_schemas = {f['value_schema_ref']: f for f in load('Plans/storage_value_registry.json')['families']}
+    storage_schemas = {}
+    documents = {'Plans/dt_event_contracts.schema.json': schema_document}
+    mirrors = []
+    for row in load('Plans/storage_value_registry.json')['families']:
+        ref = row['value_schema_ref']
+        if not row['family_id'].startswith('dt_'):
+            continue
+        path, pointer = ref.split('#', 1)
+        if path not in documents:
+            documents[path] = load(path)
+        source = documents[path]
+        for part in pointer.split('/')[1:]:
+            source = source[part]
+        if source != row['value_schema']:
+            raise ValueError('Storage schema differs from owner: ' + ref)
+        mirrors.append((row['family_id'], row['value_schema'], ref))
+        storage_schemas[ref] = row
+        key = pointer.split('/')[-1]
+        for name, reader in source.get('$defs', {}).items():
+            if name.endswith('_compatibility_reader'):
+                old_ref = 'Plans/dt_event_contracts.schema.json#' + pointer
+                if old_ref in storage_schemas or reader != schema_document['$defs'][key]:
+                    raise ValueError('Inexact or duplicate DT compatibility reader: ' + ref)
+                storage_schemas[old_ref] = dict(row, value_schema=reader)
     event_schema = load('Plans/event_record.schema.json')
     contracts = load('Plans/dt_event_contracts.json')['families']
     fixtures = {f['event_type']: f for f in load('Plans/dt_event_contract_fixtures.json')['families']}
@@ -2654,9 +2680,40 @@ def checker_inputs():
             'registered': {f['event_type'] for f in load('Plans/event_family_registry.json')['families']},
             'storage_schemas': storage_schemas, 'event_schema': event_schema,
             'event_validator': EventRecordValidator(event_schema),
-            'documents': {'Plans/dt_event_contracts.schema.json': schema_document, 'Plans/event_record.schema.json': event_schema},
-            'mirrors': [(row['family_id'], row['value_schema'], ref) for ref, row in storage_schemas.items()
-                        if ref.startswith('Plans/dt_event_contracts.schema.json#')]}
+            'documents': {**documents, 'Plans/event_record.schema.json': event_schema},
+            'mirrors': mirrors}
+
+
+def audit_source_checks(contract, fixture, schemas, check):
+    name = contract['event_type']
+    key = name.replace('.', '_')
+    payload = schemas[key]['properties']
+    contract = dict(contract, payload_schema_id=payload['schema_id']['const'])
+    audit = dict(tool_pattern='tool.shell.*', requesting_context='context:run-1/turn-9')
+    examples = [dict(prepared=fixture['prepared_source'], completed=fixture['completed_source'],
+                     event=fixture['event_record'])] + fixture.get('positive_variants', [])
+    for item in examples:
+        prepared, completed, event = [copy.deepcopy(item[k]) for k in ('prepared', 'completed', 'event')]
+        kind = '_application_source' if event['scope_kind'] == 'application' else '_source'
+        source = schemas[key + kind]['properties']
+        fields = audit if prepared['before'].get('request_kind', 'tool') == 'tool' else {}
+        for record in (prepared, completed):
+            record['before'].update(fields)
+            for field in ('schema_id', 'schema_version'):
+                record[field] = source[field]['const']
+        event['payload_schema_id'] = contract['payload_schema_id']
+        body = event['payload']
+        body.update(fields)
+        for field in ('schema_id', 'schema_version'):
+            body[field] = payload[field]['const']
+        completed['payload'] = body
+        completed['prepared_sha256'] = source_digest(prepared)
+        check(source_valid(contract, prepared, completed, event, schemas) == 'accepted', name + ': audit source')
+        for field in fields:
+            body[field] += '-different'
+            check(source_valid(contract, prepared, completed, event, schemas) == 'join_refused',
+                  name + ': audit source mismatch ' + field)
+            body[field] = fields[field]
 
 
 def family_checks(c, inputs, check):
@@ -2668,6 +2725,10 @@ def family_checks(c, inputs, check):
         if definition in schemas:
             ref = 'Plans/dt_event_contracts.schema.json#/$defs/' + definition
             check(storage_schemas[ref]['value_schema'] == schemas[definition], name + ': exact Storage schema mirror ' + definition)
+    for document in inputs['documents'].values():
+        definitions = document.get('$defs', {})
+        if 'tool_pattern' in definitions.get(slug, {}).get('properties', {}):
+            audit_source_checks(c, f, definitions, check)
     identifier_checks(c, f, schemas, check)
     technical_checks(c, f, schemas, check)
     round6_checks(c, f, schemas, check)

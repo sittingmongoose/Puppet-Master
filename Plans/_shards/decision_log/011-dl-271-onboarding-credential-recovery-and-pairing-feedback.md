@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28749-L64995
+Source lines: L28749-L65037
 
-Source SHA256: `0b20e63e0ad2c3913faf655508606fc60f000ce1bf3c0a8980c7ed930f13682c`
+Source SHA256: `79b4236b247beb4b3e4ae89c01f25c930d190d7ea0a46f08c4aa3a8a122479a2`
 
 ---
 
@@ -36252,6 +36252,48 @@ source_lineage:
 preserved_exact_tokens:
 - run.started
 - 2026-12-19.3
+negative_constraints:
+- No live adoption or seal.
+```
+### DL-2627: Permission audit fields on the six applicable records
+
+```yaml
+plan_unit_id: DL-2627
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: 'Jared on E21-6 and E21-7, including related editions, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). Synthesis selected A on E21-2. PS-076 applies to actual permission prompts, grants and denials, including dispatcher refusals. CV-603 records requested to timed_out and HITL maps that expiry to hitl_request_expired. Chat expiration and cancellation do not become decisions. OPEN: tool.denied v2 still needs separate switch authority for five prepared source IDs. The v3 draft carries only the two audit additions to v1. Any later combined edition must retain both sets of fields. The six row revisions form one ordered draft with independent payload identities. approval.requested moves from 1.0.0 to 2.0.0. Registry 2026-12-19.3 (d1293c72ae0864d0e76d7eda668360d74420f49c58ee99baa1f3ee73a5f6cc7f) becomes 2026-12-19.4 (14d618147c9453ce08252dddb393f169e9de0ebb7c9f2e99ca5eb9c44684eabc). Canonical row SHA-256 changes from 8bb7728dfcb8172f2ff162a77a219e2429d47b0beea57e5e9a01511651c2fb45 to 389e7808be18156714828b9bcd5eef3808ce0dca9cfeea24055ad5cf40579cf6. The 12/12 assessment is reports/event-authority-20261116/admission-merge-2/revisions/approval.requested.json (101c63838bebfbbac7542fb0241e480f475313db673cb60babd8bfe486aa33f7). Original DL-077 append for approval.requested remains 2026-11-16.6 (a079144181bcfafa6c45738cc135e641957e63119c8b1d66c88f805e2fb026f3) to 2026-11-16.7 (6be7c6179462e600ef0e49744f61a2bbe3de7ec6b1772bbf5ca1c0c0a8a91384). approval.granted moves from 1.0.0 to 2.0.0. Registry 2026-12-19.4 (14d618147c9453ce08252dddb393f169e9de0ebb7c9f2e99ca5eb9c44684eabc) becomes 2026-12-19.5 (0f24398412e96862c095b5e51de6bace9e4b9e9280f9ad06fcb9cbebee9a90a0). Canonical row SHA-256 changes from dc1b28e29a2e74a6ee2cdd929795f083f73b66d4b757876450a2e9182c80f1c3 to b420d6ee5fa25c367870931dbfa70a651ae3dcfe90f06fefcc8bd6d83c0676ef. The 12/12 assessment is reports/event-authority-20261116/admission-merge-2/revisions/approval.granted.json (d7dd4fc2800b2ab588bc7554fc748b192ba47373203f8d265edbbcb8c9acf6b0). Original DL-077 append for approval.granted remains 2026-11-16.5 (b355419159015fa6499e545ae460870b4be6a39d2bc044b8d7cf14341e4b773c) to 2026-11-16.6 (a079144181bcfafa6c45738cc135e641957e63119c8b1d66c88f805e2fb026f3). approval.denied moves from 1.0.0 to 2.0.0. Registry 2026-12-19.5 (0f24398412e96862c095b5e51de6bace9e4b9e9280f9ad06fcb9cbebee9a90a0) becomes 2026-12-19.6 (8802f33560cfa924fac600bbc1ee27ad88df441a64a4883ce0d7b1e86db2c67d). Canonical row SHA-256 changes from 35a2da011f49c011efa5fdcbf90a42623d2092c7c35b816ec6e4a7e61dd6e23d to 17f01dcf6c68f3078c01c4da0b7a7bbc8299aed8bb75fb92e0c4aeff466970ee. The 12/12 assessment is reports/event-authority-20261116/admission-merge-2/revisions/approval.denied.json (f0e41e1c4a6cea3908bff313aa20f6e934bd7e05617e1ab1157ac2f48b22d657). Original DL-077 append for approval.denied remains 2026-11-16.4 (22ad70bc92a7f3e3f182910477eef56c918874f94eef031e3713cedcbd655c39) to 2026-11-16.5 (b355419159015fa6499e545ae460870b4be6a39d2bc044b8d7cf14341e4b773c). approval.chat_tool_requested moves from 1.0.0 to 2.0.0. Registry 2026-12-19.6 (8802f33560cfa924fac600bbc1ee27ad88df441a64a4883ce0d7b1e86db2c67d) becomes 2026-12-19.7 (848f7db9b350fbff78c4efe5df39bc1df9631260a90b4f07350dca6631d598ae). Canonical row SHA-256 changes from 378699b25be007f3491484166d7757f33d47668eee17b76277b93658399e573b to bb1d775d1ac804ebedf75013e1e3eecb2bdeee92db92a7e771b08f66e47fad64. The 12/12 assessment is reports/event-authority-20261116/admission-merge-2/revisions/approval.chat_tool_requested.json (6004ed0830cebeaf6c21b68ea886bb4c1ad0fe0cbbcf57071600d1ff2c69afcf). Original DL-077 append for approval.chat_tool_requested remains 2026-10-09.1 (4ffde4e80c0671c7240c65b7903e6cabc0c6112bc88afc3fc2faca2a044370fe) to 2026-10-09.1 (65c9d2df4966d24ffb4baa700ac778a25ca6620a2866873c3359f66c0cd59a95). approval.chat_tool_resolved moves from 1.0.0 to 2.0.0. Registry 2026-12-19.7 (848f7db9b350fbff78c4efe5df39bc1df9631260a90b4f07350dca6631d598ae) becomes 2026-12-19.8 (946e39885dd54c1d27192f46dd6053ac984a72075438f6f4e0eabc799bef353f). Canonical row SHA-256 changes from 4f91ed5da384c9466f15945a5775888232a2cfe611da011d9d36b09cdf7b33c2 to 13437b318ad8908779bb78a6740b9c0b0eb79b63b991913b73e42654cfe0ad56. The 12/12 assessment is reports/event-authority-20261116/admission-merge-2/revisions/approval.chat_tool_resolved.json (3af72124976210d5ba986c08a3288f6ec48bc72ee1dd5d52fc776b33d67dd1bd). Original DL-077 append for approval.chat_tool_resolved remains 2026-10-09.1 (4ffde4e80c0671c7240c65b7903e6cabc0c6112bc88afc3fc2faca2a044370fe) to 2026-10-09.1 (65c9d2df4966d24ffb4baa700ac778a25ca6620a2866873c3359f66c0cd59a95). tool.denied moves from 1.0.0 to 3.0.0. Registry 2026-12-19.8 (946e39885dd54c1d27192f46dd6053ac984a72075438f6f4e0eabc799bef353f) becomes 2026-12-19.9 (daa4beeb9a6b86a5b82d27ab42dd1a81d520ad5bdce5192dcce7eaac99eadd1f). Canonical row SHA-256 changes from 89cba62d04987d23e2bf771d959863f9c273a01b36e75580f6a32d56dd34ed9c to 362730e24cdf1acd654cf327f81b4fe9c09d40231b269df048d25b889e1f42e6. The 12/12 assessment is reports/event-authority-20261116/admission-merge-2/revisions/tool.denied.json (d72079978571410f18660bddf916be8b1ba8bb0de4f8f187bbbbc92a391ec80e). Original DL-077 append for tool.denied remains 2026-11-16.288 (2af0157daa2c66604012c1bc01dc4f9ce7402d6d731f17c7aaaaab7859577835) to 2026-11-16.289 (b70b778d811fc11bf541106f1e536da2240ab22e2f5cbddfa09ec2d8b2641611). The registry retains 518 families. DL-078 checkpoint pins and the legacy golden track the draft. Each landing requires its own gates, review and checkpoint. Native execution remains NOT_RUN. No producer adoption, live switch or governance seal is granted.'
+gui_related: false
+gui_classification_reason: Persisted record contract only.
+depends_on:
+- DL-078
+- DL-400
+unblocks: []
+acceptance_criteria:
+- Each selected row matches its assessment and every historical reader retains its original contract.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm-implementation-readiness.py validate
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/event_family_registry.json
+- scripts/pm_pnc019_currentness.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- reports/event-authority-20261116/admission-merge-2/DL-2627-revision-input.json SHA-256 a704389cfb49fff2a958e8adc05ef7a512ff8299cbcb9a8df71618bf0d64a0d4
+preserved_exact_tokens:
+- approval.requested
+- approval.granted
+- approval.denied
+- approval.chat_tool_requested
+- approval.chat_tool_resolved
+- tool.denied
+- 2026-12-19.9
 negative_constraints:
 - No live adoption or seal.
 ```

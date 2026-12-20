@@ -46,6 +46,11 @@ def edition_validator(edition):
     if document.get('$id') != edition['schema_id']:
         raise ValueError(edition['edition_id'] + ': schema $id differs from the fixture schema_id')
     registry = Registry().with_resource(edition['schema_id'], Resource(document, specification=DRAFT202012))
+    for path in edition.get('resources', []):
+        document = json.loads((ROOT / path).read_text())
+        resource = Resource(document, specification=DRAFT202012)
+        registry = registry.with_resource(document['$id'], resource)
+        registry = registry.with_resource('https://puppetmaster.local/' + path, resource)
     pointer = '' if edition['json_pointer'] == '#' else edition['json_pointer']
     return Draft202012Validator({'$ref': edition['schema_id'] + pointer}, registry=registry)
 

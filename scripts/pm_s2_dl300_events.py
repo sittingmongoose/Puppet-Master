@@ -77,7 +77,25 @@ _resources = [(ENVELOPE['$id'], ENVELOPE), (RECEIPTS['$id'], RECEIPTS)] + [(s['$
 for _path, _doc in OWNER.items():
     _resources += [(_doc['$id'], _doc), ('https://puppetmaster.local/' + _path, _doc)]
 REGISTRY = Registry().with_resources([(uri, Resource.from_contents(doc)) for uri, doc in _resources])
-REGISTRY_ROWS = {f['event_type']: f for f in _read('Plans/event_family_registry.json')['families']}
+def admitted_editions():
+    import pm_ea_admission_mode as admission
+    registry = _read('Plans/event_family_registry.json')
+    rows = {row['event_type']: row for row in registry['families']}
+    for family in FAMILIES:
+        if rows[family]['payload_schema_id'] == FAMILY_ROWS[family]['payload_schema_id']:
+            continue
+        result = admission.verdict(family, registry=registry)
+        if result['mode'] != 'admitted':
+            raise ValueError(result)
+        path, = admission.revision_records(family)
+        revision = _read(path)
+        if revision['registry_row'] != rows[family]:
+            raise ValueError('Registry does not select the assessed edition')
+        rows[family] = revision['before_row']
+    return rows
+
+
+REGISTRY_ROWS = admitted_editions()
 
 
 def _validator(uri):
@@ -165,6 +183,15 @@ def assert_schema_closure():
         for _path, uri, _minimum in INT_SLOTS[f]:
             node, _ = _resolve({'$ref': uri}, SCHEMAS[f]['$id'])
             assert node.get('type') == 'integer', (f, uri)
+    fixtures = _read('Plans/ea_payload_edition_fixtures.json')['editions']
+    editions = {item['event_type']: item for item in fixtures}
+    for scope in ('valid', 'application'):
+        request = editions[REQUESTED]['bases'][scope]
+        resolution = editions[RESOLVED]['bases'][scope]
+        assert request_matches_resolution(request, resolution)
+        for field in ('tool_pattern', 'requesting_context'):
+            changed = dict(resolution, **{field: resolution[field] + '-different'})
+            assert not request_matches_resolution(request, changed)
     return count
 
 
@@ -240,6 +267,14 @@ def idempotency_key_of(scope_kind, server_id, operation):
     if scope_kind == 'application':
         return f'application@1:{hx(server_id)}:{hx(operation)}'   # CV-366, no suffix
     return f's2dl300@1:{hx(operation)}'
+
+
+def request_matches_resolution(request, result):
+    if result['request_sha256'] != request_digest(request):
+        return False
+    if result['decision'] in ('approved', 'declined'):
+        return all(request.get(k) == result.get(k) for k in ('tool_pattern', 'requesting_context'))
+    return True
 
 
 def request_digest(payload):
@@ -597,7 +632,7 @@ FX = {
         ('RS04_record_join', 'record_join', 'approval_id is the record request_id',
          lambda p, x, s: p['approval_id'] == x['record']['request_id']),
         ('RS05_request_digest', 'request_digest', 'request_sha256 is the CV-2302 digest of the exact paired request payload',
-         lambda p, x, s: type(x['request']) is not dict or p['request_sha256'] == request_digest(x['request']['payload'])),
+         lambda p, x, s: type(x['request']) is not dict or request_matches_resolution(x['request']['payload'], p)),
         ('RS06_decision_terminal', 'decision_terminal', 'the record decision is terminal and equals the payload decision',
          lambda p, x, s: x['record']['decision'] != 'pending' and p['decision'] == x['record']['decision']),
         ('RS07_resolution_ref', 'resolution_ref', 'the record carries the resolution_ref of this decision',

@@ -965,7 +965,7 @@ Sandbox/capability boundary rules:
 
 ### 10A.3 Audit trail
 
-Every permission outcome that matters operationally — grant, deny, or prompt — MUST be written to seglog once that producer family is individually admitted by Event Authority; until that admission the outcome is not presented as canonical event history, no substitute event name is minted for it, and the runtime still never executes merely because its audit append failed. The audit record MUST include at least `tool_pattern`, `decision`, `scope`, and `requesting_context`, enabling later review of durable-rule creation, inherited narrowing, and denied/externalized execution attempts.
+Every permission outcome that matters operationally — grant, deny, or prompt — MUST be written to seglog once that producer family is individually admitted by Event Authority; until that admission the outcome is not presented as canonical event history, no substitute event name is minted for it, and the runtime still never executes merely because its audit append failed. The audit record MUST include at least `tool_pattern`, `decision`, `scope`, and `requesting_context`, enabling later review of durable-rule creation, inherited narrowing, and denied/externalized execution attempts. PS-076 names the applicable records. Capture the exact matched tool pattern and a nonblank opaque reference to the original requesting actor and scope in `requesting_context`. Join both to the original request through resolution. The event kind or chat result supplies the decision, and the approval scope key or bound chat request supplies scope. Never copy secrets or raw arguments. Non-tool approvals and expired or cancelled requests carry neither permission field.
 
 ---
 
@@ -5756,7 +5756,7 @@ acceptance_criteria:
 - "A permission grant writes a seglog audit record, so the grant is readable from the audit trail."
 - "A seglog audit record for a permission deny reports tool_pattern, decision, scope and requesting_context, with all four present because the record needs at least those."
 - "A permission prompt writes a seglog audit record as a grant or a deny does, so all three decision kinds leave a trail."
-- "A prompt that becomes a durable rule leaves a seglog audit record; that record's type name and any further fields have provenance: gap; gap_note: PS-076 names only the four fields and no seglog record type."
+- "A prompt that becomes a durable rule leaves its original approval audit record. Use approval.requested, approval.granted and approval.denied for blocked tool episodes with tool_use_id, approval.chat_tool_requested and approval.chat_tool_resolved for chat prompts and approved or declined responses, and tool.denied for actual dispatcher denials. Keep expiry and cancellation distinct."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

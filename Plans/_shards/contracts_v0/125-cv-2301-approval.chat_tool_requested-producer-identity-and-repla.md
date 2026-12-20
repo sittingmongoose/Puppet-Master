@@ -2,13 +2,15 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L58460-L58527
+Source lines: L58468-L58537
 
-Source SHA256: `6404bbe28fd25c33cf2236353fac3d77319badac13ec034d9e6ab85d9400ddc3`
+Source SHA256: `ebf8c2ab6f3392d350542f4fb5b11d71c818fce0a7c4d7853cd3b1c556df0b88`
 
 ---
 
 ## CV-2301 — `approval.chat_tool_requested` producer, identity and replay (newly authored, DL-411)
+
+The DL-2627 edition of `approval.chat_tool_requested` selects `Plans/chat_permission_audit_payloads.schema.json#/$defs/ChatToolApprovalRequest` at 2.0.0 under PS-076. Retain the earlier contract below for historical reads. The publication uses the matching 2.0.0 S2 journal. Resolve the audit fields from the authentic paired request. Only approved or declined outcomes carry them on resolution.
 
 ```yaml
 plan_unit_id: CV-2301

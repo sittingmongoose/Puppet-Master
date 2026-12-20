@@ -35491,6 +35491,8 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-123, ContractName
 Current selected assignment (2026-11-19): review.artifact_finalized@1.0.0 is registered for application_or_project in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2371. Its event history selects Application = RP-CHAT-THREAD-LIFETIME@1.0.0 (anchor_kind=explicit_delete, cardinality_scope=thread), Project = RP-CHAT-THREAD-LIFETIME@1.0.0 (anchor_kind=explicit_delete, cardinality_scope=thread); exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
 ### CV-600 - approval.requested prepared event contract
 
+The DL-2627 edition of `approval.requested` selects `Plans/permission_audit_payloads.schema.json#/$defs/approval_requested` at 2.0.0 under PS-076. Retain the earlier contract below for historical reads. The corresponding source definitions in the same schema freeze the two audit fields before dispatch for tool decisions. Require exact agreement with the payload and the original request. Other approvals omit both.
+
 ```yaml
 plan_unit_id: CV-600
 unit_type: schema_contract
@@ -35531,6 +35533,8 @@ ContractRef: ContractName:Plans/human-in-the-loop.md, ContractName:Plans/dt_even
 
 ### CV-601 - approval.granted prepared event contract
 
+The DL-2627 edition of `approval.granted` selects `Plans/permission_audit_payloads.schema.json#/$defs/approval_granted` at 2.0.0 under PS-076. Retain the earlier contract below for historical reads. The corresponding source definitions in the same schema freeze the two audit fields before dispatch for tool decisions. Require exact agreement with the payload and the original request. Other approvals omit both.
+
 ```yaml
 plan_unit_id: CV-601
 unit_type: schema_contract
@@ -35570,6 +35574,8 @@ ContractRef: ContractName:Plans/human-in-the-loop.md, ContractName:Plans/dt_even
 
 
 ### CV-602 - approval.denied prepared event contract
+
+The DL-2627 edition of `approval.denied` selects `Plans/permission_audit_payloads.schema.json#/$defs/approval_denied` at 2.0.0 under PS-076. Retain the earlier contract below for historical reads. The corresponding source definitions in the same schema freeze the two audit fields before dispatch for tool decisions. Require exact agreement with the payload and the original request. Other approvals omit both.
 
 ```yaml
 plan_unit_id: CV-602
@@ -36105,6 +36111,8 @@ ContractRef: ContractName:Plans/dt_event_contracts.json, ContractName:Plans/dt_e
 
 
 ### CV-610 - tool.denied prepared event contract
+
+The DL-2627 edition of `tool.denied` selects `Plans/permission_audit_payloads.schema.json#/$defs/tool_denied` at 3.0.0 under PS-076. Retain the earlier contract below for historical reads. The corresponding source definitions in the same schema freeze the two audit fields before dispatch for tool decisions. Require exact agreement with the payload and the original request. Other approvals omit both.
 
 ```yaml
 plan_unit_id: CV-610
@@ -58459,6 +58467,8 @@ ContractRef: ContractName:Plans/Settings_System.md#SSYS-060, ContractName:Plans/
 
 ## CV-2301 — `approval.chat_tool_requested` producer, identity and replay (newly authored, DL-411)
 
+The DL-2627 edition of `approval.chat_tool_requested` selects `Plans/chat_permission_audit_payloads.schema.json#/$defs/ChatToolApprovalRequest` at 2.0.0 under PS-076. Retain the earlier contract below for historical reads. The publication uses the matching 2.0.0 S2 journal. Resolve the audit fields from the authentic paired request. Only approved or declined outcomes carry them on resolution.
+
 ```yaml
 plan_unit_id: CV-2301
 unit_type: interface_contract
@@ -58527,6 +58537,8 @@ owner_hints:
 ContractRef: ContractName:Plans/Permissions_System.md#PS-145, ContractName:Plans/human-in-the-loop.md#HITL-038, ContractName:Plans/storage-plan.md#SP-2301, ContractName:Plans/storage-plan.md#SP-2303
 
 ## CV-2302 — `approval.chat_tool_resolved` producer, pairing, identity and replay (newly authored, DL-411)
+
+The DL-2627 edition of `approval.chat_tool_resolved` selects `Plans/chat_permission_audit_payloads.schema.json#/$defs/ChatToolApprovalResult` at 2.0.0 under PS-076. Retain the earlier contract below for historical reads. The publication uses the matching 2.0.0 S2 journal. Resolve the audit fields from the authentic paired request. Only approved or declined outcomes carry them on resolution.
 
 ```yaml
 plan_unit_id: CV-2302
