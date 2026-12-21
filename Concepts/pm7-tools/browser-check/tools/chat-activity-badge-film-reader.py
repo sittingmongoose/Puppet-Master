@@ -17,6 +17,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+NATIVE_RATES = ((60, 1), (60000, 1001))
+
 
 def digest(path):
     h = hashlib.sha256()
@@ -47,6 +49,16 @@ def changed(a, b, tolerance=24):
                for i in range(0, len(a), 3))
 
 
+def native_fps(rate):
+    parts = rate.split('/') if isinstance(rate, str) else []
+    if len(parts) != 2 or not all(part.isascii() and part.isdigit() for part in parts):
+        raise ValueError(f'expected native 60-fps video, got {rate!r}')
+    num, den = map(int, parts)
+    if not den or not any(num * d == n * den for n, d in NATIVE_RATES):
+        raise ValueError(f'expected native 60-fps video, got {rate!r}')
+    return num / den
+
+
 def main():
     video, run, out = map(Path, sys.argv[1:4])
     summary = json.loads((run/'summary.json').read_text())
@@ -54,10 +66,7 @@ def main():
         '-show_entries', 'stream=width,height,r_frame_rate,avg_frame_rate,nb_frames:format=duration',
         '-of', 'json', str(video)]))
     stream = probe['streams'][0]
-    rate = stream['r_frame_rate'].split('/')
-    fps = float(rate[0])/float(rate[1])
-    if abs(fps-60) > .01:
-        raise ValueError(f'expected native 60-fps video, got {fps}')
+    fps = native_fps(stream.get('r_frame_rate'))
     if summary.get('stopped') or not summary.get('ok'):
         raise ValueError('recording run did not finish successfully')
     if not summary.get('calibration', {}).get('calibrated'):

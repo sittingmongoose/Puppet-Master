@@ -6,6 +6,14 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { nativeStepLimit } from '../helpers/carry-frames.mjs';
 
+const NATIVE_RATES = [[60n, 1n], [60000n, 1001n]];
+function isNativeRate(rate) {
+	const parts = typeof rate === 'string' ? rate.split('/') : [];
+	if (parts.length !== 2 || !parts.every((part) => /^\d+$/.test(part))) return false;
+	const [num, den] = parts.map(BigInt);
+	return den > 0n && NATIVE_RATES.some(([n, d]) => num * d === n * den);
+}
+
 const [video, runDir, observations, output] = process.argv.slice(2);
 if (!video || !runDir || !observations || !output) {
 	console.error('usage: home-agents-first-press-film-reader.mjs <film.mp4> <run folder> <native-press.json or sampler dump> <out.json>');
@@ -65,7 +73,7 @@ function measure() {
 	// presentation order without resampling or filling gaps with synthetic images.
 	const probe = jsonBuffer(cmd('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_packets', '-show_streams',
 		'-show_entries', 'stream=r_frame_rate:packet=pts_time', '-of', 'json', video]));
-	if (probe.streams[0]?.r_frame_rate !== '60/1') throw new Error('Expected a 60 fps native recording');
+	if (!isNativeRate(probe.streams[0]?.r_frame_rate)) throw new Error(`Expected a 60 fps native recording, got ${probe.streams[0]?.r_frame_rate ?? 'missing'}`);
 	const pts = probe.packets.map((p) => Number(p.pts_time)).sort((a, b) => a - b);
 	const lo = pts.findIndex((t) => t >= start - 0.17), hi = pts.findIndex((t) => t >= end);
 	if (lo < 0 || hi - lo < 4) throw new Error('The recording does not cover the press');
