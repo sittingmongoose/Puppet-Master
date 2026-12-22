@@ -147,7 +147,7 @@ anything.
 
 Exit codes: 0 nothing to report, and every subcheck finished; 1 nothing it reports stops the
 landing, meaning governance staleness on files the branch edited, pre-existing or
-`unknown-pre-existing` failures whose count has not risen against a current baseline (see "Only
+`unknown-pre-existing` failures against a current baseline (see "Only
 against a current baseline" and "Pre-existing and improved failures" below), failures
 that are new but name none of the branch's files, or a subcheck that did not finish (it timed out, or
 a validator was killed by a signal - an OOM kill or a watchdog), so that the run was
@@ -184,10 +184,14 @@ directory while it runs. The standalone plan-migration check and the in-process 
 outside this budget. `--jobs` is capped at 8. `--jobs 1` runs the checks and validators serially.
 
 The memory floor limits concurrency. The first slot holder can always start. Each additional slot
-holder needs `MemAvailable` of at least `--memory-floor-gb` (6 GiB by default) plus
-`--memory-headroom-gb` (2 GiB) for each occupied slot. The start lock waits
-`--start-settle-seconds` (10 s by default) after the last start so the reading includes that process.
-A held-back start reports to stderr once a minute. The subcheck timeout starts when the validator
+holder needs `MemAvailable` of at least `--memory-floor-gb` (6 GiB by default) plus the memory
+reserved for each occupied slot. `scripts/pm-validator-costs.json` holds the measured peak and time of
+each validator. The peak is its reservation, and the validators that take longest start first. A
+validator without a measured peak reserves `--memory-headroom-gb` (2 GiB), and the next start waits
+`--start-settle-seconds` (10 s by default) after it so the reading includes that process. A validator
+that outgrows its reservation by more than a tenth says so on stderr. `validator_costs` in the
+`--json` report holds each validator's time, processor time and peak memory in that run, the numbers
+to record there. A held-back start reports to stderr once a minute. The subcheck timeout starts when the validator
 runs. When `MemAvailable` is unavailable, the slot count still applies.
 
 The checker reads `--jobs`, `landing-budget-v1` and `landing-readiness-snapshot-v1` support from the
@@ -198,9 +202,18 @@ exports serially against the live edition, with the end-of-run check below, and 
 host that cannot set up the shared slots also cause the aggregates to run serially. A verifier that
 accepts `--jobs` receives `--jobs 1` in that case.
 
-Both copies of a validator that `run-gates` and `audit-governance` share run on their own, once in
-each aggregate, as they always have: the pairing rule below judges them by what they report, not by
-sharing a run.
+With `--jobs` above 1, one run of a validator serves `run-gates`, `audit-governance` and the exports
+when its command line, its environment and every file of the checked tree and of the readiness snapshot
+are the same. File identity is device, inode, mode, size, modification time and change time, and the
+content hash for a file that changed within two seconds of the reading. HEAD, the index and git's settings
+count as inputs. So does a git object that disappeared, and a commit that arrived from elsewhere: validators
+ask git for commits by id, and a commit dated after the run started cannot be named by a file unchanged
+since before it. Objects other worktrees add to the shared store therefore do not count. Any difference
+starts the validator again, and so does a run that timed out, was killed or wrote no report. `reused_run` in
+`validator_costs` marks a copy that was served by another copy's run. `json-syntax` runs for every use,
+because it reads the raw captures through a link that leaves the tree. The pairing rule below still
+judges both copies by what they report. `--jobs 1`, a historical target and a host without shared slots
+run each copy on its own, as does `run-gates` or `audit-governance` outside the landing check.
 
 ## Readiness audit input identity
 
@@ -270,6 +283,8 @@ plan-migration buckets hold 27,700 of the 28,128 plan-migration findings and wri
 that is refreshed after Plans landings megabytes long. `fingerprints: null` in a bucket means count-only.
 Complete-export buckets in `export_buckets` record fingerprints for every row regardless of
 `max_fingerprints_per_bucket`, so exported subchecks over 200 rows (such as audit closure) stay keyed row by row.
+Every bucket also lists in `findings` what each of its failures that is not staleness says, whatever its
+size, because the rule on pre-existing failures below compares with them.
 
 ## What the match can and cannot see
 
@@ -421,7 +436,7 @@ Then every row is keyed from the export and the subcheck is not truncated. The k
 row, as for a subcheck that prints everything: staleness is excused, a pre-existing or improved count
 never blocks, and a failure that is not staleness on a file the branch touched blocks, whether or not
 it falls inside the printed sample. A rise in the total stops nothing by itself, because every row it
-adds is keyed and judged. One export run serves both copies of a validator. The summary prints a line
+adds is keyed and judged. One run serves both copies of a validator and its export. The summary prints a line
 for each keyed subcheck, with how its rows came out, for example
 `[keyed    ] run-gates/validate_plan_graph (50 of 133 printed): its export (validate-plan-graph) holds
 all 133 rows, the printed total: 132 staleness, 1 pre-existing`.
@@ -584,20 +599,36 @@ get no such exception, and a rise in them still stops the landing. In `--json`, 
 
 ## Pre-existing and improved failures
 
-A failure that is not staleness, in a bucket the baseline holds, whose count on the branch has not
-risen above the baseline's, is pre-existing, whether or not its content changed. It never stops a
-landing. It is reported as `pre-existing` when the count is the same and `improved` when it fell,
+A failure that is not staleness is pre-existing when the baseline holds its bucket, the bucket's count
+has not risen, and the baseline recorded a failure in it that says the same or more, as often. It never
+stops a landing. It is reported as `pre-existing` when the count is the same and `improved` when it fell,
 with both counts, whenever it would have been reported at all: when it names a file the branch
 touched, or when its content changed so that its fingerprint is not in the baseline. One with
 unchanged content that names no branch file is not reported, as before.
 
-The count is the bucket's, `check | subcheck | error | path`, because that is what the baseline
-records; the fingerprint is not part of it. That is what makes a changed row pre-existing. The
-storage registry repairs landing of 2026-09-24 stopped on an
-`implementation_readiness_self_tests_failed` row, one in each aggregate, that listed seven failing
-self-test checks on `main` and three on the branch: one row in one bucket both times, with only its
-fingerprint moved. In a subcheck that prints only a sample, both counts are the rows inside the
-sample, since the baseline was recorded from the printed rows too.
+The count is the bucket's, `check | subcheck | error | path`. What each failure says is the `findings`
+list of that bucket in `baseline.json`: every field of the row, with hashes, times, measured numbers and
+positions (line numbers, offsets, indexes) taken out. So:
+
+- **A swapped failure is new.** A branch that fixes one missing reference in a document and adds another
+  keeps the count, but no recorded failure says what the new one says. It is judged as a new failure.
+- **A failure that only moved is old.** Its line number is not part of what it says.
+- **Each recorded failure accounts for one.** The same failure twice where it was once raises the count.
+  Two that say the same, where the baseline recorded one of them and another, are one old and one new.
+- **A row that says less is old.** The storage registry repairs landing of 2026-09-24 stopped on an
+  `implementation_readiness_self_tests_failed` row that listed seven failing self-test checks on `main`
+  and three on the branch. Those three are among the recorded seven. A row that lists one check more, or
+  counts one more, is new.
+- **A summary row that lists only some of what it counts** cannot settle a failure it did not list. When
+  the recorded row counted more than it listed, and the failures it did not list cover those that are
+  new to the list, the row is `unknown-pre-existing`.
+
+A baseline recorded before `findings` existed has only fingerprints. Against it, a failure is old when its
+fingerprint is recorded, so a row that says less or moved reads as new until the baseline is recorded
+again. The summary says so, and `--json` carries it as `baseline_records_findings`.
+
+In a subcheck that prints only a sample, both counts are the rows inside the sample, since the baseline
+was recorded from the printed rows too.
 
 A bucket whose count rose is not pre-existing. Its non-stale rows on a touched file stop the landing,
 and its growth is judged by the rules in "What counts as governance staleness" above. In `--json`,
@@ -622,11 +653,9 @@ run"), so the brief's motivating case replays as exit 1 with 0 blocking items in
 `--json` keeps these rows in `unknown_pre_existing`, with `baseline_total`, `baseline_sampled`,
 `unprinted_rows` and `unmatched_rows`.
 
-It cannot tell one failure from another of the same kind on the same path. A branch that fixes one
-missing reference in a document it edits and adds another keeps the bucket's count, so the new one
-reads as pre-existing. The summary counts such rows, meaning changed content on a file the branch
-touched, so that the lander compares them with the baseline's. The count it compares against is the
-baseline's, not `main`'s. A failure that `main` fixed after the baseline's commit, and that a branch
+It cannot tell two failures apart that differ only in a hash, a time, a measured number or a position.
+The summary counts the pre-existing rows on a file the branch touched whose content changed, so that the
+lander compares them with the baseline's. It compares with the baseline, not with `main`. A failure that `main` fixed after the baseline's commit, and that a branch
 brings back on a file it edits, reads as pre-existing, so the older the baseline, the more such
 regressions it excuses; that is why rule 2 applies only against a current baseline, below. A count
 that fell because the subcheck stopped part-way reads as improved. The stop itself stops the landing

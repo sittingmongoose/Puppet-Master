@@ -22,6 +22,7 @@ from array import array
 from bisect import bisect_right
 from collections import defaultdict
 from collections.abc import Iterable
+from copy import deepcopy
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
@@ -30,6 +31,7 @@ from typing import Any
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pm_readiness_audit import AUDIT_REL, audit_input, snapshot_for
+from pm_tree_reads import tree_inputs, tree_unchanged
 
 
 REQUIRED_PNC019_SOURCE_HASH_PATHS = (
@@ -501,8 +503,6 @@ def event_authority_census_classify(token: str, window: str, registered: set[str
 
 def event_authority_census_rows(sources: dict[str, bytes], registered: set[str]) -> list[dict[str, Any]]:
     """The occurrence census over repository-relative source bytes (the edition's EVENT_OCCURRENCES rows)."""
-    # One alternation finds "some registered type is a substring of the line"
-    # exactly as the per-type `in` scan did, at a fraction of the cost.
     registered_re = re.compile("|".join(re.escape(t) for t in sorted(registered))) if registered else None
     by_token: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for path in sorted(sources):
@@ -510,12 +510,14 @@ def event_authority_census_rows(sources: dict[str, bytes], registered: set[str])
         stripped = [line.strip() for line in lines]
         suffix = PurePosixPath(path).suffix
         for i, line in enumerate(lines):
+            tokens = EA_TOKEN_RE.findall(line)
+            if not tokens:
+                continue
             lo, hi = max(0, i - 1), min(len(lines), i + 2)
             window = " ".join(stripped[lo:hi])
             if not EA_EVENT_CUE_RE.search(window) and not (registered_re is not None and registered_re.search(line)):
                 continue
-            for match in EA_TOKEN_RE.finditer(line):
-                token = match.group(1)
+            for token in tokens:
                 disposition, cues = event_authority_census_classify(token, window, registered, suffix)
                 context = stripped[i]
                 by_token[token].append({
@@ -676,8 +678,19 @@ def audit_error_detail(root: Path, exc: Exception) -> str:
     return detail
 
 
+_AUDITED_TREES: dict[tuple[Path, Path | None], tuple[dict[str, Any], list[dict[str, Any]]]] = {}
+
+
 def event_authority_audit_failures(root: Path) -> list[dict[str, Any]]:
-    """Rehash and validate the current in-repo fail-closed audit binding."""
+    snapshot = snapshot_for(root)
+    known = _AUDITED_TREES.get((root, snapshot))
+    if known is None or not tree_unchanged(known[0], root, snapshot):
+        known = tree_inputs(root, snapshot), rederived_event_authority_audit_failures(root)
+        _AUDITED_TREES[root, snapshot] = known
+    return deepcopy(known[1])
+
+
+def rederived_event_authority_audit_failures(root: Path) -> list[dict[str, Any]]:
     failures: list[dict[str, Any]] = []
     try:
         receipt = json.loads(audit_input(root, EVENT_AUTHORITY_RECEIPT_REL_PATH).read_text(encoding="utf-8"))

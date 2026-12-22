@@ -63,6 +63,78 @@ node_compile_hint:
 
 
 @unittest.skipIf(pm_plan_migration is None, "PyYAML is unavailable to this Python interpreter")
+def yaml_outcome(text: str, loader: type) -> object:
+    def position(mark: object) -> object:
+        return mark and (mark.index, mark.line, mark.column)
+
+    yaml = pm_plan_migration.yaml
+    try:
+        events = [
+            (type(event).__name__, position(event.start_mark), position(event.end_mark),
+             {name: value for name, value in vars(event).items() if not name.endswith("_mark")})
+            for event in yaml.parse(text, Loader=loader)
+        ]
+        return events, repr(yaml.load(text, Loader=loader))
+    except Exception as exc:  # noqa: BLE001
+        return type(exc).__name__, str(exc)
+
+
+YAML_CASES = (
+    "a: b c  d\ne:   f # note\ng: h#i\n",
+    "a: b:c ::d\nurl: https://x.y/z?q=1,2\nflow: [a b, c:d, {e: f g, h: [i]}, j?k]\n",
+    "key:\tvalue\n", "key: a\tb\n", "\tkey: value\n", "a b\n  c d\n\n  e: f\n", "a: b\n  c d\n\n  e\n",
+    "'it''s  a \"q\"\n\n  fold'\n", '"a\\n b\\x41 \\\n  c  \n d"\n', '"open\n', "'open", '"bad \\q"\n',
+    "- a\n- - b\n  - c\n-\n", "? a b\n: c d\n", "|\n  a\n\n   b\n", "x: >-\n  a b\n  c\n\n  d\ny: |2\n    z\n",
+    "a: 1\na: 2\n", "a: {b: 1, b: 2}\n", "&x a: *x\nb: *y\n", "<<: {a: 1}\nb: 2026-01-02\n",
+    "a: b\n---\nc: d\n", "a\n--- b\n", "a: [b, c\n", "a: b: c\n", "a: @b\n", "a: b\x85c\u2028d\ufeffe\r\nf: g\n",
+    "\ufeffa: b\n", "", "#only\n", "a: \x07\n", "long " * 300 + ": x\n", "k" * 1100 + ": v\n",
+)
+
+
+class UniqueKeySafeLoaderTests(unittest.TestCase):
+    def pyyaml_with_unique_keys(self) -> type:
+        yaml = pm_plan_migration.yaml
+
+        class Plain(yaml.SafeLoader):
+            pass
+
+        def mapping(loader: object, node: object, deep: bool = False) -> dict:
+            built: dict = {}
+            for key_node, value_node in node.value:
+                key = loader.construct_object(key_node, deep=deep)
+                if key in built:
+                    raise yaml.constructor.ConstructorError(
+                        "while constructing a mapping", node.start_mark, f"found duplicate key: {key}", key_node.start_mark)
+                built[key] = loader.construct_object(value_node, deep=deep)
+            return built
+
+        Plain.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, mapping)
+        return Plain
+
+    def test_it_reads_and_refuses_exactly_what_pyyaml_does(self) -> None:
+        plain = self.pyyaml_with_unique_keys()
+        for text in YAML_CASES:
+            for cut in {len(text), len(text) // 2, max(0, len(text) - 1)}:
+                with self.subTest(text=text[:cut]):
+                    self.assertEqual(
+                        yaml_outcome(text[:cut], pm_plan_migration.UniqueKeySafeLoader), yaml_outcome(text[:cut], plain))
+
+    def test_it_reads_words_instead_of_single_characters(self) -> None:
+        yaml = pm_plan_migration.yaml
+        peeks = []
+        peek = yaml.reader.Reader.peek
+
+        def counting(reader: object, index: int = 0) -> str:
+            peeks.append(index)
+            return peek(reader, index)
+
+        prose = "many words in one line " * 50
+        with mock.patch.object(yaml.reader.Reader, "peek", counting):
+            loaded = yaml.load(f"plain: {prose}\nquoted: '{prose}'\n", Loader=pm_plan_migration.UniqueKeySafeLoader)
+        self.assertEqual(loaded, {"plain": prose.strip(), "quoted": prose})
+        self.assertLess(len(peeks), 200)
+
+
 class PmPlanMigrationLineageTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp_dir = tempfile.TemporaryDirectory(dir=REPO_ROOT)
