@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3322,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-22T09:29:48Z",
+  "generated_at_utc": "2026-12-22T09:46:47Z",
   "gui_related_units": {
     "count": 3964,
     "units": [
@@ -30316,8 +30316,8 @@
         "source_location": {
           "heading": "PDS-007 - GUI Classification Field And Native Setting Surface",
           "heading_level": 3,
-          "heading_line": 299,
-          "line": 301,
+          "heading_line": 300,
+          "line": 302,
           "path": "Plans/Plan_Document_System.md"
         }
       },
@@ -30327,8 +30327,8 @@
         "source_location": {
           "heading": "PDS-016 - Planning Implementation Readiness And Claim Traceability",
           "heading_level": 3,
-          "heading_line": 800,
-          "line": 802,
+          "heading_line": 801,
+          "line": 803,
           "path": "Plans/Plan_Document_System.md"
         }
       },
@@ -30338,8 +30338,8 @@
         "source_location": {
           "heading": "PDS-022 - Scoped Unit To-Do Mapping And Explicit Promotion Only",
           "heading_level": 3,
-          "heading_line": 1283,
-          "line": 1285,
+          "heading_line": 1284,
+          "line": 1286,
           "path": "Plans/Plan_Document_System.md"
         }
       },
@@ -30855,8 +30855,8 @@
         "source_location": {
           "heading": "PNC-037 - Plan Compile Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 1787,
-          "line": 1789,
+          "heading_line": 1790,
+          "line": 1792,
           "path": "Plans/Plan_To_Node_Compilation.md"
         }
       },
@@ -48048,8 +48048,8 @@
         "source_location": {
           "heading": "PNC-019 - Static Scenario Boundary And Executable Certification Requirement",
           "heading_level": 3,
-          "heading_line": 1405,
-          "line": 1407,
+          "heading_line": 1408,
+          "line": 1410,
           "path": "Plans/Plan_To_Node_Compilation.md"
         }
       }
@@ -48059,7 +48059,7 @@
       {
         "actual": "0f695282f412c5d4bddfde674b1b3c4dbd2320796572cf97ce79d0d18593a4cc",
         "error": "pnc019_source_hash_stale",
-        "expected": "aaac0aa02624e6a060d7d274e3d4b8d8b6ff3ea5bf4de2780773e51c0439e568",
+        "expected": "d822ad08ec6db96c2833ed65729ab1fb8144c7a2e2dd970f91eb7952a6936ccc",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
@@ -48088,6 +48088,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Plan_Document_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
@@ -48104,12 +48108,20 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/plans_to_code_handoff.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/prd_planning_runtime_contracts.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/settings_inventory.json"
       },
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "84974f480ca002abe5ba8d11180dfaf6a286828ef5968e5c2317624eabec8d01"
+        "recomputed_sha256": "50a95567691cfb03e6ee8682c8d4a63a8a4efad351f4aacf455dd5b3fe8e1e3a"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

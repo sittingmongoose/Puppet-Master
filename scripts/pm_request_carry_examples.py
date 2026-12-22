@@ -1,0 +1,436 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import copy
+from typing import Any
+
+from pm_request_carry_check import LONGEST_PACKET, Record, carry_findings, sha256_text
+
+FIRST_PARAGRAPH = (
+    "Members can change their phone number on their page. A phone is optional, and an empty box removes the number."
+)
+SECOND_PARAGRAPH = (
+    "We call a member without a phone a quiet member. The desk imports members from a file every Monday, and one bad row stops the whole file."
+)
+THIRD_PARAGRAPH = "Text messages would be nice next year."
+PAGE_SECTION = (
+    "PU-1. The page /me has one box labelled Phone and one button labelled Save. After a save the page says Saved. "
+    "The command member find --phone prints the members with that number."
+)
+IMPORT_SECTION = "PU-2. The desk opens /import, chooses a file and presses Import. The page then says how many members were added."
+PHONE_DECISION = "DEC-1. The phone is kept exactly as it was typed."
+
+SOURCES = {
+    "MSG-1": "\n\n".join([FIRST_PARAGRAPH, SECOND_PARAGRAPH, THIRD_PARAGRAPH]),
+    "PLAN-members": "\n\n".join([PAGE_SECTION, IMPORT_SECTION, PHONE_DECISION]),
+}
+
+
+def place_of(source_ref: str, text: str) -> Record:
+    start = SOURCES[source_ref].index(text)
+    return {"source_ref": source_ref, "start_offset": start, "end_offset": start + len(text), "text_sha256": sha256_text(text)}
+
+
+def sentence(sentence_id: str, text: str, **account: Any) -> Record:
+    return {"sentence_id": sentence_id, "place": place_of("MSG-1", text), **account}
+
+
+NEXT_YEAR = "a wish for next year, kept in the plan's list of later wishes"
+
+EXAMPLE_PACK: Record = {
+    "sources": SOURCES,
+    "sentences": [
+        sentence("S1", "Members can change their phone number on their page.", requirement_refs=["REQ-1"]),
+        sentence("S2", "A phone is optional, and an empty box removes the number.", requirement_refs=["REQ-1"]),
+        sentence("S3", "We call a member without a phone a quiet member.", defines="quiet member"),
+        sentence(
+            "S4",
+            "The desk imports members from a file every Monday, and one bad row stops the whole file.",
+            requirement_refs=["REQ-2"],
+        ),
+        sentence("S5", THIRD_PARAGRAPH, binds_nothing_because=NEXT_YEAR),
+    ],
+    "plan_units": [
+        {
+            "plan_unit_id": "PU-1",
+            "section": place_of("PLAN-members", PAGE_SECTION),
+            "requirement_refs": ["REQ-1"],
+            "acceptance_item_refs": ["AI-1", "AI-2"],
+        },
+        {
+            "plan_unit_id": "PU-2",
+            "section": place_of("PLAN-members", IMPORT_SECTION),
+            "requirement_refs": ["REQ-2"],
+            "acceptance_item_refs": ["AI-3"],
+        },
+    ],
+    "acceptance_items": {
+        "AI-1": "Action: on /me type 5550100 into Phone and press Save. Result: the page says Saved; a broken build keeps the old number. "
+        "Second look: member find --phone 5550100 prints the member. Still works: the name stays as it was.",
+        "AI-2": "Action: on /me empty Phone and press Save. Result: the page says Saved; a broken build refuses the empty box. "
+        "Second look: sign in again, Phone is empty and the member is a quiet member. Still works: the name stays as it was.",
+        "AI-3": "Action: on /import choose a file of three members, one without a phone, and press Import. Result: the page says 3 members added; "
+        "a broken build adds two. Second look: the member without a phone is a quiet member in a fresh session. "
+        "Still works: a file with one bad row adds nobody.",
+    },
+    "decisions": [{"decision_ref": "DEC-1", "place": place_of("PLAN-members", PHONE_DECISION), "names": ["PU-1", "REQ-2"]}],
+    "inputs": [
+        {"plan_unit_id": "PU-1", "way_in": "form on /me", "input": "Phone", "empty": "removes the number", "missing": "leaves the number as it is"},
+        {"plan_unit_id": "PU-1", "way_in": "command member find", "input": "--phone", "missing": "prints every member", "repeated": "the command stops"},
+        {
+            "plan_unit_id": "PU-2",
+            "way_in": "file on /import",
+            "input": "phone column",
+            "empty": "adds a quiet member",
+            "missing": "the file is refused",
+            "repeated": "the file is refused",
+        },
+    ],
+    "must_call": [
+        {"plan_unit_id": "PU-2", "name": "readRows", "file": "src/rows.ts"},
+        {"plan_unit_id": "PU-2", "name": "saveMember", "file": "src/member-store.ts"},
+    ],
+    "project_files": {"src/rows.ts": "export function readRows(file: File) { return [] }"},
+}
+
+PHONE_SHAPE: Record = {
+    "agreement_id": "AG-1",
+    "kind": "data_shape",
+    "value": "saveMember({ name: string, phone: string | null }): Promise<void>",
+    "owner_request_id": "WR-1",
+    "used_by_request_ids": ["WR-2"],
+    "filled": {"by": "writer", "why": "The plan names saveMember and its file and leaves its argument open."},
+}
+
+
+def example_request(
+    request_id: str, plan_unit_id: str, item_refs: list[str], reads: list[str], writes: list[str], own_test: str, after: list[str]
+) -> Record:
+    return {
+        "request_id": request_id,
+        "source_plan_unit_ids": [plan_unit_id],
+        "source_acceptance_unit_ids": item_refs,
+        "objective": f"Build {plan_unit_id}.",
+        "implementation_surfaces": writes,
+        "read_set": reads,
+        "write_set_candidates": [*writes, own_test],
+        "acceptance_criteria": [EXAMPLE_PACK["acceptance_items"][ref] for ref in item_refs],
+        "validator_candidates": [f"check {ref}" for ref in item_refs],
+        "dependency_refs": after,
+        "work_type": "frontend",
+        "gui_related": True,
+        "frontend_related": True,
+        "effort_class": "small",
+        "reasoning_tier": "standard",
+        "context_size": "small",
+        "validation_cost": "low",
+        "risk_class": "low",
+        "authority_risk": "low",
+        "user_visible_risk": "medium",
+        "capability_lane": "worker",
+        "test_binding": {
+            "required_capability_refs": ["browser"],
+            "required_harnesses": ["tests/driver.mjs"],
+            "generated_test_ids": [f"check-{ref}" for ref in item_refs],
+            "reused_test_ids": [],
+            "completion_commands": [f"npm run check -- {ref}" for ref in item_refs],
+            "browser_session_required": True,
+            "emulator_required": False,
+            "visual_evidence_required": False,
+            "expected_artifacts": [],
+            "flake_policy": "no_flake_allowed",
+            "test_gap_policy": "block_completion",
+            "manual_only_acceptance_not_allowed": True,
+        },
+        "model_routing": {
+            "source_plan_unit_ids": [plan_unit_id],
+            "requested_lane": "worker",
+            "requested_model_profile": "default_model",
+            "effective_model_profile": "default_model",
+            "fallback_used": False,
+            "capability_checks": [],
+        },
+        "ordering": {
+            "build_phase": "features",
+            "dependency_type": "hard",
+            "depends_on": after,
+            "unblocks": [],
+            "parallel_group_id": None,
+            "scheduler_lane": "parallel",
+            "ordering_reason": "The import calls the store that the page creates.",
+            "manual_priority": 0,
+            "required_before_start": after,
+            "required_after_start": [],
+            "required_before_completion": [],
+            "required_after_completion": [],
+        },
+        "authority": {
+            "authority_level": "executor_owned",
+            "mutation_policy": "mutation_after_executor_intake",
+            "escalation_required": False,
+            "owner_refs": [plan_unit_id],
+        },
+        "status": "intake_pending",
+        "capability_requirements": [],
+        "feature_folder": {"kind": "not_applicable", "decision_ref": "DEC-layout"},
+        "unit_stage_card": {
+            "worknode_ref": request_id,
+            "plan_snapshot_ref": "PACK-1",
+            "feature_ref": "FEAT-phone",
+            "feature_map_entry_ref": "MAP-phone",
+            "document_rule_ref": "PWIZ-121",
+            "driver": {"kind": "proven", "command": "npm run driver", "proof_ref": "PROOF-1"},
+            "comment_rule": {"mode": "default", "decision_ref": "PWIZ-121"},
+            "document_refs": [],
+            "silencing_switch_refs": [],
+            "heavier_testing_refs": [],
+            "rule_fixture_refs": [],
+        },
+    }
+
+
+def example_requests() -> list[Record]:
+    page = example_request(
+        "WR-1", "PU-1", ["AI-1", "AI-2"], ["src/session.ts"], ["src/member-page.ts", "src/member-store.ts"], "tests/member-page.test.ts", []
+    )
+    page["carried"] = {
+        "passages": [
+            {
+                "passage_id": "P1",
+                "kind": "user_words",
+                "place": place_of("MSG-1", FIRST_PARAGRAPH),
+                "sentences": [{"sentence_id": "S1", "built_here": ["AI-1"]}, {"sentence_id": "S2", "built_here": ["AI-2"]}],
+            },
+            {"passage_id": "P2", "kind": "plan_unit_section", "place": place_of("PLAN-members", PAGE_SECTION)},
+        ],
+        "terms": [{"term": "quiet member", "place": place_of("MSG-1", "We call a member without a phone a quiet member.")}],
+        "decisions": [{"decision_ref": "DEC-1", "place": place_of("PLAN-members", PHONE_DECISION)}],
+        "input_meanings": [
+            {
+                "way_in": "form on /me",
+                "input": "Phone",
+                "empty": "removes the number",
+                "missing": "leaves the number as it is",
+                "repeated": "the last value counts",
+                "filled": {"by": "writer", "why": "The plan does not say what two Phone values in one form mean."},
+            },
+            {
+                "way_in": "command member find",
+                "input": "--phone",
+                "empty": "prints every quiet member",
+                "missing": "prints every member",
+                "repeated": "the command stops",
+                "filled": {"by": "writer", "why": "The plan does not say what a search for an empty number finds."},
+            },
+        ],
+        "must_call": [],
+        "agreements": [copy.deepcopy(PHONE_SHAPE)],
+        "own_tests": [{"path": "tests/member-page.test.ts", "filled": {"by": "program", "from": "test_repository_discovery"}}],
+        "check_looks_for": [
+            {"acceptance_item_ref": "AI-1", "looks_for": ["/me", "Phone", "Save", "Saved", "member find --phone"]},
+            {"acceptance_item_ref": "AI-2", "looks_for": ["/me", "Phone", "Save", "Saved"]},
+        ],
+        "done_when": [
+            {
+                "condition_id": "DW-1",
+                "shows_agreement_id": "AG-1",
+                "command": "npm run check -- member-store",
+                "expected_result": "saveMember with phone null leaves a quiet member in the store",
+                "filled": {"by": "writer", "why": "WR-2 calls saveMember and no item of WR-1 names it."},
+            }
+        ],
+        "not_built_here": [{"what_ref": "S5", "built_by_request_id": None, "because": NEXT_YEAR}],
+    }
+    desk = example_request(
+        "WR-2", "PU-2", ["AI-3"], ["src/rows.ts", "src/member-store.ts"], ["src/import-page.ts"], "tests/import-page.test.ts", ["WR-1"]
+    )
+    desk["carried"] = {
+        "passages": [
+            {
+                "passage_id": "P1",
+                "kind": "user_words",
+                "place": place_of("MSG-1", SECOND_PARAGRAPH),
+                "sentences": [
+                    {"sentence_id": "S3", "defines": "quiet member"},
+                    {"sentence_id": "S4", "built_here": ["AI-3"]},
+                ],
+            },
+            {"passage_id": "P2", "kind": "plan_unit_section", "place": place_of("PLAN-members", IMPORT_SECTION)},
+        ],
+        "terms": [{"term": "quiet member", "place": place_of("MSG-1", "We call a member without a phone a quiet member.")}],
+        "decisions": [{"decision_ref": "DEC-1", "place": place_of("PLAN-members", PHONE_DECISION)}],
+        "input_meanings": [
+            {
+                "way_in": "file on /import",
+                "input": "phone column",
+                "empty": "adds a quiet member",
+                "missing": "the file is refused",
+                "repeated": "the file is refused",
+                "filled": {"by": "program", "from": "PLAN-members#PU-2"},
+            }
+        ],
+        "must_call": [
+            {
+                "name": "readRows",
+                "file": "src/rows.ts",
+                "made_by_request_id": None,
+                "handles": "Reads a file into rows. The caller checks each value.",
+                "filled": {"by": "writer", "why": "Read from src/rows.ts; the plan names the function only."},
+            },
+            {
+                "name": "saveMember",
+                "file": "src/member-store.ts",
+                "made_by_request_id": "WR-1",
+                "handles": "Stores one member. The caller passes null for no phone.",
+                "filled": {"by": "writer", "why": "Follows AG-1; the plan names the function only."},
+            },
+        ],
+        "agreements": [copy.deepcopy(PHONE_SHAPE)],
+        "own_tests": [{"path": "tests/import-page.test.ts", "filled": {"by": "program", "from": "test_repository_discovery"}}],
+        "check_looks_for": [{"acceptance_item_ref": "AI-3", "looks_for": ["/import", "Import", "3 members added"]}],
+        "done_when": [],
+        "not_built_here": [{"what_ref": "S5", "built_by_request_id": None, "because": NEXT_YEAR}],
+    }
+    return [page, desk]
+
+
+Change = tuple[int, tuple[Any, ...], Any]
+
+BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
+    ("carried_text_changed", [(0, ("passages", 0, "place", "text_sha256"), sha256_text("retold"))], {"WR-1": ["changed_text: MSG-1"]}),
+    ("plan_unit_section_left_out", [(0, ("passages", 1), None)], {"WR-1": ["text_not_carried: PU-1"]}),
+    ("sentence_left_out", [(0, ("passages", 0, "sentences", 1), None)], {"WR-1": ["sentence_without_account: S2"], "workgraph": ["sentence_built_nowhere: S2"]}),
+    (
+        "sentence_waved_away",
+        [(1, ("passages", 0, "sentences", 1), {"sentence_id": "S4", "binds_nothing_because": "background"})],
+        {"WR-2": ["account_differs_from_plan: S4"], "workgraph": ["sentence_built_nowhere: S4"]},
+    ),
+    (
+        "sentence_ends_in_an_item_of_another_wish",
+        [(1, ("passages", 0, "sentences", 1, "built_here"), ["AI-1"])],
+        {"WR-2": ["account_names_nothing: S4"]},
+    ),
+    (
+        "item_dropped",
+        [(0, ("source_acceptance_unit_ids",), ["AI-1"])],
+        {"WR-1": ["account_names_nothing: S2", "item_not_named: AI-2"], "workgraph": ["item_held_0_times: AI-2"]},
+    ),
+    ("folder_named_as_file", [(1, ("write_set_candidates",), ["src", "tests/import-page.test.ts"])], {"WR-2": ["folder_instead_of_file: src"]}),
+    ("item_held_twice", [(1, ("source_acceptance_unit_ids",), ["AI-3", "AI-1"])], {"workgraph": ["item_held_2_times: AI-1"]}),
+    ("term_not_defined", [(1, ("terms",), [])], {"WR-2": ["term_without_definition: quiet member"]}),
+    ("decision_left_out", [(1, ("decisions",), [])], {"WR-2": ["decision_not_carried: DEC-1"]}),
+    ("empty_search_unstated", [(0, ("input_meanings", 1, "empty"), "")], {"WR-1": ["hole_input_without_meaning: command member find / --phone"]}),
+    (
+        "one_input_with_two_meanings",
+        [
+            (
+                0,
+                ("input_meanings", 2),
+                {
+                    "way_in": "form on /me",
+                    "input": "Phone",
+                    "empty": "removes the number",
+                    "missing": "removes the number",
+                    "repeated": "the last value counts",
+                    "filled": {"by": "writer", "why": "A form without the box has no number."},
+                },
+            )
+        ],
+        {"WR-1": ["stated_twice: input_meanings form on /me / Phone"]},
+    ),
+    ("no_file_for_own_tests", [(0, ("own_tests",), [])], {"WR-1": ["hole_no_file_for_own_tests"]}),
+    (
+        "own_test_not_among_the_files",
+        [(0, ("write_set_candidates",), ["src/member-page.ts", "src/member-store.ts"])],
+        {"WR-1": ["own_test_outside_files: tests/member-page.test.ts"]},
+    ),
+    ("empty_value_unstated", [(1, ("input_meanings", 0, "empty"), "")], {"WR-2": ["hole_input_without_meaning: file on /import / phone column"]}),
+    ("empty_value_contradicts_plan", [(1, ("input_meanings", 0, "empty"), "the row is refused")], {"WR-2": ["meaning_differs_from_plan: file on /import / phone column"]}),
+    (
+        "writer_answers_a_settled_question",
+        [(1, ("input_meanings", 0, "filled"), {"by": "writer", "why": "It seemed safer."})],
+        {"WR-2": ["answer_without_hole: file on /import / phone column"]},
+    ),
+    (
+        "called_function_misnamed",
+        [(1, ("must_call", 0, "name"), "readRow")],
+        {"WR-2": ["must_call_not_carried: readRows", "must_call_not_found: readRow"]},
+    ),
+    ("called_function_not_made_yet", [(1, ("ordering", "depends_on"), [])], {"WR-2": ["must_call_not_found: saveMember"]}),
+    ("called_function_undescribed", [(1, ("must_call", 0, "handles"), "")], {"WR-2": ["hole_must_call_without_handling: readRows"]}),
+    ("neighbours_disagree", [(1, ("agreements", 0, "value"), "saveMember(name: string, phone: string): Promise<void>")], {"WR-1": ["agreement_differs: AG-1 with WR-2"], "WR-2": ["agreement_differs: AG-1 with WR-1"]}),
+    ("neighbours_silent", [(0, ("agreements",), []), (1, ("agreements",), []), (0, ("done_when",), [])], {"WR-1": ["hole_sharing_without_agreement: WR-2"], "WR-2": ["hole_sharing_without_agreement: WR-1"]}),
+    ("made_for_others_unshown", [(0, ("done_when",), [])], {"WR-1": ["hole_made_for_others_unshown: AG-1"]}),
+    (
+        "same_file_side_by_side",
+        [
+            (1, ("ordering", "depends_on"), []),
+            (1, ("must_call", 1, "made_by_request_id"), "WR-1"),
+            (1, ("write_set_candidates",), ["src/import-page.ts", "src/member-store.ts", "tests/import-page.test.ts"]),
+        ],
+        {"WR-2": ["must_call_not_found: saveMember"], "workgraph": ["file_changed_side_by_side: src/member-store.ts"]},
+    ),
+    ("check_looks_for_a_secret_name", [(0, ("check_looks_for", 0, "looks_for", 1), "#phone-input")], {"WR-1": ["hole_looked_for_not_in_packet: #phone-input"]}),
+    ("packet_too_long", [(1, ("must_call", 0, "handles"), "x" * LONGEST_PACKET)], {"WR-2": [f"packet_too_long: more than {LONGEST_PACKET} characters"]}),
+    ("check_looks_for_half_a_label", [(0, ("check_looks_for", 1, "looks_for", 1), "Phon")], {"WR-1": ["hole_looked_for_not_in_packet: Phon"]}),
+]
+
+
+BROKEN_PLANS: list[tuple[str, tuple[Any, ...], Any, dict[str, list[str]]]] = [
+    (
+        "plan_unit_names_no_requirement",
+        ("plan_units", 1, "requirement_refs"),
+        [],
+        {"WR-2": ["account_names_nothing: S4"], "workgraph": ["plan_unit_without_requirement_refs: PU-2"]},
+    ),
+    (
+        "two_plan_units_hold_one_item",
+        ("plan_units", 0, "acceptance_item_refs"),
+        ["AI-1", "AI-2", "AI-3"],
+        {"WR-1": ["item_not_named: AI-3"], "workgraph": ["item_in_2_plan_units: AI-3"]},
+    ),
+]
+
+
+def set_at(target: Any, path: tuple[Any, ...], value: Any) -> None:
+    for key in path[:-1]:
+        target = target[key]
+    if value is None:
+        del target[path[-1]]
+    elif isinstance(target, list) and path[-1] == len(target):
+        target.append(value)
+    else:
+        target[path[-1]] = value
+
+
+def with_changes(requests: list[Record], changes: list[Change]) -> list[Record]:
+    changed = copy.deepcopy(requests)
+    for index, path, value in changes:
+        set_at(changed[index] if path[0] in changed[index] else changed[index]["carried"], path, value)
+    return changed
+
+
+def broken_plan(path: tuple[Any, ...], value: Any) -> Record:
+    pack = copy.deepcopy(EXAMPLE_PACK)
+    set_at(pack, path, value)
+    return pack
+
+
+def example_failures() -> list[Record]:
+    failures: list[Record] = []
+    clean = carry_findings(EXAMPLE_PACK, example_requests())
+    if clean:
+        failures.append({"error": "valid_example_refused", "findings": clean})
+    cases = [(case_id, EXAMPLE_PACK, with_changes(example_requests(), changes), expected) for case_id, changes, expected in BROKEN_COPIES]
+    cases += [(case_id, broken_plan(path, value), example_requests(), expected) for case_id, path, value, expected in BROKEN_PLANS]
+    for case_id, pack, requests, expected in cases:
+        found = carry_findings(pack, requests)
+        if found != expected:
+            failures.append({"error": "broken_copy_findings_differ", "case": case_id, "expected": expected, "found": found})
+    return failures
+
+
+if __name__ == "__main__":
+    import json
+
+    print(json.dumps(example_failures(), indent=2, ensure_ascii=False))
