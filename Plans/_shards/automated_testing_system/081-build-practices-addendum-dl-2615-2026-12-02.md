@@ -2,9 +2,9 @@
 
 Source: `Plans/Automated_Testing_System.md`
 
-Source lines: L16634-L16915
+Source lines: L16634-L17019
 
-Source SHA256: `c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95`
+Source SHA256: `39378fdf548b9fe20940f5770715bd61e7bbf1eb79ecc60f5b4d5b3a8779d84a`
 
 ---
 
@@ -257,7 +257,7 @@ canonical_text: >-
   bots or dashboards, and moving untouched old code into new folders stay off by default.
 
   Run optional testing for named work when the plan records the user's choice and its cost under PWIZ-122,
-  or when the plan records an ATS-403 risk route for that item. A small task uses a lean brief and the
+  or when the plan records an ATS-403 or ATS-406 route for that item. A small task uses a lean brief and the
   cheapest proof that matches its risk. Preserve every required
   approval. The evidence requirement for blocking Auditor findings in MS-200 still applies.
 gui_related: false
@@ -290,3 +290,107 @@ owner_hints: [Plans/Automated_Testing_System.md, Plans/Planning_Wizard.md, Plans
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-122, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Models_System.md#MS-200
+
+### ATS-406 - Eight practices a plan can call for, each with its trigger, check, cost and switch
+
+```yaml
+plan_unit_id: ATS-406
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Automated_Testing_System.md
+canonical_text: |-
+  This unit owns eight practices for the projects Puppet Master builds. The plan records which of them apply under Plans/Planning_Wizard.md#PWIZ-134. The user picks no technique and answers no technical question.
+
+  Rules for all eight:
+  - Trigger. A practice runs only for a requirement or change that meets its trigger. A requirement without a trigger records none. When the facts behind a trigger are unknown, discovery (ATS-002) settles them or the plan names the gap. Unknown never means not needed.
+  - Tool. Use the project's own tool first and install one only under ATS-007, with its version pinned. When a language has no usable tool, the check reports not run with that reason and takes ATS-004's route.
+  - Result. Each check reports through ATS-026 and ATS-027. Time or memory used up gives inconclusive. A tool that crashed, was missing or never started gives not run. Neither counts as passed. A triggered check that fails or could not run holds its unit under ATS-004, like any accepted check.
+  - Time. The times below are defaults per unit of work. The plan may set another number with its reason.
+  - Switch. Each practice is a testing capability family under ATS-008 with Auto, On and Off, for all projects or for one. Auto follows the trigger. On also runs it wherever the project gives it something to check, trigger or not. Off keeps it from running and shows "turned off" in the plan review and in the feature's summary, never a pass. The two practices marked "off until asked" run only for work the user named, with the cost recorded under PWIZ-122.
+  - What the user sees. One line per practice that applied, in the Testing topic of the plan review and in the feature's summary: what was checked, what came out, how long it took. Practices that did not apply add no line.
+
+  1. Changing code by its structure.
+  Applies to: any project, when a unit makes the same change to a name, a call or an import in more than three files.
+  How: the language's own rename or syntax-tree tool makes the change. Search and replace on text does not.
+  Holds it: after the change, the compiler or language server finds no use of the old name, including uses under another name and nested calls. A different symbol with the same name and the same words inside a string are unchanged. Running the tool again changes nothing. A file it could not read is listed.
+  Time: up to 2 minutes. Default: Auto.
+
+  2. Comparing two versions.
+  Applies to: any project, when a unit replaces code whose results must stay the same (a rewrite, a port, a faster path), or when the user names a reference to match.
+  How: both versions get the same inputs, the edges of every range included. The old version comes from the unit's base commit.
+  Holds it: every difference fails unless the plan lists it as intended. The comparison may not call code the two versions share for the part being compared. A shared helper there makes the result inconclusive.
+  Time: up to 2 minutes. Default: Auto.
+
+  3. Breaking the code on purpose.
+  Applies to: a contract that is risky under PWIZ-111, when a unit changes one of its rules.
+  How: someone other than the builder picks up to 20 small wrong versions of the changed rule. The unit's accepted checks run on each.
+  Holds it: every wrong version must fail a check for the reason that names the changed rule. One that survives means the check is too weak, and it goes back through PWIZ-124's acceptance. A version that behaves the same as the right one is listed with the reason and an example input that was tried. Versions that did not build or ran out of time are counted apart and prove nothing.
+  Time: up to 5 minutes. Default: Auto. A run over the whole project is off until asked.
+
+  4. Having a solver look for a counterexample.
+  Applies to: a promise about every possible value, such as a price, a limit, a permission or a schedule, that the plan names as costly to get wrong.
+  How: the plan states what must be true before and after. A solver such as Z3 searches for values that break it.
+  Holds it: values found become a failing test on the real code before the fix and stay in the suite. The solver must also show that the starting conditions can be met at all, since impossible conditions make every promise look true. The code checks those starting conditions where the values come in. An answer of unknown is inconclusive.
+  Time: up to 5 minutes. Default: Auto.
+
+  5. A machine-checked proof.
+  Applies to: a promise the user names, in any project. Off until asked.
+  How: a proof tool such as Lean or Coq checks the complete proof.
+  Holds it: the check fails on a proof with an open step, on an assumption the plan does not list, and on a proof whose statement, assumptions or matching code changed since it ran. A test on the real code goes with it, because a proof about a model says nothing about code that differs from the model.
+  Time: hours to days. The plan names the estimate before the user decides.
+
+  6. Rules checked while the program runs.
+  Applies to: a program with a contract that is risky under PWIZ-111 because of its states, its writers or its saved data.
+  How: the shipped program itself checks the rules the plan names, at the place that changes the state. A violation stops that one operation, keeps the saved data as it was, tells the user plainly that the action did not happen, and writes one log line without private content.
+  Holds it: a check drives a forbidden change on the build made the way it ships and sees the refusal and the unchanged data after reopening. The same action done legally succeeds.
+  Time: under 1 minute to check. While running, the plan states the most it may add to the action and the check measures it. Default: Auto.
+
+  7. Following one action through the program.
+  Applies to: a program where one user action crosses a network, a process or a background job. Not for a script, a library or a program that does everything in one process.
+  How: every log line of one action carries the same id across those borders. Lines name the step, its order, its outcome and its time. They hold no passwords, keys, message text or personal data. They stay on the user's own systems and are deleted after 7 days unless the plan records another choice.
+  Holds it: a check makes one action fail and finds each step by its id, in order, with exactly one effect. A second action at the same time stays apart. A planted secret does not appear anywhere in the log.
+  Time: under 1 minute to check. Default: Auto.
+
+  8. Releasing in steps.
+  Applies to: a hosted service or an app that people already use and that can send different users different versions. Off until asked. Plans/Planning_Wizard.md#PWIZ-134 says when the plan asks.
+  How: a switch in the product turns the new behaviour on for a first group. The plan names the group, the number that says it is healthy, how long to watch, and who may continue. Each switch has an owner, a safe default and an end date.
+  Holds it: checks run with the switch on and off. A deliberately unhealthy first group stops the release and returns to the last good version with data written in between still readable. A healthy group continues only with the approval the plan names. A switch past its end date fails the gate until it is removed or renewed.
+  Time: about 1 minute for each path, plus the watching time the plan names.
+gui_related: true
+gui_classification_reason: Adds one line per applied practice to the existing Testing topic and feature summary, and families to the existing ATS-008 settings.
+depends_on: [DL-2640, ATS-002, ATS-004, ATS-007, ATS-008, ATS-026, ATS-027, PWIZ-111, PWIZ-122, PWIZ-124]
+unblocks: [PWIZ-134, PG-063]
+acceptance_criteria:
+  - "Rename a function used in five files, once under an import alias and once in a nested call, beside an unrelated function of the same name and a string holding the name. The check passes with both left alone and a second run that changes nothing. Leave one aliased call behind and the check fails and names it."
+  - "Replace a discount function with a faster one that differs only at the upper limit. The comparison fails and names that value. A replacement with equal results passes. Let both versions call the same limit helper and the result is inconclusive."
+  - "Weaken the tests of a risky rule so that one wrong version survives. The check fails and names that version. Strengthen the test and it fails that version for the named reason, while the unchanged build passes."
+  - "Give the solver a wrong limit and receive values that then fail a real test. Give it a correct limit and it passes. Contradictory starting conditions, an unknown answer and a used-up time limit each give no pass."
+  - "Submit a proof with an open step, one with an unlisted assumption and one older than the code it describes. Each fails. The complete current proof passes under its listed assumptions."
+  - "On the shipped build, drive a forbidden state change. The program refuses it, tells the user and keeps the saved data. The legal change succeeds within the time the plan allows."
+  - "Make one of two simultaneous requests fail in a background job. Its id finds every step in order with one effect, the other request stays apart, and a planted secret is absent."
+  - "Release to an unhealthy first group. The release stops and the earlier version reads the data written meanwhile. A healthy group continues only after the named approval. A broken off path and an expired switch each fail."
+  - "Plan a one-file script with no trigger. The plan and summary show no line for any of the eight and no tool is installed. Turn one practice off for one project: that project shows it as turned off and never as passed, and a second project keeps its own setting."
+validation_surfaces:
+  - "python3 scripts/pm-plan-index.py validate"
+risk_class: weak_test_oracle
+reasoning_tier: high
+context_scope: worknode_test_binding
+implementation_surfaces: [Plans/Automated_Testing_System.md, Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
+node_compile_hint: {mode: worknode_test_binding_contract, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "Plans/Decision_Log.md#DL-2640"
+  - "/mnt/Cursor/share/t3-code/2026-12-15-quality-defaults/README.md, rows Q03, Q12, Q14, Q16, Q17, Q18, Q20 and Q21; SHA-256 71f54d2a51b36406f4cb59d5e800781c699b604aa7274125a9fa8889f6aa9f91"
+preserved_exact_tokens:
+  - "off until asked"
+  - "turned off"
+  - "inconclusive"
+  - "not run"
+negative_constraints:
+  - "Do not run one of the eight on work without its trigger or the user's request."
+  - "Do not count turned off, not run or inconclusive as passed."
+  - "Do not ask the user to choose a technique."
+  - "Do not send a project's logs outside the user's own systems by default."
+owner_hints: [Plans/Automated_Testing_System.md, Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2640, ContractName:Plans/Automated_Testing_System.md#ATS-002, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-007, ContractName:Plans/Automated_Testing_System.md#ATS-008, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/Planning_Wizard.md#PWIZ-122, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-134

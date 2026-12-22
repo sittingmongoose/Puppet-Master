@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28749-L64974
+Source lines: L28749-L65023
 
-Source SHA256: `b833d0884b019e85ea171a98280462c262a79bc063db2a2b1d13adee8bf214a9`
+Source SHA256: `34216b5d09164263b38df70ea8506b66b0267473d1a73044db1ffbfad7d4c499`
 
 ---
 
@@ -36234,3 +36234,52 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-130, ContractName:Plans/Planning_Wizard.md#PWIZ-131, ContractName:Plans/Planning_Wizard.md#PWIZ-132
+
+### DL-2640 - Every project Puppet Master builds starts with the engineering practices of 2026-12-15
+
+```yaml
+plan_unit_id: DL-2640
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  DL-2640 records what Jared asked on 2026-12-15 about 26 engineering practices: "This should also be a part of puppet master and users should have all these automatically. So a project built by puppet master starts with all this."
+
+  Seven of the 26 had no rule for user projects when this entry was written, and an eighth, breaking code on purpose, had only a narrow one. Plans/Automated_Testing_System.md#ATS-406 states all eight. Plans/Planning_Wizard.md#PWIZ-134 has the plan record which of them apply. Plans/Progression_Gates.md#PG-063 carries the thirteen pairs of cases the packet of that day sets for the gate, with the rules no other unit stated.
+
+  "Automatically" means that the user picks no technique. Each practice starts by itself when its trigger is met. DL-2615's default for heavy practices stays: a formal proof, a run of wrong versions over a whole project and a release in steps wait until the user asks for them, and the plan names their cost first.
+gui_related: false
+gui_classification_reason: Records a product decision about practices a plan carries; no screen changes by itself.
+split_recommended: false
+depends_on: [DL-2615, DL-2623]
+unblocks: [ATS-406, PWIZ-134, PG-063]
+acceptance_criteria:
+  - "Plans/Automated_Testing_System.md#ATS-406, Plans/Planning_Wizard.md#PWIZ-134 and Plans/Progression_Gates.md#PG-063 exist and cite DL-2640."
+  - "DL-2640 rewrites no earlier Decision_Log entry, and the heavy practices of DL-2615 stay off by default."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: planning_build_practices
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/Automated_Testing_System.md
+  - Plans/Planning_Wizard.md
+  - Plans/Progression_Gates.md
+node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "/mnt/Cursor/share/t3-code/2026-12-15-quality-defaults/README.md (Jared's words, the 26 rows and the thirteen pairs); SHA-256 71f54d2a51b36406f4cb59d5e800781c699b604aa7274125a9fa8889f6aa9f91"
+preserved_exact_tokens:
+  - "DL-2640"
+negative_constraints:
+  - "Do not read this entry as turning a heavy practice on by default."
+  - "Do not rewrite any earlier Decision_Log entry."
+  - "Do not reseal governance artifacts or claim native execution proof from these Plan edits."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/Automated_Testing_System.md
+  - Plans/Planning_Wizard.md
+  - Plans/Progression_Gates.md
+```
+
+ContractRef: ContractName:Plans/Automated_Testing_System.md#ATS-406, ContractName:Plans/Planning_Wizard.md#PWIZ-134, ContractName:Plans/Progression_Gates.md#PG-063
