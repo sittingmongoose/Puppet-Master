@@ -144,6 +144,10 @@ def changed_texts(request: Record, pack: Record) -> list[str]:
     ]
 
 
+def with_amendments(wanted: list[tuple[str, Record]], pack: Record) -> list[tuple[str, Record]]:
+    return wanted + [(f"amendment of {name}", place) for name, _ in wanted for place in pack["amendments"].get(name, [])]
+
+
 def missing_passages(request: Record, pack: Record) -> list[str]:
     passages = [entry["place"] for entry in request["carried"]["passages"]]
     wanted = [(unit["plan_unit_id"], unit["section"]) for unit in units_of(request, pack)]
@@ -154,14 +158,14 @@ def missing_passages(request: Record, pack: Record) -> list[str]:
     ]
     answers = {passage["source_ref"] for passage in passages} & set(pack["questions"])
     wanted += [(f"question of {answer}", pack["questions"][answer]) for answer in sorted(answers)]
-    findings = [f"text_not_carried: {name}" for name, place in wanted if not any(covers(passage, place) for passage in passages)]
+    findings = [f"text_not_carried: {name}" for name, place in with_amendments(wanted, pack) if not any(covers(passage, place) for passage in passages)]
     findings += [
         f"passage_cut_short: {entry['passage_id']}"
         for entry in request["carried"]["passages"]
         if entry["kind"] == "user_words" and not covers(entry["place"], whole_paragraphs(entry["place"], pack["sources"]))
     ]
     binding = [(entry["decision_ref"], entry["place"]) for entry in pack["decisions"] if binds(entry, request, pack)]
-    binding += [(unit["plan_unit_id"], unit["section"]) for unit in binding_units(request, pack)]
+    binding = with_amendments([*binding, *((unit["plan_unit_id"], unit["section"]) for unit in binding_units(request, pack))], pack)
     decisions = request["carried"]["decisions"]
     printed = [*passages, *(entry["place"] for entry in decisions)]
     findings += [f"decision_not_carried: {name}" for name, place in binding if not any(covers(text, place) for text in printed)]

@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3322,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-22T12:17:29Z",
+  "generated_at_utc": "2026-12-22T12:38:01Z",
   "gui_related_units": {
     "count": 3964,
     "units": [
@@ -48059,7 +48059,7 @@
       {
         "actual": "0f695282f412c5d4bddfde674b1b3c4dbd2320796572cf97ce79d0d18593a4cc",
         "error": "pnc019_source_hash_stale",
-        "expected": "275ad3eace122b51924260e963dd2fc375950181b809ee60fae65c38d77c9736",
+        "expected": "2a84d018a8ef5d1044f157073a6dfb85aa86093e8e3de9576b60999849c06a21",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {

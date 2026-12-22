@@ -167973,7 +167973,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-22T12:14:28Z",
+  "generated_at_utc": "2026-12-22T12:34:50Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -286033,8 +286033,8 @@
       "source_location": {
         "heading": "PNC-043 - Checks Are Written And Accepted Before The First Builder Starts",
         "heading_level": 3,
-        "heading_line": 2745,
-        "line": 2750,
+        "heading_line": 2750,
+        "line": 2755,
         "path": "Plans/Plan_To_Node_Compilation.md"
       },
       "status": "accepted",
@@ -286050,8 +286050,8 @@
       "source_location": {
         "heading": "PNC-044 - What A Builder Reads, What It Sees Of A Check, And How It Asks For More",
         "heading_level": 3,
-        "heading_line": 2841,
-        "line": 2843,
+        "heading_line": 2852,
+        "line": 2854,
         "path": "Plans/Plan_To_Node_Compilation.md"
       },
       "status": "accepted",

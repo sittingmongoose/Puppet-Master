@@ -17129,7 +17129,7 @@
         "scripts/pm_request_carry_check.py",
         "scripts/pm_request_carry_examples.py"
       ],
-      "line_count": 2927,
+      "line_count": 2941,
       "path": "Plans/Plan_To_Node_Compilation.md",
       "plan_unit_count": 32,
       "plan_unit_ids": [
@@ -17197,7 +17197,7 @@
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "275ad3eace122b51924260e963dd2fc375950181b809ee60fae65c38d77c9736",
+      "sha256": "2a84d018a8ef5d1044f157073a6dfb85aa86093e8e3de9576b60999849c06a21",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 32
@@ -25450,7 +25450,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-22T12:14:28Z",
+  "generated_at_utc": "2026-12-22T12:34:50Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

@@ -20,6 +20,7 @@ PAGE_SECTION = (
 IMPORT_SECTION = 'PU-2. The desk opens /import, chooses a file and presses "Import". The page then says how many members were added.'
 PHONE_DECISION = "DEC-1. The phone is kept exactly as it was typed."
 PACKAGES_RULE = "DEC-2. The site uses no package from outside."
+PAGE_CHANGE = 'Change to PU-1, made on the second day. The word "Saved" goes away after five seconds.'
 QUESTION = "Must a member have a phone number to save the page?"
 ANSWER = "No."
 JOURNEY = (
@@ -32,7 +33,7 @@ SOURCES = {
     "MSG-1": "\n\n".join([FIRST_PARAGRAPH, SECOND_PARAGRAPH, THIRD_PARAGRAPH]),
     "ASKED-1": QUESTION,
     "ANSWER-1": ANSWER,
-    "PLAN-members": "\n\n".join([PAGE_SECTION, IMPORT_SECTION, PHONE_DECISION, PACKAGES_RULE]),
+    "PLAN-members": "\n\n".join([PAGE_SECTION, IMPORT_SECTION, PHONE_DECISION, PACKAGES_RULE, PAGE_CHANGE]),
 }
 
 
@@ -66,6 +67,7 @@ EXAMPLE_PACK: Record = {
         sentence("S6", ANSWER, "ANSWER-1", requirement_refs=["REQ-1"]),
     ],
     "questions": {"ANSWER-1": place_of("ASKED-1", QUESTION)},
+    "amendments": {"PU-1": [place_of("PLAN-members", PAGE_CHANGE)]},
     "journeys": {"J-1": ["PU-1", "PU-2"]},
     "plan_units": [
         {
@@ -266,6 +268,7 @@ def example_requests() -> list[Record]:
                 "place": place_of("ANSWER-1", ANSWER),
                 "sentences": [{"sentence_id": "S6", "built_here": ["AI-2"]}],
             },
+            {"passage_id": "P5", "kind": "amendment", "place": place_of("PLAN-members", PAGE_CHANGE)},
         ],
         "terms": [{"term": "quiet member", "place": place_of("MSG-1", "We call a member without a phone a quiet member.")}],
         "decisions": copy.deepcopy(BOTH_DECISIONS),
@@ -416,6 +419,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         {"WR-2": ["item_retold: AI-3", "criterion_of_no_item: The desk can import members from a file."]},
     ),
     ("exclusion_left_out", [(0, ("not_built_here", 0), None)], {"WR-1": ["exclusion_left_out: S5"]}),
+    ("later_amendment_left_out", [(0, ("passages", 4), None)], {"WR-1": ["text_not_carried: amendment of PU-1"]}),
     ("answer_without_its_question", [(0, ("passages", 2), None)], {"WR-1": ["text_not_carried: question of ANSWER-1"]}),
     ("journey_across_this_part_not_named", [(0, ("not_built_here", 1), None)], {"WR-1": ["item_not_named: J-1"]}),
     (
