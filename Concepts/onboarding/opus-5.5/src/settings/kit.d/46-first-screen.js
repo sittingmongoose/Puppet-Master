@@ -101,6 +101,15 @@ function o55fsShell(section, workspace, index) {
 
 /* ---------- filling ------------------------------------------------------------------------------------------------- */
 const o55fsTake = (nodes, n) => { let i = 0; for (let k = 0; i < nodes.length && k < n; i++) if (nodes[i].nodeType === 1) k++; return nodes.splice(0, i); };
+const o55fsHasRows = nodes => nodes.some(n => n.nodeType === 1);
+const o55fsOwnHeight = list => { list.style.removeProperty('min-height'); if (!list.getAttribute('style')) list.removeAttribute('style'); };
+const O55FS_HEAD = 'data-o55-fill-head';
+function o55fsSpacer(rows) {
+  const d = document.createElement('div');
+  d.setAttribute(O55FS_HEAD, ''); d.setAttribute('aria-hidden', 'true');
+  d.style.height = rows * o55fsRowH() + 'px';
+  return d;
+}
 function o55fsFill(id, take = null) {
   const p = o55fs.pending.get(id);
   if (!p) return false;
@@ -108,8 +117,10 @@ function o55fsFill(id, take = null) {
   if (rest && rest.list.isConnected && sec && sec.contains(rest.list)) {
     if (take != null) return false;
     o55fs.pending.delete(id);
+    const head = rest.head;
+    if (head && head.spacer.isConnected) head.spacer.replaceWith(...head.nodes); else if (head) rest.list.prepend(...head.nodes);
     rest.list.append(...rest.nodes.splice(0));
-    rest.list.style.removeProperty('min-height'); if (!rest.list.getAttribute('style')) rest.list.removeAttribute('style');
+    o55fsOwnHeight(rest.list);
     try { o55ArmDisclosures(sec); } catch (e) {}
     if (!o55fs.pending.size) o55fsDone();
     return true;
@@ -123,13 +134,14 @@ function o55fsFill(id, take = null) {
   const fresh = tpl.content.firstElementChild, rows = fresh && fresh.querySelector(':scope > .setting-list');
   if (o55fs.observer) o55fs.observer.unobserve(list);
   const nodes = rows ? [...rows.childNodes] : [];
-  const part = take != null && nodes.filter(n => n.nodeType === 1).length > take;
-  if (part) { p.rest = { list, nodes }; list.replaceChildren(...o55fsTake(nodes, take)); list.removeAttribute(O55FS_ATTR); }
-  else {
-    o55fs.pending.delete(id);
-    list.replaceChildren(...nodes);
-    list.removeAttribute(O55FS_ATTR); list.style.removeProperty('min-height'); if (!list.getAttribute('style')) list.removeAttribute('style');
-  }
+  const count = nodes.filter(n => n.nodeType === 1).length, span = typeof take === 'number' ? { from: 0, to: take } : take || { from: 0, to: count };
+  const from = Math.min(span.from, count), whole = span.to >= count;
+  const head = from ? { spacer: o55fsSpacer(from), nodes: o55fsTake(nodes, from) } : null;
+  const shown = whole ? nodes.splice(0) : o55fsTake(nodes, span.to - from);
+  if (head || !whole) p.rest = { list, nodes, head }; else o55fs.pending.delete(id);
+  list.replaceChildren(...(head ? [head.spacer] : []), ...shown);
+  list.removeAttribute(O55FS_ATTR);
+  if (whole) o55fsOwnHeight(list);
   if (fresh) sec.classList.toggle('o55-sec-off', fresh.classList.contains('o55-sec-off'));
   try { o55ArmDisclosures(sec); } catch (e) { /* cosmetic */ }
   if (!o55fs.pending.size) o55fsDone();
@@ -164,22 +176,28 @@ function o55fsFillNear(sc, margin = sc.clientHeight, part = false) {
   }
   return part ? filled + o55fsFillRestsInView(sc) : filled;
 }
+const o55fsHeadInView = (r, view) => !!r.head && o55fsInView(r.head.spacer.getBoundingClientRect(), view);
+const o55fsRowsEnd = r => { const last = r.list.lastElementChild; return last ? last.getBoundingClientRect().bottom : r.list.getBoundingClientRect().top; };
+function o55fsAddRows(id, r, n) {
+  r.list.append(...o55fsTake(r.nodes, n));
+  if (o55fsHasRows(r.nodes)) return;
+  if (r.head) { r.list.append(...r.nodes.splice(0)); o55fsOwnHeight(r.list); } else o55fsFill(id);
+}
 function o55fsFillRestsInView(sc) {
   let added = 0;
   for (let pass = 0; pass < 8; pass++) {
-    const bottom = sc.getBoundingClientRect().bottom, short = [];
+    const view = sc.getBoundingClientRect(), heads = [], short = [];
     for (const [id, p] of o55fs.pending) {
       const r = p.rest;
       if (!r || !r.list.isConnected || r.list.closest('details:not([open])')) continue;
-      const last = r.list.lastElementChild, edge = last ? last.getBoundingClientRect().bottom : r.list.getBoundingClientRect().top;
-      if (edge < bottom) short.push([id, r, Math.ceil((bottom - edge) / o55fsRowH()) + 1]);
+      if (o55fsHeadInView(r, view)) { heads.push(id); continue; }
+      const edge = o55fsHasRows(r.nodes) ? o55fsRowsEnd(r) : Infinity;
+      if (edge < view.bottom) short.push([id, r, Math.ceil((view.bottom - edge) / o55fsRowH()) + 1]);
     }
-    if (!short.length) break;
-    for (const [id, r, n] of short) {
-      r.list.append(...o55fsTake(r.nodes, n));
-      if (!r.nodes.some(x => x.nodeType === 1)) o55fsFill(id);
-      added++;
-    }
+    if (!heads.length && !short.length) break;
+    for (const id of heads) o55fsFill(id);
+    for (const [id, r, n] of short) o55fsAddRows(id, r, n);
+    added += heads.length + short.length;
   }
   return added;
 }
@@ -210,14 +228,17 @@ function o55fsHoldWheelJump(jump) {
   jump.held = true;
 }
 function o55fsHoldAfterLayout(jump) {
-  if (typeof ResizeObserver !== 'function') return;
+  if (typeof ResizeObserver !== 'function') return false;
   if (!o55fsJumpWatch) o55fsJumpWatch = new ResizeObserver(([{ target }]) => o55pInResize(() => {
     o55fsJumpWatch.disconnect();
     const current = o55fsWheelJump;
-    if (current?.consumed && current.sc === target && target === root.querySelector('#settings-document'))
-      o55fsHoldWheelJump(current);
+    if (!current?.consumed || current.sc !== target || target !== root.querySelector('#settings-document')) return;
+    if (o55fsJumpMissed(target)) { o55fsFillAndShowInView(target); o55fsRevealInView(target); }
+    o55fsScrollTops.set(target, target.scrollTop);
+    o55fsHoldWheelJump(current);
   }));
   o55fsJumpWatch.observe(jump.sc);
+  return true;
 }
 function o55fsFillNearAfterFrame(sc, jump) {
   if (!jump && o55fsAfterFrame?.sc === sc) return;
@@ -375,6 +396,16 @@ function o55fsShowFor(shown) {
   })));
 }
 const o55fsInView = (box, view) => box.height > 0 && box.bottom > view.top && box.top < view.bottom;
+const o55fsOpen = n => !n.closest('details:not([open])');
+function o55fsUnjudged(sc) {
+  for (const body of o55fsFresh) if (!body.isConnected) o55fsFresh.delete(body);
+  return [...o55fsFresh].filter(body => sc.contains(body)).flatMap(body => [...body.querySelectorAll(':scope > .settings-section')])
+    .filter(s => s.style.contentVisibility !== 'visible' && o55fsOpen(s));
+}
+function o55fsShowNow(s) {
+  s.style.contentVisibility = 'visible';
+  if (o55fsSkipped.delete(s)) { o55fsLaid.add(s); o55fsUnseen.delete(s); }
+}
 function o55fsShowNear(sc) {
   if (!o55fsSkipped.size && !o55fsFresh.size) return 0;
   const shown = [];
@@ -386,19 +417,10 @@ function o55fsShowNear(sc) {
       if (o55fsInView(s.getBoundingClientRect(), view)) now.push(s);
     }
     /* a page mounted in the last two frames: its sections have not been judged by content-visibility yet (r3, below) */
-    for (const body of o55fsFresh) {
-      if (!body.isConnected) { o55fsFresh.delete(body); continue; }
-      if (!sc.contains(body)) continue;
-      body.querySelectorAll(':scope > .settings-section').forEach(s => {
-        if (s.style.contentVisibility !== 'visible' && !now.includes(s) && !s.closest('details:not([open])') && o55fsInView(s.getBoundingClientRect(), view)) now.push(s);
-      });
-    }
+    for (const s of o55fsUnjudged(sc)) if (!now.includes(s) && o55fsInView(s.getBoundingClientRect(), view)) now.push(s);
     if (!now.length) break;
-    for (const s of now) {
-      s.style.contentVisibility = 'visible';
-      if (o55fsSkipped.delete(s)) { o55fsLaid.add(s); o55fsUnseen.delete(s); }
-      shown.push(s);
-    }
+    now.forEach(o55fsShowNow);
+    shown.push(...now);
   }
   o55fsShowFor(shown);
   return shown.length;
@@ -702,12 +724,60 @@ function o55fsFillAndShowInView(sc) {
     if (!filled && !shown) return;
   }
 }
-function o55fsRevealInView(sc) {
-  const view = sc.getBoundingClientRect(), reached = [];
-  for (const s of sc.querySelectorAll('.section-block.will-reveal')) {
-    if (!s.closest('details:not([open])') && o55fsInView(s.getBoundingClientRect(), view)) reached.push(s);
+const o55fsHiddenBlocks = (sc, view) => [...sc.querySelectorAll('.section-block.will-reveal')].filter(s => o55fsOpen(s) && o55fsInView(s.getBoundingClientRect(), view));
+function o55fsRevealBlocks(blocks) { for (const s of blocks) { s.classList.remove('will-reveal'); s.classList.add('is-revealed', 'pm51-instant'); } }
+function o55fsRevealInView(sc) { o55fsRevealBlocks(o55fsHiddenBlocks(sc, sc.getBoundingClientRect())); }
+const O55FS_ROW_FLOOR = 0.6;
+function o55fsJumpPlan(sc) {
+  const view = sc.getBoundingClientRect(), rowH = o55fsRowH(), floor = rowH * O55FS_ROW_FLOOR, give = 1 - O55FS_ROW_FLOOR;
+  const fills = [], adds = [], shows = [], unjudged = o55fsUnjudged(sc);
+  let reach = view.bottom;
+  const rowsFrom = y => Math.ceil((reach - y) / floor) + 1;
+  for (const sec of sc.querySelectorAll('[data-section-id]')) {
+    const id = sec.dataset.sectionId, p = o55fs.pending.get(id), hidden = o55fsSkipped.has(sec) || unjudged.includes(sec);
+    if ((!p && !hidden) || !o55fsOpen(sec)) continue;
+    const box = sec.getBoundingClientRect();
+    if (!box.height || box.bottom <= view.top || box.top >= reach) continue;
+    const r = p && p.rest, guessed = hidden && !o55fsLaid.has(sec);
+    if (hidden) shows.push(sec);
+    if (!p) { if (guessed) reach += box.height * give; continue; }
+    if (r && (hidden || o55fsHeadInView(r, view))) { fills.push([id, null]); reach += box.height * give; continue; }
+    if (r) {
+      const left = r.nodes.filter(n => n.nodeType === 1).length, end = left ? o55fsRowsEnd(r) : Infinity;
+      if (end >= reach) continue;
+      const n = rowsFrom(end);
+      adds.push([id, r, n]);
+      if (n >= left) reach += Math.max(0, box.bottom - end - left * floor);
+      continue;
+    }
+    const count = o55fsRows(p.section), list = hidden ? null : sec.querySelector(`:scope > .setting-list[${O55FS_ATTR}]`);
+    const top = list ? list.getBoundingClientRect().top : box.bottom - count * rowH;
+    const from = Math.max(0, Math.floor((view.top - top) / rowH) - 1), n = Math.min(count - from, rowsFrom(top + from * rowH));
+    if (n > 0) fills.push([id, { from, to: from + n }]);
+    if (n > 0 && from + n >= count) reach += n * (rowH - floor);
+    if (guessed) reach += (box.height - count * rowH) * give;
   }
-  for (const s of reached) { s.classList.remove('will-reveal'); s.classList.add('is-revealed', 'pm51-instant'); }
+  const reached = { top: view.top, bottom: reach };
+  for (const s of [...o55fsSkipped, ...unjudged]) if (!shows.includes(s) && s.isConnected && sc.contains(s) && o55fsOpen(s) && o55fsInView(s.getBoundingClientRect(), reached)) shows.push(s);
+  return { fills, adds, shows, reveals: o55fsHiddenBlocks(sc, view) };
+}
+function o55fsJumpFill(sc) {
+  const { fills, adds, shows, reveals } = o55fsJumpPlan(sc);
+  for (const [id, span] of fills) o55fsFill(id, span);
+  for (const [id, r, n] of adds) o55fsAddRows(id, r, n);
+  shows.forEach(o55fsShowNow);
+  o55fsShowFor(shows);
+  o55fsRevealBlocks(reveals);
+}
+function o55fsJumpMissed(sc) {
+  const view = sc.getBoundingClientRect(), seen = n => o55fsOpen(n) && o55fsInView(n.getBoundingClientRect(), view);
+  if ([...o55fsSkipped].some(s => sc.contains(s) && seen(s)) || o55fsUnjudged(sc).some(seen) || o55fsHiddenBlocks(sc, view).length) return true;
+  return [...sc.querySelectorAll('[data-section-id]')].some(sec => {
+    const p = o55fs.pending.get(sec.dataset.sectionId), r = p && p.rest;
+    if (!p || !seen(sec)) return false;
+    if (!r) return [...sec.querySelectorAll(`:scope > .setting-list[${O55FS_ATTR}]`)].some(seen);
+    return r.list.isConnected && (o55fsHeadInView(r, view) || (o55fsHasRows(r.nodes) && seen(r.list) && o55fsRowsEnd(r) < view.bottom));
+  });
 }
 root.addEventListener('scroll', e => {
   const sc = e.target;
@@ -717,10 +787,15 @@ root.addEventListener('scroll', e => {
   const jumped = o55fsJumpedSinceLastScroll(sc);
   if (own || o55fsWheeling()) o55fsMountNear(sc);
   else if (o55fsStepping()) o55fsMountNear(sc, o55fsStepDir);
+  if (own && o55fsHoldAfterLayout(own)) {
+    o55fsScrollTops.set(sc, sc.scrollTop);
+    o55fsJumpFill(sc);
+    o55fsFillNearAfterFrame(sc, own);
+    return;
+  }
   if (own || jumped) {
     o55fsFillAndShowInView(sc);
     o55fsRevealInView(sc);
-    if (own) o55fsHoldAfterLayout(own);
     o55fsFillNearAfterFrame(sc, own);
   }
   else { o55fsFillNear(sc); o55fsShowNear(sc); }
