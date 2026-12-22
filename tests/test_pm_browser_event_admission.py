@@ -262,6 +262,17 @@ class BrowserCandidateSuccessorTests(unittest.TestCase):
                     synthetic_family = {"payload_schema_id": row["payload_schema_ref"]["schema_id"]}
                     self.assertIsNotNone(self.checker.payload_binding_error(candidate, synthetic_family, row))
 
+    def test_a_browser_event_outside_the_candidates_needs_its_own_admission(self):
+        registry = GATE.load_json("Plans/event_family_registry.json")
+        outside = [r for r in registry["families"] if r["event_type"].startswith("browser.") and r["event_type"] not in ROWS]
+        self.assertEqual(len(outside), 8)
+        self.assertEqual(self.checker.browser_events_without_admission(ROOT, registry, set(ROWS)), [])
+        stranger = {**outside[0], "event_type": "browser.session.stranger", "family_id": "event-family-browser-session-stranger"}
+        changed = {**outside[1], "payload_schema_id": "pm.browser.other.payload.v1"}
+        families = [changed if r is outside[1] else r for r in registry["families"]] + [stranger]
+        self.assertEqual(self.checker.browser_events_without_admission(ROOT, {**registry, "families": families}, set(ROWS)),
+                         sorted([changed["event_type"], "browser.session.stranger"]))
+
     def test_registered_id_difference_requires_exact_admitted_successor(self):
         candidate = {"event_type": "browser.workspace.created", "payload_schema_id": "candidate"}
         family = {"payload_schema_id": "admitted"}
