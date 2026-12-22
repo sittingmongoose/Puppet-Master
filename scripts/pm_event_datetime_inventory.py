@@ -61,6 +61,12 @@ def canonical_digest(value):
     return hashlib.sha256(_CANONICAL.encode(value).encode()).hexdigest()
 
 
+def _resource_digest(fingerprints, resource, address):
+    if address not in fingerprints:
+        fingerprints[address] = digest(resource)
+    return fingerprints[address]
+
+
 def walk(value, pointer=""):
     if isinstance(value, dict):
         yield pointer, value
@@ -910,6 +916,7 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
                 used.add(key)
                 return 0
         count = 0
+        fingerprints = {}
         for pointer, node in walk(value):
             fields = declarations(node)
             if not fields:
@@ -919,7 +926,8 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
             rows.append({"path": path, "origin": origin, "pointer": pointer,
                          "fields": list(fields), "resource_pointer": resource_pointer,
                          "resource_id": resource.get("$id") if isinstance(resource, dict) else None,
-                         "resource_sha256": digest(resource), "node_sha256": digest(node)})
+                         "resource_sha256": _resource_digest(fingerprints, resource, resource_pointer),
+                         "node_sha256": digest(node)})
             count += 1
         # Serialized strings have their own resource/pointer address space.
         def serialized(obj, here):
@@ -1210,12 +1218,13 @@ def source_inventory_projection(inventory, root=ROOT):
     The exclusion checksum cannot authenticate a changed inventory assertion.
     """
     import copy
-    projected, cache = copy.deepcopy(inventory), {}
+    projected, cache, fingerprints = copy.deepcopy(inventory), {}, {}
     for row in projected["nodes"]:
         document = _source_document(root, row, cache)
         resource, node = at(document, row["resource_pointer"]), at(document, row["pointer"])
         row.update(fields=list(declarations(node)), resource_id=resource.get("$id"),
-                   resource_sha256=digest(resource), node_sha256=digest(node),
+                   resource_sha256=_resource_digest(fingerprints, resource, (row["path"], row["origin"], row["resource_pointer"])),
+                   node_sha256=digest(node),
                    role_evidence={"resource_title": resource.get("title"),
                                   "schema_identity": node.get("properties", {}).get("schema_id"),
                                   "required": node.get("required", [])})
@@ -1245,7 +1254,7 @@ def validate_inventory(inventory, root=ROOT):
               for e in Draft202012Validator(schema).iter_errors(inventory)]
     if errors:
         return errors
-    documents, texts, profiles = {}, {}, {}
+    documents, texts, profiles, fingerprints = {}, {}, {}, {}
     keys = set()
     for row in inventory["nodes"]:
         key = node_key(row)
@@ -1331,7 +1340,8 @@ def validate_inventory(inventory, root=ROOT):
                     row["pointer"].startswith(row["resource_pointer"] + "/")):
                 fail("node_outside_resource")
             facts = {"fields": list(declarations(node)), "resource_id": resource.get("$id"),
-                     "resource_sha256": digest(resource), "node_sha256": digest(node)}
+                     "resource_sha256": _resource_digest(fingerprints, resource, (row["path"], row["origin"], row["resource_pointer"])),
+                     "node_sha256": digest(node)}
             for field, value in facts.items():
                 if row[field] != value:
                     fail("inventory_node_changed", field=field)

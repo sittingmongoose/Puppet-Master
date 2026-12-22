@@ -435,16 +435,27 @@ class SharedWork(unittest.TestCase):
             import pm_event_datetime_inventory as changed
             self.assertEqual(changed.decoded_documents(ordinary), [("json", {"a": 1})])
 
-    def test_one_validation_reads_the_resources_of_each_document_once(self):
+    def rows_of_one_resource(self):
         path, bank = "Plans/bank.json", {"a": self.source({}), "b": {"$id": self.other, "type": "string"}}
         bank["a"]["$defs"] = {name: {"title": name, "properties": {"observed_at_utc": {"$ref": self.other}}}
                               for name in ("one", "two", "three")}
         root = checks._inventory_root(self.context, [], files=[(path, bank)])
-        rows = checks._projected_rows(self.context, root, [
+        return root, checks._projected_rows(self.context, root, [
             checks._scratch_row(path, "/a/$defs/" + name) for name in bank["a"]["$defs"]])
+
+    def test_one_validation_reads_the_resources_of_each_document_once(self):
+        root, rows = self.rows_of_one_resource()
         with patch.object(inventory, "embedded_resources", wraps=inventory.embedded_resources) as read:
             self.assertEqual(checks._validate(self.context, rows, root=root), [])
         self.assertEqual(read.call_count, 1)
+
+    def test_one_validation_fingerprints_each_resource_once(self):
+        root, rows = self.rows_of_one_resource()
+        self.assertEqual(len({row["resource_sha256"] for row in rows}), 1)
+        with patch.object(inventory, "digest", wraps=inventory.digest) as taken:
+            self.assertEqual(checks._validate(self.context, rows, root=root), [])
+        taken_of = [inventory.canonical_digest(call.args[0]) for call in taken.call_args_list]
+        self.assertEqual(taken_of.count(rows[0]["resource_sha256"]), 1)
 
     def test_one_scan_parses_each_markdown_file_once(self):
         fence = "```json\n%s\n```\n"
