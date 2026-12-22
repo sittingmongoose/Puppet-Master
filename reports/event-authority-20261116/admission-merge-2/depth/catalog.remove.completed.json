@@ -150,6 +150,24 @@
         "quote": "\"const\": \"1.0.0\"",
         "file_sha256": "8739a577f787a19ff7efb56076d7894b9254391929504e1d43781ae657185ed4"
        }
+      },
+      {
+       "path": "Plans/ds15_catalog_remove_completed.schema.json",
+       "unit": "#/$id",
+       "line_start": 3,
+       "line_end": 3,
+       "quote": "\"$id\": \"pm.ds15.catalog_remove_completed.payload.v1\",",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "88ae05b866cd18b625e9340cecefa46743b38506699e379fe0e3dce5eed90719",
+       "source_citation": {
+        "path": "Plans/ds15_catalog_remove_completed.schema.json",
+        "unit": "#/$id",
+        "line_start": 3,
+        "line_end": 3,
+        "quote": "\"$id\": \"pm.ds15.catalog_remove_completed.payload.v1\",",
+        "file_sha256": "88ae05b866cd18b625e9340cecefa46743b38506699e379fe0e3dce5eed90719"
+       }
       }
      ],
      "carried_from": {

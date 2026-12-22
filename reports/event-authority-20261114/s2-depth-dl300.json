@@ -787,6 +787,15 @@
        "quote": "\"description\": \"The registered payload definition",
        "excerpt_sha256": "7ba46350331e66b7d93a4f847cc946720932a65168202aa32fc5a0700271d028",
        "quote_check": "exact"
+      },
+      {
+       "path": "Plans/event_payloads/s2/approval_chat_tool_requested.schema.json",
+       "unit": "#/$defs/logical_event/allOf/1",
+       "line_start": 170,
+       "line_end": 170,
+       "quote": "\"const\": \"approval.chat_tool_requested\"",
+       "excerpt_sha256": "bad16257f0f6e483dad29819323fc31aa990e781a0ce0105886a142d34d9759d",
+       "quote_check": "exact"
       }
      ],
      "prior": {
@@ -1329,6 +1338,15 @@
        "line_end": 9,
        "quote": "\"description\": \"The registered payload definition",
        "excerpt_sha256": "7ba46350331e66b7d93a4f847cc946720932a65168202aa32fc5a0700271d028",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/event_payloads/s2/approval_chat_tool_resolved.schema.json",
+       "unit": "#/$defs/logical_event/allOf/1",
+       "line_start": 170,
+       "line_end": 170,
+       "quote": "\"const\": \"approval.chat_tool_resolved\"",
+       "excerpt_sha256": "8c22d20e96acdf8d2c67586ce10159798db087c56f20c4a7bd21ab61f6a25a8c",
        "quote_check": "exact"
       }
      ],

@@ -269,7 +269,7 @@
       },
       {
        "path": "Plans/event_payloads/planning_wizard/wizard_opened.schema.json",
-       "unit": "schema identity",
+       "unit": "#/properties/schema_id/const",
        "line_start": 30,
        "line_end": 39,
        "quote": "\"const\": \"pm.event_payload.wizard.opened.v1\"\n    },\n    \"schema_version\": {\n      \"const\": \"1.0.0\"\n    },\n    \"event_type\": {\n      \"const\": \"wizard.opened\"\n    },\n    \"project_id\": {\n",
@@ -278,7 +278,7 @@
        "file_sha256": "36b0e73708c70ee5b36138dc13dc14c0118a6648d58736adc9cda7e1626c76b7",
        "source_citation": {
         "path": "Plans/event_payloads/planning_wizard/wizard_opened.schema.json",
-        "unit": "schema identity",
+        "unit": "#/properties/schema_id/const",
         "line_start": 30,
         "line_end": 39,
         "quote": "\"const\": \"pm.event_payload.wizard.opened.v1\"\n    },\n    \"schema_version\": {\n      \"const\": \"1.0.0\"\n    },\n    \"event_type\": {\n      \"const\": \"wizard.opened\"\n    },\n    \"project_id\": {\n ",
@@ -1046,6 +1046,24 @@
         "line_end": 158,
         "quote": "yield witness('O020', 'wizard.opened', opened, control(opened, 'append'),",
         "file_sha256": "c86a50adbde2a1e924d71d3cb62ba0b6a26d589331e267099fe5728d71adf39c"
+       }
+      },
+      {
+       "path": "Plans/dcw_event_contract_fixtures.json",
+       "unit": "#/families/4",
+       "line_start": 46393,
+       "line_end": 46393,
+       "quote": "\"event_type\": \"wizard.opened\",",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "023cd93e89db608a526fc61cba2960da593330068648681f25bfb5c6bac1a8b3",
+       "source_citation": {
+        "path": "Plans/dcw_event_contract_fixtures.json",
+        "unit": "#/families/4",
+        "line_start": 46393,
+        "line_end": 46393,
+        "quote": "\"event_type\": \"wizard.opened\",",
+        "file_sha256": "023cd93e89db608a526fc61cba2960da593330068648681f25bfb5c6bac1a8b3"
        }
       }
      ],

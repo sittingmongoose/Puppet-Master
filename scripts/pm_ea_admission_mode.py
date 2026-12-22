@@ -103,12 +103,37 @@ def frozen_pass_inputs(root: Path, frozen) -> tuple:
     return tuple(relatives)
 
 
+def _record_dir_entries(root: Path) -> tuple:
+    directory = root / RECORD_DIR
+    try:
+        paths = sorted(directory.iterdir())
+    except OSError:
+        return ()
+    return tuple((path.name, _content_sha256(path) if path.is_file() else None) for path in paths)
+
+
+def _depth_assessment_inputs(root: Path) -> tuple:
+    depths = {}
+    for path in sorted((root / RECORD_DIR).glob("*.json")):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        depth = record.get("depth_assessment") if isinstance(record, dict) else None
+        relative = depth.get("path") if isinstance(depth, dict) else None
+        if isinstance(relative, str) and relative not in depths:
+            depths[relative] = _content_sha256(root / relative)
+    return tuple(sorted(depths.items()))
+
+
 def frozen_pass_key(root: Path, registry: dict) -> tuple:
     root = Path(root).resolve()
     frozen = frozen_module(root)
-    records = tuple((path.name, _content_sha256(path)) for path in sorted((root / RECORD_DIR).glob("*.json")))
+    records = _record_dir_entries(root)
+    decisions = _content_sha256(root / DECISION_LOG)
+    depths = _depth_assessment_inputs(root)
     inputs = tuple((rel, _content_sha256(root / rel)) for rel in frozen_pass_inputs(root, frozen))
-    return hashlib.sha256(rendered(registry)).hexdigest(), records, inputs
+    return hashlib.sha256(rendered(registry)).hexdigest(), records, decisions, depths, inputs
 
 
 def post_august_issues(root: Path, registry: dict) -> list:
@@ -459,7 +484,7 @@ def lane_gate(event_types, root: Path = ROOT) -> tuple[dict, list[str]]:
 
 def inputs(event_types, root: Path = ROOT) -> list[str]:
     """Repository-relative paths a disposable copy of the tree needs for these verdicts."""
-    root = Path(root)
+    root = Path(root).resolve()
     paths = {REGISTRY, DECISION_LOG, FROZEN, POST_AUGUST_RECEIPT, KNOWN37, "scripts/pm_ea_admission_mode.py",
              "scripts/pm_ea_reviewed_owner_corrections.json", "scripts/pm_ea_postfix_corrections.py",
              "scripts/pm_ea_payload_selectors.py"}
@@ -468,7 +493,7 @@ def inputs(event_types, root: Path = ROOT) -> list[str]:
         frozen = frozen_module(root)
         paths.add(frozen.MULTI_FAMILY_RECEIPT)
         paths.update((frozen.HOLDING_RECEIPT, frozen.RECOUNT_CHANGE, frozen.DL_PATTERN_CHANGE,
-                      str((frozen.ROOT / "Spec_Lock.json").relative_to(root))))
+                      str((Path(frozen.ROOT).resolve() / "Spec_Lock.json").relative_to(root))))
     except (OSError, ValueError, TypeError, AttributeError):
         pass
     # The correction proof is portable only with its immutable witness and
