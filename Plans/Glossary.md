@@ -1079,16 +1079,25 @@ plan_unit_id: G-015
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Glossary.md
-canonical_text: Help-entry template and related-concept cluster terms preserve canonical help shape, recovery/escalation/evidence fields, and concern/state cluster families such as auth, approval, route/open, runtime recovery, and projection health.
+canonical_text: >-
+  Help-entry template and related-concept cluster terms preserve canonical help shape, recovery/escalation/evidence fields, and concern/state cluster families such as auth, approval, route/open, runtime recovery, and projection health.
+  Six more clusters come from DL-025: Feature Seam, Work Package, Weak Integration and Seam Complete; Promotion,
+  Revoked and Reopened; Corroboration, Concern and Review; Graph Patch, Generation Updated and Historical Path;
+  Lane, Worktree, Cleanup Eligible and Archived/Removed; Requested, Effective and Skipped/Clamped.
+  The entries of a cluster are siblings, so each of them links to all others of its cluster. Archived/Removed and
+  Skipped/Clamped are one entry each. Such an entry explains both words and makes no single state of them (M-077).
+  /Removed and /Clamped are aliases only where an entry says so.
 gui_related: false
 gui_classification_reason: This unit defines canonical terminology, runtime/storage/search/evidence/security semantics, or owner boundaries, not GUI presentation.
 split_recommended: false
-depends_on: []
+depends_on: [DL-025]
 unblocks: []
 acceptance_criteria:
 - The covered source span remains losslessly available for exact-text audit.
 - The behavior is addressable through this fine-grained PlanUnit instead of broad G-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
+- "Weak Integration links to Feature Seam, Work Package and Seam Complete. Wrong: it links only to the term beside it in the list."
+- "Archived/Removed is one entry in the cluster of Lane and says what each word means. Wrong: two entries, or Removed as another word for Archived."
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -1117,6 +1126,12 @@ preserved_exact_tokens:
 - route/open
 - runtime recovery
 - projection health
+- Feature Seam
+- Weak Integration
+- Historical Path
+- Cleanup Eligible
+- Archived/Removed
+- Skipped/Clamped
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []

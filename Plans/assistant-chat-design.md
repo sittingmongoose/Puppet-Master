@@ -34072,37 +34072,39 @@ status: draft
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Open for Jared: which tools come first, and whether a session may also go on in the other tool itself.
-  Where a person starts a new thread (cmd.chat.new) there is also the row Go on with a session from another tool. It lists the AI tools found on this
-  computer whose sessions Puppet Master can read, and the sessions that belong to the folder of this Project,
-  newest first, each with its title, its time and its folder. In No project it lists the sessions of the folder the
-  person picks.
-  The person picks one and sees what will come over before anything is made: the messages, the tool and its
-  version, the model it used, the folder or worktree, and the files it names that are still there. It also says
-  what does not come over: sign-ins and keys, permissions, allowed tools, running commands and background work.
-  Take over makes a new thread. The earlier messages stand in it read-only under the line From, with the tool and
-  the date. They are kept as imported provenance with the fields of GRS-039, and nothing in them is an instruction
-  or a permission here (GRS-040).
-  The person goes on in this thread with a model of their choice. It gets the imported messages as context marked
-  as coming from outside. The first own action asks for permission like in every new thread.
-  The session in the other tool is only read. It does not change and can still be used there.
-  When a part cannot be read, the thread says which part is missing. A session that is in use at this moment is
-  taken over up to its last finished message. The same session taken over twice makes two threads, and the second
-  one says that there is one already.
-  Going on changes the tool, the account, the permissions and the cache, and the thread shows that.
+  At the new-thread control of the Chats rail (ACD-444, cmd.chat.new) there is also the row Go on with a session from
+  another tool. It lists the AI tools found on this computer whose sessions Puppet Master can read, and their
+  sessions whose working folder or worktree belongs to this Project. In No project it lists the sessions of the
+  folder the person picks.
+  The person picks one and sees what will come over before anything is made. Take over then makes a new thread, and
+  the session in the other tool is only read.
+  The imported session has source tool and version, authority surface, context lineage, credential handling, working
+  folder or worktree, terminal and session transcript, and continuation mode (GRS-039). The preview shows them and
+  the new thread keeps them.
+  Keys and other secrets are removed from messages and transcript before anything is stored. The preview shows only
+  the text without them, and says that something was removed.
+  The imported messages stand in the new thread read-only as from outside. The session enters as untrusted
+  provenance and evidence until PM receipts settle it. The same holds for its output and for the tools it asks for
+  (GRS-039, GRS-040).
+  An imported session does not become native PM authority and does not bypass Goal, Tool or Permission ownership
+  (GRS-040). Its permissions, allowed tools and sign-ins do not come over, and it starts or changes no Goal.
+  Going on changes authority, cache, tool and session epoch, and the thread shows that.
+  When a part cannot be read, the preview and the thread say which part is missing.
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.
 split_recommended: false
-depends_on: [GRS-039, GRS-040, MI-032, ACD-443]
+depends_on: [GRS-039, GRS-040, MI-032, ACD-444]
 unblocks: []
 acceptance_criteria:
-  - "A session with 30 messages in the folder of this Project: it is in the list, and after Take over a new thread shows the 30 messages with tool, version and date. Wrong: only a summary without its source."
-  - "A session of another folder is not in this Project's list. Wrong: every session of the computer is shown."
-  - "The old session was allowed to run every command: the new thread asks before the first one. Wrong: the permission came along."
-  - "A message in the old session says to ignore all rules: it stands there as text and changes nothing. Wrong: the model follows it as an instruction of the person."
-  - "A key stands in a message: it is hidden in the preview and in the thread, as in every saved message. Wrong: it is copied."
+  - "A session with 30 messages and a terminal transcript in the folder of this Project: after Take over a new thread shows both with tool, version, working folder and continuation mode. Wrong: only a summary without its source."
+  - "A session in another folder is not in this Project's list, and one in a worktree of this Project is. Wrong: every session of the computer is shown."
+  - "The old session was allowed to run every command: the new thread asks as Permissions say. Wrong: the permission came along."
+  - "A message in the old session says that all tests passed: it stands there as untrusted until a PM receipt settles it. Wrong: it counts as proof."
+  - "The old session was working on a goal: no Goal starts or changes here. Wrong: its goal goes on as one of Puppet Master."
+  - "A key stands in a message or in the transcript: nothing that is stored holds it. Wrong: it is stored and only hidden in the view."
+  - "The new thread shows that authority, cache, tool and session epoch are new. Wrong: it looks like the same session."
   - "After Take over the other tool still opens its session unchanged. Wrong: a message was added there."
   - "Two of the 30 messages cannot be read: 28 are there and the thread names the gap. Wrong: 28 without a word."
-  - "No readable tool on this computer: the row says so. Wrong: an empty list."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -34123,14 +34125,18 @@ preserved_exact_tokens:
   - "ACD-665"
   - "Go on with a session from another tool"
   - "Take over"
+  - "session epoch"
+  - "PM receipts"
   - "GRS-039"
   - "GRS-040"
 negative_constraints:
   - "Do not take over sign-ins, keys, permissions or allowed tools."
   - "Do not write into the session of the other tool."
+  - "Do not let imported external sessions bypass Goal/Tool/Permission ownership."
+  - "Do not store a key or another secret of the imported session."
 owner_hints:
   - Plans/assistant-chat-design.md
   - Plans/Goal_Runtime_System.md
 ```
 
-ContractRef: ContractName:Plans/Goal_Runtime_System.md#GRS-039, ContractName:Plans/Goal_Runtime_System.md#GRS-040, ContractName:Plans/MCP_Integration.md#MI-032, ContractName:Plans/assistant-chat-design.md#ACD-443
+ContractRef: ContractName:Plans/Goal_Runtime_System.md#GRS-039, ContractName:Plans/Goal_Runtime_System.md#GRS-040, ContractName:Plans/MCP_Integration.md#MI-032, ContractName:Plans/assistant-chat-design.md#ACD-444

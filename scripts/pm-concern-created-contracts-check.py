@@ -92,9 +92,10 @@ def operation_observation(value):
                     visibility_level=command['visibility_level'], attention_level=command['attention_level'],
                     chatworthy=command['chatworthy'], blocking_effect_ref=command['blocking_effect_ref'],
                     run_ref=command['run_ref'], scope_ref=command['scope_ref'],
-                    resolution_kind=None, resolver_ref=None, resolved_at=None)
+                    resolution_kind=None, resolver_ref=None, resolved_at=None,
+                    weak_integration_group=command.get('weak_integration_group'))
     for part in ('a', 'b'):
-        facts['concern_record_' + part] = {key: not (record[key] != expected[key]) for key in tables.fields('concern_record_' + part)}
+        facts['concern_record_' + part] = {key: not (record.get(key) != expected[key]) for key in tables.fields('concern_record_' + part)}
     return facts
 
 

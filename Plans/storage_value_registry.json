@@ -8200,7 +8200,9 @@
         "scope_ref",
         "redaction_profile"
       ],
-      "optional_fields": [],
+      "optional_fields": [
+        "weak_integration_group"
+      ],
       "nullable_fields": [
         "blocking_effect_ref",
         "resolution_kind",
@@ -8528,6 +8530,24 @@
           },
           "redaction_profile": {
             "const": "secret_refs_only"
+          },
+          "weak_integration_group": {
+            "enum": [
+              "wiring",
+              "workflow",
+              "state",
+              "gui",
+              "design"
+            ]
+          }
+        },
+        "dependentSchemas": {
+          "weak_integration_group": {
+            "properties": {
+              "concern_category": {
+                "const": "weak_integration"
+              }
+            }
           }
         }
       }
@@ -136963,6 +136983,24 @@
               "ts": {
                 "type": "string",
                 "format": "date-time"
+              },
+              "weak_integration_group": {
+                "enum": [
+                  "wiring",
+                  "workflow",
+                  "state",
+                  "gui",
+                  "design"
+                ]
+              }
+            },
+            "dependentSchemas": {
+              "weak_integration_group": {
+                "properties": {
+                  "category": {
+                    "const": "weak_integration"
+                  }
+                }
               }
             }
           },
@@ -137367,6 +137405,24 @@
               },
               "redaction_profile": {
                 "const": "secret_refs_only"
+              },
+              "weak_integration_group": {
+                "enum": [
+                  "wiring",
+                  "workflow",
+                  "state",
+                  "gui",
+                  "design"
+                ]
+              }
+            },
+            "dependentSchemas": {
+              "weak_integration_group": {
+                "properties": {
+                  "concern_category": {
+                    "const": "weak_integration"
+                  }
+                }
               }
             }
           },

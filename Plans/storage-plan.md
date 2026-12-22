@@ -52835,10 +52835,10 @@ canonical_text: 'Newly authored owner contract for concern.created 1.0.0 under D
   The formerly deferred concern_record key keeps its existing identity. Its newly authored complete encoding is
   Plans/concern_created_contracts/concern_record.schema.json, pm.storage_value.concern_record.v1, 1.0.0. It carries
   the shared record envelope/minimum concern fields with a ref-valued summary, source/evidence/artifact/lineage
-  refs, subject/run/scope, severity/category/status, visibility/attention/chatworthy/blocking-effect context, and
+  refs, subject/run/scope, severity/category/status, the optional weak_integration_group of OP-004, visibility/attention/chatworthy/blocking-effect context, and
   separate creator/owner/resolver fields. The original command''s owner context supplies these values; this technical
   materialization assigns no new roles, severity consequences, confirmation policy or user-visible behavior. concern_category
-  joins payload category; creator_ref and created_by_ref join the original creator; source_event_refs join source_refs;
+  joins payload category; weak_integration_group joins the original command and is absent when that names none; creator_ref and created_by_ref join the original creator; source_event_refs join source_refs;
   created_at=updated_at=payload ts for birth. resolution_kind/resolver_ref/resolved_at are null at birth. OP-004''s
   four status values and eight resolution_kind values remain authoritative; no fifth lifecycle state is added from
   stale consumer prose. Later action schemas still need their own settled owner/authority contracts; this encoding
@@ -80336,7 +80336,7 @@ ContractRef: ContractName:Plans/Goal_Runtime_System.md#GRS-3101, ContractName:Pl
 
 ## Whole-plan gap addendum - 2026-12-22
 
-### SP-3204 - Run-To-Repo Lineage Record
+### SP-3204 - Run-To-Repo Lineage Join
 
 ```yaml
 plan_unit_id: SP-3204
@@ -80344,42 +80344,48 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: >-
-  One run_repo_lineage record for each run and attempt joins what that attempt left outside of Puppet Master. It
-  holds project_id, run_id, attempt_id, node_id, package_id and lane_id where they exist, worktree_id, the refs of
-  repository and branch, the head before and after, and an ordered list of links.
-  A link has a category, the ref of the record or outside object it names, the receipt_ref that proves it, a state,
-  a reason when it is not resolved, and observed_at. The categories are SCM (commits and PR), Actions, publish and
-  Kubernetes with other deploy outputs. The states are resolved, unresolved, not_attempted and removed.
-  The record keeps references only. What a commit, a pipeline run, an image or a rollout is stays with SP-079, the
-  forge, CRAU-012 and their receipts.
-  A link is written when its receipt arrives, and the receipt names the run and the attempt. A receipt without
-  them is joined to no run. Time, branch name and author are never used to guess one.
-  The record says whether the chain is complete or partial. It is complete only when each category that the run
-  attempted is resolved. It is saved in the same transaction as the receipt it joins, so after a restart both are
-  there or neither is.
+  run_repo_lineage joins, for each attempt of a run, what the receipts of that attempt say about the world outside
+  of Puppet Master. It is a redb_projection with the key run_repo_lineage.v1:{project_id}:{run_id}:{attempt_id}. It
+  owns no fact and is built again from its sources at any time.
+  Its sources are the receipt of the attempt (orchestrator.receipt.{run_id}.{attempt_id}, SP-043) with its
+  workflow_refs, docker_refs and kubernetes_refs, the SCM lineage of SP-079 with its repo, worktree, branch and head
+  refs, and the publish chain of CRAU-012. What a commit, a pipeline run, an image or a rollout is stays with them.
+  The record names project_id, run_id, attempt_id, and node_id, package_id, lane_id and worktree_id where they
+  exist, and holds an ordered list of links.
+  A link has a category, the ref of the record or outside object it names, the receipt_ref that proves it, a state
+  and observed_at. The categories are SCM (branch, commits and PR), Actions, publish (build, publish result and
+  template repository), runtime, and Kubernetes. The link of an Actions run also names the commit or diff it ran on.
+  The states are resolved, unresolved, not_attempted and removed. An unresolved link has one reason: not_found,
+  no_permission, not_reachable or result_unknown.
+  The chain of an attempt is complete when each category that the attempt tried is resolved or removed, and partial
+  otherwise. A category that is not_attempted makes no chain partial. SP-079 keeps the same two words for its own part.
+  A receipt that names no run and attempt is joined to none. Time, branch name and author are never used to guess one.
+  After a restart the join is built from the saved receipts, so it knows exactly what they know.
   Cleanup of a worktree, a run directory or an artifact turns its link to removed with the time and keeps the
-  identities. The record outlives them and ends with the history of its run. Deleting the project deletes it.
-  Three values shape what is shown and kept: lineage detail level, derived artifact category visibility and retain
-  after cleanup. As long as Settings offers no row for them, the detail level is full, all categories are visible
-  and lineage is retained after cleanup. A lower detail level or a hidden category changes the view and never the
-  record.
-  When a source is switched off or cannot be reached, its links stay as last seen with their observed_at and read
-  unresolved. The rest of the chain stays usable.
-  The family is registered in Plans/storage_value_registry.json with key, schema, retention and redaction before
-  the first record is written. It holds no token, no address with a secret and no file content.
+  identities. The record lives as long as its receipts do, under their retention and their holds, and goes with them.
+  When a source cannot be reached, its links keep their last observed_at and read unresolved. The rest of the chain
+  stays usable.
+  Lineage detail level, derived artifact category visibility and retain after cleanup are the three values that
+  shape the view. As long as Settings has no rows for them, the detail level is full, all categories are visible and
+  lineage is retained after cleanup. With rows, they change what is shown and never the record.
+  The family is registered in Plans/storage_value_registry.json in the form SP-231 sets before the first record is
+  written. It holds no token, no address with a secret and no file content.
 gui_related: false
-gui_classification_reason: Defines a stored record; OP-051 owns how it is shown.
+gui_classification_reason: Defines a stored join; OP-051 owns how it is shown.
 split_recommended: false
-depends_on: [FL-021, SP-079, SP-038, SP-251, CRAU-012, C-042, RAP-024]
+depends_on: [FL-021, SP-043, SP-079, SP-038, SP-231, SP-251, CRAU-012, C-042, RAP-024]
 unblocks: []
 acceptance_criteria:
-  - "An attempt makes a commit, opens a PR and starts an Actions run: one record with three resolved links in that order, each with its receipt. Wrong: three records nobody has joined."
-  - "The program stops between the push and the saving of its receipt: after the restart neither link nor receipt claims success, and the repair of the receipt adds the link. Wrong: a link without a receipt."
+  - "An attempt makes a commit, opens a PR and starts an Actions run on that commit: one record with three resolved links in that order, each with its receipt, and the Actions link names the commit. Wrong: three records nobody has joined."
+  - "The program stops after the receipt is saved and before the join is: after the restart the join is built from the receipt and has the link. Wrong: the link is missing for good."
+  - "The join is deleted and built again: the same links are there. Wrong: it held something that no receipt holds."
   - "A push from outside has no run in its receipt: no record names it. Wrong: it is joined to the run that used this branch last."
+  - "An attempt makes a commit and never publishes: publish is not_attempted and the chain is complete. Wrong: partial."
+  - "A push was attempted and its result is not known: unresolved with result_unknown, and the chain is partial. Wrong: complete."
   - "The worktree is cleaned up: its link reads removed with the time, and commits and PR are still named. Wrong: the record is deleted with the worktree."
-  - "The forge cannot be reached: the PR reads unresolved with its last seen time, and the commits stay resolved. Wrong: the whole chain is empty."
-  - "A push was attempted and its result is not known: the chain is partial. Wrong: complete."
-  - "A person hides a category and shows it again: the same links are there. Wrong: they were deleted."
+  - "The forge cannot be reached: the PR reads unresolved with not_reachable and its last observed_at, and the commits stay resolved. Wrong: the whole chain is empty."
+  - "The receipts of a run are held: its join is kept as long as they are. Wrong: deleting the project removes the join under a hold."
+  - "As long as Settings has no rows for the three values, everything is shown. Once it has them, a category that is hidden and shown again has the same links. Wrong: they were deleted."
   - "A write before the family is registered is refused. Wrong: an unregistered record is saved."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -80399,19 +80405,26 @@ source_lineage:
 preserved_exact_tokens:
   - "SP-3204"
   - "run_repo_lineage"
+  - "run_repo_lineage.v1:{project_id}:{run_id}:{attempt_id}"
+  - "redb_projection"
   - "lineage detail level"
   - "derived artifact category visibility"
   - "receipt_ref"
   - "unresolved"
   - "not_attempted"
+  - "not_found"
+  - "no_permission"
+  - "not_reachable"
+  - "result_unknown"
   - "removed"
 negative_constraints:
   - "Do not hide known lineage because the chain is not complete."
   - "Do not call a chain complete while an attempted step has no known result."
+  - "Do not make this join the owner of a receipt, a commit, an image or a rollout."
 owner_hints:
   - Plans/storage-plan.md
   - Plans/Orchestrator_Page.md
   - Plans/Settings_System.md
 ```
 
-ContractRef: ContractName:Plans/feature-list.md#FL-021, ContractName:Plans/storage-plan.md#SP-079, ContractName:Plans/storage-plan.md#SP-251, ContractName:Plans/Orchestrator_Page.md#OP-051, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-012, ContractName:Plans/Crosswalk.md#C-042
+ContractRef: ContractName:Plans/feature-list.md#FL-021, ContractName:Plans/storage-plan.md#SP-043, ContractName:Plans/storage-plan.md#SP-079, ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-251, ContractName:Plans/Orchestrator_Page.md#OP-051, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-012, ContractName:Plans/Crosswalk.md#C-042

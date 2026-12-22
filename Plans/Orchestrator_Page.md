@@ -245,7 +245,7 @@ Reconciliation readiness is classified instead of treated as one undifferentiate
 
 #### Owner-surface command routing
 
-Orchestrator UICommand exposure for recovery and navigation is delegated to `Plans/UI_Command_Catalog.md`. Orchestrator may surface `cmd.orchestrator.open_in_source_control`, `cmd.orchestrator.open_in_github_actions`, `cmd.orchestrator.open_in_docker_manager`, `cmd.orchestrator.open_kubernetes`, and `cmd.orchestrator.open_receipt` only as route-open pivots into owner surfaces with the same `run_id`, `node_id?`, `blocked_sequence?`, `receipt_ref?`, and target owner context carried by the blocked episode or artifact receipt. Runtime mutation recovery still maps through ordered `allowed_action_ids[]` to `cmd.runtime.*`; Orchestrator MUST NOT mint panel-local mutation semantics for Source Control, GitHub Actions, Docker Manager, Kubernetes, evidence, or artifact actions.
+Orchestrator UICommand exposure for recovery and navigation is delegated to `Plans/UI_Command_Catalog.md`. Orchestrator may surface `cmd.orchestrator.open_in_source_control`, `cmd.orchestrator.open_github_actions`, `cmd.orchestrator.open_docker_manager`, `cmd.orchestrator.open_kubernetes`, and `cmd.orchestrator.open_receipt` only as route-open pivots into owner surfaces with the same `run_id`, `node_id?`, `blocked_sequence?`, `receipt_ref?`, and target owner context carried by the blocked episode or artifact receipt. Runtime mutation recovery still maps through ordered `allowed_action_ids[]` to `cmd.runtime.*`; Orchestrator MUST NOT mint panel-local mutation semantics for Source Control, GitHub Actions, Docker Manager, Kubernetes, evidence, or artifact actions.
 
 ### Current vs historical run behavior
 
@@ -591,6 +591,7 @@ canonical_text: >-
   Its independent technical contract is SP-666/CV-686; closed original record/operation/checkpoint schemas
   and oracles do not grant another creator or settle any other concern-action authority question.
   Current membership (2026-11-18) — concern.created@1.0.0 is individually registered in Plans/event_family_registry.json. Missing-registration refusal applies only if the exact current family/version/scope registration is absent; this registered family is not refused as missing_event_registration or family_not_admitted merely because it was prepared without admission. Append and checkpoint advance still require every existing schema, scope, retention, original-source, receipt, permission and withdrawal check specified here. Registry membership supplies no native execution proof or additional action authority.
+  A weak_integration concern may name its group of the taxonomy in weak_integration_group of the durable record; concern_projection carries it over.
 
 gui_related: false
 gui_classification_reason: This unit defines runtime, governance, or ownership contract behavior rather than visual presentation.
@@ -603,6 +604,7 @@ acceptance_criteria:
   - Concern lifecycle states remain exactly active, acknowledged, resolved, and dismissed.
   - resolution_kind values remain explicit and do not collapse distinct outcomes.
   - Concern identity survives owner reassignment and projection changes.
+  - weak_integration_group holds one of wiring, workflow, state, gui and design, only on a weak_integration concern, and a projection never fills it in.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -642,6 +644,7 @@ preserved_exact_tokens:
   - "resolution_kind"
   - "weak_integration"
   - "wiring | workflow | state | gui | design"
+  - "weak_integration_group"
   - "concern_source_event_ref"
   - "concern_record"
   - "concern_projection"
@@ -1105,9 +1108,10 @@ split_recommended: false
 depends_on: []
 unblocks: []
 acceptance_criteria:
-  - Orchestrator may surface route-open commands into Source Control, GitHub Actions, Docker Manager, Kubernetes, and receipt views.
+  - Orchestrator may surface route-open commands into Source Control, Actions & Pipelines, Docker Manager, Kubernetes, and receipt views.
   - Route payloads carry run_id, node_id, blocked_sequence, receipt_ref, and target owner context where available.
   - Mutation recovery remains owned by runtime commands.
+  - The routes use cmd.orchestrator.open_in_source_control, cmd.orchestrator.open_github_actions, cmd.orchestrator.open_docker_manager, cmd.orchestrator.open_kubernetes and cmd.orchestrator.open_receipt; an older pivot name is only a compatibility alias of the catalog.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -1123,14 +1127,14 @@ source_lineage:
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Orchestrator_Page-S0043
 preserved_exact_tokens:
   - "cmd.orchestrator.open_in_source_control"
-  - "cmd.orchestrator.open_in_github_actions"
-  - "cmd.orchestrator.open_in_docker_manager"
+  - "cmd.orchestrator.open_github_actions"
+  - "cmd.orchestrator.open_docker_manager"
   - "cmd.orchestrator.open_kubernetes"
   - "cmd.orchestrator.open_receipt"
   - "allowed_action_ids[]"
   - "cmd.runtime.*"
 negative_constraints:
-  - "Orchestrator MUST NOT mint panel-local mutation semantics for Source Control, GitHub Actions, Docker Manager, Kubernetes, evidence, or artifact actions."
+  - "Orchestrator MUST NOT mint panel-local mutation semantics for Source Control, Actions & Pipelines, Docker Manager, Kubernetes, evidence, or artifact actions."
 owner_hints:
   - Plans/Orchestrator_Page.md
 ```
@@ -1288,19 +1292,19 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Orchestrator_Page.md
 canonical_text: >-
-  Glossary and help coverage use stable canonical terms, layered help, a single help-entry template, related-concept clusters, and asymmetric lane/worktree explanations across Orchestrator and Source Control.
-gui_related: false
-gui_classification_reason: This unit defines runtime, governance, or ownership contract behavior rather than visual presentation.
+  Glossary and help coverage use stable canonical terms, layered help, the single help-entry template and the related-concept clusters of G-015, and asymmetric lane/worktree explanations across Orchestrator and Source Control.
+gui_related: true
+gui_classification_reason: Inline help, context help, help pages and their links are what a person reads on the page.
 split_recommended: true
 split_recommendation_reason: >-
   S0032 includes lane/worktree help asymmetry while S0063-S0065 carry the help structure.
-depends_on: [DL-025]
+depends_on: [G-015]
 unblocks: []
 acceptance_criteria:
   - Glossary covers rewrite-critical objects, states, and trust terms.
   - Help is layered as inline help, context help, and canonical help-entry pages.
   - Help entries preserve canonical term, trigger conditions, operator meaning, routes, related concepts, and recovery guidance.
-  - "The related concepts of the help entries hold these six groups (DL-025), each term linked to its neighbours: `Feature Seam` <-> `Work Package` <-> `Weak Integration` <-> `Seam Complete`; `Promotion` <-> `Revoked` <-> `Reopened`; `Corroboration` <-> `Concern` <-> `Review`; `Graph Patch` <-> `Generation Updated` <-> `Historical Path`; `Lane` <-> `Worktree` <-> `Cleanup Eligible` <-> `Archived/Removed`; `Requested` <-> `Effective` <-> `Skipped/Clamped`. `/Clamped` and `/Removed` stay aliases only where an entry says so."
+  - "The related concepts of a help entry are its siblings in the clusters of G-015. Wrong: Orchestrator keeps a list of its own."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -1326,9 +1330,6 @@ preserved_exact_tokens:
   - "trigger conditions"
   - "operator meaning"
   - "related concepts"
-  - "Feature Seam"
-  - "Skipped/Clamped"
-  - "Archived/Removed"
   - "lane"
   - "worktree"
 negative_constraints:
@@ -3616,38 +3617,38 @@ owner_doc: Plans/Orchestrator_Page.md
 canonical_text: >-
   Each seam in the Seams tab shows a summary of weak integration without being opened. It belongs to the compact
   row that F3-092 loads first.
-  The summary groups the open weak_integration concerns of the seam under the headings Wiring, Workflow, State,
-  GUI and Design. Each heading shows how many there are, the worst severity as a word, and the first concern in one
-  line. A heading without a concern is left out.
-  The heading is the group of OP-004's taxonomy (wiring, workflow, state, gui, design) that the review finding
-  behind the concern names, and concern_projection carries it. A concern whose finding names no group stands under
-  Not sorted yet.
+  The summary groups the weak_integration concerns of the seam that are active or acknowledged under the headings
+  Wiring, Workflow, State, GUI and Design. Each heading shows how many there are and the highest severity among
+  them as a word.
+  The heading comes from weak_integration_group of the concern record, which holds a value of OP-004's taxonomy
+  (wiring, workflow, state, gui, design). concern_projection carries it over unchanged and never works one out. A
+  concern whose record holds no group is counted under Not sorted yet, so that none is hidden.
   Opening a heading lists its concerns: what is wrong, which packages, who owns it, its lifecycle state and a way
   to the full record.
-  A seam without such a concern says No weak integration found and when it was last reviewed. A seam that was never
-  reviewed says Not reviewed yet.
+  A seam without such a concern says that there is none.
   A problem inside one package is shown at the seam only when it crosses the border from package to seam, a user
   can notice it, or it changes whether the seam is complete. Otherwise it stays with its package.
   Beside the summary stands the state of the seam, and of each package when the seam is opened, in the words of
   DP-068. The promotions Lane to Package, Package to Seam and Seam Completion stand apart from it with their own
-  outcome, so that nobody takes one for the other.
-  A blocked, revoked or reopened row shows the reason, who has to act and what can be done.
-  A minor advisory of DP-067 stands under its heading with the word Advisory and never as a blocker.
-  When the projection is stale, degraded or unavailable, the row says so and from when its values are.
+  state of CV-315, so that nobody takes one for the other.
+  A blocked, revoked or reopened row shows what DP-068 asks for: the reason, who has to act and the recovery context.
+  A weak_integration concern that is a minor advisory of DP-067 stands in its group with the label Advisory Concern
+  Recorded and changes no state of a package or seam.
+  When the projection is stale, degraded or unavailable, the row says so before it shows anything as current.
 gui_related: true
 gui_classification_reason: Describes what a person sees in the Seams tab.
 split_recommended: false
-depends_on: [DL-020, DP-067, DP-068, OP-002, OP-004, F3-092, RGV-008]
+depends_on: [DL-020, DP-067, DP-068, CV-315, SP-666, OP-002, OP-004, F3-092, RGV-008]
 unblocks: []
 acceptance_criteria:
   - "A seam with two wiring concerns and one design concern shows Wiring 2 and Design 1 before anybody opens it. Wrong: one badge Weak integration."
-  - "The headings State, Workflow and GUI are absent there. Wrong: three headings with 0."
-  - "A concern without a named group stands under Not sorted yet and is counted. Wrong: it is missing from the summary."
-  - "A seam nobody has reviewed says Not reviewed yet. Wrong: No weak integration found."
+  - "One of the two wiring concerns is acknowledged: Wiring still shows 2. When it is resolved, Wiring shows 1. Wrong: acknowledged counts as done."
+  - "A concern without weak_integration_group stands under Not sorted yet and is counted. Wrong: it is missing from the summary, or the projection guesses a group."
   - "A slow build step inside one package that touches nobody else is not in the seam's summary. Wrong: every package problem is listed at the seam."
-  - "A package shows Locally Complete, and Package to Seam shows waiting. Wrong: one label for both."
+  - "A package shows Locally Complete, and beside it Package to Seam shows that its promotion is paused_hitl. Wrong: one label for both."
   - "A minor advisory does not change the state of the seam. Wrong: the seam reads blocked."
-  - "A screen reader reads heading, number and severity of each group. Wrong: only a colour tells the severity."
+  - "The severity of a heading is a word that a screen reader reads. Wrong: only a colour tells it."
+  - "The projection is stale: the row says stale. Wrong: old numbers look current."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -3667,7 +3668,9 @@ source_lineage:
 preserved_exact_tokens:
   - "OP-050"
   - "weak_integration"
+  - "weak_integration_group"
   - "concern_projection"
+  - "Advisory Concern Recorded"
   - "Wiring"
   - "Workflow"
   - "State"
@@ -3684,7 +3687,7 @@ owner_hints:
   - Plans/FinalGUISpec.md
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-020, ContractName:Plans/Decision_Policy.md#DP-067, ContractName:Plans/Decision_Policy.md#DP-068, ContractName:Plans/Orchestrator_Page.md#OP-004, ContractName:Plans/FinalGUISpec.md#F3-092
+ContractRef: ContractName:Plans/Decision_Log.md#DL-020, ContractName:Plans/Decision_Policy.md#DP-067, ContractName:Plans/Decision_Policy.md#DP-068, ContractName:Plans/Orchestrator_Page.md#OP-004, ContractName:Plans/storage-plan.md#SP-666, ContractName:Plans/FinalGUISpec.md#F3-092
 
 ### OP-051 - What Came From This Run
 
@@ -3694,36 +3697,41 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Orchestrator_Page.md
 canonical_text: >-
-  The detail of a run and each row in History, Runs show the run-to-repo lineage: which worktree, branch, commits,
-  PR, Actions runs, publish artifacts, deploy outputs and operation receipts came from this run, and from which
-  attempt. They read it from the record of SP-3204.
-  The row shows it in one line of words and numbers, such as 2 commits, PR 41, 1 image. The detail shows the whole
-  chain in order, from the worktree to the deployment. Each link names its own identity, its state and its attempt.
+  The detail of a run, each row in History, Runs and the run and node detail of the Run Graph show the run-to-repo
+  lineage: which worktree, branch, commits, PR, Actions runs, publish artifacts, deploy outputs and operation
+  receipts came from this run, and from which attempt. They read it from SP-3204 and keep no copy.
+  SP-3204 has one record for each attempt. The detail shows the attempts of the run in their order and the chain of
+  each attempt under it, from the worktree to the deployment. Each link names its own identity and its state. A row
+  in History sums the attempts up in one line of words and numbers, such as 2 commits, PR 41, 1 image.
+  The chain keeps run-to-workflow and workflow-to-diff together: an Actions run names the attempt that started it
+  and the commit or diff it ran on. It also shows the publish, runtime and template links and the Kubernetes rollout
+  in the order of the publish chain (CRAU-012).
   Each link has a button to the panel that owns it: Open in Source Control, Open in Actions & Pipelines, Open in
   Docker Manager, or the Kubernetes or receipt view of OP-013. The panel opens on exactly this item.
-  In those panels an item that came from a run says From run with the name of the run. It opens the same run at the
-  same attempt, so the way back works too.
-  A link that is not known stays in its place as unresolved with its reason: not attempted, not found, no
-  permission, or removed on the other side. The chain then reads partial lineage. Nothing is left out silently and
-  nothing is guessed.
-  After a restart or a cleanup the chain is still there. A removed worktree says Removed with the date and has no
-  button.
-  What a person has chosen not to see is counted, such as 3 hidden by your setting.
+  A link that is unresolved stays in its place with the reason that SP-3204 names, and the chain then reads partial
+  lineage. A category this attempt never tried reads not attempted. That is no gap and makes no chain partial.
+  Nothing is left out silently and nothing is guessed.
+  After a restart or a cleanup the chain is still there. A removed worktree says Removed with the date, and its
+  button opens the tombstone detail that storage keeps for it.
+  When Settings offers the row for derived artifact category visibility, what a person has hidden there is still
+  counted, such as 3 hidden by your setting.
   Nothing here changes a repository, a pipeline or an image.
 gui_related: true
 gui_classification_reason: Describes what a person sees on a run and where the buttons lead.
 split_recommended: false
-depends_on: [FL-020, SP-3204, OP-012, OP-013, OP-015, OP-026, C-042, CRAU-012, RAP-024]
+depends_on: [FL-020, SP-3204, OP-012, OP-013, OP-015, OP-026, RGV-001, C-042, CRAU-012, RAP-024]
 unblocks: []
 acceptance_criteria:
-  - "Attempt 1 made one commit and failed, attempt 2 made two commits and PR 41: the detail shows three commits, each with its attempt. Wrong: three commits without a word about the attempt."
-  - "PR 41 opens in Source Control on PR 41, and From run there leads back to attempt 2. Wrong: the panel opens on its last view."
-  - "An image was built and never pushed: the chain shows the image, then publish as not attempted. Wrong: the chain ends without a word."
+  - "Attempt 1 made one commit and failed, attempt 2 made two commits and PR 41: the detail shows one commit under attempt 1, two commits and PR 41 under attempt 2, and the row in History says 3 commits, PR 41. Wrong: three commits without a word about the attempt."
+  - "PR 41 opens in Source Control on PR 41. Wrong: the panel opens on its last view."
+  - "An Actions run names the commit it ran on, and that commit is the one of the same attempt. Wrong: a workflow run without its diff."
+  - "The run never tried to publish: publish reads not attempted and the chain is complete. Wrong: partial lineage."
+  - "A push was tried and its result is not known: the link is unresolved with its reason and the chain reads partial lineage. Wrong: not attempted."
+  - "The Run Graph shows the same chain for a node of this run, with the rollout in Kubernetes. Wrong: only History knows it."
   - "The receipt of a push names no run: no run claims that push. Wrong: the run with the nearest time gets it."
-  - "The worktree was removed last week: the row still names it with Removed and the date. Wrong: the whole chain is gone."
-  - "Without permission for the repository the link says no permission. Wrong: it looks as if there were no commit."
-  - "After a restart the chain is the same. Wrong: only receipts from this session are there."
-  - "A person hides container artifacts: 2 hidden by your setting. Wrong: the images are missing and nothing says so."
+  - "The worktree was removed last week: the row still names it with Removed and the date, and its button opens the tombstone detail. Wrong: the whole chain is gone."
+  - "Without permission for the repository the link says no permission, and with the forge out of reach it says not reachable. Wrong: it looks as if there were no commit."
+  - "As long as Settings has no row for hidden categories, all links are shown. Once it has one, a person who hides container artifacts reads 2 hidden by your setting. Wrong: the images are missing and nothing says so."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -3744,18 +3752,22 @@ preserved_exact_tokens:
   - "run-to-repo lineage"
   - "Actions runs"
   - "operation receipts"
+  - "run-to-workflow"
+  - "workflow-to-diff"
   - "Open in Source Control"
   - "Open in Actions & Pipelines"
   - "Open in Docker Manager"
   - "unresolved"
   - "partial lineage"
+  - "not attempted"
 negative_constraints:
   - "Do not join an output to a run by time or by name."
   - "Do not mint a second receipt or navigation owner."
+  - "Do not call a chain partial because a step was never attempted."
 owner_hints:
   - Plans/Orchestrator_Page.md
   - Plans/Run_Graph_View.md
   - Plans/storage-plan.md
 ```
 
-ContractRef: ContractName:Plans/feature-list.md#FL-020, ContractName:Plans/storage-plan.md#SP-3204, ContractName:Plans/Orchestrator_Page.md#OP-013, ContractName:Plans/Orchestrator_Page.md#OP-026, ContractName:Plans/Crosswalk.md#C-042, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-012
+ContractRef: ContractName:Plans/feature-list.md#FL-020, ContractName:Plans/storage-plan.md#SP-3204, ContractName:Plans/Orchestrator_Page.md#OP-013, ContractName:Plans/Orchestrator_Page.md#OP-026, ContractName:Plans/Run_Graph_View.md#RGV-001, ContractName:Plans/Crosswalk.md#C-042, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-012
