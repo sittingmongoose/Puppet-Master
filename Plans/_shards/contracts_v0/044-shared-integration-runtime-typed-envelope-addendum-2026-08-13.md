@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L26648-L26779
 
-Source SHA256: `ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0`
+Source SHA256: `a6f4875ac6c339b5d0dd464c27c086cd57e407187d74880d3489e731be435f5d`
 
 ---
 
@@ -83,7 +83,7 @@ acceptance_criteria:
 validation_surfaces:
   - python3 -m json.tool Plans/shared_runtime_contracts.schema.json
   - python3 scripts/pm-shared-runtime-contracts.py --self-test
-  - python3 -m unittest tests/test_shared_runtime_storage_contracts.py
+  - python3 -m unittest tests/test_shared_runtime_storage_contracts.py tests/test_ds15_event_contract_oracles_1.py tests/test_ds15_event_contract_oracles_2.py tests/test_ds15_event_contract_oracles_3.py
 risk_class: invented_runtime_contract
 reasoning_tier: high
 context_scope: shared_runtime_typed_envelopes

@@ -168081,7 +168081,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-22T18:25:35Z",
+  "generated_at_utc": "2026-12-22T18:27:08Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -302512,8 +302512,8 @@
       "source_location": {
         "heading": "SMPFS-167 - Workspace-created transition and historical inventory consumer",
         "heading_level": 3,
-        "heading_line": 12370,
-        "line": 12372,
+        "heading_line": 12374,
+        "line": 12376,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302529,8 +302529,8 @@
       "source_location": {
         "heading": "SMPFS-168 - Workspace-reset transition and historical boundary consumer",
         "heading_level": 3,
-        "heading_line": 12598,
-        "line": 12600,
+        "heading_line": 12602,
+        "line": 12604,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302546,8 +302546,8 @@
       "source_location": {
         "heading": "SMPFS-169 - Browser Program Result Budget And Output-Schema Binding",
         "heading_level": 3,
-        "heading_line": 13518,
-        "line": 13520,
+        "heading_line": 13522,
+        "line": 13524,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302563,8 +302563,8 @@
       "source_location": {
         "heading": "SMPFS-170 - Terminal workgroup moved retired compatibility lineage",
         "heading_level": 3,
-        "heading_line": 13561,
-        "line": 13563,
+        "heading_line": 13565,
+        "line": 13567,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "superseded",
@@ -302580,8 +302580,8 @@
       "source_location": {
         "heading": "SMPFS-180 - One Terminal Session Per Tab",
         "heading_level": 3,
-        "heading_line": 13634,
-        "line": 13636,
+        "heading_line": 13638,
+        "line": 13640,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302597,8 +302597,8 @@
       "source_location": {
         "heading": "SMPFS-181 - Terminal Image Protocols And Their Safety Rules",
         "heading_level": 3,
-        "heading_line": 13787,
-        "line": 13789,
+        "heading_line": 13791,
+        "line": 13793,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302614,8 +302614,8 @@
       "source_location": {
         "heading": "SMPFS-182 - People And Agents In One Terminal",
         "heading_level": 3,
-        "heading_line": 13949,
-        "line": 13951,
+        "heading_line": 13953,
+        "line": 13955,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302631,8 +302631,8 @@
       "source_location": {
         "heading": "SMPFS-183 - Command Marks, Links, Find And Accessibility In The Engine",
         "heading_level": 3,
-        "heading_line": 14085,
-        "line": 14087,
+        "heading_line": 14089,
+        "line": 14091,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302648,8 +302648,8 @@
       "source_location": {
         "heading": "SMPFS-184 - The Terminal Engine Stays Puppet Master's Own",
         "heading_level": 3,
-        "heading_line": 14245,
-        "line": 14247,
+        "heading_line": 14249,
+        "line": 14251,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302665,8 +302665,8 @@
       "source_location": {
         "heading": "SMPFS-244 - browser.session.created prepared semantic contract",
         "heading_level": 3,
-        "heading_line": 18871,
-        "line": 18873,
+        "heading_line": 18875,
+        "line": 18877,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302682,8 +302682,8 @@
       "source_location": {
         "heading": "SMPFS-245 - browser.session.state_changed prepared semantic contract",
         "heading_level": 3,
-        "heading_line": 18983,
-        "line": 18985,
+        "heading_line": 18987,
+        "line": 18989,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302699,8 +302699,8 @@
       "source_location": {
         "heading": "SMPFS-246 - browser.session.closed prepared semantic contract",
         "heading_level": 3,
-        "heading_line": 19096,
-        "line": 19098,
+        "heading_line": 19100,
+        "line": 19102,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302716,8 +302716,8 @@
       "source_location": {
         "heading": "SMPFS-247 - browser.session.promoted prepared semantic contract",
         "heading_level": 3,
-        "heading_line": 19204,
-        "line": 19206,
+        "heading_line": 19208,
+        "line": 19210,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302733,8 +302733,8 @@
       "source_location": {
         "heading": "SMPFS-248 - browser.session.takeover_state_changed prepared semantic contract",
         "heading_level": 3,
-        "heading_line": 19316,
-        "line": 19318,
+        "heading_line": 19320,
+        "line": 19322,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302750,8 +302750,8 @@
       "source_location": {
         "heading": "SMPFS-310 — browser.context_captured owner contract",
         "heading_level": 3,
-        "heading_line": 16322,
-        "line": 16324,
+        "heading_line": 16326,
+        "line": 16328,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302767,8 +302767,8 @@
       "source_location": {
         "heading": "SMPFS-311 — dev.session.started owner contract",
         "heading_level": 3,
-        "heading_line": 16550,
-        "line": 16552,
+        "heading_line": 16554,
+        "line": 16556,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302784,8 +302784,8 @@
       "source_location": {
         "heading": "SMPFS-312 — dev.session.stopping owner contract",
         "heading_level": 3,
-        "heading_line": 16743,
-        "line": 16745,
+        "heading_line": 16747,
+        "line": 16749,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302801,8 +302801,8 @@
       "source_location": {
         "heading": "SMPFS-313 — dev.session.stopped owner contract",
         "heading_level": 3,
-        "heading_line": 16935,
-        "line": 16937,
+        "heading_line": 16939,
+        "line": 16941,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302818,8 +302818,8 @@
       "source_location": {
         "heading": "SMPFS-314 — dev.session.restarting owner contract",
         "heading_level": 3,
-        "heading_line": 17127,
-        "line": 17129,
+        "heading_line": 17131,
+        "line": 17133,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302835,8 +302835,8 @@
       "source_location": {
         "heading": "SMPFS-315 — preview.session.started owner contract",
         "heading_level": 3,
-        "heading_line": 17320,
-        "line": 17322,
+        "heading_line": 17324,
+        "line": 17326,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302852,8 +302852,8 @@
       "source_location": {
         "heading": "SMPFS-316 — preview.session.refreshed owner contract",
         "heading_level": 3,
-        "heading_line": 17513,
-        "line": 17515,
+        "heading_line": 17517,
+        "line": 17519,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302869,8 +302869,8 @@
       "source_location": {
         "heading": "SMPFS-317 — preview.session.stopped owner contract",
         "heading_level": 3,
-        "heading_line": 17710,
-        "line": 17712,
+        "heading_line": 17714,
+        "line": 17716,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302886,8 +302886,8 @@
       "source_location": {
         "heading": "SMPFS-318 — catalog.install.started owner contract",
         "heading_level": 3,
-        "heading_line": 17902,
-        "line": 17904,
+        "heading_line": 17906,
+        "line": 17908,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302903,8 +302903,8 @@
       "source_location": {
         "heading": "SMPFS-319 — catalog.install.completed owner contract",
         "heading_level": 3,
-        "heading_line": 18040,
-        "line": 18042,
+        "heading_line": 18044,
+        "line": 18046,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302920,8 +302920,8 @@
       "source_location": {
         "heading": "SMPFS-320 — browser.context_shared deck-2 owner contract",
         "heading_level": 3,
-        "heading_line": 18179,
-        "line": 18181,
+        "heading_line": 18183,
+        "line": 18185,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302937,8 +302937,8 @@
       "source_location": {
         "heading": "SMPFS-321 — browser.context_share_revoked deck-2 owner contract",
         "heading_level": 3,
-        "heading_line": 18383,
-        "line": 18385,
+        "heading_line": 18387,
+        "line": 18389,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302954,8 +302954,8 @@
       "source_location": {
         "heading": "SMPFS-322 — catalog.update.started deck-2 owner contract",
         "heading_level": 3,
-        "heading_line": 18592,
-        "line": 18594,
+        "heading_line": 18596,
+        "line": 18598,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302971,8 +302971,8 @@
       "source_location": {
         "heading": "SMPFS-323 — catalog.update.completed deck-2 owner contract",
         "heading_level": 3,
-        "heading_line": 18648,
-        "line": 18650,
+        "heading_line": 18652,
+        "line": 18654,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -302988,8 +302988,8 @@
       "source_location": {
         "heading": "SMPFS-324 — catalog.remove.started deck-2 owner contract",
         "heading_level": 3,
-        "heading_line": 18704,
-        "line": 18706,
+        "heading_line": 18708,
+        "line": 18710,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -303005,8 +303005,8 @@
       "source_location": {
         "heading": "SMPFS-325 — catalog.remove.completed deck-2 owner contract",
         "heading_level": 3,
-        "heading_line": 18760,
-        "line": 18762,
+        "heading_line": 18764,
+        "line": 18766,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -303022,8 +303022,8 @@
       "source_location": {
         "heading": "SMPFS-326 — tool.custom_headless.skipped deck-2 owner contract",
         "heading_level": 3,
-        "heading_line": 18816,
-        "line": 18818,
+        "heading_line": 18820,
+        "line": 18822,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -303039,8 +303039,8 @@
       "source_location": {
         "heading": "SMPFS-328 - Browser command payload definitions",
         "heading_level": 3,
-        "heading_line": 14325,
-        "line": 14327,
+        "heading_line": 14329,
+        "line": 14331,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",
@@ -303056,8 +303056,8 @@
       "source_location": {
         "heading": "SMPFS-329 - Terminal, dev-session and catalog command payload definitions",
         "heading_level": 3,
-        "heading_line": 15456,
-        "line": 15458,
+        "heading_line": 15460,
+        "line": 15462,
         "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
       },
       "status": "accepted",

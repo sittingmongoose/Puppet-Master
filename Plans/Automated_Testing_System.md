@@ -5532,14 +5532,14 @@ depends_on:
 - SP-320
 unblocks: []
 acceptance_criteria:
-- python3 scripts/pm_coordination_events.py exits 0 with no failures, and python3 -m unittest tests.test_pm_coordination_events passes.
+- python3 scripts/pm_coordination_events.py exits 0 with no failures, and python3 -m unittest tests.test_pm_coordination_events tests.test_pm_coordination_browser_admission passes.
 - Each of the seven families has at least one positive payload case, one negative payload case that fails at its stated layer, a valid EventRecord of its own with occurred_at_join, payload_schema_id and identity_recipe negatives built on it, and one transition sequence of its own, and its ledger row names them.
 - Every transition sequence reproduces its stated results and its final agent, claim and operation state under the SP-320 admission order.
 - No coordination family is registered while its ledger row is prepared_not_admitted, and an admitted family's registry row equals its prepared row byte for byte in canonical JSON.
 - The thirteen native obligations stay NOT_RUN until executed natively, and no static result is reported as native proof, admission, readiness or a seal.
 validation_surfaces:
 - python3 scripts/pm_coordination_events.py
-- python3 -m unittest tests.test_pm_coordination_events
+- python3 -m unittest tests.test_pm_coordination_events tests.test_pm_coordination_browser_admission
 - Plans/coordination_event_contract_fixtures.json
 - Plans/coordination_event_admission.json
 risk_class: coordination_oracle_gap_or_false_native_claim

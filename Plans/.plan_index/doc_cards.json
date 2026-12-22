@@ -2491,7 +2491,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "80db0c0262caba9d3782cd5510d03d16a546b0ebf155309ce3529d5575dc3c36",
+      "sha256": "cf11e4d00d6f88bf017a09dbbe16125b8fdc6fc2f1889074a6d66a0c028552b8",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 213,
@@ -2667,7 +2667,7 @@
         "node Concepts/pm7-tools/verify/home_workspace_matrix.mjs",
         "node Concepts/pm7-tools/verify/smoke.mjs",
         "node tests/scheduling-verify.mjs",
-        "python3 -m unittest tests.test_pm_coordination_events",
+        "python3 -m unittest tests.test_pm_coordination_events tests.test_pm_coordination_browser_admission",
         "python3 scripts/pm-alert-event-contracts-check.py",
         "python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard",
         "python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name",
@@ -3212,7 +3212,7 @@
         "unverified_or_mispriced_backup_verification",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "88db7003c65091c79f9262a5bf02134cb683ccc4284da8e944f8642c27923edd",
+      "sha256": "5e66c16fb37b6e2754d1b163a5a38c33d68ee08ddf5bb3bdb439387409b42e0b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 36
@@ -4688,7 +4688,7 @@
         "view_state_command_inflation",
         "web_slash_family_drift"
       ],
-      "sha256": "b1b86c6e53230be7cfbde2e959e8f291f68e850afb8c47ac3cf278013b7c0458",
+      "sha256": "fb9187cbc89036cded2c37caeadad4d95d2a2299a3b9f1e40c638f0a473e667e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 108
@@ -6490,7 +6490,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+      "sha256": "a6f4875ac6c339b5d0dd464c27c086cd57e407187d74880d3489e731be435f5d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 778,
@@ -6720,7 +6720,7 @@
         "provider dispatch no-bypass and immutable-byte fixtures",
         "python3 -m json.tool Plans/event_record.schema.json",
         "python3 -m json.tool Plans/shared_runtime_contracts.schema.json",
-        "python3 -m unittest tests/test_shared_runtime_storage_contracts.py",
+        "python3 -m unittest tests/test_shared_runtime_storage_contracts.py tests/test_ds15_event_contract_oracles_1.py tests/test_ds15_event_contract_oracles_2.py tests/test_ds15_event_contract_oracles_3.py",
         "python3 Draft202012Validator check and representative sidecar instance suite",
         "python3 scripts/pm-alert-event-contracts-check.py",
         "python3 scripts/pm-audit-closure.py validate --audit-dir Plans/.audits/fable-20260706 --require-closure-matrix --require-effective-status",
@@ -6817,6 +6817,10 @@
         "tests/fixtures/pm7_shared/workspace_layout_event_fixtures.json",
         "tests/fixtures/setup_validation_history/controls.json",
         "tests/test_pm_browser_event_admission.py",
+        "tests/test_pm_browser_event_owner_text.py",
+        "tests/test_pm_browser_event_prepared.py",
+        "tests/test_pm_browser_event_preservation.py",
+        "tests/test_pm_browser_event_row_pins.py",
         "tests/test_pm_ui_command_response.py",
         "wrong Origin/CSRF/runtime id is rejected before initialize"
       ]
@@ -19982,7 +19986,7 @@
         "scripts/pm-new-contracts-verify.py",
         "scripts/pm_browser_program_semantics.py"
       ],
-      "line_count": 19568,
+      "line_count": 19572,
       "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
       "plan_unit_count": 199,
       "plan_unit_ids": [
@@ -20328,7 +20332,7 @@
         "workspace_tab_identity_drift",
         "worktree_owner_boundary_drift"
       ],
-      "sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+      "sha256": "b2d18cc408ab1562131622402f25f7193f6395b8add1e1d480584342bdc244f6",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 195,
@@ -20464,6 +20468,10 @@
         "scripts/pm_terminal_workgroup_compatibility.py",
         "scrollback is not model context",
         "tests/test_pm_browser_event_admission.py",
+        "tests/test_pm_browser_event_owner_text.py",
+        "tests/test_pm_browser_event_prepared.py",
+        "tests/test_pm_browser_event_preservation.py",
+        "tests/test_pm_browser_event_row_pins.py",
         "tests/test_pm_browser_program_semantics.py",
         "tests/test_pm_browser_result_binding.py",
         "tests/test_pm_browser_workspace_created.py",
@@ -22806,7 +22814,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+      "sha256": "bb62d499bc16777d168dd8ffb86cb5f172189fabf2326ae6993f98ef1d53dce1",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 785,
@@ -23303,6 +23311,10 @@
         "tests/fixtures/setup_validation_history/controls.json",
         "tests/fixtures/usage_gui/presentation/persistence_migration_matrix.json (static contract fixture only)",
         "tests/test_pm_browser_event_admission.py",
+        "tests/test_pm_browser_event_owner_text.py",
+        "tests/test_pm_browser_event_prepared.py",
+        "tests/test_pm_browser_event_preservation.py",
+        "tests/test_pm_browser_event_row_pins.py",
         "tests/test_pm_browser_workspace_created.py",
         "tests/test_pm_browser_workspace_reset.py",
         "tests/test_pm_onboarding_phases.py"
@@ -24223,7 +24235,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e",
+      "sha256": "f0946bb5c0ee2af775b89e350703b2e11a1993cd81da00996395bda468f52237",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -24722,7 +24734,7 @@
         "usage_workspace_state_orphan_or_preview_persistence",
         "vision_usage_attribution_gap"
       ],
-      "sha256": "bf8cb3f0a1e2fdf2306f99b4e5164396b5f6df024cccee1dd46e93ef0c92ffe8",
+      "sha256": "90f9d31b64619094ee03a958a98888cf3b05616c2c7e65f65e8df04bb4d5fcea",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 108
@@ -24814,7 +24826,11 @@
         "tests/fixtures/usage_gui/presentation/persistence_migration_matrix.json (static contract fixture only)",
         "tests/fixtures/usage_gui/presentation/room_disclosure_matrix.json (static contract fixture only)",
         "tests/fixtures/usage_gui/presentation/widget_content_tiers.json (static contract fixture only)",
-        "tests/test_pm_browser_event_admission.py"
+        "tests/test_pm_browser_event_admission.py",
+        "tests/test_pm_browser_event_owner_text.py",
+        "tests/test_pm_browser_event_prepared.py",
+        "tests/test_pm_browser_event_preservation.py",
+        "tests/test_pm_browser_event_row_pins.py"
       ]
     },
     {
@@ -25451,7 +25467,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-22T18:25:35Z",
+  "generated_at_utc": "2026-12-22T18:27:08Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

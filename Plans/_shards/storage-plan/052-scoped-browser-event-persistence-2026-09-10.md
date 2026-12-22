@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L21065-L21120
 
-Source SHA256: `08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0`
+Source SHA256: `bb62d499bc16777d168dd8ffb86cb5f172189fabf2326ae6993f98ef1d53dce1`
 
 ---
 
@@ -51,7 +51,7 @@ acceptance_criteria:
   - Unknown or unregistered families, schema/scope conflicts and malformed payloads remain quarantined without checkpoint advance; recovery replays retained facts and revalidates current scope, generations, leases and effects before new action.
   - The preparation landing leaves all forty preexisting registry rows byte-for-byte unchanged, including the separately approved compaction-completion family under SP-259. Each later Browser addition is one separate family landing after full contract, product and root-review gates, never an automatic promotion of the prepared set.
   - The complete global denominator remains UNKNOWN_OPEN; July currentness evidence and PNC-019/kernel receipts remain historical and are not resealed by preparation or later scoped admission.
-validation_surfaces: [python3 scripts/pm-browser-event-admission.py, Plans/browser_event_admission_fixtures.json, tests/test_pm_browser_event_admission.py, Plans/storage_value_registry.json]
+validation_surfaces: [python3 scripts/pm-browser-event-admission.py, Plans/browser_event_admission_fixtures.json, tests/test_pm_browser_event_admission.py, tests/test_pm_browser_event_prepared.py, tests/test_pm_browser_event_preservation.py, tests/test_pm_browser_event_row_pins.py, tests/test_pm_browser_event_owner_text.py, Plans/storage_value_registry.json]
 risk_class: browser_event_retention_anchor_or_physical_admission_escape
 reasoning_tier: high
 context_scope: scoped_browser_event_storage

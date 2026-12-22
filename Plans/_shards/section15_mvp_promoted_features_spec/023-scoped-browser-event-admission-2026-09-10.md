@@ -2,9 +2,9 @@
 
 Source: `Plans/Section15_MVP_Promoted_Features_Spec.md`
 
-Source lines: L12128-L12176
+Source lines: L12128-L12180
 
-Source SHA256: `ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba`
+Source SHA256: `b2d18cc408ab1562131622402f25f7193f6395b8add1e1d480584342bdc244f6`
 
 ---
 
@@ -43,6 +43,10 @@ validation_surfaces:
   - Plans/browser_event_admission_fixtures.json
   - Plans/section15_browser_program_contract_fixtures.json
   - tests/test_pm_browser_event_admission.py
+  - tests/test_pm_browser_event_prepared.py
+  - tests/test_pm_browser_event_preservation.py
+  - tests/test_pm_browser_event_row_pins.py
+  - tests/test_pm_browser_event_owner_text.py
   - tests/test_pm_browser_program_semantics.py
 risk_class: browser_event_scope_retention_replay_or_consumer_drift
 reasoning_tier: high

@@ -7242,7 +7242,7 @@ acceptance_criteria:
   - External adapters retain actual billable-session and explicit session-close receipts without treating event presence or success as provider settlement.
   - Requested/effective strategy, coverage, turns, bytes or token estimates are not proof of savings or benchmark comparability.
   - Replay cannot duplicate usage, restore a billable session, dispatch a program, or expose AuthBrowserSession, page bodies, credentials or capture content.
-validation_surfaces: [Plans/browser_event_admission_fixtures.json, python3 scripts/pm-browser-event-admission.py, tests/test_pm_browser_event_admission.py, future native Browser operational attribution and provider usage integration fixtures]
+validation_surfaces: [Plans/browser_event_admission_fixtures.json, python3 scripts/pm-browser-event-admission.py, tests/test_pm_browser_event_admission.py, tests/test_pm_browser_event_prepared.py, tests/test_pm_browser_event_preservation.py, tests/test_pm_browser_event_row_pins.py, tests/test_pm_browser_event_owner_text.py, future native Browser operational attribution and provider usage integration fixtures]
 risk_class: browser_operational_attribution_or_synthetic_usage
 reasoning_tier: high
 context_scope: browser_usage_consumer
