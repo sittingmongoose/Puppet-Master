@@ -942,7 +942,7 @@ const modeSpread = (img, rect) => {
 	{
 		const fill = fn('o55fsFill'), near = fn('o55fsFillNear'), rests = fn('o55fsFillRestsInView');
 		assert.match(fill, /const count = nodes\.filter\(n => n\.nodeType === 1\)\.length, span = typeof take === 'number' \? \{ from: 0, to: take \} : take \|\| \{ from: 0, to: count \};\n  const from = Math\.min\(span\.from, count\), whole = span\.to >= count;\n  const head = from \? \{ spacer: o55fsSpacer\(from\), nodes: o55fsTake\(nodes, from\) \} : null;\n  const shown = whole \? nodes\.splice\(0\) : o55fsTake\(nodes, span\.to - from\);\n  if \(head \|\| !whole\) p\.rest = \{ list, nodes, head \}; else o55fs\.pending\.delete\(id\);\n  list\.replaceChildren\(\.\.\.\(head \? \[head\.spacer\] : \[\]\), \.\.\.shown\);\n  list\.removeAttribute\(O55FS_ATTR\);\n  if \(whole\) o55fsOwnHeight\(list\);/, 'a jump\'s fill puts in only the rows down to the view\'s foot when the list has more (a number takes rows from the first; a planned jump also leaves out the rows above the view, behind one spacer), keeps both ends in page order on the pending entry, and keeps the list\'s estimated height until its last row is in (FO-265 (ii), C2)');
-		assert.match(fill, /if \(rest && rest\.list\.isConnected && sec && sec\.contains\(rest\.list\)\) \{\n    if \(take != null\) return false;\n    o55fs\.pending\.delete\(id\);\n    const head = rest\.head;\n    if \(head && head\.spacer\.isConnected\) head\.spacer\.replaceWith\(\.\.\.head\.nodes\); else if \(head\) rest\.list\.prepend\(\.\.\.head\.nodes\);\n    rest\.list\.append\(\.\.\.rest\.nodes\.splice\(0\)\);\n    o55fsOwnHeight\(rest\.list\);/, 'any later fill of that section puts the rows above back in the spacer\'s place and appends the rest in order, so the list ends as the full fill draws it; another jump\'s fill leaves it');
+		assert.match(fill, /if \(rest && rest\.list\.isConnected && sec && sec\.contains\(rest\.list\)\) \{\n    if \(take != null\) return false;\n    o55fs\.pending\.delete\(id\);\n    const head = rest\.head;\n    if \(head && head\.spacer\.isConnected\) head\.spacer\.replaceWith\(\.\.\.head\.nodes\); else if \(head\) rest\.list\.prepend\(\.\.\.head\.nodes\);\n    rest\.list\.append\(\.\.\.rest\.nodes\.splice\(0\)\);\n    if \(head\) o55fsOwnHeightLater\(rest\.list\); else o55fsOwnHeight\(rest\.list\);/, 'any later fill of that section puts the rows above back in the spacer\'s place and appends the rest in order, so the list ends as the full fill draws it; another jump\'s fill leaves it; behind a spacer it keeps its estimated height until the frame after, because a list that changes its own height turns off the browser\'s scroll anchoring for the rows in it');
 		assert.match(fill, /p\.rest = null;\n  const list = sec && sec\.querySelector/, 'a rest whose list a redraw replaced is dropped and the new shell is filled in full');
 		assert.match(near, /if \(!p \|\| \(part && p\.rest\) \|\| sec\.closest\('details:not\(\[open\]\)'\)\) continue;/, 'only the jump\'s fill skips a part-filled section; every other fill completes it');
 		assert.match(near, /near\.push\(\[sec\.dataset\.sectionId, part && box\.bottom > view\.bottom \? Math\.ceil\(\(view\.bottom - box\.top\) \/ o55fsRowH\(\)\) \+ 1 : null\]\);/, 'the jump cuts only a section that runs past the view\'s foot, at its estimated rows to the foot plus one');
@@ -1689,4 +1689,32 @@ const modeSpread = (img, rect) => {
 	assert.match(planned, /^if \(own && o55fsHoldAfterLayout\(own\)\) \{\n    o55fsScrollTops\.set\(sc, sc\.scrollTop\);\n    o55fsJumpFill\(sc\);\n    o55fsFillNearAfterFrame\(sc, own\);\n    return;\n  \}\n  $/, 'only a jump the page owns is planned, and the scroll position is read before its writes; every other jump keeps the in-view passes');
 	assert.match(code, /if \(!current\?\.consumed \|\| current\.sc !== target \|\| target !== root\.querySelector\('#settings-document'\)\) return;\n    if \(o55fsJumpMissed\(target\)\) \{ o55fsFillAndShowInView\(target\); o55fsRevealInView\(target\); \}\n    o55fsScrollTops\.set\(target, target\.scrollTop\);\n    o55fsHoldWheelJump\(current\);/, 'at the jump frame\'s layout an owned jump\'s view is checked, any miss is mended, and only then is the reading line held');
 	console.log('PASS FO-265 C2 jump plan: a jump the page owns makes every read before its first write, builds at most two rows above the view and enough to its foot, and is checked at its own layout before the hold');
+}
+{
+	const code = readFileSync(new URL('../../../onboarding/opus-5.5/src/settings/kit.d/46-first-screen.js', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+	const cut = (from, to = '\n}\n') => { const a = code.indexOf(from); assert.ok(a >= 0, `found: ${from}`); return code.slice(a, code.indexOf(to, a) + to.length); };
+	const src = [cut('const o55fsOwnHeight = ', '\n'), cut('const O55FS_TALL = ', '\n'), cut('function o55fsOwnHeights(', '\n'), cut('function o55fsOwnHeightLater('), cut('function o55fsFillThrough(', '\n'),
+		'return { later: o55fsOwnHeightLater, through: o55fsFillThrough };'].join('\n');
+	const frames = [], marked = new Set(), filled = [];
+	const list = () => {
+		const at = new Map([['style', 'min-height:700px']]);
+		const l = { style: { removeProperty: () => at.delete('style') }, tall: () => at.has('style'), getAttribute: (n) => at.get(n) || null,
+			setAttribute: (n, v) => { at.set(n, v); marked.add(l); }, removeAttribute: (n) => { at.delete(n); if (n !== 'style') marked.delete(l); } };
+		return l;
+	};
+	const frame = () => frames.splice(0).forEach((fn) => fn());
+	const api = new Function('root', 'requestAnimationFrame', 'o55fsFillTo', src)({ querySelectorAll: () => [...marked] }, (fn) => frames.push(fn), (id) => { filled.push(id); });
+	const a = list(); api.later(a);
+	assert.equal(a.tall(), true, 'the step that puts the rows back leaves the list\'s estimated height alone');
+	frame();
+	assert.equal(a.tall(), true, 'so does the frame that draws them, in which the browser\'s scroll anchoring holds the view');
+	frame();
+	assert.equal(a.tall(), false, 'the frame after gives the list its own height');
+	const b = list(); api.later(b); api.through('far');
+	assert.deepEqual([filled, b.tall()], [['far'], false], 'what reads a far section\'s position fills to it and gets every list\'s own height at once');
+	frame(); frame();
+	assert.equal(marked.size, 0, 'no list stays marked');
+	assert.match(code, /if \(s && o55fs\.pending\.has\(s\.dataset\.sectionId\)\) o55fsFillTo\(s\.dataset\.sectionId\);/, 'the observer\'s fill leaves the anchoring on');
+	assert.equal((code.match(/o55fsInteractive\(\)\) o55fsFillTo\(null\);/g) || []).length, 2, 'so do Select All, find and Tab');
+	console.log('PASS FO-265 C2 scroll anchoring: a list completed behind a spacer keeps its estimated height until the frame after, and code that reads positions gets its own height at once');
 }
