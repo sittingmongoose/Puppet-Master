@@ -3544,6 +3544,14 @@ canonical_text: >-
   sends the plan round again. Acceptance never requires a review that returns no findings, never
   proceeds on a review whose blocking findings were not repaired and re-reviewed, and never omits a
   remaining finding from the plan.
+
+  A small plan goes this way once. One planning agent writes all its topics in one conversation and
+  converts them itself. The deterministic checks run over the whole plan, one Auditor that wrote none
+  of it reads it, one repair round answers its blocking findings, and one re-review covers the affected
+  rows. That pass is the topic audit of PWIZ-006, the integration of PWIZ-007 and the final audit of
+  PWIZ-011 in one. The user gets the same questions and gives the same approvals. A plan is small while
+  it has at most ten PlanUnits and no contract whose PWIZ-111 referee has to be written as code; a program
+  counts both. A plan that grows past that goes on along the ordinary path with everything written so far.
 gui_related: false
 gui_classification_reason: Seal acceptance and review bounding are planning governance timing, not visual presentation.
 split_recommended: false
@@ -3556,6 +3564,7 @@ acceptance_criteria:
   - The affected-rows re-review covers the rows the repair changed and the rows it was supposed to change, and raises no new subject.
   - Every finding remaining after the affected-rows re-review appears on the plan as an open question carrying its severity and its citations.
   - A recorded open question does not block acceptance, and a later review may raise it to blocking, which returns the plan to the loop.
+  - A plan with ten PlanUnits and no referee written as code is written by one planning agent, read once by an Auditor that wrote none of it, repaired once and re-reviewed once. The eleventh PlanUnit, or a contract whose referee has to be code, puts it on the ordinary path and keeps what was written.
   - No acceptance waits for a review that returns no findings, and no acceptance proceeds on a review whose blocking findings were not repaired and re-reviewed.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks are created by this PlanUnit.
 validation_surfaces:

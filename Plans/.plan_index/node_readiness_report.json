@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3322,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-22T10:42:44Z",
+  "generated_at_utc": "2026-12-22T10:50:56Z",
   "gui_related_units": {
     "count": 3964,
     "units": [
@@ -32549,8 +32549,8 @@
         "source_location": {
           "heading": "PWIZ-029 - Files reached through another Puppet Master",
           "heading_level": 3,
-          "heading_line": 3632,
-          "line": 3634,
+          "heading_line": 3641,
+          "line": 3643,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32560,8 +32560,8 @@
         "source_location": {
           "heading": "PWIZ-035 - The Tour's Workspace Chapter Teaches Panels",
           "heading_level": 3,
-          "heading_line": 3737,
-          "line": 3739,
+          "heading_line": 3746,
+          "line": 3748,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32571,8 +32571,8 @@
         "source_location": {
           "heading": "PWIZ-036 - The Chat Port Keeps The Accepted Tour Until Its Redo",
           "heading_level": 3,
-          "heading_line": 3906,
-          "line": 3908,
+          "heading_line": 3915,
+          "line": 3917,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32582,8 +32582,8 @@
         "source_location": {
           "heading": "PWIZ-037 - Shared New Project re-entry presentation",
           "heading_level": 3,
-          "heading_line": 3974,
-          "line": 3976,
+          "heading_line": 3983,
+          "line": 3985,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32593,8 +32593,8 @@
         "source_location": {
           "heading": "PWIZ-038 - Wizard Status And Blocked Lifecycle",
           "heading_level": 3,
-          "heading_line": 4109,
-          "line": 4111,
+          "heading_line": 4118,
+          "line": 4120,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32604,8 +32604,8 @@
         "source_location": {
           "heading": "PWIZ-109 - Planning Wizard Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 4198,
-          "line": 4200,
+          "heading_line": 4207,
+          "line": 4209,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32615,8 +32615,8 @@
         "source_location": {
           "heading": "PWIZ-129 - Review Limits And The Order Of A Feature Review",
           "heading_level": 3,
-          "heading_line": 6477,
-          "line": 6479,
+          "heading_line": 6486,
+          "line": 6488,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -48065,7 +48065,7 @@
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "bd1d61651ecd4cdd6b92013a80cf7ea11719e321c18761d60ca30b0d9db66cfa",
+        "expected": "d82d1005723b0b0e01f4316871ef7da0a8687686ba0254d8cbfe4c843a9eadfc",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
@@ -48139,7 +48139,7 @@
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "10d4591e66fd307bef3eb2f418f6cb0210f554e44f016abadf40af70575feae6"
+        "recomputed_sha256": "bb87fef3d2c065692ab7685f622894857fd2a649d674eefa69e0f47aa42516e5"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

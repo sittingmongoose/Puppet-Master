@@ -17478,7 +17478,7 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6893,
+      "line_count": 6902,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 59,
       "plan_unit_ids": [
@@ -17575,7 +17575,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "bd1d61651ecd4cdd6b92013a80cf7ea11719e321c18761d60ca30b0d9db66cfa",
+      "sha256": "d82d1005723b0b0e01f4316871ef7da0a8687686ba0254d8cbfe4c843a9eadfc",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58,
@@ -25450,7 +25450,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-22T10:38:48Z",
+  "generated_at_utc": "2026-12-22T10:46:24Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
