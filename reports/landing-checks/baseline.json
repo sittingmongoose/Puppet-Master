@@ -12,10 +12,11 @@
   },
   {
    "check": "audit-governance",
-   "count": 8,
+   "count": 9,
    "error": "audit_closure_validator_error",
    "fingerprints": [
     "2cc9113ad4a1",
+    "35cd01d31e35",
     "360807e641b7",
     "66aa93dacaeb",
     "685ca2a29a55",
@@ -508,6 +509,16 @@
    "subcheck": "spec_lock"
   },
   {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
+   "path": "scripts/pm-shard-plans.py",
+   "subcheck": "spec_lock"
+  },
+  {
    "check": "run-gates",
    "count": 1,
    "error": "audit_closure_reopened_rows_present",
@@ -519,10 +530,11 @@
   },
   {
    "check": "run-gates",
-   "count": 8,
+   "count": 9,
    "error": "audit_closure_validator_error",
    "fingerprints": [
     "2cc9113ad4a1",
+    "35cd01d31e35",
     "360807e641b7",
     "66aa93dacaeb",
     "685ca2a29a55",
@@ -913,16 +925,26 @@
    ],
    "path": "Plans/Progression_Gates.md",
    "subcheck": "verify_spec_lock"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
+   "path": "scripts/pm-shard-plans.py",
+   "subcheck": "verify_spec_lock"
   }
  ],
  "checks": {
   "audit-governance": {
-   "failure_total": 940,
+   "failure_total": 942,
    "status": "fail",
    "subchecks": {
     "audit_closure": {
-     "reported": 9,
-     "sampled": 9
+     "reported": 10,
+     "sampled": 10
     },
     "evidence": {
      "exported": 447,
@@ -939,8 +961,8 @@
      "sampled": 100
     },
     "spec_lock": {
-     "reported": 4,
-     "sampled": 4
+     "reported": 5,
+     "sampled": 5
     }
    }
   },
@@ -955,12 +977,12 @@
    }
   },
   "run-gates": {
-   "failure_total": 940,
+   "failure_total": 942,
    "status": "fail",
    "subchecks": {
     "validate_audit_closure": {
-     "reported": 9,
-     "sampled": 9
+     "reported": 10,
+     "sampled": 10
     },
     "validate_evidence": {
      "exported": 447,
@@ -977,13 +999,13 @@
      "sampled": 50
     },
     "verify_spec_lock": {
-     "reported": 4,
-     "sampled": 4
+     "reported": 5,
+     "sampled": 5
     }
    }
   }
  },
- "commit": "39ac0baca86df010a10139fda1337d7f68147778",
+ "commit": "b7df1287d1562a584ac07f1cdd0dab200a2ece7d",
  "export_buckets": [
   {
    "check": "audit-governance",
@@ -2870,8 +2892,8 @@
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-12-22T18:29:12Z",
- "run_dir": "Plans/.plan_migration/pds-20261222-002-current-planunit-snapshot",
+ "recorded_at_utc": "2026-12-22T21:22:17Z",
+ "run_dir": "Plans/.plan_migration/pds-20261222-003-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
   "tests/agent_packet_restrictions"
