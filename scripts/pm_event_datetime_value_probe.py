@@ -29,7 +29,11 @@ that reaches it, so testing it once is a test of every context.
 from __future__ import annotations
 
 import calendar
+import copy
+import hashlib
+import itertools
 import json
+import pickle
 import re
 from urllib.parse import unquote, urlsplit
 
@@ -104,15 +108,20 @@ def _year_sweep_values():
     return tuple(dict.fromkeys(values))
 
 
+_SWEEPS = {}
+
+
 def year_sweep(cache):
     from pm_event_datetime import date_time
     key = ("year_sweep",)
     if key not in cache:
-        values = _year_sweep_values()
-        years = {int(v[:4]) for v in values}
-        if years != set(range(1970, 2101)) or any(date_time(v) != v for v in values):
-            raise ValueError("invalid year sweep")
-        cache[key] = values
+        if _year_sweep_values not in _SWEEPS:
+            values = _year_sweep_values()
+            years = {int(v[:4]) for v in values}
+            if years != set(range(1970, 2101)) or any(date_time(v) != v for v in values):
+                raise ValueError("invalid year sweep")
+            _SWEEPS[_year_sweep_values] = values
+        cache[key] = _SWEEPS[_year_sweep_values]
     return cache[key]
 
 
@@ -131,6 +140,112 @@ def timestamp_battery(root, cache):
                 raise ValueError("invalid timestamp battery sample")
         cache[key] = battery, digest(battery)
     return cache[key]
+
+
+_PROBED = {}
+
+
+def once_per_string(dialect):
+    from jsonschema import ValidationError, validators
+    from referencing.jsonschema import specification_with
+    remembering = validators.extend(dialect)
+    specification = specification_with(dialect.ID_OF(dialect.META_SCHEMA))
+    validate_reference = remembering._validate_reference
+    prepared, answers, targets = {}, {}, {}
+
+    def keywords_of(validator, schema):
+        return [(validator.VALIDATORS[keyword], value) for keyword, value in dialect._APPLICABLE_VALIDATORS(schema)
+                if keyword in validator.VALIDATORS]
+
+    def refusals(validator, keywords, instance, schema):
+        for check, value in keywords:
+            yield from check(validator, value, instance, schema) or ()
+
+    def place(self, schema, resolver):
+        scope = resolver or self._resolver
+        return id(schema), resolver is None, type(self.format_checker), scope._base_uri, scope._previous
+
+    def prepare(self, schema, resolver):
+        if resolver is None:
+            resolver = self._resolver.in_subresource(specification.create_resource(schema))
+        evolved = self.evolve(schema=schema, _resolver=resolver)
+        return evolved, keywords_of(evolved, schema)
+
+    def kept(key, answer):
+        complete = False
+        try:
+            for _ in answer:
+                yield "refused"
+            complete = True
+        finally:
+            if not complete:
+                answers.pop(key, None)
+
+    def descend_once(self, instance, schema, path=None, schema_path=None, resolver=None):
+        if schema is True:
+            return iter(())
+        if schema is False:
+            return iter((ValidationError("refused"),))
+        where = place(self, schema, resolver)
+        if where not in prepared:
+            prepared[where] = prepare(self, schema, resolver)
+        if type(instance) is not str:
+            return refusals(*prepared[where], instance, schema)
+        key = instance, where
+        if key not in answers:
+            source = kept(key, refusals(*prepared[where], instance, schema))
+            unread, _ = itertools.tee(source)
+            answers[key] = source, unread
+        source, unread = answers[key]
+        if source.gi_running:
+            return refusals(*prepared[where], instance, schema)
+        return map(ValidationError, copy.copy(unread))
+
+    def reference_once(self, ref, instance):
+        scope = self._resolver
+        key = ref, scope._base_uri, scope._previous
+        try:
+            if key not in targets:
+                targets[key] = scope.lookup(ref)
+        except Exception:
+            return validate_reference(self, ref, instance)
+        return self.descend(instance, targets[key].contents, resolver=targets[key].resolver)
+
+    def iter_errors(self, instance):
+        if self.schema is False:
+            return iter((ValidationError("refused"),))
+        return refusals(self, keywords_of(self, self.schema) if self.schema is not True else (), instance, self.schema)
+
+    remembering.descend, remembering._validate_reference = descend_once, reference_once
+    remembering.iter_errors = iter_errors
+    return remembering
+
+
+def exact_fingerprint(value):
+    return hashlib.sha256(pickle.dumps(value, 5)).digest()
+
+
+def probe_identity(row, document, root_pointer, resource, root, cache):
+    import pm_event_datetime_inventory as inv
+    try:
+        node = inv.at(document, row["pointer"])
+        contexts = _role_records(root, cache).get(inv.node_key(row), {}).get("sibling_contexts")
+        _, battery = timestamp_battery(root, cache)
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+        return None
+    return (row["path"], row["pointer"], root_pointer, battery, _year_sweep_values,
+            exact_fingerprint((resource, node, contexts)))
+
+
+def recalled_probe(identity, current_sources):
+    for requests, fingerprint, result in _PROBED.get(identity, ()):
+        try:
+            unchanged = exact_fingerprint(current_sources(requests)) == fingerprint
+        except (OSError, ValueError, KeyError, IndexError, TypeError):
+            continue
+        if unchanged:
+            return pickle.loads(result)
+    return None
 
 
 def wildcard_probe(row, document, root, cache):
@@ -153,10 +268,23 @@ def wildcard_probe(row, document, root, cache):
     # A node inside one, whose recorded resource is the whole (non-schema) file, takes the innermost such
     # resource as its root: that is its base URI (JSON Schema 2020-12 Core 8.2.1), and the probe neither
     # registers nor walks the rest of a large bank file for it.
-    embedded = inv.embedded_resources(document)
+    embedded = inv.embedded_once(document, cache)
     root_pointer = row["resource_pointer"] or max(
         (p for p in embedded.values() if p and (row["pointer"] + "/").startswith(p + "/")), key=len, default="")
     resource = inv.at(document, root_pointer)
+    requests = []
+
+    def current_sources(asked):
+        return resource, [
+            (embedded.get(requested), inv._source_document(root, {"path": path, "origin": "json"}, cache)
+             if pointer is None else inv.at(document, pointer))
+            for requested, path, pointer in asked]
+
+    identity = probe_identity(row, document, root_pointer, resource, root, cache)
+    recalled = recalled_probe(identity, current_sources)
+    if recalled is not None:
+        cache[key] = recalled
+        return recalled
     base = _dialect_validator(resource)
     spec = specification_with(base.META_SCHEMA["$id"])
     bank, locations, sources, references = {}, {}, {}, {}
@@ -193,6 +321,7 @@ def wildcard_probe(row, document, root, cache):
         # This callback constructs the offline bank. It is never installed in
         # the validator that executes the battery.
         if embedded.get(requested) is not None:
+            requests.append((requested, row["path"], embedded[requested]))
             register(row["path"], embedded[requested], inv.at(document, embedded[requested]), (requested,))
             return bank[requested]
         path = unquote(urlsplit(requested).path).lstrip("/")
@@ -200,6 +329,7 @@ def wildcard_probe(row, document, root, cache):
             raise ValueError("source reference is not an offline Plans resource: " + requested)
         target = {"path": path, "origin": "json"}
         value = inv._source_document(root, target, cache)
+        requests.append((requested, path, None))
         register(path, "", value, (requested,))
         return bank[requested]
 
@@ -236,6 +366,14 @@ def wildcard_probe(row, document, root, cache):
     static = dialects == {CREDIT_DIALECT.rstrip("#")} and not dynamic
     selector = {"$schema": base.META_SCHEMA["$id"], "$ref": uri + "#" + relative}
     selected, registry = _closed_datetime_graph(selector, Registry().with_resources(bank.items()))
+    remembering = {}
+
+    def dialect_once(chosen):
+        if chosen not in remembering:
+            remembering[chosen] = once_per_string(chosen)
+        return remembering[chosen]
+
+    selected = dialect_once(selected)
     validator = selected(selector, registry=registry, format_checker=format_checker())
     # Discovery above intentionally preloads *all* subresources. Value paths are
     # narrower: follow same-instance applicators, then the actual value selector
@@ -358,6 +496,7 @@ def wildcard_probe(row, document, root, cache):
     # reached as a value node for another field.
     timestamp_only, deciding = [], []
     for (path, pointer), (node, resolver, dialect) in sorted(positive.nodes.items(), key=lambda i: i[0]):
+        dialect = dialect_once(dialect)
         check = dialect(node, registry=registry, format_checker=format_checker(),
                         _resolver=registry.resolver(resolver._base_uri))
         accepts_timestamp = any(check.is_valid(s["value"]) for s in battery["samples"])
@@ -383,6 +522,9 @@ def wildcard_probe(row, document, root, cache):
                 "role_authority": authority, "timestamp_only_nodes": timestamp_only,
                 "deciding_nodes": deciding, "automatic_credit": automatic}
     cache[key] = evidence, citations
+    if identity is not None:
+        _PROBED.setdefault(identity, []).append((tuple(requests), exact_fingerprint(current_sources(requests)),
+                                                 pickle.dumps((evidence, citations), 5)))
     return cache[key]
 
 

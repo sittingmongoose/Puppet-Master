@@ -122,14 +122,23 @@ class Context:
     def close(self):
         self._temp.cleanup()
 
-    def inventory(self):
+    def directory_for_copies(self):
+        directory = Path(self._temp.name) / "copies"
+        directory.mkdir(exist_ok=True)
+        return str(directory)
+
+    def _committed_inventory(self):
         if "inventory" not in self.cache:
             _, inv, _, _ = _mods()
             self.cache["inventory"] = json.loads((self.root / inv.INVENTORY).read_text())
-        return copy.deepcopy(self.cache["inventory"])
+        return self.cache["inventory"]
+
+    def inventory(self):
+        return copy.deepcopy(self._committed_inventory())
 
     def row(self, path, pointer):
-        return next(r for r in self.inventory()["nodes"] if r["path"] == path and r["pointer"] == pointer)
+        return copy.deepcopy(next(r for r in self._committed_inventory()["nodes"]
+                                  if r["path"] == path and r["pointer"] == pointer))
 
     def scratch(self, copies=(), exclusions=()):
         """A fresh scratch root with Plans/, scripts/, the listed repository files and exclusions."""
@@ -922,13 +931,11 @@ def _sel_invalid_inventory(context):
     root = context.scratch()
     write(root, inv.INVENTORY, {"schema_id": "wrong"})
     saved = inv.ROOT
-    inv.resource_selections.cache_clear()
     try:
         inv.ROOT = root
         reason = _admission_reason(inv.resource_selections)
     finally:
         inv.ROOT = saved
-        inv.resource_selections.cache_clear()
     return (reason or "").startswith("datetime_inventory_invalid: ") and "inventory_schema" in reason
 
 
@@ -2553,14 +2560,15 @@ def _kept_roles_sweep(context):
     dt = _mods()[0]
     sweep = probe.year_sweep({})
     kept = [r for r in context.inventory()["nodes"] if r["classification"] == "wildcard_non_timestamp_role"]
+    documents = {}
     for row in kept:
-        document = inv._source_document(context.root, row, {})
+        document = inv._source_document(context.root, row, documents)
         resource = inv.at(document, row["resource_pointer"])
         uri = resource.get("$id") or "https://puppetmaster.local/" + row["path"]
         selector = {"$schema": D202012, "$ref": uri + "#" + row["pointer"][len(row["resource_pointer"]):]}
         registry = Registry().with_resource(uri, Resource.from_contents(resource, default_specification=DRAFT202012))
         cls, registry = dt._closed_datetime_graph(selector, registry)
-        validator = cls(selector, registry=registry, format_checker=dt.format_checker())
+        validator = probe.once_per_string(cls)(selector, registry=registry, format_checker=dt.format_checker())
         if any(validator.is_valid({field: v}) for field in row["fields"] for v in sweep):
             return False
     records = [r for r in _role_rows(context)
@@ -4147,11 +4155,9 @@ def _node_controls(context):
     return context.cache["node_controls"]
 
 
-def _node_pinned_resources(context, source, embedded):
+def _node_pinned_resources(context, refs, embedded):
     from referencing import Resource
     from referencing.jsonschema import DRAFT202012
-    _, inv, _, _ = _mods()
-    refs = {node["$ref"] for _, node in inv.walk(source) if isinstance(node.get("$ref"), str)}
     pinned = []
     for path in NODE_PINNED_RESOURCES:
         if not (context.root / path).is_file():
@@ -4163,6 +4169,26 @@ def _node_pinned_resources(context, source, embedded):
         if any(ref == identity or ref.startswith(identity + "#") for ref in refs):
             pinned.append((identity, Resource.from_contents(document, default_specification=DRAFT202012)))
     return pinned
+
+
+def _node_preloads(context, source):
+    from referencing import Registry, Resource
+    from referencing.jsonschema import DRAFT202012
+    _, inv, _, _ = _mods()
+    kept = context.cache.setdefault("node_preloads", {})
+    if id(source) not in kept:
+        embedded = inv.embedded_resources(source)
+        nodes = [node for _, node in inv.walk(source)]
+        refs = {node["$ref"] for node in nodes if isinstance(node.get("$ref"), str)}
+        registry = Registry().with_resources(
+            (identity, Resource.from_contents(inv.at(source, pointer), default_specification=DRAFT202012))
+            for identity, pointer in embedded.items()).crawl()
+        for identity, pinned in _node_pinned_resources(context, refs, embedded):
+            registry = registry.with_resource(identity, pinned).crawl()
+        ambiguous = {node["$id"] for node in nodes if isinstance(node.get("$id"), str) and node["$id"] not in embedded}
+        kept[id(source)] = source, registry, ambiguous
+    _, registry, ambiguous = kept[id(source)]
+    return registry, ambiguous
 
 
 def _node_validator(context, row):
@@ -4186,21 +4212,14 @@ def _node_validator(context, row):
         # the selected resource after bind_nested_resource verifies it.
         preload_source = (resource if row["path"] == "Plans/dch_retained_recipes.json" and
                           row["resource_pointer"] else document)
-        embedded = inv.embedded_resources(preload_source)
+        registry, ambiguous = _node_preloads(context, preload_source)
         # Keep the original owner's already-crawled bindings. Some admitted
         # owner schemas inline the same EventRecord in several positions.
         original = Registry().with_resource(
             uri, Resource.from_contents(resource, default_specification=DRAFT202012)).crawl()
-        registry = Registry().with_resources(
-            (identity, Resource.from_contents(inv.at(preload_source, pointer), default_specification=DRAFT202012))
-            for identity, pointer in embedded.items()).crawl()
-        for identity, pinned in _node_pinned_resources(context, preload_source, embedded):
-            registry = registry.with_resource(identity, pinned).crawl()
         # Only additional preloads need the unique-ID rule. A unique ancestor
         # can expose an ambiguous nested ID through an absolute or relative
         # alias; neither alias may introduce a new binding.
-        ambiguous = {node["$id"] for _, node in inv.walk(preload_source)
-                     if isinstance(node.get("$id"), str) and node["$id"] not in embedded}
         for identity, loaded in list(registry.items()):
             if (identity not in original and isinstance(loaded.contents, dict) and
                     loaded.contents.get("$id") in ambiguous):
@@ -5166,7 +5185,6 @@ def _nested_fixture(context):
     local.cache["node_controls"] = (fixture["objects"],
         {(r["path"], r["origin"], r["pointer"]): r["control"] for r in fixture["controls"]}, fixture["controls"])
     saved, validate = inv.ROOT, inv.validate_inventory
-    inv.resource_selections.cache_clear()
     try:
         inv.ROOT = root
         # validate_inventory's default root is bound at import, so route the
@@ -5175,7 +5193,6 @@ def _nested_fixture(context):
         yield local, rows, document, fixture
     finally:
         inv.ROOT, inv.validate_inventory = saved, validate
-        inv.resource_selections.cache_clear()
         local.close()
 
 

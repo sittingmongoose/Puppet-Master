@@ -11,6 +11,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import marshal
 import os
 from pathlib import Path
 import posixpath
@@ -31,20 +32,45 @@ FIELDS = frozenset(("observed_at_utc", "persisted_at_utc"))
 SOURCE_FIELDS = {"EventRecord": ("occurred_at_utc",)}
 
 
+_CANONICAL = json.JSONEncoder(sort_keys=True, ensure_ascii=True, separators=(",", ":"))
+_CONTENT_EDITION = 2
+_SHARING_EDITION = 4
+_DIGESTS = {}
+_VERIFIED_RESOURCES = set()
+
+
 def digest(value):
     """Checker-only structural fingerprint; never a product hash or raw pin."""
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
-                                    separators=(",", ":")).encode()).hexdigest()
+    try:
+        content = hashlib.blake2b(marshal.dumps(value, _CONTENT_EDITION)).digest()
+    except ValueError:
+        return canonical_digest(value)
+    if content not in _DIGESTS:
+        _DIGESTS[content] = canonical_digest(value)
+    return _DIGESTS[content]
+
+
+def shared_content(values):
+    try:
+        return hashlib.blake2b(marshal.dumps(values, _SHARING_EDITION)).digest()
+    except ValueError:
+        return None
+
+
+def canonical_digest(value):
+    return hashlib.sha256(_CANONICAL.encode(value).encode()).hexdigest()
 
 
 def walk(value, pointer=""):
     if isinstance(value, dict):
         yield pointer, value
         for key, child in value.items():
-            yield from walk(child, pointer + "/" + str(key).replace("~", "~0").replace("/", "~1"))
+            if isinstance(child, (dict, list)):
+                yield from walk(child, pointer + "/" + str(key).replace("~", "~0").replace("/", "~1"))
     elif isinstance(value, list):
         for index, child in enumerate(value):
-            yield from walk(child, pointer + "/" + str(index))
+            if isinstance(child, (dict, list)):
+                yield from walk(child, pointer + "/" + str(index))
 
 
 def at(value, pointer):
@@ -478,6 +504,9 @@ def ignored_audit_files(root, files):
 
 
 def _unique_object(pairs):
+    result = dict(pairs)
+    if len(result) == len(pairs):
+        return result
     result = {}
     for key, value in pairs:
         if key in result:
@@ -581,15 +610,22 @@ def _json_layers(text):
         current = decoded
 
 
+def escapes_can_spell_a_name(text):
+    return "u00" in text and any("u00" + digit in text for digit in "34567")
+
+
 def mentions_field(body):
     # Every escape layer, so names spelled only through escapes are seen too.
+    if not escapes_can_spell_a_name(body):
+        return any(field in body for field in FIELDS)
     return any(field in layer for layer in _json_layers(body) for field in FIELDS)
 
 
 def schema_candidate(body):
     """Wildcard declarations can name these fields without spelling them."""
+    layers = _json_layers(body) if escapes_can_spell_a_name(body) else (body,)
     return any(any(field in layer for field in FIELDS) or "patternProperties" in layer or "propertyNames" in layer
-               for layer in _json_layers(body))
+               for layer in layers)
 
 
 # Each declaring keyword and the JSON type it must have to be read (T164's class).
@@ -705,6 +741,13 @@ def _markdown_blocks(text):
             yield "supplementary:" + str(line), body
 
 
+def blocks_once(text, blocks):
+    content = hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
+    if content not in blocks:
+        blocks[content] = tuple(_markdown_blocks(text))
+    return blocks[content]
+
+
 def _files(plans):
     """Every regular file, any suffix/case; follow file and directory symlinks.
 
@@ -724,7 +767,13 @@ def _files(plans):
     yield from visit(plans, set())
 
 
-def _exclusion_schema_paths(root, files):
+def without_unnaming_escapes(data):
+    if any(("u00" + digit).encode() in data for digit in "24567"):
+        return data
+    return data.replace(b"\\u", b"")
+
+
+def _exclusion_schema_paths(root, files, blocks=None):
     """An exclusion cannot hide a schema root or a referenced resource.
 
     Read references independently of timestamp candidate detection: even a
@@ -733,11 +782,13 @@ def _exclusion_schema_paths(root, files):
     from urllib.parse import urljoin, urldefrag, urlsplit, unquote
     import posixpath
     loadable, identities, references = set(), {}, []
+    blocks = {} if blocks is None else blocks
     for file in files:
         path = file.relative_to(root).as_posix()
         data = file.read_bytes()
-        if not any(token in data for token in (b"$schema", b"$id", b"$ref", b"$dynamicRef",
-                                               b"$recursiveRef", b"\\u", b"\x00")):
+        naming = without_unnaming_escapes(data)
+        if not any(token in naming for token in (b"$schema", b"$id", b"$ref", b"$dynamicRef",
+                                                 b"$recursiveRef", b"\\u", b"\x00")):
             continue
         text = text_of(data)
         if text is None:
@@ -748,7 +799,7 @@ def _exclusion_schema_paths(root, files):
             if file.suffix.lower() not in (".md", ".mdx"):
                 continue
             documents = []
-            for _, body in _markdown_blocks(text):
+            for _, body in blocks_once(text, blocks):
                 try:
                     documents.extend(decoded_documents(body))
                 except ValueError:
@@ -767,10 +818,12 @@ def _exclusion_schema_paths(root, files):
                             references.append((path, urldefrag(urljoin(
                                 "https://pm-inventory.invalid/" + path, value[key]))[0]))
                     for child in value.values():
-                        visit(child, base)
+                        if isinstance(child, (dict, list)):
+                            visit(child, base)
                 elif isinstance(value, list):
                     for child in value:
-                        visit(child, base)
+                        if isinstance(child, (dict, list)):
+                            visit(child, base)
             visit(document, "https://pm-inventory.invalid/" + path)
     for source, uri in references:
         loadable.update(p for p in identities.get(uri, ()) if p != source)
@@ -807,14 +860,14 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
     # coverage of every Markdown document the scan has looked at.
     snapshot_lines, md_coverage = [], {}
     plan_docs, shard_dirs, ignored_audits, owner_judged = {}, {}, None, Counter()
-    inventory_exclusion = None
+    inventory_exclusion, blocks = None, {}
     try:
         files = list(_files(root / "Plans"))
         exclusions = json.loads((root / EXCLUSIONS).read_text())
         excluded = {(r["path"], r["origin"]): r for r in exclusions}
         if len(excluded) != len(exclusions):
             raise ValueError("duplicate scan exclusion")
-        schema_paths = _exclusion_schema_paths(root, files)
+        schema_paths = _exclusion_schema_paths(root, files, blocks)
         for r in exclusions:
             if not all(isinstance(r.get(k), str) and r[k].strip() for k in
                        ("path", "origin", "sha256", "reason", "citation")):
@@ -855,7 +908,7 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
     def inspect(value, path, origin, depth=0, excludable=True):
         key = (path, origin)
         if excludable:
-            pin = hashlib.sha256(json.dumps(value).encode()).hexdigest()
+            pin = hashlib.sha256(json.dumps(value).encode()).hexdigest() if key in excluded else None
             if key in excluded and excluded[key]["sha256"] == pin:
                 used.add(key)
                 return 0
@@ -985,7 +1038,7 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
                 except ValueError:
                     if file.suffix.lower() in (".md", ".mdx"):
                         fences = plan_unit_fences(file, plan_docs, root)
-                        for origin, body in _markdown_blocks(text):
+                        for origin, body in blocks_once(text, blocks):
                             container(path, origin, body, fences)
                     elif schema_candidate(text):
                         unsupported(path, "file", text, "unreadable_mentioning_container")
@@ -1061,6 +1114,13 @@ def embedded_resources(document):
     return {uri: pointer for uri, pointer in unique.items() if uri not in duplicated}
 
 
+def embedded_once(document, cache):
+    key = ("embedded_resources", id(document))
+    if key not in cache:
+        cache[key] = document, embedded_resources(document)
+    return cache[key][1]
+
+
 def _constraint_sources(root, row, document, pointer, cache, seen=None):
     """Exact value constraints, following only offline schema refs/combinators.
 
@@ -1085,7 +1145,7 @@ def _constraint_sources(root, row, document, pointer, cache, seen=None):
         if uri and uri != at(document, row["resource_pointer"]).get("$id"):
             # A reference may name a resource embedded in this same scanned file by its $id, resolved
             # against the current resource's base URI (JSON Schema 2020-12 Core 8.2.1, 8.2.3.1).
-            embedded = embedded_resources(document).get(urljoin(at(document, row["resource_pointer"]).get("$id") or "", uri))
+            embedded = embedded_once(document, cache).get(urljoin(at(document, row["resource_pointer"]).get("$id") or "", uri))
             path = row["path"] if embedded is not None else unquote(urlsplit(uri).path).lstrip("/")
             if not path.startswith("Plans/") or ".." in path.split("/"):
                 raise ValueError("owner evidence reference is not an offline Plans resource")
@@ -1471,9 +1531,14 @@ class StorageSelection:
     def verify_resources(self):
         # Check complete resources, including a classified target replaced by
         # a fresh empty object which no longer declares either field.
+        content = shared_content(tuple(self.resources.values()))
+        if content in _VERIFIED_RESOURCES:
+            return
         for schema, fingerprint in self.resources.values():
             if digest(schema) != fingerprint:
                 raise DatetimeAdmissionError("datetime_schema_changed_after_admission")
+        if content is not None:
+            _VERIFIED_RESOURCES.add(content)
 
     def install(self, schema, *, resource_root=True):
         if not isinstance(schema, dict):
