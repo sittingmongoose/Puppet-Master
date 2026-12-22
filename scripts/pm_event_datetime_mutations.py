@@ -1159,22 +1159,23 @@ def _failed_in_copies(witnesses, context, workers):
     return []
 
 
-def _outcome_alone(witness):
+def _outcome_alone(witness, time_limit):
     import pm_event_datetime_selfcheck as selfcheck
     context = selfcheck.Context()
     try:
-        return run_witness(witness, context)
+        with _time_limit(time_limit):
+            return run_witness(witness, context)
     finally:
         context.close()
 
 
-def _require_the_change_to_blame(witness, unchanged_program):
+def _require_the_change_to_blame(witness, unchanged_program, time_limit):
     with unchanged_program():
-        outcome = _outcome_alone(witness)
+        outcome = _outcome_alone(witness, time_limit)
     if outcome is not True:
         raise ValueError("%s does not pass on the unchanged program either: %s" % (witness, outcome))
     sys.modules["pm_event_datetime_inventory"].resource_selections.forget_failure()
-    if _outcome_alone(witness) is True:
+    if _outcome_alone(witness, time_limit) is True:
         raise ValueError("%s failed once and passed when it was repeated" % witness)
 
 
@@ -1188,10 +1189,11 @@ def run_mutant(target, build, sources, witnesses, *, time_limit=180):
     try:
         for witness in witnesses:
             _family(witness)
-        with installed(target, code, sources) as unchanged_program, _time_limit(time_limit):
-            failed = _failed_witnesses(witnesses)
+        with installed(target, code, sources) as unchanged_program:
+            with _time_limit(time_limit):
+                failed = _failed_witnesses(witnesses)
             for witness in failed:
-                _require_the_change_to_blame(witness, unchanged_program)
+                _require_the_change_to_blame(witness, unchanged_program, time_limit)
     except (Exception, MutantTimeout) as error:  # noqa: BLE001
         return {"result": "runner_exception", "error": type(error).__name__ + ": " + str(error)[:200]}
     return {"result": "caught" if failed else "survives", "failed": failed,

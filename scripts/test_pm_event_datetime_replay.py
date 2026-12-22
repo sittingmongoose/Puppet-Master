@@ -737,12 +737,12 @@ class SharedWitnesses(unittest.TestCase):
 class OnlyTheChangeIsBlamed(unittest.TestCase):
     scan, battery = "check:datetime_unit_scan_finds_declaration", "check:datetime_unit_battery_committed"
 
-    def judged(self, witness, target="pm_event_datetime_value_probe", old="", new=""):
+    def judged(self, witness, target="pm_event_datetime_value_probe", old="", new="", time_limit=180):
         sources = replay._sources()
         text, file = sources[target]
         self.assertTrue(not old or text.count(old) == 1)
         result = replay.run_mutant(target, lambda: compile(text.replace(old, new) if old else text, file, "exec"),
-                                   sources, [witness])
+                                   sources, [witness], time_limit=time_limit)
         result.pop("seconds", None)
         return result
 
@@ -763,6 +763,31 @@ class OnlyTheChangeIsBlamed(unittest.TestCase):
         self.assertEqual(ran, [changed, (True, []), changed])
         self.assertIs(sys.modules["pm_event_datetime_inventory"], inventory)
         self.assertEqual(checks.CODE, {})
+
+    def test_each_run_of_a_failed_witness_has_the_whole_time_limit(self):
+        left = []
+
+        def uses_almost_all_of_it(context):
+            left.append(signal.getitimer(signal.ITIMER_REAL)[0])
+            signal.alarm(30)
+            return sys.modules["pm_event_datetime_inventory"] is inventory
+        with patch.dict(checks.CHECKS, {"slow": uses_almost_all_of_it}):
+            self.assertEqual(self.judged("check:slow"), {"result": "caught", "failed": ["check:slow"]})
+        self.assertEqual([seconds > 60 for seconds in left], [True, True, True])
+
+    def test_a_repeat_that_never_ends_is_stopped(self):
+        ran = []
+
+        def hangs_when_repeated(context):
+            unchanged = sys.modules["pm_event_datetime_inventory"] is inventory
+            ran.append(unchanged)
+            if len(ran) == 3:
+                signal.pause()
+            return unchanged
+        with patch.dict(checks.CHECKS, {"hangs": hangs_when_repeated}):
+            self.assertEqual(self.judged("check:hangs", time_limit=2), {
+                "result": "runner_exception", "error": "MutantTimeout: mutation run exceeded 2 s"})
+        self.assertEqual(ran, [False, True, False])
 
     def test_a_full_disk_is_no_catch(self):
         def full(context, *copies, **options):
@@ -801,3 +826,48 @@ class OnlyTheChangeIsBlamed(unittest.TestCase):
                 with patch.dict(checks.CHECKS, {"selects": selects}):
                     self.assertEqual(self.judged("check:selects"), self.unproven("check:selects", expected) if expected
                                      else {"result": "caught", "failed": ["check:selects"]})
+
+
+class FoldersThatStay(unittest.TestCase):
+    def setUp(self):
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.dict(os.environ, TMPDIR=folder))
+        self.enterContext(patch.object(tempfile, "tempdir", folder))
+        remove = checks.shutil.rmtree
+
+        def refuses_busy(path, *args, **options):
+            if any(Path(path).rglob("busy")):
+                raise OSError(errno.EBUSY, os.strerror(errno.EBUSY), str(path))
+            return remove(path, *args, **options)
+        self.enterContext(patch.object(checks.shutil, "rmtree", refuses_busy))
+        self.enterContext(patch.dict(checks.CHECKS, {"busy": self.leaves_a_busy_folder, "free": self.leaves_a_folder},
+                                     clear=True))
+
+    def leaves_a_folder(self, context):
+        return context.scratch().is_dir()
+
+    def leaves_a_busy_folder(self, context):
+        (context.scratch() / "busy").touch()
+        return self.leaves_a_folder(context)
+
+    def test_the_other_checks_are_still_judged(self):
+        with self.assertWarnsRegex(UserWarning, r"self-check busy was not judged: could not remove \S+/root1 \(OSError\)$"):
+            self.assertEqual(checks.run_all(), {"busy": False, "free": True})
+
+    def test_the_folder_ends_the_run_of_a_change(self):
+        sources = replay._sources()
+        text, file = sources["pm_event_datetime"]
+        for witness, expected in (("check:busy", "runner_exception"), ("check:free", "survives")):
+            with self.subTest(witness=witness):
+                result = replay.run_mutant("pm_event_datetime", lambda: compile(text, file, "exec"), sources, [witness])
+                self.assertEqual(result["result"], expected)
+                self.assertEqual("self-check busy was not judged" in result.get("error", ""), witness == "check:busy")
+
+    def test_a_time_out_is_not_hidden_by_the_folder(self):
+        def expires(context):
+            self.leaves_a_busy_folder(context)
+            raise replay.MutantTimeout("expired")
+        context = checks.Context()
+        with patch.dict(checks.CHECKS, {"expires": expires}), self.assertRaises(replay.MutantTimeout):
+            checks.run_check("expires", context)
+        context.close()

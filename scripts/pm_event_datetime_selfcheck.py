@@ -29,6 +29,7 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
+import warnings
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKS = {}
@@ -111,6 +112,10 @@ def _chain(error):
     return seen
 
 
+class CheckNotJudged(Exception):
+    pass
+
+
 class Context:
     """Per-run state: the repository root, scratch roots and caches."""
 
@@ -118,10 +123,15 @@ class Context:
         self.root = Path(root)
         self._temp = tempfile.TemporaryDirectory(prefix="pm-datetime-selfcheck-")
         self._count = 0
+        self._reported_folders = []
         self.cache = {}
 
     def close(self):
-        self._temp.cleanup()
+        try:
+            self._temp.cleanup()
+        except OSError:
+            if not self._reported_folders:
+                raise
 
     def directory_for_copies(self):
         directory = Path(self._temp.name) / "copies"
@@ -146,14 +156,18 @@ class Context:
 
     @contextlib.contextmanager
     def check_files(self):
-        start = self._count
+        start, kept = self._count, []
         try:
-            yield
+            yield kept
         finally:
             for index in range(start + 1, self._count + 1):
                 path = self._scratch_path(index)
-                if path.exists():
-                    shutil.rmtree(path)
+                try:
+                    if path.exists():
+                        shutil.rmtree(path)
+                except OSError as error:
+                    kept.append("%s (%s)" % (path, type(error).__name__))
+            self._reported_folders += kept
 
     def scratch(self, copies=(), exclusions=()):
         """A fresh scratch root with Plans/, scripts/, the listed repository files and exclusions."""
@@ -183,11 +197,14 @@ def write(root, path, data):
 
 
 def run_check(name, context):
-    with context.check_files():
+    with context.check_files() as kept:
         try:
-            return CHECKS[name](context) is True
+            outcome = CHECKS[name](context) is True
         except Exception as error:
-            return "exception:" + type(error).__name__
+            outcome = "exception:" + type(error).__name__
+    if kept:
+        raise CheckNotJudged("self-check %s was not judged: could not remove %s" % (name, ", ".join(kept)))
+    return outcome
 
 
 def run_all(root=ROOT, *, names=None, progress=None):
@@ -198,7 +215,11 @@ def run_all(root=ROOT, *, names=None, progress=None):
         for index, name in enumerate(selected, 1):
             if progress:
                 progress(index, len(selected), name)
-            results[name] = run_check(name, context) is True
+            try:
+                results[name] = run_check(name, context) is True
+            except CheckNotJudged as error:
+                results[name] = False
+                warnings.warn(str(error))
         return results
     finally:
         context.close()
