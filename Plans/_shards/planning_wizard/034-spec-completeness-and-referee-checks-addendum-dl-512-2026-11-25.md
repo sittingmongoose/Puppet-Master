@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L5013-L5333
+Source lines: L5016-L5339
 
-Source SHA256: `d82d1005723b0b0e01f4316871ef7da0a8687686ba0254d8cbfe4c843a9eadfc`
+Source SHA256: `e081c3e5a8898d36274a017eb4e4a2ce386e5e9724816486052c641dc1ae37b1`
 
 ---
 
@@ -36,13 +36,15 @@ canonical_text: >-
   state and effects are read, written by the planning agent), or without an observation surface for a state or
   effect assertion its owner text states; an edge the plan leaves open, which is an input whose empty, missing or
   repeated value has no stated meaning at one of its ways in, or, for anything people can take, book, order, send or
-  store, no statement of how many there can be or of what happens when there are no more; and the same identifier declared with incompatible types or enumeration members for overlapping cases, or
+  store, no statement of how many there can be or of what happens when there are no more; and the same identifier
+  declared with incompatible types or enumeration members for overlapping cases, or
   two statements that contradict each other. A declared failure on a surface the contract declares refusal-only, or whose surface's
   evidenced limit is established, is therefore not that finding: PNC-038 binds its refusal with its stated effect
   assertions or with that limit and records no gap. A missing meaning of an input is settled as
   safe_default_with_assumption, and one still open after the audit reaches Plans/Plan_To_Node_Compilation.md#PNC-042
   as a hole. A missing limit is a product-policy choice and reaches the user as a plain decision. Code finds a missing
-  meaning wherever a contract lists its inputs; the Auditor looks for a missing limit. Code finds, without a model call, what structured declarations show:
+  meaning wherever a contract lists its inputs; the Auditor looks for a missing limit. Code finds, without a model
+  call, what structured declarations show:
   fields without types in tables and schemas, unresolved pointers, and one identifier declared with incompatible types
   or enumeration members for overlapping cases, where one identifier is one named contract, type, enumeration, event, command or state, or one
   field path of one contract, including a field the plan declares to be the same as another by reference or explicit
@@ -133,7 +135,8 @@ canonical_text: >-
   caller and operation, each with its outcome and what stays unchanged. The planning agent writes the rows. A program
   checks that no pair is missing and that no two rows contradict each other, runs the tables as the owner model, and
   makes the cases from the rows. Nobody writes code or a case by hand for it. Ordering, recovery and more than one
-  writer need a referee written as code. The referee is a small executable owner model whose input is a prior owner state plus one operation or
+  writer need a referee written as code. The referee is a small executable owner model whose input is a prior owner
+  state plus one operation or
   event, or a short sequence of them, and whose output is the resulting state, any returned result and the observable effects, or a refusal with one of the
   contract's declared failure codes together with the state and effects that remain after it. The referee's state marks which parts survive a cut or restart. A rule whose refusal has no
   declared failure code is a PWIZ-110 finding; a declared validation code shared by several rules is enough when the validator's error path, together with the

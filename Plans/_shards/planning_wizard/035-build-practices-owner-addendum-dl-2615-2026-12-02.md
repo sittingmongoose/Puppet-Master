@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L5335-L6480
+Source lines: L5341-L6491
 
-Source SHA256: `d82d1005723b0b0e01f4316871ef7da0a8687686ba0254d8cbfe4c843a9eadfc`
+Source SHA256: `e081c3e5a8898d36274a017eb4e4a2ce386e5e9724816486052c641dc1ae37b1`
 
 ---
 
@@ -118,7 +118,9 @@ canonical_text: >-
 
   The journey's check is accepted with the feature's other checks before any unit it crosses is built. When the
   surface needs a driver unit under PWIZ-117, that unit comes first and proves the driver. It holds only the driver's
-  items, so no journey crosses it, and the journey's acceptance is complete after it (Plans/Plan_To_Node_Compilation.md#PNC-043). The journey follows PWIZ-124's sequence for its kind. A journey through new behaviour fails on the
+  items, so no journey crosses it, and the journey's acceptance is complete after it
+  (Plans/Plan_To_Node_Compilation.md#PNC-043). The journey follows PWIZ-124's sequence for its kind. A journey through
+  new behaviour fails on the
   unchanged build. A journey through behaviour that must stay the same, as when existing work is split into units for
   a refactor, passes on the unchanged build and fails on a copy broken on purpose. While the journey crosses more than
   one compiled unit, it counts for the feature only on a run against the build that joins all of the units it crosses,
@@ -309,7 +311,8 @@ canonical_text: >-
   Not yet available. The project has no build or no driver for the surface yet, as in a new product, or the only way
   to prove its existing driver would change the user's project. The feature's first unit of work makes the driver, or
   proves the existing one, and has its own acceptance items. It holds nothing else. In a new product it also makes the
-  smallest build the driver can start, which shows nothing the user asked for, so no journey crosses it. The driver must start the exact build on a throwaway
+  smallest build the driver can start, which shows nothing the user asked for, so no journey crosses it. The driver
+  must start the exact build on a throwaway
   profile with its own port and data. It must refuse a wrong build, instance or account and say which is wrong. It
   must perform one real user action. It offers the operations the project needs, such as doing an action, capturing
   what is seen and reading state, and it reuses the project's own tools, adding only what is missing. It keeps what
@@ -854,12 +857,14 @@ canonical_text: >-
   the acceptance items, so whoever writes a check writes it to pass them. Each check is accepted before the unit it
   proves is built. This includes the driver unit's own checks under PWIZ-117, which prove the driver inside that unit.
   On a surface that needs a driver unit, the acceptance of the other units' checks that use the driver, including a
-  journey, is complete after the driver unit has proved it. The recording recipe for screen work and any journey checks are
+  journey, is complete after the driver unit has proved it. The recording recipe for screen work and any journey
+  checks are
   accepted with the other checks. Before the build, the same session also approves or refuses each silencing switch
   the plan lists, under PWIZ-119. Once a check is accepted, a builder cannot edit, replace or weaken it alone. A
   replacement, or any change that alters what an accepted check proves, including a change to a harness or helper it
   runs through, goes through the same acceptance. Plans/Plan_To_Node_Compilation.md#PNC-043 says who writes the checks,
-  when each part of the acceptance happens and how a refusal travels back. Plans/Plan_To_Node_Compilation.md#PNC-044 says what a
+  when each part of the acceptance happens and how a refusal travels back. Plans/Plan_To_Node_Compilation.md#PNC-044
+  says what a
   builder sees of a check: what it looks for and how it ended, never its source.
 
   Use the real surface for the product. For a screen, use its real controls. For a back end, use its public API. Where

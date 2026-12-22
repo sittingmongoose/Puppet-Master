@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3322,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-22T10:50:56Z",
+  "generated_at_utc": "2026-12-22T11:08:32Z",
   "gui_related_units": {
     "count": 3964,
     "units": [
@@ -31460,8 +31460,8 @@
         "source_location": {
           "heading": "PRDB-007 - Conflicts, Source Priority, And Ledger-Backed Annotations",
           "heading_level": 3,
-          "heading_line": 580,
-          "line": 583,
+          "heading_line": 581,
+          "line": 584,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31471,8 +31471,8 @@
         "source_location": {
           "heading": "PRDB-009 - PRD Builder Source Picker Discovery Consumer",
           "heading_level": 3,
-          "heading_line": 1270,
-          "line": 1272,
+          "heading_line": 1271,
+          "line": 1273,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31482,8 +31482,8 @@
         "source_location": {
           "heading": "PRDB-011 - Conflict, Scoring, Resource Defaults, And Approval Command Contract",
           "heading_level": 3,
-          "heading_line": 1467,
-          "line": 1471,
+          "heading_line": 1468,
+          "line": 1472,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31493,8 +31493,8 @@
         "source_location": {
           "heading": "PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope",
           "heading_level": 3,
-          "heading_line": 1681,
-          "line": 1683,
+          "heading_line": 1682,
+          "line": 1684,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31504,8 +31504,8 @@
         "source_location": {
           "heading": "PRDB-014 - TargetedRevisionPass: Resubmit With Annotations",
           "heading_level": 3,
-          "heading_line": 646,
-          "line": 648,
+          "heading_line": 647,
+          "line": 649,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31515,8 +31515,8 @@
         "source_location": {
           "heading": "PRDB-024 - PRD Builder Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 1742,
-          "line": 1744,
+          "heading_line": 1743,
+          "line": 1745,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -32395,8 +32395,8 @@
         "source_location": {
           "heading": "PWIZ-010 - Approve And Build And ApprovedPlanPack Authority",
           "heading_level": 3,
-          "heading_line": 746,
-          "line": 749,
+          "heading_line": 749,
+          "line": 752,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32406,8 +32406,8 @@
         "source_location": {
           "heading": "PWIZ-013 - Planning Run GUI, Topic Progress, And Attached Audits",
           "heading_level": 3,
-          "heading_line": 1115,
-          "line": 1118,
+          "heading_line": 1118,
+          "line": 1121,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32417,8 +32417,8 @@
         "source_location": {
           "heading": "PWIZ-014 - Approve And Build CAS, Currentness, And Approval Transaction Boundary",
           "heading_level": 3,
-          "heading_line": 839,
-          "line": 842,
+          "heading_line": 842,
+          "line": 845,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32428,8 +32428,8 @@
         "source_location": {
           "heading": "PWIZ-015 - Planning Wizard Source Picker Discovery Consumer",
           "heading_level": 3,
-          "heading_line": 1313,
-          "line": 1315,
+          "heading_line": 1316,
+          "line": 1318,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32439,8 +32439,8 @@
         "source_location": {
           "heading": "PWIZ-017 - Superseded Provider-First Handoff Source Lineage",
           "heading_level": 3,
-          "heading_line": 1519,
-          "line": 1521,
+          "heading_line": 1522,
+          "line": 1524,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32450,8 +32450,8 @@
         "source_location": {
           "heading": "PWIZ-018 - Approve And Build Buildability Gate",
           "heading_level": 3,
-          "heading_line": 1609,
-          "line": 1611,
+          "heading_line": 1612,
+          "line": 1614,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32461,8 +32461,8 @@
         "source_location": {
           "heading": "PWIZ-019 - Embedded Assistant Chat Instances In Wizard Workspace",
           "heading_level": 3,
-          "heading_line": 1706,
-          "line": 1708,
+          "heading_line": 1709,
+          "line": 1711,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32472,8 +32472,8 @@
         "source_location": {
           "heading": "PWIZ-020 - Replay Planning Flow Control",
           "heading_level": 3,
-          "heading_line": 1763,
-          "line": 1765,
+          "heading_line": 1766,
+          "line": 1768,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32483,8 +32483,8 @@
         "source_location": {
           "heading": "PWIZ-021 - Product Onboarding draft-first state machine and connect-existing shortcut",
           "heading_level": 3,
-          "heading_line": 1927,
-          "line": 1929,
+          "heading_line": 1930,
+          "line": 1932,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32494,8 +32494,8 @@
         "source_location": {
           "heading": "PWIZ-022 - Product Onboarding motion, accessibility, and migration",
           "heading_level": 3,
-          "heading_line": 2319,
-          "line": 2321,
+          "heading_line": 2322,
+          "line": 2324,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32505,8 +32505,8 @@
         "source_location": {
           "heading": "PWIZ-023 - Guided Tour newbie-first real-application practice",
           "heading_level": 3,
-          "heading_line": 2514,
-          "line": 2516,
+          "heading_line": 2517,
+          "line": 2519,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32516,8 +32516,8 @@
         "source_location": {
           "heading": "PWIZ-024 - Visible project routes, independent placement, and live reviewed setup draft",
           "heading_level": 3,
-          "heading_line": 2630,
-          "line": 2632,
+          "heading_line": 2633,
+          "line": 2635,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32527,8 +32527,8 @@
         "source_location": {
           "heading": "PWIZ-025 - Bootstrap recovery, connector phases, and forge parity",
           "heading_level": 3,
-          "heading_line": 2943,
-          "line": 2945,
+          "heading_line": 2946,
+          "line": 2948,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32538,8 +32538,8 @@
         "source_location": {
           "heading": "PWIZ-027 - Research Decision Dispositions Into Topics And Amendments",
           "heading_level": 3,
-          "heading_line": 3406,
-          "line": 3408,
+          "heading_line": 3409,
+          "line": 3411,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32549,8 +32549,8 @@
         "source_location": {
           "heading": "PWIZ-029 - Files reached through another Puppet Master",
           "heading_level": 3,
-          "heading_line": 3641,
-          "line": 3643,
+          "heading_line": 3644,
+          "line": 3646,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32560,8 +32560,8 @@
         "source_location": {
           "heading": "PWIZ-035 - The Tour's Workspace Chapter Teaches Panels",
           "heading_level": 3,
-          "heading_line": 3746,
-          "line": 3748,
+          "heading_line": 3749,
+          "line": 3751,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32571,8 +32571,8 @@
         "source_location": {
           "heading": "PWIZ-036 - The Chat Port Keeps The Accepted Tour Until Its Redo",
           "heading_level": 3,
-          "heading_line": 3915,
-          "line": 3917,
+          "heading_line": 3918,
+          "line": 3920,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32582,8 +32582,8 @@
         "source_location": {
           "heading": "PWIZ-037 - Shared New Project re-entry presentation",
           "heading_level": 3,
-          "heading_line": 3983,
-          "line": 3985,
+          "heading_line": 3986,
+          "line": 3988,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32593,8 +32593,8 @@
         "source_location": {
           "heading": "PWIZ-038 - Wizard Status And Blocked Lifecycle",
           "heading_level": 3,
-          "heading_line": 4118,
-          "line": 4120,
+          "heading_line": 4121,
+          "line": 4123,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32604,8 +32604,8 @@
         "source_location": {
           "heading": "PWIZ-109 - Planning Wizard Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 4207,
-          "line": 4209,
+          "heading_line": 4210,
+          "line": 4212,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32615,8 +32615,8 @@
         "source_location": {
           "heading": "PWIZ-129 - Review Limits And The Order Of A Feature Review",
           "heading_level": 3,
-          "heading_line": 6486,
-          "line": 6488,
+          "heading_line": 6497,
+          "line": 6499,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -48059,13 +48059,13 @@
       {
         "actual": "0f695282f412c5d4bddfde674b1b3c4dbd2320796572cf97ce79d0d18593a4cc",
         "error": "pnc019_source_hash_stale",
-        "expected": "32a8415c9736c103e7df8c242cffd0aa80420b1f82f8508d0bac7492d0aa558d",
+        "expected": "dea24b40f44cd9d6319bd6ac45342bb1e31ff377bde0af60f5148245ceaa129d",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "d82d1005723b0b0e01f4316871ef7da0a8687686ba0254d8cbfe4c843a9eadfc",
+        "expected": "e081c3e5a8898d36274a017eb4e4a2ce386e5e9724816486052c641dc1ae37b1",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
@@ -48139,7 +48139,7 @@
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "bb87fef3d2c065692ab7685f622894857fd2a649d674eefa69e0f47aa42516e5"
+        "recomputed_sha256": "6a1671eb3e45323e70fb34120bd523893ca08303f68fe3f8c3d929f7970d2b31"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

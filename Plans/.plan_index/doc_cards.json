@@ -17028,7 +17028,7 @@
         "stale_reference_drift",
         "user_visible_settings"
       ],
-      "sha256": "41f670e58bef19f6ec9515bb12b103fad57feca30a56d45d33857a07cc15e5ba",
+      "sha256": "52530b60c91dca9f72df4df80e9976f6212dae30854e8bc38cef4e4f7732052f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 23
@@ -17129,7 +17129,7 @@
         "scripts/pm_request_carry_check.py",
         "scripts/pm_request_carry_examples.py"
       ],
-      "line_count": 2911,
+      "line_count": 2914,
       "path": "Plans/Plan_To_Node_Compilation.md",
       "plan_unit_count": 32,
       "plan_unit_ids": [
@@ -17197,7 +17197,7 @@
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "32a8415c9736c103e7df8c242cffd0aa80420b1f82f8508d0bac7492d0aa558d",
+      "sha256": "dea24b40f44cd9d6319bd6ac45342bb1e31ff377bde0af60f5148245ceaa129d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 32
@@ -17478,7 +17478,7 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6902,
+      "line_count": 6913,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 59,
       "plan_unit_ids": [
@@ -17575,7 +17575,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "d82d1005723b0b0e01f4316871ef7da0a8687686ba0254d8cbfe4c843a9eadfc",
+      "sha256": "e081c3e5a8898d36274a017eb4e4a2ce386e5e9724816486052c641dc1ae37b1",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58,
@@ -17860,7 +17860,7 @@
         "future PRD Builder output records",
         "future PRD Builder source picker"
       ],
-      "line_count": 2275,
+      "line_count": 2276,
       "path": "Plans/PRD_Builder.md",
       "plan_unit_count": 16,
       "plan_unit_ids": [
@@ -17897,7 +17897,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "d3df323e3288210732b9f6ead76e3d43b1f5cceb0ed738c4d505e9196e80aeea",
+      "sha256": "8d0ffd5efb3ea7f6b0de6a1ccabc9d9b5aca6a304f8b0fe84ec35d6d609889ba",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 16
@@ -25450,7 +25450,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-22T10:46:24Z",
+  "generated_at_utc": "2026-12-22T11:04:35Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

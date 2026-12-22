@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L99-L1191
+Source lines: L99-L1194
 
-Source SHA256: `d82d1005723b0b0e01f4316871ef7da0a8687686ba0254d8cbfe4c843a9eadfc`
+Source SHA256: `e081c3e5a8898d36274a017eb4e4a2ce386e5e9724816486052c641dc1ae37b1`
 
 ---
 
@@ -624,6 +624,9 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "In a project that has a test command and a test framework, the topic's record names both and the file each was found in, and the user is asked nothing about them."
+- "In a project whose checks need an account only the user has, the topic asks for it in one plain question, and without an answer it records a typed blocker."
+- "A part the user excludes from testing, and a check the user wants to make by hand, reach the automated testing system in the user's own words."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

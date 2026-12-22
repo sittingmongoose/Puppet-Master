@@ -712,6 +712,9 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "In a project that has a test command and a test framework, the topic's record names both and the file each was found in, and the user is asked nothing about them."
+- "In a project whose checks need an account only the user has, the topic asks for it in one plain question, and without an answer it records a typed blocker."
+- "A part the user excludes from testing, and a check the user wants to make by hand, reach the automated testing system in the user's own words."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -5038,13 +5041,15 @@ canonical_text: >-
   state and effects are read, written by the planning agent), or without an observation surface for a state or
   effect assertion its owner text states; an edge the plan leaves open, which is an input whose empty, missing or
   repeated value has no stated meaning at one of its ways in, or, for anything people can take, book, order, send or
-  store, no statement of how many there can be or of what happens when there are no more; and the same identifier declared with incompatible types or enumeration members for overlapping cases, or
+  store, no statement of how many there can be or of what happens when there are no more; and the same identifier
+  declared with incompatible types or enumeration members for overlapping cases, or
   two statements that contradict each other. A declared failure on a surface the contract declares refusal-only, or whose surface's
   evidenced limit is established, is therefore not that finding: PNC-038 binds its refusal with its stated effect
   assertions or with that limit and records no gap. A missing meaning of an input is settled as
   safe_default_with_assumption, and one still open after the audit reaches Plans/Plan_To_Node_Compilation.md#PNC-042
   as a hole. A missing limit is a product-policy choice and reaches the user as a plain decision. Code finds a missing
-  meaning wherever a contract lists its inputs; the Auditor looks for a missing limit. Code finds, without a model call, what structured declarations show:
+  meaning wherever a contract lists its inputs; the Auditor looks for a missing limit. Code finds, without a model
+  call, what structured declarations show:
   fields without types in tables and schemas, unresolved pointers, and one identifier declared with incompatible types
   or enumeration members for overlapping cases, where one identifier is one named contract, type, enumeration, event, command or state, or one
   field path of one contract, including a field the plan declares to be the same as another by reference or explicit
@@ -5135,7 +5140,8 @@ canonical_text: >-
   caller and operation, each with its outcome and what stays unchanged. The planning agent writes the rows. A program
   checks that no pair is missing and that no two rows contradict each other, runs the tables as the owner model, and
   makes the cases from the rows. Nobody writes code or a case by hand for it. Ordering, recovery and more than one
-  writer need a referee written as code. The referee is a small executable owner model whose input is a prior owner state plus one operation or
+  writer need a referee written as code. The referee is a small executable owner model whose input is a prior owner
+  state plus one operation or
   event, or a short sequence of them, and whose output is the resulting state, any returned result and the observable effects, or a refusal with one of the
   contract's declared failure codes together with the state and effects that remain after it. The referee's state marks which parts survive a cut or restart. A rule whose refusal has no
   declared failure code is a PWIZ-110 finding; a declared validation code shared by several rules is enough when the validator's error path, together with the
@@ -5442,7 +5448,9 @@ canonical_text: >-
 
   The journey's check is accepted with the feature's other checks before any unit it crosses is built. When the
   surface needs a driver unit under PWIZ-117, that unit comes first and proves the driver. It holds only the driver's
-  items, so no journey crosses it, and the journey's acceptance is complete after it (Plans/Plan_To_Node_Compilation.md#PNC-043). The journey follows PWIZ-124's sequence for its kind. A journey through new behaviour fails on the
+  items, so no journey crosses it, and the journey's acceptance is complete after it
+  (Plans/Plan_To_Node_Compilation.md#PNC-043). The journey follows PWIZ-124's sequence for its kind. A journey through
+  new behaviour fails on the
   unchanged build. A journey through behaviour that must stay the same, as when existing work is split into units for
   a refactor, passes on the unchanged build and fails on a copy broken on purpose. While the journey crosses more than
   one compiled unit, it counts for the feature only on a run against the build that joins all of the units it crosses,
@@ -5633,7 +5641,8 @@ canonical_text: >-
   Not yet available. The project has no build or no driver for the surface yet, as in a new product, or the only way
   to prove its existing driver would change the user's project. The feature's first unit of work makes the driver, or
   proves the existing one, and has its own acceptance items. It holds nothing else. In a new product it also makes the
-  smallest build the driver can start, which shows nothing the user asked for, so no journey crosses it. The driver must start the exact build on a throwaway
+  smallest build the driver can start, which shows nothing the user asked for, so no journey crosses it. The driver
+  must start the exact build on a throwaway
   profile with its own port and data. It must refuse a wrong build, instance or account and say which is wrong. It
   must perform one real user action. It offers the operations the project needs, such as doing an action, capturing
   what is seen and reading state, and it reuses the project's own tools, adding only what is missing. It keeps what
@@ -6178,12 +6187,14 @@ canonical_text: >-
   the acceptance items, so whoever writes a check writes it to pass them. Each check is accepted before the unit it
   proves is built. This includes the driver unit's own checks under PWIZ-117, which prove the driver inside that unit.
   On a surface that needs a driver unit, the acceptance of the other units' checks that use the driver, including a
-  journey, is complete after the driver unit has proved it. The recording recipe for screen work and any journey checks are
+  journey, is complete after the driver unit has proved it. The recording recipe for screen work and any journey
+  checks are
   accepted with the other checks. Before the build, the same session also approves or refuses each silencing switch
   the plan lists, under PWIZ-119. Once a check is accepted, a builder cannot edit, replace or weaken it alone. A
   replacement, or any change that alters what an accepted check proves, including a change to a harness or helper it
   runs through, goes through the same acceptance. Plans/Plan_To_Node_Compilation.md#PNC-043 says who writes the checks,
-  when each part of the acceptance happens and how a refusal travels back. Plans/Plan_To_Node_Compilation.md#PNC-044 says what a
+  when each part of the acceptance happens and how a refusal travels back. Plans/Plan_To_Node_Compilation.md#PNC-044
+  says what a
   builder sees of a check: what it looks for and how it ended, never its source.
 
   Use the real surface for the product. For a screen, use its real controls. For a back end, use its public API. Where

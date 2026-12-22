@@ -356,7 +356,8 @@ canonical_text: >-
   based on source extraction, required sections, blocking conflicts, annotations, quality findings, and
   approval-snapshot ability; accepted warnings carry into Planning Wizard. A PRD is also Blocked while a sentence of
   the user has no account (Plans/Planning_Wizard.md#PWIZ-113), a subject PRDB-003 asks by name is open, or a choice
-  Plans/Planning_Wizard.md#PWIZ-012 wants asked by itself has no answer. Approving the PRD answers none of these. Its approval pack and handoff
+  Plans/Planning_Wizard.md#PWIZ-012 wants asked by itself has no answer. Approving the PRD answers none of these. Its
+  approval pack and handoff
   require real Project/Named Plan owner identity; conversion and an app Plan approval are not an Approved
   PRD Pack or authority to start this workflow.
 gui_related: true

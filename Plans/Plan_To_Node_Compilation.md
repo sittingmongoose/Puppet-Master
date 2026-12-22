@@ -2651,15 +2651,18 @@ canonical_text: >-
      (PWIZ-113), and each of its sentences has the account the plan gives it: built here, with the acceptance item it
      ended in; built by another request, with that request's id; the definition of a term; or binding
      nothing, with the reason the plan recorded.
-  3. Every acceptance item of its PlanUnits is held here or stands in not_built_here with the request that holds it.
+  3. Every acceptance item held here belongs to one of its PlanUnits, and every other item of those PlanUnits stands
+     in not_built_here with the request that holds it.
      Across the WorkGraph three lists are empty: the items held by no request or by two, the sentences tied to a
      requirement that no request builds, and the names in quotation or code marks in those sections and paragraphs that
      stand in no packet.
   4. Every term the plan defines and the request uses comes with the sentence that defines it.
-  5. What two requests share stands in both with the same value and one owner.
+  5. What two requests share stands in both with the same value and one owner, and an input both of them read has the
+     same meaning in both.
   6. Every file is an exact path, never a folder or a pattern, and requests that may run at the same time change no file
      in common.
-  7. Every must-call name exists in its file or is made by an earlier request.
+  7. Every must-call name exists in its file, or an earlier request makes it, may change that file and has the name in
+     its own packet.
   8. Nothing is stated twice: the request has one id, each input has one row for each way in, and each term, agreement,
      function and check has one entry. So one request cannot say two things about one input.
   9. Every answer of the writer fits a listed hole, and no hole is left.
@@ -2720,17 +2723,17 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | `carried.passages` | The whole section of each of its PlanUnits and the whole paragraphs of the user's words behind its requirements, each with place and SHA-256; for each sentence of the user's words, its account | Program, from the pack (PWIZ-113) | `request_carry_check` | New plan version |
 | `carried.terms` | For each term used in an acceptance item, a done condition or a check: the source's own defining sentence | Program, from the sentences the plan marks as definitions (PWIZ-113) | `request_carry_check`; a used term nobody defined: the acceptor | New plan version |
 | `source_acceptance_unit_ids`, `acceptance_criteria` | The acceptance items it holds, all four parts unchanged | Program, from the PlanUnit's `acceptance_item_refs` (PDS-003) | `request_carry_check` | New plan version |
-| `carried.decisions` | Decisions already made that name its units or requirements, in their own words | Program, from the pack | `request_carry_check` | New plan version |
+| `carried.decisions` | Decisions already made that name its units or requirements, and each PlanUnit without an acceptance item that names one of its requirements (PDS-003), whole and in their own words | Program, from the pack | `request_carry_check` | New plan version |
 | `carried.input_meanings` | For each input at each way in (form, import, call, file): what an empty, a missing and a repeated value mean | Program, from the operation's contract (PWIZ-110); the writer where the contract is silent | A missing row: `request_carry_check`. A wrong one: the acceptor | The contract's rows: new plan version. The writer's: the acceptor |
 | `carried.must_call` | Existing code it must call: name, file, what it handles and what it leaves to the caller | Program: name and file, from the PlanUnit's `must_call` (PDS-003, PWIZ-130). Writer: what it handles, read from that file | `request_carry_check` finds the name in the file; after the build the must-call check of PG-062 | As PWIZ-130 says |
 | `carried.agreements` | What it shares with another request, or only with its own check: the exact name, data shape or order of events, the one request that owns it and those that use it, none when only the check does | Program, from interface bindings (PWIZ-110) and later units' must-call lists; the writer for what the plan leaves open, such as field names and element ids | Two sides that differ: `request_carry_check`. A shared name nobody listed: only the joined build | The plan's: new plan version. The writer's: the acceptor, in every request that names it at once |
 | `write_set_candidates` | The files it may create or change, each by its exact path; no directory and no pattern | Program, from implementation_surface_mapping and the place the unit owns (PWIZ-118) | Schema and `request_carry_check`; after the build H-010 | The acceptor (PNC-044) |
-| `read_set` | The files to read first: those of its must-call list, its agreements and the files it changes | Program | `request_carry_check` | Free: a builder may read more, and the run records it (PNC-044) |
+| `read_set` | The files to read first: those of its must-call list and the ones it changes that exist already | Program | `request_carry_check` | Free: a builder may read more, and the run records it (PNC-044) |
 | `carried.own_tests` | The files for the builder's own tests, which also stand in `write_set_candidates`. A test never goes into a product file. | Program, from the project's test layout (test_repository_discovery); the writer when the project has none | `request_carry_check`. A test inside a product file: only a reviewer | The acceptor |
-| `carried.check_looks_for` | For each check, every address, label, message, id, command and value it looks for | The check's writer (PNC-043) | An entry the packet does not contain: `request_carry_check`. Something the check looks for and does not list: the acceptor | The acceptor, together with the check |
+| `carried.check_looks_for` | For each check, every address, label, message, id, command and value it looks for | The check's writer (PNC-043) | An item without an entry once the checks are written, and an entry the packet does not contain: `request_carry_check`. Something the check looks for and does not list: the acceptor | The acceptor, together with the check |
 | `carried.done_when` | Done conditions for what it makes for another request and none of its checks looks for: a command and its expected result | Writer | `request_carry_check` | The acceptor |
-| `carried.not_built_here` | The acceptance items of its PlanUnits that another request holds, with that request's id, and what the plan excludes | Program, from the WorkGraph | `request_carry_check` | Follows the WorkGraph |
-| `feature_folder`, `unit_stage_card` | The build rules of its unit: its place and walls (PWIZ-118), driver and map entry (PWIZ-117), silencing switches (PWIZ-119), heavier tests (PWIZ-120), comment rule and documents (PWIZ-121) | Program, from the plan | `request_carry_check`: each has an entry or the plan's reason for none | New plan version; a switch added during the build: PWIZ-119 |
+| `carried.not_built_here` | The acceptance items of its PlanUnits that another request holds, with that request's id, and everything the plan excludes, each with its reason | Program, from the WorkGraph | `request_carry_check` | Follows the WorkGraph |
+| `feature_folder`, `unit_stage_card` | The build rules of its unit: its place and walls (PWIZ-118), driver and map entry (PWIZ-117), silencing switches (PWIZ-119), heavier tests (PWIZ-120), comment rule and documents (PWIZ-121) | Program, from the plan | A missing field: schema. An entry of the plan that is left out or changed: `request_carry_check`. A rule the plan forgot: the Auditor | New plan version; a switch added during the build: PWIZ-119 |
 
 ContractRef: ContractName:Plans/Plan_To_Node_Compilation.md#PNC-012, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-130
 
