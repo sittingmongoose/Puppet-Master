@@ -2,9 +2,9 @@
 
 Source: `Plans/00-plans-index.md`
 
-Source lines: L451-L809
+Source lines: L454-L821
 
-Source SHA256: `ee048acefb66e8b56a6cecaa8ba4b22b60f5f3359686f63d387865d7ec659b50`
+Source SHA256: `d2fae96aa951815c811293cb95bde2b28c73b9fbe0276692926b1c427c23155d`
 
 ---
 
@@ -37,11 +37,20 @@ ContractRef: ContractName:Plans/Working_Notebook.md, ContractName:Plans/Prompt_P
 
 The external research capability uses this owner split:
 - `Plans/External_Research.md` (`ERS-001`..`ERS-014`) owns external research semantics: the five research stages `discovery | implementation | history | reconcile | compare` and their admitted input classes `frozen_plans_snapshot | product_brief | arm_artifact | declared_other_arm_artifact`, the last of which is admissible only on `reconcile` and `compare` and only when it names the arm it came from, the decision-leakage boundary, the four finding classes and the adjudicated union with its candidate discipline, the packet content behind each decision card, the correction landing path and the wait for capabilities and product choices, budget accounting and the four user-set limits, review configuration and the optional breadth stage, the per-topic latency target with per-stage reporting, adjudication truthfulness, and run provenance.
-- `Plans/Decision_Log.md` (`DL-036`, `DL-043`) owns the decision behaviour and the recorded dispositions; `Plans/assistant-chat-design.md` (`ACD-467`) owns the packet artifact, the one-at-a-time decision cards and the four responses; `Plans/Planning_Ledger_System.md` (`PLS-023`) owns the landing ledger for a research wave; `Plans/Settings_System.md` (`SSYS-037`) owns the Project-scoped research limit values and their inventory rows.
+- `Plans/Decision_Log.md` (`DL-036`, `DL-043`, `DL-2624`) owns the decision behaviour and the recorded dispositions; `Plans/assistant-chat-design.md` (`ACD-467`) owns the packet artifact; `Plans/Planning_Wizard.md` (`PWIZ-133`) owns the typed decision cards, their panel with one detailed card at a time, their four response types and Accept all suggested answers; `Plans/Planning_Ledger_System.md` (`PLS-023`) owns the landing ledger for a research wave; `Plans/Settings_System.md` (`SSYS-037`) owns the Project-scoped research limit values and their inventory rows.
 - Consumers keep their own surfaces and gates: `Plans/Planning_Wizard.md` (placement in a planning run and Approve And Build), `Plans/usage-feature.md` (research spend inside overall usage), `Plans/Models_System.md` and `Plans/CLI_Bridged_Providers.md` (review-model selection and honest unsupported states), `Plans/FileSafe.md` and `Plans/Permissions_System.md` (redaction and restriction propagation), `Plans/storage-plan.md` (persistence and retention), `Plans/FinalGUISpec.md`, `Plans/UI_Command_Catalog.md` and `Plans/UI_Wiring_Rules.md` (visible status, commands and wiring). Subject-matter owners are recipients of findings, never edited by this owner.
 - `Plans/Automated_Testing_System.md` / `ATS-054` owns the static contract-fixture validation family, registered as a pack pair in the closed `CONTRACT_PAIRS` manifest of `scripts/pm-new-contracts-verify.py` and validated by the `validate-new-contracts` subcheck. Static validation only: runtime, provider, recovery, security, visual and performance proof remains NOT_RUN; no WorkNodes, NodeSeeds, executable queues or readiness unlocks.
 
 ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/Decision_Log.md, ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Planning_Ledger_System.md, ContractName:Plans/Settings_System.md, ContractName:Plans/Automated_Testing_System.md
+
+### Scout Competitive Analysis Map (2026-12-19)
+
+Scout and typed decision cards use this owner split:
+- `Plans/Scout_Competitive_Analysis.md` (`SCA-001`..`SCA-025`) owns Scout: its stages and admitted inputs, the rule that a source is a product, verbatim claims and their routing to plan sections, the Scout card contract with its keep ours, borrow and adapt stances, the phone and desk views and the judge's deciding quotes, the conflict check, card identity inside a deck, the must-ask labels, cap and hard-card guard, the rule that silence is never an answer for its cards, the per-plan Scout decision record, its two tiers, and what it measures and what stops it.
+- `Plans/Planning_Wizard.md` (`PWIZ-133`) owns typed decision cards for every decision card, Scout's included: the card fields, the decision cards panel with an overview and one detailed card at a time, how DL-036's four response types are given, Accept all suggested answers, silence, not asked against pending and what each answer records. `Plans/Decision_Log.md` (`DL-036`, `DL-2624`) owns the decision behaviour; `Plans/assistant-chat-design.md` owns the decision artifact and the questionnaire mechanism; `Plans/storage-plan.md` (`SP-258`) owns disposition storage; `Plans/Assistant_Plan_Runtime.md` (`QMAX-021`) counts Scout's asked cards as an additive extension of the question counter.
+- Consumers keep their own surfaces and gates: `Plans/External_Research.md` (sourcing, provenance and budget accounting; product-borrowing decisions are Scout's), `Plans/Plan_To_Node_Compilation.md` (`PNC-041`, how WorkNode creation reads decision record rows, not-asked cards as context records), `Plans/usage-feature.md` (`UF-090`, the Scout competitive analysis purpose), `Plans/Models_System.md` (tier resolution) and `Plans/FinalGUISpec.md` (the phone and desk views and the panel). Subject-matter owners receive answered cards and keep their own gates.
+
+ContractRef: ContractName:Plans/Scout_Competitive_Analysis.md, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Decision_Log.md#DL-2624, ContractName:Plans/assistant-chat-design.md, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/Assistant_Plan_Runtime.md
 
 ### PM Semantic Audit Closure Map (2026-06-17)
 

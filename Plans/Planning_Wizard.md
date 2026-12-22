@@ -751,16 +751,18 @@ plan_unit_id: PWIZ-010
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
-canonical_text: 'The Planning Wizard final approval button and command label is exactly Approve And Build. Approve And Build creates a versioned immutable ApprovedPlanPack containing canonical Plan docs, PlanUnit and acceptance-unit snapshots and hashes, source PRD Pack, project-context snapshot, amendments, policies, testing requirements, audit evidence, closure records, readiness report, and planning-ledger lineage references. The ApprovedPlanPack and frozen canonical PlanUnit and acceptance-unit indexes are Plan Compile authority; the Planning Wizard ledger remains source and reasoning lineage rather than executable canon. In the finished-product native runtime contract, ordinary Approve And Build flow immediately creates or resumes exactly one PlanCompileRun and proceeds without a second Start Build confirmation; optional HITL checkpoints are policy exceptions, not the default. Planning Wizard consumes execution_unit_context only through the Executor-owned Plans/Executor_Protocol.md and Plans/execution_unit_context.schema.json contract. During the current bootstrap ledger-to-Plans lane, this remains a product contract and does not launch PlanCompile. After Approve And Build succeeds locally, the application automatically switches to the Orchestrator
+canonical_text: 'The Planning Wizard final approval button and command label is exactly Approve And Build. Approve And Build creates a versioned immutable ApprovedPlanPack containing canonical Plan docs, PlanUnit and acceptance-unit snapshots and hashes, source PRD Pack, project-context snapshot, amendments, policies, testing requirements, audit evidence, closure records, open findings, a context record for every typed decision card that was not asked and the pending record of every asked soft card not yet answered (PWIZ-133), readiness report, and planning-ledger lineage references. The ApprovedPlanPack and frozen canonical PlanUnit and acceptance-unit indexes are Plan Compile authority; the Planning Wizard ledger remains source and reasoning lineage rather than executable canon. In the finished-product native runtime contract, ordinary Approve And Build flow immediately creates or resumes exactly one PlanCompileRun and proceeds without a second Start Build confirmation; optional HITL checkpoints are policy exceptions, not the default. Planning Wizard consumes execution_unit_context only through the Executor-owned Plans/Executor_Protocol.md and Plans/execution_unit_context.schema.json contract. During the current bootstrap ledger-to-Plans lane, this remains a product contract and does not launch PlanCompile. After Approve And Build succeeds locally, the application automatically switches to the Orchestrator
   page and opens the Plan Compile tab so the user sees launch reconciliation and compilation starting.'
 gui_related: true
 gui_classification_reason: Includes user-visible GUI/workspace/command/projection behavior.
-depends_on: []
+depends_on: [PWIZ-133]
 unblocks: []
 acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - Planning Wizard references the Executor-owned execution_unit_context schema instead of redefining context fields.
+- The ApprovedPlanPack carries every typed decision card that was not asked as a context record (PWIZ-133), never as a disposition, an applied change, an open finding or an unresolved item, and WorkNode creation reads it under Plans/Plan_To_Node_Compilation.md#PNC-041.
+- Approve And Build applies PWIZ-133's rule for typed decision cards still pending and never approves, applies or hides one.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
@@ -1119,11 +1121,11 @@ plan_unit_id: PWIZ-013
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
-canonical_text: 'Planning Wizard GUI shows a collapsible parent named for the plan or project with child topic threads, dynamically added topics, final integration, final review, and attached audit/repair activity. The user remains in one Planning Wizard workspace with topic map, active Assistant Chat panel, live plan preview, source/annotation/readiness panels, and bounded backend child threads loaded as selected. Topic cards represent not_started, active, ledger_syncing, ledger_synced, compiling, auditing, repairing, ready, impacted, reopened, deferred, and blocked, with clear dependency and origin badges. Long-running topic conversion, audit, repair, final integration, and final audit display active stage, progress counts, assignment counts, findings fixed, current pass, and user-relevant status so the interface never appears stalled. Audit and repair children are attached under their topic or final Plan Pack and summarized in activity/progress
+canonical_text: 'Planning Wizard GUI shows a collapsible parent named for the plan or project with child topic threads, dynamically added topics, final integration, final review, and attached audit/repair activity. The user remains in one Planning Wizard workspace with topic map, active Assistant Chat panel, live plan preview, source/annotation/readiness panels, the decision cards panel (PWIZ-133), and bounded backend child threads loaded as selected. Topic cards represent not_started, active, ledger_syncing, ledger_synced, compiling, auditing, repairing, ready, impacted, reopened, deferred, and blocked, with clear dependency and origin badges. Long-running topic conversion, audit, repair, final integration, and final audit display active stage, progress counts, assignment counts, findings fixed, current pass, and user-relevant status so the interface never appears stalled. Audit and repair children are attached under their topic or final Plan Pack and summarized in activity/progress
   views; detailed agent traces and evidence may be expanded without cluttering the default thread tree. The workspace additionally hosts per-topic plan preview and annotation panels and an embedded Assistant Chat instance slot per topic conversation as defined by PWIZ-019, while the separate Assistant Chat side panel remains available.'
 gui_related: true
 gui_classification_reason: Includes user-visible GUI/workspace/command/projection behavior.
-depends_on: []
+depends_on: [PWIZ-133]
 unblocks: []
 acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
@@ -1133,6 +1135,7 @@ acceptance_criteria:
 - "Long-running topic conversion, audit, repair, final integration and final audit show the active stage, progress counts, assignment counts, findings fixed, the current pass and user-relevant status, so the interface never appears stalled."
 - "Audit and repair children are attached under their topic or the final Plan Pack and summarized in the activity and progress views, while detailed agent traces expand without cluttering the default thread tree."
 - "A backend subagent or audit thread is not presented as its own separate top-level app surface."
+- "The workspace hosts the decision cards panel tab of PWIZ-133 beside its other panels, outside the chat transcript."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -3389,13 +3392,13 @@ ContractRef: ContractName:Plans/Planning_Wizard.md, ContractName:Plans/Planning_
 
 ## DL-036 research and audit decision review in planning - 2026-09-09
 
-When research or audit in a PlanningRun produces product choices, the existing embedded Assistant Chat receives the complete decision-packet artifact and presents its items one at a time using the specialized question-card profile owned by Assistant Chat. The packet remains openable throughout review. This is a decision handoff within topic research, audit/repair and amendment work, not a new planning mode, independent ledger or execution controller. Planning Wizard consumes the typed packet/item identities and recorded dispositions through the Chat, Contracts and Storage owners; ordinary research evidence alone creates no user disposition.
+When research or audit in a PlanningRun produces product choices, the existing embedded Assistant Chat receives the complete decision-packet artifact, and its items are presented as typed decision cards in the decision cards panel (PWIZ-133, under Plans/Decision_Log.md#DL-2624): an overview of every waiting card and one detailed card at a time, which the user picks and answers. The packet remains openable throughout review. This is a decision handoff within topic research, audit/repair and amendment work, not a new planning mode, independent ledger or execution controller. Planning Wizard consumes the typed packet/item identities and recorded dispositions through the Chat, Contracts and Storage owners; ordinary research evidence alone creates no user disposition.
 
-Approve authorizes planning the exact reviewed feature through the existing topic graph and ledger. Deny excludes the proposal from accepted scope while retaining its source and disposition. Deny with changes retains the user's exact requested change and routes it through existing clarification/immutable Planning Amendment and impact rules; it does not approve either the original or the changed proposal. Ask a question routes the inquiry through the owning agent/research path, leaves the same item pending, and re-presents it with the correlated answer. Unaffected planning may continue under existing dependencies, but pending or denied items cannot silently enter approved scope. Existing PWIZ-005 invalidation and PRD immutability rules still apply.
+Approve, given by choosing an option that changes the plan, authorizes planning the exact reviewed option through the existing topic graph and ledger. Deny, given by choosing the option that keeps the plan as it is, excludes the proposal from accepted scope while retaining its source and disposition. Deny with changes, given by choosing None of these, something else, retains the user's exact requested change and routes it through existing clarification/immutable Planning Amendment and impact rules; it does not approve either the original or the changed proposal. Ask a question routes the inquiry through the owning agent/research path, leaves the same item pending, and re-presents it with the correlated answer. An answer recorded through Accept all suggested answers (PWIZ-133) is consumed exactly as the same response given on the card. A card that was not asked carries no disposition: it never enters approved scope, and PWIZ-010 carries it as a context record (PWIZ-133). Unaffected planning may continue under existing dependencies, but pending or denied items cannot silently enter approved scope. Existing PWIZ-005 invalidation and PRD immutability rules still apply.
 
-The recorded decision is consumed before asking again. Dismissal, expiration of a questionnaire presentation, thread/window reload and wizard resume do not erase settled dispositions or turn pending into denial. Resolving a question round is distinct from resolving its pending decision. Exact requested changes and later reviewed revisions retain lineage; a changed proposal is never treated as approved because its predecessor was discussed. Feature planning approval does not freeze an ApprovedPlanPack, launch Plan Compile or execute work. The separate final Approve And Build transaction remains owned by PWIZ-010 and PWIZ-014.
+The recorded decision is consumed before asking again. Dismissal, closing the decision cards panel, expiration of a questionnaire presentation, thread/window reload and wizard resume do not erase settled dispositions or turn pending into denial. Resolving a question round is distinct from resolving its pending decision. Exact requested changes and later reviewed revisions retain lineage; a changed proposal is never treated as approved because its predecessor was discussed. Feature planning approval does not freeze an ApprovedPlanPack, launch Plan Compile or execute work. The separate final Approve And Build transaction remains owned by PWIZ-010 and PWIZ-014.
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-036, ContractName:Plans/assistant-chat-design.md#ACD-459, ContractName:Plans/Contracts_V0.md#CV-328, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/FinalGUISpec.md#F3-550, ContractName:Plans/UI_Command_Catalog.md#UCC-161, ContractName:Plans/UI_Wiring_Rules.md#UIW-022, ContractName:Plans/Wiring_Matrix.md#WM-053
+ContractRef: ContractName:Plans/Decision_Log.md#DL-036, ContractName:Plans/Decision_Log.md#DL-2624, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/assistant-chat-design.md#ACD-459, ContractName:Plans/Contracts_V0.md#CV-328, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/FinalGUISpec.md#F3-550, ContractName:Plans/UI_Command_Catalog.md#UCC-161, ContractName:Plans/UI_Wiring_Rules.md#UIW-022, ContractName:Plans/Wiring_Matrix.md#WM-053
 
 ### PWIZ-027 - Research Decision Dispositions Into Topics And Amendments
 
@@ -3404,11 +3407,14 @@ plan_unit_id: PWIZ-027
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
-canonical_text: 'Research/audit decision packets are reviewed in the existing embedded Assistant Chat during PlanningRun
-  topic, audit and amendment work. Planning Wizard consumes recorded exact-item dispositions: approval permits feature
-  planning only, denial excludes the proposal, denial with changes preserves the exact requested change for existing
-  amendment processing without approving the changed proposal, and questions keep the same item pending until a
-  user disposition. The final Approve And Build authority remains separate.'
+canonical_text: 'Research/audit decision packets are reviewed as typed decision cards in the decision cards panel (PWIZ-133)
+  during PlanningRun topic, audit and amendment work, with the packet artifact in the existing embedded Assistant
+  Chat. Planning Wizard consumes recorded exact-item dispositions: approval permits planning the chosen option only,
+  denial excludes the proposal and keeps the plan as it is, denial with changes preserves the exact requested change
+  for existing amendment processing without approving the changed proposal, and questions keep the same item pending
+  until a user disposition. An answer recorded through Accept all suggested answers is consumed like the same response
+  given on the card, and a card that was not asked carries no disposition. The final Approve And Build authority
+  remains separate.'
 gui_related: true
 gui_classification_reason: Defines the visible planning handoff and decision-card presentation or its user approval
   boundary.
@@ -3421,15 +3427,17 @@ depends_on:
 - ACD-459
 - CV-328
 - SP-258
+- PWIZ-133
+- DL-2624
 unblocks: []
 acceptance_criteria:
 - The full artifact contains every review item and remains openable through cmd.nav.open_subject before, during
   and after individual card responses; opening it neither advances the review nor changes a disposition.
-- Topic research, audit findings and amendments route product choices through the Chat-owned one-at-a-time decision
-  profile with exact typed packet/item/revision and source lineage. Existing general questionnaires remain multi-question
-  and are not forced into this sequencing.
-- Approve adds the reviewed feature to authorized topic planning; Deny excludes it from accepted scope while preserving
-  the recorded decision. A disposition is not a research-agent inference or a Plan Compile receipt.
+- Topic research, audit findings and amendments route product choices as typed decision cards through the decision
+  cards panel (PWIZ-133), one detailed card at a time, with exact typed packet/item/revision and source lineage.
+  Existing general questionnaires remain multi-question and are not forced into this presentation.
+- Approve, an option that changes the plan, adds the chosen option to authorized topic planning; Deny, the option that
+  keeps the plan as it is, excludes the proposal from accepted scope while preserving the recorded decision. A disposition is not a research-agent inference or a Plan Compile receipt.
 - Deny with changes requires and preserves the user’s exact change text. Existing clarification/immutable Planning
   Amendment, dependency invalidation and PRD successor rules process its impact; neither original nor changed proposal
   is silently approved, and the settled original is not re-asked as a pending decision.
@@ -3439,6 +3447,9 @@ acceptance_criteria:
 - Resume, reload, dismissal and questionnaire expiration consume durable dispositions and preserve pending state.
   Settled items are not asked again, and missing/unavailable readback cannot be represented as an empty undecided
   packet or a successful disposition.
+- An answer recorded through Accept all suggested answers (PWIZ-133) is consumed exactly as the same response given on
+  its card. A card that was not asked is never consumed as a disposition and never enters authorized scope; PWIZ-010
+  carries it as a context record.
 - Within this decision packet, only approved proposals enter authorized feature scope for topic conversion and final
   integration under existing readiness and currentness gates. Feature Approve does not invoke Approve And Build,
   freeze ApprovedPlanPack, create PlanCompileRun, or bypass PWIZ-010/PWIZ-014. The user still separately approves
@@ -3462,6 +3473,8 @@ node_compile_hint:
   create_nodeseeds: false
 source_lineage:
 - Plans/Decision_Log.md#DL-036
+- Plans/Decision_Log.md#DL-2624
+- Plans/Planning_Wizard.md#PWIZ-133
 - Plans/ledgers/v2/pldg-20260909-001-research-decision-review/records/design_atoms.jsonl:atom-0003
 - Plans/ledgers/v2/pldg-20260909-001-research-decision-review/source_shards/decision_authority_20260909.md
 preserved_exact_tokens:
@@ -6846,3 +6859,139 @@ owner_hints: [Plans/Planning_Wizard.md, Plans/Executor_Protocol.md]
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-2623, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-127, ContractName:Plans/Planning_Wizard.md#PWIZ-129, ContractName:Plans/Planning_Wizard.md#PWIZ-131
+
+## Typed decision cards owner addendum (Jared's CARDS-1 answer, 2026-12-07)
+
+On 2026-12-07 Jared answered card CARDS-1 with option A: decision cards work like the cards he answers in AI Account Center. Plans/Decision_Log.md#DL-2624 records that answer and the parts of the 2026-09-09 rule (DL-036) it changes. PWIZ-133 owns the shape of a typed decision card, its panel, how the owner answers it and what each answer records. DL-036's artifact, its one card answered at a time, its four response types, Ask a question and its rule that nothing is answered automatically stay. Scout's cards (Plans/Scout_Competitive_Analysis.md) are typed decision cards. These owners keep their mechanics and take the matching change in the same landing: the decision record (Plans/Decision_Log.md), the decision artifact and the questionnaire mechanism (Plans/assistant-chat-design.md), the typed envelope (Plans/Contracts_V0.md#CV-328), disposition storage (Plans/storage-plan.md#SP-258), research packets (Plans/External_Research.md), the shared question counter (Plans/Assistant_Plan_Runtime.md), commands and wiring (Plans/UI_Command_Catalog.md, Plans/UI_Wiring_Rules.md, Plans/Wiring_Matrix.md, Plans/Commands_System.md), visual presentation (Plans/FinalGUISpec.md), how WorkNode creation reads the records (Plans/Plan_To_Node_Compilation.md#PNC-041) and the checks (Plans/Automated_Testing_System.md).
+
+### PWIZ-133 - Typed Decision Cards
+
+```yaml
+plan_unit_id: PWIZ-133
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Planning_Wizard.md
+canonical_text: >-
+  Every product choice the Planning Wizard brings to the owner is a typed decision card. That covers research and
+  audit decisions under DL-036 and PWIZ-027, and Scout's cards (Plans/Scout_Competitive_Analysis.md). A card shows:
+  a plain name; the question in one sentence; why it came up; two or more options, each with what you get and what
+  it costs, exactly one of which keeps the plan as it is; the suggested answer, one of the options, with its reason,
+  when the producing owner has one, because a missing suggestion is never invented; and an evidence block, such as
+  how other products do it, with each item tied to its source. Evidence is never invented: when none is available,
+  the card says so and keeps the provenance its producing owner requires, and an absent item never satisfies evidence
+  that owner requires. Each card is hard or soft. It is hard when its options
+  differ in data safety, security or whether it can be undone, as Plans/Scout_Competitive_Analysis.md#SCA-014 defines
+  data_safety, security and cannot_undo; every other card is soft. The producing owner sets which. Status stays in
+  text labels, with no coloured bars, stripes or emoji, as DL-036 requires.
+
+  Cards sit in their own decision cards panel tab, never in the chat transcript. The panel shows an overview of every
+  waiting card and one detailed card at a time. The owner picks the detailed card from the overview, in any order,
+  and answers it there; the overview itself answers nothing. The agent may switch the panel to a card and point at it,
+  and never answers it. The full decision artifact stays openable, as DL-036 requires; it lists every card of its
+  packet, and a card that was not asked appears there labelled not asked, as context only, with any reason its
+  producing owner recorded for not asking it. On a reload or resume the
+  panel reopens the card that was last detailed, as ordinary interface state, when that card is still waiting at the
+  same version, and otherwise opens on the overview; navigation never answers a card.
+
+  The owner answers a card only by an explicit action on the detailed card, with one of DL-036's four response types.
+  Approve is choosing an option that changes the plan. Deny is choosing the option that keeps the plan as it is. Deny
+  with changes is choosing None of these, something else and writing what the owner wants instead; the text is read
+  back for the owner to confirm. With Ask a question, the question goes to research or the agent, the card stays
+  pending, and the card is shown again with the answer. There is no fifth response type, no default answer and no
+  multiple selection.
+
+  Accept all suggested answers is one explicit action in the panel, separate from every card. It applies to exactly
+  the waiting cards the overview listed when the owner chose it, each at the version listed. For each eligible card
+  that has a suggested answer, it records that card's own answer through the same answer path, with the response type
+  of the suggested option. A card with no suggested answer, a card that arrived or changed after the overview listed
+  it, and a card that was not asked are left as they are, and so is a card whose Ask a question still waits for its
+  reply, until the owner has the reply or answers the card explicitly. It approves no category, count or pattern: each record names
+  its own card and option. A card whose owner requires a stricter approval keeps it: Accept all suggested answers
+  leaves such a card as it is, to be answered on its own card. A PWIZ-112 deferral list is one, approved only by a
+  decision that names each exact unit and shows its proposed disposition and the list's SHA-256 before the positive
+  action. Open question (Jared, card ACCEPT-ALL-1, posted 2026-12-19): may Accept all suggested
+  answers also answer a hard card, or is each hard card answered only on its own card? Either way every hard card is
+  shown and can be answered card by card, and silence answers nothing.
+
+  Silence never counts. Dismissal, closing the panel, switching cards, a timeout, an end of input, a reload, a resume
+  or the end of a session answers nothing, and no agent answers a card on the owner's behalf.
+
+  Which cards are asked is the producing owner's rule. For Scout, Plans/Scout_Competitive_Analysis.md#SCA-015 asks
+  every hard card, and up to 10 soft cards per plan or plan part, counted apart from the hard cards and from the shared
+  question counter (QMAX, Plans/Assistant_Plan_Runtime.md#QMAX-021). A card that was not asked is recorded as not
+  asked. It is kept apart from a card that was asked and is still pending, it is never listed as waiting, and it is
+  never applied as a change. It leaves the plan text it cites standing as the owner's stated intent, which that text
+  is only where it states the intent explicitly and completely; its suggestion supplies no default, creates no answer
+  and clears no blocker. Where the text leaves the owner's intent genuinely missing, that is a required clarification
+  under Plans/Decision_Policy.md#DP-032 and sections 6.2 and 6.3 whether or not a card was asked, and it blocks
+  Approve And Build and Start Run until it is resolved (PWIZ-012, PWIZ-038). PWIZ-010 carries each not-asked card
+  into the ApprovedPlanPack as a context record, never as a disposition, a change or an unresolved item, and
+  Plans/Plan_To_Node_Compilation.md#PNC-041 says how WorkNode creation reads it;
+  Plans/Scout_Competitive_Analysis.md#SCA-020 applies this to Scout. At Approve And Build (PWIZ-010), a hard card
+  that was asked and is still pending blocks approval, as material unresolved intent does under PWIZ-012. A soft card
+  still pending does not block it: it is never applied, the plan text it cites stands, and it stays visible as
+  pending, in the panel and in its record in the ApprovedPlanPack. Nothing approves a card automatically.
+
+  Each answer is recorded with SP-258's existing dispositions. Approve records approved, with the chosen option. Deny
+  records denied, with the option that keeps the plan. Deny with changes records denied_with_changes, with the owner's
+  exact text. Ask a question leaves the card pending. The record also keeps the card's version, every option it
+  offered, whether the answer was given on the card or through Accept all suggested answers, and when. Not asked is
+  never written as a disposition.
+
+  A card, its options, its suggested answer and its evidence approve nothing (Plans/External_Research.md#ERS-001).
+  Only the owner's answer is a decision. It reaches the plan through the existing topic and amendment path (PWIZ-027)
+  and the separate Approve And Build step (PWIZ-010). Every model call that drafts a card, its options, its suggested
+  answer or its evidence is recorded under Plans/usage-feature.md#UF-090, with the run that asked for it.
+gui_related: true
+gui_classification_reason: Defines the user-visible decision card, its panel, its answers and the Accept all suggested answers action.
+split_recommended: false
+depends_on: [DL-2624, DL-036, ERS-001, UF-090, SCA-014, SCA-015, DP-032, PWIZ-012, PWIZ-112]
+unblocks: [SCA-017, SCA-018, SCA-020, PWIZ-010, PWIZ-013, PWIZ-027, PNC-041, ACD-459, ACD-467, CV-328, SP-258, ERS-005, ERS-007, ERS-1510, ATS-054, UCC-161, UIW-022, WM-053, F3-550]
+acceptance_criteria:
+  - "Every typed decision card shows a plain name, a one-sentence question, why it came up, two or more options each with what you get and what it costs and exactly one keeping the plan as it is, the suggested answer with its reason when the producer has one and never an invented one, an evidence block whose items are tied to sources, and whether it is hard or soft under SCA-014's categories. Evidence is never invented: when none is available the card says so, and an absent item never satisfies evidence its producing owner requires."
+  - "Cards appear only in their own panel tab, never in the chat transcript. The panel shows an overview of every waiting card and one detailed card at a time, which the owner picks in any order; the overview answers nothing; the agent can switch the panel to a card and point at it; the full artifact stays openable and lists every card, a not-asked card labelled not asked as context only, with any reason recorded for not asking it. A reload or resume reopens the last detailed card when it still waits at the same version, and otherwise the overview; navigation answers nothing."
+  - "A card is answered only by an explicit owner action on the detailed card with one of the four response types: an option that changes the plan (approved), the option that keeps it (denied), None of these, something else with the owner's exact text read back (denied_with_changes), or Ask a question, which leaves the card pending until it is shown again with the answer."
+  - "Accept all suggested answers is one explicit panel action. It applies only to the cards the overview listed, at their listed versions, records each eligible card's own answer from its suggested option, and leaves cards with no suggestion, new or changed cards and not-asked cards as they are, leaves a card whose Ask a question still waits for its reply until the owner has the reply or answers it explicitly, and leaves a card whose owner requires a stricter approval, such as a PWIZ-112 deferral list, for its own card. Whether it may answer a hard card stays marked open until Jared answers card ACCEPT-ALL-1."
+  - "Dismissal, closing the panel, switching cards, timeout, end of input, reload, resume and the end of a session answer no card and change no record. No agent answers a card for the owner."
+  - "Not asked and asked-but-pending are separate states, in the record and on screen. A not-asked card is never listed as waiting and never applied as a change; PWIZ-010 carries it as a context record, never as an unresolved item, and its suggestion supplies no default, creates no answer and clears no blocker."
+  - "Genuinely missing intent in the text a card cites stays a required clarification under DP-032 that blocks Approve And Build and Start Run, whether or not the card was asked."
+  - "At Approve And Build a hard card still pending blocks approval; a soft card still pending does not block it, is never applied, leaves the plan text it cites standing and stays visible as pending in the panel and in the ApprovedPlanPack; nothing approves a card automatically."
+  - "For Scout, every hard card is asked, and up to 10 soft cards per plan or plan part, counted apart from hard cards and from QMAX."
+  - "Each answer is recorded in SP-258's existing disposition set, with the card version, every offered option, the chosen option or the exact text where given, how it was given and when. Not asked is never written as a disposition."
+  - "No card content, suggested answer or evidence counts as a decision, and every model call that drafts a card is attributed under UF-090."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-new-contracts-verify.py
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+  - Runtime behaviour of the panel, Ask a question, Accept all suggested answers eligibility and silence; NOT_RUN until native handlers exist (Plans/Automated_Testing_System.md#ATS-054)
+risk_class: decision_review_flow_drift
+reasoning_tier: high
+context_scope: typed_decision_cards
+implementation_surfaces: [Plans/Planning_Wizard.md, Plans/assistant-chat-design.md, Plans/Decision_Log.md, Plans/Contracts_V0.md, Plans/storage-plan.md, Plans/External_Research.md, Plans/FinalGUISpec.md, Plans/UI_Command_Catalog.md, Plans/UI_Wiring_Rules.md, Plans/Wiring_Matrix.md, Plans/Commands_System.md, Plans/Assistant_Plan_Runtime.md, Plans/Plan_To_Node_Compilation.md, Plans/Automated_Testing_System.md]
+node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - Plans/Decision_Log.md#DL-2624
+  - Plans/Decision_Log.md#DL-036
+  - "/mnt/Cursor/agent-reports/v1/writers/windows.opus-typed-decisions/cards/windows.opus-typed-decisions--CARDS-1.json, Jared's answer A of 2026-12-07; SHA-256 abf559ea64f776678c11e736d1b6e130d1bc2daf0a82718481d72fe2bbc0861c"
+  - Plans/Scout_Competitive_Analysis.md#SCA-015
+preserved_exact_tokens:
+  - "Silence never counts"
+  - "Accept all suggested answers"
+  - "None of these, something else"
+  - "Ask a question"
+  - "not asked"
+  - "up to 10 soft cards"
+negative_constraints:
+  - Do not treat silence, dismissal, closing the panel, a timeout, a reload, a resume or the end of a session as an answer.
+  - Do not state either answer on whether Accept all suggested answers may answer a hard card until Jared answers card ACCEPT-ALL-1.
+  - Do not put typed decision cards in the chat transcript, and do not make the overview an answerable card.
+  - Do not add a fifth response type, a default answer or multiple selection, and do not invent a suggested answer.
+  - Do not merge not asked into pending, and do not write not asked as a disposition.
+  - Do not let a not-asked card's suggestion supply a default, create an answer or clear a blocker.
+  - Do not let Accept all suggested answers answer a card whose owner requires a stricter approval.
+  - Do not let Approve And Build approve, apply or hide a card that is still pending.
+  - Do not let an agent, a research finding or a suggested answer decide for the owner.
+owner_hints: [Plans/Planning_Wizard.md, Plans/assistant-chat-design.md, Plans/Decision_Log.md, Plans/storage-plan.md]
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2624, ContractName:Plans/Decision_Log.md#DL-036, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/External_Research.md#ERS-001, ContractName:Plans/usage-feature.md#UF-090, ContractName:Plans/Scout_Competitive_Analysis.md#SCA-014, ContractName:Plans/Scout_Competitive_Analysis.md#SCA-015, ContractName:Plans/Decision_Policy.md#DP-032, ContractName:Plans/Planning_Wizard.md#PWIZ-012, ContractName:Plans/Planning_Wizard.md#PWIZ-112, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-041

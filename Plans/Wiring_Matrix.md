@@ -5363,18 +5363,20 @@ ContractRef: ContractName:Plans/Decision_Log.md#DL-035, ContractName:Plans/Secti
 
 ## Research Decision Review Planned Wiring — DL-036 (2026-09-09)
 
-These are owner/consumer planning obligations, with current runtime disposition explicit. The six questionnaire lifecycle commands documented by UCC-161 remain `candidate_not_registered` and have exact explained exclusions in the machine wiring inventory; this addendum creates no native handler or production row. Future admission removes the exact corresponding exclusion atomically with command/handler registration and complete production wiring. The existing artifact navigation production-intent row is reused without claiming its native implementation works.
+These are owner/consumer planning obligations, with current runtime disposition explicit. The six questionnaire lifecycle commands and the two DL-2624 decision cards panel commands documented by UCC-161 remain `candidate_not_registered` and have exact explained exclusions in the machine wiring inventory; this addendum creates no native handler or production row. Future admission removes the exact corresponding exclusion atomically with command/handler registration and complete production wiring. The existing artifact navigation production-intent row is reused without claiming its native implementation works. Since DL-2624 each card is a typed decision card in the decision cards panel (`Plans/Planning_Wizard.md#PWIZ-133`).
 
 | Surface / producer | Shared dispatch / owner | Typed effect and consumer | Required future verification |
 |---|---|---|---|
-| One current decision card: choice and conditional text | UCC-161 draft update / ACD-459 | CV-328 questionnaire profile draft only | No defaults, auto-submit or fifth response; reload preserves unsubmitted text. |
-| Explicit four-response submission | UCC-161 submit / CV-328 and SP-258 | Host-derived user response; durable pending/approved/denied/denied_with_changes projection | Exact identity/revision, user source, required text, idempotent retry and storage-failure recovery; no unacknowledged advancement. |
+| The detailed card: one of its options, None of these, something else with its text, or Ask a question with its question | UCC-161 draft update / ACD-459 and PWIZ-133 | CV-328 questionnaire profile draft only | No defaults, preselected suggested answer, auto-submit or fifth response; reload preserves unsubmitted text. |
+| Explicit answer on the detailed card, one of the four responses | UCC-161 submit / CV-328 and SP-258 | Host-derived user response with the option id or exact text, the card version and route `card`; durable pending/approved/denied/denied_with_changes projection | Exact identity/revision, user source, required text read back before Deny with changes is sent, idempotent retry and storage-failure recovery; no answered status before acknowledgement. |
 | Ask a question round and research answer | Shared submit / top-level question owner | Same pending item and correlated inquiry/answer under ACD-459 | Questionnaire submission cannot consume decision; no duplicate research request on replay, no automatic next item. |
 | Dismiss, resume, lifecycle expiry or unavailable state | Corresponding UCC-161 lifecycle command | Existing questionnaire outcome; SP-258 disposition unchanged | Same decision item and recorded round state restored; a fresh round follows CV-328. No fabricated decision or re-asking an answered item. |
 | Open complete artifact before/during/after cards | Existing `cmd.nav.open_subject` and canonical `OpenSubject` | Complete packet read/navigation with no disposition mutation | Existing route/permission/currentness contract, explicit missing backing and no duplicate navigation registry row. |
 | Persisted disposition → planning run | SP-258 → PWIZ-027 | Approved topics, excluded proposals, exact denied-with-changes amendments, pending inquiries | No silent approval of changed proposal; PWIZ-010 execution gate remains separate. |
+| Decision cards panel: open, overview pick and agent switch | `cmd.planning_wizard.decision_cards.open` / PWIZ-133 | The panel and its one detailed card; no draft, answer or disposition change | A named card must be one the overview lists, otherwise `stale_projection` with the panel unchanged; an agent's switch never answers, drafts or submits; closing the panel, a reload and a resume answer nothing. |
+| Accept all suggested answers | `cmd.planning_wizard.decision_cards.accept_all_suggested` / PWIZ-133, CV-328 and SP-258 | Each eligible listed card's own answer at its listed version, with route `accept_all`, through the same path as the submit row | Explicit host user action only; exactly the listed cards and versions; only cards still waiting at their listed version, with a suggested answer and eligible as PWIZ-133 defines, are answered, and every other card is left as it is with its CV-328 reason; one durable acknowledgement per card; replay answers no card twice. |
 
-Command receipts describe the actual dispatch/result; they are not user decisions or invented persisted event producers. Matching authoritative disposition state controls text statuses under F3-550. The fixture matrix covers duplicate delivery, stale packet/item revision, dismissal, interrupted research, late answer, reload, packet reorder/republication, persistence failure and unavailable artifact. General questionnaire multiple-item submission remains unchanged outside this specialized one-at-a-time decision profile.
+Command receipts describe the actual dispatch/result; they are not user decisions or invented persisted event producers. Matching authoritative disposition state controls text statuses under F3-550. The fixture matrix covers duplicate delivery, stale packet/item revision, dismissal, interrupted research, late answer, reload, packet reorder/republication, persistence failure and unavailable artifact, and, for the panel, closing it, switching cards, an agent's switch, Accept all suggested answers with new, changed, already answered, unsuggested, not-asked and ineligible cards, and a storage failure partway through Accept all suggested answers. General questionnaire multiple-item submission remains unchanged outside this specialized one-at-a-time decision profile.
 
 ### WM-053 — Research Decision Review
 
@@ -5383,11 +5385,14 @@ plan_unit_id: WM-053
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Wiring_Matrix.md
-canonical_text: The DL-036 planning matrix maps shared questionnaire dispatch, same-item inquiry return, artifact
+canonical_text: >-
+  The DL-036 planning matrix maps shared questionnaire dispatch, same-item inquiry return, artifact
   navigation, durable dispositions and downstream planning, while retaining truthful candidate inventory and the
-  separate build gate.
+  separate build gate. Since DL-2624 it also maps the typed decision card's answers (PWIZ-133), the decision cards
+  panel's open, overview pick and agent switch, and Accept all suggested answers, which writes each listed card's
+  answer through the same submit path.
 gui_related: true
-gui_classification_reason: User-visible decision commands, response sequencing and truthful availability.
+gui_classification_reason: User-visible decision commands, the decision cards panel and truthful availability.
 depends_on:
 - UCC-161
 - UIW-022
@@ -5395,14 +5400,19 @@ depends_on:
 - SP-258
 - PWIZ-027
 - F3-550
+- PWIZ-133
+- DL-2624
 unblocks: []
 acceptance_criteria:
-- All six table rows resolve to UCC-161, CV-328, SP-258, ACD-459, PWIZ-027 and F3-550 without a private answer
-  store, new approve/deny command family or fabricated native producer.
-- Six exact candidate exclusions match actual unregistered lifecycle IDs and are removed atomically on real admission;
-  the existing artifact-open intent remains unexcluded.
+- All eight table rows resolve to UCC-161, CV-328, SP-258, ACD-459, PWIZ-027, PWIZ-133 and F3-550 without a private
+  answer store, new approve/deny command family or fabricated native producer.
+- Eight exact candidate exclusions match the actual unregistered lifecycle IDs and the two decision cards panel
+  commands, and are removed atomically on real admission; the existing artifact-open intent remains unexcluded.
 - Native fixtures must prove required conditional text, authenticated user source, exact current identity, idempotent
-  replay and durable acknowledgement before advancement.
+  replay and durable acknowledgement before a card shows as answered.
+- Accept all suggested answers fixtures prove an explicit host user action, only the listed cards and versions, each
+  card's own answer with route accept_all, the cards left as they are, and replay without a second answer. Panel
+  open, card switch and agent switch fixtures prove no answer, draft or disposition change.
 - Ask/answer and lifecycle fixtures preserve the same pending decision; resume/republication restores terminal
   outcomes without re-asking.
 - Full artifact access has no decision mutation and reports unavailable backing explicitly. Text status has no
@@ -5431,15 +5441,18 @@ source_lineage:
 - Plans/Decision_Log.md#DL-036
 - Plans/ledgers/v2/pldg-20260909-001-research-decision-review/records/design_atoms.jsonl:atom-0005
 - Plans/ledgers/v2/pldg-20260909-001-research-decision-review/source_shards/decision_authority_20260909.md
+- Plans/Decision_Log.md#DL-2624
+- Plans/Planning_Wizard.md#PWIZ-133
 negative_constraints:
 - No auto-submit, auto-approval or auto-denial on dismissal, expiry or navigation.
 - No agent-originated answer or client-declared user identity as decision authority.
 - No fifth response, new approve/deny command family or rewrite of general questionnaire enums.
 - No duplicate inquiry, disposition or amendment on replay; no re-asking an answered item.
+- No answer from panel navigation or an agent's switch; no Accept all suggested answers outside the listed cards and versions.
 - No execution approval, runtime implementation, WorkNodes, NodeSeeds or fabricated production wiring.
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-036, ContractName:Plans/assistant-chat-design.md#ACD-459, ContractName:Plans/Contracts_V0.md#CV-328, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/Planning_Wizard.md#PWIZ-027, ContractName:Plans/FinalGUISpec.md#F3-550, ContractName:Plans/UI_Command_Catalog.md#UCC-161, ContractName:Plans/UI_Wiring_Rules.md#UIW-022, ContractName:Plans/Wiring_Matrix.md#WM-053
+ContractRef: ContractName:Plans/Decision_Log.md#DL-036, ContractName:Plans/assistant-chat-design.md#ACD-459, ContractName:Plans/Contracts_V0.md#CV-328, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/Planning_Wizard.md#PWIZ-027, ContractName:Plans/FinalGUISpec.md#F3-550, ContractName:Plans/UI_Command_Catalog.md#UCC-161, ContractName:Plans/UI_Wiring_Rules.md#UIW-022, ContractName:Plans/Wiring_Matrix.md#WM-053, ContractName:Plans/Decision_Log.md#DL-2624, ContractName:Plans/Planning_Wizard.md#PWIZ-133
 
 ### WM-057 - Browser Command Event Reverse Coverage
 

@@ -2,13 +2,16 @@
 
 Source: `Plans/00-plans-index.md`
 
-Source lines: L79-L268
+Source lines: L79-L271
 
-Source SHA256: `ee048acefb66e8b56a6cecaa8ba4b22b60f5f3359686f63d387865d7ec659b50`
+Source SHA256: `d2fae96aa951815c811293cb95bde2b28c73b9fbe0276692926b1c427c23155d`
 
 ---
 
 ## Change Summary
+
+- 2026-12-19: Registered `Plans/Scout_Competitive_Analysis.md` as the canonical New Plan Authoring Profile owner of Scout, Puppet Master's competitive-analysis step (`SCA-001`..`SCA-025`): its stages and what each may read, the rule that a source is a product, verbatim claims and their routing, the Scout card contract, the phone and desk views, card identity, the must-ask labels, cap and guard, silence, the per-plan decision record, its tiers and what it measures. In the same draft, `Plans/Decision_Log.md#DL-2624` records Jared's 2026-12-07 answer A to card CARDS-1, and `Plans/Planning_Wizard.md#PWIZ-133` owns typed decision cards: options with what you get and what it costs, a suggested answer, evidence, hard or soft, their own panel with one detailed card at a time, DL-036's four response types, one explicit Accept all suggested answers action, and not asked kept apart from pending. The owners that stated DL-036's card rule take the change, `QMAX-021` adds Scout's asked cards to the question counter as an additive extension, and `Plans/Plan_To_Node_Compilation.md#PNC-041` makes a card that was not asked a context record on the WorkNodes it touches, never a change or an unresolved item. Whether Accept all suggested answers may answer a hard card stays open on Jared's card ACCEPT-ALL-1.
+  ContractRef: ContractName:Plans/Scout_Competitive_Analysis.md, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Decision_Log.md#DL-2624, ContractName:Plans/Assistant_Plan_Runtime.md, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-041
 
 - 2026-10-31: DL-270 records Jared's answers to the storage review's 13 decision cards: the recommended option on each. The event log compresses sealed segments, with the format ready for more; an ordinary batch takes one disk sync and key moments a full flush; large payloads are stored once by fingerprint; chats open from ready-made pages under a CI speed gate, with load-older paging mandatory; the always-on JSON copies give way to dump, inspect, tail and export commands; redb gets value limits, two files, quick repair and scheduled compaction; a Parquet archive with DuckDB on demand answers questions over history, detailed usage records follow the existing retention setting (90 days by default) and daily usage totals are kept; backups copy in the background; the SQLite ban is written as Jared's four requirements and gated on every OS; remote streams use zstd; screenshots become lossless WebP; and data sits where desktop indexers don't look. Amended 2026-10-31 (DL-270): the commands part is `Plans/Commands_System.md` CS-107 and `Plans/UI_Command_Catalog.md` UCC-212: reclaim reuses `cmd.storage.compaction.request` (one action for the whole storage instance, results shown per group) and chat load-older is the new `cmd.chat.load_older`; `pm db dump`, `pm inspect`, `pm tail` and `pm export` are command-line reads with no command id (SP-339). Storage health, the record inspector (F3-666), the last verified backup (BRS-031) and chat load-older (ACD-242, F3-667) go to FinalGUISpec; bindings go to Wiring_Matrix.production.json.
   ContractRef: ContractName:Plans/Decision_Log.md#DL-270, ContractName:Plans/storage-plan.md#SP-335, ContractName:Plans/storage-plan.md#SP-345, ContractName:Plans/assistant-chat-design.md#ACD-242, ContractName:Plans/usage-feature.md#UF-108, ContractName:Plans/Backup_Restore_System.md#BRS-031, ContractName:Plans/Remote_Access_System.md#RAS-016

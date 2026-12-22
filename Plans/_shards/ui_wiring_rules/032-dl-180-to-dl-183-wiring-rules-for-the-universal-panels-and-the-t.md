@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Wiring_Rules.md`
 
-Source lines: L2374-L2933
+Source lines: L2387-L2946
 
-Source SHA256: `adf1c208b3847ab7ee8c73b52e417e76c3d26b4346ceee58303100a98dac4f71`
+Source SHA256: `fbdb53c2882ed9e8771a4bc34a14e030acf5863c871ff9774e4b8f68ce1879f8`
 
 ---
 

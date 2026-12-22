@@ -2,9 +2,9 @@
 
 Source: `Plans/00-plans-index.md`
 
-Source lines: L833-L937
+Source lines: L845-L950
 
-Source SHA256: `ee048acefb66e8b56a6cecaa8ba4b22b60f5f3359686f63d387865d7ec659b50`
+Source SHA256: `d2fae96aa951815c811293cb95bde2b28c73b9fbe0276692926b1c427c23155d`
 
 ---
 
@@ -14,6 +14,7 @@ Agent-friendly shards for long plan docs. Regenerate with `python3 scripts/pm-sh
 
 | Source doc | Shard index |
 | --- | --- |
+| `Scout_Competitive_Analysis.md` | [`Plans/_shards/scout_competitive_analysis/00-index.md`](Plans/_shards/scout_competitive_analysis/00-index.md) |
 | `External_Research.md` | [`Plans/_shards/external_research/00-index.md`](Plans/_shards/external_research/00-index.md) |
 | `Working_Notebook.md` | [`Plans/_shards/working_notebook/00-index.md`](Plans/_shards/working_notebook/00-index.md) |
 | `orchestrator-subagent-integration.md` | [`Plans/_shards/orchestrator-subagent-integration/00-index.md`](Plans/_shards/orchestrator-subagent-integration/00-index.md) |

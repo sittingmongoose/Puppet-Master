@@ -99,6 +99,33 @@
         "assertion_document": {"type": "boolean"}
       }
     },
+    "decision_card_option": {
+      "description": "One option of a typed decision card (Plans/Planning_Wizard.md#PWIZ-133): what the owner gets and what it costs. keeps_plan marks the option that keeps the plan as it is, suggested marks the producing owner's suggested answer and chosen marks the option the owner's answer chose, so a suggestion or a choice is always one of the card's own options.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["option_id", "label", "what_you_get", "what_it_costs", "keeps_plan", "suggested", "chosen"],
+      "properties": {
+        "option_id": {
+          "description": "Names the option within its card.",
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "label": {"$ref": "#/$defs/non_empty_string"},
+        "what_you_get": {"$ref": "#/$defs/non_empty_string"},
+        "what_it_costs": {"$ref": "#/$defs/non_empty_string"},
+        "keeps_plan": {"type": "boolean"},
+        "suggested": {"type": "boolean"},
+        "chosen": {"type": "boolean"}
+      }
+    },
+    "decision_card_evidence_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "source_ref"],
+      "properties": {
+        "text": {"$ref": "#/$defs/non_empty_string"},
+        "source_ref": {"$ref": "#/$defs/non_empty_string"}
+      }
+    },
     "research_job_record": {
       "type": "object",
       "additionalProperties": false,
@@ -316,7 +343,10 @@
           "minItems": 1,
           "items": {"$ref": "#/$defs/non_empty_string"}
         },
-        "presentation": {"const": "one_at_a_time"},
+        "presentation": {
+          "description": "One detailed, individually answerable card at a time, picked by the owner from the overview of waiting cards; the overview is not an answerable card (Plans/Planning_Wizard.md#PWIZ-133).",
+          "const": "one_at_a_time"
+        },
         "status_label_mode": {
           "description": "Text labels only. Colored border bars, stripes and emoji glyphs are not expressible.",
           "const": "text_only"
@@ -325,30 +355,32 @@
       }
     },
     "research_decision_card": {
+      "description": "A typed decision card built from one union finding. Plans/Planning_Wizard.md#PWIZ-133 (DL-2624) owns the card fields, the decision cards panel, how the four response types are given and what each answer records; the packet artifact stays with Plans/assistant-chat-design.md. The answer fields record the owner's answer to this card_version.",
       "type": "object",
       "additionalProperties": false,
       "required": [
         "schema_id",
         "schema_version",
         "decision_card_id",
+        "card_version",
         "decision_packet_id",
         "finding_ref",
         "finding_class",
         "plain_name",
         "question",
         "why_it_came_up",
-        "what_you_get",
-        "what_it_costs",
         "options",
-        "recommendation",
+        "suggestion_reason",
+        "evidence",
+        "hard",
         "allowed_responses",
-        "disposition",
-        "disposition_recorded_at_utc"
+        "asked"
       ],
       "properties": {
-        "schema_id": {"const": "pm.external_research.decision_card.v1"},
-        "schema_version": {"const": "1.0.0"},
+        "schema_id": {"const": "pm.external_research.decision_card.v2"},
+        "schema_version": {"const": "2.0.0"},
         "decision_card_id": {"$ref": "#/$defs/non_empty_string"},
+        "card_version": {"type": "integer", "minimum": 1},
         "decision_packet_id": {"$ref": "#/$defs/non_empty_string"},
         "finding_ref": {"$ref": "#/$defs/non_empty_string"},
         "finding_class": {
@@ -358,21 +390,31 @@
         "plain_name": {"$ref": "#/$defs/non_empty_string"},
         "question": {"$ref": "#/$defs/non_empty_string"},
         "why_it_came_up": {"$ref": "#/$defs/non_empty_string"},
-        "what_you_get": {"$ref": "#/$defs/non_empty_string"},
-        "what_it_costs": {"$ref": "#/$defs/non_empty_string"},
         "options": {
+          "description": "Every option the card offered, chosen or not. Exactly one keeps the plan as it is, at most one is suggested and at most one is chosen.",
           "type": "array",
           "minItems": 2,
-          "items": {"$ref": "#/$defs/non_empty_string"}
+          "items": {"$ref": "#/$defs/decision_card_option"}
         },
-        "recommendation": {
+        "suggestion_reason": {
+          "description": "Why the suggested option is suggested. Set exactly when one option is suggested, and null when the producing owner has no suggestion, which is never invented.",
           "oneOf": [
             {"$ref": "#/$defs/non_empty_string"},
             {"type": "null"}
           ]
         },
+        "evidence": {
+          "description": "Each item names its source. A card carries at least the passages its finding cites, and every finding cites at least one (ERS-004, ERS-005).",
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/decision_card_evidence_item"}
+        },
+        "hard": {
+          "description": "True when the options differ in data_safety, security or cannot_undo as Plans/Scout_Competitive_Analysis.md#SCA-014 defines them, false for a soft card. Which cards Accept all suggested answers may answer is PWIZ-133's rule and is not encoded here.",
+          "type": "boolean"
+        },
         "allowed_responses": {
-          "description": "The fixed DL-036 response set, in order. The contract for these responses is owned by Plans/assistant-chat-design.md; this field binds the card to it and admits no variation.",
+          "description": "The four DL-036 response types, in order. PWIZ-133 owns how each is given on a typed card: an option that changes the plan gives approve, the option that keeps it gives deny. This field binds the card to the four and admits no variation; Accept all suggested answers is not a response.",
           "type": "array",
           "prefixItems": [
             {"const": "approve"},
@@ -384,22 +426,184 @@
           "maxItems": 4,
           "items": false
         },
-        "disposition": {"enum": ["pending", "approve", "deny", "deny_with_changes", "ask_a_question"]},
-        "disposition_recorded_at_utc": {"$ref": "#/$defs/nullable_utc_timestamp"}
+        "asked": {
+          "description": "False for a card its producing owner did not ask. A not-asked card carries no disposition and no answer, is never pending and is never applied as a change.",
+          "type": "boolean"
+        },
+        "disposition": {
+          "description": "Present exactly when asked is true. Not asked is never written here.",
+          "enum": ["pending", "approve", "deny", "deny_with_changes", "ask_a_question"]
+        },
+        "disposition_recorded_at_utc": {"$ref": "#/$defs/nullable_utc_timestamp"},
+        "answer_route": {
+          "description": "card for an explicit owner action on the card, accept_all for the explicit Accept all suggested answers action, null while pending. No other route exists, so a dismissal, a timeout or any other silence cannot record an answer.",
+          "enum": ["card", "accept_all", null]
+        },
+        "change_text": {
+          "description": "The owner's exact text when they choose None of these, something else; null for every other disposition.",
+          "oneOf": [
+            {"$ref": "#/$defs/non_empty_string"},
+            {"type": "null"}
+          ]
+        }
       },
       "allOf": [
+        {
+          "if": {
+            "properties": {"asked": {"const": true}},
+            "required": ["asked"]
+          },
+          "then": {
+            "required": ["disposition", "disposition_recorded_at_utc", "answer_route", "change_text"]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {"required": ["disposition"]},
+                {"required": ["disposition_recorded_at_utc"]},
+                {"required": ["answer_route"]},
+                {"required": ["change_text"]}
+              ]
+            },
+            "properties": {
+              "options": {"items": {"properties": {"chosen": {"const": false}}}}
+            }
+          }
+        },
+        {
+          "properties": {
+            "options": {
+              "contains": {"properties": {"keeps_plan": {"const": true}}, "required": ["keeps_plan"]},
+              "minContains": 1,
+              "maxContains": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "options": {
+              "contains": {"properties": {"suggested": {"const": true}}, "required": ["suggested"]},
+              "minContains": 0,
+              "maxContains": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "options": {
+              "contains": {"properties": {"chosen": {"const": true}}, "required": ["chosen"]},
+              "minContains": 0,
+              "maxContains": 1
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "options": {"contains": {"properties": {"suggested": {"const": true}}, "required": ["suggested"]}}
+            },
+            "required": ["options"]
+          },
+          "then": {
+            "properties": {"suggestion_reason": {"$ref": "#/$defs/non_empty_string"}}
+          },
+          "else": {
+            "properties": {"suggestion_reason": {"type": "null"}}
+          }
+        },
         {
           "if": {
             "properties": {"disposition": {"const": "pending"}},
             "required": ["disposition"]
           },
           "then": {
-            "properties": {"disposition_recorded_at_utc": {"type": "null"}},
-            "required": ["disposition_recorded_at_utc"]
+            "properties": {
+              "disposition_recorded_at_utc": {"type": "null"},
+              "answer_route": {"type": "null"},
+              "change_text": {"type": "null"},
+              "options": {"items": {"properties": {"chosen": {"const": false}}}}
+            }
           },
           "else": {
-            "properties": {"disposition_recorded_at_utc": {"$ref": "#/$defs/utc_timestamp"}},
-            "required": ["disposition_recorded_at_utc"]
+            "properties": {"disposition_recorded_at_utc": {"$ref": "#/$defs/utc_timestamp"}}
+          }
+        },
+        {
+          "if": {
+            "properties": {"disposition": {"const": "approve"}},
+            "required": ["disposition"]
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "contains": {
+                  "properties": {"chosen": {"const": true}, "keeps_plan": {"const": false}},
+                  "required": ["chosen", "keeps_plan"]
+                }
+              },
+              "answer_route": {"type": "string"},
+              "change_text": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"disposition": {"const": "deny"}},
+            "required": ["disposition"]
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "contains": {
+                  "properties": {"chosen": {"const": true}, "keeps_plan": {"const": true}},
+                  "required": ["chosen", "keeps_plan"]
+                }
+              },
+              "answer_route": {"type": "string"},
+              "change_text": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"disposition": {"const": "deny_with_changes"}},
+            "required": ["disposition"]
+          },
+          "then": {
+            "properties": {
+              "options": {"items": {"properties": {"chosen": {"const": false}}}},
+              "answer_route": {"const": "card"},
+              "change_text": {"$ref": "#/$defs/non_empty_string"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"disposition": {"const": "ask_a_question"}},
+            "required": ["disposition"]
+          },
+          "then": {
+            "properties": {
+              "options": {"items": {"properties": {"chosen": {"const": false}}}},
+              "answer_route": {"const": "card"},
+              "change_text": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"answer_route": {"const": "accept_all"}},
+            "required": ["answer_route"]
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "contains": {
+                  "properties": {"chosen": {"const": true}, "suggested": {"const": true}},
+                  "required": ["chosen", "suggested"]
+                }
+              }
+            }
           }
         }
       ]
