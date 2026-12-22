@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import test_pm_dch_events_inventory as inventory_tests  # noqa: E402
 from test_pm_dch_events_inventory import INVENTORY_NAME, SECTIONS, _check_names  # noqa: E402
+from test_pm_dch_stale_cases import assert_every_case_ran_or_is_named  # noqa: E402
 
 setUpModule = inventory_tests.setUpModule
 tearDownModule = inventory_tests.tearDownModule
@@ -19,6 +20,7 @@ class InventoryStaleSections(inventory_tests.DchInventoryTree):
         failures = _check_names(out)
         for section in SECTIONS:
             self.assertTrue(any(section in failure for failure in failures), (section, failures))
+        assert_every_case_ran_or_is_named(self, failures)
 
     def test_inventory_missing_file(self):
         path = self.root / "Plans" / INVENTORY_NAME
