@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L7982-L8136
+Source lines: L7982-L8172
 
-Source SHA256: `94fe510a10cb62e3da32b4c0c9294e1bf8d7a8a83a3ab457e67ce5901d236cdd`
+Source SHA256: `f9bd8ca14416107b1280ea118339346a824d37e5cc5af512b945b4286a0548a3`
 
 ---
 
@@ -18,35 +18,64 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: >-
-  Models_System owns seven user-facing model settings for plans-to-code automation: Default Model,
+  Models_System owns seven main user-facing model settings for plans-to-code automation: Default Model,
   Overseer Model, Worker Model, Low-Effort Worker Model, GUI / Frontend Worker Model, High-Effort Worker
   Model, and Auditor Model. Default Model covers assistant chat, normal Planning Wizard conversation,
-  ordinary research/browser lookup, and fallback behavior. Overseer Model covers Planning Wizard ledger-
-  to-Plans conversion, PRD Builder structured conversion, Plans-to-WorkNode-request compilation,
+  ordinary research/browser lookup, and fallback behavior. "Plan Wizard conversation" survives only as
+  legacy source wording. Overseer Model covers Planning Wizard ledger-to-Plans conversion, PRD Builder
+  structured conversion, Plans-to-WorkNode-request compilation,
   seam/split/merge decisions, execution supervision, graph patch recommendations, and blocked-state
   reasoning. Worker Model handles normal WorkNode implementation; GUI / Frontend Worker Model handles
   GUI/frontend/UX/layout/visual WorkNodes; High-Effort Worker Model handles difficult, broad, repo-wide,
   high-risk, or high-reasoning WorkNodes; Auditor Model owns the Auditor audit-to-repair loop,
   verification, certification, quality gates, and evidence review. The loop repeats audit, bounded
   repair, and re-audit, also recorded by the legacy source token audit/repair/audit, until completion is
-  certified or a critical block or authority boundary stops the loop. Executor has no user-facing
-  Executor Model setting because Executor is deterministic scheduler/runtime machinery and Overseer
+  certified, a critical block or authority boundary stops the loop, or the review limit of
+  Plans/Planning_Wizard.md#PWIZ-129 is reached.
+  No Executor Model setting is exposed because Executor is deterministic scheduler/runtime machinery and Overseer
   handles execution-level reasoning around it. High-Effort Worker Model covers repo-wide reasoning
   explicitly, and Executor deterministic runtime behavior stays outside user-facing model settings. Low-
   Effort Worker Model is Easy, routine jobs: small, low-risk, non-design implementation only. A blank
   value inherits Worker Model with its effort and never performs checking. The PRD Builder, Planning
   Wizard, building and Scout start from the common defaults and permit run overrides; their screens are
   redesigned separately.
+
+  Under Checking finished work (Auditor Model), the user can open the advanced Review roles list,
+  collapsed by default.
+  Only the five review roles named in PWIZ-129 and one stand-in for each have overrides here. These
+  choices belong to that job and expose no internal subrole settings. Each override starts blank and
+  shows the effective model and depth inherited from Checking finished work. When that job is blank,
+  MS-109 resolves it through Everyday model. Clearing an override restores inheritance. Apply the
+  stand-in and independence rules of PWIZ-129 to the resolved models.
+
+  On a user's build, the review of each unit and each audit and re-audit of this loop is a review read under
+  Plans/Planning_Wizard.md#PWIZ-129. That unit owns the limit on review rounds for each piece of work the user asked
+  for, how reads are counted and shared, the lower-cost first read of small work, and the hold and the Overseer's
+  diagnosis when the last round fails. The loop stops when that limit is reached, or sooner when the work is certified
+  or blocked or a stricter rule applies, and it is never certified because its rounds ran out. The
+  requirements-quality steps of the Auditor loop over the project pack keep the bounds Plans/Decision_Policy.md gives
+  them.
+
+  Routing a repair from failure evidence that has already been captured, by classifying it and assigning
+  the next repair step, is not a review read and uses no round. That routing alone never certifies the
+  work, overturns or closes a finding, or approves a repair. Any new assessment of the work or fresh
+  opinion on its merits is a review read whatever it is called, including a high-end adjudication under
+  Plans/Executor_Protocol.md#EP-102. It uses a remaining round and does not run once the rounds are spent.
+  Hands-off root-cause repair, normal escalation and deterministic checks go on as EP-102 sets them.
 gui_related: true
 gui_classification_reason: This unit defines user-facing Settings labels and GUI/frontend model routing labels.
 depends_on: [MS-109]
 unblocks: [F3-396, EP-100, OP-023, GRS-028]
 acceptance_criteria:
-  - Exactly seven user-facing model settings are exposed for this flow: the everyday model and six job rows.
+  - Everyday model and the six job rows remain the seven main model settings for this flow.
   - Plan Compiler, Planning Wizard ledger-to-Plans, and PRD Builder structured conversion map to Overseer Model.
   - Old fixed validation-pass model settings are replaced by Auditor Model and an Auditor audit-to-repair loop where this compile touches the concept.
   - Legacy `validation_pass_report` artifact family names and old Pass 1 / Pass 2 / Pass 3 names remain Project Output/Chain Wizard lineage or compatibility aliases only; they are not user-facing validation-pass model selectors or active process stages.
   - Executor remains deterministic runtime/scheduler machinery and does not gain an Executor Model setting.
+  - Expanding Review roles under Checking finished work adds no job row. Distinct choices for each PWIZ-129 role and stand-in survive reload. Blank and cleared overrides show and follow the effective Checking finished work model and depth, including MS-109 inheritance from Everyday model.
+  - "On a user's build, the units' reviews and the Auditor's audits and re-audits are review reads under PWIZ-129, which owns their limit. The loop stops at that limit, sooner when the work is certified or blocked, and running out of rounds never certifies the work."
+  - "After the last round only the Overseer's diagnosis under PWIZ-129, one bounded repair and deterministic checks run. Nothing certifies the work, and work with a finding that matters still open is reported blocked under PWIZ-128 as PWIZ-129 sets."
+  - "Classifying captured failure evidence and assigning the next repair step uses no round and cannot certify the work, overturn or close a finding, or approve a repair. A new assessment of the work, however it is titled, high-end adjudication included, uses a remaining round and does not run after the third."
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
@@ -69,6 +98,10 @@ source_lineage:
   - pldg-20260617-001-plans-to-code-handoff:corr-0001
   - pldg-20260617-001-plans-to-code-handoff:corr-0002
   - pldg-20260617-001-plans-to-code-handoff:corr-0003
+  - Plans/Decision_Log.md#DL-2616
+  - "pm-mail 1219233508-e0e9 (codex-worknode-synthesis, 2026-12-19, D874): the ordinary Auditor loop on a user's build follows the three-round limit"
+  - "pm-mail 1219235253-d413 (codex-worknode-synthesis, 2026-12-19, D886): routing captured failure evidence uses no round; any new assessment, high-end adjudication included, uses a remaining round; transcribes Jared on 2026-12-16: \"It's 3 review rounds period.\" and \"We need to make a change to the way reviews work in T3 and all our projects.\""
+  - "pm-mail 1220063031-091c (codex-worknode-synthesis, 2026-12-20, D1070) and T3 message D1071: the review limit of a user's build has one owner, Plans/Planning_Wizard.md#PWIZ-129, which this loop refers to"
 preserved_exact_tokens:
   - "Default Model"
   - "Overseer Model"
@@ -95,6 +128,9 @@ negative_constraints:
   - Do not create a separate user-facing Plan Compiler Model unless later added as advanced override.
   - Do not expose legacy Pass 1 / Pass 2 / Pass 3 Plan Wizard model settings or active stages; those names may survive only as legacy compatibility aliases.
   - Do not call the deterministic scheduler a model-backed Executor agent.
+  - Do not certify work, close a finding or give a verdict because its review rounds ran out.
+  - Do not run a fourth review round on a user's build or reset the count for a fix, a new version or a rebuild.
+  - Do not let routing of failure evidence reassess the work, or run a high-end adjudication after the rounds are spent.
 stale_retired_dispositions:
   - "Plan Wizard conversation is retained only as a legacy source token from the plans-to-code handoff cycle; current model-setting prose uses Planning Wizard."
 owner_hints:

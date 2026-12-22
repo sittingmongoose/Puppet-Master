@@ -48,6 +48,11 @@ const PLACE = {
 	'ai.models.default-model': 'models', 'ai.models.overseer-model': 'models', 'ai.models.worker-model': 'models', 'ai.models.low-effort-worker-model': 'models',
 	'ai.models.gui-worker-model': 'models', 'ai.models.high-effort-worker-model': 'models', 'ai.models.auditor-model': 'models', 'ai.models.teach-model': 'models',
 	'ai.models.thread-title-model': 'models', 'safety.approvals.bsd-model': 'bsd', 'ai.accounts.default-model': 'account',
+	'ai.models.review-roles-wide-reader': 'models', 'ai.models.review-roles-wide-reader-stand-in': 'models',
+	'ai.models.review-roles-better-way-reader': 'models', 'ai.models.review-roles-better-way-reader-stand-in': 'models',
+	'ai.models.review-roles-confirmer': 'models', 'ai.models.review-roles-confirmer-stand-in': 'models',
+	'ai.models.review-roles-verdict-reviewer-1': 'models', 'ai.models.review-roles-verdict-reviewer-1-stand-in': 'models',
+	'ai.models.review-roles-verdict-reviewer-2': 'models', 'ai.models.review-roles-verdict-reviewer-2-stand-in': 'models',
 	'media.image.model': 'media:image-generation', 'media.capabilities.video-model': 'media:video-generation', 'media.capabilities.tts-model': 'media:text-to-speech',
 	'media.capabilities.music-model': 'media:audio-generation', 'media.io.vision-fallback-model': 'vision'
 };
@@ -117,10 +122,37 @@ const ctlSel = (id, scope) => scope === 'panel'
 async function reach(t, f, id) {
 	const place = PLACE[id] || 'models';
 	/* a row already on screen (the Models page's nine) is pressed where it is */
-	if (['models', 'bsd'].includes(place) && (await f.evaluate(CTL, [id, 'page'])).found) return 'page';
+	if (['models', 'bsd'].includes(place) && (await f.evaluate(CTL, [id, 'page'])).found) { await unfold(t, f, id, 'page'); return 'page'; }
 	const narrow = SIZE[0] < 1200;
 	if (narrow) await settingsAt(t, f, 1920, 1080);
-	try { return await reachAt(t, f, id, place); } finally { if (narrow) await settingsAt(t, f, SIZE[0], SIZE[1]); }
+	let scope = null;
+	try { scope = await reachAt(t, f, id, place); } finally { if (narrow) await settingsAt(t, f, SIZE[0], SIZE[1]); }
+	if (scope) await unfold(t, f, id, scope);
+	return scope;
+}
+const FOLDED = ([id, scope]) => {
+	const vis = (e) => !!e && e.getClientRects().length > 0;
+	const root = scope === 'panel' ? [...document.querySelectorAll('#panel-settings .pm51-panel')].filter(vis).pop() : document.querySelector('#pm-settings-root');
+	if (!root) return -1;
+	const esc = CSS.escape(id);
+	const outerFold = (n) => {
+		let out = null;
+		for (let d = n.closest('details:not([open])'); d && root.contains(d); d = d.parentElement && d.parentElement.closest('details:not([open])')) out = d;
+		return out;
+	};
+	const fold = [...root.querySelectorAll(`.o55-msel[data-o55-msel="${esc}"], [id="setting-${esc}"], [data-setting-id="${esc}"]`)].map(outerFold).find(Boolean);
+	const summary = fold && fold.querySelector(':scope > summary');
+	return summary ? [...document.querySelectorAll('details:not([open]) > summary')].indexOf(summary) : -1;
+};
+async function unfold(t, f, id, scope) {
+	for (let i = 0; i < 4; i++) {
+		const at = await f.evaluate(FOLDED, [id, scope]);
+		if (at < 0) return;
+		const summary = f.locator('details:not([open]) > summary').nth(at);
+		await summary.scrollIntoViewIfNeeded().catch(() => {});
+		await summary.click({ timeout: 8000 }).catch((e) => t.log(`press the fold over ${id}: ${e.message.split('\n')[0]}`));
+		await t.settle();
+	}
 }
 async function reachAt(t, f, id, place) {
 	if (place === 'models') { await goPage(t, f, 'ai', 'providers', 'models'); return 'page'; }

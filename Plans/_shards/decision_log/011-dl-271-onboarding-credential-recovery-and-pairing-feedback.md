@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28749-L64846
+Source lines: L28749-L64974
 
-Source SHA256: `96b4ea14f103199cb0b6bcc3374f180dc6e5d116aa9544b4450d95994760fa35`
+Source SHA256: `b833d0884b019e85ea171a98280462c262a79bc063db2a2b1d13adee8bf214a9`
 
 ---
 
@@ -36106,3 +36106,131 @@ owner_hints: [Plans/Decision_Log.md, Plans/Project_Output_Artifacts.md, Plans/Mi
 ```
 
 ContractRef: ContractName:Plans/Project_Output_Artifacts.md#POA-052, ContractName:Plans/MiscPlan.md, ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Jujutsu_Integration.md#JJI-004
+
+### DL-2616 - The plans the Planning Wizard writes carry the review order for big work, by roles
+
+```yaml
+plan_unit_id: DL-2616
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  DL-2616 records Jared's choice on 2026-12-02 that the plans the Planning Wizard writes for users carry the review order for big work he set that evening for his agent process. Section 2 of that process's plan records his words on the order.
+
+  "First round is Sol, second round astra, third round astra+neon(wonder full can sub either of them).  Final review neon +sol(or wonder full) which can repeat up to 3 total rounds. [...] I want astra to review but it shouldnt be the first because it is expensive and sol will usually find stuff for cheaper.  I dont want it to be at the end either because we will be stuck in a loop." On the second look by the reviewer that finds a lot, he chose that it only checks that what it found the first time was really fixed, while another reviewer does a fresh read beside it. If that first read finds nothing real, the review goes "straight to final review". He added: "And I want to make sure nits dont block us."
+
+  On 2026-12-04 the architect's card WF21 asked: "Should Astra read big work only once?" Its option A read: "Astra reads once; Wonder Full confirms", and: "Astra is used once per big piece. Wonder Full max checks that Astra's findings were fixed, beside Neon's fresh read. The final review by Sol and Neon follows as now." Jared answered at 12:26 AM EST: "Wf21-A". Where this differs from the order above, this holds. Section 4 of that plan holds the order as built, with a better-way lane once beside the first read and a closed list of what matters.
+
+  Card WIZ-REVIEW-ORDER asked whether the Planning Wizard should use that order. Jared answered A at 11:26 PM EST: "Yes, as a small follow-up after Dec 11". The option read: "Users' plans get the same order: one read by a reviewer that finds a lot, then two other reviewers give the verdict in up to three rounds, and small findings never block. It names roles, never models. The frozen work isn't reopened." He noted: "The user can specify what models review for these rounds."
+
+  On 2026-12-03 the order as built included one exception to the three-round limit. Section 4 of /mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md (lines 546-550) said "a fresh start gets the final review's rounds again". If a real finding remained open after three rounds, the fixes were rebuilt from one combined brief and the final review alone started over once, with up to three more rounds, and the wide read did not count as one of its rounds. That exception is withdrawn, as the next paragraph records.
+
+  On 2026-12-16 Jared limited review to three rounds in all for each piece of work. The program's coordinator relayed it that day: "Jared just directed three review rounds total across all versions and fixes of the same work." The shared rule that carries his limit counts every substantive read, including reads of the pieces, confirmations of fixes and the middle read; only a panel declared together on one unchanged candidate shares a round; no fix, version, new name or rewrite starts the count again; and the last allowed round ends review with no automatic restart, leaving the author to fix and run deterministic tests while any missing sign-off is held. On 2026-12-19 at 19:58Z he dropped the requirement for one reviewing model in every project: "tell all the threads to drop the sol review requirement. I dont want our usage wasted by lots of sol reviews everywhere in t3." Both supersede the order quoted above wherever they differ. The fresh start of the final review is withdrawn, the wide read counts as round two, and no review role requires any particular model. On 2026-12-19 the program's coordinator directed that users' plans follow the same limit (D863). Plans/Planning_Wizard.md#PWIZ-129 now records three rounds at most: the units' own reads as one panel, then the wide read with the better-way read and any confirmation, then the final review by two verdict reviewers with any confirmation still due. The restart condition of Plans/Planning_Wizard.md#PWIZ-125 and Plans/Progression_Gates.md#PG-062 is withdrawn with it.
+
+  On 2026-12-19 the coordinator extended the same limit to the ordinary Auditor loop on a user's build (D874), quoting Jared on 2026-12-16: "It's 3 review rounds period", for "T3 and all our projects". Plans/Models_System.md#MS-110 records it: the units' reviews and the Auditor's audits and re-audits of one requested piece of work stop at three review rounds in all, bounded repair and deterministic checks may continue after that, and running out of rounds never certifies the work.
+
+  On 2026-12-20 the coordinator brought every feature of a user's build under one owner of the same ceiling (D1070, pm-mail 1220063031-091c, and D1071). Plans/Planning_Wizard.md#PWIZ-129, now titled Review limits and the order of a feature review, owns the review limits of every feature, big or small; Plans/Models_System.md#MS-110 and F3-396 refer to it. A small feature starts with one lower-cost independent read through the existing selection of Checking finished work at its configured effort and stops when that read is clean. When the last round fails, no reader is added: the Overseer diagnoses from the captured evidence and records it, the author makes one bounded repair with a measurable stop, and a cause that is not shown stays held. Stricter limits such as PWIZ-028 and the requirements loop of Plans/Decision_Policy.md are kept exactly, and a judgment of the work's merits counts as a review read even when it is called QA or a test.
+
+  Plans/Planning_Wizard.md#PWIZ-129 records the order in the plan by roles: the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each. In the one Default models list that Plans/Settings_System.md owns (SSYS-077), Checking finished work has an advanced Review roles list, collapsed by default. The user can override the model for each role and each stand-in separately. Each override starts blank and shows the effective model and depth inherited from Checking finished work, which follows Everyday model under MS-109 when blank. Clearing an override restores inheritance. PWIZ-129's independence and stand-in rules apply to the resulting choices. Plans/Models_System.md owns how a role resolves to a model and the Auditor's loop that runs the order. Apart from that withdrawn restart condition, the units under DL-2615 are not reopened.
+
+  On 2026-12-09 the program's decisions lead chose option B under Plans/Decision_Policy.md section 2 for the yes that ends risky work in Jared's process. In users' plans, a feature that crosses a risky contract waits for the user's yes only where the user has turned on an approval that covers the final review's result, and otherwise its summary says in plain words that it was risky and was finished without the user's yes. Approvals in Plans/human-in-the-loop.md stay off by default. Three practices Jared adopted after 2026-12-02 are asked on card WIZ-NEW-PRACTICES and are not part of this entry.
+gui_related: true
+gui_classification_reason: Records where Settings offers Review roles and shows the inherited model for each blank override.
+split_recommended: false
+depends_on: [DL-2615, PWIZ-028, PWIZ-126]
+unblocks: [PWIZ-129]
+acceptance_criteria:
+  - "Plans/Planning_Wizard.md#PWIZ-129 exists, cites DL-2616 and names review roles, never models."
+  - "Apart from withdrawing the restart condition from PWIZ-125 and PG-062, no unit under DL-2615 and no earlier Decision_Log entry is rewritten."
+  - "PWIZ-129 allows at most three review rounds for a big feature, counts the units' reads, the wide read and every confirmation among them, never starts the final review over and requires no particular model for any role."
+  - "MS-110 stops the ordinary Auditor loop on a user's build at three review rounds in all and never certifies work because its rounds ran out."
+  - "The seven main settings stay seven. Distinct choices for all five roles and their stand-ins survive reload. Clearing any override restores the same inheritance as an initially blank choice, showing the effective model from Checking finished work or, if that is blank, Everyday model under MS-109."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: planning_build_practices
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/Planning_Wizard.md
+node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.15, section 2 bullets \"The review order for big work\" and \"Less Astra, and one review rule everywhere\" (card WF21), section 4 (level two for Feature and Risky work) and section 4b, rule 5 (what matters); SHA-256 5362255a2f11dc76bdfda0389961051cb5f3acc50550aa42464e8fb4a89bd161"
+  - "pm-mail 1204184728-7374 (workflow-talk, 2026-12-04): PLAN.md 3.11 changed section 4's review order for this follow-up; the confirmation is by a reviewer other than the first reader"
+  - "/mnt/Cursor/agent-reports/v1/writers/vm.t3-97774136/cards/vm.t3-97774136--WIZ-REVIEW-ORDER.json (Jared answered option A); SHA-256 35abd4e183e8ba6436a5e073bb05fd3ff44954236e0b34adedf85bc7742db792"
+  - "pm-mail 1203050844-880c (pm7-build, 2026-12-03, relaying Jared at 11:26 PM EST on 2026-12-02): option A and his note on who picks the models"
+  - "pm-mail 1209172123-a802 (opus-typed-decisions, 2026-12-09): option B for the yes that ends risky work, decided under Plans/Decision_Policy.md section 2, and card WIZ-NEW-PRACTICES for the later practices"
+  - "pm-mail 1216162505-d713 (codex-worknode-synthesis, 2026-12-16): Jared directed three review rounds total across all versions and fixes of the same work"
+  - "pm-mail 1219195932-2ef1 (codex-worknode-synthesis, 2026-12-19): Jared's words dropping the Sol review requirement, 19:58Z"
+  - "/mnt/Cursor/Agent-Guides/review-rounds.md, the shared rule for the limit of 2026-12-16 and the removal of 2026-12-19; SHA-256 59c07ecd4463424a8a10eac4421d0e7f269917a118e7dad453dc02e6c585845e"
+  - "pm-mail 1219231201-67fb (codex-worknode-synthesis, 2026-12-19, D863): users' plans follow the three-round limit and the fresh start of the final review is withdrawn"
+  - "pm-mail 1219233508-e0e9 (codex-worknode-synthesis, 2026-12-19, D874): the ordinary Auditor loop on a user's build follows the same limit"
+preserved_exact_tokens:
+  - "DL-2616"
+  - "WIZ-REVIEW-ORDER"
+  - "WF21"
+negative_constraints:
+  - "Do not read this entry as naming a model for any review role."
+  - "Do not rewrite any earlier Decision_Log entry or reopen the units under DL-2615 beyond withdrawing the restart condition from PWIZ-125 and PG-062."
+  - "Do not read the order quoted from 2026-12-02 as allowing a fresh start of the final review, a round outside the three-round limit or a required model."
+  - "Do not reseal governance artifacts or claim native execution proof from these Plan edits."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/Planning_Wizard.md
+```
+
+ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-129, ContractName:Plans/Settings_System.md#SSYS-077, ContractName:Plans/Models_System.md#MS-110
+
+### DL-2623 - The plans the Planning Wizard writes carry reuse by two checks, nothing dropped without the user's words, and questioning the premise
+
+```yaml
+plan_unit_id: DL-2623
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  DL-2623 records Jared's choice on 2026-12-09 that the plans the Planning Wizard writes for users carry three practices he adopted for his agent process after 2026-12-02. Section 2 of that process's plan records his words on each.
+
+  Reuse forced by two checks, card WF22, 2026-12-05. The rule he gave on 2026-12-04: "Enforce DRY. We should be building in a clean way that reuses code we already write as much as possible. That is not at all the way AI codes (even the best ones). It wants to write the fastest/easiest path that technically passes tests. If we want to have it write good code, it needs to be forced to." The card said: "Two checks would hold that. The first check: each piece of work lists the existing code it must call, and a build that does not call it is refused. The second check is a copy checker: it compares new code with the code already there and refuses a near-copy."
+
+  Nothing asked for dropped without his own words, card NODROP-1, 2026-12-05: "a recommended solution to a problem is frequently drop that functionality. That isnt ok. We need to make sure that doesnt happen." The rule he approved: "A fix, review finding, recovery, plan change or recommendation may not remove, weaken, narrow or postpone a feature that the plans or the user asked for, unless Jared approves that exact cut in his own words."
+
+  Questioning the premise, one of six picks he adopted on 2026-12-06 with "Lets adopt all 6.": after two failed rounds on one kind of mistake, the next round attacks the premise before anyone tries the same kind of fix again.
+
+  Card WIZ-NEW-PRACTICES asked: "Should the Planning Wizard also use your three newer practices?" Its option A, "Yes, all three", read: "Users' plans keep every feature the user asked for unless the user says otherwise, check for reuse before building something new, and change approach after two failed rounds on the same mistake." Jared answered in chat on 2026-12-09: "A, add all three".
+
+  Plans/Planning_Wizard.md#PWIZ-130, PWIZ-131 and PWIZ-132 carry the three practices by roles, for every user's project; in users' plans the user's own words take the place of Jared's. The units under DL-2615 and DL-2616 are not reopened.
+gui_related: false
+gui_classification_reason: Records a product decision about practices a plan carries; no screen changes.
+split_recommended: false
+depends_on: [DL-2615, DL-2616]
+unblocks: [PWIZ-130, PWIZ-131, PWIZ-132]
+acceptance_criteria:
+  - "Plans/Planning_Wizard.md#PWIZ-130, PWIZ-131 and PWIZ-132 exist, cite DL-2623 and name roles, never models."
+  - "DL-2623 rewrites no unit under DL-2615 or DL-2616 and no earlier Decision_Log entry."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: planning_build_practices
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/Planning_Wizard.md
+node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.15, SHA-256 5362255a2f11dc76bdfda0389961051cb5f3acc50550aa42464e8fb4a89bd161, section 2 bullets \"Reuse is forced by two checks, both before the live run\", \"Nothing asked for is dropped without his approval in his own words\" and \"The six picks\""
+  - "/mnt/Cursor/agent-reports/v1/writers/windows.opus-typed-decisions/cards/windows.opus-typed-decisions--WIZ-NEW-PRACTICES.json (withdrawn with Jared's answer A); SHA-256 c4a3139dce74db2b94a1b93980f7ea1bcb477fd35c09c17cc6a005a6fd33b117"
+  - "pm-mail 1209173140-77fb (opus-typed-decisions, 2026-12-09): Jared in chat, 'A, add all three'"
+preserved_exact_tokens:
+  - "DL-2623"
+  - "WIZ-NEW-PRACTICES"
+negative_constraints:
+  - "Do not read this entry as naming a model for any role."
+  - "Do not rewrite any earlier Decision_Log entry or reopen the units under DL-2615 or DL-2616."
+  - "Do not reseal governance artifacts or claim native execution proof from these Plan edits."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/Planning_Wizard.md
+```
+
+ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-130, ContractName:Plans/Planning_Wizard.md#PWIZ-131, ContractName:Plans/Planning_Wizard.md#PWIZ-132

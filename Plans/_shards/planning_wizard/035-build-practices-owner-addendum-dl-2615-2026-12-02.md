@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L5308-L6435
+Source lines: L5308-L6434
 
-Source SHA256: `fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184`
+Source SHA256: `f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d`
 
 ---
 
@@ -924,10 +924,9 @@ canonical_text: >-
   of that unit and needs no separate replay. A fresh agent session that built none of the feature's units replays its
   journey on the exact joined build under final review, identified by its commit, or by the fixed identity PWIZ-128
   gives a project that is not under Git. The replay runs before the final review's reviewers read, and it runs again
-  after any later change to that build, such as a fix, and whenever the final review starts over, even on the same
-  commit. The replay covers the roles, failure paths, retries and timing the plan names for that feature. If the plan
-  names none of those, the replay covers the journey's own Action, Result and Second look. The builders' own checks
-  and passing unit checks alone cannot satisfy the replay requirement.
+  after any later change to that build, such as a fix. The replay covers the roles, failure paths, retries and timing
+  the plan names for that feature. If the plan names none of those, the replay covers the journey's own Action, Result
+  and Second look. The builders' own checks and passing unit checks alone cannot satisfy the replay requirement.
 
   If only one model is available, a fresh session of that model replays the journey after the builders finish. The
   feature's summary says that the verifier used the same model. When a capability the replay needs is truly
@@ -942,7 +941,7 @@ gui_classification_reason: The done condition and what the replay covers are pla
 depends_on: [DL-2615, PWIZ-114, PWIZ-117, PWIZ-123]
 unblocks: []
 acceptance_criteria:
-  - "Every feature whose journey crosses more than one compiled unit has a done condition that requires a replay of the journey, by a fresh session that built none of its units, on the exact joined build under final review, before that review's reviewers read, and again after any later change to that build and whenever the final review starts over, covering the roles, failure paths, retries and timing the plan names, or the journey's own parts when none are named; a journey that compilation merged into one unit needs no separate replay."
+  - "Every feature whose journey crosses more than one compiled unit has a done condition that requires a replay of the journey, by a fresh session that built none of its units, on the exact joined build under final review, before that review's reviewers read, and again after any later change to that build, covering the roles, failure paths, retries and timing the plan names, or the journey's own parts when none are named; a journey that compilation merged into one unit needs no separate replay."
   - "With one model available the plan allows a fresh session of that model after the builders finish and requires the summary to say so; a replay that could not run never makes the feature done."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
