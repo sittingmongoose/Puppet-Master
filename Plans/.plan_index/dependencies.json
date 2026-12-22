@@ -7907,6 +7907,7 @@
     "WN-014",
     "WN-016",
     "WN-019",
+    "DL-2640",
     "PWIZ-130",
     "PWIZ-131",
     "F3-396",
@@ -7945,6 +7946,7 @@
     "PRDB-012",
     "TDR-011",
     "PP-085",
+    "ATS-406",
     "PWIZ-132",
     "DL-476",
     "ACD-441",
@@ -7973,6 +7975,7 @@
     "GRS-057",
     "PP-088",
     "SQR-008",
+    "PWIZ-134",
     "UCC-109",
     "UF-091",
     "UF-099",
@@ -9324,6 +9327,7 @@
     "F3-551",
     "WM-100",
     "EP-3103",
+    "PG-063",
     "EP-3100",
     "ATS-056",
     "SP-316",
@@ -21303,6 +21307,56 @@
       "edge_type": "depends_on",
       "from": "ATS-405",
       "to": "PWIZ-122"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-406",
+      "to": "ATS-002"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-406",
+      "to": "ATS-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-406",
+      "to": "ATS-007"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-406",
+      "to": "ATS-008"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-406",
+      "to": "ATS-026"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-406",
+      "to": "ATS-027"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-406",
+      "to": "DL-2640"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-406",
+      "to": "PWIZ-111"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-406",
+      "to": "PWIZ-122"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-406",
+      "to": "PWIZ-124"
     },
     {
       "edge_type": "depends_on",
@@ -55306,6 +55360,16 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "DL-2640",
+      "to": "DL-2615"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2640",
+      "to": "DL-2623"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "DL-270",
       "to": "ACD-242"
     },
@@ -88431,6 +88495,76 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "ATS-005"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "ATS-028"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "ATS-403"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "ATS-404"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "ATS-406"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "DL-2640"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "PG-062"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "PWIZ-111"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "PWIZ-118"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "PWIZ-119"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "PWIZ-121"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "PWIZ-127"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
+      "to": "PWIZ-128"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "PJCT-001",
       "to": "PSB-001"
     },
@@ -98048,6 +98182,36 @@
       "edge_type": "depends_on",
       "from": "PWIZ-132",
       "to": "PWIZ-131"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-134",
+      "to": "ATS-406"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-134",
+      "to": "DL-2640"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-134",
+      "to": "PWIZ-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-134",
+      "to": "PWIZ-120"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-134",
+      "to": "PWIZ-122"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-134",
+      "to": "PWIZ-123"
     },
     {
       "edge_type": "depends_on",
@@ -154376,6 +154540,16 @@
     },
     {
       "edge_type": "unblocks",
+      "from": "ATS-406",
+      "to": "PG-063"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "ATS-406",
+      "to": "PWIZ-134"
+    },
+    {
+      "edge_type": "unblocks",
       "from": "BBI-001",
       "to": "BBI-002"
     },
@@ -161596,6 +161770,21 @@
     },
     {
       "edge_type": "unblocks",
+      "from": "DL-2640",
+      "to": "ATS-406"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2640",
+      "to": "PG-063"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2640",
+      "to": "PWIZ-134"
+    },
+    {
+      "edge_type": "unblocks",
       "from": "DL-300",
       "to": "CV-366"
     },
@@ -167810,7 +167999,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-22T01:24:21Z",
+  "generated_at_utc": "2026-12-22T09:17:40Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -185113,6 +185302,23 @@
         "heading_level": 3,
         "heading_line": 16870,
         "line": 16872,
+        "path": "Plans/Automated_Testing_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "worknode_test_binding",
+      "gui_related": true,
+      "owner_doc": "Plans/Automated_Testing_System.md",
+      "plan_unit_id": "ATS-406",
+      "reasoning_tier": "high",
+      "risk_class": "weak_test_oracle",
+      "source_location": {
+        "heading": "ATS-406 - Eight practices a plan can call for, each with its trigger, check, cost and switch",
+        "heading_level": 3,
+        "heading_line": 16917,
+        "line": 16919,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -222105,6 +222311,23 @@
         "heading_level": 3,
         "heading_line": 64922,
         "line": 64924,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2640",
+      "reasoning_tier": "high",
+      "risk_class": "owner_decision_fidelity",
+      "source_location": {
+        "heading": "DL-2640 - Every project Puppet Master builds starts with the engineering practices of 2026-12-15",
+        "heading_level": 3,
+        "heading_line": 64976,
+        "line": 64978,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -283311,6 +283534,23 @@
       "unit_type": "requirement"
     },
     {
+      "context_scope": "progression_gates",
+      "gui_related": false,
+      "owner_doc": "Plans/Progression_Gates.md",
+      "plan_unit_id": "PG-063",
+      "reasoning_tier": "high",
+      "risk_class": "progression_gate_drift",
+      "source_location": {
+        "heading": "PG-063 - Thirteen pairs the user-project gate must tell apart",
+        "heading_level": 3,
+        "heading_line": 3922,
+        "line": 3924,
+        "path": "Plans/Progression_Gates.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
       "context_scope": "project_aggregate_registry",
       "gui_related": true,
       "owner_doc": "Plans/Project_System.md",
@@ -293556,6 +293796,23 @@
         "heading_level": 3,
         "heading_line": 6794,
         "line": 6796,
+        "path": "Plans/Planning_Wizard.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "planning_build_practices",
+      "gui_related": false,
+      "owner_doc": "Plans/Planning_Wizard.md",
+      "plan_unit_id": "PWIZ-134",
+      "reasoning_tier": "high",
+      "risk_class": "test_gap_escape",
+      "source_location": {
+        "heading": "PWIZ-134 - The Plan Records Which Of The Eight Further Practices Apply",
+        "heading_level": 3,
+        "heading_line": 6850,
+        "line": 6852,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -332855,12 +333112,12 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28300,
+    "depends_on_edge_count": 28332,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31619,
-    "node_count": 9708,
+    "edge_count": 31656,
+    "node_count": 9712,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3319,
+    "unblocks_edge_count": 3324,
     "unresolved_reference_count": 0
   },
   "unresolved_references": []

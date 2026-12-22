@@ -4,17 +4,17 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28300,
+    "depends_on_edge_count": 28332,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31619,
-    "node_count": 9708,
+    "edge_count": 31656,
+    "node_count": 9712,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3319,
+    "unblocks_edge_count": 3324,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-22T01:27:31Z",
+  "generated_at_utc": "2026-12-22T09:21:23Z",
   "gui_related_units": {
-    "count": 3964,
+    "count": 3965,
     "units": [
       {
         "owner_doc": "Plans/00-plans-index.md",
@@ -5458,6 +5458,17 @@
           "heading_level": 3,
           "heading_line": 16727,
           "line": 16729,
+          "path": "Plans/Automated_Testing_System.md"
+        }
+      },
+      {
+        "owner_doc": "Plans/Automated_Testing_System.md",
+        "plan_unit_id": "ATS-406",
+        "source_location": {
+          "heading": "ATS-406 - Eight practices a plan can call for, each with its trigger, check, cost and switch",
+          "heading_level": 3,
+          "heading_line": 16917,
+          "line": 16919,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -43628,10 +43639,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9708,
+  "plan_unit_count": 9712,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4995,
+      "high": 4999,
       "low": 13,
       "medium": 53,
       "standard": 4647
@@ -45975,7 +45986,7 @@
       "owner_consumer_map_loss": 1,
       "owner_contract_bridge": 1,
       "owner_decision_drift": 1,
-      "owner_decision_fidelity": 69,
+      "owner_decision_fidelity": 70,
       "owner_demotion_drift": 1,
       "owner_drift": 163,
       "owner_first_consumer_drift_blocking": 1,
@@ -46329,7 +46340,7 @@
       "progress_tracker_state_next_task_selection": 1,
       "progress_tracking_visual_status_model": 1,
       "progress_widget_catalog_drift": 1,
-      "progression_gate_drift": 57,
+      "progression_gate_drift": 58,
       "progression_owner_definition_gap": 1,
       "progressive_capability_context_drift": 1,
       "progressive_capability_context_integrity": 1,
@@ -47470,7 +47481,7 @@
       "terminology_drift": 3,
       "terminology_flattening": 1,
       "terminology_or_scope_conflation": 3,
-      "test_gap_escape": 7,
+      "test_gap_escape": 8,
       "test_observability_gap_or_production_leak": 1,
       "test_run_receipt_schema_divergence": 1,
       "test_status_false_positive": 2,
@@ -47795,7 +47806,7 @@
       "wand_surface_typography_or_crowding": 1,
       "weak_integration_underclassification": 1,
       "weak_platform_evidence_promoted_to_authoritative": 1,
-      "weak_test_oracle": 6,
+      "weak_test_oracle": 7,
       "weak_worker_false_completion": 1,
       "web_audit_cache_extras_drift": 1,
       "web_capability_mirror_site_reader_routing": 1,
@@ -47914,7 +47925,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9425,
+      "accepted": 9429,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47948,7 +47959,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 935,
+      "decision": 936,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -47987,7 +47998,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6167,
+      "requirement": 6170,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
@@ -48056,14 +48067,24 @@
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d",
+        "expected": "0bced32bed70196d103b880a8df5c4d1f890611cad4588a4f3b14e9295bf419b",
         "source_path": "Plans/Planning_Wizard.md"
+      },
+      {
+        "actual": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
+        "error": "pnc019_source_hash_stale",
+        "expected": "39378fdf548b9fe20940f5770715bd61e7bbf1eb79ecc60f5b4d5b3a8779d84a",
+        "source_path": "Plans/Automated_Testing_System.md"
       },
       {
         "actual": "741f79ab57b2277bae7cc1138ead91fdcb65c9f9579b350e93d303bc35ed349f",
         "error": "pnc019_source_hash_stale",
-        "expected": "0b8f9b14f19fa1f6fec055b77a6634f608543aa66beb931d462cee873b511e9b",
+        "expected": "baf54938fb1e2fe956940e751fde18f762c6b416eadc7e1a3eae0690b4ae6e10",
         "source_path": "Plans/Progression_Gates.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Automated_Testing_System.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48104,12 +48125,226 @@
         "pin": "holding_authority_source_sha256"
       },
       {
-        "count": 242,
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "artifacts.capture_provenance.inspected",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "artifacts.demonstration_video.created",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "artifacts.demonstration_video.failed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "assistant_plan.schedule_invalidated",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "browser.session.state_changed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "docker.compose.scenario.saved",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "execution_window.created",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "scheduled_dispatch.cancelled",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "scheduled_dispatch.created",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "scheduled_dispatch.updated",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.bookmarked",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.clip_saved",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.effective_quality_changed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.health_degraded",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.health_recovered",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.interrupted",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.paused",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.provenance_rejected",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.provenance_verified",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.redaction_applied",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.resumed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.segment_corrupt",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.segment_finalized",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.segment_recovered",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.started",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.stopped",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.target_changed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.runtime_enabled_for_adapter",
+        "non_pass": [
+          "owner_doc",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "count": 314,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
+            "detail": "stale pin: Plans/Automated_Testing_System.md",
+            "exact_token": "all_writers.v7"
+          },
+          {
+            "detail": "stale pin: Plans/Automated_Testing_System.md",
+            "exact_token": "anchor.retained_event_count"
+          },
+          {
             "detail": "stale pin: Plans/Settings_System.md",
             "exact_token": "app.agent_rules.dry_method_default_guard"
+          },
+          {
+            "detail": "stale pin: Plans/Automated_Testing_System.md",
+            "exact_token": "application_workflow_contracts.schema.json"
           },
           {
             "detail": "stale pin: Plans/FinalGUISpec.md",
@@ -48118,6 +48353,10 @@
           {
             "detail": "stale pin: Plans/FinalGUISpec.md",
             "exact_token": "bundle_note_status_changed_checkpoint.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Automated_Testing_System.md",
+            "exact_token": "canonical_uint_json.v1"
           },
           {
             "detail": "stale pin: Plans/Settings_System.md",
@@ -48170,22 +48409,6 @@
           {
             "detail": "stale pin: Plans/FinalGUISpec.md",
             "exact_token": "cmd.bundle.note.change_status"
-          },
-          {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.bundle.note.create"
-          },
-          {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.chat.search"
-          },
-          {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.client.pair.start"
-          },
-          {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.computer_use.stop"
           }
         ]
       },
