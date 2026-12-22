@@ -279,6 +279,8 @@ EA_TOKEN_LEXICAL_RULES = {
         token,
     ) is not None,
 }
+EA_TOKEN_LEDGER_RULES = {"landed_exclusion", "landed_alias", "holding_quarantine"}
+EA_TOKEN_VALUE_RULES = EA_TOKEN_LEDGER_RULES | {"registered", "recount_outcome"}
 EA_TOKEN_CONTEXT_RULES = {
     "negative_context_reference": "explicit_non_event_or_forbidden_family",
     "schema_fixture_reference": "schema_or_fixture_event_example",
@@ -1062,6 +1064,12 @@ _HEX64 = re.compile(r"[0-9a-f]{64}")
 
 class ClosureInputError(ValueError):
     """An input the closure reads is missing, unsafe or malformed."""
+
+
+class StalePinError(ClosureInputError):
+    def __init__(self, relative: str) -> None:
+        super().__init__(f"stale pin: {relative}")
+        self.relative = relative
 
 
 def _is_hex64(value: Any) -> bool:
@@ -2208,7 +2216,7 @@ def _pin_value(root: Path, pin: dict[str, Any], cache: dict[str, Any]) -> Any:
         cache[relative] = (_sha256_bytes(raw), doc)
     file_sha, doc = cache[relative]
     if pin.get("sha256") != file_sha:
-        raise ClosureInputError(f"stale pin: {relative}")
+        raise StalePinError(relative)
     pointer = pin.get("json_pointer")
     if not isinstance(pointer, str) or not pointer.startswith("/"):
         raise ClosureInputError(f"pin without a JSON pointer: {relative}")
@@ -2239,12 +2247,43 @@ def _window_pin_ok(root: Path, token: str, pin: dict[str, Any], cache: dict[str,
     except (ClosureInputError, OSError):
         return False
     if pin.get("sha256") != file_sha:
-        raise ClosureInputError(f"stale pin: {relative}")
+        raise StalePinError(relative)
     start, end = pin.get("window_start_line"), pin.get("window_end_line")
     if type(start) is not int or type(end) is not int or not 1 <= start <= end <= len(lines):
         return False
     excerpt = "\n".join(lines[start - 1:end])
     return pin.get("excerpt") == excerpt and _names_token(excerpt, token)
+
+
+def _pins_the_rule_reads(rule: str, pins: list[dict[str, Any]], ledger_paths: set[str]) -> list[dict[str, Any]]:
+    if rule == "registered":
+        return [pin for pin in pins if pin.get("path") == EVENT_FAMILY_REGISTRY_REL_PATH and "json_pointer" in pin]
+    if rule in EA_TOKEN_LEDGER_RULES:
+        return [pin for pin in pins if pin.get("path") in ledger_paths]
+    if rule == "recount_outcome":
+        return [pin for pin in pins if pin.get("path") == EA_RECOUNT_OUTCOMES_REL_PATH]
+    return [pin for pin in pins if "window_start_line" in pin]
+
+
+def _read_pin(root: Path, rule: str, token: str, pin: dict[str, Any], values: dict[str, Any], texts: dict[str, Any]) -> None:
+    if rule in EA_TOKEN_VALUE_RULES:
+        _pin_value(root, pin, values)
+    elif not _window_pin_ok(root, token, pin, texts):
+        raise ClosureInputError(f"window does not show the token: {pin.get('path')}")
+
+
+def _pins_at_fault(root: Path, rule: str, token: str, pins: list[dict[str, Any]],
+                   values: dict[str, Any], texts: dict[str, Any]) -> tuple[set[str], list[str]]:
+    stale: set[str] = set()
+    broken: list[str] = []
+    for pin in pins:
+        try:
+            _read_pin(root, rule, token, pin, values, texts)
+        except StalePinError as exc:
+            stale.add(exc.relative)
+        except ClosureInputError as exc:
+            broken.append(str(exc))
+    return stale, broken
 
 
 def _closure_token_ledger(
@@ -2284,6 +2323,8 @@ def _closure_token_ledger(
     unknown: list[dict[str, Any]] = []
     bad_sources: list[dict[str, Any]] = []
     stale: list[dict[str, Any]] = []
+    stale_pins: dict[str, list[str]] = {}
+    broken_pins: list[dict[str, Any]] = []
     registry_mismatch: list[str] = []
     for row in rows:
         if (
@@ -2312,7 +2353,7 @@ def _closure_token_ledger(
         problem = None
         if row.get("resolution_state") != state or row.get("rule_id") != rule:
             problem = "resolution_state or rule_id does not match the disposition"
-        elif token in ledger_history and rule not in ("registered", "landed_exclusion", "landed_alias", "holding_quarantine"):
+        elif token in ledger_history and rule != "registered" and rule not in EA_TOKEN_LEDGER_RULES:
             problem = "a landed ledger row outranks this rule"
         elif token in recount_names and rule not in ("registered", "recount_outcome"):
             problem = "a recount name is registered or excluded by its recount outcome only"
@@ -2322,19 +2363,17 @@ def _closure_token_ledger(
                 path = pin.get("path")
                 if isinstance(path, str) and not path.startswith("/") and "json_pointer" not in pin and "window_start_line" not in pin:
                     problem = "pin is neither a row pointer nor an occurrence window"
+            read_pins = _pins_the_rule_reads(rule, pins, ledger_paths)
             try:
                 if rule == "registered":
-                    granted = [
-                        _pin_value(root, pin, cache) for pin in pins
-                        if pin.get("path") == EVENT_FAMILY_REGISTRY_REL_PATH and "json_pointer" in pin
-                    ]
+                    granted = [_pin_value(root, pin, cache) for pin in read_pins]
                     if not any(isinstance(value, dict) and value.get("event_type") == token for value in granted):
                         problem = "no current registry row pin"
-                elif rule in ("landed_exclusion", "landed_alias", "holding_quarantine"):
-                    values = [_pin_value(root, pin, cache) for pin in pins if pin.get("path") in ledger_paths]
+                elif rule in EA_TOKEN_LEDGER_RULES:
+                    values = [_pin_value(root, pin, cache) for pin in read_pins]
                     cited = {
                         (pin["path"], int(pin["json_pointer"][1:]) if str(pin.get("json_pointer", ""))[1:].isdigit() else -1)
-                        for pin in pins if pin.get("path") in ledger_paths
+                        for pin in read_pins
                     }
                     names_token = values and all(isinstance(v, dict) and v.get("event_type") == token for v in values)
                     dispositions = {v.get("disposition") for v in values if isinstance(v, dict)}
@@ -2352,12 +2391,11 @@ def _closure_token_ledger(
                     ):
                         problem = "a cited ledger row is not a holding-bucket row"
                 elif rule == "recount_outcome":
-                    values = [_pin_value(root, pin, cache) for pin in pins if pin.get("path") == EA_RECOUNT_OUTCOMES_REL_PATH]
+                    values = [_pin_value(root, pin, cache) for pin in read_pins]
                     if not any(isinstance(v, dict) and v.get("event_type") == token and v.get("outcome") == "excluded" for v in values):
                         problem = "no current recount outcome pin excluding the token"
                 else:
-                    windows = [pin for pin in pins if "window_start_line" in pin]
-                    if not windows or not all(_window_pin_ok(root, token, pin, line_cache) for pin in windows):
+                    if not read_pins or not all(_window_pin_ok(root, token, pin, line_cache) for pin in read_pins):
                         problem = "no current Plans occurrence window naming the token"
                     elif rule in EA_TOKEN_LEXICAL_RULES and not EA_TOKEN_LEXICAL_RULES[rule](token):
                         problem = "the lexical rule does not match the token"
@@ -2368,6 +2406,10 @@ def _closure_token_ledger(
                         problem = "the context rule does not match the token's census classification"
             except ClosureInputError as exc:
                 stale.append({"exact_token": token, "detail": str(exc)})
+                documents, wrong = _pins_at_fault(root, rule, token, read_pins, cache, line_cache)
+                for document in documents:
+                    stale_pins.setdefault(document, []).append(token)
+                broken_pins += [{"exact_token": token, "detail": detail} for detail in wrong]
                 continue
         if problem is not None:
             bad_sources.append({"exact_token": token, "disposition": disposition, "detail": problem})
@@ -2384,7 +2426,8 @@ def _closure_token_ledger(
     if registry_mismatch:
         failures.append({"error": "event_authority_closure_token_registry_mismatch", "count": len(registry_mismatch), "sample": sorted(registry_mismatch)[:20]})
     if stale:
-        failures.append({"error": "event_authority_closure_token_ledger_stale", "count": len(stale), "sample": stale[:20]})
+        failures.append({"error": "event_authority_closure_token_ledger_stale", "count": len(stale), "sample": stale[:20],
+                         "ledger": relative, "stale_pins": dict(sorted(stale_pins.items())), "broken_pins": broken_pins})
     if bad_sources:
         failures.append({"error": "event_authority_closure_token_source_invalid", "count": len(bad_sources), "sample": bad_sources[:20]})
     counts: dict[str, int] = {}

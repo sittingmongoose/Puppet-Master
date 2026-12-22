@@ -519,6 +519,15 @@ them by error kind.
 
 A bucket of one of these kinds that grew is staleness too, so it does not stop the landing either.
 
+**Stale pins of the Event Authority token ledger.** One `event_authority_closure_token_ledger_stale` row
+stands for every token whose pin no longer matches its document. It prints 20 of them and lists all of them
+by document in `stale_pins`. The row is staleness only when the branch edited every document listed there.
+A pin on a document the branch did not edit is old when the baseline's row lists the same token under that
+document. Any other one stops the landing, if the branch edited a listed document or the ledger itself
+(`ledger`). A pin that is wrong rather than stale is in `broken_pins` and is never staleness. A row without
+these lists, from an older validator, is not staleness either. `event_authority_closure_frozen_pin_stale` is
+not staleness, whatever the branch edited.
+
 Audit closure reports stale hashes and other findings under `audit_closure_validator_error`.
 On capable targets (`landing_closure_export_v1`), `validate-audit-closure` writes a complete export and
 is keyed from it; baseline recording stores all export fingerprints plus `nonstale_count` and

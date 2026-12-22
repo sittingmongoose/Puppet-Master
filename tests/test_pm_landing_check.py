@@ -2292,7 +2292,7 @@ def open_findings(*findings):
     return {"error": "closed_rows_reopened", "path": "Plans/Touched.md", "row_count": len(rows), "rows": rows}
 
 
-class SwappedFaults(LandingRun):
+class OneSubcheckLanding(LandingRun):
     SUBCHECK = "lint_path_refs"
 
     def landing(self, before, after, touched="Plans/Touched.md", record=()):
@@ -2315,6 +2315,8 @@ class SwappedFaults(LandingRun):
         self.assertEqual({item["standing"] for item in report["on_branch"]}, {standing})
         return report
 
+
+class SwappedFaults(OneSubcheckLanding):
     def test_a_new_fault_blocks_when_an_old_one_of_the_same_file_and_kind_disappears(self):
         code, report, new = self.landing(
             [missing_link("Plans/Old.md"), missing_link("Plans/Kept.md", 30)],
@@ -2422,6 +2424,74 @@ class SwappedFaults(LandingRun):
     def test_a_baseline_without_recorded_findings_calls_a_changed_fault_new(self):
         code, report, new = self.landing_on_a_baseline_without_findings(missing_link("Plans/New.md"))
         self.assertEqual((code, new, report["baseline_records_findings"]), (2, ["Plans/New.md"], False))
+
+
+def stale_ledger(ledger="reports/tokens.jsonl", broken=(), **tokens_by_document):
+    pins = {f"Plans/{name}.md": sorted(tokens) for name, tokens in tokens_by_document.items()}
+    said = {row["exact_token"]: row["detail"] for row in broken}
+    said.update({token: f"stale pin: {document}" for document, listed in pins.items() for token in listed})
+    return {"error": "event_authority_closure_token_ledger_stale", "count": len(said),
+            "sample": [{"exact_token": token, "detail": said[token]} for token in sorted(said)[:20]],
+            "ledger": ledger, "stale_pins": pins, "broken_pins": list(broken)}
+
+
+def frozen_pin(path):
+    return {"error": "event_authority_closure_frozen_pin_stale", "pin": "registry_sha256", "path": path}
+
+
+class StaleLedgerPins(OneSubcheckLanding):
+    SUBCHECK = "validate_implementation_readiness"
+
+    def assert_stale(self, before, after, **how):
+        code, report, _new = self.landing(before, after, **how)
+        self.assertEqual((code, report["blocking"], [item["stale"] for item in report["on_branch"]]), (1, 0, [True]))
+
+    def test_stale_pins_on_edited_documents_do_not_stop_the_landing(self):
+        self.assert_stale([], [stale_ledger(Touched="ab")])
+
+    def test_a_stale_pin_on_an_untouched_document_stops_the_landing(self):
+        self.assert_blocks([], [stale_ledger(Touched="ab", Base="c")])
+
+    def test_a_stale_pin_on_an_untouched_document_past_the_printed_sample_stops_the_landing(self):
+        many = [f"a.{n:03}" for n in range(40)]
+        self.assert_stale([], [stale_ledger(Touched=many)])
+        (self.repo / "baseline.json").unlink()
+        self.assert_blocks([], [stale_ledger(Touched=many, Base=["z.last"])])
+
+    def test_a_branch_that_edits_the_ledger_and_pins_an_untouched_document_wrongly_is_stopped(self):
+        self.assert_blocks([], [stale_ledger(Base="a")], touched="reports/tokens.jsonl")
+
+    def test_new_pins_on_untouched_documents_that_no_edit_of_the_branch_explains_are_reported_and_do_not_stop(self):
+        code, report, _new = self.landing([], [stale_ledger(Base="a")])
+        self.assertEqual((code, report["blocking"], len(report["new"]), report["on_branch"]), (1, 0, 1, []))
+
+    def test_old_stale_pins_on_untouched_documents_stay_old_while_edited_documents_add_theirs(self):
+        self.assert_old("pre-existing", [stale_ledger(Base="ab")], [stale_ledger(Base="ab", Touched="cde")])
+
+    def test_an_untouched_document_with_fewer_stale_pins_is_old(self):
+        self.assert_old("pre-existing", [stale_ledger(Base="ab")],
+                        [stale_ledger(Base="b", Touched="c", ledger="reports/tokens-2.jsonl")])
+
+    def test_a_swapped_stale_pin_on_an_untouched_document_stops_the_landing(self):
+        self.assert_blocks([stale_ledger(Base="ab", Touched="c")], [stale_ledger(Base="ad", Touched="c")])
+
+    def test_a_pin_that_is_wrong_and_not_stale_stops_the_landing_though_its_document_was_edited(self):
+        wrong = {"exact_token": "b", "detail": "pinned row changed: Plans/Touched.md/0"}
+        self.assert_blocks([], [stale_ledger(Touched="a", broken=[wrong])])
+
+    def test_a_row_that_does_not_list_its_pins_by_document_stops_the_landing(self):
+        row = stale_ledger(Touched="ab")
+        del row["stale_pins"]
+        self.assert_blocks([], [row])
+
+    def test_a_row_that_counts_pins_and_lists_none_stops_the_landing(self):
+        self.assert_blocks([], [{**stale_ledger(Touched="ab"), "stale_pins": {}}])
+
+    def test_a_stale_frozen_pin_stops_the_landing_though_its_document_was_edited(self):
+        self.assert_blocks([], [frozen_pin("Plans/Touched.md")])
+
+    def test_an_old_stale_frozen_pin_is_old(self):
+        self.assert_old("pre-existing", [frozen_pin("Plans/Touched.md")], [frozen_pin("Plans/Touched.md")])
 
 
 class RuleTwoNeedsACurrentBaseline(LandingRun):

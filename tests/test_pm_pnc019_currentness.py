@@ -376,6 +376,67 @@ class EventAuthorityRepeatedWorkTests(unittest.TestCase):
                 self.assertNotIn(drift, currentness.event_authority_audit_failures(root))
 
 
+class TokenLedgerPinTests(unittest.TestCase):
+    LEDGER = "reports/tokens.jsonl"
+
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.tokens = [f"cmd.run.{n:03}" for n in range(30)]
+        for name in ("Plans/A.md", "Plans/B.md"):
+            self.write(name, "".join(f"{token}\n" for token in self.tokens))
+        self.pinned = {token: [self.window("Plans/A.md", token)] for token in self.tokens}
+
+    def write(self, name: str, text: str) -> None:
+        (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / name).write_text(text, encoding="utf-8")
+
+    def window(self, name: str, token: str) -> dict:
+        line = self.tokens.index(token) + 1
+        return {"path": name, "sha256": currentness.sha256_file(self.root / name), "excerpt": token,
+                "window_start_line": line, "window_end_line": line}
+
+    def edit(self, name: str) -> None:
+        self.write(name, (self.root / name).read_text(encoding="utf-8") + "A later edit.\n")
+
+    def ledger_failures(self) -> list[dict]:
+        self.write(self.LEDGER, "".join(json.dumps({
+            "exact_token": token, "disposition": "NON_EVENT_COMMAND_REFERENCE", "resolution_state": "mechanical",
+            "rule_id": "command_namespace", "source_rows": pins}) + "\n" for token, pins in self.pinned.items()))
+        seen = "".join(json.dumps({"exact_token": token}) + "\n" for token in self.tokens)
+        failures: list[dict] = []
+        currentness._closure_token_ledger(self.root, self.LEDGER, seen.encode(), {}, [], set(), failures)
+        return failures
+
+    def test_current_pins_are_no_failure(self) -> None:
+        self.assertEqual(self.ledger_failures(), [])
+
+    def test_the_row_lists_every_stale_pin_by_document_though_it_prints_twenty(self) -> None:
+        self.edit("Plans/A.md")
+        self.assertEqual(self.ledger_failures(), [{
+            "error": "event_authority_closure_token_ledger_stale", "count": 30,
+            "sample": [{"exact_token": token, "detail": "stale pin: Plans/A.md"} for token in self.tokens[:20]],
+            "ledger": self.LEDGER, "stale_pins": {"Plans/A.md": self.tokens}, "broken_pins": []}])
+
+    def test_a_token_with_two_stale_pins_is_listed_under_both_documents(self) -> None:
+        first = self.tokens[0]
+        self.pinned[first].append(self.window("Plans/B.md", first))
+        self.edit("Plans/A.md")
+        self.edit("Plans/B.md")
+        [row] = self.ledger_failures()
+        self.assertEqual((row["count"], row["stale_pins"]), (30, {"Plans/A.md": self.tokens, "Plans/B.md": [first]}))
+
+    def test_a_wrong_pin_behind_a_stale_one_is_listed_apart(self) -> None:
+        first = self.tokens[0]
+        self.pinned[first].append({**self.window("Plans/B.md", first), "excerpt": "another text"})
+        self.edit("Plans/A.md")
+        [row] = self.ledger_failures()
+        self.assertEqual(row["broken_pins"], [
+            {"exact_token": first, "detail": "window does not show the token: Plans/B.md"}])
+        self.assertEqual(row["stale_pins"], {"Plans/A.md": self.tokens})
+
+
 class Pnc019HarnessOutputPathTests(unittest.TestCase):
     """EA-HARNESS-OUTPUT-OUTSIDE-REPO: an --output outside the repository is reported, not a crash."""
 

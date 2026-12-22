@@ -53,6 +53,8 @@ readiness rows and their growth counter, and the stale plan-migration snapshot. 
 landing. The readiness validator's total is that growth counter: its rise is staleness, not a
 truncated rise, when the rows it printed show stale readiness rows growing on the branch's own files
 and nothing else new.
+A stale pin of the Event Authority token ledger is staleness when the branch edited the pinned document;
+one on another document is not.
 
 A failure that is not staleness is pre-existing when its baseline bucket's count has not risen and
 the baseline recorded a failure of that bucket that says the same or more, as often: it never stops
@@ -160,7 +162,7 @@ import time
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Iterator
+from typing import Any, Callable, Collection, Iterator
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -238,6 +240,7 @@ STALENESS_ERRORS = {
     "event_authority_currentness_validator_drift",
 }
 STALENESS_ERROR_PREFIXES = ("current_snapshot_",)
+STALE_WHERE_THE_BRANCH_EDITED = {"event_authority_closure_token_ledger_stale": ("stale_pins", "broken_pins")}
 CURRENT_SNAPSHOT_EXACT_RE = re.compile(r"\Acurrent_snapshot_.+_exact_mismatch\Z")
 # The readiness validator checks the Spec Lock hash of every file it certifies, one kind per family:
 # event_record_, execution_unit_context_, non_executable_closure_ and storage_value_registry_ so far.
@@ -904,6 +907,10 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
         if prefixes and path.startswith(prefixes):
             stale = False
     stale = stale or renamed_shard_ref(error, raw, root, context)
+    said = {name: value for name, value in raw.items() if name not in {"error", "path"}}
+    unexplained = faults_no_edit_explains(error, raw, context.touched if context else frozenset())
+    if unexplained is not None:
+        said, stale = unexplained, not any(unexplained.values())
     return {
         "key": f"{check}|{subcheck}|{error}|{path}|{fingerprint}",
         "check": check,
@@ -912,13 +919,22 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
         "path": path,
         "fields": rest,
         "stale": stale,
-        "_said": None if stale else what_is_said({k: v for k, v in raw.items() if k not in {"error", "path"}}, root),
+        "_said": None if stale else what_is_said(said, root),
         # The unscrubbed failure, for the branch-path match only. Scrubbing replaces the measured
         # `actual`/`expected` with a type tag, and some failures name a document only inside those
         # lists, so matching against the scrubbed fields would miss them. Keys starting with an
         # underscore are dropped before anything is printed.
         "_raw": raw,
     }
+
+
+def faults_no_edit_explains(error: str, raw: dict[str, Any], edited: Collection[str]) -> dict[str, Any] | None:
+    by_document, never_stale = STALE_WHERE_THE_BRANCH_EDITED.get(error, ("", ""))
+    listed, wrong = raw.get(by_document), raw.get(never_stale)
+    if not (listed and isinstance(listed, dict) and isinstance(wrong, list)):
+        return None
+    return {by_document: {document: faults for document, faults in listed.items() if document not in edited},
+            never_stale: wrong}
 
 
 def is_staleness_kind(error: str) -> bool:
