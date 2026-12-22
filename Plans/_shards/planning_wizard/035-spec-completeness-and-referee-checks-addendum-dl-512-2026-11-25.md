@@ -1,10 +1,10 @@
-# Shard 034: Spec completeness and referee checks addendum (DL-512, 2026-11-25)
+# Shard 035: Spec completeness and referee checks addendum (DL-512, 2026-11-25)
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L4998-L5306
+Source lines: L5056-L5364
 
-Source SHA256: `f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d`
+Source SHA256: `810fa93784caf9a346fcb2b18343ed8ccd3c47e9c45bae69599b6d3bd1ad6449`
 
 ---
 

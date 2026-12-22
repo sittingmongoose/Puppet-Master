@@ -1,10 +1,10 @@
-# Shard 027: DL-036 research and audit decision review in planning - 2026-09-09
+# Shard 028: DL-036 research and audit decision review in planning - 2026-09-09
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L3390-L3478
+Source lines: L3448-L3536
 
-Source SHA256: `f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d`
+Source SHA256: `810fa93784caf9a346fcb2b18343ed8ccd3c47e9c45bae69599b6d3bd1ad6449`
 
 ---
 

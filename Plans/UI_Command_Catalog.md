@@ -17261,7 +17261,7 @@ The redesigned Assistant wand popups and their in-chat presence (Crew, Chat Room
 - `cmd.chat.teach.open_memory` stays the one memory route: the wand's "Memory…", the chat-header Memory button and the successful-save View reach the same Memory page; the old proposal line is retired (DL-475).
 - DL-475 retires the user-facing capsule preview; its compatibility/support definition has no ordinary producer.
 - `cmd.questionnaire.resume`: BrainStorm "Answer now" on `run_dock` and on `brainstorm_card` opens the existing questionnaire. While the questionnaire family is `candidate_not_registered`, both render disabled with `command_not_registered`.
-- `cmd.runtime.approve` and `cmd.runtime.decline`: a needs-you decision is taken only on its `workflow_card`. The `run_dock` line points to the card and never takes a permission decision.
+- `cmd.runtime.approve` and `cmd.runtime.decline`: in the chat a needs-you decision is taken only on its `workflow_card`. The `run_dock` line points to the card and never takes a permission decision. Outside the chat the `usage_alert` answers the stop of a usage guard with the same two commands (UF-129, 2026-12-22).
 
 Every surface above takes the UCC-156 obligation: it reads the same owner availability and the same exact disabled reason as every other producer of the row, and renders the control disabled rather than optimistic when it cannot read them.
 
@@ -17279,7 +17279,8 @@ canonical_text: 'The controls this unit covers add source surfaces, not commands
   natural_language and plan_schedule produce cmd.collaboration.configure; wand produces cmd.chat.teach.open_memory
   and cmd.chat.teach.capture; brainstorm_card and run_dock produce cmd.questionnaire.resume for BrainStorm
   "Answer now", disabled with command_not_registered while the family is candidate_not_registered; workflow_card
-  alone produces cmd.runtime.approve, cmd.runtime.decline and cmd.permissions.review_request; review and
+  alone in the chat produces cmd.runtime.approve, cmd.runtime.decline and cmd.permissions.review_request,
+  and outside the chat the usage_alert of UF-129 produces the first two (2026-12-22); review and
   Chat Room cards and panels produce cmd.chat.todos.open. DL-475: memory_sheet is the shared Memory page
   and produces cmd.chat.memory.add, cmd.chat.memory.edit and cmd.chat.memory.delete. The chat_header Memory
   button, wand and successful-save memory_save_receipt View produce cmd.chat.teach.open_memory, the same
@@ -17332,6 +17333,7 @@ acceptance_criteria:
   - "The Plan card and schedule manager are admitted producers of cmd.execution_window.cancel, with unchanged cancellation custody."
   - "Every current producer in the current tables appears in the production wiring surface list of its owner row. Retired compatibility rows admit no ordinary producer, source preview, memory-use decoration or verification/pinning control."
   - "run_dock never produces cmd.runtime.approve, cmd.runtime.decline or cmd.permissions.review_request."
+  - "usage_alert produces cmd.runtime.approve and cmd.runtime.decline for the stop its alert names. Wrong: it answers another open question of the same run."
   - "Build With Crew mode dispatches cmd.chat.plan.build_with_crew and never cmd.collaboration.start."
   - "cmd.chat.revert has no kept outcome and is dispatched only from revert_confirm."
   - "BrainStorm Answer now renders disabled with command_not_registered while the questionnaire family is candidate_not_registered."
@@ -22403,3 +22405,87 @@ Added 2026-11-25: `cmd.github.actions.open_current_branch` opens the GitHub Acti
 W-096 owns stop tracking for desktop, remote Clients and authorized headless callers. POA-052 owns the export. Each command has a typed owner outcome in CV-333, one production wiring row and an exact initiating return context. The Source Control preflight owns confirmation and projects current availability, including path-specific refusal when the three reviewed versions differ. The artifact owner projects approved-revision and destination availability and reports the export outcome. Both remain `handler_unavailable` until native dispatcher and owner proof exists. No new EventRecord is registered.
 
 ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Project_Output_Artifacts.md#POA-052, ContractName:Plans/Contracts_V0.md#CV-333
+
+## Screen buttons addendum (2026-12-22)
+
+### UCC-252 - Commands For Screen Buttons Without One
+
+```yaml
+plan_unit_id: UCC-252
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/UI_Command_Catalog.md
+canonical_text: >-
+  The first table below this unit registers eight commands. Each has one owner unit, which says what the
+  person sees, and one handler.
+  The second table names three local actions. They change only this window or the clipboard and have no
+  command, no handler and no event.
+  Each of the eight answers with a UICommandResponse (Plans/ui_command_response.schema.json). An answer that
+  nothing changed names its reason, and a repeat with the same idempotency_key gives the first answer again
+  and changes nothing.
+  Each command is handler_unavailable until its handler exists. No command here writes a new kind of event
+  record.
+  Every other button of the list of 2026-12-22 uses a command that was there before. WM-126 names them.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [SS-060, MI-065, PS-169, F3-740, CRAU-139, CRAU-140, RAP-150, ACD-664, PWIZ-155, F3-739]
+unblocks: []
+acceptance_criteria:
+  - "The first table holds exactly eight commands, and each has one row in Plans/Wiring_Matrix.production.json. Wrong: a command that only the page of its button names."
+  - "cmd.chat.duplicate is sent twice with one idempotency_key: one copy exists and both answers name it. Wrong: two copies."
+  - "ui.clipboard.copy_value has no wiring row. Wrong: a handler for the clipboard."
+  - "Without a handler, Pull says that it is not available. Wrong: the button says that it has started."
+  - "Two different buttons, Pin and Unpin, send one command with pinned true or false. Wrong: a second command for Unpin."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: button_without_a_registered_command
+reasoning_tier: standard
+context_scope: screen_button_commands
+implementation_surfaces:
+  - Plans/UI_Command_Catalog.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Screens lane 2026-12-22, list of buttons without a command, row 6, 8, 9, 13, 14, 18, 19, 21, 22, 24, 25"
+preserved_exact_tokens:
+  - "UCC-252"
+  - "cmd.skill.add"
+  - "cmd.mcp.server.save"
+  - "cmd.permissions.profile.change"
+  - "cmd.search.cancel_index_build"
+  - "cmd.docker.image.pull"
+  - "cmd.docker.registry.browse"
+  - "cmd.artifacts.pin"
+  - "cmd.chat.duplicate"
+  - "ui.planning_wizard.open"
+  - "ui.clipboard.copy_value"
+  - "ui.mcp.look_for_servers"
+negative_constraints:
+  - "Do not add a second command for a button that one of these serves."
+owner_hints:
+  - Plans/UI_Command_Catalog.md
+```
+
+| Command ID | Label | Description | Payload | Preconditions | disabled_reasons | command_kind | Owner | Sole future handler |
+|---|---|---|---|---|---|---|---|---|
+| `cmd.skill.add` | Add Skill | Adds reviewed skills from the form, a folder, a file or the catalog | `{ source_kind, source_ref, home, project_id?, review_ref?, selected_skill_names[]?, enabled?, collision_answer?, idempotency_key }`; source_kind = written, folder, skill_file, archive or catalog_entry; home = everywhere or project; collision_answer = replace or keep_both | skill store writable | `permission_required`, `storage_read_only`, `unreachable` (catalog only) | `domain_action` | `Plans/Skills_System.md#SS-060` | `handlers::skills::add` |
+| `cmd.mcp.server.save` | Save MCP Server | Adds or changes one MCP server definition without connecting it | `{ server_id?, expected_revision?, project_id?, label, description?, transport_kind, endpoint_or_command, scope, secret_ref?, enabled, import_source_ref?, idempotency_key }`; transport_kind = stdio, sse or http; endpoint_or_command is a program with arguments for stdio and an address for sse and http; expected_revision is required with server_id | MCP registry writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/MCP_Integration.md#MI-065` | `handlers::mcp::save_server` |
+| `cmd.permissions.profile.change` | Change Permission Profile | Saves, deletes or puts into use one permission profile of the person's own | `{ operation, profile_id?, expected_revision?, name?, description?, tools?, rules[]?, scope_key?, idempotency_key }`; operation = save, delete or use; name, tools and rules for save; scope_key for use; expected_revision is required with profile_id | permission profiles writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Permissions_System.md#PS-169` | `handlers::permissions::profile_change` |
+| `cmd.search.cancel_index_build` | Cancel Index Build | Stops the running search index build and removes its half-made part | `{ project_id, build_id }`; build_id is the build the strip shows | an index build runs | `stale_projection`, `unreachable` | `domain_action` | `Plans/FinalGUISpec.md#F3-740` | `handlers::search::cancel_index_build` |
+| `cmd.docker.image.pull` | Pull Image | Fetches the newest version of an image from its registry | `{ capability_snapshot_ref, registry_id, account_ref?, repository_name, tag?, image_digest?, platform?, idempotency_key }`; exactly one of tag and image_digest | Docker reachable, registry connected | `permission_required`, `unreachable`, `not_configured` | `domain_action` | `Plans/Containers_Registry_and_Unraid.md#CRAU-139` | `handlers::docker::image_pull` |
+| `cmd.docker.registry.browse` | Browse Registry | Reads the images and versions of a registry, page by page | `{ capability_snapshot_ref, registry_id, account_ref?, repository_name?, page_cursor? }`; without repository_name the images are listed, with it the versions of that image | registry connected | `permission_required`, `unreachable`, `not_configured` | `navigation_wrapper` | `Plans/Containers_Registry_and_Unraid.md#CRAU-140` | `handlers::docker::registry_browse` |
+| `cmd.artifacts.pin` | Pin Artifact | Keeps an artifact past its retention, or lets it go again | `{ artifact_id, project_id?, pinned, expected_hold_sha256?, idempotency_key }`; pinned = true or false; expected_hold_sha256 is required to unpin | artifact has an expiry and storage is writable | `storage_read_only`, `stale_projection`, `permission_required` | `domain_action` | `Plans/Runtime_Artifacts_Panel.md#RAP-150` | `handlers::artifacts::pin` |
+| `cmd.chat.duplicate` | Duplicate Thread | Makes a paused second thread with the same finished messages | `{ thread_id, expected_thread_revision, idempotency_key }`; the answer names the new thread_id and how many messages it holds | thread has a finished message and storage is writable | `storage_read_only`, `stale_projection`, `blocked_state_required` | `domain_action` | `Plans/assistant-chat-design.md#ACD-664` | `handlers::chat::duplicate` |
+
+| Local action | What it does | Payload | Owner |
+|---|---|---|---|
+| `ui.planning_wizard.open` | Shows the Planning Wizard page | `{ return_context_ref }` | `Plans/Planning_Wizard.md#PWIZ-155` |
+| `ui.clipboard.copy_value` | Copies one id or address | `{ value_kind, value }` | `Plans/FinalGUISpec.md#F3-739` |
+| `ui.mcp.look_for_servers` | Reads the server lists of other programs on this computer | `{ return_context_ref }` | `Plans/MCP_Integration.md#MI-065` |
+
+ContractRef: ContractName:Plans/Skills_System.md#SS-060, ContractName:Plans/MCP_Integration.md#MI-065, ContractName:Plans/Permissions_System.md#PS-169, ContractName:Plans/FinalGUISpec.md#F3-740, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-139, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-140, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/assistant-chat-design.md#ACD-664, ContractName:Plans/Wiring_Matrix.md#WM-126

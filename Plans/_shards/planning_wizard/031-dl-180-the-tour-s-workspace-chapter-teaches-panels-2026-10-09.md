@@ -1,10 +1,10 @@
-# Shard 030: DL-180 — The Tour's Workspace Chapter Teaches Panels (2026-10-09)
+# Shard 031: DL-180 — The Tour's Workspace Chapter Teaches Panels (2026-10-09)
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L3722-L3963
+Source lines: L3780-L4021
 
-Source SHA256: `f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d`
+Source SHA256: `810fa93784caf9a346fcb2b18343ed8ccd3c47e9c45bae69599b6d3bd1ad6449`
 
 ---
 

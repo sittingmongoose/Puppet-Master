@@ -1,10 +1,10 @@
-# Shard 024: Product Onboarding route-and-review correction addendum - 2026-09-01
+# Shard 025: Product Onboarding route-and-review correction addendum - 2026-09-01
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L2620-L2932
+Source lines: L2678-L2990
 
-Source SHA256: `f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d`
+Source SHA256: `810fa93784caf9a346fcb2b18343ed8ccd3c47e9c45bae69599b6d3bd1ad6449`
 
 ---
 

@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L17223-L18528
+Source lines: L17223-L18530
 
-Source SHA256: `f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e`
+Source SHA256: `5b25f73274b061f038a94f724b78d0d1db9470c6b4ef2cdaa034053bb3485f26`
 
 ---
 
@@ -49,7 +49,7 @@ The redesigned Assistant wand popups and their in-chat presence (Crew, Chat Room
 - `cmd.chat.teach.open_memory` stays the one memory route: the wand's "Memory…", the chat-header Memory button and the successful-save View reach the same Memory page; the old proposal line is retired (DL-475).
 - DL-475 retires the user-facing capsule preview; its compatibility/support definition has no ordinary producer.
 - `cmd.questionnaire.resume`: BrainStorm "Answer now" on `run_dock` and on `brainstorm_card` opens the existing questionnaire. While the questionnaire family is `candidate_not_registered`, both render disabled with `command_not_registered`.
-- `cmd.runtime.approve` and `cmd.runtime.decline`: a needs-you decision is taken only on its `workflow_card`. The `run_dock` line points to the card and never takes a permission decision.
+- `cmd.runtime.approve` and `cmd.runtime.decline`: in the chat a needs-you decision is taken only on its `workflow_card`. The `run_dock` line points to the card and never takes a permission decision. Outside the chat the `usage_alert` answers the stop of a usage guard with the same two commands (UF-129, 2026-12-22).
 
 Every surface above takes the UCC-156 obligation: it reads the same owner availability and the same exact disabled reason as every other producer of the row, and renders the control disabled rather than optimistic when it cannot read them.
 
@@ -67,7 +67,8 @@ canonical_text: 'The controls this unit covers add source surfaces, not commands
   natural_language and plan_schedule produce cmd.collaboration.configure; wand produces cmd.chat.teach.open_memory
   and cmd.chat.teach.capture; brainstorm_card and run_dock produce cmd.questionnaire.resume for BrainStorm
   "Answer now", disabled with command_not_registered while the family is candidate_not_registered; workflow_card
-  alone produces cmd.runtime.approve, cmd.runtime.decline and cmd.permissions.review_request; review and
+  alone in the chat produces cmd.runtime.approve, cmd.runtime.decline and cmd.permissions.review_request,
+  and outside the chat the usage_alert of UF-129 produces the first two (2026-12-22); review and
   Chat Room cards and panels produce cmd.chat.todos.open. DL-475: memory_sheet is the shared Memory page
   and produces cmd.chat.memory.add, cmd.chat.memory.edit and cmd.chat.memory.delete. The chat_header Memory
   button, wand and successful-save memory_save_receipt View produce cmd.chat.teach.open_memory, the same
@@ -120,6 +121,7 @@ acceptance_criteria:
   - "The Plan card and schedule manager are admitted producers of cmd.execution_window.cancel, with unchanged cancellation custody."
   - "Every current producer in the current tables appears in the production wiring surface list of its owner row. Retired compatibility rows admit no ordinary producer, source preview, memory-use decoration or verification/pinning control."
   - "run_dock never produces cmd.runtime.approve, cmd.runtime.decline or cmd.permissions.review_request."
+  - "usage_alert produces cmd.runtime.approve and cmd.runtime.decline for the stop its alert names. Wrong: it answers another open question of the same run."
   - "Build With Crew mode dispatches cmd.chat.plan.build_with_crew and never cmd.collaboration.start."
   - "cmd.chat.revert has no kept outcome and is dispatched only from revert_confirm."
   - "BrainStorm Answer now renders disabled with command_not_registered while the questionnaire family is candidate_not_registered."

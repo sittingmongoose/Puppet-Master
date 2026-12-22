@@ -1,10 +1,10 @@
-# Shard 023: Product Onboarding and Guided Tour owner addendum (reconciled 2026-09-10)
+# Shard 024: Product Onboarding and Guided Tour owner addendum (reconciled 2026-09-10)
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L1821-L2618
+Source lines: L1879-L2676
 
-Source SHA256: `f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d`
+Source SHA256: `810fa93784caf9a346fcb2b18343ed8ccd3c47e9c45bae69599b6d3bd1ad6449`
 
 ---
 

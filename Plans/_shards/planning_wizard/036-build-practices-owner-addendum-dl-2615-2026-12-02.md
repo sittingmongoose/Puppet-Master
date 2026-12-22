@@ -1,10 +1,10 @@
-# Shard 035: Build practices owner addendum (DL-2615, 2026-12-02)
+# Shard 036: Build practices owner addendum (DL-2615, 2026-12-02)
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L5308-L6434
+Source lines: L5366-L6492
 
-Source SHA256: `f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d`
+Source SHA256: `810fa93784caf9a346fcb2b18343ed8ccd3c47e9c45bae69599b6d3bd1ad6449`
 
 ---
 

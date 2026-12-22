@@ -35361,7 +35361,7 @@
       ],
       "ui_command_id": "cmd.forge.pipeline.open_in_browser",
       "ui_element_id": "catalog.forge_pipeline_open_in_browser",
-      "ui_location": "Source Control forge sections, Settings connections, Project setup, official-page routes; automation-run artifacts, hosted service settings, and automation service overview destinations; Projects refresh reverse consumers: Projects/New Project/onboarding/conversion; exact owner Details/recovery/Backup/SCM"
+      "ui_location": "Source Control forge sections, Settings connections, Project setup, official-page routes; automation-run artifacts, hosted service settings, and automation service overview destinations; Actions & Pipelines > Settings > Manage on the service; Projects refresh reverse consumers: Projects/New Project/onboarding/conversion; exact owner Details/recovery/Backup/SCM"
     },
     "catalog.forge_pipeline_artifact_download": {
       "acceptance_checks": [
@@ -43242,7 +43242,7 @@
       ],
       "ui_command_id": "cmd.integration.connection.add",
       "ui_element_id": "catalog.integration_connection_add",
-      "ui_location": "Doctor; Product Onboarding owner setup; Settings > Integrations; palette/API; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source"
+      "ui_location": "Doctor; Product Onboarding owner setup; Settings > Integrations; palette/API; Settings > Providers & Accounts > Add a service; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source"
     },
     "catalog.integration_connection_open_details": {
       "acceptance_checks": [
@@ -43479,7 +43479,7 @@
       ],
       "ui_command_id": "cmd.integration.connection.test",
       "ui_element_id": "catalog.integration_connection_test",
-      "ui_location": "Doctor; Doctor remediation; Product Onboarding owner setup; Project copy/move readiness; Settings > Integrations; Settings > Integrations/Credentials; connection managers; palette/API; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source"
+      "ui_location": "Doctor; Doctor remediation; Product Onboarding owner setup; Project copy/move readiness; Settings > Integrations; Settings > Integrations/Credentials; connection managers; palette/API; Settings > Providers & Accounts > Check service; Docker Manager > Registries > Reconnect; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source"
     },
     "catalog.integration_connection_update": {
       "acceptance_checks": [
@@ -61747,7 +61747,7 @@
     },
     "catalog.runtime_approve": {
       "ui_element_id": "catalog.runtime_approve",
-      "ui_location": "Orchestrator > Blocked run actions > Approve; Projects refresh reverse consumers: Permissions/Always/grant review; What the build did/History targets and truthful Undo",
+      "ui_location": "Orchestrator > Blocked run actions > Approve; Usage > Alerts > Allow once; Projects refresh reverse consumers: Permissions/Always/grant review; What the build did/History targets and truthful Undo",
       "ui_command_id": "cmd.runtime.approve",
       "handler_location": "handlers::runtime::approve",
       "expected_event_types": [
@@ -61759,7 +61759,7 @@
         "cmd.runtime.approve dispatch evidence must preserve command_id, origin, correlation_id, handler target, result, and receipt or event effect",
         "cmd.runtime.approve must have a typed payload/result contract or explicit route/open no-persist disposition",
         "cmd.runtime.approve must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification",
-        "Producer surfaces (2026-09-27 wand-module redesign, UCC-169, WM-062): workflow_card also raise cmd.runtime.approve, and no other surface is added. Each reads state.commands.runtime_approve.availability and state.commands.runtime_approve.disabled_reason (UCC-156), dispatches the identical typed request, and renders disabled, never optimistic, when it cannot read them. A needs-you decision (Allow once) is taken only on its workflow_card; run_dock never produces this command.",
+        "Producer surfaces (2026-09-27 wand-module redesign, UCC-169, WM-062): workflow_card also raise cmd.runtime.approve, and UF-129 adds usage_alert (2026-12-22). Each reads state.commands.runtime_approve.availability and state.commands.runtime_approve.disabled_reason (UCC-156), dispatches the identical typed request, and renders disabled, never optimistic, when it cannot read them. A needs-you decision (Allow once) is taken only on its workflow_card; run_dock never produces this command.",
         "One Permissions admission distinguishes actual human, task mode and human-approved build_grant. YOLO permits ordinary push/publish and needed create without another ordinary yes; force-with-lease only on a PM-created-for-this-work branch, never main/default/protected. Retain risky asks outside an exact grant-created-resource exception and retain FileSafe/trust/secrets/DAE/capabilities/explicit Always. Approve/expand/renew a Project build grant remains human-only and binds exact Plan/hash/build/resources/permission/Stop; cleanup requires verified created UID/generation. What the build did is the existing ObservableWork/History projection; Start/Stop stay with the run owner, no new build event/log engine. Preview, target/receipt links and truthful Undo/No safe Undo remain visible. Resolve the selected WorkflowScopeV2: application has an actual Server/Computer, scope_partition=app and project_id=null, with owner-required thread or pre-message draft and Host/root identity. Server-owned pause/trust/home operations use their actual Server scope without fabricating a thread; view-only and metadata reads require only their declared owner targets. Project operations use actual immutable Project identity. Never use focus, an empty ID, a sentinel Project, HOME or CWD as authority.",
         "Permissions PS-144–148 alone composes actual human|mode|build_grant evidence with retained FileSafe, trust, secrets, capabilities, root and parent/receiver ceilings. An app chat or copied receipt conveys no Project mutation/build-grant authority.",
         "Validate the exact operation-declared source/target refs and revisions/hashes. Mutation/execution rechecks the sole writer/lease, permission and Stop/pause/revocation generations at entry and immediately before effect. Read/navigation/local paths validate their declared read target/source/view generation; they do not demand a write lease merely to inspect. Owner-admitted stale/as-of read-only presentation never claims fresh authority or enables effects. Same idempotency key/digest returns the original result; conflict or dedupe unavailable performs no effect.",
@@ -61835,7 +61835,7 @@
     },
     "catalog.runtime_decline": {
       "ui_element_id": "catalog.runtime_decline",
-      "ui_location": "Orchestrator > Blocked run actions > Decline; Projects refresh reverse consumers: Permissions/Always/grant review; What the build did/History targets and truthful Undo",
+      "ui_location": "Orchestrator > Blocked run actions > Decline; Usage > Alerts > Keep guard; Projects refresh reverse consumers: Permissions/Always/grant review; What the build did/History targets and truthful Undo",
       "ui_command_id": "cmd.runtime.decline",
       "handler_location": "handlers::runtime::decline",
       "expected_event_types": [],
@@ -61845,7 +61845,7 @@
         "cmd.runtime.decline dispatch evidence must preserve command_id, origin, correlation_id, handler target, result, and receipt or event effect",
         "cmd.runtime.decline must have a typed payload/result contract or explicit route/open no-persist disposition",
         "cmd.runtime.decline must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification",
-        "Producer surfaces (2026-09-27 wand-module redesign, UCC-169, WM-062): workflow_card also raise cmd.runtime.decline, and no other surface is added. Each reads state.commands.runtime_decline.availability and state.commands.runtime_decline.disabled_reason (UCC-156), dispatches the identical typed request, and renders disabled, never optimistic, when it cannot read them. A needs-you decision (Don't allow) is taken only on its workflow_card; run_dock never produces this command.",
+        "Producer surfaces (2026-09-27 wand-module redesign, UCC-169, WM-062): workflow_card also raise cmd.runtime.decline, and UF-129 adds usage_alert (2026-12-22). Each reads state.commands.runtime_decline.availability and state.commands.runtime_decline.disabled_reason (UCC-156), dispatches the identical typed request, and renders disabled, never optimistic, when it cannot read them. A needs-you decision (Don't allow) is taken only on its workflow_card; run_dock never produces this command.",
         "One Permissions admission distinguishes actual human, task mode and human-approved build_grant. YOLO permits ordinary push/publish and needed create without another ordinary yes; force-with-lease only on a PM-created-for-this-work branch, never main/default/protected. Retain risky asks outside an exact grant-created-resource exception and retain FileSafe/trust/secrets/DAE/capabilities/explicit Always. Approve/expand/renew a Project build grant remains human-only and binds exact Plan/hash/build/resources/permission/Stop; cleanup requires verified created UID/generation. What the build did is the existing ObservableWork/History projection; Start/Stop stay with the run owner, no new build event/log engine. Preview, target/receipt links and truthful Undo/No safe Undo remain visible. Resolve the selected WorkflowScopeV2: application has an actual Server/Computer, scope_partition=app and project_id=null, with owner-required thread or pre-message draft and Host/root identity. Server-owned pause/trust/home operations use their actual Server scope without fabricating a thread; view-only and metadata reads require only their declared owner targets. Project operations use actual immutable Project identity. Never use focus, an empty ID, a sentinel Project, HOME or CWD as authority.",
         "Permissions PS-144–148 alone composes actual human|mode|build_grant evidence with retained FileSafe, trust, secrets, capabilities, root and parent/receiver ceilings. An app chat or copied receipt conveys no Project mutation/build-grant authority.",
         "Validate the exact operation-declared source/target refs and revisions/hashes. Mutation/execution rechecks the sole writer/lease, permission and Stop/pause/revocation generations at entry and immediately before effect. Read/navigation/local paths validate their declared read target/source/view generation; they do not demand a write lease merely to inspect. Owner-admitted stale/as-of read-only presentation never claims fresh authority or enables effects. Same idempotency key/digest returns the original result; conflict or dedupe unavailable performs no effect.",
@@ -65176,7 +65176,7 @@
     },
     "catalog.settings_transaction_apply": {
       "ui_element_id": "catalog.settings_transaction_apply",
-      "ui_location": "Settings K3 workspace > confirmed current transaction preview; Project-owner commit chain applying the SSYS-036 explicitly selected settings copy after Project commit; the title-bar theme selector's family rows and NieR Mode checkbox, the Guided Tour bar's Look menu (family, Light/Dark, NieR Mode) and sound control, and every live edit in the NieR Mode editor popup (presets, parts, background, its Turn on) (SSYS-043, DL-153); Usage page > Accounts room > provider plate Auto-switch toggle and switch-level stepper and menu (its Shared setting choice sends inherit), and the same controls on the Accounts hero cells and the Overview headroom card, at scope provider (SSYS-044, MA-073); Usage page > Accounts room > each account's switch-level button and menu on its account card (its Follow choice sends inherit) and the Switch at N% used action in that account's Details, at scope account with the account id (SSYS-044, D43 2026-10-10); both Customize screens All scope and all exact Settings ids in Plans/pm7_control_bindings.json, including Wallpaper / Pip parts editor (Settings, wand, title bar) / status bar Numbers or Words; Projects refresh reverse consumers: Settings level panel/manager/Transfer/History; hosted All uses Everywhere; New Project/onboarding/copy",
+      "ui_location": "Settings K3 workspace > confirmed current transaction preview; Project-owner commit chain applying the SSYS-036 explicitly selected settings copy after Project commit; the title-bar theme selector's family rows and NieR Mode checkbox, the Guided Tour bar's Look menu (family, Light/Dark, NieR Mode) and sound control, and every live edit in the NieR Mode editor popup (presets, parts, background, its Turn on) (SSYS-043, DL-153); Usage page > Accounts room > provider plate Auto-switch toggle and switch-level stepper and menu (its Shared setting choice sends inherit), and the same controls on the Accounts hero cells and the Overview headroom card, at scope provider (SSYS-044, MA-073); Usage page > Accounts room > each account's switch-level button and menu on its account card (its Follow choice sends inherit) and the Switch at N% used action in that account's Details, at scope account with the account id (SSYS-044, D43 2026-10-10); both Customize screens All scope and all exact Settings ids in Plans/pm7_control_bindings.json, including Wallpaper / Pip parts editor (Settings, wand, title bar) / status bar Numbers or Words; Settings > Toolchain > Add language server; Settings > Permissions > Use this profile; Projects refresh reverse consumers: Settings level panel/manager/Transfer/History; hosted All uses Everywhere; New Project/onboarding/copy",
       "ui_command_id": "cmd.settings.transaction.apply",
       "handler_location": "handlers::settings::transaction_apply",
       "request_schema_ref": "Plans/settings_system_contracts.schema.json#/$defs/settings_transaction_apply_request_v3",
@@ -72389,7 +72389,7 @@
     },
     "catalog.tool_discover": {
       "ui_element_id": "catalog.tool_discover",
-      "ui_location": "Tools > Progressive discovery",
+      "ui_location": "Tools > Progressive discovery; Settings > Toolchain > Find tools in this project",
       "ui_command_id": "cmd.tool.discover",
       "handler_location": "handlers::tool::discover",
       "request_schema_ref": "Plans/shared_runtime_command_contracts.schema.json#/$defs/tool_discover_request",
@@ -91971,6 +91971,446 @@
       ],
       "request_schema_ref": "Plans/assistant_memory_contracts.schema.json#/$defs/MemoryNoteDeleteRequestV1",
       "result_schema_ref": "Plans/assistant_memory_contracts.schema.json#/$defs/MemoryNoteMutationResultV1"
+    },
+    "catalog.skill_add": {
+      "ui_element_id": "catalog.skill_add",
+      "ui_location": "Settings > Skills > Add skill",
+      "ui_command_id": "cmd.skill.add",
+      "handler_location": "handlers::skills::add",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Adds reviewed skills from the form, a folder, a file or the catalog",
+        "Unavailable with a projected disabled reason unless: skill store writable",
+        "The answers that change nothing follow Plans/Skills_System.md#SS-060",
+        "cmd.skill.add must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.skill.add must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.skill.add; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.skill_add.availability",
+      "disabled_reason_projection": "state.commands.skill_add.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.skill.add has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.skill.add.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.skill_add exposes a stable role/name/description matching cmd.skill.add.",
+        "keyboard_access": "catalog.skill_add is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.skill_add preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.skill_add surfaces state.commands.skill_add.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.skill_add.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.skill.add reaches handlers::skills::add with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.skill_add.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.skill_add.availability and disabled copy reads state.commands.skill_add.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.skill_add.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.skill.add has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.skill_add.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.skill.add records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.mcp_server_save": {
+      "ui_element_id": "catalog.mcp_server_save",
+      "ui_location": "Settings > MCP servers > Add server, Edit, and Add after Look for servers",
+      "ui_command_id": "cmd.mcp.server.save",
+      "handler_location": "handlers::mcp::save_server",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Adds or changes one MCP server definition without connecting it",
+        "Unavailable with a projected disabled reason unless: MCP registry writable",
+        "The answers that change nothing follow Plans/MCP_Integration.md#MI-065",
+        "cmd.mcp.server.save must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.mcp.server.save must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.mcp.server.save; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.mcp_server_save.availability",
+      "disabled_reason_projection": "state.commands.mcp_server_save.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.mcp.server.save has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.mcp.server.save.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.mcp_server_save exposes a stable role/name/description matching cmd.mcp.server.save.",
+        "keyboard_access": "catalog.mcp_server_save is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.mcp_server_save preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.mcp_server_save surfaces state.commands.mcp_server_save.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.mcp_server_save.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.mcp.server.save reaches handlers::mcp::save_server with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_save.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.mcp_server_save.availability and disabled copy reads state.commands.mcp_server_save.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_save.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.mcp.server.save has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_save.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.mcp.server.save records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.permissions_profile_change": {
+      "ui_element_id": "catalog.permissions_profile_change",
+      "ui_location": "Settings > Permissions > New profile, Make a copy, Edit, Delete, Attach a rule from this project, Use this profile",
+      "ui_command_id": "cmd.permissions.profile.change",
+      "handler_location": "handlers::permissions::profile_change",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Saves, deletes or puts into use one permission profile of the person's own",
+        "Unavailable with a projected disabled reason unless: permission profiles writable",
+        "The answers that change nothing follow Plans/Permissions_System.md#PS-169",
+        "cmd.permissions.profile.change must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.permissions.profile.change must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.permissions.profile.change; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.permissions_profile_change.availability",
+      "disabled_reason_projection": "state.commands.permissions_profile_change.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.permissions.profile.change has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.permissions.profile.change.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.permissions_profile_change exposes a stable role/name/description matching cmd.permissions.profile.change.",
+        "keyboard_access": "catalog.permissions_profile_change is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.permissions_profile_change preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.permissions_profile_change surfaces state.commands.permissions_profile_change.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.permissions_profile_change.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.permissions.profile.change reaches handlers::permissions::profile_change with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_profile_change.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.permissions_profile_change.availability and disabled copy reads state.commands.permissions_profile_change.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_profile_change.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.permissions.profile.change has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_profile_change.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.permissions.profile.change records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.search_cancel_index_build": {
+      "ui_element_id": "catalog.search_cancel_index_build",
+      "ui_location": "Search > index strip > Cancel",
+      "ui_command_id": "cmd.search.cancel_index_build",
+      "handler_location": "handlers::search::cancel_index_build",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Stops the running search index build and removes its half-made part",
+        "Unavailable with a projected disabled reason unless: an index build runs",
+        "The answers that change nothing follow Plans/FinalGUISpec.md#F3-740",
+        "cmd.search.cancel_index_build must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.search.cancel_index_build must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.search.cancel_index_build; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.search_cancel_index_build.availability",
+      "disabled_reason_projection": "state.commands.search_cancel_index_build.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.search.cancel_index_build has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.search.cancel_index_build.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.search_cancel_index_build exposes a stable role/name/description matching cmd.search.cancel_index_build.",
+        "keyboard_access": "catalog.search_cancel_index_build is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.search_cancel_index_build preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.search_cancel_index_build surfaces state.commands.search_cancel_index_build.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.search_cancel_index_build.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.search.cancel_index_build reaches handlers::search::cancel_index_build with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.search_cancel_index_build.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.search_cancel_index_build.availability and disabled copy reads state.commands.search_cancel_index_build.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.search_cancel_index_build.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.search.cancel_index_build has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.search_cancel_index_build.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.search.cancel_index_build records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.docker_image_pull": {
+      "ui_element_id": "catalog.docker_image_pull",
+      "ui_location": "Docker Manager > Images > Pull; Registries > Browse > Pull",
+      "ui_command_id": "cmd.docker.image.pull",
+      "handler_location": "handlers::docker::image_pull",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Fetches the newest version of an image from its registry",
+        "Unavailable with a projected disabled reason unless: Docker reachable, registry connected",
+        "The answers that change nothing follow Plans/Containers_Registry_and_Unraid.md#CRAU-139",
+        "cmd.docker.image.pull must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.docker.image.pull must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.docker.image.pull; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.docker_image_pull.availability",
+      "disabled_reason_projection": "state.commands.docker_image_pull.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.docker.image.pull has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.docker.image.pull.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.docker_image_pull exposes a stable role/name/description matching cmd.docker.image.pull.",
+        "keyboard_access": "catalog.docker_image_pull is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.docker_image_pull preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.docker_image_pull surfaces state.commands.docker_image_pull.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.docker_image_pull.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.docker.image.pull reaches handlers::docker::image_pull with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.docker_image_pull.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.docker_image_pull.availability and disabled copy reads state.commands.docker_image_pull.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.docker_image_pull.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.docker.image.pull has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.docker_image_pull.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.docker.image.pull records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.docker_registry_browse": {
+      "ui_element_id": "catalog.docker_registry_browse",
+      "ui_location": "Docker Manager > Registries > Browse",
+      "ui_command_id": "cmd.docker.registry.browse",
+      "handler_location": "handlers::docker::registry_browse",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Reads the images and versions of a registry, page by page",
+        "Unavailable with a projected disabled reason unless: registry connected",
+        "The answers that change nothing follow Plans/Containers_Registry_and_Unraid.md#CRAU-140",
+        "cmd.docker.registry.browse must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.docker.registry.browse must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.docker.registry.browse; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.docker_registry_browse.availability",
+      "disabled_reason_projection": "state.commands.docker_registry_browse.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.docker.registry.browse has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.docker.registry.browse.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.docker_registry_browse exposes a stable role/name/description matching cmd.docker.registry.browse.",
+        "keyboard_access": "catalog.docker_registry_browse is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.docker_registry_browse preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.docker_registry_browse surfaces state.commands.docker_registry_browse.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.docker_registry_browse.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.docker.registry.browse reaches handlers::docker::registry_browse with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.docker_registry_browse.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.docker_registry_browse.availability and disabled copy reads state.commands.docker_registry_browse.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.docker_registry_browse.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.docker.registry.browse has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.docker_registry_browse.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.docker.registry.browse records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.artifacts_pin": {
+      "ui_element_id": "catalog.artifacts_pin",
+      "ui_location": "Artifacts > row > Pin, Unpin",
+      "ui_command_id": "cmd.artifacts.pin",
+      "handler_location": "handlers::artifacts::pin",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Keeps an artifact past its retention, or lets it go again",
+        "Unavailable with a projected disabled reason unless: artifact has an expiry and storage is writable",
+        "The answers that change nothing follow Plans/Runtime_Artifacts_Panel.md#RAP-150",
+        "cmd.artifacts.pin must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.artifacts.pin must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.artifacts.pin; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.artifacts_pin.availability",
+      "disabled_reason_projection": "state.commands.artifacts_pin.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.artifacts.pin has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.artifacts.pin.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.artifacts_pin exposes a stable role/name/description matching cmd.artifacts.pin.",
+        "keyboard_access": "catalog.artifacts_pin is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.artifacts_pin preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.artifacts_pin surfaces state.commands.artifacts_pin.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.artifacts_pin.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.artifacts.pin reaches handlers::artifacts::pin with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_pin.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.artifacts_pin.availability and disabled copy reads state.commands.artifacts_pin.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_pin.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.artifacts.pin has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_pin.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.artifacts.pin records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.chat_duplicate": {
+      "ui_element_id": "catalog.chat_duplicate",
+      "ui_location": "Chat > More options > Duplicate thread",
+      "ui_command_id": "cmd.chat.duplicate",
+      "handler_location": "handlers::chat::duplicate",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Makes a paused second thread with the same finished messages",
+        "Unavailable with a projected disabled reason unless: thread has a finished message and storage is writable",
+        "The answers that change nothing follow Plans/assistant-chat-design.md#ACD-664",
+        "cmd.chat.duplicate must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.chat.duplicate must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.chat.duplicate; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.chat_duplicate.availability",
+      "disabled_reason_projection": "state.commands.chat_duplicate.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.chat.duplicate has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.chat.duplicate.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.chat_duplicate exposes a stable role/name/description matching cmd.chat.duplicate.",
+        "keyboard_access": "catalog.chat_duplicate is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.chat_duplicate preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.chat_duplicate surfaces state.commands.chat_duplicate.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.chat_duplicate.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.chat.duplicate reaches handlers::chat::duplicate with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.chat_duplicate.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.chat_duplicate.availability and disabled copy reads state.commands.chat_duplicate.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.chat_duplicate.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.chat.duplicate has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.chat_duplicate.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.chat.duplicate records a dispatch receipt and emits no unregistered event."
+      ]
     }
   }
 }
