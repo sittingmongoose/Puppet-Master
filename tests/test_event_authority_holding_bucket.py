@@ -1,12 +1,14 @@
 """Behavioral checks for DL-039's sole authorized holding-bucket validator repair."""
 import contextlib
 import copy
+from functools import lru_cache
 import io
 import hashlib
 import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import subprocess
@@ -25,6 +27,32 @@ LATER_LINKS = (Path('reports/event-authority-20261105/seal-check-recount-receipt
                Path('reports/event-authority-20261114/seal-check-dl-pattern-receipt.json'))
 LATER_INPUTS = (Path('reports/event-authority-20261114/E9-1-card.json'),
                 Path('reports/event-authority-20261114/E9-1-answer.json'))
+
+
+DECISION_LOG = Path('Plans/Decision_Log.md')
+
+
+@lru_cache(maxsize=None)
+def cited_decision_log(sources, named):
+    cited = {number.encode() for number in named}
+    cited.update(number for source in sources for number in re.findall(rb'DL-\d+', (REPO / source).read_bytes()))
+    kept = []
+    for part in re.split(rb'(?m)^(?=#{1,3} )', (REPO / DECISION_LOG).read_bytes()):
+        entry = re.match(rb'### (DL-\d+)(?::| - )', part)
+        if entry is None or entry[1] in cited:
+            kept.append(part)
+    return b''.join(kept)
+
+
+def copy_inputs(paths, root, named=()):
+    for rel in paths:
+        dest = root / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if rel == DECISION_LOG:
+            sources = {VALIDATOR, Path(__file__).relative_to(REPO), *LATER_LINKS, *paths} - {DECISION_LOG}
+            dest.write_bytes(cited_decision_log(tuple(sorted(sources)), tuple(sorted(named))))
+        else:
+            shutil.copyfile(REPO / rel, dest)
 
 
 def pin_dl412_fixture(root):
@@ -66,10 +94,7 @@ class HoldingBucketTests(unittest.TestCase):
                  AUDIT / 'cohort-pins/IMMUTABLE_COHORT_PINS.json',
                  AUDIT / 'closed-world-census/admission/MACHINE_CONTRACT_EVENT_BINDING_SCAN.json',
                  Path(self.v.POST_AUGUST_RECEIPT), Path(self.v.MULTI_FAMILY_RECEIPT)]
-        for rel in paths:
-            dest = self.root / rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(REPO / rel, dest)
+        copy_inputs(paths, self.root)
         pin_dl412_fixture(self.root)
         self.cohort = self.v.load_json(self.root / paths[2])
         self.scan = self.v.load_json(self.root / paths[3])
@@ -362,11 +387,8 @@ class PostAugustAdmissionTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(dir=os.environ.get('PM_TEST_EVIDENCE_DIR'))
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        for rel in [Path('Plans/Decision_Log.md'), Path(self.v.HOLDING_RECEIPT), Path(self.v.POST_AUGUST_RECEIPT),
-                    Path(self.v.MULTI_FAMILY_RECEIPT)]:
-            dest = self.root / rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(REPO / rel, dest)
+        copy_inputs([Path('Plans/Decision_Log.md'), Path(self.v.HOLDING_RECEIPT), Path(self.v.POST_AUGUST_RECEIPT),
+                    Path(self.v.MULTI_FAMILY_RECEIPT)], self.root, self.DECISION.values())
         pin_dl412_fixture(self.root)
         log = self.root / 'Plans/Decision_Log.md'
         log.write_bytes(log.read_bytes().replace(b'## Owner / Consumer Map', self.FIXTURE_DECISION + b'## Owner / Consumer Map', 1))
@@ -1413,9 +1435,7 @@ class LiveValidatorIntegrityTests(unittest.TestCase):
             paths.add(Path(json.loads(record.read_bytes())['depth_assessment']['path']))
         with tempfile.TemporaryDirectory(dir=os.environ.get('PM_TEST_EVIDENCE_DIR')) as folder:
             root = Path(folder)
-            for rel in paths:
-                dest = root / rel; dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(REPO / rel, dest)
+            copy_inputs(paths, root)
             pin_dl412_fixture(root)
             executable = root / VALIDATOR; original = executable.read_bytes()
             receipt_path = root / v.MULTI_FAMILY_RECEIPT; pinned_receipt = receipt_path.read_bytes()
@@ -1567,9 +1587,7 @@ class LiveValidatorIntegrityTests(unittest.TestCase):
             paths.add(Path(json.loads(record.read_bytes())['depth_assessment']['path']))
         with tempfile.TemporaryDirectory(dir=os.environ.get('PM_TEST_EVIDENCE_DIR')) as folder:
             root = Path(folder)
-            for rel in paths:
-                dest = root / rel; dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(REPO / rel, dest)
+            copy_inputs(paths, root)
             pin_dl412_fixture(root)
             executable = root / VALIDATOR; pristine = executable.read_bytes()
             path = root / v.MULTI_FAMILY_RECEIPT; baseline = path.read_bytes()
@@ -1629,9 +1647,7 @@ class LiveValidatorIntegrityTests(unittest.TestCase):
             paths.add(Path(json.loads(record.read_bytes())['depth_assessment']['path']))
         with tempfile.TemporaryDirectory(dir=os.environ.get('PM_TEST_EVIDENCE_DIR')) as folder:
             root = Path(folder)
-            for rel in paths:
-                dest = root / rel; dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(REPO / rel, dest)
+            copy_inputs(paths, root)
             executable = root / VALIDATOR
             receipt = root / v.MULTI_FAMILY_RECEIPT
             baseline_receipt = receipt.read_bytes()
