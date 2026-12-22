@@ -103,6 +103,12 @@ function o55fsShell(section, workspace, index) {
 const o55fsTake = (nodes, n) => { let i = 0; for (let k = 0; i < nodes.length && k < n; i++) if (nodes[i].nodeType === 1) k++; return nodes.splice(0, i); };
 const o55fsHasRows = nodes => nodes.some(n => n.nodeType === 1);
 const o55fsOwnHeight = list => { list.style.removeProperty('min-height'); if (!list.getAttribute('style')) list.removeAttribute('style'); };
+const O55FS_TALL = 'data-o55-fill-tall';
+function o55fsOwnHeights() { for (const l of root.querySelectorAll(`[${O55FS_TALL}]`)) { l.removeAttribute(O55FS_TALL); o55fsOwnHeight(l); } }
+function o55fsOwnHeightLater(list) {
+  list.setAttribute(O55FS_TALL, '');
+  requestAnimationFrame(() => requestAnimationFrame(o55fsOwnHeights));
+}
 const O55FS_HEAD = 'data-o55-fill-head';
 function o55fsSpacer(rows) {
   const d = document.createElement('div');
@@ -120,7 +126,7 @@ function o55fsFill(id, take = null) {
     const head = rest.head;
     if (head && head.spacer.isConnected) head.spacer.replaceWith(...head.nodes); else if (head) rest.list.prepend(...head.nodes);
     rest.list.append(...rest.nodes.splice(0));
-    o55fsOwnHeight(rest.list);
+    if (head) o55fsOwnHeightLater(rest.list); else o55fsOwnHeight(rest.list);
     try { o55ArmDisclosures(sec); } catch (e) {}
     if (!o55fs.pending.size) o55fsDone();
     return true;
@@ -148,7 +154,7 @@ function o55fsFill(id, take = null) {
   return true;
 }
 /* every pending section of the page, in page order, up to and with `id` (all of them when id is not on the page) */
-function o55fsFillThrough(id) {
+function o55fsFillTo(id) {
   if (!o55fs.pending.size) return;
   const ids = [...root.querySelectorAll(`#settings-document [data-section-id]`)].map(n => n.dataset.sectionId);
   const stop = ids.indexOf(id);
@@ -157,6 +163,7 @@ function o55fsFillThrough(id) {
     if (stop >= 0 && sid === id) break;
   }
 }
+function o55fsFillThrough(id) { o55fsFillTo(id); o55fsOwnHeights(); }
 function o55fsFillAll() { if (o55fs.pending.size) o55fsFillThrough(null); }
 /* Scroll events run before the frame's rAF/layout/paint. A fling can outrun IntersectionObserver delivery, so fill
    sections entering the view plus one viewport now (R93 #4). Read section boxes, retaining far content skipping. */
@@ -277,7 +284,7 @@ function o55fsArm() {
       if (ticket !== o55fs.ticket || !sc.isConnected || sc !== root.querySelector('#settings-document')) return;
       for (const e of entries) if (e.isIntersecting && e.target.isConnected && sc.contains(e.target)) {
         const s = e.target.closest('[data-section-id]');
-        if (s && o55fs.pending.has(s.dataset.sectionId)) o55fsFillThrough(s.dataset.sectionId);
+        if (s && o55fs.pending.has(s.dataset.sectionId)) o55fsFillTo(s.dataset.sectionId);
       }
     }, { root: sc, rootMargin: '100% 0px' });
     sc.querySelectorAll(`.setting-list[${O55FS_ATTR}]`).forEach(l => o55fs.observer.observe(l));
@@ -861,12 +868,12 @@ document.addEventListener('keydown', e => {
      Select All, including inherited/plaintext-only contenteditable and an editor's focusable descendants. */
   const editing = e.target && (e.target.isContentEditable || e.target.closest && e.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], .cm-editor, .monaco-editor, .ace_editor, .CodeMirror'));
   const selectAll = (e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'a' || e.key === 'A') && !editing;
-  if (o55fs.pending.size && (find || next || selectAll) && o55fsInteractive()) o55fsFillAll();
+  if (o55fs.pending.size && (find || next || selectAll) && o55fsInteractive()) o55fsFillTo(null);
 }, true);
 /* Tab and Shift+Tab (F's L1, 2026-11-17): the browser picks the next control among those that exist, so focus put back
    without scrolling next to an unfilled section (a redraw's or a dialog's focus restore) would pass over it. Every
    pending section is filled before the key's default action, from any control, inputs too (Tab leaves an input), and
    from no control at all (the starting point of a click on text can sit anywhere). On window, so it runs first.
    Only the active Settings view participates: a Tab in Usage must not build its hidden chapter (R93 #8). */
-window.addEventListener('keydown', e => { if (e.key === 'Tab' && o55fs.pending.size && !e.ctrlKey && !e.metaKey && !e.altKey && o55fsInteractive()) o55fsFillAll(); }, true);
+window.addEventListener('keydown', e => { if (e.key === 'Tab' && o55fs.pending.size && !e.ctrlKey && !e.metaKey && !e.altKey && o55fsInteractive()) o55fsFillTo(null); }, true);
 window.addEventListener('beforeprint', o55fsFillAll);
