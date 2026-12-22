@@ -2,9 +2,9 @@
 
 Source: `Plans/Plan_To_Node_Compilation.md`
 
-Source lines: L2197-L2908
+Source lines: L2197-L2909
 
-Source SHA256: `dea24b40f44cd9d6319bd6ac45342bb1e31ff377bde0af60f5148245ceaa129d`
+Source SHA256: `0dbcf610b3d52e6d03aa5ad1dc267567de0988687fec42c8a4e9474228594fd6`
 
 ---
 
@@ -595,7 +595,8 @@ canonical_text: >-
   The check_acceptance_receipt records, for each check, the SHA-256 of the check and of its request, the five answers
   with their reasons, who wrote the check, who accepted it and when, and later its first run. Executor intake (H-006)
   refuses a request when a check has no yes for the present SHA-256 values. Dispatch (H-009) refuses it while a first
-  run is missing. A check or a request that changes needs a new yes, and the acceptor's yes to that change writes it.
+  run is missing, and it refuses a builder who wrote or accepted a check of the feature. A check or a request that
+  changes needs a new yes, and the acceptor's yes to that change writes it.
 
   A journey is carried by the request that finishes last among those it crosses, and it counts only on the joined build
   (PWIZ-114). When it fails there, the Verifier who replayed it (PWIZ-125) names one request in the finding: the one
@@ -657,7 +658,7 @@ canonical_text: >-
   prints each carried text in full under its field, then the writer's answers marked as such, then the build rules of
   the unit and the checks of PG-062 its change has to pass. Words the user or the plan has taken back are printed apart,
   with what replaced them. Nobody writes or edits a packet by hand, and the same request always gives the same packet.
-  The packet's SHA-256 and its size are recorded with the attempt.
+  InstructionLoad (PP-082) records the packet's SHA-256 and its size for the attempt.
 
   A builder gets the packet and the project at its base commit. It reads the files of read_set first and may open any
   other file of the project; the run records what it opened. It does not get the plan, the request itself, the packets of
@@ -686,7 +687,7 @@ gui_classification_reason: Defines what a build session is given and how it asks
 depends_on: [PNC-015, PNC-016, PNC-042, PNC-043, PP-082, PWIZ-118, PWIZ-130, ATS-401]
 unblocks: []
 acceptance_criteria:
-  - "The same request gives the same packet byte for byte, every carried text stands in it unshortened, and its SHA-256 is recorded with the attempt."
+  - "The same request gives the same packet byte for byte, every carried text stands in it unshortened, and InstructionLoad names its SHA-256 for the attempt."
   - "A builder's workspace holds none of the check files for its own open items, its packet names no command, first failure or broken copy of such a check, and a failed run still tells it the item, the action, the expected and the seen result."
   - "A change outside write_set_candidates never starts before the acceptor's recorded yes, and reading another file needs no yes."
   - "The plan gets a new version only when the answer changes something the plan itself states."
