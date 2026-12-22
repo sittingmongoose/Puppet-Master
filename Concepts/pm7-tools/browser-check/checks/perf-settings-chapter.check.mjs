@@ -2160,6 +2160,71 @@ export async function jumpRecalcRoute(t, surface) {
 	}
 }
 
+export const SHORT_WHEEL = { cases: [[4, 100], [4, -100], [5.5, -300], [3, 100]], land: 300, settle: 500, tol: 3 };
+export function shortWheelMove(a, b) {
+	if (!a || !b) return null;
+	const d = Object.keys(a.rows).filter((id) => id in b.rows).map((id) => b.rows[id] - a.rows[id]).sort((x, y) => x - y);
+	return d.length ? { rows: Math.round(d[d.length >> 1] * 10) / 10, spread: Math.round((d[d.length - 1] - d[0]) * 10) / 10 } : null;
+}
+export function shortWheelVerdict(list, label) {
+	return list.map((c) => {
+		const m = shortWheelMove(c.before, c.after), off = m && Math.round((m.rows + c.by) * 10) / 10;
+		const why = !(c.pending > 0) ? 'no list was pending at the long wheel, so it filled nothing' : !c.held ? 'nothing was waiting to fill after the long wheel\'s frame' : !m ? 'no row stayed in view through the short wheel' : '';
+		return { name: `${label}: FO-265 C2 a ${c.by} px wheel right after a ${c.views}x view one moves the rows its own distance and no more`,
+			ok: !why && Math.abs(off) <= SHORT_WHEEL.tol && m.spread <= SHORT_WHEEL.tol,
+			detail: why || `the rows moved ${m.rows} px for a ${c.by} px wheel, ${off} px off, ${m.spread} px apart; scrollTop ${c.before.top} -> ${c.after.top}` };
+	});
+}
+export function shortWheelHold() {
+	const root = document.getElementById('pm-settings-root'), timer = window.setTimeout, busy = window.PM_BUSY, idle = busy && busy.idle, held = [];
+	window.setTimeout = (fn, ms, ...a) => { if (ms) return timer(fn, ms, ...a); held.push(() => fn(...a)); return 0; };
+	if (idle) busy.idle = (fn, ms) => { let live = true; held.push(() => { if (live) idle.call(busy, fn, ms); }); return { cancel: () => { live = false; } }; };
+	window.__pscShort = {
+		held: () => held.length,
+		pending: () => root.querySelectorAll('#settings-document [data-o55-fill="pending"]').length,
+		spacers: () => root.querySelectorAll('#settings-document [data-o55-fill-head]').length,
+		rows: () => {
+			const sc = root.querySelector('#settings-document'), v = sc.getBoundingClientRect(), rows = {};
+			for (const x of sc.querySelectorAll('.setting-list > .setting-row[id]')) { const b = x.getBoundingClientRect(); if (b.height && b.bottom > v.top && b.top < v.bottom) rows[x.id] = b.top - v.top; }
+			return { top: Math.round(sc.scrollTop), rows };
+		},
+		free: () => { window.setTimeout = timer; if (idle) busy.idle = idle; for (const run of held.splice(0)) timer(run, 0); }
+	};
+	return window.__pscShort.pending();
+}
+export async function shortWheelRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const f = await t.app.open({ sandbox: surface === 'sandbox' });
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	const link = (ch) => f.locator(`#pm-settings-root .domain-link[data-domain="${ch}"]`).first();
+	for (const look of looks) {
+		await setLookBySetting(t, f, look);
+		if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
+		const list = [];
+		for (const [views, by] of SHORT_WHEEL.cases) {
+			await link('general').click(); await t.page.waitForTimeout(700);
+			await link('code').click();
+			await f.waitForFunction(() => document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain === 'code' && !!document.querySelector('#pm-settings-root #section-editor-terminal-look'), null, { timeout: 5000 }).catch(() => {});
+			const box = await f.locator('#settings-document').boundingBox();
+			await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+			const pending = await f.evaluate(shortWheelHold);
+			let c;
+			try {
+				await t.page.mouse.wheel(0, Math.round(box.height * views)); await t.page.waitForTimeout(SHORT_WHEEL.land);
+				const before = await f.evaluate(() => ({ held: window.__pscShort.held(), spacers: window.__pscShort.spacers(), at: window.__pscShort.rows() }));
+				await t.page.mouse.wheel(0, by); await t.page.waitForTimeout(SHORT_WHEEL.settle);
+				c = { views, by, pending, held: before.held, spacers: before.spacers, before: before.at, after: await f.evaluate(() => window.__pscShort.rows()) };
+			} finally { await f.evaluate(() => window.__pscShort.free()); }
+			list.push(c);
+			t.log(`${look} ${surface} short wheel ${views}x then ${by}: ${JSON.stringify({ pending: c.pending, held: c.held, spacers: c.spacers, first: Object.keys(c.before.rows)[0], top: [c.before.top, c.after.top], moved: shortWheelMove(c.before, c.after) })}`);
+		}
+		for (const row of shortWheelVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
 function wheelOwnershipTrace({ route, stall }) {
 	const sc = document.getElementById('settings-document');
 	const trace = window.__pscOwnership = { start: sc.scrollTop, view: sc.clientHeight, wheels: [], keys: [], scrolls: [], ends: [], holds: [], writes: [] };
@@ -2719,6 +2784,7 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`R93 #4 a fast wheel into lower Code fills visible lists before the frame (${surface})`] = (t) => flingRoute(t, surface, 'terminal');
 	tests[`FO-265 a jump's fill after its frame keeps the landed view still (${surface})`] = (t) => jumpStillRoute(t, surface);
 	tests[`FO-265 C2 a jump recalculates style once in its scroll event and builds no rows above the view (${surface})`] = (t) => jumpRecalcRoute(t, surface);
+	tests[`FO-265 C2 a short wheel right after a long one moves the rows its own distance (${surface})`] = (t) => shortWheelRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
 		tests[`FO-265 scroll ownership: ${route} (${surface})`] = (t) => wheelOwnershipRoute(t, surface, route);
 	/* FO-245 round 3 (A245 high finding 1): the deep routes onto the chapter's unmounted last page */

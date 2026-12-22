@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, shortWheelVerdict, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -1717,4 +1717,17 @@ const modeSpread = (img, rect) => {
 	assert.match(code, /if \(s && o55fs\.pending\.has\(s\.dataset\.sectionId\)\) o55fsFillTo\(s\.dataset\.sectionId\);/, 'the observer\'s fill leaves the anchoring on');
 	assert.equal((code.match(/o55fsInteractive\(\)\) o55fsFillTo\(null\);/g) || []).length, 2, 'so do Select All, find and Tab');
 	console.log('PASS FO-265 C2 scroll anchoring: a list completed behind a spacer keeps its estimated height until the frame after, and code that reads positions gets its own height at once');
+}
+{
+	const at = (rows, top = 4000) => ({ top, rows }), ok = (o) => shortWheelVerdict([{ views: 4, by: 100, pending: 20, held: 2, before: at({ a: 10, b: 80, c: 150 }), after: at({ b: -20, c: 50, d: 120 }, 4100), ...o }], 'basic-dark normal')[0];
+	assert.equal(ok({}).ok, true, `rows that move the wheel's 100 px pass: ${ok({}).detail}`);
+	assert.equal(ok({ by: -300, after: at({ a: 310, b: 380, c: 450 }, 3700) }).ok, true, 'so do rows a wheel up brings down 300 px');
+	const thrown = ok({ before: at({ a: 500, b: 570 }), after: at({ a: 4, b: 74 }, 4100) });
+	assert.equal(thrown.ok, false, 'a 100 px wheel that moves the rows 496 px fails');
+	assert.match(thrown.detail, /moved -496 px for a 100 px wheel, -396 px off/, 'and says how far off they went');
+	assert.equal(ok({ after: at({ a: -90, b: -20, c: 90 }, 4100) }).ok, false, 'rows that come apart fail even when most move the right distance');
+	assert.equal(ok({ after: at({ x: 0 }) }).ok, false, 'a view that keeps no row fails');
+	assert.equal(ok({ pending: 0 }).ok, false, 'a page with nothing left to fill proves nothing');
+	assert.equal(ok({ held: 0 }).ok, false, 'nor does a wheel after the fill has run');
+	console.log('PASS FO-265 C2 short wheel: the rows move the short wheel\'s own distance, together, while the long wheel\'s fill still waits');
 }
