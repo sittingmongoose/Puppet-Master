@@ -108,7 +108,8 @@ def packet_text(request: Record, pack: Record) -> str:
 
 
 def repeated_entries(request: Record) -> list[str]:
-    findings = []
+    on_the_card = request["unit_stage_card"]["worknode_ref"]
+    findings = [f"stated_twice: request_id and {on_the_card}"] if on_the_card != request["request_id"] else []
     for field, keys in STATED_ONCE.items():
         named = [" / ".join(entry[key] for key in keys) for entry in request["carried"][field]]
         findings += [f"stated_twice: {field} {name}" for name in sorted(set(named)) if named.count(name) > 1]

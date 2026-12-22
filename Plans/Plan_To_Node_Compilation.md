@@ -2660,8 +2660,8 @@ canonical_text: >-
   6. Every file is an exact path, never a folder or a pattern, and requests that may run at the same time change no file
      in common.
   7. Every must-call name exists in its file or is made by an earlier request.
-  8. Nothing is stated twice: each input has one row for each way in, and each term, agreement, function and check one
-     entry. So one request cannot say two things about one input.
+  8. Nothing is stated twice: the request has one id, each input has one row for each way in, and each term, agreement,
+     function and check has one entry. So one request cannot say two things about one input.
   9. Every answer of the writer fits a listed hole, and no hole is left.
 
   A part too large for one packet is split between acceptance items. The carried text of one packet stays under 60,000
@@ -2712,11 +2712,11 @@ owner_hints: [Plans/Plan_To_Node_Compilation.md, Plans/Planning_Wizard.md]
 ```
 
 "New plan version" below means a successor ApprovedPlanPack under PNC-015. "Acceptor" means the session that accepts
-checks (PNC-043); its yes is recorded with the request and needs no new plan version.
+checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no new plan version.
 
 | Field | What it holds | Who fills it, from what | What notices when it is missing or wrong | Who may change it after approval |
 |---|---|---|---|---|
-| `request_id` | The request's own id. A redraft keeps it. | Program | Schema | Nobody |
+| `request_id` | The request's own id. A redraft keeps it, and `worknode_ref` in its `unit_stage_card` repeats it. | Program | Schema; a second id: `request_carry_check` | Nobody |
 | `carried.passages` | The whole section of each of its PlanUnits and the whole paragraphs of the user's words behind its requirements, each with place and SHA-256; for each sentence of the user's words, its account | Program, from the pack (PWIZ-113) | `request_carry_check` | New plan version |
 | `carried.terms` | For each term used in an acceptance item, a done condition or a check: the source's own defining sentence | Program, from the sentences the plan marks as definitions (PWIZ-113) | `request_carry_check`; a used term nobody defined: the acceptor | New plan version |
 | `source_acceptance_unit_ids`, `acceptance_criteria` | The acceptance items it holds, all four parts unchanged | Program, from the PlanUnit's `acceptance_item_refs` (PDS-003) | `request_carry_check` | New plan version |
@@ -2784,9 +2784,13 @@ canonical_text: >-
   (PWIZ-114). When it fails there, the Verifier who replayed it (PWIZ-125) names one request in the finding: the one
   that holds the item of the failing step, or, when both sides keep their items and still do not fit together, the
   owner of the agreement between them. When the Verifier cannot tell, the Overseer names it from the evidence. That
-  WorkNode is opened again for a repair attempt (H-015) with the finding as its brief. Its accepted checks and those of
-  the requests that depend on it run again, the build is joined again, and the journey is replayed from its first step.
-  In every repair, a WorkNode that waits for the repaired one starts when the repaired one's accepted checks pass again.
+  WorkNode is opened again for a repair attempt (H-015) with the finding as its brief. Then the build is joined again,
+  and the journey is replayed from its first step.
+
+  In every repair the accepted checks of the repaired WorkNode run again, and so do those of each WorkNode already built
+  on it. A WorkNode whose checks pass stays as it is, and that run is the record that the repair left it whole. A
+  WorkNode with a failing check is opened for a repair of its own.
+  A WorkNode that still waits for the repaired one starts when the repaired one's accepted checks pass again.
 gui_related: false
 gui_classification_reason: Defines compile stages and their record; no visual presentation.
 depends_on: [PNC-011, PNC-013, PNC-042, PWIZ-114, PWIZ-117, PWIZ-119, PWIZ-124, PWIZ-125, PWIZ-132, EP-3102]
@@ -2797,6 +2801,7 @@ acceptance_criteria:
   - "A packet that says in one field that a missing phone means none and in another that it leaves the phone as it was gets a no and goes back to worknode_request_construction before a builder sees it."
   - "A request is refused at Executor intake when it or one of its checks changed after the yes, until a new yes names the present SHA-256 values."
   - "A failed journey ends in one named request that is opened again, and the whole journey is replayed on the newly joined build."
+  - "A unit repaired after another was built on it leaves that other one as it is when its accepted checks pass on the repaired build, and opens it for a repair when one of them fails."
 validation_surfaces:
   - python3 scripts/pm-prd-planning-runtime-validate.py
   - python3 scripts/pm-plan-index.py validate
@@ -2808,6 +2813,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - "Program order lanes2022/UNIT.md, 2026-12-22, point 2 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/lanes2022/UNIT.md)"
   - "Website rehearsal, gaps G-03, G-29 and G-30 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/website2016/gaps.json)"
+  - "Comparison with the unit on finished work that has not landed, 2026-12-22: a repaired unit that another was already built on (pm-mail 1222102016-bb33)"
 preserved_exact_tokens:
   - "check_writing"
   - "check_acceptance"
@@ -2836,15 +2842,16 @@ canonical_text: >-
   The packet's SHA-256 and its size are recorded with the attempt.
 
   A builder gets the packet and the project at its base commit. It reads the files of read_set first and may open any
-  other file of the project; the run records what it opened. It does not get the plan, the packets of other requests or
-  earlier talk.
+  other file of the project; the run records what it opened. It does not get the plan, the request itself, the packets of
+  other requests or earlier talk.
 
   A builder does not see the source of a check for its own items, because a check it could read would fill the holes of
   the packet and hide them. It sees what each check looks for. It runs a check by its id and gets back which item
-  failed, what was done, what was expected and what was seen. Provisioning Preflight (EP-104) leaves the files of those
-  checks out of the builder's workspace, and the Executor runs them from outside it. They join the project when the unit
-  is done. A rule fixture (PNC-038) is no such check: it is data taken from the contract, the packet prints it, and the
-  builder reports one that contradicts its source under ATS-401.
+  failed, what was done, what was expected and what was seen. How a check is run, how it failed on the unchanged build
+  and on which broken copy it failed stay in the request and its check_acceptance_receipt. Provisioning Preflight
+  (EP-104) leaves the files of those checks out of the builder's workspace, and the Executor runs them from outside it.
+  They join the project when the unit is done. A rule fixture (PNC-038) is no such check: it is data taken from the
+  contract, the packet prints it, and the builder reports one that contradicts its source under ATS-401.
 
   A builder that needs more says so in a builder_request and never helps itself first. The table under this unit gives,
   for each need, what the builder_request holds, who decides and whether the plan gets a new version. The builder goes
@@ -2854,15 +2861,15 @@ canonical_text: >-
   The acceptor (PNC-043) says yes to another file only when an acceptance item cannot be met within the listed files.
   More work is no reason. When another request may change the same file at the same time, either that request makes the
   change and the two agree on it (PNC-042), or the two are put in order (PNC-016). A yes adds the exact path to
-  write_set_candidates and is recorded with the request. Then request_carry_check runs again, and the builder goes on
-  with a new packet.
+  write_set_candidates, and a new check_acceptance_receipt names the changed request. Then request_carry_check runs
+  again, and the builder goes on with a new packet.
 gui_related: false
 gui_classification_reason: Defines what a build session is given and how it asks; no visual presentation.
 depends_on: [PNC-015, PNC-016, PNC-042, PNC-043, PP-082, PWIZ-118, PWIZ-130, ATS-401]
 unblocks: []
 acceptance_criteria:
   - "The same request gives the same packet byte for byte, every carried text stands in it unshortened, and its SHA-256 is recorded with the attempt."
-  - "A builder's workspace holds none of the check files for its own open items, and a failed run still tells it the item, the action, the expected and the seen result."
+  - "A builder's workspace holds none of the check files for its own open items, its packet names no command, first failure or broken copy of such a check, and a failed run still tells it the item, the action, the expected and the seen result."
   - "A change outside write_set_candidates never starts before the acceptor's recorded yes, and reading another file needs no yes."
   - "The plan gets a new version only when the answer changes something the plan itself states."
 validation_surfaces:

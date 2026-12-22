@@ -368,6 +368,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         ],
         {"WR-1": ["stated_twice: input_meanings form on /me / Phone"]},
     ),
+    ("card_with_a_second_id", [(0, ("unit_stage_card", "worknode_ref"), "WN-7")], {"WR-1": ["stated_twice: request_id and WN-7"]}),
     ("no_file_for_own_tests", [(0, ("own_tests",), [])], {"WR-1": ["hole_no_file_for_own_tests"]}),
     (
         "own_test_not_among_the_files",
