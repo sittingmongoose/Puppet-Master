@@ -6463,7 +6463,7 @@ acceptance_criteria:
   - Provider-active, local, resource, approval, offline/outbox, reconnect/replay/snapshot, maintenance, and total times remain distinguishable.
   - BSD no-call, silent, suppressed, timeout, quota, fallback, and failure cases are attributable and do not block primary work.
   - Usage details expose no AuthBrowserSession or secret content.
-  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces: [python3 scripts/pm-shared-runtime-contracts.py --self-test, python3 scripts/pm-shared-runtime-storage-materialize.py check, future operational-time and BSD attribution fixtures]
 risk_class: operational_and_bsd_attribution_drift
 reasoning_tier: high

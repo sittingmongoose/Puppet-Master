@@ -861,7 +861,7 @@ acceptance_criteria:
 - "`cmd.planning_wizard.approve_and_build` exposes projected availability, disabled reason, UICommandResponse, approval receipt, and canonical PlanApproved/PlanCompileRun-created-or-bound effects without emitting fabricated command_applied events."
 - Embedded execution_unit_context payloads, if present, carry schema_version and follow the Executor-owned schema.
 - Duplicate approval delivery with the same idempotency key and CAS inputs returns the existing PlanCompileRun.
-- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-plans-verify.py validate-prd-planning-runtime-contracts
@@ -2309,7 +2309,7 @@ acceptance_criteria:
   only; Cursor Origin source control and its native/mirror profiles and inspector are retired. Cursor AI is unchanged.
   generic_git and generic_host remain transport-only, never aliases that restore retired provider, review, CI, auth or
   mirror authority.'
-- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
 - Plans/product_onboarding_contracts.schema.json
 - Plans/product_onboarding_contract_fixtures.json

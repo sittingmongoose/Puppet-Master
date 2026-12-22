@@ -3816,7 +3816,7 @@ acceptance_criteria:
   - Pinned summaries remain bounded and focused detail catches up without loss or duplication.
   - Client close/disconnect shows server continuation and does not cancel admitted work.
   - Stale outbox continuations are visibly rejected and cannot create another effect.
-  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces: [python3 scripts/pm-shared-runtime-contracts.py --self-test, python3 scripts/pm-shared-runtime-storage-materialize.py check, future Chat shell-detail and reconnect fixtures]
 risk_class: chat_projection_fanout_or_continuation_drift
 reasoning_tier: high

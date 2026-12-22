@@ -5548,7 +5548,7 @@ canonical_text: |-
   Degraded survivor projection means derived-view quality/provenance, not GoalRecordV2.state or an active goal.degraded producer; GRS-061 governs the exact historical event. Existing canonical-loss mutation/completion fences remain unchanged.
 gui_related: true
 gui_classification_reason: Recovery availability, derived-view quality, provenance and safe-next-action disclosure are user-visible; degraded is not a fifth GoalRecordV2 state.
-depends_on: [GRS-048, GRS-050, GRS-019, SP-235, SP-236, SP-237]
+depends_on: [GRS-048, GRS-050, GRS-019, SP-235, SP-236, SP-237, SP-214]
 unblocks: []
 acceptance_criteria:
   - Per-family corruption/deletion fixtures never reconstruct a canonical goal_receipt from events, worker claims, artifacts, or projections.

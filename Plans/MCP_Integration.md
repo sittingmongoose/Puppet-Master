@@ -2731,7 +2731,7 @@ acceptance_criteria:
   - Old config, auth, connection, or catalog epoch callbacks cannot publish tools, overwrite new state, or re-arm subscriptions.
   - A disconnected or noninteractively refreshable invocation receives at most one additional attempt after config/auth/policy/schema/collision/deadline/breaker revalidation.
   - Interactive auth, permission/FileSafe/safety denial, schema mismatch, application failure, and incompatible protocol receive no automatic invoke-time retry.
-  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
   - python3 scripts/pm-shared-runtime-contracts.py --self-test
   - python3 scripts/pm-shared-runtime-storage-materialize.py check

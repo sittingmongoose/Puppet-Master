@@ -3845,7 +3845,7 @@ canonical_text: >-
   becomes a silent first-run, empty project, or false successful file write.
 gui_related: true
 gui_classification_reason: This unit defines restoration and recovery presentation for editor, hot-reload, and onboarding GUI state.
-depends_on: [SP-243]
+depends_on: [SP-243, PWIZ-021]
 unblocks: []
 acceptance_criteria:
   - Registry fixtures route per-file editor_state.v1:{project_id}:{file_path_hash} separately from project-wide editor_workspace_state.v1:{project_id}.
@@ -14569,7 +14569,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: This unit defines GUI shell persistence, widget layout, and view-state storage behavior.
 split_recommended: true
-depends_on: [DL-180, DL-186]
+depends_on: [DL-180, DL-186, SP-3205]
 unblocks: []
 acceptance_criteria:
 - "The covered source span remains losslessly available for exact-text audit."
@@ -17596,7 +17596,7 @@ gui_classification_reason: >-
   This unit defines GUI shell, layout, editor, search, project, GitHub Actions, and artifact
   persistence keys.
 split_recommended: false
-depends_on: [DL-180, DL-186]
+depends_on: [DL-180, DL-186, SP-3205]
 unblocks: []
 acceptance_criteria:
 - "The covered source span remains losslessly available for exact-text audit."
@@ -18101,7 +18101,7 @@ gui_related: true
 gui_classification_reason: >-
   This unit defines startup restoration of visible shell state.
 split_recommended: false
-depends_on: [F3-458, DL-180, DL-186]
+depends_on: [F3-458, DL-180, DL-186, SP-3205]
 unblocks: []
 acceptance_criteria:
 - "The covered source span remains losslessly available for exact-text audit."
@@ -45837,7 +45837,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: Defines the home centre's panel model, its layout tree, its named layouts and how panels move, split, collapse and persist.
 split_recommended: false
-depends_on: [DL-180, DL-181, F3-503]
+depends_on: [DL-180, DL-181, F3-503, SP-3205]
 unblocks: [SP-330, CV-361, UCC-200, CS-100, WM-090, UIW-040, UIW-041, SSYS-050, DR-065, DR-066, ATS-075, GRRC-040]
 acceptance_criteria:
 - 'The layout is an n-ary split tree whose leaves are panels, sizes are proportions per split, and after every

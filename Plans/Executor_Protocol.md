@@ -6381,7 +6381,7 @@ acceptance_criteria:
   - WorkNodeRequest records cannot bypass Executor intake.
   - ExecutorIntakeReport validates graph integrity, source-control/test/model/authority metadata, readiness prerequisites, and scheduler metadata.
   - PlanCompile remains unable to dispatch runnable WorkNodes directly.
-  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
@@ -6627,7 +6627,7 @@ acceptance_criteria:
   - A run with unresolved validator failure, verifier unavailability, or exhausted repair budget cannot be certified complete.
   - An exhausted repair budget stops the run blocked with budget_exhausted. ask_exception adds an owner approval request only when the installed DL-081 route is available for this run. Any approved exception remains distinct from clean certification.
   - "A run finalizes only through the W-096 managed-path admission. Its source_control_finalization_receipt, or its merge_or_promotion_receipt, names the record in evidence_refs as pm.w096.admission/<record_id>, and the committed head equals the admitted or rebuilt commit. A finalization that carries a managed plan change is blocked, and a run without one completes."
-  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema

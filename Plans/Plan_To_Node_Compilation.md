@@ -645,7 +645,7 @@ canonical_text: >-
   Resume must be possible through a bounded stage card, stage cards, worklists, compile-wave result receipts, and a single goal prompt carrying the compile_id plus current state refs, and the Codex bootstrap adapter may package Codex work packages without native runtime dispatch. Do not depend on the native Puppet Master scheduler for bootstrap. The explicit no-build boundary is No WorkNodes, No NodeSeeds, No executable queues, No final node manifests, and PlanCompile dry-run/non-executable schema examples may be documented but not emitted as runtime work.
 gui_related: false
 gui_classification_reason: State machine and compiler adapter contracts are backend planning/runtime design, not visual presentation.
-depends_on: [PNC-001, PNC-007, PNC-009, SP-231]
+depends_on: [PNC-001, PNC-007, PNC-009, SP-231, SP-216]
 unblocks: [PNC-011, PNC-012, PNC-013, PNC-014, GRS-028, OP-023, CV-289]
 acceptance_criteria:
   - Current bootstrap/v1 PlanCompile stays design_only_disabled until explicit enablement.
@@ -653,7 +653,7 @@ acceptance_criteria:
   - Resume is possible from durable state fields, source hashes, blockers, and exact NEXT routing without chat memory.
   - Compile-wave assignment contracts preserve bounded assignments, result status, retry/resume routes, durable evidence, and parent-only writes.
   - The state machine emits no executable WorkNodes, NodeSeeds, queues, final node manifests, implementation files, dispatched GoalRuns, or production build tasks.
-  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
@@ -847,7 +847,7 @@ acceptance_criteria:
   - A request without its own request_id, or without the fields PNC-042 lists, is refused, and so is a request that holds no acceptance item.
   - In a plan with a setup unit, a request that does not wait for it is refused. So is a request that does not wait for the driver unit its checks use.
   - Default build order covers discovery, safe points, environment, contracts, runtime, providers, GUI shell, features, integrations, automated checks, promotion, and Auditor certification before execution is accepted, with manual priority and required-before/after start/completion relationships.
-  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-prd-planning-runtime-contracts
@@ -929,7 +929,7 @@ acceptance_criteria:
   - PlanCompile consumes the Executor-owned execution_unit_context schema by reference and does not redefine context fields.
   - "`cmd.plan_compile.open_build` is a route/open or post-build reveal command with projected availability, disabled reason, and explicit receipt; it must not fabricate a PlanCompile success event or claim runtime activation while the branch is design_only."
   - Codex bootstrap external GUI-agent request is documented as a bootstrap artifact only, not a built Puppet Master setting.
-  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
@@ -2707,7 +2707,7 @@ canonical_text: >-
   rule keeps Executor intake from accepting a request before that version exists.
 gui_related: false
 gui_classification_reason: Defines what a compile artifact carries to its builder; no visual presentation.
-depends_on: [PNC-012, PNC-013, PNC-015, PNC-016, PWIZ-110, PWIZ-113, PWIZ-118, PWIZ-130]
+depends_on: [PNC-012, PNC-013, PNC-015, PNC-016, PWIZ-110, PWIZ-113, PWIZ-118, PWIZ-130, PNC-014]
 unblocks: [PNC-043, PNC-044]
 acceptance_criteria:
   - "A request that retells is refused: a changed carried text, a sentence of the user's words without an account, an answer without its question, a text without its later amendment, or a defined term without its definition each keeps it in request_draft, and the same request with only that fault mended passes."
