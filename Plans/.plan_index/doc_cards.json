@@ -1968,9 +1968,9 @@
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
         "False": 164,
-        "True": 50
+        "True": 51
       },
-      "heading_count": 309,
+      "heading_count": 310,
       "implementation_surfaces": [
         "Concepts/pm7-tools/home_workspace_source.py",
         "Concepts/pm7-tools/verify/home_workspace_matrix.mjs",
@@ -2165,9 +2165,9 @@
         "tests/test_pm_evidence_artifact_binding_modes.py",
         "tests/test_pm_working_notebook_contracts.py"
       ],
-      "line_count": 17019,
+      "line_count": 17082,
       "path": "Plans/Automated_Testing_System.md",
-      "plan_unit_count": 214,
+      "plan_unit_count": 215,
       "plan_unit_ids": [
         "ATS-001",
         "ATS-023",
@@ -2382,7 +2382,8 @@
         "ATS-403",
         "ATS-404",
         "ATS-405",
-        "ATS-406"
+        "ATS-406",
+        "ATS-407"
       ],
       "reasoning_tiers": [
         "high",
@@ -2475,6 +2476,7 @@
         "synthetic_suite_false_pass_or_unreviewed_case_omission",
         "teach_validation_gap",
         "terminal_research_consumer_or_acceptance_drift",
+        "test_gap_escape",
         "test_observability_gap_or_production_leak",
         "test_run_receipt_schema_divergence",
         "test_status_false_positive",
@@ -2489,10 +2491,10 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "39378fdf548b9fe20940f5770715bd61e7bbf1eb79ecc60f5b4d5b3a8779d84a",
+      "sha256": "60ea17e0b37fdc562a43261cc443b13db0c27eed4e993b7872beb5f2a547e20e",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 212,
+        "accepted": 213,
         "draft": 1,
         "superseded": 1
       },
@@ -2507,7 +2509,7 @@
         "interface_contract": 6,
         "owner_boundary": 4,
         "owner_contract": 5,
-        "requirement": 85,
+        "requirement": 86,
         "schema_contract": 3,
         "validation_contract": 5,
         "validation_criterion": 34,
@@ -8493,7 +8495,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "34216b5d09164263b38df70ea8506b66b0267473d1a73044db1ffbfad7d4c499",
+      "sha256": "5766b243fb08dd04771251b2e8c6371c6148fcde7aa9fb34a88da43599d9612f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1029
@@ -17471,7 +17473,7 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6898,
+      "line_count": 6906,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 60,
       "plan_unit_ids": [
@@ -17569,7 +17571,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "0bced32bed70196d103b880a8df5c4d1f890611cad4588a4f3b14e9295bf419b",
+      "sha256": "77c8f1230f6439db5bc90ea01b07d6cc332554eed45fcb7b3cb19f58e1b2d827",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 59,
@@ -18019,7 +18021,7 @@
         "residual_bridge_overreach",
         "stale_or_forbidden_behavior"
       ],
-      "sha256": "baf54938fb1e2fe956940e751fde18f762c6b416eadc7e1a3eae0690b4ae6e10",
+      "sha256": "e9eb49558ebf8049610bce0a1789e1d0446f9f0d9414b184a6c9208b12421154",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 62,
@@ -25445,7 +25447,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-22T09:17:40Z",
+  "generated_at_utc": "2026-12-22T10:11:23Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25454,12 +25456,12 @@
     "docs_without_plan_units": 0,
     "gui_related_counts": {
       "False": 5747,
-      "True": 3965
+      "True": 3966
     },
-    "plan_unit_count": 9712,
+    "plan_unit_count": 9713,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9429,
+      "accepted": 9430,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25532,7 +25534,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6170,
+      "requirement": 6171,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,

@@ -4,17 +4,17 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28332,
+    "depends_on_edge_count": 28343,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31656,
-    "node_count": 9712,
+    "edge_count": 31670,
+    "node_count": 9713,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3324,
+    "unblocks_edge_count": 3327,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-22T09:21:23Z",
+  "generated_at_utc": "2026-12-22T10:14:50Z",
   "gui_related_units": {
-    "count": 3965,
+    "count": 3966,
     "units": [
       {
         "owner_doc": "Plans/00-plans-index.md",
@@ -5469,6 +5469,17 @@
           "heading_level": 3,
           "heading_line": 16917,
           "line": 16919,
+          "path": "Plans/Automated_Testing_System.md"
+        }
+      },
+      {
+        "owner_doc": "Plans/Automated_Testing_System.md",
+        "plan_unit_id": "ATS-407",
+        "source_location": {
+          "heading": "ATS-407 - The basic checks every project gets with its first unit of work",
+          "heading_level": 3,
+          "heading_line": 17021,
+          "line": 17023,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -43639,10 +43650,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9712,
+  "plan_unit_count": 9713,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4999,
+      "high": 5000,
       "low": 13,
       "medium": 53,
       "standard": 4647
@@ -47481,7 +47492,7 @@
       "terminology_drift": 3,
       "terminology_flattening": 1,
       "terminology_or_scope_conflation": 3,
-      "test_gap_escape": 8,
+      "test_gap_escape": 9,
       "test_observability_gap_or_production_leak": 1,
       "test_run_receipt_schema_divergence": 1,
       "test_status_false_positive": 2,
@@ -47925,7 +47936,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9429,
+      "accepted": 9430,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47998,7 +48009,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6170,
+      "requirement": 6171,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
@@ -48067,19 +48078,19 @@
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "0bced32bed70196d103b880a8df5c4d1f890611cad4588a4f3b14e9295bf419b",
+        "expected": "77c8f1230f6439db5bc90ea01b07d6cc332554eed45fcb7b3cb19f58e1b2d827",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
         "actual": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
         "error": "pnc019_source_hash_stale",
-        "expected": "39378fdf548b9fe20940f5770715bd61e7bbf1eb79ecc60f5b4d5b3a8779d84a",
+        "expected": "60ea17e0b37fdc562a43261cc443b13db0c27eed4e993b7872beb5f2a547e20e",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
         "actual": "741f79ab57b2277bae7cc1138ead91fdcb65c9f9579b350e93d303bc35ed349f",
         "error": "pnc019_source_hash_stale",
-        "expected": "baf54938fb1e2fe956940e751fde18f762c6b416eadc7e1a3eae0690b4ae6e10",
+        "expected": "e9eb49558ebf8049610bce0a1789e1d0446f9f0d9414b184a6c9208b12421154",
         "source_path": "Plans/Progression_Gates.md"
       },
       {

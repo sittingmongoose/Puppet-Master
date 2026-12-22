@@ -7947,6 +7947,7 @@
     "TDR-011",
     "PP-085",
     "ATS-406",
+    "ATS-407",
     "PWIZ-132",
     "DL-476",
     "ACD-441",
@@ -21357,6 +21358,46 @@
       "edge_type": "depends_on",
       "from": "ATS-406",
       "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-407",
+      "to": "ATS-002"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-407",
+      "to": "ATS-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-407",
+      "to": "ATS-007"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-407",
+      "to": "ATS-008"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-407",
+      "to": "ATS-026"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-407",
+      "to": "ATS-027"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-407",
+      "to": "DL-2640"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-407",
+      "to": "PWIZ-118"
     },
     {
       "edge_type": "depends_on",
@@ -88521,6 +88562,11 @@
     {
       "edge_type": "depends_on",
       "from": "PG-063",
+      "to": "ATS-407"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-063",
       "to": "DL-2640"
     },
     {
@@ -98191,12 +98237,22 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-134",
+      "to": "ATS-407"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-134",
       "to": "DL-2640"
     },
     {
       "edge_type": "depends_on",
       "from": "PWIZ-134",
       "to": "PWIZ-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-134",
+      "to": "PWIZ-118"
     },
     {
       "edge_type": "depends_on",
@@ -154550,6 +154606,16 @@
     },
     {
       "edge_type": "unblocks",
+      "from": "ATS-407",
+      "to": "PG-063"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "ATS-407",
+      "to": "PWIZ-134"
+    },
+    {
+      "edge_type": "unblocks",
       "from": "BBI-001",
       "to": "BBI-002"
     },
@@ -161776,6 +161842,11 @@
     {
       "edge_type": "unblocks",
       "from": "DL-2640",
+      "to": "ATS-407"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "DL-2640",
       "to": "PG-063"
     },
     {
@@ -167999,7 +168070,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-22T09:17:40Z",
+  "generated_at_utc": "2026-12-22T10:11:23Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -185319,6 +185390,23 @@
         "heading_level": 3,
         "heading_line": 16917,
         "line": 16919,
+        "path": "Plans/Automated_Testing_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "worknode_test_binding",
+      "gui_related": true,
+      "owner_doc": "Plans/Automated_Testing_System.md",
+      "plan_unit_id": "ATS-407",
+      "reasoning_tier": "high",
+      "risk_class": "test_gap_escape",
+      "source_location": {
+        "heading": "ATS-407 - The basic checks every project gets with its first unit of work",
+        "heading_level": 3,
+        "heading_line": 17021,
+        "line": 17023,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -293809,7 +293897,7 @@
       "reasoning_tier": "high",
       "risk_class": "test_gap_escape",
       "source_location": {
-        "heading": "PWIZ-134 - The Plan Records Which Of The Eight Further Practices Apply",
+        "heading": "PWIZ-134 - The Plan Sets Up The Basic Checks First And Records Which Further Practices Apply",
         "heading_level": 3,
         "heading_line": 6850,
         "line": 6852,
@@ -333112,12 +333200,12 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28332,
+    "depends_on_edge_count": 28343,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31656,
-    "node_count": 9712,
+    "edge_count": 31670,
+    "node_count": 9713,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3324,
+    "unblocks_edge_count": 3327,
     "unresolved_reference_count": 0
   },
   "unresolved_references": []
