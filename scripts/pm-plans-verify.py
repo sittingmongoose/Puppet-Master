@@ -8,6 +8,7 @@ import fnmatch
 import hashlib
 import ipaddress
 import json
+import math
 import os
 import re
 import signal
@@ -21,13 +22,16 @@ from contextlib import contextmanager
 from copy import deepcopy
 from datetime import datetime, timezone
 from decimal import Decimal
+from functools import lru_cache
 from pathlib import Path, PurePosixPath
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 from urllib.parse import urlparse
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pm_readiness_audit import AUDIT_REL, SNAPSHOT_CAPABILITY, audit_input, logical_path, snapshot_for, tree_paths
+from pm_shared_runs import SharedRuns
+from pm_tree_reads import exact_path_in
 from pm_wiring_inventory import command_handler_bindings, wiring_command_excluded
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,45 +80,8 @@ def rel(path: Path) -> str:
 
 
 def exact_path(ref: str) -> tuple[Path | None, dict[str, Any] | None]:
-    """Resolve a repo-relative path only when every segment matches exact case."""
-    if not ref or any(token in ref for token in "*?[]"):
-        return ROOT / ref, None
-    posix = PurePosixPath(ref)
-    if posix.is_absolute():
-        return None, {"path": ref, "error": "absolute_ref_not_allowed"}
-
-    current = ROOT
     snapshot = snapshot_for(ROOT)
-    audit_dir = ROOT / AUDIT_REL
-    resolved_parts: list[str] = []
-    for part in posix.parts:
-        if part in {"", "."}:
-            continue
-        if part == "..":
-            return None, {"path": ref, "error": "parent_ref_not_allowed"}
-        if not current.exists():
-            return None, {"path": ref, "error": "missing_parent", "parent": "/".join(resolved_parts)}
-        try:
-            children = {child.name: child for child in current.iterdir()}
-        except NotADirectoryError:
-            return None, {"path": ref, "error": "parent_not_directory", "parent": "/".join(resolved_parts)}
-        if snapshot is not None and current == audit_dir.parent:
-            children.pop(audit_dir.name, None)
-            if snapshot.is_dir():
-                children[audit_dir.name] = snapshot
-        if part not in children:
-            case_matches = [name for name in children if name.lower() == part.lower()]
-            if case_matches:
-                actual_parts = resolved_parts + [case_matches[0]]
-                return None, {
-                    "path": ref,
-                    "error": "case_mismatched_ref",
-                    "actual": "/".join(actual_parts),
-                }
-            return None, {"path": ref, "error": "missing_ref"}
-        current = children[part]
-        resolved_parts.append(part)
-    return current, None
+    return exact_path_in(ROOT, ref, pinned=None if snapshot is None else (ROOT / AUDIT_REL, snapshot))
 
 
 def ref_failure(path_error: dict[str, Any], ref_key: str = "ref") -> dict[str, Any]:
@@ -184,15 +151,6 @@ _AGGREGATE_CHILD_ENV = "PM_PLANS_VERIFY_AGGREGATE_CHILD"
 # One budget covers the subprocess validators from both aggregates and the exports (review N-F).
 # The landing checker creates the slot directory, and each validator holds a slot while it runs.
 # The standalone migration process and in-process Spec Lock check do not acquire these slots.
-#
-# The memory floor limits concurrency, never progress (deep review 2, D2-1/D2-2). A start is decided
-# under one cross-process start lock in the same directory, shared by both aggregates and the exports. With no validator of this run running, a validator always starts, whatever MemAvailable
-# reads: base ran one validator at a time, so a low-memory host gets exactly that instead of waiting.
-# A second or later validator starts only while MemAvailable is at least the floor plus
-# MEMORY_HEADROOM_MB for each validator already running, and only after START_SETTLE_SECONDS since the
-# last start, so the reading includes the process just started. A held-back start logs once a minute
-# and retries; it can never wait without end, because the running validator's exit makes the next
-# start the first one again.
 SLOTS_DIR_ENV = "PM_LANDING_CHECK_SLOTS_DIR"
 SLOTS_COUNT_ENV = "PM_LANDING_CHECK_SLOTS"
 MEMORY_FLOOR_MB_ENV = "PM_LANDING_CHECK_MEMORY_FLOOR_MB"
@@ -200,7 +158,9 @@ MEMORY_HEADROOM_MB_ENV = "PM_LANDING_CHECK_MEMORY_HEADROOM_MB"
 START_SETTLE_SECONDS_ENV = "PM_LANDING_CHECK_START_SETTLE_SECONDS"
 MAX_JOBS = 8
 CLOSURE_EXPORT_CAPABILITY = "landing_closure_export_v1"
+VALIDATOR_COSTS = Path(__file__).resolve().with_name("pm-validator-costs.json")
 DEFAULT_MEMORY_HEADROOM_MB = 2048
+OUTGROWN_RESERVATION = 1.1
 DEFAULT_START_SETTLE_SECONDS = 10.0
 START_LOCK_NAME = "start.lock"
 LAST_START_NAME = "last-start"
@@ -227,25 +187,31 @@ def memory_available_mb(meminfo: str = "/proc/meminfo") -> int | None:
     return None
 
 
+@lru_cache(maxsize=1)
+def measured_validator_costs() -> dict[str, dict[str, float]]:
+    try:
+        return load_json(VALIDATOR_COSTS)
+    except FileNotFoundError:
+        return {}
+
+
+def measured_cost(label: str, field: str) -> float | None:
+    return measured_validator_costs().get(_aggregate_subcheck_command_id(label), {}).get(field)
+
+
+def reserved_memory_mb(label: str, unmeasured_mb: int) -> int:
+    measured_mb = measured_cost(label, "peak_memory_mb")
+    return unmeasured_mb if measured_mb is None else math.ceil(measured_mb)
+
+
+def report_outgrown_reservation(label: str, report: dict[str, Any]) -> None:
+    reserved_mb, peak_mb = measured_cost(label, "peak_memory_mb"), report.get("peak_memory_mb")
+    if reserved_mb is not None and peak_mb is not None and peak_mb > reserved_mb * OUTGROWN_RESERVATION:
+        print(f"[pm-plans-verify] {label} used {peak_mb} MB, more than the {math.ceil(reserved_mb)} MB reserved "
+              f"for it: record its new peak in scripts/{VALIDATOR_COSTS.name}", file=sys.stderr, flush=True)
+
+
 class ValidatorSlots:
-    """At most `count` validators at once, under a memory floor that limits concurrency, never progress.
-
-    Each slot is a file held with an exclusive flock while its validator runs, so the budget is shared
-    by every process in the landing check rather than one pool per aggregate. Every start is decided
-    under one cross-process start lock (`start.lock` in the same directory):
-
-    - with no validator of this run running, a validator always starts, whatever MemAvailable reads:
-      that is base's serial behaviour, so a low-memory host runs one at a time instead of waiting;
-    - a second or later validator starts only when MemAvailable is at least the floor plus one
-      headroom for each validator already running, after a settle time since the last start so the
-      reading includes the process just started.
-
-    A held-back start releases the lock, says so once a minute and retries; the validator that is
-    running can finish, which makes the next start the first one again, so the run always advances.
-    A standalone verifier has no slot directory, and a host without fcntl cannot share slots.
-    If the host has no MemAvailable reading, only the slot count is enforced.
-    """
-
     def __init__(self, directory, count: int, floor_mb: int = 0, *, fcntl_module,
                  available=memory_available_mb, sleep=time.sleep,
                  headroom_mb: int = DEFAULT_MEMORY_HEADROOM_MB,
@@ -303,14 +269,15 @@ class ValidatorSlots:
             return False
         return True
 
-    def _running_count(self) -> int:
-        """How many slots of this run are held right now; read under the start lock."""
-        running = 0
+    def _running_reservations(self) -> list[int]:
+        reservations = []
         for index in range(self.count):
             with (self.directory / f"slot-{index}.lock").open("a+b") as handle:
                 if not self._try_slot_lock(handle):
-                    running += 1
-        return running
+                    handle.seek(0)
+                    recorded = handle.read()
+                    reservations.append(int(recorded) if recorded else self.headroom_mb)
+        return reservations
 
     @contextmanager
     def _start_lock(self):
@@ -337,18 +304,17 @@ class ValidatorSlots:
         except OSError:
             pass
 
-    def _log_held_back(self, label: str, available: int, threshold: int, running: int) -> None:
+    def _log_held_back(self, label: str, available: int, threshold: int, reservations: list[int]) -> None:
         now = self._clock()
         if now - self._last_hold_log < HOLD_LOG_SECONDS:
             return
         self._last_hold_log = now
         print(f"[pm-plans-verify] holding back {label}: {available / 1024:.1f} GiB available, "
-              f"floor {self.floor_mb / 1024:.1f} GiB + {self.headroom_mb / 1024:.1f} GiB headroom for "
-              f"{running} running validator(s), need {threshold / 1024:.1f} GiB",
+              f"floor {self.floor_mb / 1024:.1f} GiB + {sum(reservations) / 1024:.1f} GiB reserved for "
+              f"{len(reservations)} running validator(s), need {threshold / 1024:.1f} GiB",
               file=sys.stderr, flush=True)
 
-    def _take(self):
-        """Return a held slot handle, or None when all are busy."""
+    def _take(self, reservation_mb: int):
         for index in range(self.count):
             handle = (self.directory / f"slot-{index}.lock").open("a+b")
             try:
@@ -357,26 +323,27 @@ class ValidatorSlots:
                 handle.close()
                 raise
             if locked:
+                handle.truncate(0)
+                handle.write(str(reservation_mb).encode())
+                handle.flush()
                 return handle
             handle.close()
         return None
 
     def _try_start(self, label: str):
-        """Take a slot or return None while another validator has to finish first."""
         with self._start_lock():
-            running = self._running_count()
-            if running:
+            reservations = self._running_reservations()
+            if reservations:
                 self._settle_if_needed()
-                running = self._running_count()
-            # The first validator may start regardless of the memory reading.
-            if running:
-                threshold = self.floor_mb + self.headroom_mb * running
+                reservations = self._running_reservations()
+            if reservations:
+                threshold = self.floor_mb + sum(reservations)
                 available = self._available()
                 if available is not None and available < threshold:
-                    self._log_held_back(label, available, threshold, running)
+                    self._log_held_back(label, available, threshold, reservations)
                     return None
-            slot = self._take()
-            if slot is not None:
+            slot = self._take(reserved_memory_mb(label, self.headroom_mb))
+            if slot is not None and measured_cost(label, "peak_memory_mb") is None:
                 self._note_start()
             return slot
 
@@ -396,7 +363,6 @@ class ValidatorSlots:
 
 @contextmanager
 def validator_slot(label: str):
-    """Hold one shared slot, and the memory floor, for one validator's process; a no-op standalone."""
     pool = ValidatorSlots.from_environment()
     if pool is None:
         yield
@@ -431,6 +397,10 @@ def _terminate_process_group(proc: subprocess.Popen) -> tuple[bool, str]:
     return group_killed, mechanism
 
 
+def aggregate_child_environment() -> dict[str, str]:
+    return {**os.environ, _AGGREGATE_CHILD_ENV: "1"}
+
+
 def run_validator_subprocess(
     check_name: str,
     argv: list[str],
@@ -458,10 +428,7 @@ def run_validator_subprocess(
     effective_timeout = None if nested_in_aggregate else (
         timeout_seconds if timeout_seconds and timeout_seconds > 0 else None
     )
-    child_env: dict[str, str] | None = None
-    if aggregate_child:
-        child_env = os.environ.copy()
-        child_env[_AGGREGATE_CHILD_ENV] = "1"
+    child_env = aggregate_child_environment() if aggregate_child else None
     proc = subprocess.Popen(
         argv,
         cwd=ROOT,
@@ -747,21 +714,20 @@ def run_aggregate_checks(
             run_named_check(name, func, namespace, progress=progress, timeout_seconds=timeout_seconds)
             for name, func, namespace in check_specs
         ]
-    results: list[tuple[str, dict[str, Any]] | None] = [None] * len(check_specs)
+    in_process = {index for index, (name, _func, _namespace) in enumerate(check_specs)
+                  if name in _INPROCESS_AGGREGATE_CHECKS}
+    longest_first = sorted(set(range(len(check_specs))) - in_process,
+                           key=lambda index: -(measured_cost(check_specs[index][0], "elapsed_seconds") or math.inf))
+
+    def run(index: int) -> tuple[str, dict[str, Any]]:
+        name, func, namespace = check_specs[index]
+        return run_named_check(name, func, namespace, progress=progress, timeout_seconds=timeout_seconds)
+
     with ThreadPoolExecutor(max_workers=jobs, thread_name_prefix="pm-aggregate") as pool:
-        pending: dict[int, Any] = {}
-        for index, (name, func, namespace) in enumerate(check_specs):
-            if name in _INPROCESS_AGGREGATE_CHECKS:
-                results[index] = run_named_check(
-                    name, func, namespace, progress=progress, timeout_seconds=timeout_seconds)
-            else:
-                pending[index] = pool.submit(
-                    run_named_check, name, func, namespace,
-                    progress=progress, timeout_seconds=timeout_seconds)
-        for index, future in pending.items():
-            results[index] = future.result()
-    assert all(result is not None for result in results)
-    return [result for result in results if result is not None]
+        pending = {index: pool.submit(run, index) for index in longest_first}
+        results = {index: run(index) for index in sorted(in_process)}
+        results.update((index, pending[index].result()) for index in sorted(pending))
+    return [results[index] for index in range(len(check_specs))]
 
 
 def _run_inprocess_check(
@@ -772,6 +738,7 @@ def _run_inprocess_check(
     timeout_seconds: int,
 ) -> dict[str, Any]:
     """Run a cheap allowlisted subcheck in-process with a SIGALRM backstop."""
+    started, cpu_started = time.monotonic(), time.thread_time()
     try:
         with subcheck_alarm(timeout_seconds, name):
             setattr(namespace, "subcheck_timeout_seconds", timeout_seconds)
@@ -786,6 +753,8 @@ def _run_inprocess_check(
             name,
             [{"check": name, "error": "subcheck_exception", "message": str(exc)}],
         )
+    report["elapsed_seconds"] = round(time.monotonic() - started, 2)
+    report["cpu_seconds"] = round(time.thread_time() - cpu_started, 2)
     return report
 
 
@@ -803,49 +772,62 @@ def _run_subprocess_check(
     children and pipe-holding grandchildren cannot strand the parent. Always returns a
     structured report instead of hanging.
     """
-    command_id = _aggregate_subcheck_command_id(name)
-    extra_cli_args = _aggregate_subcheck_cli_args(name, namespace, timeout_seconds=timeout_seconds)
+    command = [_aggregate_subcheck_command_id(name),
+               *_aggregate_subcheck_cli_args(name, namespace, timeout_seconds=timeout_seconds)]
+
+    def run(about_to_start: Callable[[], None]) -> dict[str, Any]:
+        return _run_subcheck_process(name, command, about_to_start, timeout_seconds=timeout_seconds)
+
+    shared = SharedRuns.from_environment(ROOT, os.environ)
+    if shared is None:
+        report, reused = run(lambda: None), False
+    else:
+        report, reused = shared.report([sys.executable, *command], aggregate_child_environment(), run)
+    report["check"] = _aggregate_check_name(name)
+    report["reused_run"] = reused
+    return report
+
+
+def _run_subcheck_process(
+    name: str,
+    command: list[str],
+    about_to_start: Callable[[], None],
+    *,
+    timeout_seconds: int,
+) -> dict[str, Any]:
     temp_path: Path | None = None
     try:
         tmp = tempfile.NamedTemporaryFile(prefix=f"pm-subcheck-{name}-", suffix=".json", delete=False)
         tmp.close()
         temp_path = Path(tmp.name)
-        argv = [
-            sys.executable,
-            "scripts/pm-plans-verify.py",
-            command_id,
-            "--report",
-            str(temp_path),
-        ]
-        argv.extend(extra_cli_args)
+        argv = [sys.executable, "scripts/pm-plans-verify.py", command[0], "--report", str(temp_path), *command[1:]]
         with validator_slot(name):
+            about_to_start()
+            started = time.monotonic()
             proc, timeout_report = run_validator_subprocess(
                 name,
                 argv,
                 timeout_seconds=timeout_seconds,
-                extra_failure_fields={"command_id": command_id},
+                extra_failure_fields={"command_id": command[0]},
                 aggregate_child=True,
             )
+            elapsed_seconds = round(time.monotonic() - started, 2)
         if timeout_report is not None:
-            # Rewrite the check name to the aggregate subcheck name the caller expects.
-            timeout_report["check"] = _aggregate_check_name(name)
-            return timeout_report
-        # The child wrote its report to the temp file; prefer that (it can be large),
-        # but fall back to stdout for validators that only print.
+            return {**timeout_report, "elapsed_seconds": elapsed_seconds}
         report: dict[str, Any] | None = None
         if temp_path.exists() and temp_path.stat().st_size > 0:
             try:
                 report = load_json(temp_path)
-            except Exception:  # noqa: BLE001 - fall through to stdout classification
+            except Exception:  # noqa: BLE001
                 report = None
         if report is None:
             report = parse_validator_json(
                 _aggregate_check_name(name),
                 proc,
-                extra_failure_fields={"command_id": command_id},
+                extra_failure_fields={"command_id": command[0]},
             )
-        # Normalize the check name to the aggregate subcheck name the caller expects.
-        report["check"] = _aggregate_check_name(name)
+        report["elapsed_seconds"] = elapsed_seconds
+        report_outgrown_reservation(name, report)
         return report
     finally:
         if temp_path is not None:
@@ -1981,6 +1963,13 @@ def plan_text_files() -> list[Path]:
     return files
 
 
+CHECKED_REF_MARKERS = ("ContractName:Plans/", "decision_policy.md", "Account.md")
+
+
+def holds_a_checked_ref(text: str) -> bool:
+    return any(marker in text for marker in CHECKED_REF_MARKERS)
+
+
 def cmd_lint_contractrefs(args: argparse.Namespace) -> dict[str, Any]:
     failures: list[dict[str, Any]] = []
     file_ref_pattern = re.compile(r"Plans/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*(?:\.jsonl|\.json|\.md|\.py)")
@@ -1994,9 +1983,15 @@ def cmd_lint_contractrefs(args: argparse.Namespace) -> dict[str, Any]:
         "plan_graph.json",
         "sharding_config.json",
     }
-    for path in plan_text_files():
+    files = plan_text_files()
+    for path in files:
         text = path.read_text(encoding="utf-8")
+        governance_file = path.name in governance_ref_files
+        if not governance_file and not holds_a_checked_ref(text):
+            continue
         for line_no, line in enumerate(text.splitlines(), start=1):
+            if not governance_file and not holds_a_checked_ref(line):
+                continue
             for match in contract_ref_pattern.finditer(line):
                 ref = match.group(1).split("#", 1)[0].rstrip(".,);:]`")
                 if "*" in ref:
@@ -2006,7 +2001,7 @@ def cmd_lint_contractrefs(args: argparse.Namespace) -> dict[str, Any]:
                 _, path_error = exact_path(ref)
                 if path_error:
                     failures.append({"path": rel(path), "line": line_no, "ref": ref, **ref_failure(path_error, "bad_ref")})
-            if path.name in governance_ref_files:
+            if governance_file:
                 for match in file_ref_pattern.finditer(line):
                     ref = match.group(0).split("#", 1)[0].rstrip(".,);:]`")
                     if "*" in ref:
@@ -2021,7 +2016,7 @@ def cmd_lint_contractrefs(args: argparse.Namespace) -> dict[str, Any]:
             for account_match in re.finditer(r"(?<!Multi-)Account\.md\b", line):
                 failures.append({"path": rel(path), "line": line_no, "ref": "Account.md", "error": "missing_account_owner_ref"})
 
-    return report_status("lint-contractrefs", failures, files_checked=len(plan_text_files()))
+    return report_status("lint-contractrefs", failures, files_checked=len(files))
 
 
 def cmd_lint_banned_phrases(args: argparse.Namespace) -> dict[str, Any]:
@@ -7103,11 +7098,15 @@ def cmd_validate_bootstrap_ledgers(args: argparse.Namespace) -> dict[str, Any]:
     )
 
 
+RUN_COST_FIELDS = ("elapsed_seconds", "cpu_seconds", "peak_memory_mb", "reused_run")
+
+
 def compact_gate_report(report: dict[str, Any], sample_limit: int = 10) -> dict[str, Any]:
     return {
         "status": report.get("status"),
         "failures": len(report.get("failures", [])),
         "failure_samples": report.get("failures", [])[:sample_limit],
+        **{field: report[field] for field in RUN_COST_FIELDS if field in report},
     }
 
 
@@ -7768,6 +7767,19 @@ def cmd_audit_governance(args: argparse.Namespace) -> dict[str, Any]:
     )
 
 
+def process_cost() -> dict[str, float | None]:
+    try:
+        import resource  # noqa: PLC0415
+    except ImportError:
+        return {"cpu_seconds": None, "peak_memory_mb": None}
+    used = [resource.getrusage(who) for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
+    units_per_mb = 1024 * 1024 if sys.platform == "darwin" else 1024
+    return {
+        "cpu_seconds": round(sum(usage.ru_utime + usage.ru_stime for usage in used), 2),
+        "peak_memory_mb": sum(usage.ru_maxrss for usage in used) // units_per_mb,
+    }
+
+
 COMMANDS = {
     "json-syntax": cmd_json_syntax,
     "verify-spec-lock": cmd_verify_spec_lock,
@@ -7886,6 +7898,7 @@ def main() -> int:
     if not hasattr(args, "paths"):
         args.paths = []
     report = COMMANDS[args.command](args)
+    report.update(process_cost())
     write_report(report, args.report)
     output_fields = {"check", "status", "failures", "generated_at_utc"}
     if args.command == "validate-wiring-matrix":

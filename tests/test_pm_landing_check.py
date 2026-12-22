@@ -3035,6 +3035,44 @@ def flat(text):
     return " ".join(line.strip() for line in text.splitlines())
 
 
+class ValidatorCostReport(LandingRun):
+    def test_the_json_report_lists_the_time_and_memory_of_every_validator(self):
+        self.stub(gates={"verify_spec_lock": [], "json_syntax": []}, audit={"json_syntax": []})
+        measured = {"elapsed_seconds": 4.5, "cpu_seconds": 4.25, "peak_memory_mb": 52, "reused_run": False}
+        inner = self.module.run_check
+
+        def run_check(name, *args, **kwargs):
+            report = inner(name, *args, **kwargs)
+            if name == "run-gates":
+                report["checks"]["json_syntax"].update(measured)
+            elif name == "audit-governance":
+                report["json_syntax"].update({**measured, "reused_run": True})
+            else:
+                report.update(measured)
+            return report
+
+        self.module.run_check = run_check
+        self.record()
+        code, out = self.compare("--json")
+        self.assertEqual(code, 0, out + self.stderr)
+        self.assertEqual(json.loads(out)["validator_costs"], [
+            {"check": "run-gates", "subcheck": "json_syntax", **measured},
+            {"check": "audit-governance", "subcheck": "json_syntax", **measured, "reused_run": True},
+            {"check": "plan-migration-validate", "subcheck": "", **measured},
+        ])
+
+    def test_a_check_that_reports_no_cost_gets_the_cost_of_its_process(self):
+        script = self.repo / "scripts/pm-plan-migration.py"
+        script.parent.mkdir()
+        script.write_text('print(\'{"status": "pass", "failures": []}\')\n', encoding="utf-8")
+        report = M.run_check("plan-migration-validate", self.repo, "Plans/.plan_migration/run-017", 30)
+        self.assertEqual((report["status"], report["failures"], report["reused_run"]), ("pass", [], False))
+        self.assertGreater(report["elapsed_seconds"], 0)
+        if hasattr(os, "wait4"):
+            self.assertGreater(report["peak_memory_mb"], 0)
+            self.assertGreaterEqual(report["cpu_seconds"], 0)
+
+
 class ExportKeyedSubchecks(LandingRun):
     """The exports brief of 2026-09-24. A subcheck that prints only a sample is keyed from the complete
     export its command writes, when the export's total equals the printed total and the baseline holds its
@@ -3972,6 +4010,41 @@ class RunExport(unittest.TestCase):
         self.assertEqual((result["timed_out"], result["error"]), (False, None))
         self.assertEqual(events, [("start", "validate-evidence"), ("end", "validate-evidence")])
 
+    def test_an_export_reads_the_run_that_already_answered_until_an_input_changes(self):
+        with tempfile.TemporaryDirectory() as outside:
+            starts, shared = Path(outside) / "starts", Path(outside) / "shared"
+            shared.mkdir()
+            self.fake(f"""
+                import json, sys
+                args = sys.argv[1:]
+                open({str(starts)!r}, "a").write(args[0] + "\\n")
+                open(args[args.index("--report") + 1], "w").write(json.dumps(
+                    {{"check": args[0], "status": "fail", "failures": [open("watched.txt").read()]}}))
+            """)
+            watched = self.root / "watched.txt"
+            environment = {**os.environ, "PM_LANDING_CHECK_SHARED_RUNS_DIR": str(shared)}
+
+            def export():
+                return M.run_export(self.root, ["validate-evidence"], 30, environment)
+
+            watched.write_text("one", encoding="utf-8")
+            first, second = export(), export()
+            self.assertEqual(starts.read_text(encoding="utf-8").split(), ["validate-evidence"])
+            self.assertEqual(first["report"], second["report"])
+            self.assertEqual((first["reused_run"], second["reused_run"]), (False, True))
+            watched.write_text("two", encoding="utf-8")
+            self.assertEqual(export()["report"]["failures"], ["two"])
+            self.assertEqual(len(starts.read_text(encoding="utf-8").split()), 2)
+
+    def test_an_export_that_cannot_be_read_is_never_kept(self):
+        with tempfile.TemporaryDirectory() as shared:
+            environment = {**os.environ, "PM_LANDING_CHECK_SHARED_RUNS_DIR": shared}
+            self.fake("print('not a report')")
+            for _use in range(2):
+                self.assertIn("its report is not JSON",
+                              M.run_export(self.root, ["validate-evidence"], 30, environment)["error"])
+            self.assertEqual([path.suffix for path in Path(shared).iterdir()], [".lock"])
+
 
 class Pm7InventoryStale(unittest.TestCase):
     """The settings inventory hook. The runner stands in for build.py, so the real page check never runs."""
@@ -4359,7 +4432,8 @@ class WhatEachRunAlsoReports(LandingRun):
     def test_help_creates_no_files_with_bytecode_enabled(self):
         scripts = self.repo / "scripts"
         scripts.mkdir()
-        for name in ("pm-landing-check.py", "pm_evidence_paths.py", "pm_readiness_audit.py"):
+        for name in ("pm-landing-check.py", "pm_evidence_paths.py", "pm_readiness_audit.py", "pm_shared_runs.py",
+                     "pm_tree_reads.py"):
             shutil.copyfile(ROOT / "scripts" / name, scripts / name)
         before = set(scripts.rglob("*"))
         # Ignore a developer shell's PYTHONDONTWRITEBYTECODE and PYTHONPYCACHEPREFIX.
