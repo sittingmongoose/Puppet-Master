@@ -4,7 +4,7 @@ Source: `Plans/Executor_Protocol.md`
 
 Source lines: L581-L738
 
-Source SHA256: `71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1`
+Source SHA256: `d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64`
 
 ---
 
@@ -110,7 +110,7 @@ This section owns Executor admission, blocked-episode continuity, successor-atte
 Command admission is narrower than enum validity:
 
 - `cmd.runtime.restore_safe_point_then_retry` accepts only `baseline_target = safe_point`. It requires the current blocked episode to expose that exact `allowed_action_id`, the same `blocked_sequence`, and the named safe point/repo/worktree identity.
-- `cmd.orchestrator.safe_point_retry` and compatibility alias `cmd.orchestrator.restore_safe_point_then_retry` accept the same wrapper input: `{ project_id, run_id, node_id, blocked_sequence, attempt_id, safe_point_id, repo_id, worktree_id, baseline_target: "safe_point", permission_snapshot_id? }`. Admission validates optional `permission_snapshot_id` against current permission state and consumes it. Both apply the identical deterministic transform to the exact canonical payload `{ project_id, run_id, node_id, blocked_sequence, attempt_id, safe_point_id, repo_id, worktree_id, baseline_target: "safe_point", idempotency_key }` before dispatch. The sole domain/handler pair is `cmd.runtime.restore_safe_point_then_retry` / `handlers::runtime::restore_safe_point_then_retry`; wrapper and alias share its result, `safe_point.restored` producer, effects, idempotency identity, and admission decision.
+- `cmd.orchestrator.safe_point_retry` and compatibility alias `cmd.orchestrator.restore_safe_point_then_retry` accept the same wrapper input: `{ project_id, run_id, node_id, blocked_sequence, attempt_id, safe_point_id, repo_id, worktree_id, baseline_target: "safe_point", permission_snapshot_id? }`. Admission validates optional `permission_snapshot_id` against current permission state and consumes it. Both apply the identical deterministic transform to the exact canonical payload, the typed arguments EP-236 defines for `cmd.runtime.restore_safe_point_then_retry`: `{ project_id, run_id, node_id, blocked_sequence, allowed_action_id, attempt_id, safe_point_id, repo_id, worktree_id, baseline_target: "safe_point", idempotency_key }`. The transform takes `allowed_action_id` from the live blocked episode and `idempotency_key` from the wrapper's command envelope, before dispatch. The sole domain/handler pair is `cmd.runtime.restore_safe_point_then_retry` / `handlers::runtime::restore_safe_point_then_retry`; wrapper and alias share its result, `safe_point.restored` producer, effects, idempotency identity, and admission decision.
 - When `requires_safe_point_restore = true`, `restore_safe_point_then_retry` is the only legal rerun verb. `retry_now`, `start_fresh_attempt`, and resume paths are rejected even if they carry a syntactically valid target.
 - `cmd.runtime.retry_now` and `cmd.runtime.start_fresh_attempt` may accept any of the three targets only when the active blocked/retry policy allows that verb and every target-specific field is present. Selecting `safe_point` on either verb still invokes the same FileSafe restore transaction; it is not a weaker restore.
 - A retry/fresh-attempt command that carries no SCM target may follow only an owner-defined non-SCM retry path. It MUST NOT infer one of the three values from current UI focus or branch state.

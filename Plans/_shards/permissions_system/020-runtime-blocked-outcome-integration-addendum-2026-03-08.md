@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L1094-L1268
+Source lines: L1094-L1273
 
-Source SHA256: `3bbe137a543dc8749e6b67d8fd339dd2f5aadb2bff6c0e49302b79d67db0763f`
+Source SHA256: `3a139f6b1e48696299d105508499c9ba82559909e4d2eba9c4f937d4b74e82f2`
 
 ---
 
@@ -129,9 +129,14 @@ After any approval, policy, mode, or project change, a retry creates a new permi
 3. Approval reuse is valid only while `approval_scope_key`, `approval_target_ref`, and the relevant runtime identity context still match. For an eligible Assistant Chat session grant in a new run of the same chat, `approval_scope_key` matches through the chat-session reuse projection (section 6.1), which removes only run; every other member still must match. Drift invalidates the prior approval instead of silently reusing it.
 4. Historical run, attempt, chat, and audit views show the frozen permission snapshot that governed that execution; current Settings state must not be presented as historical effective permission state.
 5. Requested and effective permission states are both preserved per permission key. `requested_permission_state` records the state before clamping by mode, role, account, FileSafe, headless posture, or runtime capability; `effective_permission_state` records the state actually enforced. When the effective state is narrower than requested, `downgrade_reason` records the canonical reason code or policy source that caused the clamp.
-6. `actor_surface_context` identifies the actor and surface that requested the snapshot so approval, blocked, and audit surfaces can distinguish Assistant, Interviewer, builder, Orchestrator, subagent, user, and system requests without inferring that context from prose.
+6. `actor_surface_context` identifies the actor and surface that requested the snapshot so approval, blocked, and audit surfaces can distinguish Assistant, Interviewer, builder, Orchestrator, subagent, user, and system requests without inferring that context from prose. The writer fills it from the authenticated request:
+   - `actor_kind` agrees with the requester's `operational_identity.identity_kind` (`Plans/execution_unit_context.schema.json`). `human_user` allows only `user`. `system_service` allows only `system`. `assistant_agent` allows only `assistant`, `interviewer`, `builder`, `orchestrator` or `subagent`, as the owner that launched the agent recorded it. `provider_account` and `host_capability` never request a snapshot.
+   - `execution_role` is copied unchanged from the requester's `execution_unit_context`.
+   - `surface_route` is the registered route of the surface that sent the request, and null when the request came from no surface.
+   - `approval_target_ref` names the exact normalized target the permission check evaluated, and is null when the check had no approval target.
+   - A value that is unknown or disagrees with its source is not guessed, defaulted or left null. No snapshot is written and nothing is dispatched. Approval reuse repeats these comparisons against the original request and asks again on any difference.
 7. `permission_decision_context` records the target, mode, preflight, and policy context used to make the permission decision; consumers may index those refs but must not collapse them into the runtime identity block.
-8. `transport_host_ref` names the host or transport boundary that carried the operation, while `upstream_provider_ref` names the provider or adapter whose policy/account state influenced execution. They may match for local providers but remain separate when a bridge, proxy, tunnel, or hosted provider is involved.
+8. `transport_host_ref` names the host or transport boundary that carried the operation, while `upstream_provider_ref` names the provider or adapter whose policy/account state influenced execution. They may match for local providers but remain separate when a bridge, proxy, tunnel, or hosted provider is involved. `requested_platform` and `effective_platform` are copied from the runtime resolution admitted for the same attempt (`pm.requested_effective_runtime@1.0.0` for a Project run), whose platform fields name a provider entry or a PM runtime surface. Without that resolution, or when a value differs from it, no snapshot is written and none is reused. An unknown platform is never recorded as local.
 9. `Plans/storage-plan.md` owns the durable key family and joins for this record. This document owns the permission snapshot payload schema, its permission-specific enum sets (`/enums`), and its interpretation rules. Contracts_V0 owns the shared runtime enum families.
 10. Chat, provider, and storage surfaces may reference these fields, but they MUST NOT redefine the nested snapshot schema locally.
 

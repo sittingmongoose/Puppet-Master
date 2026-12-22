@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L1304-L8213
+Source lines: L1309-L8222
 
-Source SHA256: `3bbe137a543dc8749e6b67d8fd339dd2f5aadb2bff6c0e49302b79d67db0763f`
+Source SHA256: `3a139f6b1e48696299d105508499c9ba82559909e4d2eba9c4f937d4b74e82f2`
 
 ---
 
@@ -3348,6 +3348,8 @@ acceptance_criteria:
 - "PS-057 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A permissions file that is not valid TOML, or that holds one rule with a missing or wrongly typed tool, pattern or action, is a parse failure of the whole file under TOML Persistence Failure And Atomicity Rules. The remaining rules of that file are not applied on their own."
+- "A permissions file with complete rules loads in its written order."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5840,6 +5842,8 @@ acceptance_criteria:
 - "A permission snapshot keeps requested_account_binding and effective_account_binding as two distinct bindings rather than one."
 - "resolved_permissions on a snapshot carries requested_permission_state, effective_permission_state, downgrade_reason, source and the effective value."
 - "A consumer that indexes the decision-context refs does not collapse them into the runtime_identity_context block."
+- "A snapshot whose requester has identity_kind assistant_agent and whose actor_kind is user is refused at write and at approval reuse. The same snapshot with actor_kind subagent, as the launching owner recorded it, is accepted."
+- "A snapshot whose execution_role, surface_route, approval_target_ref, requested_platform or effective_platform differs from the original request or its admitted runtime resolution is refused, and so is a null where that source has a value. A matching non-null value is accepted."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
