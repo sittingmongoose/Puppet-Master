@@ -6,7 +6,7 @@
         "False": 33,
         "True": 36
       },
-      "heading_count": 133,
+      "heading_count": 134,
       "implementation_surfaces": [
         "Plans/.audits/_semantic_closure_registry.jsonl",
         "Plans/.audits/audit-*/audit_scope_manifest.jsonl",
@@ -79,7 +79,7 @@
         "Plans/usage-feature.md",
         "scripts/pm-audit-closure.py"
       ],
-      "line_count": 6353,
+      "line_count": 6366,
       "path": "Plans/00-plans-index.md",
       "plan_unit_count": 69,
       "plan_unit_ids": [
@@ -221,7 +221,7 @@
         "visible_source_control_surface_routing",
         "web_firecrawl_owner_set"
       ],
-      "sha256": "ee048acefb66e8b56a6cecaa8ba4b22b60f5f3359686f63d387865d7ec659b50",
+      "sha256": "d2fae96aa951815c811293cb95bde2b28c73b9fbe0276692926b1c427c23155d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 69
@@ -643,7 +643,7 @@
         "future composer",
         "future run status UI"
       ],
-      "line_count": 33951,
+      "line_count": 33964,
       "path": "Plans/assistant-chat-design.md",
       "plan_unit_count": 525,
       "plan_unit_ids": [
@@ -1535,7 +1535,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "b7c1863b8b705adfe50c2cbbc68c93724b821844bdc103b0ba7aa48f3c65a29d",
+      "sha256": "ce453d7ca0acafc79622d7c6a86207b6573ad9950b0ce9f817374c9fd1ea0aec",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -1564,7 +1564,7 @@
         "DRY Method chat disclosure fixtures",
         "Future Assistant Chat file mention ranking parity test.",
         "Future Assistant Chat visibility on/off tests.",
-        "Future DL-036 positive, negative, replay and resume acceptance; no runtime result implied",
+        "Future DL-036 and DL-2624 positive, negative, replay and resume acceptance; no runtime result implied",
         "Future hidden-by-policy mention autocomplete no-leak test.",
         "Future permission prompt not suppressed by chat visibility setting test.",
         "PlanUnit YAML parse and identifier uniqueness",
@@ -1840,7 +1840,7 @@
         "False": 13,
         "True": 17
       },
-      "heading_count": 97,
+      "heading_count": 99,
       "implementation_surfaces": [
         "Plans/Assistant_Plan_Runtime.md",
         "Plans/Collaborative_Workflows.md",
@@ -1860,7 +1860,7 @@
         "Plans/goal_own_c_contracts/contracts.schema.json",
         "Plans/goal_own_c_contracts/protocol.md"
       ],
-      "line_count": 2785,
+      "line_count": 2804,
       "path": "Plans/Assistant_Plan_Runtime.md",
       "plan_unit_count": 30,
       "plan_unit_ids": [
@@ -1923,7 +1923,7 @@
         "wrong_version_or_duplicate_scheduled_build",
         "wrong_version_or_hidden_build_state"
       ],
-      "sha256": "835cb07ff1dbeedcc2fcf220970bcd1f22d35712a3e5b9724ccede1ab2b7fe62",
+      "sha256": "09bcaaa5f4f3c66256868fad9e0464a0edf1faf5b75456d94a8bbc2735a271a1",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 30
@@ -2165,7 +2165,7 @@
         "tests/test_pm_evidence_artifact_binding_modes.py",
         "tests/test_pm_working_notebook_contracts.py"
       ],
-      "line_count": 16915,
+      "line_count": 16941,
       "path": "Plans/Automated_Testing_System.md",
       "plan_unit_count": 213,
       "plan_unit_ids": [
@@ -2488,7 +2488,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
+      "sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 211,
@@ -2521,6 +2521,7 @@
         "Future home panels live matrix and visual matrix receipts; native and visual execution remain not_run",
         "Future terminal research acceptance receipts; native and visual execution remain not_run",
         "Future terminal tab, image hardening, saved scrollback and agent matrix receipts; native and visual execution remain not_run",
+        "Future typed decision card runtime acceptance under PWIZ-133 for Ask a question, Accept all suggested answers at the listed version, silence and hard cards; NOT_RUN",
         "PM stores minimized terminal replay fixtures for parser bugs, shell markers, giant outputs, unicode/graphemes, bracketed paste, OSC, tmux/zellij/ssh panes, and CLI agents.",
         "Plans/assistant_plan_cancel_contracts/bound-semantic-obligations.json",
         "Plans/assistant_plan_cancel_contracts/future-slot-rules.json",
@@ -4685,7 +4686,7 @@
         "view_state_command_inflation",
         "web_slash_family_drift"
       ],
-      "sha256": "b1b86c6e53230be7cfbde2e959e8f291f68e850afb8c47ac3cf278013b7c0458",
+      "sha256": "c5d3205925c85eefa87696b7a0572057056c5668f7e167bbadb689cb4aa03454",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 108
@@ -5293,7 +5294,7 @@
         "scripts/pm_event_numbers.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 58855,
+      "line_count": 58947,
       "path": "Plans/Contracts_V0.md",
       "plan_unit_count": 794,
       "plan_unit_ids": [
@@ -6487,7 +6488,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+      "sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 778,
@@ -6517,7 +6518,7 @@
         "Free Models adapter receipt schema fixtures",
         "Free Models identity preservation schema fixtures",
         "Free Models unsafe material rejection fixtures",
-        "Future DL-036 positive, negative, replay and resume acceptance; no runtime result implied",
+        "Future DL-036 and DL-2624 positive, negative, replay and resume acceptance; no runtime result implied",
         "Future owner-qualified request/result, stale identity, denied, cancellation, partial and unknown-effect fixtures",
         "Native exact-family historical-read and scheduling action-spy oracles remain NOT_RUN.",
         "Native exact-family retirement/read/recovery/action-spy oracles remain NOT_RUN.",
@@ -7088,9 +7089,9 @@
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
         "False": 778,
-        "True": 250
+        "True": 251
       },
-      "heading_count": 1269,
+      "heading_count": 1270,
       "implementation_surfaces": [
         ".claude/CLAUDE.md",
         ".gitignore",
@@ -7120,6 +7121,7 @@
         "Plans/Decision_Policy.md",
         "Plans/Document_Packaging_Policy.md",
         "Plans/Executor_Protocol.md",
+        "Plans/External_Research.md",
         "Plans/FileManager.md",
         "Plans/FileSafe.md",
         "Plans/FinalGUISpec.md",
@@ -7156,6 +7158,7 @@
         "Plans/Run_Modes.md",
         "Plans/Runtime_Artifacts_Panel.md",
         "Plans/Scheduling_and_Quota_Resume.md",
+        "Plans/Scout_Competitive_Analysis.md",
         "Plans/Section15_MVP_Promoted_Features_Spec.md",
         "Plans/Server_System.md",
         "Plans/Settings_System.md",
@@ -7247,9 +7250,9 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64978,
+      "line_count": 65059,
       "path": "Plans/Decision_Log.md",
-      "plan_unit_count": 1028,
+      "plan_unit_count": 1029,
       "plan_unit_ids": [
         "DL-400",
         "DL-401",
@@ -8278,7 +8281,8 @@
         "DL-2615",
         "DL-2617",
         "DL-2616",
-        "DL-2623"
+        "DL-2623",
+        "DL-2624"
       ],
       "reasoning_tiers": [
         "high",
@@ -8491,15 +8495,15 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "dbb5f9a6fee2173ce9bb0e57fdbbf3df14981376e60fe77efb666614b5602a70",
+      "sha256": "5bb068b442589fb4f37f0b6ff357f9c3b82972962e31f9bd7f90ccda03ce6168",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 1028
+        "accepted": 1029
       },
       "title": "Decision Log",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "decision": 912,
+        "decision": 913,
         "decision_record": 24,
         "requirement": 91
       },
@@ -9361,7 +9365,7 @@
         "unverified_execution_completion",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1",
+      "sha256": "d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 159,
@@ -9500,7 +9504,7 @@
         "Plans/external_research_contracts.schema.json",
         "Plans/usage-feature.md"
       ],
-      "line_count": 1095,
+      "line_count": 1108,
       "path": "Plans/External_Research.md",
       "plan_unit_count": 19,
       "plan_unit_ids": [
@@ -9544,7 +9548,7 @@
         "unapproved_scope_expansion",
         "unreviewed_canon_change"
       ],
-      "sha256": "176aaee6d2070955846b7975019d53efb9afdc1415d00fb48df2a892eac50854",
+      "sha256": "b10278b70bc2aa6d7c4bc99afa508728f6e9399a03601cb43ded1e970a5e89ee",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -10299,7 +10303,7 @@
         "tests/fixtures/pm7_shared",
         "tests/fixtures/usage_gui"
       ],
-      "line_count": 55304,
+      "line_count": 55333,
       "path": "Plans/FinalGUISpec.md",
       "plan_unit_count": 680,
       "plan_unit_ids": [
@@ -11130,7 +11134,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "f648ce82946b97ffdadc73ee75b270df8f4063122f28c24e3f1d010ce98087ce",
+      "sha256": "f4005f442415af9ef9d0979f23c3e37e48f13a089e42620aba3f4eab5dfed897",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 668,
@@ -16461,7 +16465,7 @@
         "future notification credential custody",
         "future permission settings"
       ],
-      "line_count": 11603,
+      "line_count": 11612,
       "path": "Plans/Permissions_System.md",
       "plan_unit_count": 151,
       "plan_unit_ids": [
@@ -16658,7 +16662,7 @@
         "visualizer_sandbox_escape",
         "wholesale_browser_state_or_auth_export"
       ],
-      "sha256": "3bbe137a543dc8749e6b67d8fd339dd2f5aadb2bff6c0e49302b79d67db0763f",
+      "sha256": "3a139f6b1e48696299d105508499c9ba82559909e4d2eba9c4f937d4b74e82f2",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 151
@@ -17083,10 +17087,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 27,
+        "False": 28,
         "True": 2
       },
-      "heading_count": 49,
+      "heading_count": 51,
       "implementation_surfaces": [
         "Plans/*.md",
         "Plans/.implementation_readiness/buildability_gate_report.json",
@@ -17127,9 +17131,9 @@
         "scripts/pm-plans-verify.py",
         "scripts/pm-prd-planning-runtime-validate.py"
       ],
-      "line_count": 2608,
+      "line_count": 2674,
       "path": "Plans/Plan_To_Node_Compilation.md",
-      "plan_unit_count": 29,
+      "plan_unit_count": 30,
       "plan_unit_ids": [
         "PNC-001",
         "PNC-002",
@@ -17159,7 +17163,8 @@
         "PNC-026",
         "PNC-037",
         "PNC-038",
-        "PNC-039"
+        "PNC-039",
+        "PNC-041"
       ],
       "reasoning_tiers": [
         "high",
@@ -17186,19 +17191,20 @@
         "scheduling_correctness",
         "stale_or_forbidden_behavior",
         "static_fixture_false_certification",
+        "unanswered_card_applied_as_change",
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "0f695282f412c5d4bddfde674b1b3c4dbd2320796572cf97ce79d0d18593a4cc",
+      "sha256": "0754a90899f0accff11be65ba333eed84d953eb363aa224442ed4cba3b095345",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 29
+        "accepted": 30
       },
       "title": "Plan To Node Compilation",
       "unit_type_counts": {
         "command_contract": 1,
         "constraint": 5,
-        "requirement": 20,
+        "requirement": 21,
         "schema_contract": 3
       },
       "validation_surfaces": [
@@ -17416,19 +17422,22 @@
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
         "False": 31,
-        "True": 28
+        "True": 29
       },
-      "heading_count": 107,
+      "heading_count": 109,
       "implementation_surfaces": [
         "Plans/.implementation_readiness/buildability_gate_report.json",
         "Plans/.implementation_readiness/readiness_blockers.jsonl",
         "Plans/.plan_index/node_readiness_report.json",
         "Plans/00-plans-index.md",
+        "Plans/Assistant_Plan_Runtime.md",
         "Plans/Automated_Testing_System.md",
+        "Plans/Commands_System.md",
         "Plans/Contracts_V0.md",
         "Plans/Decision_Log.md",
         "Plans/Decision_Policy.md",
         "Plans/Executor_Protocol.md",
+        "Plans/External_Research.md",
         "Plans/FileSafe.md",
         "Plans/FinalGUISpec.md",
         "Plans/GitHub_Integration.md",
@@ -17447,6 +17456,8 @@
         "Plans/Settings_System.md",
         "Plans/Test_Capture_and_Motion_Evidence.md",
         "Plans/UI_Command_Catalog.md",
+        "Plans/UI_Wiring_Rules.md",
+        "Plans/Wiring_Matrix.md",
         "Plans/WorktreeGitImprovement.md",
         "Plans/agent-rules-context.md",
         "Plans/assistant-chat-design.md",
@@ -17469,9 +17480,9 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6848,
+      "line_count": 6997,
       "path": "Plans/Planning_Wizard.md",
-      "plan_unit_count": 59,
+      "plan_unit_count": 60,
       "plan_unit_ids": [
         "PWIZ-001",
         "PWIZ-002",
@@ -17531,7 +17542,8 @@
         "PWIZ-129",
         "PWIZ-130",
         "PWIZ-131",
-        "PWIZ-132"
+        "PWIZ-132",
+        "PWIZ-133"
       ],
       "reasoning_tiers": [
         "high",
@@ -17540,6 +17552,7 @@
       "risk_classes": [
         "command_payload_shape_drift",
         "compile_authority_drift",
+        "decision_review_flow_drift",
         "design_bug_escape",
         "event_identity_custody",
         "false_buildability_enablement",
@@ -17566,10 +17579,10 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d",
+      "sha256": "12ad560d40bd9e5aba9fc5e1b416a4fed898278825b01e700079efc9507e909c",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 58,
+        "accepted": 59,
         "retired": 1
       },
       "title": "Planning Wizard",
@@ -17578,7 +17591,7 @@
         "constraint": 1,
         "integration_contract": 4,
         "owner_boundary": 1,
-        "requirement": 51,
+        "requirement": 52,
         "source_lineage_disposition": 1
       },
       "validation_surfaces": [
@@ -17595,6 +17608,7 @@
         "Plans/remote_access_system_contracts.schema.json",
         "Plans/server_system_contracts.schema.json",
         "Reduced Motion traces",
+        "Runtime behaviour of the panel, Ask a question, Accept all suggested answers eligibility and silence; NOT_RUN until native handlers exist (Plans/Automated_Testing_System.md#ATS-054)",
         "Skip-restore",
         "and completion-layout fixtures",
         "and pre-review no-effect fixtures",
@@ -17624,6 +17638,7 @@
         "python3 scripts/pm-plans-verify.py run-gates",
         "python3 scripts/pm-plans-verify.py validate-implementation-readiness",
         "python3 scripts/pm-plans-verify.py validate-prd-planning-runtime-contracts",
+        "python3 scripts/pm-plans-verify.py validate-wiring-matrix",
         "python3 scripts/pm-shard-plans.py --check",
         "python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json",
         "python3 scripts/pm_bundle_revision_events.py",
@@ -17653,7 +17668,7 @@
         "Plans/plugin_package_contracts.schema.json",
         "Plans/settings_system_contracts.schema.json"
       ],
-      "line_count": 5084,
+      "line_count": 5087,
       "path": "Plans/Plugins_System.md",
       "plan_unit_count": 79,
       "plan_unit_ids": [
@@ -17755,7 +17770,7 @@
         "residual_bridge_overreach",
         "scope_authority_or_custody_drift"
       ],
-      "sha256": "e6e34ba493c7d7bafd039907f5513749337f1097174b9c3d732520decdf59070",
+      "sha256": "8e5847ed47922288810b373777a73179f28f56489527c20509cdbd22f5cd988f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 79
@@ -18015,7 +18030,7 @@
         "residual_bridge_overreach",
         "stale_or_forbidden_behavior"
       ],
-      "sha256": "0b8f9b14f19fa1f6fec055b77a6634f608543aa66beb931d462cee873b511e9b",
+      "sha256": "4719db0c825c725a64af52651e70e411a42cb6479416341e4dd3ff9039fd5bc0",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 61,
@@ -19927,6 +19942,102 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
+        "False": 19,
+        "True": 6
+      },
+      "heading_count": 49,
+      "implementation_surfaces": [
+        "Plans/Automated_Testing_System.md",
+        "Plans/Decision_Log.md",
+        "Plans/External_Research.md",
+        "Plans/FinalGUISpec.md",
+        "Plans/Models_System.md",
+        "Plans/Plan_To_Node_Compilation.md",
+        "Plans/Planning_Wizard.md",
+        "Plans/Scout_Competitive_Analysis.md",
+        "Plans/Settings_System.md",
+        "Plans/assistant-chat-design.md",
+        "Plans/storage-plan.md",
+        "Plans/usage-feature.md"
+      ],
+      "line_count": 1283,
+      "path": "Plans/Scout_Competitive_Analysis.md",
+      "plan_unit_count": 25,
+      "plan_unit_ids": [
+        "SCA-001",
+        "SCA-002",
+        "SCA-003",
+        "SCA-004",
+        "SCA-005",
+        "SCA-006",
+        "SCA-007",
+        "SCA-008",
+        "SCA-009",
+        "SCA-010",
+        "SCA-011",
+        "SCA-012",
+        "SCA-013",
+        "SCA-014",
+        "SCA-015",
+        "SCA-016",
+        "SCA-017",
+        "SCA-018",
+        "SCA-019",
+        "SCA-020",
+        "SCA-021",
+        "SCA-022",
+        "SCA-023",
+        "SCA-024",
+        "SCA-025"
+      ],
+      "reasoning_tiers": [
+        "high",
+        "medium"
+      ],
+      "risk_classes": [
+        "card_contract_drift",
+        "card_identity_drift",
+        "claim_routing_loss",
+        "conflicting_advice_hidden",
+        "coverage_starvation",
+        "deciding_quotes_changed_after_judging",
+        "decision_quality_drift",
+        "decision_record_loss",
+        "decision_surface_duplication",
+        "evidence_hidden_or_lost",
+        "fact_loss_by_rewrite",
+        "model_coupling_or_effort_drop",
+        "must_ask_misclassification",
+        "owner_drift",
+        "owner_overload_or_hard_card_loss",
+        "premature_tuning_lock",
+        "process_drift",
+        "product_choice_applied_without_owner",
+        "recommendation_as_answer",
+        "scout_input_leakage",
+        "silence_treated_as_consent",
+        "source_selection_drift",
+        "test_key_leakage",
+        "unanswered_card_applied_as_change",
+        "unmeasured_run_cost"
+      ],
+      "sha256": "ad94127dcfb6632978fe48ddf584c74f534b0697601b278c481452a08e22e1a8",
+      "source_preserving_unit_ids": [],
+      "status_counts": {
+        "draft": 25
+      },
+      "title": "Scout Competitive Analysis",
+      "unit_type_counts": {
+        "requirement": 25
+      },
+      "validation_surfaces": [
+        "python3 scripts/pm-plan-index.py validate",
+        "python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json"
+      ]
+    },
+    {
+      "all_planunits_have_gui_related": true,
+      "gui_related_counts": {
         "False": 88,
         "True": 111
       },
@@ -20318,7 +20429,7 @@
         "workspace_tab_identity_drift",
         "worktree_owner_boundary_drift"
       ],
-      "sha256": "ac4d2661092b6885dba23a125fb0c8ea2dcbf680d8614a64e640ba0a5b7097ba",
+      "sha256": "8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 195,
@@ -21805,7 +21916,7 @@
         "scripts/pm_home_layout_v2_slot_receipt.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 80300,
+      "line_count": 80317,
       "path": "Plans/storage-plan.md",
       "plan_unit_count": 806,
       "plan_unit_ids": [
@@ -22796,7 +22907,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+      "sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 785,
@@ -22833,7 +22944,7 @@
         "Draft 2020-12 validation of storage recovery contracts",
         "Free Models import snapshot persistence fixtures",
         "Free Models quarantine and rollback storage fixtures",
-        "Future DL-036 positive, negative, replay and resume acceptance; no runtime result implied",
+        "Future DL-036 and DL-2624 positive, negative, replay and resume acceptance; no runtime result implied",
         "Future SSH project with no local checkout test.",
         "Future cache identity tests for schema/ranking/policy/ignore/identity/manifest changes.",
         "Future frecency reset versus durable receipt retention tests.",
@@ -23926,7 +24037,7 @@
         "scripts/pm-command-payload-defs-check.py",
         "scripts/pm-prd-planning-runtime-validate.py"
       ],
-      "line_count": 22405,
+      "line_count": 22441,
       "path": "Plans/UI_Command_Catalog.md",
       "plan_unit_count": 199,
       "plan_unit_ids": [
@@ -24213,7 +24324,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e",
+      "sha256": "d8c8a98779f6a9502d03157ff54860c004177e8b7ad9133386b93a896be22a17",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -24356,7 +24467,7 @@
         "scripts/pm-plans-verify.py",
         "scripts/pm-touch-closure-verify.py"
       ],
-      "line_count": 3403,
+      "line_count": 3416,
       "path": "Plans/UI_Wiring_Rules.md",
       "plan_unit_count": 41,
       "plan_unit_ids": [
@@ -24442,7 +24553,7 @@
         "version_exact_opener_drift",
         "wiring_duplication_or_teardown_leak"
       ],
-      "sha256": "adf1c208b3847ab7ee8c73b52e417e76c3d26b4346ceee58303100a98dac4f71",
+      "sha256": "fbdb53c2882ed9e8771a4bc34a14e030acf5863c871ff9774e4b8f68ce1879f8",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 41
@@ -24712,7 +24823,7 @@
         "usage_workspace_state_orphan_or_preview_persistence",
         "vision_usage_attribution_gap"
       ],
-      "sha256": "bf8cb3f0a1e2fdf2306f99b4e5164396b5f6df024cccee1dd46e93ef0c92ffe8",
+      "sha256": "68665a3ce89576320a7b8f0bdfe867c41f60a89c1818ab662f8e06f5aa63ff41",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 108
@@ -24946,7 +25057,7 @@
         "future UI command dispatcher fixtures",
         "scripts/pm-ui-command-response.py"
       ],
-      "line_count": 9176,
+      "line_count": 9189,
       "path": "Plans/Wiring_Matrix.md",
       "plan_unit_count": 83,
       "plan_unit_ids": [
@@ -25078,7 +25189,7 @@
         "wiring_matrix_drift",
         "wiring_or_reverse_coverage_false_completion"
       ],
-      "sha256": "98b6b80f79c5c06e87dd5c1d363ce7e5a9d237c296d1bf29b2191e9fb1beae46",
+      "sha256": "e8493536d6763cdee51527687d7c950feef1af4ecdfefaa1b2ddb6e002b324d1",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 83
@@ -25441,22 +25552,22 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-22T18:32:41Z",
+  "generated_at_utc": "2026-12-22T22:17:06Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
-    "doc_count": 96,
-    "docs_with_plan_units": 96,
+    "doc_count": 97,
+    "docs_with_plan_units": 97,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5744,
-      "True": 3964
+      "False": 5764,
+      "True": 3972
     },
-    "plan_unit_count": 9708,
+    "plan_unit_count": 9736,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9425,
-      "draft": 47,
+      "accepted": 9428,
+      "draft": 72,
       "retired": 208,
       "superseded": 28
     },
@@ -25489,7 +25600,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 935,
+      "decision": 936,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -25528,7 +25639,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6167,
+      "requirement": 6194,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,

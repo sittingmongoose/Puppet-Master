@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L8836-L22824
+Source lines: L8836-L22825
 
-Source SHA256: `e59e1851d6a16437679e92e22bcbc21dbdc4acb49bc5363f9ffa1820a2624362`
+Source SHA256: `3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380`
 
 ---
 
@@ -2668,6 +2668,7 @@ acceptance_criteria:
   - Concern actions include actor authority, confirmation, rationale, reversibility, and audit fields.
   - Concern-action confirmation matrix requirements are preserved in the owner section.
   - Acknowledged, dismissed, resolved, and structural lineage edits remain distinct concern actions.
+  - A concern action whose actor_ref resolves to another identity_kind or identity_id than the authenticated requester is refused, even when both references end in the same text. The same action with a matching actor is accepted.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate

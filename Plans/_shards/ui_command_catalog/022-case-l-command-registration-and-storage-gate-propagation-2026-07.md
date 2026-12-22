@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L11486-L12867
 
-Source SHA256: `86d0ec76a9f3f7a76dd397bcbc55d7150ace7b8ce31c57bfa2276e3d61529818`
+Source SHA256: `d8c8a98779f6a9502d03157ff54860c004177e8b7ad9133386b93a896be22a17`
 
 ---
 
@@ -64,7 +64,7 @@ ContractRef: ContractName:Plans/storage-plan.md#Case-L-3, ContractName:Plans/sto
 
 | Command ID | Normalization / exact domain arguments | Required registry families and scope | Result, EventRecord, and idempotency |
 |---|---|---|---|
-| `cmd.runtime.restore_safe_point_then_retry` | Canonical runtime action; `{ project_id, run_id, node_id, blocked_sequence, attempt_id, safe_point_id, repo_id, worktree_id, baseline_target: "safe_point" }` | `safe_point_record`, `safe_point_restore_transaction`, `recovery_anchor_record`; project scope | FileSafe outcome is exactly `restored_clean | restore_skipped | restore_refused | restore_failed | restore_recovery_required`; only the first two with equality and durable baseline receipt can admit a successor attempt. Producer emits project-scoped `safe_point.restored` EventRecord 2.0 once by command-envelope idempotency identity. |
+| `cmd.runtime.restore_safe_point_then_retry` | Canonical runtime action; `{ project_id, run_id, node_id, blocked_sequence, allowed_action_id, attempt_id, safe_point_id, repo_id, worktree_id, baseline_target: "safe_point", idempotency_key }` (EP-236) | `safe_point_record`, `safe_point_restore_transaction`, `recovery_anchor_record`; project scope | FileSafe outcome is exactly `restored_clean | restore_skipped | restore_refused | restore_failed | restore_recovery_required`; only the first two with equality and durable baseline receipt can admit a successor attempt. Producer emits project-scoped `safe_point.restored` EventRecord 2.0 once by `idempotency_key`. |
 | `cmd.runtime.retry_now` | Canonical runtime action; common blocked identity plus the conditionally exact `baseline_target` row above | matching target families/receipts; project scope | Same target-specific owner result and durable baseline admission; no target is inferred and no automatic retry occurs. |
 | `cmd.runtime.start_fresh_attempt` | Canonical runtime action; common blocked identity plus the conditionally exact `baseline_target` row above | matching target families/receipts; project scope | Same target-specific owner result; a new attempt is minted only after durable postcondition/receipt and never reuses the prior `attempt_id`. |
 | `cmd.orchestrator.safe_point_retry` | `normalization.kind = wrapper`, `normalizes_to_contract = cmd.runtime.restore_safe_point_then_retry`, `alias_of_command_id = null`; accepts the canonical domain fields plus optional `permission_snapshot_id` | same safe-point families and project scope | Admission validates the optional permission snapshot against current permission state, consumes it, and dispatches the exact canonical payload to `handlers::runtime::restore_safe_point_then_retry`. Result, effects, `safe_point.restored` producer, idempotency, and admission are identical to the runtime action. |

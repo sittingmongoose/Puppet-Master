@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L224-L303
 
-Source SHA256: `e59e1851d6a16437679e92e22bcbc21dbdc4acb49bc5363f9ffa1820a2624362`
+Source SHA256: `3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380`
 
 ---
 
@@ -36,7 +36,7 @@ Allowed `ConcernRecord.status` values are `active`, `acknowledged`, `resolved`, 
 
 ### Concern action policy and authority model
 
-Concern actions are authorized by `approval_scope_key`, `actor_ref`, `permission_snapshot_id`, and `allowed_action_ids[]`. User-visible actions such as acknowledge, resolve, dismiss, reopen, or link evidence must produce a typed command response and cannot mutate a concern record by editing projections directly. Decided 2026-11-28 (DL-2607, Jared, registry line 1467): acknowledge and dismiss are the two commands `cmd.concern.acknowledge` and `cmd.concern.dismiss`, each writing a concern history event; dismiss requires a non-empty reason, and both ask for confirmation first on a serious or blocking concern. Their catalog rows and wiring wait for the held `Plans/event_family_registry.json` and `Plans/Orchestrator_Page.md` (OP-004, OP-005), and admission of concern.acknowledged and concern.dismissed is Event Authority's decision after S11; until then no catalog row or wiring entry names them.
+Concern actions are authorized by `approval_scope_key`, `actor_ref`, `permission_snapshot_id`, and `allowed_action_ids[]`. `actor_ref` is a reference, not an identity. The handler resolves it to the current actor record and requires that record's `identity_kind` and `identity_id` to equal the authenticated requester's `operational_identity`. It never compares the text of the reference or a display name. A reference that does not resolve, or resolves to another actor, is refused and the concern stays unchanged. User-visible actions such as acknowledge, resolve, dismiss, reopen, or link evidence must produce a typed command response and cannot mutate a concern record by editing projections directly. Decided 2026-11-28 (DL-2607, Jared, registry line 1467): acknowledge and dismiss are the two commands `cmd.concern.acknowledge` and `cmd.concern.dismiss`, each writing a concern history event; dismiss requires a non-empty reason, and both ask for confirmation first on a serious or blocking concern. Their catalog rows and wiring wait for the held `Plans/event_family_registry.json` and `Plans/Orchestrator_Page.md` (OP-004, OP-005), and admission of concern.acknowledged and concern.dismissed is Event Authority's decision after S11; until then no catalog row or wiring entry names them.
 
 ### Concern linkage to adjacent families
 

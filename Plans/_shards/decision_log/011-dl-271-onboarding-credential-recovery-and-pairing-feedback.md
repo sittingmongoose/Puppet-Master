@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28749-L64974
+Source lines: L28749-L65055
 
-Source SHA256: `dbb5f9a6fee2173ce9bb0e57fdbbf3df14981376e60fe77efb666614b5602a70`
+Source SHA256: `5bb068b442589fb4f37f0b6ff357f9c3b82972962e31f9bd7f90ccda03ce6168`
 
 ---
 
@@ -36234,3 +36234,84 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-130, ContractName:Plans/Planning_Wizard.md#PWIZ-131, ContractName:Plans/Planning_Wizard.md#PWIZ-132
+
+### DL-2624 - Decision cards work like Jared's account-center cards: options, evidence, a one-click accept and their own panel
+
+```yaml
+plan_unit_id: DL-2624
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  DL-2624 records Jared's answer of 2026-12-07 to card CARDS-1, "Change your Sep 9 rule for decision cards?". He answered in chat that morning: "Cards 1, yes". He chose option A, "Make it work like your account-center cards", which read: "Cards can offer two or more options, each with what you get and what it costs and a suggested answer; show evidence such as how other products do it; let you accept every suggested answer in one click, never by silence; and keep 'never asked' apart from 'asked, not answered yet'. Cards sit in their own panel, not in chat." The option named its cost: "The Sep 9 rule and the plans that rely on it are rewritten in the same landing, which adds one item to the reviews."
+
+  This is a new change, directed by Jared after DL-036's behaviour was approved on 2026-09-09. DL-036 keeps its bytes as the record of that request. Only these parts of it give way, for every decision card. Cards are no longer presented in the chat window. A card is no longer limited to one proposal with what you would get, what it costs and an optional recommendation for the card as a whole. The system no longer fixes the order in which cards are presented. Answers are no longer given only card by card. In their place, cards sit in their own decision cards panel tab. The panel shows an overview of every waiting card and one detailed card at a time, which the owner picks and answers on its own. A card offers two or more options, each with what you get and what it costs, and exactly one of them keeps the plan as it is. It shows a suggested answer with its reason when there is one, an evidence block, and whether it is hard or soft. One explicit Accept all suggested answers action applies the suggested answers. A card that was never asked is kept apart from one that was asked and is not answered yet: it has no disposition, and it travels to WorkNode creation as a context record, never as a change, a default or an unresolved item (Plans/Plan_To_Node_Compilation.md#PNC-041), while intent the plan leaves genuinely missing stays a required clarification under Plans/Decision_Policy.md#DP-032 (synthesis D796, pm-mail 1219210810-1de9).
+
+  Everything else DL-036 records still holds. The packet is handed over as one artifact containing every item, openable throughout. One card is answered at a time. The four responses stay as the four response types and record the same dispositions. Choosing an option that changes the plan approves it. Choosing the option that keeps the plan as it is denies. "None of these, something else", with the owner's own words read back to confirm, denies with changes. "Ask a question" routes the question to research or the agent, keeps the card pending and shows it again with the answer. Answered cards are not asked again. Silence never counts: nothing is answered by inactivity, and no agent answers for the owner. Status keeps text labels with no coloured bars, stripes or emoji. Approval authorizes planning only; execution still follows Approve And Build.
+
+  Two earlier answers of Jared's, from 2026-10-24, shape the card. Cards need "none of these, something else" and "ask a question" (point 11 of his 16 points, agreed in the reply). Decision cards and the list of what waits for him go outside the chat transcript, in a panel tab, where the agent can switch the panel to a card and point at it so nothing is hidden (his message that evening). The coordinator ruled how the panel keeps DL-036's one card at a time (synthesis D793, pm-mail 1219210049-19c1): the overview lists every waiting card, and one detailed card is answered at a time.
+
+  Accept all suggested answers never applies on silence, and a card whose owner requires a stricter approval keeps it: a PWIZ-112 deferral list is still approved only by a decision that names each exact unit and shows its proposed disposition and the list's SHA-256 (synthesis D802, pm-mail 1219212135-298b). Whether Accept all suggested answers may also answer a hard card is open. A hard card is one whose options differ in data safety, security or whether it can be undone (Plans/Scout_Competitive_Analysis.md#SCA-014). On 2026-12-04 two leads framed the click with that second guard as well (pm-build-coord, pm-mail 1204012405-2d20). The card Jared answered showed only the first guard, so his answer is asked on card ACCEPT-ALL-1 (posted 2026-12-19). Until he answers, no owner states either answer as decided; Plans/Planning_Wizard.md#PWIZ-133 states the rule once and marks it open.
+
+  Plans/Planning_Wizard.md#PWIZ-133 owns the typed decision card: its fields, its panel, how the four response types are given, Accept all suggested answers, silence, not asked against pending, and what each answer records. The owners that stated DL-036's card rule take the change in the same landing and cite PWIZ-133: Plans/assistant-chat-design.md (section 7.4, ACD-459, ACD-467), Plans/Contracts_V0.md (CV-328), Plans/storage-plan.md (SP-258), Plans/External_Research.md (ERS-001, ERS-005, ERS-007, ERS-1510) with its contract schema and fixtures (Plans/Automated_Testing_System.md#ATS-054), Plans/Planning_Wizard.md (PWIZ-010, PWIZ-013, PWIZ-027), Plans/UI_Command_Catalog.md (UCC-161), Plans/UI_Wiring_Rules.md (UIW-022), Plans/Wiring_Matrix.md (WM-053), Plans/Commands_System.md (the DL-218 dispatch rows), Plans/FinalGUISpec.md (F3-550), Plans/Assistant_Plan_Runtime.md (QMAX-021), Plans/Plan_To_Node_Compilation.md (PNC-041) and Plans/Scout_Competitive_Analysis.md (SCA-017, SCA-018, SCA-020).
+
+  No earlier Decision_Log entry is rewritten.
+gui_related: true
+gui_classification_reason: Records a user-visible change to where decision cards appear and how they are answered.
+split_recommended: false
+depends_on: [DL-036]
+unblocks: [PWIZ-133, PWIZ-027, ACD-459, ACD-467, CV-328, SP-258, ERS-005, ERS-007, ERS-1510, ATS-054, UCC-161, UIW-022, WM-053, F3-550, SCA-018]
+acceptance_criteria:
+  - "Jared's answer, option A's text and its cost match card CARDS-1 as withdrawn with his answer."
+  - "Only the parts named here give way. The artifact, one card answered at a time, the four response types and their dispositions, Ask a question showing the card again, re-ask suppression, silence answering nothing, text-only status and planning-only approval still hold."
+  - "Plans/Planning_Wizard.md#PWIZ-133 owns the typed decision card and cites DL-2624, and every owner that stated DL-036's card rule cites PWIZ-133 for it."
+  - "Whether Accept all suggested answers may answer a hard card is stated once, in PWIZ-133, and stays marked open until Jared answers card ACCEPT-ALL-1."
+  - "No earlier Decision_Log entry is rewritten."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: decision_review_flow_drift
+reasoning_tier: high
+context_scope: typed_decision_cards
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/Planning_Wizard.md
+  - Plans/assistant-chat-design.md
+  - Plans/Contracts_V0.md
+  - Plans/storage-plan.md
+  - Plans/External_Research.md
+  - Plans/FinalGUISpec.md
+  - Plans/UI_Command_Catalog.md
+  - Plans/UI_Wiring_Rules.md
+  - Plans/Wiring_Matrix.md
+  - Plans/Commands_System.md
+  - Plans/Assistant_Plan_Runtime.md
+  - Plans/Plan_To_Node_Compilation.md
+  - Plans/Scout_Competitive_Analysis.md
+  - Plans/Automated_Testing_System.md
+node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "/mnt/Cursor/agent-reports/v1/writers/windows.opus-typed-decisions/cards/windows.opus-typed-decisions--CARDS-1.json (withdrawn with Jared's answer \"Cards 1, yes\" to option A); SHA-256 abf559ea64f776678c11e736d1b6e130d1bc2daf0a82718481d72fe2bbc0861c"
+  - "/mnt/Cursor/PuppetMaster-Evidence/typed-cards-20261219/252-reply-to-jared-16-points-20261024.md, section 11; SHA-256 45f35495115f35f796a42bcccf21911bad0135a2e29587bed040a5bc78da3b34"
+  - "/mnt/Cursor/PuppetMaster-Evidence/typed-cards-20261219/planning-wizard-STATE-20261219.md, entry 2026-10-24T23:20Z (Jared's evening message); SHA-256 c2d03e58b74cd65e307f044ddfea31ccb13ee90a2c0d5ddae644c23bb4f50d09"
+  - "pm-mail 1204012405-2d20 (pm-build-coord, 2026-12-04): accept-all framed with two guards"
+  - "pm-mail 1219200832-3ae8, 1219204555-1fb3, 1219205531-7f08, 1219210049-19c1, 1219210133-8309, 1219210810-1de9 and 1219212135-298b (codex-worknode-synthesis, 2026-12-19: D781, D789, D790, D793, D794, D796 and D802)"
+  - "/mnt/Cursor/agent-reports/v1/writers/windows.opus-typed-decisions/cards/windows.opus-typed-decisions--ACCEPT-ALL-1.json (open card, posted 2026-12-19)"
+preserved_exact_tokens:
+  - "DL-2624"
+  - "Cards 1, yes"
+  - "Make it work like your account-center cards"
+  - "Accept all suggested answers"
+  - "None of these, something else"
+  - "Silence never counts"
+negative_constraints:
+  - "Do not rewrite DL-036 or any earlier Decision_Log entry; this entry records the change."
+  - "Do not read this entry as adding a fifth response type, a default answer or any answer from silence."
+  - "Do not state either answer on hard cards for Accept all suggested answers until Jared answers card ACCEPT-ALL-1."
+  - "Do not reseal governance artifacts from these Plan edits."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/Planning_Wizard.md
+  - Plans/assistant-chat-design.md
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-036, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Scout_Competitive_Analysis.md#SCA-014

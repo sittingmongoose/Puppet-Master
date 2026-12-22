@@ -1,10 +1,10 @@
-# Shard 036: Typed decision cards owner addendum (Jared's CARDS-1 answer, 2026-12-07)
+# Shard 038: Typed decision cards owner addendum (Jared's CARDS-1 answer, 2026-12-07)
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6450-L6584
+Source lines: L6863-L6997
 
-Source SHA256: `b8041dc880cfe77f829d7230a039ee432f99b4a635509a90ca1a497bed38b360`
+Source SHA256: `12ad560d40bd9e5aba9fc5e1b416a4fed898278825b01e700079efc9507e909c`
 
 ---
 
