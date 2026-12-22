@@ -23,7 +23,7 @@
     "unblocks_edge_count": 3327,
     "unresolved_reference_count": 1
   },
-  "generated_at_utc": "2026-12-22T18:27:44Z",
+  "generated_at_utc": "2026-12-22T19:00:32Z",
   "gui_related_units": {
     "count": 3966,
     "units": [
@@ -48102,8 +48102,14 @@
       {
         "actual": "f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e",
         "error": "pnc019_source_hash_stale",
-        "expected": "f0946bb5c0ee2af775b89e350703b2e11a1993cd81da00996395bda468f52237",
+        "expected": "28768876317ec0f88d2c002466b83146bca88d8e05d6161496497042fd86b855",
         "source_path": "Plans/UI_Command_Catalog.md"
+      },
+      {
+        "actual": "e43c2372f00a18639738f0222c0fce56b27782529f4a9ddf5ef1b46ebd38bf99",
+        "error": "pnc019_source_hash_stale",
+        "expected": "26c44b5ef3903ca3643ad6154ac5eada33e24c80a26f9567c10e2959963414ec",
+        "source_path": "Plans/Wiring_Matrix.production.json"
       },
       {
         "actual": "741f79ab57b2277bae7cc1138ead91fdcb65c9f9579b350e93d303bc35ed349f",
@@ -48167,6 +48173,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Wiring_Matrix.production.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/settings_inventory.json"
       },
       {
@@ -48180,7 +48190,7 @@
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "89ef5841302adc14c0764ec56e494846f80db46ed1dda735fd124296074045e9"
+        "recomputed_sha256": "3872008a09ebc2abe9c7d0599c1c5af6a38e3fd83fcebf1210363e24481afbbf"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -49242,7 +49252,7 @@
         ]
       },
       {
-        "count": 2201,
+        "count": 4032,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {

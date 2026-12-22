@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
+import re
 from pathlib import Path
 import unittest
 
@@ -148,6 +149,30 @@ class RestorePhaseContractsTest(unittest.TestCase):
         value["rollback_available"] = True
         value["rollback_ref"] = "rollback:not-real"
         self.assert_invalid(value, "restore_receipt")
+
+    def contract_names_unlike_the_wiring(self, wiring, documents):
+        rows = {row["ui_command_id"]: row for row in wiring["entries"].values()
+                if row.get("request_schema_ref", "").startswith(SCHEMA_REL)}
+        texts = [(command, "wiring", text) for command, row in rows.items() for text in row["acceptance_checks"]]
+        for name, prose in documents.items():
+            texts += [(line.split("`")[1], name, line) for line in prose.splitlines()
+                      if line.startswith("| `") and line.split("`")[1] in rows]
+        self.assertEqual({command for command, name, _text in texts if name == "Commands_System.md"}, set(rows))
+        used = {command: {row[f"{side}_schema_ref"].rsplit("/", 1)[1] for side in ("request", "result")}
+                for command, row in rows.items()}
+        return sorted({(command, name, found) for command, name, text in texts
+                       for found in re.findall(r"backup_restore_command_(?:request|result)\w*(?![\w/])", text)
+                       if found not in used[command]})
+
+    def test_every_text_about_a_backup_or_restore_command_names_the_contract_it_uses(self):
+        wiring = json.loads((ROOT / "Plans/Wiring_Matrix.production.json").read_text())
+        documents = {name: (ROOT / "Plans" / name).read_text()
+                     for name in ("Backup_Restore_System.md", "Commands_System.md", "UI_Command_Catalog.md")}
+        self.assertEqual(self.contract_names_unlike_the_wiring(wiring, documents), [])
+        for side in ("request", "result"):
+            old = {**documents, "Commands_System.md": documents["Commands_System.md"].replace(
+                f"backup_restore_command_{side}_v2", f"backup_restore_command_{side}")}
+            self.assertEqual(len(self.contract_names_unlike_the_wiring(wiring, old)), 42)
 
     def test_restore_command_and_ui_consumers_use_one_owner_contract(self):
         command_ids = {"cmd.restore.project_in_place", "cmd.restore.project_as_new",
