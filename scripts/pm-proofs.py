@@ -45,28 +45,30 @@ class Outcome:
 class Reservations:
     def __init__(self, memory_mb: int, jobs: int):
         self._memory_mb = memory_mb
+        self._most_jobs = jobs
         self._jobs = jobs
         self._changed = threading.Condition()
 
     def refusal(self, proof: Proof) -> str | None:
         if proof.memory_mb > self._memory_mb:
             return f"needs {proof.memory_mb} MB, the limit is {self._memory_mb} MB"
-        if proof.jobs > self._jobs:
-            return f"needs {proof.jobs} processes, the limit is {self._jobs}"
+        if self._most_jobs < 1:
+            return f"needs a process, the limit is {self._most_jobs}"
         return None
 
     @contextlib.contextmanager
     def held(self, proof: Proof):
+        jobs = min(proof.jobs, self._most_jobs)
         with self._changed:
-            self._changed.wait_for(lambda: proof.memory_mb <= self._memory_mb and proof.jobs <= self._jobs)
+            self._changed.wait_for(lambda: proof.memory_mb <= self._memory_mb and jobs <= self._jobs)
             self._memory_mb -= proof.memory_mb
-            self._jobs -= proof.jobs
+            self._jobs -= jobs
         try:
-            yield
+            yield jobs
         finally:
             with self._changed:
                 self._memory_mb += proof.memory_mb
-                self._jobs += proof.jobs
+                self._jobs += jobs
                 self._changed.notify_all()
 
 
@@ -115,10 +117,10 @@ class Watch:
         self._thread.join()
 
 
-def run_steps(proof: Proof, root: Path, scratch: Path, outcome: Outcome, deadline: float) -> None:
+def run_steps(proof: Proof, jobs: int, root: Path, scratch: Path, outcome: Outcome, deadline: float) -> None:
     for step in proof.steps:
         argv = [sys.executable, "-B", str(root / proof.script)]
-        argv += [part.format(scratch=scratch, jobs=proof.jobs) for part in step]
+        argv += [part.format(scratch=scratch, jobs=jobs) for part in step]
         with (scratch / "output.txt").open("ab") as output:
             process = subprocess.Popen(argv, cwd=root, stdout=output, stderr=output, start_new_session=True)
             RUNNING.add(process.pid)
@@ -160,13 +162,14 @@ def prove(proof: Proof, root: Path, scratch_root: Path, reservations: Reservatio
     if refusal:
         outcome.reason = f"not run: {refusal}"
         return outcome
-    with reservations.held(proof), tempfile.TemporaryDirectory(prefix=f"pm-proof-{proof.name}-", dir=scratch_root) as made:
+    with (reservations.held(proof) as jobs,
+          tempfile.TemporaryDirectory(prefix=f"pm-proof-{proof.name}-", dir=scratch_root) as made):
         scratch = Path(made)
         started = time.monotonic()
         outcome.ran = True
         failure = None
         try:
-            run_steps(proof, root, scratch, outcome, started + limit_seconds)
+            run_steps(proof, jobs, root, scratch, outcome, started + limit_seconds)
         except ProofError as error:
             failure = f"{error}: {last_words(scratch)}"
         outcome.seconds = time.monotonic() - started

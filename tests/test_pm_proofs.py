@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import importlib.util
 import io
 import json
@@ -131,6 +132,18 @@ class ProofRunnerTests(unittest.TestCase):
 
     def test_a_proof_that_needs_more_than_the_limit_is_red_and_not_run(self):
         self.assertFalse(self.assert_red(self.proof("large", PASSES, memory_mb=7000), "limit is 6000 MB")["ran"])
+
+    def test_a_proof_takes_no_more_processes_than_the_limit(self):
+        for limit, given in ((1, 1), (2, 2), (4, 2)):
+            with self.subTest(limit):
+                proof = self.proof("wide", "report(dict(killed=int(sys.argv[-1]), total=int(sys.argv[-1])))", jobs=2)
+                proof = dataclasses.replace(proof, at_least=1, steps=((*proof.steps[0], "{jobs}"),))
+                code, rows, _printed = self.run_all(proof, argv=["--jobs", str(limit)])
+                self.assertEqual((code, rows["wide"]["total"]), (0, given), rows["wide"])
+
+    def test_a_limit_of_no_process_runs_nothing(self):
+        _code, rows, _printed = self.run_all(self.proof("good", PASSES), argv=["--jobs", "0"])
+        self.assertEqual((rows["good"]["green"], rows["good"]["ran"]), (False, False))
 
     def test_a_proof_that_never_ends_is_stopped(self):
         self.assert_red(self.proof("stuck", "time.sleep(60)"), "did not finish in time", argv=["--limit-minutes", "0.05"])
