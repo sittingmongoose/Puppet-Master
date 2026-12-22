@@ -4,7 +4,7 @@ Source: `Plans/FileSafe.md`
 
 Source lines: L14619-L15026
 
-Source SHA256: `f981558f949bcb9a525cd0df73a8310e7c2ecac8fc02be7a2684484043d04b8f`
+Source SHA256: `4e5681f814f2107aff13ff883b1192437cbdb8bf37bbb9cf21a17b7cb16e9b42`
 
 ---
 
@@ -364,8 +364,8 @@ canonical_text: >-
   fail-open/prefix snippets to be fenced as noncanonical source-lineage.
 gui_related: false
 gui_classification_reason: This unit defines FileSafe security behavior and validator coverage rather than visual presentation.
-depends_on: [F2-024, F2-028, F2-030, F2-031, F2-032, F2-040, F2-041, F2-052, F2-074, F2-101, F2-114, F2-115, F2-116]
-unblocks: [CV-312]
+depends_on: [F2-024, F2-028, F2-030, F2-031, F2-032, F2-040, F2-041, F2-052, F2-074, F2-101, F2-114, F2-115, F2-116, CV-312]
+unblocks: []
 acceptance_criteria:
   - Guard initialization failure emits filesafe.guard_init_failed and blocks command/file execution.
   - Missing or empty allowlists and missing baselines block regardless of strict_mode.

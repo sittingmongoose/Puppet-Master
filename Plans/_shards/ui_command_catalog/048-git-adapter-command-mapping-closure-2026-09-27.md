@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L17066-L17221
+Source lines: L17083-L17243
 
-Source SHA256: `f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e`
+Source SHA256: `19c71774eb4183590b66522705234e7fd90cf112fbf25ca6ba2609b8a656c32d`
 
 ---
 
@@ -59,6 +59,8 @@ negative_constraints:
   - Do not route whole-file Git staging through hunk commands or through Jujutsu.
   - Do not treat a catalog row, future handler string or planning receipt as runtime proof.
   - Do not infer a repository, remote, branch, stash or selected path from UI focus alone.
+owner_boundary_notes:
+  - "Registration of cmd.source_control.branch.create, cmd.source_control.stash.apply, cmd.source_control.stash.create: Plans/UI_Command_Catalog.md#UCC-131. This unit refers to that registration and makes no second one."
 ```
 
 ContractRef: ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/Commands_System.md#CS-083, ContractName:Plans/Wiring_Matrix.md#WM-060
@@ -158,6 +160,9 @@ negative_constraints:
 - Do not let cmd.chat.queue.send_now stop the running answer or advance the rest of the queue.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.approve, cmd.runtime.decline: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.queue.remove: Plans/UI_Command_Catalog.md#UCC-119. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/assistant-chat-design.md

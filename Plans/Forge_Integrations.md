@@ -7806,6 +7806,8 @@ negative_constraints:
   - Do not treat structurally valid refs as proof of the request/result/receipt/binding join; equality of actual values is the gate, and no const-true attestation flag grants authority.
   - Do not expose credentials, authorization, runner tokens, absolute local paths, or unredacted provider errors in requests, receipts, logs, or fixtures.
 compile_disposition: extend_existing_owner
+owner_boundary_notes:
+  - "Registration of cmd.forge.pipeline.artifact.download, cmd.forge.pipeline.secret.remove, cmd.forge.pipeline.secret.set, cmd.forge.pipeline.variable.remove, cmd.forge.pipeline.variable.set, cmd.forge.repository.delete: Plans/UI_Command_Catalog.md#UCC-165. This unit refers to that registration and makes no second one."
 ```
 
 ### FGI-022 - Review Edit And Runner Read Producer Closure

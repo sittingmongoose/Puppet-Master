@@ -2,9 +2,9 @@
 
 Source: `Plans/Commands_System.md`
 
-Source lines: L6198-L6250
+Source lines: L6204-L6258
 
-Source SHA256: `b1b86c6e53230be7cfbde2e959e8f291f68e850afb8c47ac3cf278013b7c0458`
+Source SHA256: `16a0535aa958e8068db22b49a90eb84d046ec5c2569f28b46cc89e588b42976f`
 
 ---
 
@@ -60,4 +60,6 @@ negative_constraints:
   - Do not register any cmd.connection.* source spelling or create a peer availability, handler, persistence identity, EventRecord, or provider namespace.
   - Do not promote ui.integration.connection.draft.open_details into a command.
   - Do not claim native dispatcher, handler, persistence, provider, authentication, capability, or runtime evidence.
+owner_boundary_notes:
+  - "Registration of cmd.integration.connection.activate: Plans/UI_Command_Catalog.md#UCC-153. This unit refers to that registration and makes no second one."
 ```

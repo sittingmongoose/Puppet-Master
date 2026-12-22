@@ -2181,9 +2181,9 @@ depends_on:
 - OP-026
 - SP-219
 - CV-295
+- POA-051
 unblocks:
 - UCC-100
-- POA-051
 - ATS-012
 acceptance_criteria:
 - Live PlanUnit exists in the adjudicated owner doc with reciprocal ledger source_lineage.

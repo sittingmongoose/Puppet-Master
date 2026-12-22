@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L17223-L18528
+Source lines: L17245-L18563
 
-Source SHA256: `f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e`
+Source SHA256: `19c71774eb4183590b66522705234e7fd90cf112fbf25ca6ba2609b8a656c32d`
 
 ---
 
@@ -189,6 +189,10 @@ negative_constraints:
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
 - "Do not restore user-facing context source inspection or per-run inclusion receipts through a legacy title, preserved token, shared projection or saved view state."
+owner_boundary_notes:
+  - "Registration of cmd.chat.revert: Plans/UI_Command_Catalog.md#UCC-073. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.memory.preview_capsule: Plans/UI_Command_Catalog.md#UCC-084. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.runtime.approve, cmd.runtime.decline: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Wiring_Matrix.md
@@ -626,6 +630,10 @@ negative_constraints:
 - Do not treat the census's Surfaces column as adding producer surfaces beyond UCC-169, UCC-171, UCC-172, UCC-174, UCC-175,
   UCC-205, UCC-206 and UCC-207.
 - Do not give the wand's ELI5 row a command; it only opens the ELI5 sheet.
+owner_boundary_notes:
+  - "Registration of cmd.chat.eli5.set, cmd.chat_room.next_round: Plans/UI_Command_Catalog.md#UCC-156. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.brainstorm.research_lead, cmd.bsd.catch_up.release, cmd.bsd.finding.dismiss, cmd.chat.memory.export, cmd.chat.teach.revoke, cmd.chat.teach.set_lock, cmd.chat_room.end: Plans/UI_Command_Catalog.md#UCC-171. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.eli5.explain_reply, cmd.runtime.automation_pause.set: Plans/UI_Command_Catalog.md#UCC-174. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Commands_System.md
@@ -769,6 +777,8 @@ negative_constraints:
 - Do not fold End discussion into cmd.collaboration.cancel or Lock and Turn off into one update command.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.automation_pause.set: Plans/UI_Command_Catalog.md#UCC-174. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Commands_System.md
@@ -1308,6 +1318,9 @@ negative_constraints:
 - Do not give the wand's ELI5 row a command, or add Expert and ELI5 dual copy to every helper line.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.chat.eli5.set: Plans/UI_Command_Catalog.md#UCC-156. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.eli5.explain_reply: Plans/UI_Command_Catalog.md#UCC-174. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Wiring_Matrix.md

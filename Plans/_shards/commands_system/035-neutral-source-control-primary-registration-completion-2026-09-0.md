@@ -2,9 +2,9 @@
 
 Source: `Plans/Commands_System.md`
 
-Source lines: L6299-L6396
+Source lines: L6311-L6410
 
-Source SHA256: `b1b86c6e53230be7cfbde2e959e8f291f68e850afb8c47ac3cf278013b7c0458`
+Source SHA256: `16a0535aa958e8068db22b49a90eb84d046ec5c2569f28b46cc89e588b42976f`
 
 ---
 
@@ -103,6 +103,8 @@ negative_constraints:
   registration.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.source_control.repository.bind, cmd.source_control.status.refresh, cmd.source_control.workspace.remove: Plans/UI_Command_Catalog.md#UCC-155. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/Commands_System.md
 ```

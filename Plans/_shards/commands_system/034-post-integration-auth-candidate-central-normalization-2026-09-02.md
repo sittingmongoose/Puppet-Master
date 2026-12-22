@@ -2,9 +2,9 @@
 
 Source: `Plans/Commands_System.md`
 
-Source lines: L6252-L6297
+Source lines: L6260-L6309
 
-Source SHA256: `b1b86c6e53230be7cfbde2e959e8f291f68e850afb8c47ac3cf278013b7c0458`
+Source SHA256: `16a0535aa958e8068db22b49a90eb84d046ec5c2569f28b46cc89e588b42976f`
 
 ---
 
@@ -53,4 +53,8 @@ preserved_exact_tokens: [cmd.auth_session.resume, cmd.auth_session.submit_code, 
 negative_constraints:
   - Do not register the packet source spellings or create peer handlers, wiring, persistence, events, secrets, or protected-session access.
   - Do not infer native normalization, dispatch, handler, authentication, credential mutation, or runtime readiness from static contracts.
+owner_boundary_notes:
+  - "Registration of cmd.authentication.resume: Plans/UI_Command_Catalog.md#UCC-145. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.auth_profile.submit_code, cmd.credential_source.add: Plans/UI_Command_Catalog.md#UCC-151. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.auth_session.resume, cmd.auth_session.submit_code, cmd.credential.add: none. These are source spellings that Plans/Shared_Integration_Runtime.md#SIR-033 normalizes, and no unit registers them."
 ```

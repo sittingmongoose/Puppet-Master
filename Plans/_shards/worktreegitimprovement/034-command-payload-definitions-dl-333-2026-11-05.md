@@ -2,9 +2,9 @@
 
 Source: `Plans/WorktreeGitImprovement.md`
 
-Source lines: L5989-L7974
+Source lines: L5989-L7977
 
-Source SHA256: `60e62ed4925b7a771400c986da8354caaeb0bc273642e620221b0497aafbe546`
+Source SHA256: `3411b921c8920a9cc3800dd1e6cf51c62f336803e7f31b7072ec3b49d6339d7f`
 
 ---
 
@@ -68,6 +68,9 @@ negative_constraints:
   - Do not define a payload for an alias, retired, non-alias or source-lineage token (cmd.git.worktree.open_files, cmd.git.worktree.switch, cmd.chat.worktree.open_files, cmd.worktree.provision, cmd.worktree.release, retired cmd.git.worktree.open_other).
   - Do not define the thread-scoped cmd.chat.worktree.* family here; UCC-230 routes it to ACD-637.
   - Do not expand the closed disabled-reason set with GitHub_Integration owner states; they map through the UCC-230 owner_state_code_map and stay display detail.
+owner_boundary_notes:
+  - "Registration of cmd.git.worktree.lock, cmd.git.worktree.merge, cmd.git.worktree.unlock: Plans/UI_Command_Catalog.md#UCC-132. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.git.worktree.open_topology, cmd.git.worktree.repair: Plans/UI_Command_Catalog.md#UCC-231. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md, Plans/GitHub_Integration.md]
 ```
 

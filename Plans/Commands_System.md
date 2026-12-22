@@ -5304,6 +5304,8 @@ negative_constraints:
 - Do not invent an EventRecord family.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.settings.open, cmd.settings.transaction.apply, cmd.settings.transaction.preview: Plans/UI_Command_Catalog.md#UCC-120. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/Commands_System.md
 - Plans/Settings_System.md
@@ -5395,6 +5397,8 @@ negative_constraints:
   - Do not create generic clone, Server reconnect/resume, QR-import, peer-selection, or owner-local authentication-lifecycle commands.
   - Do not let caller close cancel owner work or let protected authentication return to an unauthorized fallback Client; RAS-015 replacement requires the explicit SIR-032 handoff, not inherited browser content.
   - Do not invent an EventRecord family.
+owner_boundary_notes:
+  - "Registration of cmd.client.pair.approve, cmd.client.pair.cancel, cmd.client.pair.reject, cmd.client.pair.start, cmd.client.revoke, cmd.jujutsu.git.clone, cmd.restore.preview, cmd.server.bootstrap.start, cmd.server.connect, cmd.source_control.repository.clone: Plans/UI_Command_Catalog.md#UCC-148. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/Commands_System.md, Plans/Project_System.md, Plans/Server_System.md, Plans/Shared_Integration_Runtime.md]
 ```
 
@@ -5471,6 +5475,8 @@ negative_constraints:
   - Do not interpret registration or a handler target string as native implementation, runtime success, security certification, or readiness.
   - Do not create a second plugin lifecycle owner, handler, schema family, command alias, or EventRecord family.
   - Do not enable a control or simulate success before native handler, production route, and fresh runtime receipt closure.
+owner_boundary_notes:
+  - "Registration of cmd.agent_plugin.disable, cmd.agent_plugin.enable, cmd.agent_plugin.install, cmd.agent_plugin.open_details, cmd.agent_plugin.open_logs, cmd.agent_plugin.reload, cmd.agent_plugin.remove, cmd.agent_plugin.review_changes, cmd.agent_plugin.rollback, cmd.agent_plugin.scan, cmd.agent_plugin.update, cmd.agent_plugin.validate: Plans/UI_Command_Catalog.md#UCC-149. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/Commands_System.md, Plans/Plugins_System.md, Plans/UI_Command_Catalog.md, Plans/Wiring_Matrix.md]
 ```
 
@@ -6247,6 +6253,8 @@ negative_constraints:
   - Do not register any cmd.connection.* source spelling or create a peer availability, handler, persistence identity, EventRecord, or provider namespace.
   - Do not promote ui.integration.connection.draft.open_details into a command.
   - Do not claim native dispatcher, handler, persistence, provider, authentication, capability, or runtime evidence.
+owner_boundary_notes:
+  - "Registration of cmd.integration.connection.activate: Plans/UI_Command_Catalog.md#UCC-153. This unit refers to that registration and makes no second one."
 ```
 
 ## Post-Integration Auth Candidate Central Normalization - 2026-09-02
@@ -6294,6 +6302,10 @@ preserved_exact_tokens: [cmd.auth_session.resume, cmd.auth_session.submit_code, 
 negative_constraints:
   - Do not register the packet source spellings or create peer handlers, wiring, persistence, events, secrets, or protected-session access.
   - Do not infer native normalization, dispatch, handler, authentication, credential mutation, or runtime readiness from static contracts.
+owner_boundary_notes:
+  - "Registration of cmd.authentication.resume: Plans/UI_Command_Catalog.md#UCC-145. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.auth_profile.submit_code, cmd.credential_source.add: Plans/UI_Command_Catalog.md#UCC-151. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.auth_session.resume, cmd.auth_session.submit_code, cmd.credential.add: none. These are source spellings that Plans/Shared_Integration_Runtime.md#SIR-033 normalizes, and no unit registers them."
 ```
 
 ## Neutral Source-Control Primary Registration Completion - 2026-09-02
@@ -6391,6 +6403,8 @@ negative_constraints:
   registration.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.source_control.repository.bind, cmd.source_control.status.refresh, cmd.source_control.workspace.remove: Plans/UI_Command_Catalog.md#UCC-155. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/Commands_System.md
 ```
@@ -8223,6 +8237,8 @@ preserved_exact_tokens:
 negative_constraints:
   - "Do not register cmd.chat.plan.open_version as an alias of cmd.chat.plan.open_details."
   - "Do not register the concept actions goal-open-plan-version or pd-open-version as command identities."
+owner_boundary_notes:
+  - "Registration of cmd.chat.plan.open_version: Plans/UI_Command_Catalog.md#UCC-176. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/Commands_System.md
 ```
@@ -8652,6 +8668,9 @@ preserved_exact_tokens:
 negative_constraints:
 - Do not create a second BrainStorm research handler or receipt.
 - Do not treat handler names as runtime proof.
+owner_boundary_notes:
+  - "Registration of cmd.brainstorm.research_lead: Plans/UI_Command_Catalog.md#UCC-171. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.collaboration.research_lead: Plans/UI_Command_Catalog.md#UCC-205. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/Commands_System.md
 ```

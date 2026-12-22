@@ -1,45 +1,45 @@
 # Shard Index: Plans/WorktreeGitImprovement.md
 
-Generated: 2026-12-10T21:15:24Z
+Generated: 2026-12-22T12:21:39Z
 
-Source SHA256: `60e62ed4925b7a771400c986da8354caaeb0bc273642e620221b0497aafbe546`
+Source SHA256: `3411b921c8920a9cc3800dd1e6cf51c62f336803e7f31b7072ec3b49d6339d7f`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `502b8eefe9594c3f621d9c09ff5ce37317660e11dff958ad047853687989fa41`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L21 `91851c0a89191f7c83532dbda4d268b024bddb4fb78dca84a56a20a527e3db4e`
-- [003 - Plan Document Status](003-plan-document-status.md) L24-L33 `1e7c9c05b09387fdc573126878da3a3739b763750ed327f6556343eca2745639`
-- [004 - Rewrite alignment (2026-02-21)](004-rewrite-alignment-2026-02-21.md) L35-L41 `879b698dbfba5ed591095abce1b5c588bf897985f56ff78ceeb6932d4e9b1d8c`
-- [005 - SSOT references (DRY)](005-ssot-references-dry.md) L43-L55 `9d7a42be81f5bfaf193955311b651aa874977c164e498289908ef3243a6bee23`
-- [006 - Table of Contents](006-table-of-contents.md) L57-L68 `cd480aaded96c13b46204bd8b5a6eab5884f37581ac69801272af17788203608`
-- [007 - 1. Executive Summary](007-1.-executive-summary.md) L70-L95 `948d88e7cdba591d9d37ecdd33493e63a424dd2ee0ce2d5bf4744a56be7e68e8`
-- [008 - 2. Worktree Improvements](008-2.-worktree-improvements.md) L97-L342 `bab668f4adacb01dc2751bd068da221150c51d393dd678b203d504306f7e864e`
-- [009 - 3. Git Improvements](009-3.-git-improvements.md) L344-L443 `811c55754fc9eb5070edf18306766656b82558867dd247f04ecc3277f52af6ef`
-- [010 - 4. GUI for Git & Worktrees](010-4.-gui-for-git-worktrees.md) L445-L473 `6279df393a9309be55bbf4994eb202c4db7add853d8611c1d90e9eab52b112e5`
-- [011 - 5. Config Wiring (Prerequisite)](011-5.-config-wiring-prerequisite.md) L475-L512 `2a6b2247472786c613ec1fbc05e8e88e852c0bb315d97ee0da0620f38f9427cc`
-- [012 - 6. Implementation Checklist](012-6.-implementation-checklist.md) L514-L603 `cc6a7df57b8b9189c34e33c3b9b22053448d326769e0b482cb492753cc866101`
-- [013 - 7. Gaps, Risks, and Implementation Notes](013-7.-gaps-risks-and-implementation-notes.md) L605-L684 `1fbcaf0062f81296948e40c75ace09b0de978f1357dca949f3ddf36b18e99bb8`
-- [014 - DRY Method Compliance](014-dry-method-compliance.md) L686-L725 `a4c8a3967f35c41c2312f40c535abe4f4d5fbd7ce2aa01899ea8dc88abce7972`
-- [015 - 7.12 Crews and Subagent Communication Enhancements for Git/Worktree Operations](015-7.12-crews-and-subagent-communication-enhancements-for-git-workt.md) L727-L744 `bc06169e9c9f2a8079c4dd009059fc065b29017e9393f42b6905674af8452620`
-- [016 - 7.13 Lifecycle and Quality Enhancements for Git/Worktree Operations](016-7.13-lifecycle-and-quality-enhancements-for-git-worktree-operati.md) L745-L759 `ab7196db4d5039ec11de64c967e97a00b9e5e1235cec1f5da84b3b7742c9424e`
-- [017 - 8. References](017-8.-references.md) L760-L766 `1f8ed6be8f852b97d88e9de14b0ac88d57ebf4b9eea5481303c2c29db19f0d74`
-- [018 - Safe-Point and Retry Integration Addendum (2026-03-08)](018-safe-point-and-retry-integration-addendum-2026-03-08.md) L768-L791 `668588290c5c2c55612496266f6c3c1b251ac36496d9531997a815d364ce92fa`
-- [019 - Safe Point / Worktree Recovery Alignment Addendum (2026-03-09)](019-safe-point-worktree-recovery-alignment-addendum-2026-03-09.md) L792-L801 `5f526f8954a563dc0a4e81e110a329d1cfb1cb6f0ed1198b5753b881159069c4`
-- [020 - Runtime Worktree Conflict Canonical Alignment (2026-03-09)](020-runtime-worktree-conflict-canonical-alignment-2026-03-09.md) L802-L838 `f7b44b619afa796d73690b3e5c9dc6459fe34fe6dadeae8fc054c38b1b6feaff`
-- [021 - Worktree Lane Allocation and Source Control Reconciliation](021-worktree-lane-allocation-and-source-control-reconciliation.md) L840-L870 `53ade732fab7facda905ffb6e0ac770a4ce39f2b379941e6558e3da396496250`
-- [022 - Child Worktree Runtime Lifecycle and Typed Lease Protocol](022-child-worktree-runtime-lifecycle-and-typed-lease-protocol.md) L872-L934 `f121d37283dd6528f7ff1fc9fcda1a57df6e025b65bd3f6350c50fb8477aef37`
-- [023 - Owner / Consumer Map](023-owner-consumer-map.md) L936-L940 `dc0306efd257076503aae9b36a82f5ad70cde104ccbcb5233a5bf4a42b5eb5d9`
-- [024 - PlanUnits](024-planunits.md) L942-L5011 `aa89eaf7b7d2c2e5500369b406ea00440f3b935468a5f92bbba1c3ab2b8a241a`
-- [025 - Migration Coverage](025-migration-coverage.md) L5012-L5026 `3f94ab0970ca9b8a1c0539c555bc3e425a6d50972105856d46d700c11dfa02bb`
-- [026 - Ledger Compile Addendum - pldg-20260614-001](026-ledger-compile-addendum-pldg-20260614-001.md) L5028-L5065 `5a19a0b3e5cc6957cb2666fdbac3741cbd25f2e129fef400909ce70c5b149046`
-- [027 - Ledger Compile Addendum - pldg-20260616-002](027-ledger-compile-addendum-pldg-20260616-002.md) L5067-L5130 `4563584f25bd81feb19083eedfe9fa793937e44b680fdbf301cbb0e88af144a5`
-- [028 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](028-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L5132-L5199 `b7024d6cf4b74b70fdd147066d930a7fd781a2fc6cf833a5dbdde8784265396e`
-- [029 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](029-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L5202-L5338 `e1967484131e5251fd472811a59b28948f6f9f01ba9cb28905b3052986124875`
-- [030 - Ledger Compile Addendum - pldg-20260622-001-fff](030-ledger-compile-addendum-pldg-20260622-001-fff.md) L5340-L5384 `409aecab162aeec7ab189a026869b1e2f352da8c9b97a1f2f408050f9ded7ebc`
-- [031 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](031-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L5386-L5485 `593308196ff5e706457b64b48e194f13c33213f8ed7e16ca160ffda2072e5042`
-- [032 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](032-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L5487-L5750 `dda9d9377bacef4341b82fbc79b0c89a11bdb9bd5de55edcd4356fd95c74a5a8`
-- [033 - Corrected Runtime Integration Child-Worktree Addendum - 2026-08-13](033-corrected-runtime-integration-child-worktree-addendum-2026-08-13.md) L5752-L5987 `16acf3ce255da617d3aa88427d211afab2445599bd657271beea9bd9bd9bc9b1`
-- [034 - Command payload definitions (DL-333, 2026-11-05)](034-command-payload-definitions-dl-333-2026-11-05.md) L5989-L7974 `c1a1d925c96862e208e8dc69ae0c46a8bf987d0238396b91fe3ec9730493cd72`
-- [035 - Addendum — Managed planning paths in Git operations (2026-12-02)](035-addendum-managed-planning-paths-in-git-operations-2026-12-02.md) L7976-L8048 `a2e9387745c5f782c1e68de61632a4a02e5e444b15cd930e6e514f942b4cf14b`
+- [001 - Preamble](001-preamble.md) L1-L1 `c6bcceb6ba5cc5566d179cad916a77c74c66c7bace9571fcb9160e06a828b69f`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L21 `5a53221524d710f69818b27b70d56c12f8e8f9958435c5a25ca17bb70d1adb71`
+- [003 - Plan Document Status](003-plan-document-status.md) L24-L33 `2aa836bc8019829ff9f251f2a2b1d120c22ace2f0484310fb01d0f6a23958ff1`
+- [004 - Rewrite alignment (2026-02-21)](004-rewrite-alignment-2026-02-21.md) L35-L41 `0d8ad43707eb088fde4190087d01824ae32b0fa3a3a2c490110305be7d46af39`
+- [005 - SSOT references (DRY)](005-ssot-references-dry.md) L43-L55 `4f3ff985c8132f228e58e40fd09e5f1dfcd8da46bf603fc0e1b4df79fe3af95c`
+- [006 - Table of Contents](006-table-of-contents.md) L57-L68 `a97f8f69c64608e1ed604557cb37db5f904b3106e6a493607017afe96c1b9155`
+- [007 - 1. Executive Summary](007-1.-executive-summary.md) L70-L95 `c3a04728662e95dba0d885c61eb4f4030c8203fe47800b722cd729683ac13248`
+- [008 - 2. Worktree Improvements](008-2.-worktree-improvements.md) L97-L342 `ca945d1313e38541fe33b32144c126c493d6f9685915512689218553490bd954`
+- [009 - 3. Git Improvements](009-3.-git-improvements.md) L344-L443 `b4d7f6c747bdb6c62e8446adf92f1142849693e750bb54e234fc2645b72c370f`
+- [010 - 4. GUI for Git & Worktrees](010-4.-gui-for-git-worktrees.md) L445-L473 `0f866be65f148b3bee1750b72bed8c2c329b687329cbff54c3b0cebe9335b011`
+- [011 - 5. Config Wiring (Prerequisite)](011-5.-config-wiring-prerequisite.md) L475-L512 `e7d2db3672a4706f95248ec072229b750ec8151ce8cc0e7c21d950301b5ef14d`
+- [012 - 6. Implementation Checklist](012-6.-implementation-checklist.md) L514-L603 `3e14fb557f21471d19b88bc030ff198ff2fa55bbf9cb1bc843d714bb165051ee`
+- [013 - 7. Gaps, Risks, and Implementation Notes](013-7.-gaps-risks-and-implementation-notes.md) L605-L684 `1dbf5f62f17f16eb87c788f78b6ce8c765567cf0defb6ae71a292a01638657a3`
+- [014 - DRY Method Compliance](014-dry-method-compliance.md) L686-L725 `86c3c56b2998a82452c38484d96bb7663668b039531a0e118ce4b2101dd40905`
+- [015 - 7.12 Crews and Subagent Communication Enhancements for Git/Worktree Operations](015-7.12-crews-and-subagent-communication-enhancements-for-git-workt.md) L727-L744 `24c72ad6aa1c6a69c2a1a8dc42a209b05d87b7dc9a5816594d9f7ea385712a82`
+- [016 - 7.13 Lifecycle and Quality Enhancements for Git/Worktree Operations](016-7.13-lifecycle-and-quality-enhancements-for-git-worktree-operati.md) L745-L759 `47e06ae846327498c3fff71d781e63d056f15bc3b7744ae1832de2a1b9ef994a`
+- [017 - 8. References](017-8.-references.md) L760-L766 `379c9cf4ee99edfd7d565583b957f664f036893a6bba9905cc7eb89f7d6a32f4`
+- [018 - Safe-Point and Retry Integration Addendum (2026-03-08)](018-safe-point-and-retry-integration-addendum-2026-03-08.md) L768-L791 `84c714093ec585ca778e224b09384a0e4c377dbafae2249c53b77ccd70747d56`
+- [019 - Safe Point / Worktree Recovery Alignment Addendum (2026-03-09)](019-safe-point-worktree-recovery-alignment-addendum-2026-03-09.md) L792-L801 `2cb679bb0ad28d3a2fd421cbea6324e8da355d865595f4b30b91853c17d3d31e`
+- [020 - Runtime Worktree Conflict Canonical Alignment (2026-03-09)](020-runtime-worktree-conflict-canonical-alignment-2026-03-09.md) L802-L838 `d0501cde7c1e01d00d3eae3fe34dc5428e70c1d9e43cf62938a6705050a1ea34`
+- [021 - Worktree Lane Allocation and Source Control Reconciliation](021-worktree-lane-allocation-and-source-control-reconciliation.md) L840-L870 `1cefc7ee7657e03ad9a342f24ffaebb085e5609245f3afd925b519fae26fd712`
+- [022 - Child Worktree Runtime Lifecycle and Typed Lease Protocol](022-child-worktree-runtime-lifecycle-and-typed-lease-protocol.md) L872-L934 `0ca132cbb5dd9082ee4e9197a4a72d413ea285c87df572a19e454dd226de7155`
+- [023 - Owner / Consumer Map](023-owner-consumer-map.md) L936-L940 `a01c36ff085c857477eb0b2c06b4c5389a2f48d61e91ae79e06084789c10eafe`
+- [024 - PlanUnits](024-planunits.md) L942-L5011 `41d131732017569c70b70d6bce3b99d37442f56fa9ecae5c6700966a01d6f339`
+- [025 - Migration Coverage](025-migration-coverage.md) L5012-L5026 `06928c1f3ee06390258c84a5c3b086f74bd90af6661d9ab31bb75072f56a539e`
+- [026 - Ledger Compile Addendum - pldg-20260614-001](026-ledger-compile-addendum-pldg-20260614-001.md) L5028-L5065 `ca1b67d698e37df5eec76fac3bc0a22e7d8778586eff39b1579f9e050f328e6d`
+- [027 - Ledger Compile Addendum - pldg-20260616-002](027-ledger-compile-addendum-pldg-20260616-002.md) L5067-L5130 `07d0a8acaeea1ff779b6a4daccb90f639ad4ba3d979e1e814977e13c1d2a72ca`
+- [028 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](028-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L5132-L5199 `7ef69a9827218451531de03bb4d1b7b0f0429d8d0d0b1bb80d52f1f6dd5093ce`
+- [029 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](029-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L5202-L5338 `99d35912c2cd016dcc167fe3a1d1e4fb16b584f7232b4ac9c4fc534911bc60a6`
+- [030 - Ledger Compile Addendum - pldg-20260622-001-fff](030-ledger-compile-addendum-pldg-20260622-001-fff.md) L5340-L5384 `5dded0942e9755e5848c41f8f4cb3d76064877ac9be553f00d1fee3d0bd30aea`
+- [031 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](031-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L5386-L5485 `c49a8d99c41b31a3e3a07da00cda09db1d4daf177bf9d291f22d81f6496fdbae`
+- [032 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](032-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L5487-L5750 `4c05970aac26bb7ed50caf2e41e11417be9f8a8cbfde692b49ea0a2902d7788b`
+- [033 - Corrected Runtime Integration Child-Worktree Addendum - 2026-08-13](033-corrected-runtime-integration-child-worktree-addendum-2026-08-13.md) L5752-L5987 `6b0ff3a887c5ddc77ef49311dc4cfb758416cb393140f0036e76f95419349d09`
+- [034 - Command payload definitions (DL-333, 2026-11-05)](034-command-payload-definitions-dl-333-2026-11-05.md) L5989-L7977 `fb9be6aa1c7bffed31214c400be56181c93d35e9aaf2e11e07807d9893348a63`
+- [035 - Addendum — Managed planning paths in Git operations (2026-12-02)](035-addendum-managed-planning-paths-in-git-operations-2026-12-02.md) L7979-L8051 `4ffcb43ab4fd8fe5b65705bbb6f266ed3d1a7882e430a94f2e91a71c471d0b0d`

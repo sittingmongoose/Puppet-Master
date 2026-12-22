@@ -25452,7 +25452,7 @@ canonical_text: >-
 gui_related: false
 gui_classification_reason: This unit defines a cross-surface reference envelope and owner boundary, not visual presentation.
 depends_on: [CV-293, MS-134]
-unblocks: [ACD-009, ACD-184, ACD-220, ACD-255, ACD-257, MS-134]
+unblocks: [ACD-009, ACD-184, ACD-220, ACD-255, ACD-257]
 acceptance_criteria:
   - Cross-surface provider/model payloads reference `capability_snapshot_ref` instead of copying provider capability tables.
   - "`fallback_chain_ref?` and `context_budget_ref?` point to Models_System snapshot fields."
@@ -25504,7 +25504,7 @@ canonical_text: |-
   Contracts_V0 defines FileSafe fail-closed security EventRecord payloads for filesafe.guard_init_failed, filesafe.command_denied, filesafe.path_denied, filesafe.destructive_override_requested, filesafe.destructive_override_granted, filesafe.destructive_override_denied, and filesafe.policy_degraded. The payloads preserve guard type, denial/diagnostic codes, normalized command/path identity, permission and FileSafe scope refs, project/run/worktree scope, authenticated operator override request/grant/denial fields, expiry, receipt refs, event refs, and redaction posture. The minimum fields per event are the table in Plans/Contracts_V0.md#filesafe-fail-closed-security-event-payloads; each field's type is its prepared closed 2.0.0 payload schema, which retains those Project minima without nullable widening: Plans/event_payloads/filesafe_guard_init_failed_v2.schema.json (CV-554), Plans/event_payloads/filesafe_command_denied_v2.schema.json (CV-550), Plans/event_payloads/filesafe_path_denied_v2.schema.json (CV-555), Plans/event_payloads/filesafe_destructive_override_requested_v2.schema.json (CV-553), Plans/event_payloads/filesafe_destructive_override_granted_v2.schema.json (CV-552), Plans/event_payloads/filesafe_destructive_override_denied_v2.schema.json (CV-551) and Plans/event_payloads/filesafe_policy_degraded_v2.schema.json (CV-556). Naming them types the fields; their registrations are in Plans/event_family_registry.json. policy_degraded is limited to non-authoritative/advisory degradation or embedded fallback use where fail-closed enforcement remains intact. Application FileSafe uses F2-213’s authenticated scope-bound owner operation/override receipts with real Host/absolute root/thread/run evidence; CV-366 defines no filesafe.* application EventRecord successor. All seven families are registered at 2.0.0 for Application and Project scope (DL-2301 through DL-2307), each still requiring owner adoption: missing_event_registration applies only when the exact family, version and scope registration is absent (CV-550), app producers stay non-emitting until their owner adoption is complete, and unavailable durable receipt custody fails closed. ChatToolApproval separately uses PS-145/CV-366’s approval.chat_tool_requested and approval.chat_tool_resolved payloads registered by DL-300, retaining requires_owner_adoption for app producers. Preserve exact historical Project security payloads and all fail-closed rules; chat-tool approvals do not reuse Orchestrator node/blocked_sequence payloads with null fields.
 gui_related: false
 gui_classification_reason: This unit defines security event payload contracts, not visual presentation.
-depends_on: [CV-309, CV-081, F2-199]
+depends_on: [CV-309, CV-081]
 unblocks: [F2-024, F2-028, F2-031, F2-052, F2-114, F2-116]
 acceptance_criteria:
   - FileSafe init failure emits filesafe.guard_init_failed and blocks affected guarded execution.

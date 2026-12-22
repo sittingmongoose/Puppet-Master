@@ -4,7 +4,7 @@ Source: `Plans/Tools.md`
 
 Source lines: L11322-L11375
 
-Source SHA256: `099561b09e9a136f7c4b9838d5b41e59d1bff94b93a8605a66430ec16963524e`
+Source SHA256: `255ccc9b88142dec1e844ca464ca5f0e4a77419adf302260697d11ed8defab87`
 
 ---
 
@@ -22,7 +22,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Browser automation, GUI automation, emulator sessions, screenshots, and visual evidence are user-visible tool surfaces.
 depends_on: [ATS-001, ATS-002, ATS-004]
-unblocks: [ATS-002, ATS-004, RAP-029]
+unblocks: [RAP-029]
 acceptance_criteria:
   - Tools can report browser, GUI, device/emulator, screenshot, log, launch, headless/headed, and native runner capabilities to Automated_Testing_System.
   - Browser Program and Expert Browser Program remain the only PM-native web browser automation and testing paths.

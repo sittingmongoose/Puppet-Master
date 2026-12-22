@@ -14413,6 +14413,8 @@ negative_constraints:
   - Do not add payload fields to UI_Command_Catalog command rows.
   - Do not define a payload for an alias, retired, non-alias or source-lineage token.
   - Do not reintroduce target_editor_panel_id or target_editor_group_id as args; placement travels in CV-360's fields (DL-180).
+owner_boundary_notes:
+  - "Registration of cmd.browser.open_workspace_preview: Plans/UI_Command_Catalog.md#UCC-063. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Wiring_Matrix.production.json
@@ -15525,6 +15527,9 @@ negative_constraints:
   - Do not add payload fields to UI_Command_Catalog command rows.
   - Do not define a payload for an alias, retired, non-alias or source-lineage token.
   - Do not reintroduce terminal_pane_id, termination_policy or the retired detach and pane rows as args (DL-181).
+owner_boundary_notes:
+  - "Registration of cmd.terminal.open: Plans/UI_Command_Catalog.md#UCC-067. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.terminal.clear_scrollback: Plans/UI_Command_Catalog.md#UCC-072. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Wiring_Matrix.production.json

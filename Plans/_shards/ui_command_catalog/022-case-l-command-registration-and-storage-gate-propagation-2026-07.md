@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L11486-L12867
+Source lines: L11488-L12877
 
-Source SHA256: `f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e`
+Source SHA256: `19c71774eb4183590b66522705234e7fd90cf112fbf25ca6ba2609b8a656c32d`
 
 ---
 
@@ -1190,6 +1190,9 @@ negative_constraints:
 - Do not collapse Remove project from list into Delete Puppet Master project data or add message-level delete.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.chat.delete: Plans/UI_Command_Catalog.md#UCC-056. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.project.remove: Plans/UI_Command_Catalog.md#UCC-118. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```
@@ -1267,6 +1270,9 @@ negative_constraints:
   - Do not accept current or restore_point as baseline_target values.
   - Do not resolve abbreviated, branch, tag, remote, reflog, symbolic, moving, focused, latest, or substitute refs.
   - Do not expose a worktree as runnable before the durable baseline receipt exists.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.restore_safe_point_then_retry: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.orchestrator.safe_point_retry: Plans/UI_Command_Catalog.md#UCC-111. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
 ```
@@ -1387,6 +1393,8 @@ negative_constraints:
   state.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.chat.revert: Plans/UI_Command_Catalog.md#UCC-073. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```

@@ -4,7 +4,7 @@ Source: `Plans/FinalGUISpec.md`
 
 Source lines: L29550-L29691
 
-Source SHA256: `f34e144132d9b6ae8b6b4c3fa2a53e29b2587d28156b2b2bc7f20c03d9e0dcf4`
+Source SHA256: `e236e8dc2d92fcaa6e828a300e956445f395921998a16c3fc84a0552788d7996`
 
 ---
 
@@ -24,7 +24,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: This PlanUnit defines first-run wizard screens, copy, actions, visible provider rows, Doctor/Health labels, and GUI presentation rules.
 depends_on: [F3-409, MA-040, MA-064, MS-120, MS-121, ACD-426, UCC-102, CS-053, T-088, MI-028, F2-155]
-unblocks: [MS-122, MA-066, ACD-431, UCC-106, CV-305, PWIZ-017, WM-041, ATS-020]
+unblocks: [UCC-106, PWIZ-017, WM-041, ATS-020]
 acceptance_criteria:
   - First-run setup is a separate modal/wizard before the full shell and is skippable.
   - The four accepted screens appear in order with the accepted titles, body copy, and actions.

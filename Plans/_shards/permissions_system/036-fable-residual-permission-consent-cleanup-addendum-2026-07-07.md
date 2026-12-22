@@ -4,7 +4,7 @@ Source: `Plans/Permissions_System.md`
 
 Source lines: L9466-L9719
 
-Source SHA256: `3bbe137a543dc8749e6b67d8fd339dd2f5aadb2bff6c0e49302b79d67db0763f`
+Source SHA256: `331b724a43a959bc56740075872c7fbc157babf215105e7e7a13175a00e91726`
 
 ---
 
@@ -27,7 +27,7 @@ canonical_text: >-
   other consumers route to Permissions through command refs instead of local approval dialogs.
 gui_related: true
 gui_classification_reason: Permission approval cards, remediation actions, and blocked invocation states are user-visible.
-depends_on: [PS-041, PS-042, PS-082, SS-035]
+depends_on: [PS-041, PS-042, PS-082]
 unblocks: [SS-035]
 acceptance_criteria:
   - Skill `Needs permission` states use the same blocked payload as tool permission prompts.

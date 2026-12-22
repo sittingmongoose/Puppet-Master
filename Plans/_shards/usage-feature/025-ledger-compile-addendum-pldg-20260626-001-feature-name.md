@@ -2,9 +2,9 @@
 
 Source: `Plans/usage-feature.md`
 
-Source lines: L5240-L5336
+Source lines: L5240-L5335
 
-Source SHA256: `bf8cb3f0a1e2fdf2306f99b4e5164396b5f6df024cccee1dd46e93ef0c92ffe8`
+Source SHA256: `c36638cd7819cd0788ec8e3f8a6b9cc9e2bc31b1ee55a1f77ff2e1371e8c9d3c`
 
 ---
 
@@ -28,8 +28,7 @@ gui_classification_reason: Usage and cost attribution are accounting/telemetry b
 depends_on:
 - MS-116
 - RAP-035
-unblocks:
-- CV-296
+unblocks: []
 acceptance_criteria:
 - Live PlanUnit exists in the adjudicated owner doc with reciprocal ledger source_lineage.
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.

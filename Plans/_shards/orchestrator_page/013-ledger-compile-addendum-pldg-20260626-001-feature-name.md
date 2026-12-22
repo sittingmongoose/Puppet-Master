@@ -4,7 +4,7 @@ Source: `Plans/Orchestrator_Page.md`
 
 Source lines: L1921-L2343
 
-Source SHA256: `9bbc6ad297982668ce30765cf29b459062d0293042c9d4a6f41014b92832f0bc`
+Source SHA256: `c52d7f15c63a182b348aae215697e4416c16525a1ab24c9211c00ccdfc1a80f9`
 
 ---
 
@@ -271,9 +271,9 @@ depends_on:
 - OP-026
 - SP-219
 - CV-295
+- POA-051
 unblocks:
 - UCC-100
-- POA-051
 - ATS-012
 acceptance_criteria:
 - Live PlanUnit exists in the adjudicated owner doc with reciprocal ledger source_lineage.

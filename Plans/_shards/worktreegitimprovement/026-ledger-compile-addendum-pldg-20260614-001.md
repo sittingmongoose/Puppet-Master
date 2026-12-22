@@ -4,7 +4,7 @@ Source: `Plans/WorktreeGitImprovement.md`
 
 Source lines: L5028-L5065
 
-Source SHA256: `60e62ed4925b7a771400c986da8354caaeb0bc273642e620221b0497aafbe546`
+Source SHA256: `3411b921c8920a9cc3800dd1e6cf51c62f336803e7f31b7072ec3b49d6339d7f`
 
 ---
 

@@ -5679,6 +5679,8 @@ negative_constraints:
   - Do not add payload fields to UI_Command_Catalog command rows.
   - Do not define a payload for an alias, retired, non-alias or source-lineage token; cmd.settings.open_notifications is retired non-alias lineage (UCC-103) and receives no alias entry here.
   - Do not encode a bloom, breadcrumb, Back control or other presentation geometry into the definition (UCC-230 routes the current typed route only).
+owner_boundary_notes:
+  - "Registration of cmd.settings.open: Plans/UI_Command_Catalog.md#UCC-120. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md, Plans/Commands_System.md]
 ```
 

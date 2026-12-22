@@ -3473,7 +3473,6 @@ canonical_text: History export supports selected-row export, multi-select bundle
 gui_related: false
 gui_classification_reason: Export manifest and package identity are artifact/output contracts, not visual layout.
 depends_on:
-- OP-027
 - CV-295
 unblocks:
 - ATS-012

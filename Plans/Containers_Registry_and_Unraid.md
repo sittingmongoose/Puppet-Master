@@ -7061,6 +7061,9 @@ negative_constraints:
   - Do not add payload fields to UI_Command_Catalog command rows.
   - Do not define a payload for an alias, retired, non-alias or source-lineage token.
   - Do not widen the log-mode, subview, build-mode or privacy vocabularies beyond the values fixed here without an owner decision.
+owner_boundary_notes:
+  - "Registration of cmd.docker.cleanup.prune, cmd.docker.cleanup.scan, cmd.docker.container.attach_shell, cmd.docker.container.delete, cmd.docker.container.inspect, cmd.docker.container.restart, cmd.docker.container.stop, cmd.docker.image.delete, cmd.docker.image.inspect, cmd.docker.image.tag: Plans/UI_Command_Catalog.md#UCC-136. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.docker.bake, cmd.docker.container.stats: Plans/UI_Command_Catalog.md#UCC-231. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md, Plans/Commands_System.md, Plans/Contracts_V0.md]
 ```
 

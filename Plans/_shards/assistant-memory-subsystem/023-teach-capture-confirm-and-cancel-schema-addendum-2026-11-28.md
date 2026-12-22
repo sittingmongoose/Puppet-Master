@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-memory-subsystem.md`
 
-Source lines: L4957-L4965
+Source lines: L4959-L4967
 
-Source SHA256: `d34cf8b252646ee52895c4d7b300ea0eb9a895f2166b3567b4567830d4da937a`
+Source SHA256: `cd1b5551d452b46a1a33e880bb940a0b55d14e4eec8d3214cee00a0d69cd5c52`
 
 ---
 
