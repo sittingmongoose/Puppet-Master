@@ -330,6 +330,52 @@ class Pnc019CurrentnessTests(unittest.TestCase):
         )
 
 
+class EventAuthorityRepeatedWorkTests(unittest.TestCase):
+    def test_the_census_searches_only_lines_that_hold_a_token(self) -> None:
+        searches = []
+
+        class CountingCue:
+            @staticmethod
+            def search(text):
+                searches.append(text)
+                return cue.search(text)
+
+        cue = currentness.EA_EVENT_CUE_RE
+        text = "plain prose\n" * 100 + "we emit goal_run.started here\n" + "see other.token\n\nxgoal_run.started\n"
+        with mock.patch.object(currentness, "EA_EVENT_CUE_RE", CountingCue):
+            rows = currentness.event_authority_census_rows({"Plans/A.md": text.encode()}, {"goal_run.started"})
+        self.assertEqual(
+            [(row["exact_token"], [hit["line"] for hit in row["occurrences"]]) for row in rows],
+            [("goal_run.started", [101]), ("other.token", [102]), ("xgoal_run.started", [104])],
+        )
+        self.assertLess(len(searches), 10)
+
+    def test_an_unchanged_tree_is_audited_once_and_a_changed_one_again(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            receipt = root / currentness.EVENT_AUTHORITY_RECEIPT_REL_PATH
+            for relative in (
+                currentness.EVENT_AUTHORITY_RECEIPT_REL_PATH, currentness.EVENT_AUTHORITY_STATUS_REL_PATH,
+                currentness.EVENT_AUTHORITY_GROUP_MANIFEST_REL_PATH, currentness.EVENT_AUTHORITY_SOURCE_INVENTORY_REL_PATH,
+                currentness.EVENT_AUTHORITY_QUARANTINE_LEDGER_REL_PATH,
+            ):
+                (root / relative).parent.mkdir(parents=True, exist_ok=True)
+                (root / relative).write_text("{}", encoding="utf-8")
+            (root / "Plans/A.md").write_text("a", encoding="utf-8")
+            receipt.write_text(json.dumps({"artifact_hashes": {"Plans/A.md": "0" * 64}}), encoding="utf-8")
+            with mock.patch.object(currentness, "sha256_file", wraps=currentness.sha256_file) as hashed:
+                first = currentness.event_authority_audit_failures(root)
+                hashed_once = hashed.call_count
+                first.clear()
+                second = currentness.event_authority_audit_failures(root)
+                self.assertEqual(hashed.call_count, hashed_once)
+                drift = {"error": "event_authority_currentness_artifact_drift", "artifact_path": "Plans/A.md"}
+                self.assertIn(drift, second)
+                receipt.write_text(json.dumps(
+                    {"artifact_hashes": {"Plans/A.md": currentness.sha256_file(root / "Plans/A.md")}}), encoding="utf-8")
+                self.assertNotIn(drift, currentness.event_authority_audit_failures(root))
+
+
 class Pnc019HarnessOutputPathTests(unittest.TestCase):
     """EA-HARNESS-OUTPUT-OUTSIDE-REPO: an --output outside the repository is reported, not a crash."""
 
