@@ -5684,7 +5684,7 @@ canonical_text: >-
   numeric capacity rows, never as a new threshold-merge algorithm.
 gui_related: true
 gui_classification_reason: Settings shows and edits each provider's auto-switch, switch point, warning level and rest period; the Usage Accounts room edits the auto-switch, the provider's switch point and each account's own switch level, and shows the warning level and rest period read-only, with the notches, status and confirmations.
-depends_on: [MA-036, MA-049, MA-069, SSYS-009, SSYS-018, SSYS-044]
+depends_on: [MA-036, MA-049, MA-069, SSYS-009, SSYS-018]
 unblocks: []
 acceptance_criteria:
 - The four rows resolve, for every provider and account, through one ladder, Everywhere, Computer, optional Project,

@@ -10016,7 +10016,7 @@ canonical_text: >-
   never a nullable shortcut into protected sessions or an existing exact Project codec.
 gui_related: true
 gui_classification_reason: This unit governs concurrent visible/watchable pages, controller handoff, and user-observable mutation ownership.
-depends_on: [SMPFS-141, SMPFS-142, ATS-034]
+depends_on: [SMPFS-141, SMPFS-142]
 unblocks: []
 acceptance_criteria:
   - Agent/task workspaces isolate profile/storage, proxy, locale, device, extension, permission, downloads, artifacts, logs, and cleanup when policy requires.
@@ -14004,9 +14004,9 @@ depends_on:
 - PS-041
 - PS-129
 - PS-130
+- CV-362
 unblocks:
 - F3-646
-- CV-362
 - ATS-076
 acceptance_criteria:
 - "A human keystroke while an agent drives takes over before the agent's next write, which is refused as preempted; the agent receives its notice; Hand back resumes it."
@@ -14166,6 +14166,7 @@ depends_on:
 - SMPFS-126
 - SMPFS-129
 - SMPFS-162
+- CV-362
 unblocks:
 - F3-641
 - ATS-076

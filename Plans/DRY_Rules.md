@@ -4660,6 +4660,7 @@ depends_on:
 - F3-520
 - F3-663
 - DL-258
+- F3-741
 unblocks: []
 acceptance_criteria:
 - 'DL-260: all twelve joined-tray screens use the one shared joined-choice owner; parent edges join with no gap, lower

@@ -26052,7 +26052,7 @@ State machine closure for the four families (the initial states are drafted from
 
 | Family | Initial state | Terminal states | Trigger of every transition | Basis |
 | --- | --- | --- | --- | --- |
-| `corroboration` | `requested` | `superseded` and `abandoned` are final; `confirmed`, `denied`, `downgraded` and `escalated` are terminal outcomes whose only exit is `superseded` | any terminal outcome -> `superseded`: a lineage-changing supersession record that sets `superseded_by_record_id`. `requested -> collecting`: the first review is admitted, recorded as a `supporting_reviewer_refs` or `dissenting_reviewer_refs` member. `collecting -> confirmed`: `supporting_reviewer_refs` reaches `required_reviewer_count` with no dissent and the recorded `verdict` is confirmation. `collecting -> denied`: a `dissenting_reviewer_refs` member is recorded and the `verdict` is denial. `collecting -> downgraded`: the recorded `verdict` confirms a scope weaker than the requested one. `collecting -> escalated`: the recorded reviews cannot settle the claim at the required `required_reviewer_count`. | `requested -> collecting` and the four `collecting` outcomes are drafted from the two reviewer-ref lists, `required_reviewer_count` and `verdict`, which are the family's own payload fields; the `superseded` trigger is stated by the owner text |
+| `corroboration` | `requested` | `superseded` and `abandoned` are final; `confirmed`, `denied`, `downgraded` and `escalated` are terminal outcomes whose only exit is `superseded` | any terminal outcome -> `superseded`: a lineage-changing supersession record that sets `superseded_by_record_id`. `requested -> collecting`: the first review is admitted, recorded as a `supporting_reviewer_refs` or `dissenting_reviewer_refs` member. `collecting -> confirmed`: `supporting_reviewer_refs` reaches `required_reviewer_count` and the recorded `verdict` is confirmation; a `dissenting_reviewer_refs` member stays recorded and does not hold it up (DL-024, DP-067). `collecting -> denied`: enough answers are recorded that `supporting_reviewer_refs` can no longer reach `required_reviewer_count`, and the `verdict` is denial. `collecting -> downgraded`: the recorded `verdict` confirms a scope weaker than the requested one. `collecting -> escalated`: the recorded reviews cannot settle the claim at the required `required_reviewer_count`. | `requested -> collecting` and the four `collecting` outcomes are drafted from the two reviewer-ref lists, `required_reviewer_count` and `verdict`, which are the family's own payload fields; the `superseded` trigger is stated by the owner text |
 | `promotion` | `draft` | `rejected`, `revoked`, `superseded`, `abandoned` | `approved -> revoked\|superseded`: a compensating record. `draft -> eligible`: `required_evidence_refs` is complete. `eligible -> approved`: `gate_verdict_ref` records a pass and `hitl_required` is false. `eligible -> paused_hitl`: `gate_verdict_ref` records a pass, `hitl_required` is true and no person decision is recorded. `eligible -> rejected`: `gate_verdict_ref` records a failure. `paused_hitl -> approved\|rejected`: the person's decision is recorded. | The `approved`, `paused_hitl` and `rejected` triggers are drafted from `gate_verdict_ref` and `hitl_required`, and the `draft -> eligible` trigger from `required_evidence_refs`, the family's own payload fields; the `revoked`/`superseded` trigger is stated by the owner text |
 | `graph_patch` | `requested` | `rejected`, `rolled_back`, `superseded`, `abandoned` | `applied -> rolled_back\|superseded`: a `decision_ref` and a `state_transition_report_ref`. `requested -> validated`: `requested_change_ref` and `affected_node_refs` validate against `graph_generation_id`. `validated -> applied\|rejected`: `decision_ref` records the apply decision, and a `decision_ref` recording a refusal rejects the patch. | The `validated`, `applied` and `rejected` triggers are drafted from `requested_change_ref`, `affected_node_refs`, `graph_generation_id` and `decision_ref`, the family's own payload fields; the `rolled_back`/`superseded` trigger is stated by the owner text |
 | `projection_trust` | `current` | no terminal state is stated | a non-current state -> `current`: canonical revalidation evidence. `current -> refreshing`: a refresh of the projection is requested. `current -> stale`: an observation records `generation_match` false. `current -> degraded`: an observation records `projection_health` `degraded`. `current -> unavailable`: an observation records `projection_health` `unavailable`. An observation that meets more than one of these guards keeps both facts in its payload and writes one composite `status`, whose choice is the family table's gap. | The four `current` exits are drafted from `generation_match` and `projection_health`, the family's own payload fields; the return to `current` is stated by the owner text |
@@ -32901,7 +32901,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: These fields drive the agent rows, marks and notices the user sees in a terminal tab.
 split_recommended: false
-depends_on: [DL-181, SMPFS-182, SMPFS-183, SMPFS-181, SMPFS-165, SMPFS-023, SMPFS-024, PS-041]
+depends_on: [DL-181, SMPFS-181, SMPFS-165, SMPFS-023, SMPFS-024, PS-041]
 unblocks: []
 acceptance_criteria:
   - "Every command record carries by as user or agent:<name> when a record with the terminal's secret attributed it, and null or nothing otherwise; a mark without the secret never sets by."
@@ -58945,3 +58945,83 @@ These required fields complete the [ConcernRecord field table](#concern-record-f
 | `artifact_refs[]` | Required; 0-64 unique `pmref:<kind>:<id>` string (8-320 chars)s. Runtime artifacts, nodes, packages, seams, route/open subjects or external resources affected beyond the primary `scope_ref`. |
 | `summary` | Required; `pmref:<kind>:<id>` string (8-320 chars). The summary text is held behind the ref, because the record is `secret_refs_only`. |
 | `redaction_profile` | Required; const `secret_refs_only`. |
+
+## Whole-plan gap addendum - 2026-12-22
+
+### CV-3202 - Where A Save Goes
+
+```yaml
+plan_unit_id: CV-3202
+unit_type: contract
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: >-
+  Every Save that lets a person name the place resolves that text in one way, in the backend. C-007 calls the text
+  a route_target string. It is the place where something is written, and it is not the route_target of CV-163, which
+  opens a view.
+  The answer is one of three: resolved with the exact destination, needs_choice, or refused with a reason. Nothing
+  is written before the answer is resolved and the person's usual write permission holds.
+  file://... is the local file system of the computer the thread works on. It needs file permission there.
+  github://owner/repo/path is a file in a GitHub repository. It needs a signed-in account and write access to the
+  branch, and the answer names the branch before anything is written.
+  workspace://project/concern is the internal workspace. It is always allowed and creates what is absent.
+  share://sharepoint-url and notion://... are outside services. They work only while that integration is there and
+  connected. Otherwise the answer is refused with integration_unavailable.
+  A text without one of these beginnings, such as ~/output, is ambiguous. Then the default route of the active
+  Persona decides, which is its optional default_save_route (P-010). It takes the part before the file name from
+  there and keeps the name the person gave.
+  When the Persona has no default route, the answer is needs_choice: a person is asked, and a caller without a
+  person gets destination_ambiguous. Text that begins with another scheme is refused with unknown_scheme.
+  A refused destination is never replaced by another one. The person sees the reason and can choose again, and
+  what was to be saved is still there.
+gui_related: true
+gui_classification_reason: Save buttons show the resolved destination, the question or the reason.
+split_recommended: false
+depends_on: [C-007, P-010, CV-163]
+unblocks: []
+acceptance_criteria:
+  - "file:///home/a/note.md with permission: resolved to that file. Without permission: refused, and nothing is written. Wrong: it lands in the workspace instead."
+  - "github://o/r/docs/a.md while signed in: the answer names repository, branch and path before the write. Wrong: the branch is seen only afterwards."
+  - "workspace://shop/checkout does not exist: it is created. Wrong: refused as not found."
+  - "notion://page without a connected integration: refused with integration_unavailable, and the text can still be saved elsewhere. Wrong: saved locally without a word."
+  - "~/output/report.md with a Persona whose default route is workspace://shop/reports: resolved there as report.md. Wrong: the home folder."
+  - "The same text with a Persona without a default route: the person is asked, and an automatic caller gets destination_ambiguous. Wrong: a guessed folder."
+  - "ftp://host/a: refused with unknown_scheme. Wrong: treated as ambiguous."
+  - "Desktop and web give the same answer for the same text. Wrong: each has its own rules."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+risk_class: save_lands_in_the_wrong_place
+reasoning_tier: high
+context_scope: save_destination_cascade
+implementation_surfaces:
+  - Plans/Contracts_V0.md
+  - Plans/Personas.md
+node_compile_hint:
+  mode: save_destination_cascade
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Plans/Crosswalk.md#C-007, section Route target navigation rules"
+preserved_exact_tokens:
+  - "CV-3202"
+  - "file://..."
+  - "github://owner/repo/path"
+  - "workspace://project/concern"
+  - "share://sharepoint-url"
+  - "notion://..."
+  - "default_save_route"
+  - "needs_choice"
+  - "integration_unavailable"
+  - "destination_ambiguous"
+  - "unknown_scheme"
+negative_constraints:
+  - "Do not decide a destination in Crosswalk or in a surface."
+  - "Do not write anywhere the answer does not name."
+owner_hints:
+  - Plans/Contracts_V0.md
+  - Plans/Personas.md
+  - Plans/Crosswalk.md
+```
+
+ContractRef: ContractName:Plans/Crosswalk.md#C-007, ContractName:Plans/Personas.md#P-010, ContractName:Plans/Contracts_V0.md#CV-163

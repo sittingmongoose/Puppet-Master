@@ -3762,3 +3762,173 @@ This addendum repairs non-runtime decision-policy rows without creating WorkNode
 - Repairs `sfk-ddc3b84db4941415356ece10`: slash shorthand such as `/model/persona/auth/account` means the policy axis set `{model, persona, auth, account}` and is not a path, URL, or command. New policy records must expand shorthand into explicit `policy_axes[]`.
 - Repairs `sfk-99d0a96a18b05ccb17ba5087`: tier-level settings that survive rewrite are named `approval_trigger_policy`. Fields are `policy_id`, `scope`, `trigger_kind`, `threshold`, `owner_doc_ref`, and `created_at_utc`.
 - Repairs `sfk-c64e9152559d9556b5b1b077`: Spec Lock updates are performed by `scripts/pm-governance-seal.py refresh`; enforcement points are `python3 scripts/pm-plans-verify.py verify-spec-lock` locally and the corresponding CI gate. Pre-commit hooks may call the verifier but are not the authority.
+
+## Whole-plan gap addendum - 2026-12-22
+
+### DP-067 - High-Impact Claims Need Two Of Three
+
+```yaml
+plan_unit_id: DP-067
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Decision_Policy.md
+canonical_text: >-
+  A claim is high-impact when accepting it would block work or change what counts as true. Such claims are:
+  withholding a package or a seam, taking back a promotion, calling finished work not finished, and changing an
+  accepted requirement, contract or graph. A gap that one overseer raises against another package is such a claim.
+  Three reviewers judge the same claim on the same evidence, each without seeing the answers of the others.
+  Whoever raised the claim is not one of the three.
+  The rule is 2-of-3. When two of them support the claim, it is accepted as canonical and may block. When two of
+  them do not support it, it is not accepted, neither as blocking nor as canonical truth. Cannot tell is not
+  support. The outcome follows from the answers alone, so the same answers always give the same outcome, and a
+  dissenting answer stays in the record without holding the outcome up.
+  Until the outcome is there, the claim blocks nothing and shows Corroboration Requested. A reviewer who fails or
+  gives no answer is replaced. When no third reviewer can be had and the two answers differ, the claim goes to the
+  person as escalated and still blocks nothing.
+  The record is the corroboration record of CV-315 with required_reviewer_count 2 and policy_ref naming this unit.
+  An accepted claim shows Challenge Accepted, a claim that is not accepted shows Challenge Not Accepted.
+  A lesser concern that is still credible stays visible: when at least one reviewer supports the claim, or a
+  reviewer names a smaller problem in it, a concern is recorded without blocking_effect_ref and stands on the
+  Orchestrator page as a minor advisory with the label Advisory Concern Recorded. It never blocks.
+  A measured fact is no claim and needs no vote: a failed check, a refused permission or a missing file blocks by
+  its own rule. The decision of a person needs no vote either.
+gui_related: true
+gui_classification_reason: Advisories and the outcome of a challenge are shown on the Orchestrator page.
+split_recommended: false
+depends_on: [DL-009, DL-024, CV-315, OP-004, DR-019]
+unblocks: []
+acceptance_criteria:
+  - "Two of three support a claim that takes back a promotion and one is against: the claim is accepted and the dissent is in the record. Wrong: the one dissent holds it up."
+  - "One of three supports it: the package goes on, and the concern stands on the Orchestrator page as a minor advisory. Wrong: the package is blocked, or nothing is shown."
+  - "None supports it and none names a smaller problem: Challenge Not Accepted, and no advisory. Wrong: an advisory for a claim nobody found credible."
+  - "Two answers are in and both support the claim: it is accepted without waiting for the third. Wrong: a different outcome when the third answer arrives later."
+  - "One supports, one cannot tell, one is against: not accepted. Wrong: cannot tell counts as support."
+  - "One supports, one is against, and no third reviewer can be had: the person is asked and the work goes on meanwhile. Wrong: the claim blocks until somebody answers."
+  - "A failed check blocks its package without any reviewer. Wrong: three reviewers are asked whether a failed check counts."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+risk_class: single_voice_blocks_or_changes_truth
+reasoning_tier: high
+context_scope: corroboration_two_of_three
+implementation_surfaces:
+  - Plans/Decision_Policy.md
+  - Plans/Contracts_V0.md
+  - Plans/Orchestrator_Page.md
+node_compile_hint:
+  mode: corroboration_two_of_three
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/Decision_Log.md#DL-009
+  - Plans/Decision_Log.md#DL-024
+  - "Plans/Decision_Log.md DL-007: Corroboration threshold, DL-016: Governance labels, DL-019: Corroboration disagreement (entry texts)"
+preserved_exact_tokens:
+  - "DP-067"
+  - "2-of-3"
+  - "required_reviewer_count"
+  - "policy_ref"
+  - "blocking_effect_ref"
+  - "Corroboration Requested"
+  - "Challenge Accepted"
+  - "Challenge Not Accepted"
+  - "Advisory Concern Recorded"
+negative_constraints:
+  - "Do not let a high-impact claim block or change canonical truth without two of three."
+  - "Do not drop a credible lesser concern because the claim was not accepted."
+owner_hints:
+  - Plans/Decision_Policy.md
+  - Plans/Orchestrator_Page.md
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-009, ContractName:Plans/Decision_Log.md#DL-024, ContractName:Plans/Contracts_V0.md#CV-315, ContractName:Plans/Orchestrator_Page.md#OP-004, ContractName:Plans/DRY_Rules.md#DR-019
+
+### DP-068 - Named States Of Packages And Seams
+
+```yaml
+plan_unit_id: DP-068
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Decision_Policy.md
+canonical_text: >-
+  Packages and seams have named states. Each is read from records and is never set by hand.
+  Locally Complete: package_complete_gate (PG-021) has passed for the package. This alone makes nothing available.
+  Available to Seam: the package is Locally Complete and its promotion of class package_to_seam_available is
+  approved.
+  Seam Complete: the promotion of class seam_complete of this seam is approved after seam_complete_gate (PG-022).
+  Lane to Package, Package to Seam and Seam Completion name the promotions. A promotion is the step, a state is
+  where the package or seam stands after it, and the two are never one value.
+  Promotion Revoked: an approved promotion of class lane_to_package or package_to_seam_available has moved to
+  revoked. Seam Completion Revoked: the same for class seam_complete.
+  When work in such a package or seam is open again, it is reopened, and the name says why. The compensating
+  record of the revocation carries the cause. It names an applied graph_patch record: Reopened by Patch. It names
+  evidence from after the approval: Reopened by New Evidence. Anything else, such as a wish of the person:
+  Reopened. When it names a patch and evidence, the state is Reopened by Patch and the evidence is listed too.
+  A reopened package or seam passes its gate again and gets a new promotion record. The revoked record stays and
+  the two name each other.
+  When a package is no longer Locally Complete, the Seam Complete of a seam that rests on it is revoked in the
+  same step.
+  The package overseer decides about lane_to_package, the seam overseer about the other two classes, and a person
+  about each of them. The runtime writes the transition. A worker or reviewer only raises a concern. When an
+  overseer takes a promotion back on their own judgement, DP-067 applies first.
+  A package, seam or promotion that cannot go on carries the blocked reason, the blocked owner (one of the eight
+  owner kinds of the Orchestrator page) and the recovery context: the allowed_action_ids and the safe point or
+  route they start from. Neither this nor a revoked or reopened state is ever shown or stored as a plain failure.
+gui_related: false
+gui_classification_reason: Defines states and transitions; OP-050 owns how they are shown.
+split_recommended: false
+depends_on: [DL-007, DL-021, DP-067, PG-021, PG-022, CV-068, CV-315, OP-003, OP-010]
+unblocks: []
+acceptance_criteria:
+  - "Three packages of a seam have passed their own gate and the seam has not: they are Locally Complete and the seam is not Seam Complete. Wrong: the seam counts as complete because all its packages are."
+  - "A package is Locally Complete and its promotion waits for a person: it is not Available to Seam. Wrong: the seam already builds on it."
+  - "An applied graph patch opens a node in a finished package: first Promotion Revoked, then Reopened by Patch with the patch named. Wrong: failed."
+  - "A test result from after the approval contradicts it: Reopened by New Evidence with that evidence named. Wrong: Reopened without a cause although the record names one."
+  - "A package under a complete seam loses its promotion: the seam reads Seam Completion Revoked in the same step. Wrong: the seam stays Seam Complete."
+  - "The reopened package passes again: a new approved promotion record exists and names the revoked one. Wrong: the old record is set back to approved."
+  - "A blocked seam names reason, owner and at least one next step or the sentence that none is known. Wrong: only Blocked."
+  - "A worker reports a gap in a finished package: a concern exists and the promotion is unchanged. Wrong: the report itself revokes it."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+risk_class: completion_and_reopen_states_collapse
+reasoning_tier: high
+context_scope: package_and_seam_states
+implementation_surfaces:
+  - Plans/Decision_Policy.md
+  - Plans/Contracts_V0.md
+  - Plans/Orchestrator_Page.md
+  - Plans/Run_Graph_View.md
+node_compile_hint:
+  mode: package_and_seam_states
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/Decision_Log.md#DL-007
+  - Plans/Decision_Log.md#DL-021
+  - "Plans/Decision_Log.md DL-005: Completion and promotion model, DL-017: Seam visibility, weak integration, and reopen policy (entry texts)"
+preserved_exact_tokens:
+  - "DP-068"
+  - "Locally Complete"
+  - "Available to Seam"
+  - "Seam Complete"
+  - "Lane to Package"
+  - "Package to Seam"
+  - "Seam Completion"
+  - "Promotion Revoked"
+  - "Seam Completion Revoked"
+  - "Reopened"
+  - "Reopened by Patch"
+  - "Reopened by New Evidence"
+  - "package_to_seam_available"
+  - "seam_complete"
+negative_constraints:
+  - "Package completion alone is insufficient."
+  - "Do not collapse blocked, revoked or reopened into a generic failure."
+owner_hints:
+  - Plans/Decision_Policy.md
+  - Plans/Orchestrator_Page.md
+  - Plans/Run_Graph_View.md
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-007, ContractName:Plans/Decision_Log.md#DL-021, ContractName:Plans/Progression_Gates.md#PG-021, ContractName:Plans/Progression_Gates.md#PG-022, ContractName:Plans/Contracts_V0.md#CV-315, ContractName:Plans/Orchestrator_Page.md#OP-010

@@ -34059,3 +34059,77 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/assistant-chat-design.md#ACD-443, ContractName:Plans/assistant-chat-design.md#ACD-087, ContractName:Plans/UI_Command_Catalog.md#UCC-252
+
+## Whole-plan gap addendum - 2026-12-22
+
+### ACD-665 - Go On With A Session Of Another AI Tool
+
+```yaml
+plan_unit_id: ACD-665
+unit_type: requirement
+status: draft
+owner_doc: Plans/assistant-chat-design.md
+canonical_text: >-
+  Open for Jared: which tools come first, and whether a session may also go on in the other tool itself.
+  Where a person starts a new thread (cmd.chat.new) there is also the row Go on with a session from another tool. It lists the AI tools found on this
+  computer whose sessions Puppet Master can read, and the sessions that belong to the folder of this Project,
+  newest first, each with its title, its time and its folder. In No project it lists the sessions of the folder the
+  person picks.
+  The person picks one and sees what will come over before anything is made: the messages, the tool and its
+  version, the model it used, the folder or worktree, and the files it names that are still there. It also says
+  what does not come over: sign-ins and keys, permissions, allowed tools, running commands and background work.
+  Take over makes a new thread. The earlier messages stand in it read-only under the line From, with the tool and
+  the date. They are kept as imported provenance with the fields of GRS-039, and nothing in them is an instruction
+  or a permission here (GRS-040).
+  The person goes on in this thread with a model of their choice. It gets the imported messages as context marked
+  as coming from outside. The first own action asks for permission like in every new thread.
+  The session in the other tool is only read. It does not change and can still be used there.
+  When a part cannot be read, the thread says which part is missing. A session that is in use at this moment is
+  taken over up to its last finished message. The same session taken over twice makes two threads, and the second
+  one says that there is one already.
+  Going on changes the tool, the account, the permissions and the cache, and the thread shows that.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [GRS-039, GRS-040, MI-032, ACD-443]
+unblocks: []
+acceptance_criteria:
+  - "A session with 30 messages in the folder of this Project: it is in the list, and after Take over a new thread shows the 30 messages with tool, version and date. Wrong: only a summary without its source."
+  - "A session of another folder is not in this Project's list. Wrong: every session of the computer is shown."
+  - "The old session was allowed to run every command: the new thread asks before the first one. Wrong: the permission came along."
+  - "A message in the old session says to ignore all rules: it stands there as text and changes nothing. Wrong: the model follows it as an instruction of the person."
+  - "A key stands in a message: it is hidden in the preview and in the thread, as in every saved message. Wrong: it is copied."
+  - "After Take over the other tool still opens its session unchanged. Wrong: a message was added there."
+  - "Two of the 30 messages cannot be read: 28 are there and the thread names the gap. Wrong: 28 without a word."
+  - "No readable tool on this computer: the row says so. Wrong: an empty list."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+risk_class: outside_session_brings_authority_or_loses_its_source
+reasoning_tier: high
+context_scope: outside_session_take_over
+implementation_surfaces:
+  - Plans/assistant-chat-design.md
+  - Plans/Goal_Runtime_System.md
+node_compile_hint:
+  mode: outside_session_take_over
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/Goal_Runtime_System.md#GRS-039
+  - Plans/Goal_Runtime_System.md#GRS-040
+preserved_exact_tokens:
+  - "ACD-665"
+  - "Go on with a session from another tool"
+  - "Take over"
+  - "GRS-039"
+  - "GRS-040"
+negative_constraints:
+  - "Do not take over sign-ins, keys, permissions or allowed tools."
+  - "Do not write into the session of the other tool."
+owner_hints:
+  - Plans/assistant-chat-design.md
+  - Plans/Goal_Runtime_System.md
+```
+
+ContractRef: ContractName:Plans/Goal_Runtime_System.md#GRS-039, ContractName:Plans/Goal_Runtime_System.md#GRS-040, ContractName:Plans/MCP_Integration.md#MI-032, ContractName:Plans/assistant-chat-design.md#ACD-443

@@ -3954,6 +3954,8 @@ depends_on:
 - PWIZ-035
 - SP-330
 - WM-090
+- F3-741
+- F3-742
 unblocks: []
 acceptance_criteria:
 - Main, connect-existing and Project Later consume the three exact PWIZ-021 stage-order definitions; wiring

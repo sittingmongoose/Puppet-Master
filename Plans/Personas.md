@@ -149,6 +149,7 @@ discouraged_tools: []
 tool_usage_guidance: ""
 tags: ["language", "rust", "systems"]
 aliases: []
+default_save_route: null
 ---
 ```
 
@@ -171,6 +172,7 @@ aliases: []
 | `tool_usage_guidance` | Optional | `string` | Freeform tool-planning guidance for this Persona. |
 | `tags` | Recommended | `string[]` | Free tags for filtering and search. Suggested kinds: `phase`, `task`, `subtask`, `iteration`, `cross-phase`, `language`, `domain`, `framework`; arbitrary freeform tags are valid. Settings row `personas.library.persona-tags` exposes this tag input (DL-474). |
 | `aliases` | Optional | `string[]` | Natural-language invocation aliases and display synonyms used during Persona resolution. |
+| `default_save_route` | Optional | `string` or `null` | Where a save goes when the person names no place, in the form of `Plans/Contracts_V0.md#CV-3202`. `null` or absent means the Persona says nothing and the next step of CV-3202 decides. |
 | `enabled` | Optional | `boolean` | Default `true`. Only a bundled first-party specialty Persona may be `false` (disabled). Protected core built-ins are always enabled; user-created and imported Personas are deleted, not disabled. Changed only by the `cmd.persona.update` operations `set_enabled` and `restore_shipped_default` (§4.1 item 5, DL-2602); `edit` never changes it. This is the library-wide state; hiding a bundled specialty in one Project is the Project switch `personas.library.disabled-bundled`, not this field (§4.1 item 5). |
 
 MD2 NEITHER (Jared, 2026-11-12): Personas carry no model, provider preference, preset or thinking depth. Old `default_platform`, `default_model`, `default_variant` and `reasoning_effort` are compatibility-read only. Preserve source bytes for inspection/export, display the retirement and omit the fields from new/imported owner writes; they never affect resolution or silently migrate into shared defaults. Set a lasting model/depth in Settings > Models or choose it for a run. Cost caps and supported answer controls retain their existing meaning.
@@ -219,7 +221,7 @@ Agent Config > Personas MUST provide:
 
 1. **Library view:** Table of all resolved Personas grouped by protected core, bundled specialty, project-local, global, imported seed, disabled, and advanced/internal where applicable. Columns: Name, ID, Scope, Chat selectable, Child/subagent eligible, Tags, Description (truncated), Readiness, and Source. Sorted alphabetically by display name inside each group; project-local entries sort before global when IDs match.
 
-2. **Create:** "New Persona" opens an editor form with fields for `id`, `name`, `description`, `default_mode` (dropdown), `default_permissions_profile` (dropdown or null), `temperature`, `top_p`, `talkativeness`, `default_skill_refs` (multi-select from skill registry), `preferred_tools`, `discouraged_tools`, `tool_usage_guidance`, `aliases`, `tags` (tag input), and a Markdown body editor. Home selector: Project or Your library; No project offers Your library only. Computer installation/mirror status is separate, as P-060 specifies. `talkativeness` uses the fixed GUI labels `Talk a lot more`, `Talk more`, `Talk a little more`, `Model default`, `Talk a little less`, and `Talk less`, persisted as the enum values from §3.2. Provider support-state gating for runtime controls is defined in `Plans/Models_System.md#PERSONA-CAPABILITY-MATRIX`; `talkativeness` is Persona-instruction-level behavior and therefore follows normal Persona prompt injection rather than provider runtime-control gating.
+2. **Create:** "New Persona" opens an editor form with fields for `id`, `name`, `description`, `default_mode` (dropdown), `default_permissions_profile` (dropdown or null), `temperature`, `top_p`, `talkativeness`, `default_skill_refs` (multi-select from skill registry), `preferred_tools`, `discouraged_tools`, `tool_usage_guidance`, `aliases`, `tags` (tag input), `default_save_route` (place picker, empty by default), and a Markdown body editor. Home selector: Project or Your library; No project offers Your library only. Computer installation/mirror status is separate, as P-060 specifies. `talkativeness` uses the fixed GUI labels `Talk a lot more`, `Talk more`, `Talk a little more`, `Model default`, `Talk a little less`, and `Talk less`, persisted as the enum values from §3.2. Provider support-state gating for runtime controls is defined in `Plans/Models_System.md#PERSONA-CAPABILITY-MATRIX`; `talkativeness` is Persona-instruction-level behavior and therefore follows normal Persona prompt injection rather than provider runtime-control gating.
 
 3. **Prompt visibility:** Selecting a row shows a prompt preview pane and an effective runtime/control summary. The editor must expose the stored Markdown body and a requested/effective compiled prompt preview when enough runtime context is available. Unsupported or skipped controls are shown as skipped, disabled, or clamped rather than silently accepted.
 
@@ -1083,8 +1085,8 @@ owner_doc: Plans/Personas.md
 canonical_text: >-
   PERSONA.md consists of YAML frontmatter followed by Markdown body; its frontmatter fields are id, name,
   description, default_mode, default_permissions_profile, temperature, top_p, talkativeness,
-  default_skill_refs, disabled_plugins, preferred_tools, discouraged_tools, tool_usage_guidance, tags and
-  aliases, and the field definitions own each one's required, recommended or optional status and its enum
+  default_skill_refs, disabled_plugins, preferred_tools, discouraged_tools, tool_usage_guidance, tags,
+  aliases and default_save_route (CV-3202), and the field definitions own each one's required, recommended or optional status and its enum
   and value meanings. The tags field is a free string list: phase, task, subtask, iteration, cross-phase,
   language, domain and framework are suggested kinds, not a closed enum. DL-474 confirms that Settings
   row personas.library.persona-tags uses the same free tag input and existing Persona-owned storage.
@@ -1100,6 +1102,7 @@ acceptance_criteria:
   - The PERSONA-SCHEMA anchor remains preserved.
   - The YAML frontmatter example remains normative for field names.
   - Field definitions preserve required, recommended, optional, and enum semantics.
+  - A Persona without default_save_route is valid and changes nothing about where a save goes; one with it is read by CV-3202 alone.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -1125,6 +1128,7 @@ preserved_exact_tokens:
   - "default_variant"
   - "talkativeness"
   - "aliases"
+  - "default_save_route"
 negative_constraints:
   - "No additional negative constraints beyond the canonical text."
 preserved_contractrefs:

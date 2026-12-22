@@ -2617,7 +2617,7 @@ canonical_text: 'Guided Tour is an optional Onboarding handoff in exact Assistan
   setting or chat ELI5 command. The predecessor tour_narration_only tag is retired.'
 gui_related: true
 gui_classification_reason: Defines the three-chapter practice flow, real-application interactions, motion, controls, callouts, focus, and exit state.
-depends_on: [PWIZ-021, ACD-431, ACD-484]
+depends_on: [PWIZ-021, ACD-431, ACD-484, SP-251]
 unblocks: []
 acceptance_criteria:
 - The exact chapter order is `chat_teacher`, `workspace`, `planning_wizard`; neither the five-chapter controller nor

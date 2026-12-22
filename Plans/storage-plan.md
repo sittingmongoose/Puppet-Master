@@ -20307,7 +20307,7 @@ canonical_text: >-
   family census and 24 retention policies remain unchanged in membership by this disposition layer.
 gui_related: false
 gui_classification_reason: This PlanUnit governs storage and contract custody rather than presentation.
-depends_on: [SP-222, SSYS-001, PWIZ-021, PWIZ-023, N2-151]
+depends_on: [SP-222, SSYS-001, N2-151]
 unblocks: []
 acceptance_criteria:
   - Every disposition ID is unique and schema-valid, and every row fixes runtime_evidence=false.
@@ -34706,7 +34706,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: The persisted record decides the visible panels, tabs, chat column and what survives an upgrade.
 split_recommended: false
-depends_on: [DL-180, DL-181, DL-186, DL-187, DL-188, SP-245, SP-273, F3-630, F3-635, WS-030, SMPFS-180]
+depends_on: [DL-180, DL-181, DL-186, DL-187, DL-188, SP-245, SP-273, F3-630, F3-635, SMPFS-180]
 unblocks: [SP-332, CV-361]
 acceptance_criteria:
 - home_workspace_layout_v2 is the only family a Home layout write targets; the v1 family and layout:v1 are read only
@@ -34871,7 +34871,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: Decides where each terminal look choice is kept and what survives a move, a reopen and a restore.
 split_recommended: false
-depends_on: [DL-183, DR-068, SSYS-051, SSYS-028, SP-330, SP-222]
+depends_on: [DL-183, DR-068, SSYS-028, SP-330, SP-222]
 unblocks: []
 acceptance_criteria:
 - Sparse appearance levels resolve once with app omitting Project and All terminals targeting Everywhere.
@@ -80315,3 +80315,85 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Goal_Runtime_System.md#GRS-3101, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-317, ContractName:Plans/Decision_Log.md#DL-080
+
+## Whole-plan gap addendum - 2026-12-22
+
+### SP-3204 - Run-To-Repo Lineage Record
+
+```yaml
+plan_unit_id: SP-3204
+unit_type: requirement
+status: accepted
+owner_doc: Plans/storage-plan.md
+canonical_text: >-
+  One run_repo_lineage record for each run and attempt joins what that attempt left outside of Puppet Master. It
+  holds project_id, run_id, attempt_id, node_id, package_id and lane_id where they exist, worktree_id, the refs of
+  repository and branch, the head before and after, and an ordered list of links.
+  A link has a category, the ref of the record or outside object it names, the receipt_ref that proves it, a state,
+  a reason when it is not resolved, and observed_at. The categories are SCM (commits and PR), Actions, publish and
+  Kubernetes with other deploy outputs. The states are resolved, unresolved, not_attempted and removed.
+  The record keeps references only. What a commit, a pipeline run, an image or a rollout is stays with SP-079, the
+  forge, CRAU-012 and their receipts.
+  A link is written when its receipt arrives, and the receipt names the run and the attempt. A receipt without
+  them is joined to no run. Time, branch name and author are never used to guess one.
+  The record says whether the chain is complete or partial. It is complete only when each category that the run
+  attempted is resolved. It is saved in the same transaction as the receipt it joins, so after a restart both are
+  there or neither is.
+  Cleanup of a worktree, a run directory or an artifact turns its link to removed with the time and keeps the
+  identities. The record outlives them and ends with the history of its run. Deleting the project deletes it.
+  Three values shape what is shown and kept: lineage detail level, derived artifact category visibility and retain
+  after cleanup. As long as Settings offers no row for them, the detail level is full, all categories are visible
+  and lineage is retained after cleanup. A lower detail level or a hidden category changes the view and never the
+  record.
+  When a source is switched off or cannot be reached, its links stay as last seen with their observed_at and read
+  unresolved. The rest of the chain stays usable.
+  The family is registered in Plans/storage_value_registry.json with key, schema, retention and redaction before
+  the first record is written. It holds no token, no address with a secret and no file content.
+gui_related: false
+gui_classification_reason: Defines a stored record; OP-051 owns how it is shown.
+split_recommended: false
+depends_on: [FL-021, SP-079, SP-038, SP-251, CRAU-012, C-042, RAP-024]
+unblocks: []
+acceptance_criteria:
+  - "An attempt makes a commit, opens a PR and starts an Actions run: one record with three resolved links in that order, each with its receipt. Wrong: three records nobody has joined."
+  - "The program stops between the push and the saving of its receipt: after the restart neither link nor receipt claims success, and the repair of the receipt adds the link. Wrong: a link without a receipt."
+  - "A push from outside has no run in its receipt: no record names it. Wrong: it is joined to the run that used this branch last."
+  - "The worktree is cleaned up: its link reads removed with the time, and commits and PR are still named. Wrong: the record is deleted with the worktree."
+  - "The forge cannot be reached: the PR reads unresolved with its last seen time, and the commits stay resolved. Wrong: the whole chain is empty."
+  - "A push was attempted and its result is not known: the chain is partial. Wrong: complete."
+  - "A person hides a category and shows it again: the same links are there. Wrong: they were deleted."
+  - "A write before the family is registered is refused. Wrong: an unregistered record is saved."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+risk_class: run_lineage_lost_or_invented
+reasoning_tier: high
+context_scope: run_repo_lineage_record
+implementation_surfaces:
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+node_compile_hint:
+  mode: run_repo_lineage_record
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Plans/feature-list.md#FL-021, section State and commands"
+preserved_exact_tokens:
+  - "SP-3204"
+  - "run_repo_lineage"
+  - "lineage detail level"
+  - "derived artifact category visibility"
+  - "receipt_ref"
+  - "unresolved"
+  - "not_attempted"
+  - "removed"
+negative_constraints:
+  - "Do not hide known lineage because the chain is not complete."
+  - "Do not call a chain complete while an attempted step has no known result."
+owner_hints:
+  - Plans/storage-plan.md
+  - Plans/Orchestrator_Page.md
+  - Plans/Settings_System.md
+```
+
+ContractRef: ContractName:Plans/feature-list.md#FL-021, ContractName:Plans/storage-plan.md#SP-079, ContractName:Plans/storage-plan.md#SP-251, ContractName:Plans/Orchestrator_Page.md#OP-051, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-012, ContractName:Plans/Crosswalk.md#C-042

@@ -8060,3 +8060,78 @@ owner_hints: [Plans/WorktreeGitImprovement.md, Plans/Source_Control_System.md, P
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-2617, ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/Jujutsu_Integration.md#JJI-004, ContractName:Plans/FileSafe.md, ContractName:Plans/Project_Output_Artifacts.md#POA-052, ContractName:Plans/MiscPlan.md#M-062, ContractName:Plans/newtools.md#N2-044, ContractName:Plans/newtools.md#N2-057, ContractName:Plans/newtools.md#N2-067, ContractName:Plans/orchestrator-subagent-integration.md#OSI-034, ContractName:Plans/Forge_Integrations.md#FGI-004
+
+## Whole-plan gap addendum - 2026-12-22
+
+### W-097 - When A Finished Lane Is Kept
+
+```yaml
+plan_unit_id: W-097
+unit_type: requirement
+status: accepted
+owner_doc: Plans/WorktreeGitImprovement.md
+canonical_text: >-
+  When the work in a lane ends, the lane and its worktree go to retained and are not cleaned up as long as one of
+  these four reasons holds.
+  First: the work is finished and its review or its promotion is not decided yet.
+  Second: a weak_integration concern about the lane's package or seam is active or acknowledged.
+  Third: another open concern, or a corroboration that is requested or collecting, names an output of this lane,
+  such as a commit, a file or a receipt.
+  Fourth: a person keeps it. They do that with Lock Worktree (cmd.git.worktree.lock), and it holds until they
+  unlock it.
+  The reasons of PS-054 and M-076 hold beside these four, such as an active run, a needed safe point or an open
+  conflict.
+  A retained lane shows every reason that holds, what it waits for and who has to act, with a way to that review,
+  promotion, concern or corroboration.
+  When the last reason ends, the lane becomes cleanup_eligible. That deletes nothing: archiving and removing stay
+  their own steps with their own preview (M-077, W-069).
+  Age is no reason to clean up a retained lane. When a reason cannot be read, the lane stays retained and says
+  which one could not be read.
+  A cleanup checks the reasons again right before it removes something. A reason that came up since then stops it
+  for that lane, and the other lanes of the same cleanup go on.
+gui_related: true
+gui_classification_reason: The reasons and the way to each of them are shown on the lane and in the cleanup preview.
+split_recommended: false
+depends_on: [DL-026, W-070, W-069, PS-054, M-076, M-077, SP-009, OP-004, CV-315, DP-067, DP-068]
+unblocks: []
+acceptance_criteria:
+  - "The lane is finished and its review is open: retained, with that review named. Wrong: cleanup_eligible because nothing runs."
+  - "The promotion is approved and no other reason holds: cleanup_eligible, and the worktree is still there. Wrong: the approval deletes it."
+  - "A weak integration concern of the seam is acknowledged and not resolved: retained. Wrong: acknowledged counts as done."
+  - "A corroboration about a commit of this lane is collecting: retained until its outcome is there. Wrong: the commit's worktree is gone before the third reviewer has read it."
+  - "A person has locked the worktree, and it is 90 days old: retained. Wrong: an age limit removes it."
+  - "Two reasons hold and one ends: retained with the other one. Wrong: cleanup_eligible after the first."
+  - "The list of concerns cannot be read: retained, and the lane says so. Wrong: no concern found, so it is cleaned."
+  - "A concern is recorded between the preview and the removal: this lane is left out and the answer names it. Wrong: the old preview decides."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+risk_class: lane_cleaned_before_its_work_is_judged
+reasoning_tier: high
+context_scope: lane_cleanup_retained_reasons
+implementation_surfaces:
+  - Plans/WorktreeGitImprovement.md
+  - Plans/Orchestrator_Page.md
+node_compile_hint:
+  mode: lane_cleanup_retained_reasons
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/Decision_Log.md#DL-026
+  - "Plans/Decision_Log.md DL-019: Identity migration, help clusters, and retained cleanup (entry text)"
+preserved_exact_tokens:
+  - "W-097"
+  - "retained"
+  - "cleanup_eligible"
+  - "weak_integration"
+  - "cmd.git.worktree.lock"
+negative_constraints:
+  - "Lane cleanup must not be immediate when retained conditions are active."
+  - "Do not treat the end of retained as permission to remove."
+owner_hints:
+  - Plans/WorktreeGitImprovement.md
+  - Plans/Orchestrator_Page.md
+  - Plans/Run_Graph_View.md
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-026, ContractName:Plans/WorktreeGitImprovement.md#W-070, ContractName:Plans/Permissions_System.md#PS-054, ContractName:Plans/MiscPlan.md#M-077, ContractName:Plans/Contracts_V0.md#CV-315, ContractName:Plans/Decision_Policy.md#DP-067

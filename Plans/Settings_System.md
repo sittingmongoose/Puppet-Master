@@ -1596,7 +1596,6 @@ gui_classification_reason: Defines user-visible Settings, Computer, panel or wor
 depends_on:
 - SSYS-002
 - SSYS-004
-- MA-073
 unblocks: []
 acceptance_criteria:
 - Review covers every live inventory row plus admitted additions; all unoffered levels have one closed reason.
@@ -4399,8 +4398,8 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Governs Settings controls drawn on the Usage page and other named surfaces, their commits, their disabled states and their way back to Settings.
 split_recommended: false
-depends_on: [SSYS-009, SSYS-018, SSYS-019, SSYS-040, SSYS-043]
-unblocks: [MA-073]
+depends_on: [SSYS-009, SSYS-018, SSYS-019, SSYS-040, SSYS-043, MA-073]
+unblocks: []
 acceptance_criteria:
 - Only the surfaces and row ids an owner unit names host Settings controls; the Usage Accounts room hosts exactly
   ai.accounts.multi-account-switching and ai.accounts.hard-switch-level at scope provider, one pair per provider
@@ -4905,8 +4904,8 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Each row is a visible Settings > Terminal control whose change shows at once in every terminal.
 split_recommended: false
-depends_on: [DL-181, DL-182, DL-183, DL-187, DR-068, SSYS-002, SSYS-009, SSYS-028, SSYS-040, SSYS-050]
-unblocks: [F3-120, F3-121, F3-642, SP-331]
+depends_on: [DL-181, DL-182, DL-183, DL-187, DR-068, SSYS-002, SSYS-009, SSYS-028, SSYS-040, SSYS-050, SP-331, F3-642, F3-643, F3-644]
+unblocks: [F3-120, F3-121]
 acceptance_criteria:
 - Every field of F3-642 has exactly one inventory row, each with the default listed here, the reviewed offered
   levels, and no terminal row carries a restart badge.

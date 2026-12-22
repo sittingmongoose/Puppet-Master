@@ -36670,7 +36670,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: This unit governs visible compatibility across shell, Home, Dashboard, panels, themes, and motion.
 split_recommended: false
-depends_on: [F3-513, F3-514, F3-516, DL-180, DL-186]
+depends_on: [F3-513, F3-514, F3-516, DL-180, DL-186, F3-523]
 unblocks: [F3-518, ATS-037, ATS-038, ATS-039]
 acceptance_criteria:
   - "Basic, Friendly, Retro, and Glass dark/light variants preserve the recovered font, palette, tab, panel, and inactive-state behavior without changing functional inventory; component-scoped contrast repairs do not mutate global theme tokens, Settings, or protected Chat surfaces."
@@ -36835,7 +36835,7 @@ gui_related: true
 gui_classification_reason: This unit owns the visible K3 layout, PMConcept7 chrome fit, and theme adaptation.
 split_recommended: false
 depends_on: [F3-513, F3-517, SSYS-003, SSYS-016, N2-152, N2-153]
-unblocks: [F3-520, F3-522, F3-523, F3-524]
+unblocks: [F3-520, F3-522, F3-524]
 acceptance_criteria:
   - "Wide-state geometry proves 250/62/168/350/1040 values and preserves the continuous document/index/details/manager structure."
   - "Host-width behavior follows SSYS-003 at 1180, 960, 720, and 320 px without clipped or unreachable content."
@@ -36880,28 +36880,25 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: |-
-  Product Onboarding is a beautiful, calm first impression presented as one bounded modal window over a theme-aware scrim, with the live PMConcept7 application still visibly present behind it; it is never a full-page route or a replacement application surface. The modal consumes PWIZ-021's exact eleven-stage main journey welcome -> simple_path -> first_project -> source_control_setup -> server_storage_client -> remote_access_setup -> review_setup_plan -> automatic_preparation -> provider_setup -> free_models_setup -> ready. Choosing the connect-existing path uses the exact bounded six-stage shortcut welcome -> simple_path -> remote_access_setup -> review_setup_plan -> automatic_preparation -> ready and does not fabricate empty first_project, source_control_setup, server_storage_client, provider_setup, or free_models_setup stages. Explicit Project Later follows PWIZ-037: set up paid-first AI and Free Models on the named Computer in application scope, then enter No project, without a placeholder Project or Settings copy. The bounded ten-theme choice appears at welcome before Project/infrastructure choices. It offers five ordered families, including NieR Light/Dark with Adjust NieR opening the same editor (F3-598); no independent checkbox remains (Q22). Before first paint in a claimed context, onboarding reads the saved Settings resolution for that exact Client/Computer and any real Project through SSYS-010/059/065, including the atomic general.visual.theme/general.visual.theme-mode pair, sound and effective Reduce motion with the OS preference. A valid saved look is preselected without a Basic Dark flash, even when no Project exists. Basic Dark is used only when no applicable saved look exists or as the ephemeral pre-claim fallback; opening onboarding never changes stored values. Run Onboarding Again (from Settings or the Home menu) retains the look then shown, NieR Mode included, preselected, without switching look as the window opens (DL-153 as qualified by DL-286). The window's hero moments take five styles, one per look family (F3-600). A persistent Look menu (`Change the look`), carrying the same five-family choices, one Light/Dark/Auto mode control that retains a prior Auto selection and follows system appearance live, and NieR Adjust button, and a sound control remain reachable in the onboarding header on every stage beyond welcome. The five families retain ten resolved Light/Dark appearances. Look selections preview presentation without dispatching owner work. Look and sound changes use SSYS-059/065’s classified target and exact writer. Claimed app scope may persist at an offered Everywhere/Computer/Device level without a Project; pre-claim preview is ephemeral. Project writes still require the real committed or connected Project. The ten-theme choice, Look menu and NieR Adjust editor use the existing typed local `ui.onboarding.choose_look` presentation and the Settings-owned classified binding; a durable choice calls the same Settings transaction, never cmd.theme.* or a private finish/close writer. Pre-claim preview remains ephemeral. The sound control consumes the Settings-owned `general.interaction.sound-effects` effective pref (or its bundled factory fallback while no applicable explicit level exists), stays keyboard-reachable with an explicit sound-off state, and audio is never the sole status signal; onboarding's cues are the onboarding and Guided Tour cue category of F3-599. In user language, the main journey welcomes the person, chooses whether to begin here or connect to an existing Puppet Master, drafts how to create or open their first project, chooses its safe version history, chooses the computer and storage places that will do and hold the work, offers private access, reviews the complete setup plan, prepares only the approved choices, and commits the approved Project once, offers paid-provider setup and then Free Models, and finishes in a concise Ready state. First Project choices persist a bounded uncreated draft, including a fresh-settings default or explicit Settings-owned copy preview. Before commit, only owner-authorized read-only preflight and just-in-time authentication necessary for the selected source are allowed by PWIZ-021; broad provider setup, enrollment, Connected Server pairing/trust, restore, repository creation or binding, filesystem writes, and Project creation are not. The sole pre-Review pairing exception is PWIZ-029's individually consented Server-owned selected-source access to a chosen folder, backup, or network storage on another Puppet Master: `cmd.client.pair.start` approval, code, or QR on the verified identity, recorded as `puppet_master` transport with a non-secret device-and-path reference and bound `source_access_authorization_refs`, limited to read-only browsing and validation of the chosen folder or backup under the current draft/session revision, hash, and expiry. The paired device stays a Source Location, backup source, or storage location and never becomes the Connected Server. Source sign-in uses the protected MACS-005 first-time variant when no verified account exists; it never invents a Project/account/repository identifier. Confirm and prepare validates the exact current draft/hash and PJCT-007 commit binding; Automatic Preparation observes the Project owner's one commit chain and any Settings-owned post-commit rebind/apply results. When a remote repository was created and a later step fails, Automatic Preparation keeps observing the same owner operation and shows the retained Project recovery with the three owner-routed choices Continue Setup, Open Repository, and Delete Repository; each choice stays disabled with its exact owner reason until its Project or Forge gates hold, an unknown remote effect offers reconciliation only, and no setup commit binding or provider phase advances until the listed persisted Project exists. Paid providers then use the actual committed Project, followed by Free Models after paid readiness or explicit Skip. Each screen has one clear decision, one dominant primary action, short human copy, automatic detection, safe defaults, and calm progressive disclosure. DL-259 H2/FF-20: the First Project decision shows three aligned, keyboard-reachable groups — New, Existing and Restore. Selecting Existing opens its local/online/device choices in the joined tray before sibling alternatives. The four semantic intents new/existing_local/existing_online/restore remain available; no unrelated More/Other disclosure hides a source route. Safe History is the beginner-facing local version timeline: Git and Jujutsu are equal available local history choices with no account; a fresh form may start with Git, existing inspected history wins, and submodules/LFS/hooks may explain a Git suggestion, FileSafe adds complementary local recovery points, and GitHub, GitLab, Azure DevOps, Bitbucket, Forgejo or Gitea may hold a separate optional online copy without replacing local history. User-visible copy assumes no coding or IDE knowledge: it uses familiar words and never exposes the internal term `shell`, raw command/route/schema identifiers, owner names, host/environment vocabulary, provider matrices, diagnostics dashboards, network topology, or unexplained source-control jargon. Optional owner-routed branches cover opening an existing or online project, restoring a backup, keeping history locally or using a connected source service, discovering/pairing or manually locating another computer, setting up a work computer, optional service help, and private-access choices; advanced detail remains deferred or disclosed only when needed. Server, Storage, and this Client are three independent placements; local/mounted folders, advanced SSH/SFTP sources, and backup sources remain distinct. Every main stage has a scene-specific, theme-native cinematic composition rather than a generic repeated fade. The five theme families use substantially different illustration systems and directing language--Basic is an exact instructional blueprint, Friendly is an organic storybook workspace, Glass is a layered spatial composition, and Retro is a pixel/terminal sequence--rather than recoloring one shared image or silhouette. The fifth family, NieR, has its own system, including its onboarding preview: NieR ink marionettes in original line art and the NieR window touches of F3-598. The interruptible opening hero assembles the Puppet Master identity in approximately 1.2-1.5 seconds without blocking input; step transitions use 420-560 ms, element choreography uses 60-80 ms stagger, microinteractions use 120-220 ms, and success settles in approximately 700 ms. Reduced Motion preserves hierarchy with immediate state change or a very short opacity settle. Retro uses deliberate stepped, no-scale motion and hard compact reveals; Basic, Friendly, and Glass use material-appropriate easing and paint; NieR uses stepped, glow-free ink motion, and its hero moments, typed text and one-way large exits are F3-598's. Those moments do not hold input. A resumed onboarding repaints the session's stored look_choice, NieR Mode included, with null fields falling back to this unit's start rule (DL-153). Amended 2026-10-17 (DL-228): in every look the application beneath stays still while the window is open: nothing in it animates, takes focus or wakes until both the window and its exit have finished. After O12’s owner-completion and last-block gates hold, Ready’s Enter answers on the click’s frame. The actual destination selected by PWIZ-021/PWIZ-037 is drawn whole beneath the window: the Planning Wizard for its committed Project path, the No project chat for Set up a project later (including Skip AI), or the owner-selected connected destination for connect-existing. The window’s exit is the only move, and the hand-over never passes through Home; no Project workflow is synthesized for Later. F3-598 consumes this rule. The Home options menu row is named Run Onboarding Again everywhere (DL-153, UCC-200); Run setup wizard is its earlier name, and it sits directly below Restore home layout, the former Reset Layout. Amended 2026-10-29 (O1–O12; PM7): F3-663 supersedes the troupe, no-physics/no-loop prohibition and separately drawn spinner. One Pip in distinct family worlds, bounded shared life and solved strings, with implementation technique open under Jared’s O2 A ruling of 2026-10-30, six kits including Retro split, live voice/music through one player. One option-anchored ? opens the shared explanatory note (DL-260). All real routes/errors/203 tips expand beyond the small concept. O12 B (Jared 2026-10-30) amends the former animation-never-gates rule: Creating Continue and Ready wait for owner completion and the last block to land; Reduced Motion settles instantly. Real flow and 14 onboarding actions remain. O11 defers the Tour. O7 (2026-10-29): preserving the settled scene during Details/? permits F3-663’s same-stage choice preview, note-directed Pip and typed answer/idea cue; no choice commit or entrance replay. The older settled-scene acceptance is read with this specific interaction. O6, Jared 2026-10-30: hovering a look tile changes neither the theme nor sound. Click or keyboard activation requests ui.onboarding.choose_look; this keeps the existing ephemeral/current-Project persistence boundary. Amended Q22, Jared 2026-10-30 (DL-257): the fifth NieR family supersedes independent-override wording; SSYS-043 owns migration and retained Adjust controls. Q22 visible copy is Adjust NieR, or Adjust NieR… in the title-bar menu (foundations source confirmation 1030182542-5544). The earlier label Adjust NieR look is retained as historical source text only. QA round 2, Jared 2026-10-30; DL-258; GUI 7d586bad18: Q6/Q7: point to the actual backup before asking to unlock it. A Recovery Kit is an untrusted locator plus protected recovery credential, not a storage place, backup payload, NAS password or cloud sign-in. Offer the Kit first, then the explicit no-Kit path to a folder, another device/NAS, or a cloud service. Continue waits for the selected file/folder/device/account and required fields. Validate the locator/trust and reach/authenticate the selected place through its existing owner. An accepted Kit may unlock that backup, but cannot bypass storage authentication. Show Unlock the backup only for a still-locked backup without an accepted unlock; name its selected place. Select a copy, coverage and preview only afterwards. Repointing invalidates the former unlock and snapshot selection. Owner recovery prerequisites, approval, protected secret handling and actual restore/Project commit boundaries remain mandatory; only a verified Backup owner result proves unlock or restore. Q7/H2/H8: a selected choice’s follow-up belongs immediately in a tray joined to that card, before sibling alternatives. One shared joined-choice component owns the join, indentation and line from the parent mark across all twelve affected screens (DL-258; source mechanics stay lineage under DL-260). The parent opens into the tray in every look, with matching edges, no gap or overlapping lower corner/ring; narrow layouts put the parent question note first inside the tray. Arrow keys stay in their own choice list, and the option, its radio and question control never overlap. Apply to backup places/Kit, existing-work origins, work computer checks, sign-up links, Settings copy, remote route and proxy-configuration choices (certificate choices removed by CERT-1 / srv C1), online service kind/address, device notes and connection routes. Naming and Review display the same selected mounted/network source, rather than an empty local-location field. Q3/Q8/Q9: question controls answer pointer hover and keyboard focus in the current look. Remove duplicate explanation-only disclosures (What is a Server?, the Connect proxy explanation, and What does Puppet Master read? on Choose a key); put their information in the shared option tips. Keep functional sections: More about keeping versions contains FileSafe, Which proxy contains the Caddy/NGINX/Traefik selector; identity fingerprints and Creating/restore receipts are data and remain. H3: SMB sign-in uses the operating system’s shared-folder keychain; Puppet Master stores no password. The SSH add-key password remains a separate one-use protected flow; never reuse its never-saved hint for SMB. H5: the onboarding owner holds one original inert-state basis for the entire open lifetime. Replacing an already-open screen acquires only newly encountered background nodes; it never re-snapshots nodes already held by that modal as originally inert. Every close/finish/skip path removes only the modal’s own holds, preserves pre-existing inert nodes and restores focus/input. Q1/Q2: onboarding sound defaults on under general.interaction.sound-effects, through the existing one player and trusted-gesture gate. Until the Settings owner supplies the applicable sound preference, retain the factory-on or current effective choice rather than muting on every refresh. An explicit readable Project value wins when it binds; a genuinely refused bound write remains refused. An unavailable Settings projection never fabricates a saved value or authorizes a write. QA2 follow-up N1, integration 6609384fd0; DL-258: A reached backup place is bound to the selected service or device, not a reusable signed-in/ready boolean. Choosing another source, service, device, Kit or folder invalidates its old reach proof, protected access fields, unlock, copy selection and completed bucket check. A late sign-in/check result stays bound to the service/device it authenticated and cannot advance a different current choice. A protected SSH key passphrase unlock belongs to that exact selected key; changing keys requires that key’s own owner-proven access and never inherits another key’s unlock. The Remote Link endpoint belongs only to the Remote Link route; choosing Only at home/local-or-VPN, Tailscale or another route clears it from the reviewed draft. No stale endpoint enters an unrelated route. DL-259, Jared 2026-10-31: D1 A: the online-service step creates or selects a code repository; onboarding does not publish a website, GitHub Pages, GitLab Pages or another site. Local-only Project choices remain valid. D2 A: explicit always-on Server setup on this computer, manual private HTTPS, a self-hosted Remote Link gateway, rarer SSH key types, China-region AI variants and local AI servers live in Settings, with a clear context-correct pointer from onboarding. The ordinary This computer choice remains the easy local-work default. The wizard says AI accounts available in this setup, not every AI. Existing Settings routes and owners retain the advanced capabilities. D3 A: generated proxy settings support Caddy, NGINX and Traefik, with Caddy the default. Nginx Proxy Manager is existing-only: it can be selected as an existing proxy but never sent to a generation/install/export operation. DL-259 CERT-1 / srv C1, Jared 2026-10-31: onboarding offers Make the settings file or I have one already. The first generates/exports Caddy, NGINX or Traefik configuration for the person to add on their own system before the owner’s DNS, reachability and live-connection checks; Caddy is the default. The second only checks the existing proxy route and live connection, with nothing generated. Set it up for me is removed: Puppet Master does not install or host the proxy. The onboarding draft carries proxy_hosting=generate_only or existing_proxy for this new-Server proxy branch and keeps proxy_tls null; it collects no certificate choice. Generating a file proves neither installation nor consent, identity, secure reachability or a live route. For generation, onboarding proxy_kind is exactly caddy, nginx or traefik and maps to reverse_proxy_configuration.proxy_family. The existing-proxy branch may record nginx_proxy_manager but never emits a generated-configuration record; neither branch silently substitutes a family. D4: confirm provider admission and executable conformance immediately before building Puppet Master. The wizard lists its provider choices without unconfirmed/not-verified badges, warnings or caveats. This scheduling decision does not change per-account authentication, entitlement, health or quota truth: Ready is the shared account owner’s current usable result, not merely signed in. D6 A: the human signs in on the initiating active device while the AI/tool runs on the selected execution host. Official tool sign-ins and private account roots stay with that tool on that host; direct API keys are held by Puppet Master’s secure credential store on that host. Onboarding, Settings, model selection and Usage share stable account/profile/host/environment references, never provider-name booleans or copied secrets. Protected returns are bound to the exact operation, initiating Client/session/generation and execution host. Changing account, host or route invalidates stale validation; another account of the same provider has a distinct identity. D7 B supersedes the former no-per-Client-node restriction. Native Puppet Master apps on Windows, macOS and Linux have their own built-in Tailscale connection and sign in once through the shared protected auth owner, with no separate Tailscale app install. The same signed PM-owned Go tsnet helper is supervised by its owning PM process. A Server keeps one active node per stable server_id; a native Client installation keeps one active node per stable client_id, independent of Projects, windows, tabs, sessions and Server endpoint selection. Owner-qualified configuration, process, IPC, authorization, egress and secure-state references prevent identity/key sharing or duplicate active nodes. Native Client nodes provide bounded Dial/stream access only to verified PM endpoints, not arbitrary proxying or a Server public listener. Server nodes retain the automatic private listener; Funnel remains Server-only, explicit, off by default and unavailable on Headscale. Human approval and reusable connection identity do not grant PM pairing/trust or work permission. A plain browser tab has no embedded Tailscale connection: it needs Remote Link or a private endpoint reachable through the device’s own Tailscale connection. It cannot be enrolled by a browser sign-in. Existing user-managed host Tailscale stays external and unmanaged. D8 A: onboarding has one FileSafe switch, default on, covering command blocklist, write scope, security filter and pre-write safe points together. Individual controls remain in Settings. The switch expresses a requested owner configuration, never approval to bypass a required guard, an absent allowlist/baseline, failed canonical-path resolution, failed initialization or failed safe-point persistence. Mandatory policy and effective guard state win; a refused change stays refused with a clear reason. No failure silently turns a guard off. ELI5: the wizard bar and Guided Tour bar expose the same global general.interaction.mode through the Settings owner, with values ELI5 and Expert, labels Plain English and Expert, and default ELI5. Both bars reflect the same effective state. Every opened onboarding question tip and prose help section has useful Plain English and technical versions, including FileSafe, service differences, storage, remote access and AI/auth choices, assuming no coding experience. Screen copy, control labels, exact fingerprints, paths and receipt data stay single; dual copy is limited to tips/help (DL-126). A mode change updates an open tip without rewriting a chat reply. Existing cmd.settings.transaction.preview/apply owns the preference; ui.guided_tour.toggle_eli5 is a compatibility local adapter to that shared preference, not a tour-only setting or chat ELI5 command. The predecessor tour_narration_only tag is retired. DL-257/Q22 and DL-259 QA2 M4, 2026-10-31: the welcome look chooser gives Basic, Friendly, Glass, Retro and NieR equal choice prominence. Each tile has an accessible family label and reachable question/Adjust controls where applicable. At narrow and short supported sizes the title, all five choices and footer remain readable and reachable without clipping or a hidden extra-family strip; the chooser fits above the footer or scrolls within its bounded content area. Click or keyboard activation selects; silent hover does not select. DL-259 late integration, 2026-10-31: for an unnamed Project using the automatic local destination, Name shows the base destination plus “in a folder with your Project’s name”. The line inserts the selected Computer’s resolved code.execution.projects-folder destination. Its factory value is execution_host_home_relative Projects, expanded against that actual Host’s home (for example ~/Projects on Unix), never a fixed Documents destination or the initiating Client’s home. A placeholder or unselected suggestion never supplies a chosen folder leaf. Typing a name or explicitly choosing a suggestion adds that current draft name; clearing it restores the generic line. The local-location picker’s On this computer card names the base destination. Existing folders and selected network/mounted/remote sources still display their actual resolved location under H8. These are truthful draft previews and create no folder or Project before the reviewed commit. DL-259 late integration, 2026-10-31: pressing the AI phase’s Skip for now immediately acknowledges the skipped choice and brings its concise skipped-state/consequence message into view at the start of that step, rather than leaving the feedback below a long provider list. It does not wait for detection, sign-in or key checks. Optional Free Models remains available and continuation reflects the explicit phase skip. No account becomes Ready from skipping; current paid/free account usability still comes from its owner. This phase skip remains distinct from whole-session Skip. Reduced Motion reveals the feedback in its settled position. DL-259 FO-4, 2026-10-31: onboarding provider rows and connected-account summaries show the category and concise product/account identity without billing explanations, prices, limits or extra-usage pitches. Retain useful category names and exact account/product distinctions; this presentation rule does not alter the provider owner’s charging model, auth surface, account identity or credential custody. DL-259 FO-6, 2026-10-31: a protected field keeps its typed value through redraws of the same screen and field identity, including typing in another field, opening help and changing Plain English/Expert. A blank rendering template alone must not erase it. The action clears the field when it consumes the input; leaving/recreating the screen, changing its service/method/target or explicit cancel/reset clears it too. Keep that input only in the protected entry control until consumption, never in ordinary draft/session persistence, receipts or logs. A filled/masked flag is not a credential or validation proof; submission reads the current protected value and rechecks its existing owner requirements. DL-259 FO-9 final, 2026-10-31: Creating’s checklist and block stack share the accepted owner’s phase/effect projection. When GitHub creation only partly settles, show only verified completed phases as checked or landed blocks; the phase proven to have failed may show failure and unexecuted/unproven phases remain pending. Unexecuted or unproven phases stay pending through an incomplete or unclear result until a later accepted owner result from Continue Setup or Check again proves those effects settled. The checklist, stage block count and stage progress use that same result; a settled phase keeps its block and an unproven phase has no completed block. Refresh alone neither completes a phase nor repeats a settled remote create. Transport completion and animation never prove the later registration, settings or connection steps. The recovery banner/actions, Continue availability and Ready use that same current owner result; O12’s last-block landing condition is additional to owner completion, never a replacement for it. DL-259 FO-10 final, 2026-10-31: on Connect’s route screen, disabled Continue gives an actionable reason for the selected route’s visible input before an unresolved Server-choice reason. Web address and Remote Link use that field’s current missing/invalid-address result; an address typed instead of the found list asks for the address when empty and explains when no Puppet Master answers, with a route back to the list. Say Choose your Puppet Master only while the found-Server choice list is shown. Pip’s feedback conveys the same cause. These screen/status words stay single in Plain English and Expert (DL-126); only tips/help have two versions. Reason priority changes no validation, route identity, readiness, pairing or permission gate and admits no address/Remote Link grammar. DL-271 FO-11, 2026-10-31: where an OpenCode server requires its own HTTP Basic credentials, the Password field asks for that server’s password, not an AI provider’s API key or the person’s Puppet Master sign-in. Its hint states that distinction and identifies credential custody in the OS keychain on the selected execution host, through the existing credential owner. Optional server auth stays optional when the server needs none. Protected entry, secret-free readback and exact host/account binding remain; an API-key-only hint is used only on an actual API-key field. DL-271 FO-12, 2026-10-31: Protect’s missing-access guidance is count-neutral: ask for the access details without claiming a fixed number of fields. The selected Backup destination family, auth method and credential mode determine the actual required fields and validation through their existing owner. Changing the line never omits a required credential, locator, region or temporary-session value and never turns incomplete access into an available Connect action. DL-271 Unlock wording, 2026-10-31: ask for your recovery phrase, rather than six words or another fixed word count. The Recovery Kit is not a six-word format (PWIZ-025/BRS-018); the Backup owner still defines and verifies the real protected recovery material and its exact source/target binding. The wording admits no new phrase format, key derivation, unlock proof or weaker secret-handling rule. DL-271 weak-key eligibility, 2026-10-31: Choose a key may list a DSA or RSA-1024 key as Too weak to use, but it cannot be selected, used as a default, advanced or installed. The refusal reads Older key type — too weak to use. Check this eligibility before an existing authorization, matching prior profile or passphrase/unlock state; those cannot make a weak key usable. A retained weak selection must be replaced by an owner-eligible key before the flow advances. Other keys keep their existing owner checks, identity binding and custody; the shared list never exposes or moves a private half. DL-271 initial request waiting, 2026-10-31: while the current invitation is live and no device request has arrived, Your Server is ready shows No requests yet with Check again. Checking re-reads the current owner run; a real arriving request also updates that view. This neutral state is not an error and invents no candidate, approval or trust. Continue retains its existing Server-ready gates. Keep it distinct from DL-259 FO-7’s answered approval/rejection: a completed request stays answered, and a fresh request requires the existing new-code/new-generation route.
+  This unit owns the window, its stages, look, sound, motion, layout, help and words. F3-741 owns the choices a person makes in it, and F3-742 owns Review, preparation, recovery and Ready.
 
-  DL-272 footage alignment, 2026-11-01: preserve the current Server/Remote Access, source-control and provider owners across the wizard. SRV-004 owns matching Client identity and answered pairing; RAS-014 owns explicit native-Client sign-in before listing and opaque Remote Link output; RAS-005 owns in-step proxy files and actionable route failures. PWIZ-024/FGI-011/015 own retained name refusals, owner-correct privacy, true token reach, current service address validation and action-specific Review/Creating/Ready summaries. MA-045/046/047 and Models MS-121/122 own protected provider additions, per-service device expiry and usable-AI readiness. Keep the actual human-readable labels, no sample credentials, concept host, prefill, artificial wait or Studio behavior.
+  Product Onboarding is a beautiful, calm first impression presented as one bounded modal window over a theme-aware scrim, with the live PMConcept7 application still visibly present behind it; it is never a full-page route or a replacement application surface. The modal consumes PWIZ-021's exact eleven-stage main journey welcome -> simple_path -> first_project -> source_control_setup -> server_storage_client -> remote_access_setup -> review_setup_plan -> automatic_preparation -> provider_setup -> free_models_setup -> ready. Choosing the connect-existing path uses the exact bounded six-stage shortcut welcome -> simple_path -> remote_access_setup -> review_setup_plan -> automatic_preparation -> ready and does not fabricate empty first_project, source_control_setup, server_storage_client, provider_setup, or free_models_setup stages. Explicit Project Later follows PWIZ-037: set up paid-first AI and Free Models on the named Computer in application scope, then enter No project, without a placeholder Project or Settings copy. The bounded ten-theme choice appears at welcome before Project/infrastructure choices. It offers five ordered families, including NieR Light/Dark with Adjust NieR opening the same editor (F3-598); no independent checkbox remains (Q22). Before first paint in a claimed context, onboarding reads the saved Settings resolution for that exact Client/Computer and any real Project through SSYS-010/059/065, including the atomic general.visual.theme/general.visual.theme-mode pair, sound and effective Reduce motion with the OS preference. A valid saved look is preselected without a Basic Dark flash, even when no Project exists. Basic Dark is used only when no applicable saved look exists or as the ephemeral pre-claim fallback; opening onboarding never changes stored values. Run Onboarding Again (from Settings or the Home menu) retains the look then shown, NieR Mode included, preselected, without switching look as the window opens (DL-153 as qualified by DL-286). The window's hero moments take five styles, one per look family (F3-600). A persistent Look menu (`Change the look`), carrying the same five-family choices, one Light/Dark/Auto mode control that retains a prior Auto selection and follows system appearance live, and NieR Adjust button, and a sound control remain reachable in the onboarding header on every stage beyond welcome. The five families retain ten resolved Light/Dark appearances. Look selections preview presentation without dispatching owner work. Look and sound changes use SSYS-059/065’s classified target and exact writer. Claimed app scope may persist at an offered Everywhere/Computer/Device level without a Project; pre-claim preview is ephemeral. Project writes still require the real committed or connected Project. The ten-theme choice, Look menu and NieR Adjust editor use the existing typed local `ui.onboarding.choose_look` presentation and the Settings-owned classified binding; a durable choice calls the same Settings transaction, never cmd.theme.* or a private finish/close writer. Pre-claim preview remains ephemeral. The sound control consumes the Settings-owned `general.interaction.sound-effects` effective pref (or its bundled factory fallback while no applicable explicit level exists), stays keyboard-reachable with an explicit sound-off state, and audio is never the sole status signal; onboarding's cues are the onboarding and Guided Tour cue category of F3-599. In user language, the main journey welcomes the person, chooses whether to begin here or connect to an existing Puppet Master, drafts how to create or open their first project, chooses its safe version history, chooses the computer and storage places that will do and hold the work, offers private access, reviews the complete setup plan, prepares only the approved choices, and commits the approved Project once, offers paid-provider setup and then Free Models, and finishes in a concise Ready state. Each screen has one clear decision, one dominant primary action, short human copy, automatic detection, safe defaults, and calm progressive disclosure. User-visible copy assumes no coding or IDE knowledge: it uses familiar words and never exposes the internal term `shell`, raw command/route/schema identifiers, owner names, host/environment vocabulary, provider matrices, diagnostics dashboards, network topology, or unexplained source-control jargon.
 
-  DL-272 FO-16/FO-18/FO-19, 2026-11-01: PWIZ-022 owns choice-scoped refusal feedback and full readable detail values. MS-122’s no-AI Almost ready state suppresses all family celebrations before their Ready moment, including NieR. F3-663 consumes these rules with unchanged choice, identity and Creating gates.
+  Every main stage has a scene-specific, theme-native cinematic composition rather than a generic repeated fade. The five theme families use substantially different illustration systems and directing language--Basic is an exact instructional blueprint, Friendly is an organic storybook workspace, Glass is a layered spatial composition, and Retro is a pixel/terminal sequence--rather than recoloring one shared image or silhouette. The fifth family, NieR, has its own system, including its onboarding preview: NieR ink marionettes in original line art and the NieR window touches of F3-598. The interruptible opening hero assembles the Puppet Master identity in approximately 1.2-1.5 seconds without blocking input; step transitions use 420-560 ms, element choreography uses 60-80 ms stagger, microinteractions use 120-220 ms, and success settles in approximately 700 ms. Reduced Motion preserves hierarchy with immediate state change or a very short opacity settle. Retro uses deliberate stepped, no-scale motion and hard compact reveals; Basic, Friendly, and Glass use material-appropriate easing and paint; NieR uses stepped, glow-free ink motion, and its hero moments, typed text and one-way large exits are F3-598's. Those moments do not hold input. A resumed onboarding repaints the session's stored look_choice, NieR Mode included, with null fields falling back to this unit's start rule (DL-153). Amended 2026-10-17 (DL-228): in every look the application beneath stays still while the window is open: nothing in it animates, takes focus or wakes until both the window and its exit have finished.
 
-  DL-273, Jared 2026-11-01: Consume the Forge owner’s narrowed provider admission. Forgejo and Gitea are self-managed only; Cursor Origin source control and its native/mirror profiles and inspector are retired. Cursor AI is unchanged. generic_git and generic_host remain transport-only, never aliases that restore retired provider, review, CI, auth or mirror authority.
-  DL-273, Jared 2026-11-01: Saved onboarding selections follow PWIZ-024 retirement invalidation on entry and resume. The wizard returns to explicit admitted service/address/account selection and never presents the retired selection or its authorization and Review as current.
-  DL-273, Jared 2026-11-01: Source Control service controls and their activation consume the same current admission rule from PWIZ-024. A restored card choice cannot expose an eligible service action or open sign-in merely because the main online-service draft is unpicked; the person must select an admitted choice again.
-  FO-22, 2026-11-02: The visible step and typed Back control consume PWIZ-021’s current-answer navigation and PWIZ-024’s source-step entry/resume rules. Abandoned steps do not reappear through Back or subsequent Continue; fresh Review and a resumed service chooser keep their valid Back destination. Missing service identity is shown as a choice to make, never as an empty service name, raw enum or unresolved placeholder. F3-669/PWIZ-037 consume the same reviewed setup draft for New Project; all six entry ways, inspected full paths and retained spaces, Settings-only JJ object format, typed Starters and Standard backup are owner-driven. Your usual settings follows the resolved Everywhere ladder without copying; detached copies from Saved setups or source Projects remain separate owner-driven choices. Only Planning Wizard, PRD Builder and Orchestrator retain the no-project workflow gate; Goals/Crew/Plan/Deep Plan/scheduled tasks remain available. This supersedes only earlier Later/provider-deferred and universal no-Project Settings wording; current-answer FO-22 Back/Edit/Review, current DL-273 admission, all protected-auth/Recovery Kit gates, quiet Almost ready and O12 phases remain.
+  The Home options menu row is named Run Onboarding Again everywhere (DL-153, UCC-200); Run setup wizard is its earlier name, and it sits directly below Restore home layout, the former Reset Layout. Amended 2026-10-29 (O1–O12; PM7): F3-663 supersedes the troupe, no-physics/no-loop prohibition and separately drawn spinner. One Pip in distinct family worlds, bounded shared life and solved strings, with implementation technique open under Jared’s O2 A ruling of 2026-10-30, six kits including Retro split, live voice/music through one player. One option-anchored ? opens the shared explanatory note (DL-260). All real routes/errors/203 tips expand beyond the small concept. Real flow and 14 onboarding actions remain. O11 defers the Tour. O7 (2026-10-29): preserving the settled scene during Details/? permits F3-663’s same-stage choice preview, note-directed Pip and typed answer/idea cue; no choice commit or entrance replay. The older settled-scene acceptance is read with this specific interaction. O6, Jared 2026-10-30: hovering a look tile changes neither the theme nor sound. Click or keyboard activation requests ui.onboarding.choose_look; this keeps the existing ephemeral/current-Project persistence boundary. Amended Q22, Jared 2026-10-30 (DL-257): the fifth NieR family supersedes independent-override wording; SSYS-043 owns migration and retained Adjust controls. Q22 visible copy is Adjust NieR, or Adjust NieR… in the title-bar menu (foundations source confirmation 1030182542-5544). The earlier label Adjust NieR look is retained as historical source text only.
+
+  QA round 2 (Jared 2026-10-30, DL-258) decides the next rules, up to the unavailable Settings projection. Q3/Q8/Q9: question controls answer pointer hover and keyboard focus in the current look. Remove duplicate explanation-only disclosures (What is a Server?, the Connect proxy explanation, and What does Puppet Master read? on Choose a key); put their information in the shared option tips. Keep functional sections: More about keeping versions contains FileSafe, Which proxy contains the Caddy/NGINX/Traefik selector; identity fingerprints and Creating/restore receipts are data and remain. H5: the onboarding owner holds one original inert-state basis for the entire open lifetime. Replacing an already-open screen acquires only newly encountered background nodes; it never re-snapshots nodes already held by that modal as originally inert. Every close/finish/skip path removes only the modal’s own holds, preserves pre-existing inert nodes and restores focus/input. Q1/Q2: onboarding sound defaults on under general.interaction.sound-effects, through the existing one player and trusted-gesture gate. Until the Settings owner supplies the applicable sound preference, retain the factory-on or current effective choice rather than muting on every refresh. An explicit readable Project value wins when it binds; a genuinely refused bound write remains refused. An unavailable Settings projection never fabricates a saved value or authorizes a write.
+
+  DL-259 (Jared 2026-10-31) decides the next rules on words and modes. ELI5: the wizard bar and Guided Tour bar expose the same global general.interaction.mode through the Settings owner, with values ELI5 and Expert, labels Plain English and Expert, and default ELI5. Both bars reflect the same effective state. Every opened onboarding question tip and prose help section has useful Plain English and technical versions, including FileSafe, service differences, storage, remote access and AI/auth choices, assuming no coding experience. Screen copy, control labels, exact fingerprints, paths and receipt data stay single; dual copy is limited to tips/help (DL-126). A mode change updates an open tip without rewriting a chat reply. Existing cmd.settings.transaction.preview/apply owns the preference; ui.guided_tour.toggle_eli5 is a compatibility local adapter to that shared preference, not a tour-only setting or chat ELI5 command. The predecessor tour_narration_only tag is retired.
+
+  DL-257/Q22 and DL-259 QA2 M4, 2026-10-31: the welcome look chooser gives Basic, Friendly, Glass, Retro and NieR equal choice prominence. Each tile has an accessible family label and reachable question/Adjust controls where applicable. At narrow and short supported sizes the title, all five choices and footer remain readable and reachable without clipping or a hidden extra-family strip; the chooser fits above the footer or scrolls within its bounded content area. Click or keyboard activation selects; silent hover does not select.
 gui_related: true
 gui_classification_reason: This unit owns Onboarding's visible composition, copy density, hierarchy, and cinematic motion.
 split_recommended: false
 depends_on:
 - F3-519
 - PWIZ-021
-- PWIZ-022
-- PWIZ-024
-- PWIZ-029
-- RAS-014
-- SCS-012
-- FGI-011
 - DL-180
 unblocks:
 - F3-521
@@ -36909,8 +36906,6 @@ unblocks:
 - F3-598
 - F3-599
 acceptance_criteria:
-- After owner completion and the last block landing, Ready draws the actual committed-Project, No project Later
-  or connected destination beneath the exiting window; Later never launches a Project-only workflow.
 - Onboarding is a bounded, centered modal window over the visibly preserved live application at every desktop width;
   narrow and short windows retain an explicit outer margin and modal chrome rather than becoming a full-page route.
 - The scrim blocks interaction with the application while the modal is active, including body-level surfaces mounted
@@ -36925,9 +36920,6 @@ acceptance_criteria:
 - Choosing connect-existing follows exactly welcome, simple_path, remote_access_setup, review_setup_plan, automatic_preparation,
   ready; it skips first_project, source_control_setup, and server_storage_client instead of mounting blank or inapplicable
   stages, while Back follows the same bounded shortcut in reverse.
-- The connect-existing choice is composed as a first-class peer in simple_path, not a tacked-on admonition box; entering
-  it lands on the route chooser, never on a premature Review summary or a redundant Use nearby devices/Find one I already
-  use pre-step.
 - The bounded look choice appears at welcome before Project/infrastructure choices. It offers five ordered families
   (Basic, Friendly, Glass, Retro and NieR) plus one Light/Dark/Auto control, the same single scheme control as SSYS-010
   (DL-301, DL-349). Auto follows the system appearance live, including changes while onboarding is open. A prior Auto
@@ -36955,6 +36947,197 @@ acceptance_criteria:
   the menu closes on Escape with focus returned to its button, and theme changes settle without blocking input; the sound
   button is a real keyboard-focusable control exposing its on/off state, and missing-audio handling follows the existing
   sound-control rule (hidden or labelled, never silent failure).
+- The Home dropdown beside the theme selector contains exactly one Run Onboarding Again item (formerly `Run setup wizard`)
+  directly below Restore home layout (formerly `Reset Layout`; amended 2026-10-09, DL-180, F3-502; amended 2026-10-17,
+  DL-228, the one label); it invokes typed local action `ui.onboarding.start` with source surface `home_menu`, reopens
+  the same modal at Welcome, and does not create a second onboarding state machine or domain command.
+- Every visible sentence and disabled reason is understandable to a person who has never coded or used an IDE; `shell`,
+  internal owner names, command IDs, schema IDs, route IDs, and unexplained implementation vocabulary never appear as
+  product copy.
+- 'Help uses one anchored explainer surface at a time: activating a typed SVG `?` opens a plain-language explanation
+  attached to that exact option, replaces or closes any prior explanation, and never expands empty peer sections. The
+  visible shared explainer is the control''s actual `aria-controls` target and its active `aria-describedby` target;
+  obsolete hidden per-card copies are absent. Primary and secondary card actions have visibly button-shaped treatment,
+  consistent alignment and spacing, and recommended versus alternate choices differ through hierarchy, shape, iconography,
+  and state rather than copy alone.'
+- All stages use one consistent grid, selection state, action hierarchy, explainer grammar, spacing rhythm, and in-flow
+  footer model; specialized fields may vary by route, but controls do not change alignment or interaction rules from
+  one setup screen to the next.
+- Same-stage Details, `?`, and progressive-disclosure updates preserve the settled cinematic scene instead of replaying
+  its entrance; forward/back stage changes use a non-overlapping directional handoff so outgoing and incoming headings
+  never ghost through one another.
+- Modal controls use the typed `ui.onboarding.*` local-action vocabulary and owner branches route only to already-canonical
+  domain commands; no `cmd.onboarding.*` family or Final-GUI-owned mutation path is introduced.
+- 'The authored browser concept labels its persistence, projections, owner previews, receipts, readiness, and native
+  binding truthfully: browser choreography is concept simulation only, production owner work/readiness remain false or
+  unavailable, and no production or native Slint result is fabricated.'
+- Cards, buttons, focus rings, hover elevation, explainer surfaces, headings, summaries, and consequence text remain
+  fully inside their clip/viewport bounds; no hover edge or sentence is cut off. Decorative yellow reminders, duplicate
+  Apply Setup panels, sticky blue confirmation boxes, and left-edge color-rail callouts are absent.
+- Every stage has a distinct visual scene and meaningful continuity of focus; the five theme families, and the selected
+  NieR family (rendered with Basic CSS), use different directing systems rather than paint-only variants, all motion
+  uses Slint-portable opacity, translation, scale, clipping/masking, vector shapes, and theme tokens, and essential storytelling
+  does not require browser-only effects.
+- First paint in a claimed context uses that exact context’s saved Settings look pair, sound and effective Reduce motion with the OS preference, including with no Project. Basic Dark is only absent-value or ephemeral pre-claim fallback; opening does not write stored values. Run Onboarding Again retains the current resolved look, NieR Mode included (DL-286 qualifying DL-153).
+- The wake at the window's opening, the act card at a chapter's end and the curtain call at Ready take five styles, one
+  per look family, as F3-600 sets out.
+- 'ELI5: the wizard bar and Guided Tour bar expose the same global general.interaction.mode through the Settings owner, with values ELI5 and Expert, labels Plain English and Expert, and default ELI5. Both bars reflect the same effective state. Every opened onboarding question tip and prose help section has useful Plain English and technical versions, including FileSafe, service differences, storage, remote access and AI/auth choices, assuming no coding experience. Screen copy, control labels, exact fingerprints, paths and receipt data stay single; dual copy is limited to tips/help (DL-126). A mode change updates an open tip without rewriting a chat reply. Existing cmd.settings.transaction.preview/apply owns the preference; ui.guided_tour.toggle_eli5 is a compatibility local adapter to that shared preference, not a tour-only setting or chat ELI5 command. The predecessor tour_narration_only tag is retired.'
+- 'DL-257/Q22 and DL-259 QA2 M4, 2026-10-31: the welcome look chooser gives Basic, Friendly, Glass, Retro and NieR equal
+  choice prominence. Each tile has an accessible family label and reachable question/Adjust controls where applicable.
+  At narrow and short supported sizes the title, all five choices and footer remain readable and reachable without clipping
+  or a hidden extra-family strip; the chooser fits above the footer or scrolls within its bounded content area. Click
+  or keyboard activation selects; silent hover does not select.'
+validation_surfaces:
+- Plans/final_gui_interaction_contracts.schema.json
+- Plans/final_gui_interaction_contract_fixtures.json
+- Plans/product_onboarding_contracts.schema.json
+- Plans/product_onboarding_contract_fixtures.json
+- future verify F3-520's onboarding presentation, owner-bound actions, ephemeral pre-Project look choices, return routes, interruption/reversal, accessibility and short-window behavior.
+- future ten-theme, Reduced Motion, interruption, reversal, and short-window film review
+risk_class: onboarding_overload_or_motion_blocking
+reasoning_tier: high
+context_scope: product_onboarding_cinematic_presentation
+implementation_surfaces:
+- Plans/FinalGUISpec.md
+- future native Slint Product Onboarding components
+node_compile_hint:
+  mode: onboarding_cinematic_presentation_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- Plans/Planning_Wizard.md#PWIZ-021
+- Plans/final_gui_interaction_contracts.schema.json
+- Plans/final_gui_interaction_contract_fixtures.json
+- Plans/product_onboarding_contracts.schema.json
+- Plans/product_onboarding_contract_fixtures.json
+- Concepts/pm7-tools/onboarding_cinematic_source.py
+- Concepts/pm7-tools/home_workspace_source.py
+- Concepts/pm7-tools/home_workspace_refresh_source.py
+- /mnt/Cursor/share/puppet-master/2026-10-29-pm7-build-decisions/README.md — Jared's answers (2026-10-30)
+- /mnt/Cursor/share/puppet-master/2026-10-29-pm7-build/lanes/found/REPORT.md — QA2 review M2/m4 five equal look
+  choices; grid geometry is source evidence only.
+preserved_exact_tokens:
+- "welcome"
+- "simple_path"
+- "first_project"
+- "source_control_setup"
+- "server_storage_client"
+- "remote_access_setup"
+- "review_setup_plan"
+- "automatic_preparation"
+- "connect_existing"
+- "Get Started"
+- "Begin setup"
+- "Run setup wizard"
+- "Reset Layout"
+- "ui.onboarding.start"
+- "home_menu"
+- "1.2-1.5 seconds"
+- "420-560 ms"
+- "60-80 ms"
+- "120-220 ms"
+- "700 ms"
+- "Change the look"
+- "Sound off — click to turn on"
+- "general.visual.theme"
+- "general.visual.theme-mode"
+- "general.interaction.sound-effects"
+- "NieR Mode"
+- "Adjust NieR look"
+negative_constraints:
+- Do not render Product Onboarding as a full-page route or replacement application experience.
+- Do not restore F3-411's four-screen/provider-first choreography.
+- Do not restore the predecessor five-stage simple-path order as the current main journey.
+- Do not restore the superseded seven-stage presentation, insert first_project/source_control_setup/server_storage_client
+  into connect-existing, or bypass review_setup_plan before automatic_preparation.
+- Do not use left-edge accent rails, floating footer actions that cover scrollable content, multiple simultaneously expanded
+  explainers, decorative duplicate warning/confirmation cards, or clipped hover/text treatment.
+- Do not expose `shell`, command/schema/route IDs, owner names, host/environment terminology, or unexplained developer/source-control
+  vocabulary in user-visible onboarding copy.
+- Do not make animation block input or delay navigation except O12 B’s Creating Continue/Ready wait for the last block
+  landing; continuous Pip/world life is allowed only through F3-663’s bounded shared clock, paused hidden/offscreen/during
+  drags, or become required to understand state.
+- Do not add a surface-owned physics loop or require unsupported effects; F3-663’s approved bounded solver/CRT/world
+  effects obey O2 and the supported reduced-motion/capability path. Filter replacements require a look-preserving recorded
+  A/B.
+- Include family nier in the five visible family choices and Look menu, with one Light/Dark/Auto control resolving ten variants (DL-301); commit only through the Settings owner at an
+  explicitly accepted admissible level. A Project own write requires a real Project binding; Later/app writes use
+  admitted app levels and pre-claim/unbound preview stays ephemeral (DL-286).
+- Do not let the Home relaunch item create a second onboarding controller, persistence record, or domain command.
+owner_boundary_notes:
+- Planning Wizard owns Onboarding orchestration and typed session/actions/returns; Project, Source Control, Server, Remote
+  Access, Backup/Restore, provider, and authentication owners retain their domain state and commands; Home owns only
+  the visible relaunch trigger; Final GUI owns visual hierarchy and motion.
+stale_retired_dispositions:
+- 'Amended 2026-10-11 (Jared 2026-10-10 reseal item 2, DL-153): Resumed onboarding repaints the stored session look choice.'
+owner_hints:
+- Plans/FinalGUISpec.md
+- Plans/Planning_Wizard.md
+```
+
+### F3-741 - Onboarding Choices For Source, Place, Access And Providers
+
+```yaml
+plan_unit_id: F3-741
+unit_type: requirement
+status: accepted
+owner_doc: Plans/FinalGUISpec.md
+canonical_text: |-
+  This unit is the part of Product Onboarding (F3-520) in which a person chooses: the first project or a backup, the version history, the computer and the storage place, the access and the AI providers.
+
+  First Project choices persist a bounded uncreated draft, including a fresh-settings default or explicit Settings-owned copy preview. Before commit, only owner-authorized read-only preflight and just-in-time authentication necessary for the selected source are allowed by PWIZ-021; broad provider setup, enrollment, Connected Server pairing/trust, restore, repository creation or binding, filesystem writes, and Project creation are not. The sole pre-Review pairing exception is PWIZ-029's individually consented Server-owned selected-source access to a chosen folder, backup, or network storage on another Puppet Master: `cmd.client.pair.start` approval, code, or QR on the verified identity, recorded as `puppet_master` transport with a non-secret device-and-path reference and bound `source_access_authorization_refs`, limited to read-only browsing and validation of the chosen folder or backup under the current draft/session revision, hash, and expiry. The paired device stays a Source Location, backup source, or storage location and never becomes the Connected Server. Source sign-in uses the protected MACS-005 first-time variant when no verified account exists; it never invents a Project/account/repository identifier. DL-259 H2/FF-20: the First Project decision shows three aligned, keyboard-reachable groups — New, Existing and Restore. Selecting Existing opens its local/online/device choices in the joined tray before sibling alternatives. The four semantic intents new/existing_local/existing_online/restore remain available; no unrelated More/Other disclosure hides a source route. Safe History is the beginner-facing local version timeline: Git and Jujutsu are equal available local history choices with no account; a fresh form may start with Git, existing inspected history wins, and submodules/LFS/hooks may explain a Git suggestion, FileSafe adds complementary local recovery points, and GitHub, GitLab, Azure DevOps, Bitbucket, Forgejo or Gitea may hold a separate optional online copy without replacing local history. Optional owner-routed branches cover opening an existing or online project, restoring a backup, keeping history locally or using a connected source service, discovering/pairing or manually locating another computer, setting up a work computer, optional service help, and private-access choices; advanced detail remains deferred or disclosed only when needed. Server, Storage, and this Client are three independent placements; local/mounted folders, advanced SSH/SFTP sources, and backup sources remain distinct.
+
+  QA round 2, Jared 2026-10-30; DL-258; GUI 7d586bad18: Q6/Q7: point to the actual backup before asking to unlock it. A Recovery Kit is an untrusted locator plus protected recovery credential, not a storage place, backup payload, NAS password or cloud sign-in. Offer the Kit first, then the explicit no-Kit path to a folder, another device/NAS, or a cloud service. Continue waits for the selected file/folder/device/account and required fields. Validate the locator/trust and reach/authenticate the selected place through its existing owner. An accepted Kit may unlock that backup, but cannot bypass storage authentication. Show Unlock the backup only for a still-locked backup without an accepted unlock; name its selected place. Select a copy, coverage and preview only afterwards. Repointing invalidates the former unlock and snapshot selection. Owner recovery prerequisites, approval, protected secret handling and actual restore/Project commit boundaries remain mandatory; only a verified Backup owner result proves unlock or restore. Q7/H2/H8: a selected choice’s follow-up belongs immediately in a tray joined to that card, before sibling alternatives. One shared joined-choice component owns the join, indentation and line from the parent mark across all twelve affected screens (DL-258; source mechanics stay lineage under DL-260). The parent opens into the tray in every look, with matching edges, no gap or overlapping lower corner/ring; narrow layouts put the parent question note first inside the tray. Arrow keys stay in their own choice list, and the option, its radio and question control never overlap. Apply to backup places/Kit, existing-work origins, work computer checks, sign-up links, Settings copy, remote route and proxy-configuration choices (certificate choices removed by CERT-1 / srv C1), online service kind/address, device notes and connection routes. Naming and Review display the same selected mounted/network source, rather than an empty local-location field. H3: SMB sign-in uses the operating system’s shared-folder keychain; Puppet Master stores no password. The SSH add-key password remains a separate one-use protected flow; never reuse its never-saved hint for SMB.
+
+  QA2 follow-up N1, integration 6609384fd0; DL-258: A reached backup place is bound to the selected service or device, not a reusable signed-in/ready boolean. Choosing another source, service, device, Kit or folder invalidates its old reach proof, protected access fields, unlock, copy selection and completed bucket check. A late sign-in/check result stays bound to the service/device it authenticated and cannot advance a different current choice. A protected SSH key passphrase unlock belongs to that exact selected key; changing keys requires that key’s own owner-proven access and never inherits another key’s unlock. The Remote Link endpoint belongs only to the Remote Link route; choosing Only at home/local-or-VPN, Tailscale or another route clears it from the reviewed draft. No stale endpoint enters an unrelated route.
+
+  DL-259, Jared 2026-10-31: D1 A: the online-service step creates or selects a code repository; onboarding does not publish a website, GitHub Pages, GitLab Pages or another site. Local-only Project choices remain valid. D2 A: explicit always-on Server setup on this computer, manual private HTTPS, a self-hosted Remote Link gateway, rarer SSH key types, China-region AI variants and local AI servers live in Settings, with a clear context-correct pointer from onboarding. The ordinary This computer choice remains the easy local-work default. The wizard says AI accounts available in this setup, not every AI. Existing Settings routes and owners retain the advanced capabilities. D3 A: generated proxy settings support Caddy, NGINX and Traefik, with Caddy the default. Nginx Proxy Manager is existing-only: it can be selected as an existing proxy but never sent to a generation/install/export operation. DL-259 CERT-1 / srv C1, Jared 2026-10-31: onboarding offers Make the settings file or I have one already. The first generates/exports Caddy, NGINX or Traefik configuration for the person to add on their own system before the owner’s DNS, reachability and live-connection checks; Caddy is the default. The second only checks the existing proxy route and live connection, with nothing generated. Set it up for me is removed: Puppet Master does not install or host the proxy. The onboarding draft carries proxy_hosting=generate_only or existing_proxy for this new-Server proxy branch and keeps proxy_tls null; it collects no certificate choice. Generating a file proves neither installation nor consent, identity, secure reachability or a live route. For generation, onboarding proxy_kind is exactly caddy, nginx or traefik and maps to reverse_proxy_configuration.proxy_family. The existing-proxy branch may record nginx_proxy_manager but never emits a generated-configuration record; neither branch silently substitutes a family. D4: confirm provider admission and executable conformance immediately before building Puppet Master. The wizard lists its provider choices without unconfirmed/not-verified badges, warnings or caveats. This scheduling decision does not change per-account authentication, entitlement, health or quota truth: Ready is the shared account owner’s current usable result, not merely signed in. D6 A: the human signs in on the initiating active device while the AI/tool runs on the selected execution host. Official tool sign-ins and private account roots stay with that tool on that host; direct API keys are held by Puppet Master’s secure credential store on that host. Onboarding, Settings, model selection and Usage share stable account/profile/host/environment references, never provider-name booleans or copied secrets. Protected returns are bound to the exact operation, initiating Client/session/generation and execution host. Changing account, host or route invalidates stale validation; another account of the same provider has a distinct identity. D7 B supersedes the former no-per-Client-node restriction. Native Puppet Master apps on Windows, macOS and Linux have their own built-in Tailscale connection and sign in once through the shared protected auth owner, with no separate Tailscale app install. The same signed PM-owned Go tsnet helper is supervised by its owning PM process. A Server keeps one active node per stable server_id; a native Client installation keeps one active node per stable client_id, independent of Projects, windows, tabs, sessions and Server endpoint selection. Owner-qualified configuration, process, IPC, authorization, egress and secure-state references prevent identity/key sharing or duplicate active nodes. Native Client nodes provide bounded Dial/stream access only to verified PM endpoints, not arbitrary proxying or a Server public listener. Server nodes retain the automatic private listener; Funnel remains Server-only, explicit, off by default and unavailable on Headscale. Human approval and reusable connection identity do not grant PM pairing/trust or work permission. A plain browser tab has no embedded Tailscale connection: it needs Remote Link or a private endpoint reachable through the device’s own Tailscale connection. It cannot be enrolled by a browser sign-in. Existing user-managed host Tailscale stays external and unmanaged. D8 A: onboarding has one FileSafe switch, default on, covering command blocklist, write scope, security filter and pre-write safe points together. Individual controls remain in Settings. The switch expresses a requested owner configuration, never approval to bypass a required guard, an absent allowlist/baseline, failed canonical-path resolution, failed initialization or failed safe-point persistence. Mandatory policy and effective guard state win; a refused change stays refused with a clear reason. No failure silently turns a guard off.
+
+  DL-259 late integration, 2026-10-31: for an unnamed Project using the automatic local destination, Name shows the base destination plus “in a folder with your Project’s name”. The line inserts the selected Computer’s resolved code.execution.projects-folder destination. Its factory value is execution_host_home_relative Projects, expanded against that actual Host’s home (for example ~/Projects on Unix), never a fixed Documents destination or the initiating Client’s home. A placeholder or unselected suggestion never supplies a chosen folder leaf. Typing a name or explicitly choosing a suggestion adds that current draft name; clearing it restores the generic line. The local-location picker’s On this computer card names the base destination. Existing folders and selected network/mounted/remote sources still display their actual resolved location under H8. These are truthful draft previews and create no folder or Project before the reviewed commit.
+
+  DL-259 late integration, 2026-10-31: pressing the AI phase’s Skip for now immediately acknowledges the skipped choice and brings its concise skipped-state/consequence message into view at the start of that step, rather than leaving the feedback below a long provider list. It does not wait for detection, sign-in or key checks. Optional Free Models remains available and continuation reflects the explicit phase skip. No account becomes Ready from skipping; current paid/free account usability still comes from its owner. This phase skip remains distinct from whole-session Skip. Reduced Motion reveals the feedback in its settled position.
+
+  DL-259 FO-4, 2026-10-31: onboarding provider rows and connected-account summaries show the category and concise product/account identity without billing explanations, prices, limits or extra-usage pitches. Retain useful category names and exact account/product distinctions; this presentation rule does not alter the provider owner’s charging model, auth surface, account identity or credential custody.
+
+  DL-259 FO-6, 2026-10-31: a protected field keeps its typed value through redraws of the same screen and field identity, including typing in another field, opening help and changing Plain English/Expert. A blank rendering template alone must not erase it. The action clears the field when it consumes the input; leaving/recreating the screen, changing its service/method/target or explicit cancel/reset clears it too. Keep that input only in the protected entry control until consumption, never in ordinary draft/session persistence, receipts or logs. A filled/masked flag is not a credential or validation proof; submission reads the current protected value and rechecks its existing owner requirements.
+
+  DL-259 FO-10 final, 2026-10-31: on Connect’s route screen, disabled Continue gives an actionable reason for the selected route’s visible input before an unresolved Server-choice reason. Web address and Remote Link use that field’s current missing/invalid-address result; an address typed instead of the found list asks for the address when empty and explains when no Puppet Master answers, with a route back to the list. Say Choose your Puppet Master only while the found-Server choice list is shown. Pip’s feedback conveys the same cause. These screen/status words stay single in Plain English and Expert (DL-126); only tips/help have two versions. Reason priority changes no validation, route identity, readiness, pairing or permission gate and admits no address/Remote Link grammar.
+
+  DL-271 FO-11, 2026-10-31: where an OpenCode server requires its own HTTP Basic credentials, the Password field asks for that server’s password, not an AI provider’s API key or the person’s Puppet Master sign-in. Its hint states that distinction and identifies credential custody in the OS keychain on the selected execution host, through the existing credential owner. Optional server auth stays optional when the server needs none. Protected entry, secret-free readback and exact host/account binding remain; an API-key-only hint is used only on an actual API-key field.
+
+  DL-271 FO-12, 2026-10-31: Protect’s missing-access guidance is count-neutral: ask for the access details without claiming a fixed number of fields. The selected Backup destination family, auth method and credential mode determine the actual required fields and validation through their existing owner. Changing the line never omits a required credential, locator, region or temporary-session value and never turns incomplete access into an available Connect action.
+
+  DL-271 Unlock wording, 2026-10-31: ask for your recovery phrase, rather than six words or another fixed word count. The Recovery Kit is not a six-word format (PWIZ-025/BRS-018); the Backup owner still defines and verifies the real protected recovery material and its exact source/target binding. The wording admits no new phrase format, key derivation, unlock proof or weaker secret-handling rule.
+
+  DL-271 weak-key eligibility, 2026-10-31: Choose a key may list a DSA or RSA-1024 key as Too weak to use, but it cannot be selected, used as a default, advanced or installed. The refusal reads Older key type — too weak to use. Check this eligibility before an existing authorization, matching prior profile or passphrase/unlock state; those cannot make a weak key usable. A retained weak selection must be replaced by an owner-eligible key before the flow advances. Other keys keep their existing owner checks, identity binding and custody; the shared list never exposes or moves a private half.
+
+  DL-271 initial request waiting, 2026-10-31: while the current invitation is live and no device request has arrived, Your Server is ready shows No requests yet with Check again. Checking re-reads the current owner run; a real arriving request also updates that view. This neutral state is not an error and invents no candidate, approval or trust. Continue retains its existing Server-ready gates. Keep it distinct from DL-259 FO-7’s answered approval/rejection: a completed request stays answered, and a fresh request requires the existing new-code/new-generation route.
+
+  DL-272 footage alignment, 2026-11-01: preserve the current Server/Remote Access, source-control and provider owners across the wizard. SRV-004 owns matching Client identity and answered pairing; RAS-014 owns explicit native-Client sign-in before listing and opaque Remote Link output; RAS-005 owns in-step proxy files and actionable route failures. PWIZ-024/FGI-011/015 own retained name refusals, owner-correct privacy, true token reach, current service address validation and action-specific Review/Creating/Ready summaries. MA-045/046/047 and Models MS-121/122 own protected provider additions, per-service device expiry and usable-AI readiness. Keep the actual human-readable labels, no sample credentials, concept host, prefill, artificial wait or Studio behavior.
+
+  DL-273, Jared 2026-11-01: Consume the Forge owner’s narrowed provider admission. Forgejo and Gitea are self-managed only; Cursor Origin source control and its native/mirror profiles and inspector are retired. Cursor AI is unchanged. generic_git and generic_host remain transport-only, never aliases that restore retired provider, review, CI, auth or mirror authority.
+
+  DL-273, Jared 2026-11-01: Saved onboarding selections follow PWIZ-024 retirement invalidation on entry and resume. The wizard returns to explicit admitted service/address/account selection and never presents the retired selection or its authorization and Review as current.
+
+  DL-273, Jared 2026-11-01: Source Control service controls and their activation consume the same current admission rule from PWIZ-024. A restored card choice cannot expose an eligible service action or open sign-in merely because the main online-service draft is unpicked; the person must select an admitted choice again.
+gui_related: true
+gui_classification_reason: This unit owns what a person sees and chooses for source, place, access and providers during Onboarding.
+split_recommended: false
+depends_on:
+- F3-520
+- PWIZ-021
+- PWIZ-022
+- PWIZ-024
+- PWIZ-029
+- RAS-014
+- SCS-012
+- FGI-011
+unblocks:
+- F3-524
+acceptance_criteria:
+- The connect-existing choice is composed as a first-class peer in simple_path, not a tacked-on admonition box; entering
+  it lands on the route chooser, never on a premature Review summary or a redundant Use nearby devices/Find one I already
+  use pre-step.
 - Precommit access consumes the closed PWIZ-021 read-only-preflight/selected-source-auth authorization and the target
   owner's actual request, current permission, selected-source scope, consent, draft/session revision, focus, Client/Host
   context, hash, and expiry. A ref-shaped string alone grants nothing. The necessary source sign-in exception is not
@@ -36963,9 +37146,6 @@ acceptance_criteria:
   approval/code/QR access to the chosen folder, backup, or network storage on another Puppet Master, recorded as `puppet_master`
   with bound `source_access_authorization_refs` and limited to read-only browsing and validation, leaving the after-Review
   Connected Server pairing rule unchanged.
-- Confirm and prepare at review_setup_plan validates the current path, revision, choices, consequences, and approved-plan
-  hash, dispatches the approved owner work exactly once, and only then permits automatic_preparation to observe current
-  real results; stale, unconfirmed, or expanded plans dispatch nothing.
 - 'DL-259 H2/FF-20: first_project exposes New, Existing and Restore as three aligned keyboard-reachable groups; Existing’s
   local/online/device choices open in its joined tray, before the other groups. All four semantic source intents stay
   reachable without an unrelated More/Other disclosure, and Project Later works. Each choice creates only a draft. Your usual settings is the settings default;
@@ -36973,13 +37153,6 @@ acceptance_criteria:
 - 'Source-control setup keeps two independent visible axes: local Safe History uses Git or Jujutsu on the selected computer,
   while an optional forge account/repository keeps a separate online copy; Jujutsu is never presented as an account,
   website, or online-copy provider, and FileSafe is described only as complementary local recovery.'
-- 'After current Review confirmation, a new-project owner route follows the reviewed Safe History choice through `cmd.project.new_local`
-  and its backend-native child owner: Git and Jujutsu are equal local history choices under PJCT-009, existing verified history wins, and a folder
-  without a repository still initializes the reviewed Git-or-Jujutsu backend. A reviewed Jujutsu choice routes through
-  its existing owner route and is never silently substituted with Git; local-engine selection uses the canonical Source Control
-  owner, while GitHub, GitLab, Azure DevOps, Bitbucket, Forgejo and Gitea account verification, repository creation/selection,
-  visibility, and binding remain explicit forge/auth owner routes. Forgejo and Gitea each require the person’s own server
-  (DL-273).'
 - An online copy becomes ready only after both a current verified account identity and the exact repository binding exist;
   Already connected must select and verify both and is never a no-op. Account creation, sign-in, organization/namespace/workspace/project
   selection, repository name, allowed visibility, and optional repository details follow the selected forge's owner contract
@@ -36999,20 +37172,6 @@ acceptance_criteria:
 - Optional branches use one calm layer of progressive disclosure; read-only owner preflight and necessary selected-source
   authentication may inform the draft before commit. Every other owner mutation waits for its current owner-bound confirmation;
   no branch label, availability projection, or preview can satisfy that fence.
-- Automatic preparation shows one calm owner-projected progress statement; determinate progress appears only with an
-  owner denominator, questions appear only when the current owner projection cannot choose safely, and timers never synthesize
-  work or readiness.
-- 'After a verified remote create with a later local failure, Automatic Preparation presents Continue Setup, Open Repository,
-  and Delete Repository as projections of the retained Project recovery: Continue Setup dispatches only `cmd.project.resume_creation`
-  with a fresh attempt identity under the one-active claim, Open Repository dispatches only `cmd.forge.repository.open_in_browser`
-  on the verified binding, and Delete Repository routes only to the Forge FGI-021 `cmd.forge.repository.delete` admission
-  with target-bound confirmation, never automatically and never while the remote effect is unknown.'
-- 'Each recovery choice shows its exact owner disabled reason while unavailable: Continue Setup stays disabled until
-  owner eligibility, current draft, permission, recovery claim, central registration, wiring, and handler availability
-  all hold; an unknown remote effect shows reconciliation only with no repeat create, delete, or inferred identity; and
-  no setup commit binding, paid-provider, or Free Models phase advances before the listed persisted Project exists.'
-- Pending, measured-running, ready, failed, and same-operation retry states remain visually calm and preserve the owner
-  operation/work/dedupe identity across modal interruption and resume.
 - Server, Storage, Client, source location, local Safe History, online copy, and access choices remain independently
   editable; selecting an already-owned Server exposes the appropriate discovery and pairing presentation without silently
   forcing storage or Client placement.
@@ -37020,61 +37179,6 @@ acceptance_criteria:
   Models follows even after paid-provider Skip, groups underlying-provider setup through existing owners, and offers
   explicit Skip. Detection is an observation, not authorization or readiness. Close after commit preserves the existing
   Project, settled phases and exact continuation; resume never recreates it or replays settled setup.
-- Ready presents one dominant enter action, a phase-safe Back action where reversible, and an optional Guided Tour without
-  trapping the user. Back never undoes/repeats Project commit or returns to a fake uncreated draft; a deferred Project
-  stays deferred. Starting the Tour transfers and clears saved focus ownership and releases inertness before the Tour
-  starts, while an unavailable or throwing Tour start records no successful handoff and restores the saved workspace
-  initiator/fallback.
-- The Home dropdown beside the theme selector contains exactly one Run Onboarding Again item (formerly `Run setup wizard`)
-  directly below Restore home layout (formerly `Reset Layout`; amended 2026-10-09, DL-180, F3-502; amended 2026-10-17,
-  DL-228, the one label); it invokes typed local action `ui.onboarding.start` with source surface `home_menu`, reopens
-  the same modal at Welcome, and does not create a second onboarding state machine or domain command.
-- Every visible sentence and disabled reason is understandable to a person who has never coded or used an IDE; `shell`,
-  internal owner names, command IDs, schema IDs, route IDs, and unexplained implementation vocabulary never appear as
-  product copy.
-- 'Help uses one anchored explainer surface at a time: activating a typed SVG `?` opens a plain-language explanation
-  attached to that exact option, replaces or closes any prior explanation, and never expands empty peer sections. The
-  visible shared explainer is the control''s actual `aria-controls` target and its active `aria-describedby` target;
-  obsolete hidden per-card copies are absent. Primary and secondary card actions have visibly button-shaped treatment,
-  consistent alignment and spacing, and recommended versus alternate choices differ through hierarchy, shape, iconography,
-  and state rather than copy alone.'
-- All stages use one consistent grid, selection state, action hierarchy, explainer grammar, spacing rhythm, and in-flow
-  footer model; specialized fields may vary by route, but controls do not change alignment or interaction rules from
-  one setup screen to the next.
-- 'One terminal owner result auto-returns and advances without a preview-return/Continue/Done confirmation; discovery,
-  availability, capability, preview, refresh, and test-only results remain on the current choice and never masquerade
-  as completed setup. A recovery-required result is not auto-advanced: it presents the explicit Continue Setup, Open
-  Repository, and Delete Repository owner choices instead.'
-- Same-stage Details, `?`, and progressive-disclosure updates preserve the settled cinematic scene instead of replaying
-  its entrance; forward/back stage changes use a non-overlapping directional handoff so outgoing and incoming headings
-  never ghost through one another.
-- Ready summarizes only the selections actually made, marks skipped choices as not set up, and never claims that all
-  important systems or production owner work are ready.
-- Modal controls use the typed `ui.onboarding.*` local-action vocabulary and owner branches route only to already-canonical
-  domain commands; no `cmd.onboarding.*` family or Final-GUI-owned mutation path is introduced.
-- 'The authored browser concept labels its persistence, projections, owner previews, receipts, readiness, and native
-  binding truthfully: browser choreography is concept simulation only, production owner work/readiness remain false or
-  unavailable, and no production or native Slint result is fabricated.'
-- 'Review is a live projection of the current draft: every route, placement, transport, Safe History engine, online service/account/repository/visibility,
-  pairing choice, skip, and consequence updates immediately when the person goes Back and edits it; Review never displays
-  stale defaults or marks an unconfigured connection ready.'
-- Back, Close, Skip, Do this later, interruption, reversal, resize, and theme changes acknowledge in the same frame and
-  settle deterministically; Back works on every reversible stage including Ready, and Set up access later persists a
-  truthful resumable state. The modal entrance uses fixed-bounds opacity/clipping so a cross-family theme switch cannot
-  translate or scale the window outside its viewport margin.
-- At the standard review viewport, each stage--including Review and Ready--fits within the bounded modal without a floating
-  action bar, obscured content, or required page scroll; short/narrow fallback may scroll one explicit content region
-  while its in-flow actions remain reachable and never cover the choices.
-- Cards, buttons, focus rings, hover elevation, explainer surfaces, headings, summaries, and consequence text remain
-  fully inside their clip/viewport bounds; no hover edge or sentence is cut off. Decorative yellow reminders, duplicate
-  Apply Setup panels, sticky blue confirmation boxes, and left-edge color-rail callouts are absent.
-- Every stage has a distinct visual scene and meaningful continuity of focus; the five theme families, and the selected
-  NieR family (rendered with Basic CSS), use different directing systems rather than paint-only variants, all motion
-  uses Slint-portable opacity, translation, scale, clipping/masking, vector shapes, and theme tokens, and essential storytelling
-  does not require browser-only effects.
-- First paint in a claimed context uses that exact context’s saved Settings look pair, sound and effective Reduce motion with the OS preference, including with no Project. Basic Dark is only absent-value or ephemeral pre-claim fallback; opening does not write stored values. Run Onboarding Again retains the current resolved look, NieR Mode included (DL-286 qualifying DL-153).
-- The wake at the window's opening, the act card at a chapter's end and the curtain call at Ready take five styles, one
-  per look family, as F3-600 sets out.
 - 'QA round 2, Jared 2026-10-30; DL-258; GUI 7d586bad18: Backup is located/reached before required protected unlock;
   follow-ups are joined to their parent; explanation-only duplicates are removed while functional sections remain; one
   inert-state basis survives replacement; unreadable Project state does not repeatedly mute the preview.'
@@ -37086,60 +37190,7 @@ acceptance_criteria:
   never inherits another key’s unlock. The Remote Link endpoint belongs only to the Remote Link route; choosing Only
   at home/local-or-VPN, Tailscale or another route clears it from the reviewed draft. No stale endpoint enters an unrelated
   route.'
-- 'DL-259, Jared 2026-10-31: D1 A: the online-service step creates or selects a code repository; onboarding does not
-  publish a website, GitHub Pages, GitLab Pages or another site. Local-only Project choices remain valid. D2 A: explicit
-  always-on Server setup on this computer, manual private HTTPS, a self-hosted Remote Link gateway, rarer SSH key types,
-  China-region AI variants and local AI servers live in Settings, with a clear context-correct pointer from onboarding.
-  The ordinary This computer choice remains the easy local-work default. The wizard says AI accounts available in this
-  setup, not every AI. Existing Settings routes and owners retain the advanced capabilities. D3 A: generated proxy settings
-  support Caddy, NGINX and Traefik, with Caddy the default. Nginx Proxy Manager is existing-only: it can be selected
-  as an existing proxy but never sent to a generation/install/export operation. DL-259 CERT-1 / srv C1, Jared 2026-10-31:
-  onboarding offers Make the settings file or I have one already. The first generates/exports Caddy, NGINX or Traefik
-  configuration for the person to add on their own system before the owner’s DNS, reachability and live-connection checks;
-  Caddy is the default. The second only checks the existing proxy route and live connection, with nothing generated.
-  Set it up for me is removed: Puppet Master does not install or host the proxy. The onboarding draft carries proxy_hosting=generate_only
-  or existing_proxy for this new-Server proxy branch and keeps proxy_tls null; it collects no certificate choice. Generating
-  a file proves neither installation nor consent, identity, secure reachability or a live route. For generation, onboarding
-  proxy_kind is exactly caddy, nginx or traefik and maps to reverse_proxy_configuration.proxy_family. The existing-proxy
-  branch may record nginx_proxy_manager but never emits a generated-configuration record; neither branch silently substitutes
-  a family. D4: confirm provider admission and executable conformance immediately before building Puppet Master. The
-  wizard lists its provider choices without unconfirmed/not-verified badges, warnings or caveats. This scheduling decision
-  does not change per-account authentication, entitlement, health or quota truth: Ready is the shared account owner’s
-  current usable result, not merely signed in. D6 A: the human signs in on the initiating active device while the AI/tool
-  runs on the selected execution host. Official tool sign-ins and private account roots stay with that tool on that host;
-  direct API keys are held by Puppet Master’s secure credential store on that host. Onboarding, Settings, model selection
-  and Usage share stable account/profile/host/environment references, never provider-name booleans or copied secrets.
-  Protected returns are bound to the exact operation, initiating Client/session/generation and execution host. Changing
-  account, host or route invalidates stale validation; another account of the same provider has a distinct identity.
-  D7 B supersedes the former no-per-Client-node restriction. Native Puppet Master apps on Windows, macOS and Linux have
-  their own built-in Tailscale connection and sign in once through the shared protected auth owner, with no separate
-  Tailscale app install. The same signed PM-owned Go tsnet helper is supervised by its owning PM process. A Server keeps
-  one active node per stable server_id; a native Client installation keeps one active node per stable client_id, independent
-  of Projects, windows, tabs, sessions and Server endpoint selection. Owner-qualified configuration, process, IPC, authorization,
-  egress and secure-state references prevent identity/key sharing or duplicate active nodes. Native Client nodes provide
-  bounded Dial/stream access only to verified PM endpoints, not arbitrary proxying or a Server public listener. Server
-  nodes retain the automatic private listener; Funnel remains Server-only, explicit, off by default and unavailable on
-  Headscale. Human approval and reusable connection identity do not grant PM pairing/trust or work permission. A plain
-  browser tab has no embedded Tailscale connection: it needs Remote Link or a private endpoint reachable through the
-  device’s own Tailscale connection. It cannot be enrolled by a browser sign-in. Existing user-managed host Tailscale
-  stays external and unmanaged. D8 A: onboarding has one FileSafe switch, default on, covering command blocklist, write
-  scope, security filter and pre-write safe points together. Individual controls remain in Settings. The switch expresses
-  a requested owner configuration, never approval to bypass a required guard, an absent allowlist/baseline, failed canonical-path
-  resolution, failed initialization or failed safe-point persistence. Mandatory policy and effective guard state win;
-  a refused change stays refused with a clear reason. No failure silently turns a guard off. ELI5: the wizard bar and
-  Guided Tour bar expose the same global general.interaction.mode through the Settings owner, with values ELI5 and Expert,
-  labels Plain English and Expert, and default ELI5. Both bars reflect the same effective state. Every opened onboarding
-  question tip and prose help section has useful Plain English and technical versions, including FileSafe, service differences,
-  storage, remote access and AI/auth choices, assuming no coding experience. Screen copy, control labels, exact fingerprints,
-  paths and receipt data stay single; dual copy is limited to tips/help (DL-126). A mode change updates an open tip without
-  rewriting a chat reply. Existing cmd.settings.transaction.preview/apply owns the preference; ui.guided_tour.toggle_eli5
-  is a compatibility local adapter to that shared preference, not a tour-only setting or chat ELI5 command. The predecessor
-  tour_narration_only tag is retired.'
-- 'DL-257/Q22 and DL-259 QA2 M4, 2026-10-31: the welcome look chooser gives Basic, Friendly, Glass, Retro and NieR equal
-  choice prominence. Each tile has an accessible family label and reachable question/Adjust controls where applicable.
-  At narrow and short supported sizes the title, all five choices and footer remain readable and reachable without clipping
-  or a hidden extra-family strip; the chooser fits above the footer or scrolls within its bounded content area. Click
-  or keyboard activation selects; silent hover does not select.'
+- 'DL-259, Jared 2026-10-31: D1 A: the online-service step creates or selects a code repository; onboarding does not publish a website, GitHub Pages, GitLab Pages or another site. Local-only Project choices remain valid. D2 A: explicit always-on Server setup on this computer, manual private HTTPS, a self-hosted Remote Link gateway, rarer SSH key types, China-region AI variants and local AI servers live in Settings, with a clear context-correct pointer from onboarding. The ordinary This computer choice remains the easy local-work default. The wizard says AI accounts available in this setup, not every AI. Existing Settings routes and owners retain the advanced capabilities. D3 A: generated proxy settings support Caddy, NGINX and Traefik, with Caddy the default. Nginx Proxy Manager is existing-only: it can be selected as an existing proxy but never sent to a generation/install/export operation. DL-259 CERT-1 / srv C1, Jared 2026-10-31: onboarding offers Make the settings file or I have one already. The first generates/exports Caddy, NGINX or Traefik configuration for the person to add on their own system before the owner’s DNS, reachability and live-connection checks; Caddy is the default. The second only checks the existing proxy route and live connection, with nothing generated. Set it up for me is removed: Puppet Master does not install or host the proxy. The onboarding draft carries proxy_hosting=generate_only or existing_proxy for this new-Server proxy branch and keeps proxy_tls null; it collects no certificate choice. Generating a file proves neither installation nor consent, identity, secure reachability or a live route. For generation, onboarding proxy_kind is exactly caddy, nginx or traefik and maps to reverse_proxy_configuration.proxy_family. The existing-proxy branch may record nginx_proxy_manager but never emits a generated-configuration record; neither branch silently substitutes a family. D4: confirm provider admission and executable conformance immediately before building Puppet Master. The wizard lists its provider choices without unconfirmed/not-verified badges, warnings or caveats. This scheduling decision does not change per-account authentication, entitlement, health or quota truth: Ready is the shared account owner’s current usable result, not merely signed in. D6 A: the human signs in on the initiating active device while the AI/tool runs on the selected execution host. Official tool sign-ins and private account roots stay with that tool on that host; direct API keys are held by Puppet Master’s secure credential store on that host. Onboarding, Settings, model selection and Usage share stable account/profile/host/environment references, never provider-name booleans or copied secrets. Protected returns are bound to the exact operation, initiating Client/session/generation and execution host. Changing account, host or route invalidates stale validation; another account of the same provider has a distinct identity. D7 B supersedes the former no-per-Client-node restriction. Native Puppet Master apps on Windows, macOS and Linux have their own built-in Tailscale connection and sign in once through the shared protected auth owner, with no separate Tailscale app install. The same signed PM-owned Go tsnet helper is supervised by its owning PM process. A Server keeps one active node per stable server_id; a native Client installation keeps one active node per stable client_id, independent of Projects, windows, tabs, sessions and Server endpoint selection. Owner-qualified configuration, process, IPC, authorization, egress and secure-state references prevent identity/key sharing or duplicate active nodes. Native Client nodes provide bounded Dial/stream access only to verified PM endpoints, not arbitrary proxying or a Server public listener. Server nodes retain the automatic private listener; Funnel remains Server-only, explicit, off by default and unavailable on Headscale. Human approval and reusable connection identity do not grant PM pairing/trust or work permission. A plain browser tab has no embedded Tailscale connection: it needs Remote Link or a private endpoint reachable through the device’s own Tailscale connection. It cannot be enrolled by a browser sign-in. Existing user-managed host Tailscale stays external and unmanaged. D8 A: onboarding has one FileSafe switch, default on, covering command blocklist, write scope, security filter and pre-write safe points together. Individual controls remain in Settings. The switch expresses a requested owner configuration, never approval to bypass a required guard, an absent allowlist/baseline, failed canonical-path resolution, failed initialization or failed safe-point persistence. Mandatory policy and effective guard state win; a refused change stays refused with a clear reason. No failure silently turns a guard off.'
 - 'DL-259 late integration, 2026-10-31: for an unnamed Project using the automatic local destination, Name shows the
   base destination plus “in a folder with your Project’s name”. The line inserts the selected Computer’s resolved code.execution.projects-folder destination. Its factory value is execution_host_home_relative Projects, expanded against that actual Host’s home (for example ~/Projects on Unix), never a fixed Documents destination or the initiating Client’s home. A placeholder or unselected suggestion never supplies a chosen
   folder leaf. Typing a name or explicitly choosing a suggestion adds that current draft name; clearing it restores the
@@ -37152,24 +37203,8 @@ acceptance_criteria:
   available and continuation reflects the explicit phase skip. No account becomes Ready from skipping; current paid/free
   account usability still comes from its owner. This phase skip remains distinct from whole-session Skip. Reduced Motion
   reveals the feedback in its settled position.'
-- 'DL-259 FO-4, 2026-10-31: onboarding provider rows and connected-account summaries show the category and concise product/account
-  identity without billing explanations, prices, limits or extra-usage pitches. Retain useful category names and exact
-  account/product distinctions; this presentation rule does not alter the provider owner’s charging model, auth surface,
-  account identity or credential custody. DL-259 FO-6, 2026-10-31: a protected field keeps its typed value through redraws
-  of the same screen and field identity, including typing in another field, opening help and changing Plain English/Expert.
-  A blank rendering template alone must not erase it. The action clears the field when it consumes the input; leaving/recreating
-  the screen, changing its service/method/target or explicit cancel/reset clears it too. Keep that input only in the
-  protected entry control until consumption, never in ordinary draft/session persistence, receipts or logs. A filled/masked
-  flag is not a credential or validation proof; submission reads the current protected value and rechecks its existing
-  owner requirements. DL-259 FO-9 final, 2026-10-31: Creating’s checklist and block stack share the accepted owner’s
-  phase/effect projection. When GitHub creation only partly settles, show only verified completed phases as checked or
-  landed blocks; the phase proven to have failed may show failure and unexecuted/unproven phases remain pending. Unexecuted
-  or unproven phases stay pending through an incomplete or unclear result until a later accepted owner result from Continue
-  Setup or Check again proves those effects settled. The checklist, stage block count and stage progress use that same
-  result; a settled phase keeps its block and an unproven phase has no completed block. Refresh alone neither completes
-  a phase nor repeats a settled remote create. Transport completion and animation never prove the later registration,
-  settings or connection steps. The recovery banner/actions, Continue availability and Ready use that same current owner
-  result; O12’s last-block landing condition is additional to owner completion, never a replacement for it.'
+- 'DL-259 FO-4, 2026-10-31: onboarding provider rows and connected-account summaries show the category and concise product/account identity without billing explanations, prices, limits or extra-usage pitches. Retain useful category names and exact account/product distinctions; this presentation rule does not alter the provider owner’s charging model, auth surface, account identity or credential custody.'
+- 'DL-259 FO-6, 2026-10-31: a protected field keeps its typed value through redraws of the same screen and field identity, including typing in another field, opening help and changing Plain English/Expert. A blank rendering template alone must not erase it. The action clears the field when it consumes the input; leaving/recreating the screen, changing its service/method/target or explicit cancel/reset clears it too. Keep that input only in the protected entry control until consumption, never in ordinary draft/session persistence, receipts or logs. A filled/masked flag is not a credential or validation proof; submission reads the current protected value and rechecks its existing owner requirements.'
 - 'DL-259 FO-10 final, 2026-10-31: on Connect’s route screen, disabled Continue gives an actionable reason for the selected
   route’s visible input before an unresolved Server-choice reason. Web address and Remote Link use that field’s current
   missing/invalid-address result; an address typed instead of the found list asks for the address when empty and explains
@@ -37208,9 +37243,6 @@ acceptance_criteria:
   and action-specific Review/Creating/Ready summaries. MA-045/046/047 and Models MS-121/122 own protected provider additions,
   per-service device expiry and usable-AI readiness. Keep the actual human-readable labels, no sample credentials, concept
   host, prefill, artificial wait or Studio behavior.'
-- 'DL-272 FO-16/FO-18/FO-19, 2026-11-01: PWIZ-022 owns choice-scoped refusal feedback and full readable detail values.
-  MS-122’s no-AI Almost ready state suppresses all family celebrations before their Ready moment, including NieR. F3-663
-  consumes these rules with unchanged choice, identity and Creating gates.'
 - 'DL-273, Jared 2026-11-01: Consume the Forge owner’s narrowed provider admission. Forgejo and Gitea are self-managed
   only; Cursor Origin source control and its native/mirror profiles and inspector are retired. Cursor AI is unchanged.
   generic_git and generic_host remain transport-only, never aliases that restore retired provider, review, CI, auth or
@@ -37219,9 +37251,6 @@ acceptance_criteria:
 
 - 'DL-273: Both control availability and activation refuse retired service choices from any state source
   before an auth or service-owner handoff; explicit reselection remains available.'
-- 'FO-22: Render only the currently valid PWIZ-021/PWIZ-024 steps on Back, fresh Review and resume; preserve still-valid
-  data and exact return destinations, show a human-readable missing choice, and never paint an empty Creating or unselected-service details screen.'
-
 validation_surfaces:
 - Plans/final_gui_interaction_contracts.schema.json
 - Plans/final_gui_interaction_contract_fixtures.json
@@ -37229,40 +37258,27 @@ validation_surfaces:
 - Plans/product_onboarding_contract_fixtures.json
 - tests/test_pm_onboarding_phases.py
 - tests/test_pm_settings_draft_transfer.py
-- future verify F3-520's onboarding presentation, owner-bound actions, ephemeral pre-Project look choices, return routes, interruption/reversal, accessibility and short-window behavior.
-- future ten-theme, Reduced Motion, interruption, reversal, and short-window film review
-risk_class: onboarding_overload_or_motion_blocking
+- future verify F3-741's choices, return routes, protected fields, disabled reasons and provider rows in the short window and by keyboard.
+risk_class: onboarding_choice_acts_or_misleads
 reasoning_tier: high
-context_scope: product_onboarding_cinematic_presentation
+context_scope: product_onboarding_choices
 implementation_surfaces:
 - Plans/FinalGUISpec.md
 - future native Slint Product Onboarding components
 node_compile_hint:
-  mode: onboarding_cinematic_presentation_contract
+  mode: onboarding_choices_presentation_contract
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
-- Plans/Planning_Wizard.md#PWIZ-021
-- Plans/Project_System.md#PJCT-007
-- Plans/Forge_Integrations.md#FGI-021
+- Plans/FinalGUISpec.md#F3-520 (split 2026-12-22; every sentence and check moved word for word)
 - Plans/Planning_Wizard.md#PWIZ-022
 - Plans/Planning_Wizard.md#PWIZ-024
 - Plans/Planning_Wizard.md#PWIZ-029
 - Plans/Remote_Access_System.md#RAS-014
 - Plans/Source_Control_System.md#SCS-012
 - Plans/Forge_Integrations.md#FGI-011
-- Plans/final_gui_interaction_contracts.schema.json
-- Plans/final_gui_interaction_contract_fixtures.json
-- Plans/product_onboarding_contracts.schema.json
-- Plans/product_onboarding_contract_fixtures.json
-- Concepts/pm7-tools/onboarding_cinematic_source.py
-- Concepts/pm7-tools/home_workspace_source.py
-- Concepts/pm7-tools/home_workspace_refresh_source.py
-- /mnt/Cursor/share/puppet-master/2026-10-29-pm7-build-decisions/README.md — Jared's answers (2026-10-30)
 - /mnt/Cursor/share/puppet-master/2026-10-29-pm7-build/lanes/srv/REPORT.md — Owner answers C1–C4, Jared 2026-10-31;
   product-only rules, no hints.
-- /mnt/Cursor/share/puppet-master/2026-10-29-pm7-build/lanes/found/REPORT.md — QA2 review M2/m4 five equal look
-  choices; grid geometry is source evidence only.
 - 'DL-260 source lineage only: C.cards with its under slot and o55-under/o55-card-parent classes implement the shared
   joined-choice tray; these source APIs/classes are not native product contracts.'
 - /mnt/Cursor/share/puppet-master/2026-10-29-pm7-build/lanes/onb/REPORT.md — GLM Name/Kept in amendment at 7aafb35322;
@@ -37271,9 +37287,6 @@ source_lineage:
   same-kind sweep; source implementation serviceChoice and address map are lineage only.
 - Concepts/onboarding/opus-5.5/src/js/73-screens-ai.js at cf0ae92b9a; 638b68f169 makes phase-skip feedback immediately
   visible. Source DOM keys, callback helpers and demonstration controls are not product APIs.
-- 'PM7 FO-9 final 503368802df57c9d35660d0a89dea15df01afc53 (completes b75da99bef), merged GUI d5a370fc98: 72-screens-review.js
-  shownPhases and 55-scenes.js creating props/vars are source lineage, not native API names. Lead 1031175210-c5f1;
-  fields report FO-9 final.'
 - PM7 FO-10 final 03a02a178b1c386488b4a6f7865f9172cca7990c, merged integration 619cd29955; lead 1031184303-22ee
   and srv/final-onb FO-10 reports. 67-screens-connect.js routeReason/c-route foot and pip.oops copy keys are source
   lineage, not native API/error-grammar admission.
@@ -37283,34 +37296,9 @@ source_lineage:
   weak-key refusal.'
 - DL-272 footage review; integration 7d2dd568be76874ff8b4d3e82bad3701226d248c; lead BATCH-FOOTAGE-REVIEW.md, 2026-11-01.
   Source spellings are lineage, not product API.
-- PM7 final delta FO-16/FO-18/FO-19; lead mail 1101140232-5344, 2026-11-01; integration 0cf2bf59e4d9048d65f56842c7b8bc75eda9be78.
-  Actual 60-ui-core.js, 61-components.js, 74-screens-ready.js and 10-window.css under Concepts/onboarding/opus-5.5/src
-  are source lineage only.
 - DL-273, Jared 2026-11-01 via lead1101190655-f8ab; removal of agent-proposed hosted offerings, Cursor AI unchanged.
-- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/PLANS-EDIT-PLAN.md#3-lane-work-packages;
-  /mnt/Cursor/share/puppet-master/2026-11-02-projects-pass2/README.md; A-F06,A-F09,C-F02,C-F11,E-F07,E-F08
 preserved_exact_tokens:
-- "welcome"
-- "simple_path"
-- "first_project"
-- "source_control_setup"
-- "server_storage_client"
-- "remote_access_setup"
-- "review_setup_plan"
-- "automatic_preparation"
 - "ready"
-- "connect_existing"
-- "Get Started"
-- "Begin setup"
-- "Confirm and prepare"
-- "Continue Setup"
-- "Open Repository"
-- "Delete Repository"
-- "Do this later"
-- "Run setup wizard"
-- "Reset Layout"
-- "ui.onboarding.start"
-- "home_menu"
 - "Open a folder here"
 - "Restore a backup"
 - "Safe History"
@@ -37320,28 +37308,11 @@ preserved_exact_tokens:
 - "Reverse proxy"
 - "Puppet Master Remote Link"
 - "SSH/SFTP"
-- "1.2-1.5 seconds"
-- "420-560 ms"
-- "60-80 ms"
-- "120-220 ms"
-- "700 ms"
 - "puppet_master"
 - "cmd.client.pair.start"
 - "source_access_authorization_refs"
 - "Source Location"
-- "Change the look"
-- "Sound off — click to turn on"
-- "general.visual.theme"
-- "general.visual.theme-mode"
-- "general.interaction.sound-effects"
-- "NieR Mode"
-- "Adjust NieR look"
 negative_constraints:
-- Do not render Product Onboarding as a full-page route or replacement application experience.
-- Do not restore F3-411's four-screen/provider-first choreography.
-- Do not restore the predecessor five-stage simple-path order as the current main journey.
-- Do not restore the superseded seven-stage presentation, insert first_project/source_control_setup/server_storage_client
-  into connect-existing, or bypass review_setup_plan before automatic_preparation.
 - Do not broaden the selected-source authentication/read-only-preflight exception beyond PWIZ-029's individually consented
   Server-owned `puppet_master` pairing with bound `source_access_authorization_refs` into broad provider setup, enrollment,
   Connected Server pairing/trust, restore, repository/filesystem mutation, or Project commit before exact current Review
@@ -37352,31 +37323,143 @@ negative_constraints:
   or let a legacy `init_git` payload summary override the reviewed PJCT-007 draft binding.
 - Do not hide any of the four First Project choices behind More/Other project choices or frontload unrelated advanced
   Settings.
-- Do not use left-edge accent rails, floating footer actions that cover scrollable content, multiple simultaneously expanded
-  explainers, decorative duplicate warning/confirmation cards, or clipped hover/text treatment.
+- Do not move server, provider, Project, backup/restore, authentication, or persistence ownership into Final GUI.
+owner_hints:
+- Plans/FinalGUISpec.md
+- Plans/Planning_Wizard.md
+```
+
+### F3-742 - Onboarding Review, Preparation, Recovery And Ready
+
+```yaml
+plan_unit_id: F3-742
+unit_type: requirement
+status: accepted
+owner_doc: Plans/FinalGUISpec.md
+canonical_text: |-
+  This unit is the part of Product Onboarding (F3-520) from Review on: confirming, preparing, recovering and Ready.
+
+  Confirm and prepare validates the exact current draft/hash and PJCT-007 commit binding; Automatic Preparation observes the Project owner's one commit chain and any Settings-owned post-commit rebind/apply results. When a remote repository was created and a later step fails, Automatic Preparation keeps observing the same owner operation and shows the retained Project recovery with the three owner-routed choices Continue Setup, Open Repository, and Delete Repository; each choice stays disabled with its exact owner reason until its Project or Forge gates hold, an unknown remote effect offers reconciliation only, and no setup commit binding or provider phase advances until the listed persisted Project exists. Paid providers then use the actual committed Project, followed by Free Models after paid readiness or explicit Skip.
+
+  O12 B (Jared 2026-10-30) amends the former animation-never-gates rule: Creating Continue and Ready wait for owner completion and the last block to land; Reduced Motion settles instantly.
+
+  After O12’s owner-completion and last-block gates hold, Ready’s Enter answers on the click’s frame. The actual destination selected by PWIZ-021/PWIZ-037 is drawn whole beneath the window: the Planning Wizard for its committed Project path, the No project chat for Set up a project later (including Skip AI), or the owner-selected connected destination for connect-existing. The window’s exit is the only move, and the hand-over never passes through Home; no Project workflow is synthesized for Later. F3-598 consumes this rule.
+
+  DL-259 FO-9 final, 2026-10-31: Creating’s checklist and block stack share the accepted owner’s phase/effect projection. When GitHub creation only partly settles, show only verified completed phases as checked or landed blocks; the phase proven to have failed may show failure and unexecuted/unproven phases remain pending. Unexecuted or unproven phases stay pending through an incomplete or unclear result until a later accepted owner result from Continue Setup or Check again proves those effects settled. The checklist, stage block count and stage progress use that same result; a settled phase keeps its block and an unproven phase has no completed block. Refresh alone neither completes a phase nor repeats a settled remote create. Transport completion and animation never prove the later registration, settings or connection steps. The recovery banner/actions, Continue availability and Ready use that same current owner result; O12’s last-block landing condition is additional to owner completion, never a replacement for it.
+
+  DL-272 FO-16/FO-18/FO-19, 2026-11-01: PWIZ-022 owns choice-scoped refusal feedback and full readable detail values. MS-122’s no-AI Almost ready state suppresses all family celebrations before their Ready moment, including NieR. F3-663 consumes these rules with unchanged choice, identity and Creating gates.
+
+  FO-22, 2026-11-02: The visible step and typed Back control consume PWIZ-021’s current-answer navigation and PWIZ-024’s source-step entry/resume rules. Abandoned steps do not reappear through Back or subsequent Continue; fresh Review and a resumed service chooser keep their valid Back destination. Missing service identity is shown as a choice to make, never as an empty service name, raw enum or unresolved placeholder. F3-669/PWIZ-037 consume the same reviewed setup draft for New Project; all six entry ways, inspected full paths and retained spaces, Settings-only JJ object format, typed Starters and Standard backup are owner-driven. Your usual settings follows the resolved Everywhere ladder without copying; detached copies from Saved setups or source Projects remain separate owner-driven choices. Only Planning Wizard, PRD Builder and Orchestrator retain the no-project workflow gate; Goals/Crew/Plan/Deep Plan/scheduled tasks remain available. This supersedes only earlier Later/provider-deferred and universal no-Project Settings wording; current-answer FO-22 Back/Edit/Review, current DL-273 admission, all protected-auth/Recovery Kit gates, quiet Almost ready and O12 phases remain.
+gui_related: true
+gui_classification_reason: This unit owns what a person sees from Review through preparation and recovery to Ready.
+split_recommended: false
+depends_on:
+- F3-520
+- F3-741
+- PWIZ-021
+- PWIZ-022
+- PWIZ-024
+- FGI-011
+unblocks:
+- F3-521
+- F3-524
+- F3-598
+- F3-599
+acceptance_criteria:
+- After owner completion and the last block landing, Ready draws the actual committed-Project, No project Later
+  or connected destination beneath the exiting window; Later never launches a Project-only workflow.
+- Confirm and prepare at review_setup_plan validates the current path, revision, choices, consequences, and approved-plan
+  hash, dispatches the approved owner work exactly once, and only then permits automatic_preparation to observe current
+  real results; stale, unconfirmed, or expanded plans dispatch nothing.
+- 'After current Review confirmation, a new-project owner route follows the reviewed Safe History choice through `cmd.project.new_local`
+  and its backend-native child owner: Git and Jujutsu are equal local history choices under PJCT-009, existing verified history wins, and a folder
+  without a repository still initializes the reviewed Git-or-Jujutsu backend. A reviewed Jujutsu choice routes through
+  its existing owner route and is never silently substituted with Git; local-engine selection uses the canonical Source Control
+  owner, while GitHub, GitLab, Azure DevOps, Bitbucket, Forgejo and Gitea account verification, repository creation/selection,
+  visibility, and binding remain explicit forge/auth owner routes. Forgejo and Gitea each require the person’s own server
+  (DL-273).'
+- Automatic preparation shows one calm owner-projected progress statement; determinate progress appears only with an
+  owner denominator, questions appear only when the current owner projection cannot choose safely, and timers never synthesize
+  work or readiness.
+- 'After a verified remote create with a later local failure, Automatic Preparation presents Continue Setup, Open Repository,
+  and Delete Repository as projections of the retained Project recovery: Continue Setup dispatches only `cmd.project.resume_creation`
+  with a fresh attempt identity under the one-active claim, Open Repository dispatches only `cmd.forge.repository.open_in_browser`
+  on the verified binding, and Delete Repository routes only to the Forge FGI-021 `cmd.forge.repository.delete` admission
+  with target-bound confirmation, never automatically and never while the remote effect is unknown.'
+- 'Each recovery choice shows its exact owner disabled reason while unavailable: Continue Setup stays disabled until
+  owner eligibility, current draft, permission, recovery claim, central registration, wiring, and handler availability
+  all hold; an unknown remote effect shows reconciliation only with no repeat create, delete, or inferred identity; and
+  no setup commit binding, paid-provider, or Free Models phase advances before the listed persisted Project exists.'
+- Pending, measured-running, ready, failed, and same-operation retry states remain visually calm and preserve the owner
+  operation/work/dedupe identity across modal interruption and resume.
+- Ready presents one dominant enter action, a phase-safe Back action where reversible, and an optional Guided Tour without
+  trapping the user. Back never undoes/repeats Project commit or returns to a fake uncreated draft; a deferred Project
+  stays deferred. Starting the Tour transfers and clears saved focus ownership and releases inertness before the Tour
+  starts, while an unavailable or throwing Tour start records no successful handoff and restores the saved workspace
+  initiator/fallback.
+- 'One terminal owner result auto-returns and advances without a preview-return/Continue/Done confirmation; discovery,
+  availability, capability, preview, refresh, and test-only results remain on the current choice and never masquerade
+  as completed setup. A recovery-required result is not auto-advanced: it presents the explicit Continue Setup, Open
+  Repository, and Delete Repository owner choices instead.'
+- Ready summarizes only the selections actually made, marks skipped choices as not set up, and never claims that all
+  important systems or production owner work are ready.
+- 'Review is a live projection of the current draft: every route, placement, transport, Safe History engine, online service/account/repository/visibility,
+  pairing choice, skip, and consequence updates immediately when the person goes Back and edits it; Review never displays
+  stale defaults or marks an unconfigured connection ready.'
+- Back, Close, Skip, Do this later, interruption, reversal, resize, and theme changes acknowledge in the same frame and
+  settle deterministically; Back works on every reversible stage including Ready, and Set up access later persists a
+  truthful resumable state. The modal entrance uses fixed-bounds opacity/clipping so a cross-family theme switch cannot
+  translate or scale the window outside its viewport margin.
+- At the standard review viewport, each stage--including Review and Ready--fits within the bounded modal without a floating
+  action bar, obscured content, or required page scroll; short/narrow fallback may scroll one explicit content region
+  while its in-flow actions remain reachable and never cover the choices.
+- 'DL-259 FO-9 final, 2026-10-31: Creating’s checklist and block stack share the accepted owner’s phase/effect projection. When GitHub creation only partly settles, show only verified completed phases as checked or landed blocks; the phase proven to have failed may show failure and unexecuted/unproven phases remain pending. Unexecuted or unproven phases stay pending through an incomplete or unclear result until a later accepted owner result from Continue Setup or Check again proves those effects settled. The checklist, stage block count and stage progress use that same result; a settled phase keeps its block and an unproven phase has no completed block. Refresh alone neither completes a phase nor repeats a settled remote create. Transport completion and animation never prove the later registration, settings or connection steps. The recovery banner/actions, Continue availability and Ready use that same current owner result; O12’s last-block landing condition is additional to owner completion, never a replacement for it.'
+- 'DL-272 FO-16/FO-18/FO-19, 2026-11-01: PWIZ-022 owns choice-scoped refusal feedback and full readable detail values.
+  MS-122’s no-AI Almost ready state suppresses all family celebrations before their Ready moment, including NieR. F3-663
+  consumes these rules with unchanged choice, identity and Creating gates.'
+- 'FO-22: Render only the currently valid PWIZ-021/PWIZ-024 steps on Back, fresh Review and resume; preserve still-valid
+  data and exact return destinations, show a human-readable missing choice, and never paint an empty Creating or unselected-service details screen.'
+
+validation_surfaces:
+- Plans/final_gui_interaction_contracts.schema.json
+- Plans/final_gui_interaction_contract_fixtures.json
+- Plans/product_onboarding_contracts.schema.json
+- Plans/product_onboarding_contract_fixtures.json
+- tests/test_pm_onboarding_phases.py
+- future verify F3-742's Review, one-time dispatch, recovery choices, interruption and Ready against owner results.
+risk_class: onboarding_claims_unproven_work
+reasoning_tier: high
+context_scope: product_onboarding_review_to_ready
+implementation_surfaces:
+- Plans/FinalGUISpec.md
+- future native Slint Product Onboarding components
+node_compile_hint:
+  mode: onboarding_review_to_ready_presentation_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- Plans/FinalGUISpec.md#F3-520 (split 2026-12-22; every sentence and check moved word for word)
+- Plans/Project_System.md#PJCT-007
+- Plans/Forge_Integrations.md#FGI-021
+- 'PM7 FO-9 final 503368802df57c9d35660d0a89dea15df01afc53 (completes b75da99bef), merged GUI d5a370fc98: 72-screens-review.js
+  shownPhases and 55-scenes.js creating props/vars are source lineage, not native API names. Lead 1031175210-c5f1;
+  fields report FO-9 final.'
+- PM7 final delta FO-16/FO-18/FO-19; lead mail 1101140232-5344, 2026-11-01; integration 0cf2bf59e4d9048d65f56842c7b8bc75eda9be78.
+  Actual 60-ui-core.js, 61-components.js, 74-screens-ready.js and 10-window.css under Concepts/onboarding/opus-5.5/src
+  are source lineage only.
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/PLANS-EDIT-PLAN.md#3-lane-work-packages;
+  /mnt/Cursor/share/puppet-master/2026-11-02-projects-pass2/README.md; A-F06,A-F09,C-F02,C-F11,E-F07,E-F08
+preserved_exact_tokens:
+- "Confirm and prepare"
+- "Continue Setup"
+- "Open Repository"
+- "Delete Repository"
+- "Do this later"
+negative_constraints:
 - Do not add a stage-skipping Review choices shortcut, a redundant discovery button after the route is selected, or an
   inert Set up access later action.
-- Do not expose `shell`, command/schema/route IDs, owner names, host/environment terminology, or unexplained developer/source-control
-  vocabulary in user-visible onboarding copy.
-- Do not make animation block input or delay navigation except O12 B’s Creating Continue/Ready wait for the last block
-  landing; continuous Pip/world life is allowed only through F3-663’s bounded shared clock, paused hidden/offscreen/during
-  drags, or become required to understand state.
-- Do not add a surface-owned physics loop or require unsupported effects; F3-663’s approved bounded solver/CRT/world
-  effects obey O2 and the supported reduced-motion/capability path. Filter replacements require a look-preserving recorded
-  A/B.
-- Include family nier in the five visible family choices and Look menu, with one Light/Dark/Auto control resolving ten variants (DL-301); commit only through the Settings owner at an
-  explicitly accepted admissible level. A Project own write requires a real Project binding; Later/app writes use
-  admitted app levels and pre-claim/unbound preview stays ephemeral (DL-286).
-- Do not move server, provider, Project, backup/restore, authentication, or persistence ownership into Final GUI.
-- Do not let the Home relaunch item create a second onboarding controller, persistence record, or domain command.
 - Do not promote browser-concept projections, route previews, local persistence, or receipts into production owner-work,
   readiness, handler, native Slint, or certification claims.
-owner_boundary_notes:
-- Planning Wizard owns Onboarding orchestration and typed session/actions/returns; Project, Source Control, Server, Remote
-  Access, Backup/Restore, provider, and authentication owners retain their domain state and commands; Home owns only
-  the visible relaunch trigger; Final GUI owns visual hierarchy and motion.
-stale_retired_dispositions:
-- 'Amended 2026-10-11 (Jared 2026-10-10 reseal item 2, DL-153): Resumed onboarding repaints the stored session look choice.'
 owner_hints:
 - Plans/FinalGUISpec.md
 - Plans/Planning_Wizard.md
@@ -37404,6 +37487,7 @@ depends_on:
 - DL-180
 - DL-186
 - PWIZ-035
+- F3-742
 unblocks:
 - F3-524
 - F3-598
@@ -37684,7 +37768,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: This unit owns the global tooltip overlay's paint, geometry, timing, and accessible attachment.
 split_recommended: false
-depends_on: [F3-517, F3-519, DL-145]
+depends_on: [DL-145]
 unblocks: [F3-524]
 acceptance_criteria:
 - One overlay controller positions all tags above/below with edge clamping, no clipping, and no layout shift.
@@ -37792,7 +37876,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: This unit governs native GUI portability and truthful evidence classification for all reconciled surfaces.
 split_recommended: false
-depends_on: [F3-519, F3-520, F3-521, F3-522, F3-523, SSYS-005, SSYS-016, TCME-007]
+depends_on: [F3-519, F3-520, F3-521, F3-522, F3-523, SSYS-005, SSYS-016, TCME-007, F3-741, F3-742]
 unblocks: []
 acceptance_criteria:
   - "The complete Settings inventory remains model-backed and variable-height virtualized with stable IDs, anchor preservation, overscan, and no eager manager hydration."
@@ -38112,6 +38196,8 @@ depends_on:
 - BRS-015
 - BRS-016
 - RAS-015
+- F3-741
+- F3-742
 unblocks: []
 acceptance_criteria:
 - The left Activity Bar retains exactly ten canonical occupants and replaces `github_actions` one-for-one with `repository_automation`;
@@ -38634,7 +38720,7 @@ canonical_text: >-
   The Assistant primary mode menu offers exactly Ask, Agent, Debug, Plan, Deep Plan, and Review, with sidecars Quick/Standard/Thorough for Plan, Thorough/Exhaustive/BrainStorm plus a persistent Grill Me check for Deep Plan, and Single Agent/Multi-Pass Review for Review, all using the existing fixed-width sprout behavior. The wand keeps its existing capability entries and adds Goal, a BSD sidecar of Off/Auto/On/Configure driven by the owner projection, ELI5, Schedule Message, Teach where discoverability helps, Revert Last Agent Edit when eligible, and a Multi-Agent sidecar of Crew, Chat Room, a checkable Crew Auto, and Manage Defaults. Review stays in the mode selector and BrainStorm stays under Deep Plan; neither is duplicated as a first-class wand entry. Context Lens remains a top-level header control and horizontal strip and is never moved into the wand, and header order remains Context Lens, Thread Search, Worktree, Context Ring with no Goal chip and no model or mode metadata.
 gui_related: true
 gui_classification_reason: This unit specifies the exact contents and placement of the mode menu, the wand, and the header.
-depends_on: [F3-530]
+depends_on: []
 unblocks: [F3-532, F3-533]
 acceptance_criteria:
   - The mode menu shows exactly six roots with the three specified sidecars.
@@ -40067,7 +40153,6 @@ gui_classification_reason: Visible terminal capability, action, settings, access
 split_recommended: false
 depends_on:
 - SMPFS-165
-- F3-360
 - F3-413
 - UCC-160
 - WM-052
@@ -43803,6 +43888,7 @@ depends_on:
 - F3-520
 - F3-521
 - F3-589
+- F3-742
 unblocks: []
 acceptance_criteria:
 - The title-bar selector, onboarding welcome and both Look menus offer five ordered families including NieR and ten variants,
@@ -43935,6 +44021,7 @@ depends_on:
 - F3-521
 - ACD-475
 - UCC-103
+- F3-742
 unblocks: []
 acceptance_criteria:
 - Onboarding and Tour cues appear as one category in the Notifications & Sounds mapping, beside the chat category.
@@ -47337,7 +47424,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Defines the code editor as a tab kind and the editing features it adds.
 split_recommended: false
-depends_on: [DL-180, DL-183, F3-505, F3-631, F3-635, F-073]
+depends_on: [DL-180, DL-183, F3-505, F3-631, F3-635, F-073, F3-644, F3-642]
 unblocks: [SSYS-050, ATS-075]
 acceptance_criteria:
 - The editor's tabs use the one strip and its seated chip (DL-214; amended 2026-10-17, DL-228, from silhouette),
@@ -48111,7 +48198,7 @@ gui_classification_reason: >-
   Defines the terminal's visible schemes, contrast floor, import, appearance fields, cell geometry and
   Customize screen (F3-650).
 split_recommended: false
-depends_on: [DL-183, F3-640, F3-431, DR-068, SSYS-051, SP-331]
+depends_on: [DL-183, F3-640, F3-431, DR-068, SP-331]
 unblocks: [F3-643, F3-644, UCC-201, ATS-076]
 acceptance_criteria:
 - Every field resolves Follow look, then its offered Everywhere, Computer or Device, optional Project, then tab
@@ -48541,7 +48628,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Defines the built-in faces, defaults and licence rule of the editor's and the terminal's visible text.
 split_recommended: false
-depends_on: [DL-183, DL-161, F3-642, F3-639, DR-050]
+depends_on: [DL-183, DL-161, F3-642, DR-050]
 unblocks: [ATS-076]
 acceptance_criteria:
   - The shared JetBrains Mono assets support the promised upright and italic 100–800 range, including upright 100–300; missing weights are not silently clamped.
@@ -50576,6 +50663,7 @@ depends_on:
 - RAS-017
 - SCS-025
 - F3-520
+- F3-741
 unblocks: []
 acceptance_criteria:
 - All six entry ways share one current draft/Review and exact owner commit.
