@@ -12,17 +12,19 @@ from test_pm_browser_event_admission import (  # noqa: E402
 )
 
 
+PREPARATION_CLAUSE = (
+    "Prepared without admission: its row in `Plans/browser_event_admission.json` stays "
+    "`prepared_not_admitted`, the family is absent from `Plans/event_family_registry.json`, "
+    "an append returns `missing_event_registration`, and no checkpoint advances."
+)
+
+
 class BrowserOwnerTextTests(unittest.TestCase):
     def test_all_s4b_admitted_owners_refuse_historical_preparation_claim(self):
         import pm_s4b_browser_events as s4b
 
         path = ROOT / "Plans/Section15_MVP_Promoted_Features_Spec.md"
         current = path.read_text(encoding="utf-8")
-        old_clause = (
-            "Prepared without admission: its row in `Plans/browser_event_admission.json` stays "
-            "`prepared_not_admitted`, the family is absent from `Plans/event_family_registry.json`, "
-            "an append returns `missing_event_registration`, and no checkpoint advances."
-        )
         self.assertEqual(len(s4b.FAMILIES), 51)
         self.assertEqual(s4b.spec_consistency(), [])
         historical = current
@@ -33,7 +35,7 @@ class BrowserOwnerTextTests(unittest.TestCase):
                 self.assertEqual(GATE.browser_program_binding_failures(row), [])
                 section = GATE._anchor_section(current, spec["semantic_anchor"])
                 original = next(line for line in section.splitlines() if "Preparation outcome" in line)
-                historical = historical.replace(original, original.split("Preparation outcome")[0] + old_clause, 1)
+                historical = historical.replace(original, original.split("Preparation outcome")[0] + PREPARATION_CLAUSE, 1)
 
         read_text = Path.read_text
 
@@ -52,6 +54,26 @@ class BrowserOwnerTextTests(unittest.TestCase):
                                      ["browser_program_section15_text"])
             self.assertEqual(set(s4b.spec_consistency()),
                              {(family, "section15_admission_status") for family in s4b.FAMILIES})
+
+    def test_an_owner_that_says_both_registered_and_prepared_is_refused(self):
+        import pm_s4b_browser_events as s4b
+
+        path = ROOT / "Plans/Section15_MVP_Promoted_Features_Spec.md"
+        source_text = GATE.source_text
+        contradicting = source_text(path)
+        for spec in s4b.FAM.values():
+            section = GATE._anchor_section(contradicting, spec["semantic_anchor"])
+            outcome = next(line for line in section.splitlines() if "Preparation outcome" in line)
+            contradicting = contradicting.replace(outcome, outcome + " " + PREPARATION_CLAUSE, 1)
+
+        def contradicting_source(target):
+            return contradicting if target == path else source_text(target)
+
+        with patch.object(GATE, "source_text", contradicting_source):
+            for family in s4b.FAMILIES:
+                with self.subTest(family=family):
+                    self.assertEqual(GATE.browser_program_binding_failures(ROWS[family]),
+                                     ["browser_program_section15_text"])
 
     def test_storage_reference_shape_and_cross_family_refusals(self):
         schema = GATE.load_json("Plans/browser_event_admission.schema.json")
