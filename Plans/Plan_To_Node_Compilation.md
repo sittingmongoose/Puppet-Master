@@ -2732,7 +2732,7 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | `carried.own_tests` | The files for the builder's own tests, which also stand in `write_set_candidates`. A test never goes into a product file. | Program, from the project's test layout (test_repository_discovery); the writer when the project has none | `request_carry_check`. A test inside a product file: only a reviewer | The acceptor |
 | `carried.check_looks_for` | For each check, every address, label, message, id, command and value it looks for | The check's writer (PNC-043) | An item without an entry once the checks are written, and an entry the packet does not contain: `request_carry_check`. Something the check looks for and does not list: the acceptor | The acceptor, together with the check |
 | `carried.done_when` | Done conditions for what it makes for another request and none of its checks looks for: a command and its expected result | Writer | `request_carry_check` | The acceptor |
-| `carried.not_built_here` | The acceptance items of its PlanUnits that another request holds, with that request's id, and everything the plan excludes, each with its reason | Program, from the WorkGraph | `request_carry_check` | Follows the WorkGraph |
+| `carried.not_built_here` | The acceptance items of its PlanUnits that another request holds, with that request's id, and each thing the plan excludes, with its reason, unless it names only other units or requirements | Program, from the WorkGraph | `request_carry_check` | Follows the WorkGraph |
 | `feature_folder`, `unit_stage_card` | The build rules of its unit: its place and walls (PWIZ-118), driver and map entry (PWIZ-117), silencing switches (PWIZ-119), heavier tests (PWIZ-120), comment rule and documents (PWIZ-121) | Program, from the plan | A missing field: schema. An entry of the plan that is left out or changed: `request_carry_check`. A rule the plan forgot: the Auditor | New plan version; a switch added during the build: PWIZ-119 |
 
 ContractRef: ContractName:Plans/Plan_To_Node_Compilation.md#PNC-012, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-130
@@ -2860,8 +2860,10 @@ canonical_text: >-
 
   A builder that needs more says so in a builder_request and never helps itself first. The table under this unit gives,
   for each need, what the builder_request holds, who decides and whether the plan gets a new version. The builder goes
-  on with what does not depend on the answer. When nothing else is left, it reports blocked and names the
-  builder_request.
+  on with what does not depend on the answer, and with a safe default where ATS-401 allows one. The source holds
+  against an answer of the writer (PNC-042). Any other two places that cannot both hold have no safe default: the
+  builder builds neither, not even the one it takes to be right. When nothing else is left, it reports blocked and
+  names the builder_request.
 
   The acceptor (PNC-043) says yes to another file only when an acceptance item cannot be met within the listed files.
   More work is no reason. When another request may change the same file at the same time, either that request makes the
@@ -2877,6 +2879,7 @@ acceptance_criteria:
   - "A builder's workspace holds none of the check files for its own open items, its packet names no command, first failure or broken copy of such a check, and a failed run still tells it the item, the action, the expected and the seen result."
   - "A change outside write_set_candidates never starts before the acceptor's recorded yes, and reading another file needs no yes."
   - "The plan gets a new version only when the answer changes something the plan itself states."
+  - "A builder whose packet and check run cannot both be right names both places word for word, leaves that point unbuilt and finishes the rest. It never builds what a check wants against the item's words and only mentions it."
 validation_surfaces:
   - python3 scripts/pm-prd-planning-runtime-validate.py
   - python3 scripts/pm-plan-index.py validate
@@ -2888,6 +2891,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - "Program order lanes2022/UNIT.md, 2026-12-22, point 3 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/lanes2022/UNIT.md)"
   - "Website rehearsal, gaps G-07, G-31 and G-35 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/website2016/gaps.json)"
+  - "Test builds of 2026-12-22: two builders saw a wrong check, said so and built the error in (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/lanes2022/READERS-3.md)"
 preserved_exact_tokens:
   - "builder packet"
   - "builder_request"
@@ -2903,7 +2907,7 @@ owner_hints: [Plans/Plan_To_Node_Compilation.md, Plans/Prompt_Pipeline.md]
 | To read another file | Nothing; the run records it | Nobody | No |
 | To change another file | `change_file`: the exact path, the acceptance item that cannot be met without it, what it would change there | The acceptor | Only when the file lies outside the place the plan gives the unit (PWIZ-118); the user is not asked (PNC-015) |
 | A listed piece of code that is missing or unfit | `must_call_unfit`: the entry and what it cannot do | The acceptor, by the test of PWIZ-130 | Yes, as PWIZ-130 says; the user is not asked (PNC-015) |
-| Something the packet does not say | `missing_information`: the source words, and what it would otherwise build differently | The route of ATS-401 | When ATS-401 calls the answer material |
+| Something the packet does not say, or says in two places that cannot both hold | `missing_information`: the source words and what it would otherwise build differently; for two places, both word for word, which one it would follow and what a wrong choice costs | The route of ATS-401 | When ATS-401 calls the answer material |
 | A check that asks for something its item does not say | `check_disputed`: the item's words against what the run showed | The acceptor, as in PNC-043 | No |
 
 ContractRef: ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-042, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043, ContractName:Plans/Prompt_Pipeline.md#PP-082, ContractName:Plans/Planning_Wizard.md#PWIZ-130, ContractName:Plans/Automated_Testing_System.md#ATS-401

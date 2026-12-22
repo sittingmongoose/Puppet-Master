@@ -147,8 +147,7 @@ def missing_passages(request: Record, pack: Record) -> list[str]:
         for entry in request["carried"]["passages"]
         if entry["kind"] == "user_words" and not covers(entry["place"], whole_paragraphs(entry["place"], pack["sources"]))
     ]
-    named = {*request["source_plan_unit_ids"], *requirements_of(request, pack)}
-    binding = [(entry["decision_ref"], entry["place"]) for entry in pack["decisions"] if named & set(entry["names"])]
+    binding = [(entry["decision_ref"], entry["place"]) for entry in pack["decisions"] if named_by(request, pack) & set(entry["names"])]
     binding += [(unit["plan_unit_id"], unit["section"]) for unit in binding_units(request, pack)]
     printed = [*passages, *(entry["place"] for entry in request["carried"]["decisions"])]
     return findings + [f"decision_not_carried: {name}" for name, place in binding if not any(covers(text, place) for text in printed)]
@@ -225,6 +224,10 @@ def read_findings(request: Record, pack: Record, requests: dict[str, Record]) ->
     return findings + [f"file_to_read_not_found: {path}" for path in request["read_set"] if path not in pack["project_files"] and path not in made]
 
 
+def named_by(request: Record, pack: Record) -> set[str]:
+    return {*request["source_plan_unit_ids"], *requirements_of(request, pack)}
+
+
 def item_findings(request: Record, pack: Record, requests: dict[str, Record]) -> list[str]:
     held = request["source_acceptance_unit_ids"]
     said = request["acceptance_criteria"]
@@ -235,7 +238,8 @@ def item_findings(request: Record, pack: Record, requests: dict[str, Record]) ->
     findings += [f"item_without_its_plan_unit: {ref}" for ref in held if ref not in planned]
     findings += [f"item_retold: {ref}" for ref, text in texts.items() if text not in said]
     findings += [f"criterion_of_no_item: {text[:60]}" for text in said if text not in texts.values()]
-    findings += [f"exclusion_left_out: {entry['what_ref']}" for entry in pack["exclusions"] if entry["what_ref"] not in elsewhere]
+    excluded = [entry["what_ref"] for entry in pack["exclusions"] if not entry["names"] or named_by(request, pack) & set(entry["names"])]
+    findings += [f"exclusion_left_out: {ref}" for ref in excluded if ref not in elsewhere]
     return findings + [
         f"item_not_where_said: {ref} in {holder}"
         for ref, holder in elsewhere.items()

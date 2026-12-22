@@ -97,7 +97,7 @@ EXAMPLE_PACK: Record = {
             "repeated": "the file is refused",
         },
     ],
-    "exclusions": [{"what_ref": "S5", "because": NEXT_YEAR}],
+    "exclusions": [{"what_ref": "S5", "because": NEXT_YEAR, "names": []}],
     "has_test_layout": True,
     "project_files": {
         "src/rows.ts": "export function readRows(file: File) { return [] }",
@@ -569,6 +569,8 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         {"WR-1": ["item_not_named: AI-3"], "workgraph": ["item_in_2_plan_units: AI-3"]},
     ),
     ("contract_without_items_carried", [NO_DECISIONS, phone_contract()], [], {}),
+    ("exclusion_that_names_another_unit", [(("exclusions", 0, "names"), ["REQ-2"])], [(0, ("not_built_here",), [])], {}),
+    ("exclusion_that_names_this_unit", [(("exclusions", 0, "names"), ["REQ-1"])], [(0, ("not_built_here",), [])], {"WR-1": ["exclusion_left_out: S5"]}),
     ("contract_without_items_left_out", [NO_DECISIONS, phone_contract()], [(1, ("decisions",), [])], {"WR-2": ["decision_not_carried: PU-3"]}),
     ("contract_that_no_item_shows", [phone_contract(requirement_refs=["REQ-9"])], [], {"workgraph": ["plan_unit_shown_by_no_item: PU-3"]}),
     (
