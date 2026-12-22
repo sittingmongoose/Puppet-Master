@@ -2,9 +2,9 @@
 
 Source: `Plans/Plan_To_Node_Compilation.md`
 
-Source lines: L2197-L2914
+Source lines: L2197-L2921
 
-Source SHA256: `bc6c740e428018dc858cab0233e328dba93bb0a0918c07fcec3f3e63d3942529`
+Source SHA256: `275ad3eace122b51924260e963dd2fc375950181b809ee60fae65c38d77c9736`
 
 ---
 
@@ -464,9 +464,10 @@ canonical_text: >-
      the whole paragraph, list or table around a sentence the plan ties to one of the request's requirements
      (PWIZ-113), and each of its sentences has the account the plan gives it: built here, with the acceptance item it
      ended in; built by another request, with that request's id; the definition of a term; or binding
-     nothing, with the reason the plan recorded.
-  3. Every acceptance item held here belongs to one of its PlanUnits, and every other item of those PlanUnits stands
-     in not_built_here with the request that holds it.
+     nothing, with the reason the plan recorded. An answer comes with its question, because "No." alone tells a
+     builder nothing.
+  3. Every acceptance item held here belongs to one of its PlanUnits. Every other item of those PlanUnits, and every
+     journey that crosses them (PWIZ-114), stands in not_built_here with the request that holds it.
      Across the WorkGraph three lists are empty: the items held by no request or by two, the sentences tied to a
      requirement that no request builds, and the names in quotation or code marks in those sections and paragraphs that
      stand in no packet.
@@ -481,8 +482,9 @@ canonical_text: >-
      function and check has one entry. So one request cannot say two things about one input.
   9. Every answer of the writer fits a listed hole, and no hole is left.
 
-  A packet never gets a whole list of the plan, only the entries that name its own units or requirements. The carried
-  text of one packet stays under 60,000 characters. A part too large for that is split between acceptance items.
+  A packet never gets a whole list of the plan. It gets the entries that name its own units or requirements, and those
+  that name none because they bind the whole product, such as "no packages from outside". The carried text of one
+  packet stays under 60,000 characters. A part too large for that is split between acceptance items.
 
   Not held by a program: that a stated meaning is right, that no used term lacks a definition, and that two different
   fields agree. The session that accepts the checks reads for all three (PNC-043). Held by nothing before the builds
@@ -496,9 +498,10 @@ gui_classification_reason: Defines what a compile artifact carries to its builde
 depends_on: [PNC-012, PNC-013, PNC-015, PNC-016, PWIZ-110, PWIZ-113, PWIZ-118, PWIZ-130]
 unblocks: [PNC-043, PNC-044]
 acceptance_criteria:
-  - "A request that retells is refused: a changed carried text, a sentence of the user's words without an account, or a defined term without its sentence each keeps it in request_draft, and the same request with only that fault mended passes."
+  - "A request that retells is refused: a changed carried text, a sentence of the user's words without an account, an answer without its question, or a defined term without its sentence each keeps it in request_draft, and the same request with only that fault mended passes."
   - "A plan section says in one sentence what a save does and in the next that the form sends the field \"phone_number\". A request that carries only the first sentence is refused and the lost name is listed; with the whole section it passes. An obligation that no request holds is listed by its id."
   - "Every field is filled by the program with the place it came from, or is an answer of the writer to a hole the program listed, marked and with its reason; an answer to no listed hole is refused."
+  - "A decision that names no unit and no requirement, such as no packages from outside, stands in every packet. One that names only other units stands in none."
   - "Every name, data shape and order of events two requests share has one owner and the same value in both, every file in write_set_candidates is an exact path, and the builder's own tests have a file there."
   - "A plan that is silent on member find --phone \"\" gives a hole, and the request passes once the writer has answered it. A second row that gives a missing phone another meaning is refused."
   - "The request keeps places and SHA-256 values, and the packet prints the words themselves."
@@ -517,6 +520,7 @@ source_lineage:
   - "Thirteen judged drafts, 2026-12-08: most confirmed faults came from the packet a program made (/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/newformat/RESULT-sol.md)"
   - "One feature with 23 obligations in a plan of 13,434 words, measured 2026-12-22: 21 are checked through names outside their own sentence, one went to no assignment (pm-mail 1222095242-9dc6)"
   - "Website run of 2026-12-22: eleven packets that each held the plan's whole lists of decisions, operations and data shapes had 85,661 to 158,349 characters (pm-mail 1222114405-0f60)"
+  - "The same run: no builder was told the confirmed choices, the assumptions and the journeys, and some read the answer \"No.\" without its question (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/lanes2022/chain/KILN-TABLE.md)"
   - "Eight judged pairs of writers, 2026-12-22: no file for the builder's own tests, the empty search value, a draft that contradicts itself (pm-mail 1222093242-d0e6)"
 preserved_exact_tokens:
   - "request_carry_check"
@@ -535,10 +539,10 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | Field | What it holds | Who fills it, from what | What notices when it is missing or wrong | Who may change it after approval |
 |---|---|---|---|---|
 | `request_id` | The request's own id. A redraft keeps it, and `worknode_ref` in its `unit_stage_card` repeats it. | Program | Schema; a second id: `request_carry_check` | Nobody |
-| `carried.passages` | The whole section of each of its PlanUnits and the whole paragraphs of the user's words behind its requirements, each with place and SHA-256; for each sentence of the user's words, its account | Program, from the pack (PWIZ-113) | `request_carry_check` | New plan version |
+| `carried.passages` | The whole section of each of its PlanUnits, the whole paragraphs of the user's words behind its requirements and the question to each answer among them, each with place and SHA-256; for each sentence of the user's words, its account | Program, from the pack (PWIZ-113) | `request_carry_check` | New plan version |
 | `carried.terms` | For each term used in an acceptance item, a done condition or a check: the source's own defining sentence | Program, from the sentences the plan marks as definitions (PWIZ-113) | `request_carry_check`; a used term nobody defined: the acceptor | New plan version |
 | `source_acceptance_unit_ids`, `acceptance_criteria` | The acceptance items it holds, all four parts unchanged | Program, from the PlanUnit's `acceptance_item_refs` (PDS-003) | `request_carry_check` | New plan version |
-| `carried.decisions` | Decisions and contracts (PWIZ-110) that name its units or requirements, and each PlanUnit without an acceptance item that names one of its requirements (PDS-003), whole and in their own words | Program, from the pack | `request_carry_check` | New plan version |
+| `carried.decisions` | Decisions, recorded assumptions (PWIZ-012) and contracts (PWIZ-110) that name its units or requirements, or name none and bind the whole product, and each PlanUnit without an acceptance item that names one of its requirements (PDS-003), whole and in their own words | Program, from the pack | `request_carry_check` | New plan version |
 | `carried.input_meanings` | For each input at each way in (form, import, call, file): what an empty, a missing and a repeated value mean | Program, from the operation's contract (PWIZ-110); the writer where the contract is silent | A missing row: `request_carry_check`. A wrong one: the acceptor | The contract's rows: new plan version. The writer's: the acceptor |
 | `carried.must_call` | Existing code it must call: name, file, what it handles and what it leaves to the caller | Program: name and file, from the PlanUnit's `must_call` (PDS-003, PWIZ-130). Writer: what it handles, read from that file | `request_carry_check` finds the name in the file; after the build the must-call check of PG-062 | As PWIZ-130 says |
 | `carried.agreements` | What it shares with another request, or only with its own check: the exact name, data shape or order of events, the one request that owns it and those that use it, none when only the check does | Program, from interface bindings (PWIZ-110) and later units' must-call lists; the writer for what the plan leaves open, such as field names and element ids | Two sides that differ: `request_carry_check`. A shared name nobody listed: only the joined build | The plan's: new plan version. The writer's: the acceptor, in every request that names it at once |
@@ -547,7 +551,7 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | `carried.own_tests` | The files for the builder's own tests, which also stand in `write_set_candidates`. A test never goes into a product file. | Program, from the project's test layout (test_repository_discovery); the writer when the project has none | `request_carry_check`. A test inside a product file: only a reviewer | The acceptor |
 | `carried.check_looks_for` | For each check, every address, label, message, id, command and value it looks for | The check's writer (PNC-043) | An item without an entry once the checks are written, and an entry the packet does not contain: `request_carry_check`. Something the check looks for and does not list: the acceptor | The acceptor, together with the check |
 | `carried.done_when` | Done conditions for what it makes for another request and none of its checks looks for: a command and its expected result | Writer | `request_carry_check` | The acceptor |
-| `carried.not_built_here` | The acceptance items of its PlanUnits that another request holds, with that request's id, and each thing the plan excludes, with its reason, unless it names only other units or requirements | Program, from the WorkGraph | `request_carry_check` | Follows the WorkGraph |
+| `carried.not_built_here` | The acceptance items of its PlanUnits and the journeys across them that another request holds, with that request's id, and each thing the plan excludes, with its reason, unless it names only other units or requirements | Program, from the WorkGraph | `request_carry_check` | Follows the WorkGraph |
 | `feature_folder`, `unit_stage_card` | The build rules of its unit: its place and walls (PWIZ-118), driver and map entry (PWIZ-117), silencing switches (PWIZ-119), heavier tests (PWIZ-120), comment rule and documents (PWIZ-121) | Program, from the plan | A missing field: schema. An entry of the plan that is left out or changed: `request_carry_check`. A rule the plan forgot: the Auditor | New plan version; a switch added during the build: PWIZ-119 |
 
 ContractRef: ContractName:Plans/Plan_To_Node_Compilation.md#PNC-012, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-130
@@ -599,12 +603,13 @@ canonical_text: >-
   run is missing, and it refuses a builder who wrote or accepted a check of the feature. A check or a request that
   changes needs a new yes, and the acceptor's yes to that change writes it.
 
-  A journey is carried by the request that finishes last among those it crosses, and it counts only on the joined build
-  (PWIZ-114). When it fails there, the Verifier who replayed it (PWIZ-125) names one request in the finding: the one
-  that holds the item of the failing step, or, when both sides keep their items and still do not fit together, the
-  owner of the agreement between them. When the Verifier cannot tell, the Overseer names it from the evidence. That
-  WorkNode is opened again for a repair attempt (H-015) with the finding as its brief. Then the build is joined again,
-  and the journey is replayed from its first step.
+  A journey is carried by the request that finishes last among those it crosses, the one that waits for all the
+  others, and request_carry_check refuses it anywhere else. It counts only on the joined build (PWIZ-114). When it
+  fails there, the Verifier who replayed it (PWIZ-125) names one request in the finding: the one that holds the item
+  of the failing step, or, when both sides keep their items and still do not fit together, the owner of the agreement
+  between them. When the Verifier cannot tell, the Overseer names it from the evidence. That WorkNode is opened again
+  for a repair attempt (H-015) with the finding as its brief. Then the build is joined again, and the journey is
+  replayed from its first step.
 
   In every repair the accepted checks of the repaired WorkNode run again, and so do those of each WorkNode already built
   on it. A WorkNode whose checks pass stays as it is, and that run is the record that the repair left it whole. A
@@ -656,10 +661,11 @@ status: accepted
 owner_doc: Plans/Plan_To_Node_Compilation.md
 canonical_text: >-
   The builder packet is the task capsule of PP-082 for one WorkNode. A program makes it from the request (PNC-042). It
-  prints each carried text in full under its field, then the writer's answers marked as such, then the build rules of
-  the unit and the checks of PG-062 its change has to pass. Words the user or the plan has taken back are printed apart,
-  with what replaced them. Nobody writes or edits a packet by hand, and the same request always gives the same packet.
-  InstructionLoad (PP-082) records the packet's SHA-256 and its size for the attempt.
+  prints each carried text in full under its field, and the words behind each id it names. Then come the writer's
+  answers marked as such, the build rules of the unit and the checks of PG-062 its change has to pass. Words the user
+  or the plan has taken back are printed apart, with what replaced them. Nobody writes or edits a packet by hand, and
+  the same request always gives the same packet. InstructionLoad (PP-082) records the packet's SHA-256 and its size
+  for the attempt.
 
   A builder gets the packet and the project at its base commit. It reads the files of read_set first and may open any
   other file of the project; the run records what it opened. It does not get the plan, the request itself, the packets of
@@ -673,12 +679,13 @@ canonical_text: >-
   They join the project when the unit is done. A rule fixture (PNC-038) is no such check: it is data taken from the
   contract, the packet prints it, and the builder reports one that contradicts its source under ATS-401.
 
-  A builder that needs more says so in a builder_request and never helps itself first. The table under this unit gives,
-  for each need, what the builder_request holds, who decides and whether the plan gets a new version. The builder goes
-  on with what does not depend on the answer, and with a safe default where ATS-401 allows one. The source holds
-  against an answer of the writer (PNC-042). Any other two places that cannot both hold have no safe default: the
-  builder builds neither, not even the one it takes to be right. When nothing else is left, it reports blocked and
-  names the builder_request.
+  A builder that needs more says so in a builder_request and never helps itself first. The table under this unit
+  gives, for each need, what the builder_request holds, who decides and whether the plan gets a new version. The
+  builder goes on with what does not depend on the answer, and with a safe default where ATS-401 allows one. The
+  source holds against an answer of the writer (PNC-042). Any other two places that cannot both hold have no safe
+  default: the builder builds neither, not even the one it takes to be right. When nothing else is left, it reports
+  blocked and names the builder_request. That stop is no failed attempt. It uses up no retry, and the attempt after
+  the answer counts under prerequisite_resume_count (EP-083).
 
   The acceptor (PNC-043) says yes to another file only when an acceptance item cannot be met within the listed files.
   More work is no reason. When another request may change the same file at the same time, either that request makes the
@@ -687,7 +694,7 @@ canonical_text: >-
   again, and the builder goes on with a new packet.
 gui_related: false
 gui_classification_reason: Defines what a build session is given and how it asks; no visual presentation.
-depends_on: [PNC-015, PNC-016, PNC-042, PNC-043, PP-082, PWIZ-118, PWIZ-130, ATS-401]
+depends_on: [PNC-015, PNC-016, PNC-042, PNC-043, PP-082, PWIZ-118, PWIZ-130, ATS-401, EP-083]
 unblocks: []
 acceptance_criteria:
   - "The same request gives the same packet byte for byte, every carried text stands in it unshortened, and InstructionLoad names its SHA-256 for the attempt."
@@ -725,4 +732,4 @@ owner_hints: [Plans/Plan_To_Node_Compilation.md, Plans/Prompt_Pipeline.md]
 | Something the packet does not say, or says in two places that cannot both hold | `missing_information`: the source words and what it would otherwise build differently; for two places, both word for word, which one it would follow and what a wrong choice costs | The route of ATS-401 | When ATS-401 calls the answer material |
 | A check that asks for something its item does not say | `check_disputed`: the item's words against what the run showed | The acceptor, as in PNC-043 | No |
 
-ContractRef: ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-042, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043, ContractName:Plans/Prompt_Pipeline.md#PP-082, ContractName:Plans/Planning_Wizard.md#PWIZ-130, ContractName:Plans/Automated_Testing_System.md#ATS-401
+ContractRef: ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-042, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043, ContractName:Plans/Prompt_Pipeline.md#PP-082, ContractName:Plans/Planning_Wizard.md#PWIZ-130, ContractName:Plans/Automated_Testing_System.md#ATS-401, ContractName:Plans/Executor_Protocol.md#EP-083

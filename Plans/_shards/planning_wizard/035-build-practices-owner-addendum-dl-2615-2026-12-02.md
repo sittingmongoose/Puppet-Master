@@ -4,7 +4,7 @@ Source: `Plans/Planning_Wizard.md`
 
 Source lines: L5341-L6491
 
-Source SHA256: `e081c3e5a8898d36274a017eb4e4a2ce386e5e9724816486052c641dc1ae37b1`
+Source SHA256: `79a0299b60ece0795dceaba9327cb38981bce84381b9dbb29667e6e8a90426d3`
 
 ---
 
@@ -27,10 +27,10 @@ canonical_text: >-
 
   Each sentence of the user's words has a number and one account: the requirements it ended in, the term it defines, or
   why it binds nothing. A program numbers the sentences; a list item or a table row counts as one. This covers
-  everything the user says until Approve And Build, in a request, an answer, a correction or beside an approval. Words
-  said after the PRD is approved enter the plan as a planning answer or an amendment under PWIZ-005. The program lists
-  each sentence without an account, and such a sentence keeps the plan from Approve And Build. Plan review shows the
-  user the sentences that bind nothing, each with its reason.
+  everything the user says until Approve And Build, in a request, an answer, a correction or beside an approval. An
+  answer is kept with the question it answers. Words said after the PRD is approved enter the plan as a planning answer
+  or an amendment under PWIZ-005. The program lists each sentence without an account, and such a sentence keeps the
+  plan from Approve And Build. Plan review shows the user the sentences that bind nothing, each with its reason.
 
   The plan opens with the user's words. Just below them, one or two plain lines state what the PlanningRun takes the
   goal to be and how the user will know it is done. These lines are visible from the plan's first topic onward. They

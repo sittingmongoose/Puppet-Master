@@ -76,6 +76,14 @@ def binding_units(request: Record, pack: Record) -> list[Record]:
     return [unit for unit in pack["plan_units"] if not unit["acceptance_item_refs"] and built & set(unit["requirement_refs"])]
 
 
+def named_by(request: Record, pack: Record) -> set[str]:
+    return {*request["source_plan_unit_ids"], *requirements_of(request, pack)}
+
+
+def binds(entry: Record, request: Record, pack: Record) -> bool:
+    return not entry["names"] or bool(named_by(request, pack) & set(entry["names"]))
+
+
 def touched(request: Record) -> set[str]:
     return {*request["write_set_candidates"], *request["implementation_surfaces"]}
 
@@ -101,10 +109,13 @@ def shares(one: Record, other: Record) -> bool:
 
 def packet_text(request: Record, pack: Record) -> str:
     carried = request["carried"]
+    elsewhere = [entry["what_ref"] for entry in carried["not_built_here"]]
     places = [entry["place"] for name in ("passages", "terms", "decisions") for entry in carried[name]]
+    places += [sentence["place"] for sentence in pack["sentences"] if sentence["sentence_id"] in elsewhere]
     said = [
         *(text_at(place, pack["sources"]) for place in places),
-        *(pack["acceptance_items"].get(ref, "") for ref in request["source_acceptance_unit_ids"]),
+        *(pack["acceptance_items"].get(ref, "") for ref in [*request["source_acceptance_unit_ids"], *elsewhere]),
+        *(entry["because"] for entry in carried["not_built_here"]),
         *(entry[name] for entry in carried["input_meanings"] for name in ("way_in", "input", *MEANINGS)),
         *(entry[name] for entry in carried["must_call"] for name in ("name", "file", "handles")),
         *(entry["value"] for entry in carried["agreements"]),
@@ -141,13 +152,15 @@ def missing_passages(request: Record, pack: Record) -> list[str]:
         for sentence in pack["sentences"]
         if set(sentence.get("requirement_refs", [])) & requirements_of(request, pack)
     ]
+    answers = {passage["source_ref"] for passage in passages} & set(pack["questions"])
+    wanted += [(f"question of {answer}", pack["questions"][answer]) for answer in sorted(answers)]
     findings = [f"text_not_carried: {name}" for name, place in wanted if not any(covers(passage, place) for passage in passages)]
     findings += [
         f"passage_cut_short: {entry['passage_id']}"
         for entry in request["carried"]["passages"]
         if entry["kind"] == "user_words" and not covers(entry["place"], whole_paragraphs(entry["place"], pack["sources"]))
     ]
-    binding = [(entry["decision_ref"], entry["place"]) for entry in pack["decisions"] if named_by(request, pack) & set(entry["names"])]
+    binding = [(entry["decision_ref"], entry["place"]) for entry in pack["decisions"] if binds(entry, request, pack)]
     binding += [(unit["plan_unit_id"], unit["section"]) for unit in binding_units(request, pack)]
     decisions = request["carried"]["decisions"]
     printed = [*passages, *(entry["place"] for entry in decisions)]
@@ -230,21 +243,18 @@ def read_findings(request: Record, pack: Record, requests: dict[str, Record]) ->
     return findings + [f"file_to_read_not_found: {path}" for path in request["read_set"] if path not in pack["project_files"] and path not in made]
 
 
-def named_by(request: Record, pack: Record) -> set[str]:
-    return {*request["source_plan_unit_ids"], *requirements_of(request, pack)}
-
-
 def item_findings(request: Record, pack: Record, requests: dict[str, Record]) -> list[str]:
     held = request["source_acceptance_unit_ids"]
     said = request["acceptance_criteria"]
     texts = {ref: pack["acceptance_items"][ref] for ref in held if ref in pack["acceptance_items"]}
     elsewhere = {entry["what_ref"]: entry["built_by_request_id"] for entry in request["carried"]["not_built_here"]}
     planned = [ref for unit in units_of(request, pack) for ref in unit["acceptance_item_refs"]]
+    planned += [ref for ref, crossed in pack["journeys"].items() if ref not in planned and set(crossed) & set(request["source_plan_unit_ids"])]
     findings = [f"item_not_named: {ref}" for ref in planned if ref not in held and ref not in elsewhere]
     findings += [f"item_without_its_plan_unit: {ref}" for ref in held if ref not in planned]
     findings += [f"item_retold: {ref}" for ref, text in texts.items() if text not in said]
     findings += [f"criterion_of_no_item: {text[:60]}" for text in said if text not in texts.values()]
-    excluded = [entry["what_ref"] for entry in pack["exclusions"] if not entry["names"] or named_by(request, pack) & set(entry["names"])]
+    excluded = [entry["what_ref"] for entry in pack["exclusions"] if binds(entry, request, pack)]
     findings += [f"exclusion_left_out: {ref}" for ref in excluded if ref not in elsewhere]
     return findings + [
         f"item_not_where_said: {ref} in {holder}"
@@ -421,8 +431,17 @@ def meanings_that_differ(requests: dict[str, Record]) -> list[str]:
     ]
 
 
+def journeys_held_too_early(pack: Record, requests: dict[str, Record]) -> list[str]:
+    findings = []
+    for ref, crossed in pack["journeys"].items():
+        builders = {request_id for request_id, request in requests.items() if set(crossed) & set(request["source_plan_unit_ids"])}
+        holders = [request_id for request_id, request in requests.items() if ref in request["source_acceptance_unit_ids"]]
+        findings += [f"journey_not_held_by_the_last: {ref} in {holder}" for holder in holders if not builders <= {holder, *waits_for(holder, requests)}]
+    return findings
+
+
 def graph_findings(pack: Record, requests: dict[str, Record]) -> list[str]:
-    findings = [*plan_findings(pack), *meanings_that_differ(requests)]
+    findings = [*plan_findings(pack), *meanings_that_differ(requests), *journeys_held_too_early(pack, requests)]
     holders = [ref for request in requests.values() for ref in request["source_acceptance_unit_ids"]]
     findings += [f"item_held_{holders.count(ref)}_times: {ref}" for ref in pack["acceptance_items"] if holders.count(ref) != 1]
     built = {

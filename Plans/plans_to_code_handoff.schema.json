@@ -1483,7 +1483,7 @@
       "required": ["passage_id", "kind", "place"],
       "properties": {
         "passage_id": {"$ref": "#/$defs/ref"},
-        "kind": {"enum": ["user_words", "plan_unit_section"]},
+        "kind": {"enum": ["user_words", "question", "plan_unit_section"]},
         "place": {"$ref": "#/$defs/text_place"},
         "sentences": {"type": "array", "items": {"$ref": "#/$defs/sentence_account"}, "minItems": 1}
       },

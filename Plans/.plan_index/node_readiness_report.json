@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28328,
+    "depends_on_edge_count": 28329,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31650,
+    "edge_count": 31651,
     "node_count": 9711,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3322,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-22T11:59:42Z",
+  "generated_at_utc": "2026-12-22T12:17:29Z",
   "gui_related_units": {
     "count": 3964,
     "units": [
@@ -48059,13 +48059,13 @@
       {
         "actual": "0f695282f412c5d4bddfde674b1b3c4dbd2320796572cf97ce79d0d18593a4cc",
         "error": "pnc019_source_hash_stale",
-        "expected": "bc6c740e428018dc858cab0233e328dba93bb0a0918c07fcec3f3e63d3942529",
+        "expected": "275ad3eace122b51924260e963dd2fc375950181b809ee60fae65c38d77c9736",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "e081c3e5a8898d36274a017eb4e4a2ce386e5e9724816486052c641dc1ae37b1",
+        "expected": "79a0299b60ece0795dceaba9327cb38981bce84381b9dbb29667e6e8a90426d3",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {

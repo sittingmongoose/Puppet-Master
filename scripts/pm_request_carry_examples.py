@@ -19,10 +19,20 @@ PAGE_SECTION = (
 )
 IMPORT_SECTION = 'PU-2. The desk opens /import, chooses a file and presses "Import". The page then says how many members were added.'
 PHONE_DECISION = "DEC-1. The phone is kept exactly as it was typed."
+PACKAGES_RULE = "DEC-2. The site uses no package from outside."
+QUESTION = "Must a member have a phone number to save the page?"
+ANSWER = "No."
+JOURNEY = (
+    "Action: on /import choose a file with one member without a phone and press Import; sign in as that member, on /me type 5550100 into Phone and press Save. "
+    "Result: the page says Saved; a broken build leaves the member quiet. Second look: member find --phone 5550100 prints that member in a fresh session. "
+    "Still works: the members imported before keep their numbers."
+)
 
 SOURCES = {
     "MSG-1": "\n\n".join([FIRST_PARAGRAPH, SECOND_PARAGRAPH, THIRD_PARAGRAPH]),
-    "PLAN-members": "\n\n".join([PAGE_SECTION, IMPORT_SECTION, PHONE_DECISION]),
+    "ASKED-1": QUESTION,
+    "ANSWER-1": ANSWER,
+    "PLAN-members": "\n\n".join([PAGE_SECTION, IMPORT_SECTION, PHONE_DECISION, PACKAGES_RULE]),
 }
 
 
@@ -31,8 +41,8 @@ def place_of(source_ref: str, text: str) -> Record:
     return {"source_ref": source_ref, "start_offset": start, "end_offset": start + len(text), "text_sha256": sha256_text(text)}
 
 
-def sentence(sentence_id: str, text: str, **account: Any) -> Record:
-    return {"sentence_id": sentence_id, "place": place_of("MSG-1", text), **account}
+def sentence(sentence_id: str, text: str, source_ref: str = "MSG-1", **account: Any) -> Record:
+    return {"sentence_id": sentence_id, "place": place_of(source_ref, text), **account}
 
 
 NEXT_YEAR = "a wish for next year, kept in the plan's list of later wishes"
@@ -53,7 +63,10 @@ EXAMPLE_PACK: Record = {
             requirement_refs=["REQ-2"],
         ),
         sentence("S5", THIRD_PARAGRAPH, binds_nothing_because=NEXT_YEAR),
+        sentence("S6", ANSWER, "ANSWER-1", requirement_refs=["REQ-1"]),
     ],
+    "questions": {"ANSWER-1": place_of("ASKED-1", QUESTION)},
+    "journeys": {"J-1": ["PU-1", "PU-2"]},
     "plan_units": [
         {
             "plan_unit_id": "PU-1",
@@ -67,7 +80,7 @@ EXAMPLE_PACK: Record = {
             "plan_unit_id": "PU-2",
             "section": place_of("PLAN-members", IMPORT_SECTION),
             "requirement_refs": ["REQ-2"],
-            "acceptance_item_refs": ["AI-3"],
+            "acceptance_item_refs": ["AI-3", "J-1"],
             "must_call": [
                 {"name": "readRows", "file": "src/rows.ts", "made_by_plan_unit_id": None},
                 {"name": "saveMember", "file": "src/member-store.ts", "made_by_plan_unit_id": "PU-1"},
@@ -83,8 +96,12 @@ EXAMPLE_PACK: Record = {
         "AI-3": "Action: on /import choose a file of three members, one without a phone, and press Import. Result: the page says 3 members added; "
         "a broken build adds two. Second look: the member without a phone is a quiet member in a fresh session. "
         "Still works: a file with one bad row adds nobody.",
+        "J-1": JOURNEY,
     },
-    "decisions": [{"decision_ref": "DEC-1", "place": place_of("PLAN-members", PHONE_DECISION), "names": ["PU-1", "REQ-2"]}],
+    "decisions": [
+        {"decision_ref": "DEC-1", "place": place_of("PLAN-members", PHONE_DECISION), "names": ["PU-1", "REQ-2"]},
+        {"decision_ref": "DEC-2", "place": place_of("PLAN-members", PACKAGES_RULE), "names": []},
+    ],
     "inputs": [
         {"plan_unit_id": "PU-1", "way_in": "form on /me", "input": "Phone", "empty": "removes the number", "missing": "leaves the number as it is"},
         {"plan_unit_id": "PU-1", "way_in": "command member find", "input": "--phone", "missing": "prints every member", "repeated": "the command stops"},
@@ -220,6 +237,15 @@ STATED_PHONE_SEARCH: Record = {
 }
 
 
+JOURNEY_ELSEWHERE: Record = {"what_ref": "J-1", "built_by_request_id": "WR-2", "because": "It runs once both parts are built."}
+
+
+BOTH_DECISIONS: list[Record] = [
+    {"decision_ref": "DEC-1", "place": place_of("PLAN-members", PHONE_DECISION)},
+    {"decision_ref": "DEC-2", "place": place_of("PLAN-members", PACKAGES_RULE)},
+]
+
+
 def example_requests() -> list[Record]:
     page = example_request(
         "WR-1", "PU-1", ["AI-1", "AI-2"], ["src/session.ts"], ["src/member-page.ts", "src/member-store.ts"], "tests/member-page.test.ts", []
@@ -233,9 +259,16 @@ def example_requests() -> list[Record]:
                 "sentences": [{"sentence_id": "S1", "built_here": ["AI-1"]}, {"sentence_id": "S2", "built_here": ["AI-2"]}],
             },
             {"passage_id": "P2", "kind": "plan_unit_section", "place": place_of("PLAN-members", PAGE_SECTION)},
+            {"passage_id": "P3", "kind": "question", "place": place_of("ASKED-1", QUESTION)},
+            {
+                "passage_id": "P4",
+                "kind": "user_words",
+                "place": place_of("ANSWER-1", ANSWER),
+                "sentences": [{"sentence_id": "S6", "built_here": ["AI-2"]}],
+            },
         ],
         "terms": [{"term": "quiet member", "place": place_of("MSG-1", "We call a member without a phone a quiet member.")}],
-        "decisions": [{"decision_ref": "DEC-1", "place": place_of("PLAN-members", PHONE_DECISION)}],
+        "decisions": copy.deepcopy(BOTH_DECISIONS),
         "input_meanings": [
             {
                 "way_in": "form on /me",
@@ -263,10 +296,10 @@ def example_requests() -> list[Record]:
                 "filled": {"by": "writer", "why": "WR-2 calls saveMember and no item of WR-1 names it."},
             }
         ],
-        "not_built_here": [{"what_ref": "S5", "built_by_request_id": None, "because": NEXT_YEAR}],
+        "not_built_here": [{"what_ref": "S5", "built_by_request_id": None, "because": NEXT_YEAR}, copy.deepcopy(JOURNEY_ELSEWHERE)],
     }
     desk = example_request(
-        "WR-2", "PU-2", ["AI-3"], ["src/rows.ts", "src/member-store.ts"], ["src/import-page.ts"], "tests/import-page.test.ts", ["WR-1"]
+        "WR-2", "PU-2", ["AI-3", "J-1"], ["src/rows.ts", "src/member-store.ts"], ["src/import-page.ts"], "tests/import-page.test.ts", ["WR-1"]
     )
     desk["carried"] = {
         "passages": [
@@ -282,7 +315,7 @@ def example_requests() -> list[Record]:
             {"passage_id": "P2", "kind": "plan_unit_section", "place": place_of("PLAN-members", IMPORT_SECTION)},
         ],
         "terms": [{"term": "quiet member", "place": place_of("MSG-1", "We call a member without a phone a quiet member.")}],
-        "decisions": [{"decision_ref": "DEC-1", "place": place_of("PLAN-members", PHONE_DECISION)}],
+        "decisions": copy.deepcopy(BOTH_DECISIONS),
         "input_meanings": [
             {
                 "way_in": "file on /import",
@@ -311,7 +344,10 @@ def example_requests() -> list[Record]:
         ],
         "agreements": [copy.deepcopy(PHONE_SHAPE)],
         "own_tests": [{"path": "tests/import-page.test.ts", "filled": {"by": "program", "from": "test_repository_discovery"}}],
-        "check_looks_for": [{"acceptance_item_ref": "AI-3", "looks_for": ["/import", "Import", "3 members added"]}],
+        "check_looks_for": [
+            {"acceptance_item_ref": "AI-3", "looks_for": ["/import", "Import", "3 members added"]},
+            {"acceptance_item_ref": "J-1", "looks_for": ["/import", "/me", "Saved", "member find --phone 5550100"]},
+        ],
         "done_when": [],
         "not_built_here": [{"what_ref": "S5", "built_by_request_id": None, "because": NEXT_YEAR}],
     }
@@ -360,12 +396,12 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     (
         "item_dropped",
         [(0, ("source_acceptance_unit_ids",), ["AI-1"]), (0, ("acceptance_criteria", 1), None)],
-        {"WR-1": ["account_names_nothing: S2", "item_not_named: AI-2"], "workgraph": ["item_held_0_times: AI-2"]},
+        {"WR-1": ["account_names_nothing: S2", "account_names_nothing: S6", "item_not_named: AI-2"], "workgraph": ["item_held_0_times: AI-2"]},
     ),
     ("folder_named_as_file", [(1, ("write_set_candidates",), ["src", "tests/import-page.test.ts"])], {"WR-2": ["folder_instead_of_file: src"]}),
     (
         "item_held_twice",
-        [(1, ("source_acceptance_unit_ids",), ["AI-3", "AI-1"]), (1, ("acceptance_criteria", 1), EXAMPLE_PACK["acceptance_items"]["AI-1"])],
+        [(1, ("source_acceptance_unit_ids",), ["AI-3", "J-1", "AI-1"]), (1, ("acceptance_criteria", 2), EXAMPLE_PACK["acceptance_items"]["AI-1"])],
         {"WR-2": ["item_without_its_plan_unit: AI-1", "check_looks_for_missing: AI-1"], "workgraph": ["item_held_2_times: AI-1"]},
     ),
     ("term_not_defined", [(1, ("terms",), [])], {"WR-2": ["term_without_definition: quiet member"]}),
@@ -379,7 +415,23 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         [(1, ("acceptance_criteria", 0), "The desk can import members from a file.")],
         {"WR-2": ["item_retold: AI-3", "criterion_of_no_item: The desk can import members from a file."]},
     ),
-    ("exclusion_left_out", [(0, ("not_built_here",), [])], {"WR-1": ["exclusion_left_out: S5"]}),
+    ("exclusion_left_out", [(0, ("not_built_here", 0), None)], {"WR-1": ["exclusion_left_out: S5"]}),
+    ("answer_without_its_question", [(0, ("passages", 2), None)], {"WR-1": ["text_not_carried: question of ANSWER-1"]}),
+    ("journey_across_this_part_not_named", [(0, ("not_built_here", 1), None)], {"WR-1": ["item_not_named: J-1"]}),
+    (
+        "journey_held_before_its_last_part_is_built",
+        [
+            (0, ("source_acceptance_unit_ids",), ["AI-1", "AI-2", "J-1"]),
+            (0, ("acceptance_criteria", 2), JOURNEY),
+            (0, ("check_looks_for", 2), {"acceptance_item_ref": "J-1", "looks_for": ["/import", "Saved"]}),
+            (0, ("not_built_here", 1), None),
+            (1, ("source_acceptance_unit_ids",), ["AI-3"]),
+            (1, ("acceptance_criteria", 1), None),
+            (1, ("check_looks_for", 1), None),
+            (1, ("not_built_here", 1), {**JOURNEY_ELSEWHERE, "built_by_request_id": "WR-1"}),
+        ],
+        {"workgraph": ["journey_not_held_by_the_last: J-1 in WR-1"]},
+    ),
     (
         "called_file_not_among_those_to_read",
         [(1, ("read_set",), ["src/member-store.ts"])],
@@ -391,7 +443,8 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         [(0, ("own_tests", 0, "filled"), {"by": "writer", "why": "It is closer to the page."})],
         {"WR-1": ["answer_without_hole: tests/member-page.test.ts"]},
     ),
-    ("decision_left_out", [(1, ("decisions",), [])], {"WR-2": ["decision_not_carried: DEC-1"]}),
+    ("decision_left_out", [(1, ("decisions", 0), None)], {"WR-2": ["decision_not_carried: DEC-1"]}),
+    ("rule_for_the_whole_product_left_out", [(1, ("decisions", 1), None)], {"WR-2": ["decision_not_carried: DEC-2"]}),
     (
         "decision_with_the_words_of_another_text",
         [(1, ("decisions", 0, "place"), place_of("PLAN-members", IMPORT_SECTION))],
@@ -438,7 +491,8 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
             (0, ("source_acceptance_unit_ids",), ["AI-1"]),
             (0, ("acceptance_criteria", 1), None),
             (0, ("passages", 0, "sentences", 1), {"sentence_id": "S2", "built_here": ["AI-1"]}),
-            (0, ("not_built_here", 1), {"what_ref": "AI-2", "built_by_request_id": "WR-2", "because": "It belongs to the import."}),
+            (0, ("passages", 3, "sentences", 0), {"sentence_id": "S6", "built_here": ["AI-1"]}),
+            (0, ("not_built_here", 2), {"what_ref": "AI-2", "built_by_request_id": "WR-2", "because": "It belongs to the import."}),
         ],
         {"WR-1": ["item_not_where_said: AI-2 in WR-2"], "workgraph": ["item_held_0_times: AI-2"]},
     ),
@@ -470,7 +524,10 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     (
         "called_function_not_made_yet",
         [(1, ("ordering", "depends_on"), [])],
-        {"WR-2": ["file_to_read_not_found: src/member-store.ts", "must_call_not_found: saveMember"]},
+        {
+            "WR-2": ["file_to_read_not_found: src/member-store.ts", "must_call_not_found: saveMember"],
+            "workgraph": ["journey_not_held_by_the_last: J-1 in WR-2"],
+        },
     ),
     (
         "called_function_nobody_planned",
@@ -517,7 +574,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         ],
         {
             "WR-2": ["file_to_read_not_found: src/member-store.ts", "must_call_not_found: saveMember"],
-            "workgraph": ["file_changed_side_by_side: src/member-store.ts"],
+            "workgraph": ["journey_not_held_by_the_last: J-1 in WR-2", "file_changed_side_by_side: src/member-store.ts"],
         },
     ),
     ("check_looks_for_a_secret_name", [(0, ("agreements", 1), None)], {"WR-1": ["hole_looked_for_not_in_packet: #saved"]}),
@@ -551,7 +608,7 @@ def phone_contract(**changes: Any) -> tuple[tuple[Any, ...], Any]:
 
 PlanChange = tuple[tuple[Any, ...], Any]
 
-NO_DECISIONS: PlanChange = (("decisions",), [])
+CONTRACT_IN_PLACE_OF_THE_DECISION: PlanChange = (("decisions", 0), None)
 SEARCH_BELONGS_TO_THE_CONTRACT: PlanChange = (("inputs", 1, "plan_unit_id"), "PU-3")
 
 CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[str]]]] = [
@@ -571,11 +628,11 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         [],
         {"WR-1": ["item_not_named: AI-3"], "workgraph": ["item_in_2_plan_units: AI-3"]},
     ),
-    ("contract_without_items_carried", [NO_DECISIONS, phone_contract()], [], {}),
+    ("contract_without_items_carried", [CONTRACT_IN_PLACE_OF_THE_DECISION, phone_contract()], [], {}),
     ("decision_that_names_another_unit_only", [(("decisions", 0, "names"), ["REQ-2"])], [], {"WR-1": ["decision_of_another_request: DEC-1"]}),
-    ("exclusion_that_names_another_unit", [(("exclusions", 0, "names"), ["REQ-2"])], [(0, ("not_built_here",), [])], {}),
-    ("exclusion_that_names_this_unit", [(("exclusions", 0, "names"), ["REQ-1"])], [(0, ("not_built_here",), [])], {"WR-1": ["exclusion_left_out: S5"]}),
-    ("contract_without_items_left_out", [NO_DECISIONS, phone_contract()], [(1, ("decisions",), [])], {"WR-2": ["decision_not_carried: PU-3"]}),
+    ("exclusion_that_names_another_unit", [(("exclusions", 0, "names"), ["REQ-2"])], [(0, ("not_built_here", 0), None)], {}),
+    ("exclusion_that_names_this_unit", [(("exclusions", 0, "names"), ["REQ-1"])], [(0, ("not_built_here", 0), None)], {"WR-1": ["exclusion_left_out: S5"]}),
+    ("contract_without_items_left_out", [CONTRACT_IN_PLACE_OF_THE_DECISION, phone_contract()], [(1, ("decisions", 0), None)], {"WR-2": ["decision_not_carried: PU-3"]}),
     ("contract_that_no_item_shows", [phone_contract(requirement_refs=["REQ-9"])], [], {"workgraph": ["plan_unit_shown_by_no_item: PU-3"]}),
     (
         "call_a_contract_asks_for_left_out",
@@ -643,7 +700,7 @@ def example_failures() -> list[Record]:
     unchecked = with_changes(example_requests(), BEFORE_THE_CHECKS)
     for written, expected in (
         (False, {}),
-        (True, {"WR-1": ["check_looks_for_missing: AI-1", "check_looks_for_missing: AI-2"], "WR-2": ["check_looks_for_missing: AI-3"]}),
+        (True, {"WR-1": ["check_looks_for_missing: AI-1", "check_looks_for_missing: AI-2"], "WR-2": ["check_looks_for_missing: AI-3", "check_looks_for_missing: J-1"]}),
     ):
         found = request_carry_check(EXAMPLE_PACK, unchecked, checks_written=written)
         if found != expected:
