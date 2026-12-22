@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import marshal
+from functools import lru_cache
 from typing import Any, Callable
+
+from jsonschema import Draft202012Validator, FormatChecker
 
 EXACT_TYPES_ONLY = 0
 
@@ -12,6 +16,24 @@ def exact_content(instance: Any) -> bytes | None:
         return hashlib.sha256(marshal.dumps(instance, EXACT_TYPES_ONLY)).digest()
     except ValueError:
         return None
+
+
+@lru_cache(maxsize=16)
+def _well_formed(validator_class: Any, written_schema: str) -> None:
+    validator_class.check_schema(json.loads(written_schema))
+
+
+def check_schema_once(validator_class: Any, schema: Any) -> None:
+    _well_formed(validator_class, json.dumps(schema))
+
+
+@lru_cache(maxsize=16)
+def _content_validator(written_schema: str) -> Any:
+    return Draft202012Validator(json.loads(written_schema), format_checker=FormatChecker())
+
+
+def content_validator(schema: Any) -> Any:
+    return _content_validator(json.dumps(schema))
 
 
 class SchemaVerdicts:

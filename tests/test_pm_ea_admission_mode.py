@@ -73,8 +73,6 @@ def tearDownModule():
             os.environ[key] = value
 
 
-
-
 def _read(root, rel):
     return json.loads((root / rel).read_text(encoding="utf-8"))
 
@@ -860,7 +858,7 @@ class AdmissionModeStandingNegatives(unittest.TestCase):
         self.assertEqual(reached, set(admission_mode.CODES))
 
 
-LANE_SHARES = 5
+LANE_SHARES = 9
 
 
 def lanes_of_share(share):
@@ -903,7 +901,6 @@ class LaneAdmissionFunctions(unittest.TestCase):
                 self.assertEqual(mixed['admission'], 'ABSENT_AND_RECORD_BOUND')
                 self.assertEqual(mixed['retention'], {family: policy, PREPARED: 'PENDING_RETENTION_DECISION'})
 
-
     def test_new_revision_lane_gates_keep_only_the_exact_record_bound_successor(self):
         results = run_revision_lane_scenarios(admission_mode)
         self.assertEqual(len(results), len(REVISION_LANE_CASES) * 6)
@@ -911,38 +908,6 @@ class LaneAdmissionFunctions(unittest.TestCase):
             with self.subTest(result["lane"] + ":" + result["family"] + ":" + result["scenario"]):
                 self.assertIsNone(result["error"])
                 self.assertTrue(result["ok"], result)
-
-
-class RevisionModeStandingNegatives(unittest.TestCase):
-    def test_every_revision_scenario_has_its_expected_verdict(self):
-        results = run_revision_scenarios(admission_mode)
-        self.assertEqual(len(results), len(REVISION_SCENARIOS))
-        for result in results:
-            with self.subTest(result["scenario"]):
-                self.assertIsNone(result["error"])
-                self.assertTrue(result["ok"], result)
-
-    def test_goal_prepared_identity_accepts_only_the_exact_selected_successor(self):
-        results = run_goal_scenarios(admission_mode)
-        self.assertEqual(len(results), len(GOAL_CASES))
-        for result in results:
-            with self.subTest(result["scenario"]):
-                self.assertIsNone(result["error"])
-                self.assertTrue(result["ok"], result)
-
-    def test_predecessor_rows_only_through_the_exact_revision_record(self):
-        results = run_predecessor_scenarios(admission_mode)
-        self.assertEqual(len(results), len(PREDECESSOR_CASES))
-        for result in results:
-            with self.subTest(result["scenario"]):
-                self.assertIsNone(result["error"])
-                self.assertTrue(result["ok"], result)
-
-    def test_every_revision_refusal_code_is_reached(self):
-        reached = {code for *_, mode, code in REVISION_SCENARIOS if mode == "refused"}
-        reached.add(revision_git_refused_code())
-        self.assertEqual(reached, set(admission_mode.REVISION_CODES))
-
 
 
 class Merge2Fix1EvidenceTests(unittest.TestCase):

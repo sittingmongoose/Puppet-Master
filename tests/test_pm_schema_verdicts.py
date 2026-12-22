@@ -4,12 +4,12 @@ import sys
 import unittest
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, SchemaError
 from jsonschema.validators import extend
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from pm_schema_verdicts import OncePerContent, SchemaVerdicts  # noqa: E402
+from pm_schema_verdicts import OncePerContent, SchemaVerdicts, check_schema_once, content_validator  # noqa: E402
 
 
 class PlainText(str):
@@ -81,6 +81,18 @@ class SchemaVerdictTests(unittest.TestCase):
         self.assertEqual(len(computed), 4)
         self.assertEqual([once(PlainText("a")), once(PlainText("a"))], ["'a'"] * 2)
         self.assertEqual(len(computed), 6)
+
+    def test_a_broken_schema_is_refused_every_time_and_a_changed_one_is_read_again(self):
+        schema = {"type": "object"}
+        check_schema_once(Draft202012Validator, schema)
+        self.assertTrue(content_validator(schema).is_valid({}))
+        schema["type"] = "no such type"
+        for _ in range(2):
+            with self.assertRaises(SchemaError):
+                check_schema_once(Draft202012Validator, schema)
+        schema["type"] = "array"
+        check_schema_once(Draft202012Validator, schema)
+        self.assertFalse(content_validator(schema).is_valid({}))
 
 
 if __name__ == "__main__":

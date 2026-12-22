@@ -28,7 +28,7 @@ import pm_ds_retained as retained
 from pm_ds_tables import Facts, entry as _ds_entry
 from pm_event_numbers import producer_semantic_digest
 from pm_registry_rows import registry_schema_errors
-from pm_schema_verdicts import OncePerContent, SchemaVerdicts
+from pm_schema_verdicts import OncePerContent, SchemaVerdicts, check_schema_once
 from pm_tree_reads import UnchangedReads
 Draft202012Validator = body_route.StrictValidator
 IDENTITIES = ("project_id", "thread_id", "run_id", "node_id", "attempt_id")
@@ -959,7 +959,7 @@ def validate(*, payloads_only=False):
     for error in Draft202012Validator(admission_schema).iter_errors(admission):
         failures.append({"error": "admission_schema", "detail": error.message})
     for schema in (admission_schema, payloads):
-        Draft202012Validator.check_schema(schema)
+        check_schema_once(Draft202012Validator, schema)
     if admission.get("maximum_payload_utf8_bytes") != MAX_PAYLOAD_BYTES:
         failures.append({"error": "payload_byte_budget_contract_mismatch"})
     section = (ROOT / "Plans/Section15_MVP_Promoted_Features_Spec.md").read_text(encoding="utf-8")

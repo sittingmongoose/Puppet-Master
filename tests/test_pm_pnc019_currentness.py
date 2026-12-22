@@ -16,6 +16,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import pm_pnc019_currentness as currentness  # noqa: E402
+from pm_shared_runs import SHARED_RUNS_DIR_ENV  # noqa: E402
 
 
 def load_script(module_name: str, relative_path: str):
@@ -364,6 +365,31 @@ class EventAuthorityRepeatedWorkTests(unittest.TestCase):
             [("goal_run.started", [101]), ("other.token", [102]), ("xgoal_run.started", [104])],
         )
         self.assertLess(len(searches), 10)
+
+    def test_processes_that_share_a_folder_audit_one_tree_once(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir, tempfile.TemporaryDirectory() as shared_dir:
+            root = Path(temp_dir)
+            (root / "Plans").mkdir()
+            (root / "Plans/A.md").write_text("a", encoding="utf-8")
+
+            def another_process() -> list[dict[str, object]]:
+                currentness._AUDITED_TREES.pop((root, None), None)
+                return currentness.event_authority_audit_failures(root)
+
+            with mock.patch.object(currentness, "HELPER_REPO_ROOT", root), mock.patch.object(
+                    currentness, "rederived_event_authority_audit_failures",
+                    side_effect=lambda _root: [{"error": "drift", "text": (root / "Plans/A.md").read_text(encoding="utf-8")}],
+            ) as derived:
+                with mock.patch.dict(currentness.os.environ, {SHARED_RUNS_DIR_ENV: shared_dir}):
+                    self.assertEqual(another_process(), another_process())
+                    self.assertEqual(derived.call_count, 1)
+                    (root / "Plans/A.md").write_text("b", encoding="utf-8")
+                    self.assertEqual(another_process(), [{"error": "drift", "text": "b"}])
+                    self.assertEqual(derived.call_count, 2)
+                with mock.patch.dict(currentness.os.environ):
+                    currentness.os.environ.pop(SHARED_RUNS_DIR_ENV, None)
+                    another_process()
+                    self.assertEqual(derived.call_count, 3)
 
     def test_an_unchanged_tree_is_audited_once_and_a_changed_one_again(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

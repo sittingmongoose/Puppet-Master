@@ -30,7 +30,8 @@ from typing import Any
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pm_readiness_audit import AUDIT_REL, audit_input, snapshot_for
+from pm_readiness_audit import AUDIT_REL, SNAPSHOT_ENV, audit_input, snapshot_for
+from pm_shared_runs import SharedRuns
 from pm_tree_reads import tree_inputs, tree_unchanged
 
 
@@ -711,9 +712,23 @@ def event_authority_audit_failures(root: Path) -> list[dict[str, Any]]:
     snapshot = snapshot_for(root)
     known = _AUDITED_TREES.get((root, snapshot))
     if known is None or not tree_unchanged(known[0], root, snapshot):
-        known = tree_inputs(root, snapshot), rederived_event_authority_audit_failures(root)
+        known = tree_inputs(root, snapshot), shared_event_authority_audit_failures(root, snapshot)
         _AUDITED_TREES[root, snapshot] = known
     return deepcopy(known[1])
+
+
+def shared_event_authority_audit_failures(root: Path, snapshot: Path | None) -> list[dict[str, Any]]:
+    shared = SharedRuns.from_environment(root, os.environ) if root == HELPER_REPO_ROOT else None
+    if shared is None:
+        return rederived_event_authority_audit_failures(root)
+
+    def audited(started: Any) -> dict[str, Any]:
+        started()
+        return {"failures": rederived_event_authority_audit_failures(root)}
+
+    named_snapshot = {} if snapshot is None else {SNAPSHOT_ENV: str(snapshot)}
+    report, _ = shared.report(["event-authority-audit"], named_snapshot, audited)
+    return report["failures"]
 
 
 def rederived_event_authority_audit_failures(root: Path) -> list[dict[str, Any]]:
