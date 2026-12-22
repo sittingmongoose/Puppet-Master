@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import copy
 import importlib.util
 import json
 import sys
@@ -60,40 +59,48 @@ CURRENTNESS_HELPER_PATH = "scripts/pm_pnc019_currentness.py"
 
 
 class Pnc019CurrentnessTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.temp_dir = tempfile.TemporaryDirectory(dir=ROOT)
-        self.addCleanup(self.temp_dir.cleanup)
-        self.receipt_path = Path(self.temp_dir.name) / "pnc019_certification_receipt.json"
-        self.receipt = json.loads(
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.receipt = json.loads(
             pm_readiness.PNC019_CERTIFICATION_RECEIPT_PATH.read_text(encoding="utf-8")
         )
-        self.current_hashes = {
+        cls.current_hashes = {
             path: currentness.sha256_file(ROOT / path)
             for path in currentness.REQUIRED_PNC019_SOURCE_HASH_PATHS
         }
+        receipts = tempfile.TemporaryDirectory(dir=ROOT)
+        cls.addClassCleanup(receipts.cleanup)
+        cls.current_receipt = cls.written_receipt(Path(receipts.name) / "current.json", cls.current_hashes)
+        cls.receipts_without = {
+            absent: cls.written_receipt(
+                Path(receipts.name) / f"without_{index}.json",
+                {path: sha for path, sha in cls.current_hashes.items() if path != absent},
+            )
+            for index, absent in enumerate(PRIOR_CONSUMER_GAP_PATHS)
+        }
 
-    def write_receipt(self, source_hashes: dict[str, str]) -> None:
-        receipt = copy.deepcopy(self.receipt)
-        receipt["source_hashes"] = source_hashes
-        self.receipt_path.write_text(
-            json.dumps(receipt, indent=2, sort_keys=True) + "\n",
+    @classmethod
+    def written_receipt(cls, path: Path, source_hashes: dict[str, str]) -> Path:
+        path.write_text(
+            json.dumps({**cls.receipt, "source_hashes": source_hashes}, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
+        return path
 
-    def readiness_failures(self) -> list[dict[str, object]]:
+    def readiness_failures(self, receipt_path: Path) -> list[dict[str, object]]:
         with mock.patch.object(
             pm_readiness,
             "PNC019_CERTIFICATION_RECEIPT_PATH",
-            self.receipt_path,
+            receipt_path,
         ):
             return pm_readiness.pnc019_certification_receipt_failures()
 
     @unittest.skipIf(pm_plan_index is None, "PyYAML is unavailable to this Python interpreter")
-    def plan_status(self) -> dict[str, object]:
+    def plan_status(self, receipt_path: Path) -> dict[str, object]:
         with mock.patch.object(
             pm_plan_index,
             "PNC019_CERTIFICATION_RECEIPT_PATH",
-            self.receipt_path,
+            receipt_path,
         ):
             return pm_plan_index.pnc019_certification_status()
 
@@ -109,15 +116,13 @@ class Pnc019CurrentnessTests(unittest.TestCase):
 
     @unittest.skipIf(pm_plan_index is None, "PyYAML is unavailable to this Python interpreter")
     def test_all_current_hashes_still_fail_closed_on_denominator_and_depth(self) -> None:
-        self.write_receipt(self.current_hashes)
-
-        plan_status = self.plan_status()
+        plan_status = self.plan_status(self.current_receipt)
         plan_errors = {failure.get("error") for failure in plan_status["failures"]}
         self.assertFalse(plan_status["complete"])
         self.assertIn("event_denominator_unresolved", plan_errors)
         self.assertIn("event_family_contract_depth_unresolved", plan_errors)
 
-        readiness_failures = self.readiness_failures()
+        readiness_failures = self.readiness_failures(self.current_receipt)
         readiness_errors = {failure.get("error") for failure in readiness_failures}
         self.assertIn("event_denominator_unresolved", readiness_errors)
         self.assertIn("event_family_contract_depth_unresolved", readiness_errors)
@@ -145,12 +150,9 @@ class Pnc019CurrentnessTests(unittest.TestCase):
     def test_prior_five_path_gap_is_enforced_by_both_consumers(self) -> None:
         for source_path in PRIOR_CONSUMER_GAP_PATHS:
             with self.subTest(source_path=source_path):
-                hashes = dict(self.current_hashes)
-                hashes.pop(source_path)
-                self.write_receipt(hashes)
-
-                plan_failures = self.plan_status()["failures"]
-                readiness_failures = self.readiness_failures()
+                receipt_path = self.receipts_without[source_path]
+                plan_failures = self.plan_status(receipt_path)["failures"]
+                readiness_failures = self.readiness_failures(receipt_path)
                 for failures in (plan_failures, readiness_failures):
                     self.assertTrue(
                         any(

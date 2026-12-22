@@ -709,7 +709,7 @@ def _projection_timestamp_node(node: Any, local: bool) -> bool:
 
 def projection_timestamp_sites(root: Path = ROOT) -> list[tuple[str, str, str]]:
     """Every (document, owning schema pointer, field) whose property schema is a projection timestamp."""
-    projection = load(PROJECTION_PATH, root)
+    projection = referenced_json(root / PROJECTION_PATH)
     sites: list[tuple[str, str, str]] = []
 
     def walk(document: str, node: Any, pointer: str, local: bool) -> None:
@@ -730,7 +730,7 @@ def projection_timestamp_sites(root: Path = ROOT) -> list[tuple[str, str, str]]:
                        if isinstance(definition, dict) and type(definition.get("$ref")) is str
                        and definition["$ref"].startswith(APPLICATION_CONTRACTS_URI + "#/$defs/")})
     if external:
-        application = load(APPLICATION_CONTRACTS_PATH, root).get("$defs", {})
+        application = referenced_json(root / APPLICATION_CONTRACTS_PATH).get("$defs", {})
         for name in external:
             walk(APPLICATION_CONTRACTS_PATH, application.get(name), "#/$defs/" + name, False)
     return sites
@@ -813,9 +813,9 @@ def read_referenced_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def read_referenced_text(path: Path) -> tuple[str, set[str]]:
+def read_referenced_text(path: Path) -> tuple[str, set[str], set[str]]:
     text = path.read_text(encoding="utf-8")
-    return text, heading_slugs(text)
+    return text, heading_slugs(text), set(re.findall(r"^plan_unit_id: ([A-Z0-9]+-[0-9]+)\s*$", text, re.MULTILINE))
 
 
 referenced_json = UnchangedReads(read_referenced_json, keep=64)
@@ -836,9 +836,9 @@ def ref_resolves(ref: str, root: Path = ROOT) -> bool:
         except (KeyError, IndexError, ValueError, TypeError):
             return False
         return True
-    text, slugs = referenced_text(target)
+    text, slugs, plan_units = referenced_text(target)
     if re.fullmatch(r"[A-Z0-9]+-[0-9]+", fragment):
-        return re.search(rf"^plan_unit_id: {re.escape(fragment)}\s*$", text, re.MULTILINE) is not None
+        return fragment in plan_units
     return f'<a id="{fragment}"></a>' in text or fragment.lower() in slugs
 
 

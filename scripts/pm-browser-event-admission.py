@@ -28,6 +28,7 @@ import pm_ds_retained as retained
 from pm_ds_tables import Facts, entry as _ds_entry
 from pm_event_numbers import producer_semantic_digest
 from pm_registry_rows import registry_schema_errors
+from pm_schema_verdicts import SchemaVerdicts
 from pm_tree_reads import UnchangedReads
 Draft202012Validator = body_route.StrictValidator
 IDENTITIES = ("project_id", "thread_id", "run_id", "node_id", "attempt_id")
@@ -593,6 +594,9 @@ def set_pointer(value, path, replacement):
     parent[parts[-1].replace("~1", "/").replace("~0", "~")] = replacement
 
 
+schema_verdicts = SchemaVerdicts(keep=8192)
+
+
 @lru_cache(maxsize=4)
 def payload_validators(encoded_schemas, pointers):
     payloads, owner, envelope = json.loads(encoded_schemas)
@@ -762,7 +766,7 @@ def candidate_failures(event, producer_component, context, *, payload_store=None
             return [refused]
         selected_envelope = load_json(retained.ENVELOPES[recipe[0]])
     shape = Facts("gate_candidate_envelope")
-    shape["GC04_envelope_schema"] = not list(body_route.validator(selected_envelope).iter_errors(event))
+    shape["GC04_envelope_schema"] = schema_verdicts.accepts(body_route.validator(selected_envelope), event)
     shape["GC04A_sequence_uint64"] = event.get("sequence_id") is None or body_route.storage_uint64_fields_ok({"sequence_id": event["sequence_id"]})
     failures = shape.codes()
     payload, route_errors = body_route.resolved_body(event, payload_store, historical=historical)
@@ -776,7 +780,7 @@ def candidate_failures(event, producer_component, context, *, payload_store=None
         from pm_home_layout_v2_slot_receipt import RetainedBodyValidator
         payload_validator = RetainedBodyValidator(payload_validator.schema, registry=payload_validator._registry, format_checker=FormatChecker())
     joins = Facts("gate_candidate_joins")
-    joins["GC06_payload_schema"] = not list(payload_validator.iter_errors(payload))
+    joins["GC06_payload_schema"] = schema_verdicts.accepts(payload_validator, payload)
     joins["GC07_producer_authorized"] = producer_component == row["producer_component"]
     failures += joins.codes()
     payload_context = payload.get("context", {})
