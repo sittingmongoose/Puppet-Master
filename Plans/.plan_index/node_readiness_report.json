@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28300,
+    "depends_on_edge_count": 28326,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31619,
-    "node_count": 9708,
+    "edge_count": 31648,
+    "node_count": 9711,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3319,
+    "unblocks_edge_count": 3322,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-22T01:27:31Z",
+  "generated_at_utc": "2026-12-22T09:29:48Z",
   "gui_related_units": {
     "count": 3964,
     "units": [
@@ -43628,10 +43628,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9708,
+  "plan_unit_count": 9711,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4995,
+      "high": 4998,
       "low": 13,
       "medium": 53,
       "standard": 4647
@@ -44170,6 +44170,7 @@
       "chat_transcript_presentation_drift": 3,
       "chat_usage_projection_false_pass": 1,
       "chat_working_activity_presentation_drift": 2,
+      "check_written_to_fit_the_build": 1,
       "checklist_owner_drift": 1,
       "checklist_validation_complementarity": 1,
       "child_authority_clamp_and_outcomes": 1,
@@ -45376,6 +45377,7 @@
       "hidden_file_context": 1,
       "hidden_generation_default": 1,
       "hidden_goal_control": 1,
+      "hidden_hole_in_the_assignment": 1,
       "hidden_mutation_channel": 1,
       "hidden_peer_channel_drift": 1,
       "hidden_runtime_fallback": 1,
@@ -47203,6 +47205,7 @@
       "source_loss": 1,
       "source_preservation": 3,
       "source_trust_and_secret_custody_drift": 1,
+      "source_words_lost_before_the_builder": 1,
       "spec_gap_escape": 6,
       "spec_lock_prohibited_behavior": 1,
       "spec_lock_protocol_boundary_drift": 1,
@@ -47914,7 +47917,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9425,
+      "accepted": 9428,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47987,7 +47990,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6167,
+      "requirement": 6170,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
@@ -48054,6 +48057,12 @@
     "executable_lifecycle_certification_complete": false,
     "executable_lifecycle_certification_failures": [
       {
+        "actual": "0f695282f412c5d4bddfde674b1b3c4dbd2320796572cf97ce79d0d18593a4cc",
+        "error": "pnc019_source_hash_stale",
+        "expected": "aaac0aa02624e6a060d7d274e3d4b8d8b6ff3ea5bf4de2780773e51c0439e568",
+        "source_path": "Plans/Plan_To_Node_Compilation.md"
+      },
+      {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
         "expected": "f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d",
@@ -48076,6 +48085,10 @@
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Models_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48104,7 +48117,7 @@
         "pin": "holding_authority_source_sha256"
       },
       {
-        "count": 242,
+        "count": 244,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
