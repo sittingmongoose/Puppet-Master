@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, shortWheelVerdict, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, shortWheelVerdict, twoWheelVerdict, twoWheelFilm, wheelDistanceVerdict, wheelTravel, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -1730,4 +1730,40 @@ const modeSpread = (img, rect) => {
 	assert.equal(ok({ pending: 0 }).ok, false, 'a page with nothing left to fill proves nothing');
 	assert.equal(ok({ held: 0 }).ok, false, 'nor does a wheel after the fill has run');
 	console.log('PASS FO-265 C2 short wheel: the rows move the short wheel\'s own distance, together, while the long wheel\'s fill still waits');
+}
+{
+	const frames = (...holes) => [{ at: 900, top: 2000, hole: 60 }, ...holes.map(([dt, top, hole]) => ({ at: 1000 + dt, top, hole }))];
+	const base = { under: 900, view: 900, pending: 9, held: 3, wheels: [500, 1000], frames: frames([10, 2000, 60], [90, 5000, 107], [120, 5000, 107]), film: { settled: 15, seen: [{ dt: 20, bands: 16 }, { dt: 120, bands: 15 }, { dt: 160, bands: 15 }] } };
+	const v = (o) => twoWheelVerdict({ ...base, ...o }, 'basic-dark normal');
+	assert.deepEqual(v({}).map((r) => r.ok), [true, true], `rows in every frame pass: ${v({}).map((r) => r.detail).join('; ')}`);
+	const bare = v({ frames: frames([90, 5000, 900], [130, 5000, 107]), film: { settled: 15, seen: [{ dt: 20, bands: 16 }, { dt: 120, bands: 0 }, { dt: 160, bands: 0 }, { dt: 180, bands: 15 }] } });
+	assert.deepEqual(bare.map((r) => r.ok), [false, false], 'one empty frame between two full ones fails both the layout and the film');
+	assert.match(bare[1].detail, /0 of 16 bands at 120 ms.*first good frame after it is at 180 ms/, 'and the film says when content is back');
+	assert.equal(v({ frames: frames([90, 5000, 460]) })[0].ok, false, 'so does a frame with just over half the view empty');
+	assert.equal(v({ frames: frames([90, 2100, 107]) })[0].ok, false, 'a second wheel that never shows its move proves nothing');
+	assert.deepEqual(v({ film: { settled: 0, seen: [] } }).map((r) => r.ok), [true, false], 'a missing film fails the film row only');
+	for (const o of [{ pending: 0 }, { held: 0 }, { wheels: [500] }]) assert.deepEqual(v(o).map((r) => r.ok), [false, false], `not judged as passing: ${JSON.stringify(o)}`);
+	const page = (rows) => { const img = { width: 200, height: 200, data: new Uint8Array(200 * 200 * 4).fill(255) }; for (const y of rows) for (let x = 40; x < 160; x += 2) img.data.set([0, 0, 0, 255], (y * 200 + x) * 4); return encodePng(img); };
+	const lined = Array.from({ length: 34 }, (_, i) => 28 + i * 4), shot = twoWheelFilm([{ wall: 5, png: page([]) }, { wall: 10, png: page([]) }, { wall: 40, png: page(lined) }], { box: { x: 0, y: 0, width: 200, height: 200 }, view: { width: 200, height: 200 }, from: 10 });
+	assert.deepEqual([shot.seen.map((f) => [f.dt, f.bands > 0]), shot.settled > 8], [[[0, false], [30, true]], true], `an empty picture reads as empty and lines as content: ${JSON.stringify(shot)}`);
+	console.log('PASS FO-265 C2 two long wheels: one frame with half the view empty fails, in the layout and on film, and the film gives the first good frame');
+}
+{
+	const base = { ch: 'code', where: 4, wheel: 3700, max: 17000, full: 3700, went: 3700, pending: 9 }, v = (o) => wheelDistanceVerdict([{ ...base, ...o }], 'basic-dark normal')[0];
+	assert.equal(v({}).ok, true, 'a wheel that goes its own distance passes');
+	const short = v({ went: 3606 });
+	assert.equal(short.ok, false, 'one that stops 94 px early fails');
+	assert.match(short.detail, /went 3606 px, the finished page 3700 px \(94 px short\)/, 'and says by how much');
+	assert.equal(v({ went: 3794 }).ok, false, 'so does one that goes too far');
+	const end = v({ where: 'end', wheel: 185000, full: 17000, went: 17000 });
+	assert.equal(end.ok, true, 'a wheel past the end is judged against the end');
+	assert.match(end.detail, /can go 17000 px/, 'the clamped distance is given');
+	assert.equal(v({ where: 'top', wheel: -2800, full: 0, went: 0 }).ok, true, 'a wheel up at the top stays');
+	assert.equal(v({ pending: 0 }).ok, false, 'a fresh page with nothing pending proves nothing');
+	assert.equal(v({ late: true, pending: 0 }).ok, true, 'a complete page is judged with nothing pending');
+	assert.equal(v({ late: true, pending: 2 }).ok, false, 'and not while lists wait');
+	assert.equal(v({ went: null }).ok, false, 'no row in view, no pass');
+	assert.equal(wheelTravel({ y: { a: 4000, b: 4048, c: 4096 } }, { a: 10, b: 58, c: 106, z: 5 }), 3990, 'the distance is read from the rows both pages have');
+	assert.deepEqual([wheelTravel({ y: {}, max: 17000 }, {}, 'end', 0), wheelTravel({ y: {}, max: 17000 }, {}, 'end', 229)], [17000, 16771], 'past the end it is read from what is left below');
+	console.log('PASS FO-265 wheel distance: a fresh page is held to the finished page\'s distance, clamped at both ends');
 }

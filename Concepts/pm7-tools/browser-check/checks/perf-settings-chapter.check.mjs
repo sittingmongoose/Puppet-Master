@@ -2188,7 +2188,7 @@ export function shortWheelHold() {
 			for (const x of sc.querySelectorAll('.setting-list > .setting-row[id]')) { const b = x.getBoundingClientRect(); if (b.height && b.bottom > v.top && b.top < v.bottom) rows[x.id] = b.top - v.top; }
 			return { top: Math.round(sc.scrollTop), rows };
 		},
-		free: () => { window.setTimeout = timer; if (idle) busy.idle = idle; for (const run of held.splice(0)) timer(run, 0); }
+		free: (now) => { window.setTimeout = timer; if (idle) busy.idle = idle; for (const run of held.splice(0)) if (now) run(); else timer(run, 0); }
 	};
 	return window.__pscShort.pending();
 }
@@ -2222,6 +2222,160 @@ export async function shortWheelRoute(t, surface) {
 			t.log(`${look} ${surface} short wheel ${views}x then ${by}: ${JSON.stringify({ pending: c.pending, held: c.held, spacers: c.spacers, first: Object.keys(c.before.rows)[0], top: [c.before.top, c.after.top], moved: shortWheelMove(c.before, c.after) })}`);
 		}
 		for (const row of shortWheelVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+export const TWO_WHEELS = { under: [900, 1400], land: 300, settle: 700, hole: 0.5, share: 0.5 };
+export function twoWheelRecorder() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), R = window.__pscTwo = { wheels: [], frames: [] };
+	const now = () => performance.timeOrigin + performance.now();
+	const hole = () => {
+		const v = sc.getBoundingClientRect(), spans = [];
+		for (const x of sc.querySelectorAll('.setting-row, h2, h3, h4, h5, p, button, input, select, tr')) { const b = x.getBoundingClientRect(); if (b.height && b.bottom > v.top && b.top < v.bottom) spans.push([b.top, b.bottom]); }
+		let edge = v.top, worst = 0;
+		for (const [a, b] of [...spans.sort((p, q) => p[0] - q[0]), [v.bottom, v.bottom]]) { worst = Math.max(worst, a - edge); edge = Math.max(edge, b); }
+		return Math.round(worst);
+	};
+	const wheel = () => { R.wheels.push(now()); if (R.wheels.length === 2) window.__pscShort.free(true); };
+	let on = true;
+	const frame = () => {
+		const seen = new ResizeObserver(() => { seen.disconnect(); R.frames.push({ at: now(), top: Math.round(sc.scrollTop), hole: hole() }); });
+		seen.observe(sc);
+		if (on) requestAnimationFrame(frame);
+	};
+	window.addEventListener('wheel', wheel, { capture: true, passive: true });
+	requestAnimationFrame(frame);
+	R.stop = () => { on = false; window.removeEventListener('wheel', wheel, { capture: true }); return { wheels: R.wheels, frames: R.frames }; };
+	return Math.round(sc.querySelector('#section-editor-terminal-look > .setting-list').getBoundingClientRect().bottom - sc.getBoundingClientRect().top);
+}
+export function twoWheelFilm(frames, { box, view, from }) {
+	const seen = (frames || []).filter((f) => f.wall >= from).map((f) => {
+		const img = decodePng(f.png), sx = img.width / view.width, sy = img.height / view.height, i = FLING_FILM.inset;
+		const rect = { x0: Math.max(0, Math.round((box.x + i) * sx)), y0: Math.max(0, Math.round((box.y + i) * sy)), x1: Math.min(img.width, Math.round((box.x + box.width - i) * sx)), y1: Math.min(img.height, Math.round((box.y + box.height - i) * sy)) };
+		return { dt: Math.round(f.wall - from), bands: filmBands(img, rect).filter((v) => v >= FLING_FILM.floor).length };
+	});
+	return { seen, settled: seen.length ? seen[seen.length - 1].bands : 0 };
+}
+export function twoWheelVerdict(c, label) {
+	const second = c.wheels[1], after = second ? c.frames.filter((f) => f.at >= second) : [], start = c.frames.filter((f) => !second || f.at < second).pop();
+	const jumped = after.findIndex((f) => start && Math.abs(f.top - start.top) >= c.view * FLING_JUMP), drawn = jumped < 0 ? [] : after.slice(jumped);
+	const worst = drawn.reduce((a, f) => f.hole > a.hole ? f : a, { hole: 0, at: second || 0 });
+	const least = c.film.seen.reduce((a, f) => f.bands < a.bands ? f : a, { bands: Infinity, dt: 0 });
+	const need = Math.ceil(c.film.settled * TWO_WHEELS.share), lastBare = c.film.seen.filter((f) => f.bands < need).pop(), good = lastBare && c.film.seen.find((f) => f.dt > lastBare.dt);
+	const why = !(c.pending > 0) ? 'no list was pending at the first wheel' : !c.held ? 'nothing was waiting to fill after the first wheel\'s frame' : c.wheels.length !== 2 ? `${c.wheels.length} wheels were seen` : !drawn.length ? 'no frame after the second wheel showed its move' : '';
+	const name = `${label}: FO-265 C2 a second long wheel past a list whose foot is ${c.under} px under the view`;
+	return [
+		{ name: `${name} never draws a frame with half the view empty`, ok: !why && worst.hole < c.view * TWO_WHEELS.hole,
+			detail: why || `${drawn.length} frames laid out from the second jump on; the tallest stretch without a row, heading or control is ${worst.hole} of ${c.view} px, ${Math.round(worst.at - second)} ms after the wheel` },
+		{ name: `${name} keeps content on screen in every filmed frame`, ok: !why && c.film.seen.length >= 3 && c.film.settled > 0 && least.bands >= need,
+			detail: why || `${c.film.seen.length} filmed frames; the emptiest shows content in ${least.bands} of ${FLING_FILM.bands} bands at ${least.dt} ms, the settled view in ${c.film.settled}${lastBare ? `; the first good frame after it is at ${good ? `${good.dt} ms` : 'no time filmed'}` : ''}` }
+	];
+}
+export async function twoWheelRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const f = await t.app.open({ sandbox: surface === 'sandbox' });
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		await setLookBySetting(t, f, look);
+		if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
+		for (const under of TWO_WHEELS.under) {
+			await freshChapter(t, f, 'code');
+			const box = await f.locator('#settings-document').boundingBox(), client = await t.page.context().newCDPSession(t.page);
+			await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+			const pending = await f.evaluate(shortWheelHold);
+			let c;
+			try {
+				const foot = await f.evaluate(twoWheelRecorder), film = await filmFling(client);
+				await t.page.mouse.wheel(0, Math.round(foot - box.height - under)); await t.page.waitForTimeout(TWO_WHEELS.land);
+				const before = await f.evaluate(() => ({ held: window.__pscShort.held(), spacers: window.__pscShort.spacers() }));
+				await t.page.mouse.wheel(0, Math.round(under + box.height * 0.5)); await t.page.waitForTimeout(TWO_WHEELS.settle);
+				const seen = await f.evaluate(() => window.__pscTwo.stop()), frames = await film.stop();
+				c = { under, pending, ...before, ...seen, view: box.height, film: twoWheelFilm(frames, { box, view: { width: 1920, height: 1080 }, from: seen.wheels[1] || Infinity }) };
+			} finally { await f.evaluate(() => { window.__pscTwo?.stop(); window.__pscShort.free(); }); await client.detach().catch(() => {}); }
+			t.log(`${look} ${surface} two long wheels, foot ${under} under: ${JSON.stringify({ pending: c.pending, held: c.held, spacers: c.spacers, frames: c.frames.filter((x) => x.at >= (c.wheels[1] || 0)).slice(0, 12).map((x) => [Math.round(x.at - c.wheels[1]), x.top, x.hole]), film: c.film.seen.map((x) => [x.dt, x.bands]) })}`);
+			for (const row of twoWheelVerdict(c, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+		}
+	}
+}
+
+export const WHEEL_DISTANCE = { cases: { code: [1, 2, 3, 4, 5.5, 7, 'end', 'top'], general: [1, 2, 3, 4, 5.5, 'end', 'top'] }, late: 4, tol: 3, settle: 700, built: 400 };
+export function wheelTravel(map, rows, where = null, rest = 0) {
+	if (where === 'end') return Math.round(map.max - rest);
+	const d = Object.keys(rows).filter((id) => id in map.y).map((id) => map.y[id] - rows[id]).sort((a, b) => a - b);
+	return d.length ? Math.round(d[d.length >> 1]) : null;
+}
+export function wheelDistanceVerdict(list, label) {
+	return list.map((c) => {
+		const want = Math.max(0, Math.min(c.wheel, c.max)), size = c.where === 'end' ? 'past the end' : c.where === 'top' ? 'up at the top' : `of ${c.where} views`;
+		const why = c.full == null || c.went == null ? 'no row in view to measure from' : c.late ? (c.pending ? `${c.pending} lists still waited in the page that should be complete` : '') : !(c.pending > 0) ? 'no list was pending at the wheel' : '';
+		return { name: `${label}: FO-265 a wheel ${size} into ${c.late ? 'a complete' : 'a fresh'} ${c.ch} goes as far as on the finished page`,
+			ok: !why && Math.abs(c.went - c.full) <= WHEEL_DISTANCE.tol,
+			detail: why || `went ${c.went} px, the finished page ${c.full} px (${c.full - c.went} px short) for a ${c.wheel} px wheel that can go ${want} px; ${c.pending} lists pending at the wheel` };
+	});
+}
+export function wheelDistanceMap() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), open = (n) => !n.closest('details:not([open])');
+	const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+	const waiting = () => [...sc.querySelectorAll('[data-o55-fill], [data-o55-fill-head], [data-workspace-mounted="false"]')].filter(open);
+	return (async () => {
+		const t0 = performance.now();
+		while (waiting().length && performance.now() - t0 < 12000) { const body = waiting().find((n) => n.dataset.workspaceMounted === 'false'); if (body) body.scrollIntoView({ block: 'start', behavior: 'instant' }); await frame(); }
+		const style = document.createElement('style');
+		style.textContent = '#pm-settings-root #settings-document * { content-visibility: visible !important }';
+		document.head.append(style); sc.scrollTo({ top: 0, behavior: 'instant' }); await frame();
+		const y = {}, top = sc.getBoundingClientRect().top - sc.scrollTop;
+		for (const r of sc.querySelectorAll('.setting-list > .setting-row[id]')) { const b = r.getBoundingClientRect(); if (b.height && open(r)) y[r.id] = b.top - top; }
+		const max = sc.scrollHeight - sc.clientHeight;
+		await frame(); style.remove(); await frame();
+		return { y, max, left: waiting().length };
+	})();
+}
+export function wheelDistanceWhere() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), v = sc.getBoundingClientRect(), rows = {};
+	for (const r of sc.querySelectorAll('.setting-list > .setting-row[id]')) { const b = r.getBoundingClientRect(); if (b.height && b.bottom > v.top && b.top < v.bottom) rows[r.id] = b.top - v.top; }
+	return { rows, top: sc.scrollTop, rest: sc.scrollHeight - sc.clientHeight - sc.scrollTop, pending: [...sc.querySelectorAll('[data-o55-fill="pending"]')].filter((n) => !n.closest('details:not([open])')).length };
+}
+async function freshChapter(t, f, ch) {
+	const link = (c) => f.locator(`#pm-settings-root .domain-link[data-domain="${c}"]`).first();
+	await link(ch === 'code' ? 'general' : 'code').click(); await t.page.waitForTimeout(700);
+	await link(ch).click();
+	await f.waitForFunction((c) => document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain === c && (c !== 'code' || !!document.querySelector('#pm-settings-root #section-editor-terminal-look')), ch, { timeout: 5000 }).catch(() => {});
+}
+export async function wheelDistanceRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const f = await t.app.open({ sandbox: surface === 'sandbox' });
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		await setLookBySetting(t, f, look);
+		if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
+		const list = [];
+		for (const [ch, cases] of Object.entries(WHEEL_DISTANCE.cases)) {
+			await freshChapter(t, f, ch);
+			const map = await f.evaluate(wheelDistanceMap), box = await f.locator('#settings-document').boundingBox(), full = {};
+			const wheelFor = (where) => Math.round(box.height * (where === 'end' ? 200 : where === 'top' ? -3 : where));
+			await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+			for (const where of cases) {
+				await f.evaluate(() => document.querySelector('#pm-settings-root #settings-document').scrollTo({ top: 0, behavior: 'instant' })); await t.page.waitForTimeout(200);
+				await t.page.mouse.wheel(0, wheelFor(where)); await t.page.waitForTimeout(WHEEL_DISTANCE.built);
+				const at = await f.evaluate(wheelDistanceWhere); full[where] = wheelTravel(map, at.rows, where, at.rest);
+				if (where === WHEEL_DISTANCE.late) list.push({ ch, where, late: true, wheel: wheelFor(where), max: map.max, full: Math.min(wheelFor(where), map.max), went: Math.round(at.top), pending: map.left + at.pending });
+			}
+			for (const where of cases) {
+				await freshChapter(t, f, ch); await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+				const { pending } = await f.evaluate(wheelDistanceWhere);
+				await t.page.mouse.wheel(0, wheelFor(where)); await t.page.waitForTimeout(WHEEL_DISTANCE.settle);
+				const at = await f.evaluate(wheelDistanceWhere);
+				list.push({ ch, where, wheel: wheelFor(where), max: map.max, full: full[where], went: wheelTravel(map, at.rows, where, at.rest), pending });
+			}
+		}
+		t.log(`${look} ${surface} wheel distance: ${JSON.stringify(list.map((c) => [c.ch, c.where, c.late ? 'complete' : 'fresh', c.wheel, c.full, c.went, c.pending]))}`);
+		for (const row of wheelDistanceVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
 	}
 }
 
@@ -2785,6 +2939,8 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 a jump's fill after its frame keeps the landed view still (${surface})`] = (t) => jumpStillRoute(t, surface);
 	tests[`FO-265 C2 a jump recalculates style once in its scroll event and builds no rows above the view (${surface})`] = (t) => jumpRecalcRoute(t, surface);
 	tests[`FO-265 C2 a short wheel right after a long one moves the rows its own distance (${surface})`] = (t) => shortWheelRoute(t, surface);
+	tests[`FO-265 C2 two long wheels in a row keep content in view (${surface})`] = (t) => twoWheelRoute(t, surface);
+	tests[`FO-265 a long wheel into a fresh chapter goes as far as on the finished page (${surface})`] = (t) => wheelDistanceRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
 		tests[`FO-265 scroll ownership: ${route} (${surface})`] = (t) => wheelOwnershipRoute(t, surface, route);
 	/* FO-245 round 3 (A245 high finding 1): the deep routes onto the chapter's unmounted last page */
