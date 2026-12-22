@@ -65021,3 +65021,49 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Automated_Testing_System.md#ATS-406, ContractName:Plans/Automated_Testing_System.md#ATS-407, ContractName:Plans/Planning_Wizard.md#PWIZ-134, ContractName:Plans/Progression_Gates.md#PG-063
+
+### DL-2641 - One hash in the August runtime integration register cannot be checked any more
+
+```yaml
+plan_unit_id: DL-2641
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  DL-2641 records a decision of the program lead on 2026-12-22 about Plans/runtime_integration_disposition.json. The register is a dated record of 2026-08-13. It stores for each owner document the SHA-256 of the text its rows were read from, and each of these hashes is checked against commit dc3a3003107149285484a74908c5e60540a099ab.
+
+  The hash for Plans/FinalGUISpec.md, 2dcca519db4e9b088c8648d7289fcb9e92858f7c37d9e83de04aef731ae1aa43, belongs to no known text. It stands in nine anchors of eight items: SET-012, SET-013, MGR-001, MGR-002, MGR-003, MGR-004, MGR-005 and MGR-026. The search covered 472 versions of the document in all branches, and about 4,600 texts made from the committed one by taking out the paragraphs of its wave 8 section and up to three further changes. None matches. The share's snapshots begin on 2026-12-09, so no copy of the working folder of that day is left. The conclusion is that the hash was taken from a text that was never committed.
+
+  This one hash is therefore accepted as uncheckable, for this document and in these eight items only. It stays in the register unchanged. Any other hash there, and this hash in any other place, is still refused. The document and each anchor must still exist in the current text.
+gui_related: false
+gui_classification_reason: Records which stored hash a validator may leave unchecked; no screen changes.
+split_recommended: false
+depends_on: []
+unblocks: []
+acceptance_criteria:
+  - "python3 scripts/pm-runtime-integration-canon-validate.py validate passes with the register unchanged."
+  - "Another wrong hash in one of the eight items, this hash at another document and this hash in another item are each refused."
+validation_surfaces:
+  - python3 -m unittest tests.test_runtime_integration_disposition
+risk_class: evidence_custody
+reasoning_tier: high
+context_scope: runtime_integration_disposition
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - scripts/pm-runtime-integration-canon-validate.py
+node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "Plans/runtime_integration_disposition.json"
+  - "pm-mail 1222181132-b382 (codex-worknode-synthesis, 2026-12-22): 'The test accepts exactly this one hash in exactly this row with that decision named, and stays red for any other.'"
+preserved_exact_tokens:
+  - "DL-2641"
+  - "2dcca519db4e9b088c8648d7289fcb9e92858f7c37d9e83de04aef731ae1aa43"
+negative_constraints:
+  - "Do not change the stored hash to make a check pass."
+  - "Do not read this entry as accepting any other hash that cannot be explained."
+  - "Do not reseal governance artifacts or claim native execution proof from this entry."
+owner_hints:
+  - Plans/Decision_Log.md
+```
+
+ContractRef: ContractName:Plans/runtime_integration_disposition.json, ContractName:Plans/FinalGUISpec.md

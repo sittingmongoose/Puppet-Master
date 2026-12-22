@@ -28,6 +28,12 @@ OWNER_FILES_COMMIT = "dc3a3003107149285484a74908c5e60540a099ab"
 LINES_ADDED_AFTER_THE_REGISTER = {
     "Plans/00-plans-index.md": ((640, 641), (5356, 5497)),
 }
+HASH_OF_A_TEXT_THAT_WAS_NEVER_COMMITTED = {
+    "decision": "DL-2641",
+    "path": "Plans/FinalGUISpec.md",
+    "owner_file_sha256": "2dcca519db4e9b088c8648d7289fcb9e92858f7c37d9e83de04aef731ae1aa43",
+    "item_ids": {"SET-012", "SET-013", "MGR-001", "MGR-002", "MGR-003", "MGR-004", "MGR-005", "MGR-026"},
+}
 
 CANON_REPAIR_IDS = {
     "SET-012", "SET-013", "PROV-002", "PROV-007", "PROV-010", "PROV-011",
@@ -116,6 +122,19 @@ def dated_file_sha256(plain_path: str) -> str | None:
     for first, last in reversed(LINES_ADDED_AFTER_THE_REGISTER.get(plain_path, ())):
         del lines[first - 1:last]
     return hashlib.sha256(b"".join(lines)).hexdigest()
+
+
+def decision_text(decision: str) -> str:
+    log = (ROOT / "Plans/Decision_Log.md").read_text(encoding="utf-8")
+    _before, _heading, after = log.partition(f"\n### {decision} ")
+    return after.partition("\n### ")[0]
+
+
+def decided_as_uncheckable(item_id: str, value: dict[str, str]) -> bool:
+    known = HASH_OF_A_TEXT_THAT_WAS_NEVER_COMMITTED
+    return (item_id in known["item_ids"] and value["path"] == known["path"]
+            and value["owner_file_sha256"] == known["owner_file_sha256"]
+            and known["owner_file_sha256"] in decision_text(known["decision"]))
 
 
 def recorded_file_hashes(register: dict[str, Any]) -> dict[str, str]:
@@ -380,7 +399,8 @@ def validate(register: dict[str, Any]) -> list[str]:
             if not path.is_file():
                 failures.append(f"{item['item_id']}:missing_anchor_path:{value['path']}")
                 continue
-            if dated_file_sha256(value["path"]) != value["owner_file_sha256"]:
+            if (dated_file_sha256(value["path"]) != value["owner_file_sha256"]
+                    and not decided_as_uncheckable(item["item_id"], value)):
                 failures.append(f"{item['item_id']}:owner_file_hash_not_of_its_commit:{value['path']}")
             text = path.read_text(encoding="utf-8")
             if value["anchor_kind"] == "plan_unit" and f"plan_unit_id: {value['anchor_or_plan_unit_id']}" not in text:

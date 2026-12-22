@@ -89,6 +89,38 @@ class RuntimeIntegrationDispositionTest(unittest.TestCase):
             with self.subTest(change=change.__name__):
                 self.assertEqual(self.new_failures(change), {"ONB-018:owner_file_hash_not_of_its_commit:Plans/newtools.md"})
 
+    def test_the_one_hash_nobody_can_check_is_accepted_only_where_the_decision_names_it(self) -> None:
+        known = CANON.HASH_OF_A_TEXT_THAT_WAS_NEVER_COMMITTED
+        held = {(row["item_id"], anchor["path"]) for row in self.register["items"]
+                for anchor in row["evidence"]["exact_live_plan_anchors"]
+                if anchor["owner_file_sha256"] == known["owner_file_sha256"]}
+        self.assertEqual(held, {(item_id, known["path"]) for item_id in known["item_ids"]})
+        self.assertNotEqual(CANON.dated_file_sha256(known["path"]), known["owner_file_sha256"])
+
+        def set_hash(item_id, path, sha256):
+            def change(rows):
+                for anchor in rows[item_id]["evidence"]["exact_live_plan_anchors"]:
+                    if anchor["path"] == path:
+                        anchor["owner_file_sha256"] = sha256
+            return change
+
+        def move_to_another_item(rows):
+            rows["ONB-018"]["evidence"]["exact_live_plan_anchors"].append(
+                next(anchor for anchor in rows["MGR-003"]["evidence"]["exact_live_plan_anchors"] if anchor["path"] == known["path"]))
+
+        refused = ":owner_file_hash_not_of_its_commit:"
+        for name, change, failure in (
+            ("another wrong hash", set_hash("MGR-003", known["path"], "0" * 64), "MGR-003" + refused + known["path"]),
+            ("another document", set_hash("ONB-018", "Plans/newtools.md", known["owner_file_sha256"]),
+             "ONB-018" + refused + "Plans/newtools.md"),
+            ("another item", move_to_another_item, "ONB-018" + refused + known["path"]),
+        ):
+            with self.subTest(name):
+                self.assertEqual(self.new_failures(change), {failure})
+        with mock.patch.object(CANON, "decision_text", return_value="a decision that names no hash"):
+            self.assertEqual({failure.split(refused)[0] for failure in CANON.validate(self.register) if refused in failure},
+                             known["item_ids"])
+
     def test_the_document_and_its_anchor_must_still_exist(self) -> None:
         def anchor(rows):
             return rows["ONB-018"]["evidence"]["exact_live_plan_anchors"][0]
@@ -115,7 +147,10 @@ class RuntimeIntegrationDispositionTest(unittest.TestCase):
         self.addCleanup(CANON.dated_file_sha256.cache_clear)
         with mock.patch.object(CANON, "OWNER_FILES_COMMIT", "0" * 40):
             stale = [failure for failure in CANON.validate(self.register) if ":owner_file_hash_not_of_its_commit:" in failure]
-        self.assertEqual({failure.split(":")[0] for failure in stale}, {row["item_id"] for row in self.register["items"]})
+        self.assertEqual({failure.split(":")[0] for failure in stale},
+                         {row["item_id"] for row in self.register["items"]
+                          if any(not CANON.decided_as_uncheckable(row["item_id"], anchor)
+                                 for anchor in row["evidence"]["exact_live_plan_anchors"])})
 
 
 if __name__ == "__main__":

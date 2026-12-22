@@ -393,6 +393,7 @@
     "DL-255",
     "DL-256",
     "DL-2605",
+    "DL-2641",
     "DL-280",
     "DL-281",
     "DL-282",
@@ -168080,7 +168081,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-22T12:14:26Z",
+  "generated_at_utc": "2026-12-22T18:25:35Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -222426,6 +222427,23 @@
         "heading_level": 3,
         "heading_line": 64976,
         "line": 64978,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
+      "context_scope": "runtime_integration_disposition",
+      "gui_related": false,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2641",
+      "reasoning_tier": "high",
+      "risk_class": "evidence_custody",
+      "source_location": {
+        "heading": "DL-2641 - One hash in the August runtime integration register cannot be checked any more",
+        "heading_level": 3,
+        "heading_line": 65025,
+        "line": 65027,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -333213,7 +333231,7 @@
     "depends_on_edge_count": 28345,
     "downstream_blocked_node_count": 0,
     "edge_count": 31672,
-    "node_count": 9713,
+    "node_count": 9714,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3327,
     "unresolved_reference_count": 1
