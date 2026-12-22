@@ -4707,7 +4707,7 @@ canonical_text: |-
 gui_related: false
 gui_classification_reason: Sets workspace build, test and crate-layout rules; it has no visible surface.
 depends_on: []
-unblocks: [ATS-406, ATS-407, ATS-408, ATS-409, ATS-410]
+unblocks: [ATS-411, ATS-412, ATS-413, ATS-414, ATS-415]
 acceptance_criteria:
 - "No ordinary test or lint in a WorkNode, gate, script or CI file selects the release profile or a profile inheriting from it, by `--release`, `--profile` or an override, and every effective profile that ordinary tests or lints build with sets neither fat LTO nor `codegen-units = 1` and keeps debug info at 0 or `line-tables-only`."
 - "Every speed or latency budget in the plans has a speed check whose test every ordinary test run skips, the full landing run included, and whose own release-profile run selects it by exact name, shows that it ran and supplies the receipts its owner's CI or release gate requires."
@@ -4754,7 +4754,7 @@ owner_hints:
 - Plans/Plan_To_Node_Compilation.md
 ```
 
-ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md#ATS-024, ContractName:Plans/Automated_Testing_System.md#ATS-406, ContractName:Plans/Automated_Testing_System.md#ATS-407, ContractName:Plans/Automated_Testing_System.md#ATS-408, ContractName:Plans/Automated_Testing_System.md#ATS-409, ContractName:Plans/Automated_Testing_System.md#ATS-410
+ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md#ATS-024, ContractName:Plans/Automated_Testing_System.md#ATS-411, ContractName:Plans/Automated_Testing_System.md#ATS-412, ContractName:Plans/Automated_Testing_System.md#ATS-413, ContractName:Plans/Automated_Testing_System.md#ATS-414, ContractName:Plans/Automated_Testing_System.md#ATS-415
 
 ## INV-028 -- Rust workspace builds stay fast and never name a build host
 
