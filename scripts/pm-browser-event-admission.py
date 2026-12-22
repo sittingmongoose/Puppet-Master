@@ -28,6 +28,7 @@ import pm_ds_retained as retained
 from pm_ds_tables import Facts, entry as _ds_entry
 from pm_event_numbers import producer_semantic_digest
 from pm_registry_rows import registry_schema_errors
+from pm_tree_reads import UnchangedReads
 Draft202012Validator = body_route.StrictValidator
 IDENTITIES = ("project_id", "thread_id", "run_id", "node_id", "attempt_id")
 MAX_PAYLOAD_BYTES = 65536
@@ -279,6 +280,18 @@ def program_owner_admission_is_current(section, spec):
     )
 
 
+def read_source_text(path):
+    return path.read_text(encoding="utf-8")
+
+
+def read_source_json(path):
+    return json.loads(read_source_text(path))
+
+
+source_text = UnchangedReads(read_source_text, keep=16)
+source_json = UnchangedReads(read_source_json, keep=128)
+
+
 @_ds_entry
 def browser_program_binding_failures(row, *, root=ROOT):
     """Refusals of one Browser Program family's admission row against its prepared contract and owner canon."""
@@ -287,12 +300,12 @@ def browser_program_binding_failures(row, *, root=ROOT):
 
     def one_contract():
         path = root / BROWSER_PROGRAM_CONTRACTS
-        families = json.loads(path.read_text(encoding="utf-8"))["families"] if path.is_file() else []
+        families = source_json(path)["families"] if path.is_file() else []
         found["specs"] = [spec for spec in families if isinstance(spec, dict) and spec.get("event_type") == row["event_type"]]
         return len(found["specs"]) == 1
 
     def row_index():
-        admission = json.loads((root / "Plans/browser_event_admission.json").read_text(encoding="utf-8"))
+        admission = source_json(root / "Plans/browser_event_admission.json")
         index = found["specs"][0].get("admission_row_index")
         return (type(index) is int and 0 <= index < len(admission["rows"])
                 and admission["rows"][index].get("event_type") == row["event_type"])
@@ -304,10 +317,10 @@ def browser_program_binding_failures(row, *, root=ROOT):
             return [entry.first_code()]
     entry.done()
     spec = found["specs"][0]
-    s15 = (root / "Plans/Section15_MVP_Promoted_Features_Spec.md").read_text(encoding="utf-8")
-    cv = (root / "Plans/Contracts_V0.md").read_text(encoding="utf-8")
-    sp = (root / "Plans/storage-plan.md").read_text(encoding="utf-8")
-    storage = json.loads((root / "Plans/storage_value_registry.json").read_text(encoding="utf-8"))["families"]
+    s15 = source_text(root / "Plans/Section15_MVP_Promoted_Features_Spec.md")
+    cv = source_text(root / "Plans/Contracts_V0.md")
+    sp = source_text(root / "Plans/storage-plan.md")
+    storage = source_json(root / "Plans/storage_value_registry.json")["families"]
     retention = row.get("retention_policy_ref") or {}
     section = _anchor_section(s15, str(spec.get("semantic_anchor")))
     cv_text = _unit_text(cv, str(spec.get("cv_unit")))
@@ -321,7 +334,7 @@ def browser_program_binding_failures(row, *, root=ROOT):
         target = root / path
         if not path.startswith("Plans/") or not target.is_file() or not pointer.startswith("/"):
             return False
-        node = json.loads(target.read_text(encoding="utf-8"))
+        node = source_json(target)
         for part in pointer.split("/")[1:]:
             if not isinstance(node, dict) or part not in node:
                 return False
@@ -466,6 +479,14 @@ def dl077_row_sha256(row):
     return hashlib.sha256(json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
+admission_record = UnchangedReads(read_source_json, keep=2048)
+
+
+def pinned_exactly(pins, row, sha256):
+    pin = pins.get((row["family_id"], row["event_type"]))
+    return pin is not None and pin == sha256(row)
+
+
 def admitted_record_rows():
     """Registry rows pinned by their own DL-077 admission record, by identity and DL-077 row hash.
 
@@ -483,7 +504,7 @@ def admitted_record_rows():
         return {}
     for path in paths:
         try:
-            record = json.loads(path.read_text(encoding="utf-8"))
+            record = admission_record(path)
         except (OSError, ValueError):
             continue
         if (isinstance(record, dict) and isinstance(record.get("event_type"), str)
@@ -527,11 +548,12 @@ def preexisting_preservation(admission, registry_rows, *, allow_historical=False
     browser_pairs = {(row["family_id"], row["event_type"]) for row in admission["rows"]}
     coordination = admitted_coordination_rows() if coordination_rows is None else coordination_rows
     recorded = admitted_record_rows() if record_rows is None else record_rows
+    reviewed = {(family_id, entry[0]): entry[1] for family_id, entry in REVIEWED_DL300_FAMILIES.items()}
     if any(row["family_id"] not in original_ids | {COMPACTION_FAMILY}
            and (row["family_id"], row["event_type"]) not in browser_pairs
-           and coordination.get((row["family_id"], row["event_type"])) != fingerprint(row)
-           and REVIEWED_DL300_FAMILIES.get(row["family_id"], (None, None))[:2] != (row["event_type"], fingerprint(row))
-           and recorded.get((row["family_id"], row["event_type"])) != dl077_row_sha256(row)
+           and not pinned_exactly(coordination, row, fingerprint)
+           and not pinned_exactly(reviewed, row, fingerprint)
+           and not pinned_exactly(recorded, row, dl077_row_sha256)
            for row in registry_rows):
         failures.append({"error": "unexpected_central_event_family"})
     if len({row["family_id"] for row in registry_rows}) != len(registry_rows):

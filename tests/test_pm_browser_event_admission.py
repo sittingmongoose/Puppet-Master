@@ -169,8 +169,7 @@ class BrowserPreexistingPreservationTests(unittest.TestCase):
             if original["family_id"] in GATE.REVIEWED_GOAL_SUCCESSORS or original["event_type"].startswith("browser."):
                 continue
             with self.subTest(family=original["family_id"]):
-                rows = copy.deepcopy(self.rows)
-                next(row for row in rows if row["family_id"] == original["family_id"])["family_revision"] = "99.0.0"
+                rows = [dict(row, family_revision="99.0.0") if row is original else row for row in self.rows]
                 report, failures = GATE.preexisting_preservation(self.admission, rows)
                 self.assertTrue(failures)
                 if ((original["family_id"], original["event_type"]) in coordination
