@@ -97,7 +97,7 @@ SUITES = (("scripts", "test_pm_dch_case_expectations.py"),
           ("scripts", "test_pm_dch_events_inventory.py"),
           ("scripts", "test_pm_dch_git_refusal.py"),
           ("scripts", "test_pm_dch_stale_cases.py"),
-          ("tests", "test_pm_ea_admission_mode.py"))
+          *(("tests", path.name) for path in sorted((REPO / "tests").glob("test_pm_ea_admission_*.py"))))
 PROBE = ("import sys\n"
          "import unittest\n"
          "loader = unittest.TestLoader()\n"

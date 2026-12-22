@@ -429,7 +429,7 @@ class DchInventoryTests(unittest.TestCase):
 
 
 class SuiteTreeWorkers(unittest.TestCase):
-    SUITES = sorted(SCRIPTS.glob("test_pm_dch_*.py")) + [REPO / "tests" / "test_pm_ea_admission_mode.py"]
+    SUITES = sorted(SCRIPTS.glob("test_pm_dch_*.py")) + sorted((REPO / "tests").glob("test_pm_ea_admission_*.py"))
 
     @staticmethod
     def _tree_argvs(path):
