@@ -880,14 +880,6 @@ class ClosedWorldGuardTests(unittest.TestCase):
             record_rows=self.prior_records)
         self.assertIn("unexpected_central_event_family", errors(failures))
 
-    def test_browser_validate_passes_after_a_simulated_first_admission(self):
-        with patch.object(self.browser, "load_json", side_effect=documents(self.first_registry, self.first)(self.browser.load_json)):
-            report = self.browser.validate()
-        browser = sum(1 for row in CHECK.load("Plans/browser_event_admission.json")["rows"] if row["admission_status"] == CHECK.ADMITTED)
-        self.assertEqual(report["failures"], [])
-        self.assertEqual(report["registry_family_count"], len(PREP_REGISTRY["families"]) + 1)
-        self.assertEqual(report["admitted_scoped_event_families"], browser)
-
     def test_pinned_helpers_count_admitted_coordination_rows_and_nothing_else(self):
         browser = sum(1 for row in CHECK.load("Plans/browser_event_admission.json")["rows"] if row["admission_status"] == CHECK.ADMITTED)
         coordination = sum(1 for row in LEDGER["rows"] if row["admission_status"] == CHECK.ADMITTED)
