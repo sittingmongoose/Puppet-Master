@@ -3130,6 +3130,117 @@ class PmAuditStatusIndexOpenSetTests(unittest.TestCase):
         with patch.object(sys, "argv", ["pm-audit-status-index.py", "generate"]), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(pm_audit_status_index.main(), 0)
 
+    def closure_command(self) -> dict:
+        printed = io.StringIO()
+        with patch.object(sys, "argv", ["pm-audit-closure.py", "validate", "--registry", str(self.registry)]), \
+                contextlib.redirect_stdout(printed):
+            pm_audit_closure.run()
+        return json.loads(printed.getvalue())
+
+    def git_reads(self, commit: str) -> tuple[list[str], str]:
+        reads: list[str] = []
+        read = pm_audit_closure.CommitResolver._git
+
+        def counting(resolver: Any, *args: str) -> bytes:
+            reads.append(args[0])
+            return read(resolver, *args)
+
+        with patch.object(pm_audit_closure.CommitResolver, "_git", counting):
+            for _row in range(3):
+                resolver = pm_audit_closure.CommitResolver(self.root, commit)
+                self.assertTrue(resolver.available())
+                digest = resolver.sha256(self.pydef_ref)
+        return reads, digest
+
+    def test_the_rows_rechecked_at_one_commit_read_it_from_git_once(self) -> None:
+        commit = self.commit()
+        with pm_audit_closure.validation_cache():
+            reads, digest = self.git_reads(commit)
+        self.assertEqual(reads, ["cat-file", "ls-tree", "cat-file"])
+        self.script.write_text(self.FIXTURE_SCRIPT.replace("return 2", "return 3"), encoding="utf-8")
+        with pm_audit_closure.validation_cache():
+            self.assertEqual(self.git_reads(commit)[1], digest)
+            self.assertNotEqual(self.git_reads(self.commit())[1], digest)
+
+    def test_a_file_that_is_the_same_at_two_commits_is_fetched_and_held_once(self) -> None:
+        first = self.commit()
+        self.script.with_name("other.txt").write_text("other\n", encoding="utf-8")
+        second = self.commit()
+        path = self.pydef_ref.partition("#")[0]
+        with pm_audit_closure.validation_cache():
+            reads: list[str] = []
+            read = pm_audit_closure.CommitResolver._git
+
+            def counting(resolver: Any, *args: str) -> bytes:
+                reads.append(args[0])
+                return read(resolver, *args)
+
+            with patch.object(pm_audit_closure.CommitResolver, "_git", counting):
+                at = [pm_audit_closure.CommitResolver(self.root, commit) for commit in (first, second)]
+                self.assertEqual(at[0].read_bytes(path), self.script.read_bytes())
+                self.assertIs(at[0].read_bytes(path), at[1].read_bytes(path))
+                self.assertIs(at[0].text(path), at[1].text(path))
+            self.assertEqual(reads, ["ls-tree", "cat-file", "ls-tree"])
+            self.script.write_text(self.FIXTURE_SCRIPT.replace("return 2", "return 3"), encoding="utf-8")
+            third = pm_audit_closure.CommitResolver(self.root, self.commit())
+            self.assertEqual(third.read_bytes(path), self.script.read_bytes())
+            self.assertNotEqual(third.text(path), at[0].text(path))
+
+    def test_a_moving_name_is_read_again_by_every_reader(self) -> None:
+        self.commit()
+        with pm_audit_closure.validation_cache():
+            before = self.git_reads("HEAD")[1]
+            self.script.write_text(self.FIXTURE_SCRIPT.replace("return 2", "return 3"), encoding="utf-8")
+            self.commit()
+            self.assertNotEqual(self.git_reads("HEAD")[1], before)
+
+    def in_a_landing_that_shares_runs_in(self, folder: str):
+        return patch.dict(os.environ, {
+            "PM_LANDING_CHECK_SHARED_RUNS_DIR": folder, "PM_LANDING_READINESS_REPO": str(self.root),
+            "PM_LANDING_READINESS_SNAPSHOT": f"{folder}/no-edition"})
+
+    def test_a_registry_that_changed_is_validated_again_inside_and_beside_the_landed_tree(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pm-shared-runs-") as shared, self.in_a_landing_that_shares_runs_in(shared):
+            for folder in (self.root / "Plans", Path(shared) / "beside"):
+                with self.subTest(folder=folder.name):
+                    folder.mkdir(exist_ok=True)
+                    registry, reads = folder / "other_registry.jsonl", []
+
+                    def validate(path: Path) -> dict:
+                        reads.append(path.read_text(encoding="utf-8"))
+                        return {"text": reads[-1]}
+
+                    said = []
+                    for text in ("one", "one", "two"):
+                        if not registry.exists() or registry.read_text(encoding="utf-8") != text:
+                            registry.write_text(text, encoding="utf-8")
+                        said.append(pm_audit_closure.served_by_one_landing_run(validate)(registry)["text"])
+                    self.assertEqual((said, reads), (["one", "one", "two"], ["one", "two"]))
+
+    def test_one_landing_validates_the_registry_once_for_the_closure_check_and_the_index(self) -> None:
+        self.reopened_chain()
+        self.generate()
+        validations: list[Path] = []
+        validate_registry = pm_audit_closure.validate_registry
+
+        def counting(registry_path: Path) -> dict:
+            validations.append(registry_path)
+            return validate_registry(registry_path)
+
+        with tempfile.TemporaryDirectory(prefix="pm-shared-runs-") as shared, \
+                patch.object(pm_audit_closure, "validate_registry", counting):
+            with self.in_a_landing_that_shares_runs_in(shared):
+                self.assertEqual(self.closure_command()["registry"]["open_rows"], [])
+                self.assertEqual(pm_audit_status_index.validate()["status"], "pass")
+                self.assertEqual(len(validations), 1)
+                self.script.write_text(self.FIXTURE_SCRIPT.replace("return 2", "return 3"), encoding="utf-8")
+                self.assertEqual(pm_audit_status_index.validate()["status"], "fail")
+                self.assertEqual([row["line"] for row in self.closure_command()["registry"]["open_rows"]], [2])
+                self.assertEqual(len(validations), 2)
+            self.closure_command()
+            pm_audit_status_index.validate()
+            self.assertEqual(len(validations), 4)
+
     def test_stale_closing_successor_keeps_the_reopened_finding_open(self) -> None:
         rows = self.reopened_chain()
         closure = pm_audit_closure.validate_registry(self.registry)
@@ -3444,6 +3555,92 @@ class PmAuditClosureParseCacheTests(unittest.TestCase):
             self.assertEqual(pm_audit_status_index.closure_open_findings(), [])
         self.assertEqual(seen, [True])
         self.assertIsNone(pm_audit_closure._VALIDATION_CACHE)
+
+
+class RepeatedReadTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory(prefix="pm-repeated-reads-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        rooted = patch.object(pm_audit_closure, "ROOT", self.root)
+        rooted.start()
+        self.addCleanup(rooted.stop)
+        self.reads: list[str] = []
+        read_bytes = Path.read_bytes
+
+        def counting(path: Path) -> bytes:
+            if path.is_relative_to(self.root):
+                self.reads.append(path.name)
+            return read_bytes(path)
+
+        counted = patch.object(Path, "read_bytes", counting)
+        counted.start()
+        self.addCleanup(counted.stop)
+
+    def write(self, name: str, text: str) -> str:
+        path = self.root / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return pm_audit_closure.sha256_text(text)
+
+    @contextlib.contextmanager
+    def an_hour_later(self) -> Any:
+        now_ns = time.time_ns() + 3_600_000_000_000
+        with patch.object(time, "time_ns", lambda: now_ns):
+            yield
+
+    def stale(self, stored: str) -> list[str]:
+        errors: list[str] = []
+        stale: list[str] = []
+        pm_audit_closure.validate_current_hashes({"Plans/cited.txt": stored}, "group", "row", errors, stale)
+        self.assertEqual(errors, [])
+        return stale
+
+    def test_a_cited_file_is_hashed_once_for_all_rows_of_one_validation(self) -> None:
+        stored = self.write("Plans/cited.txt", "one")
+        self.reads.clear()
+        with self.an_hour_later(), pm_audit_closure.validation_cache():
+            self.assertEqual([self.stale(stored) for _row in range(5)], [[]] * 5)
+        self.assertEqual(self.reads, ["cited.txt"])
+
+    def test_a_cited_file_changed_between_two_rows_is_hashed_again(self) -> None:
+        stored = self.write("Plans/cited.txt", "one")
+        before = (self.root / "Plans/cited.txt").stat()
+        with self.an_hour_later(), pm_audit_closure.validation_cache():
+            self.assertEqual(self.stale(stored), [])
+            changed = self.write("Plans/cited.txt", "two")
+            os.utime(self.root / "Plans/cited.txt", ns=(before.st_atime_ns, before.st_mtime_ns))
+            self.assertEqual(len(self.stale(stored)), 1)
+            self.assertEqual(self.stale(changed), [])
+
+    def test_a_file_that_just_changed_is_hashed_for_every_row(self) -> None:
+        stored = self.write("Plans/cited.txt", "one")
+        self.reads.clear()
+        with pm_audit_closure.validation_cache():
+            self.assertEqual([self.stale(stored) for _row in range(3)], [[]] * 3)
+        self.assertEqual(self.reads, ["cited.txt"] * 3)
+
+    def test_registry_rows_share_the_documents_their_source_already_read(self) -> None:
+        self.write("doc.jsonl", '{"id": "a", "n": 1}\n{"id": "b", "n": 2}\n')
+        self.write("registry.jsonl", '{"closure_id": "x"}\n{"closure_id": "y"}\n')
+        source = pm_audit_closure.AnchorResolver(self.root)
+        expected = source.sha256("doc.jsonl#jsonl=id=b")
+        self.reads.clear()
+        for closure_id, left in (("x", '[{"closure_id":"y"}]'), ("y", '[{"closure_id":"x"}]'), ("z", "[]")):
+            row = pm_audit_closure._RegistryAnchorResolver(source, "registry.jsonl", exclude_closure_id=closure_id)
+            self.assertEqual(row.sha256("doc.jsonl#jsonl=id=b"), expected)
+            other = "y" if closure_id == "x" else "x" if closure_id == "y" else "z"
+            self.assertEqual(row.content(f"registry.jsonl#jsonlset=closure_id={other}")[0], left)
+            self.assertEqual(row.content(f"registry.jsonl#jsonlset=closure_id={closure_id}")[0], "[]")
+        self.assertEqual(self.reads, ["registry.jsonl"])
+
+    def test_a_registry_candidate_is_read_instead_of_the_file(self) -> None:
+        self.write("registry.jsonl", '{"closure_id": "x"}\n')
+        source = pm_audit_closure.AnchorResolver(self.root)
+        candidate = pm_audit_closure._RegistryAnchorResolver(
+            source, "registry.jsonl", registry_bytes=b'{"closure_id": "x", "new": 1}\n')
+        self.assertEqual(candidate.content("registry.jsonl#jsonlset=closure_id=x")[0], '[{"closure_id":"x","new":1}]')
+        self.assertEqual(source.content("registry.jsonl#jsonlset=closure_id=x")[0], '[{"closure_id":"x"}]')
 
 
 class PmAuditClosureCanonicalDigestTests(unittest.TestCase):

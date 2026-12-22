@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import unittest
+from contextlib import contextmanager
 from unittest import mock
 from pathlib import Path
 
@@ -21,6 +22,9 @@ SPEC = importlib.util.spec_from_file_location("pm_plans_verify", MODULE_PATH)
 assert SPEC is not None and SPEC.loader is not None
 pm_plans_verify = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(pm_plans_verify)
+pm_tree_reads = sys.modules["pm_tree_reads"]
+pm_shared_runs = sys.modules["pm_shared_runs"]
+RAW_CAPTURE_LINK = pm_tree_reads.RAW_CAPTURE_LINK
 
 
 def write_stub_validator(path: Path, body: str) -> None:
@@ -574,6 +578,24 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class OneAfterTheOther:
+    def __init__(self, **_how):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_raised):
+        return None
+
+    def submit(self, work, *given):
+        from concurrent.futures import Future
+
+        done = Future()
+        done.set_result(work(*given))
+        return done
+
+
 class AggregateParallelismTests(unittest.TestCase):
     """--jobs: the same results in the same order, with the waiting overlapped."""
 
@@ -644,6 +666,38 @@ class AggregateParallelismTests(unittest.TestCase):
         self.assertEqual([name for name, _ in results], ["verify_spec_lock", "other"])
         self.assertEqual(seen["verify_spec_lock"], "MainThread")
 
+    def test_the_longest_measured_validators_start_first(self):
+        started = []
+
+        def run(name, func, namespace, *, progress, timeout_seconds):
+            started.append(name)
+            time.sleep(0.05)
+            return name, {"check": name, "status": "pass", "failures": []}
+
+        names = ["validate_prd_planning_runtime_contracts", "lint_path_refs", "validate_implementation_readiness",
+                 "a_validator_nobody_measured"]
+        with mock.patch.object(pm_plans_verify, "run_named_check", side_effect=run):
+            results = pm_plans_verify.run_aggregate_checks(
+                [(name, None, None) for name in names], progress=False, timeout_seconds=10, jobs=2)
+        self.assertEqual([name for name, _ in results], names)
+        self.assertEqual(set(started[:2]), {"a_validator_nobody_measured", "validate_implementation_readiness"})
+
+    def test_a_validator_measured_at_no_time_at_all_starts_last(self):
+        started = []
+
+        def run(name, func, namespace, *, progress, timeout_seconds):
+            started.append(name)
+            return name, {"check": name, "status": "pass", "failures": []}
+
+        seconds = {"instant": 0.0, "brief": 0.5, "long": 9.0}
+        with mock.patch.object(pm_plans_verify, "run_named_check", side_effect=run), \
+                mock.patch.object(pm_plans_verify, "measured_cost", lambda name, field: seconds.get(name)), \
+                mock.patch.object(pm_plans_verify, "ThreadPoolExecutor", OneAfterTheOther):
+            pm_plans_verify.run_aggregate_checks(
+                [(name, None, None) for name in ("instant", "brief", "unmeasured", "long")],
+                progress=False, timeout_seconds=10, jobs=2)
+        self.assertEqual(started, ["unmeasured", "long", "brief", "instant"])
+
     def test_a_timeout_report_passes_through_unchanged(self):
         timeout_report = {
             "check": "second",
@@ -700,6 +754,773 @@ class SharedValidatorCommandLinesTests(unittest.TestCase):
             self.assertIn(command_line(name), audit_lines)
 
 
+COUNTING_VALIDATOR = """
+import json, os, signal, sys, time
+from pathlib import Path
+starts = Path(os.environ["PROBE_STARTS"])
+with starts.open("a") as handle:
+    handle.write(sys.argv[2] + "\\n")
+watched = Path("Plans/watched.txt")
+seen = watched.read_text()
+behavior = os.environ.get("PROBE_BEHAVIOR", "")
+if behavior == "killed":
+    os.kill(os.getpid(), signal.SIGKILL)
+if behavior == "hangs":
+    time.sleep(60)
+if behavior == "edits_its_input":
+    watched.write_text(seen + "+")
+report = {"status": "fail", "failures": [{"error": "seen", "text": seen}], "generated_at_utc": str(time.time_ns())}
+Path(sys.argv[sys.argv.index("--report") + 1]).write_text(json.dumps(report))
+"""
+
+
+class SharedRunsOfOneTree(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        folder = Path(self._tmp.name)
+        self.tree = folder / "tree"
+        (self.tree / "Plans").mkdir(parents=True)
+        self.watched = self.tree / "Plans/watched.txt"
+        self.watched.write_text("one", encoding="utf-8")
+        self.runs = folder / "runs"
+        self.runs.mkdir()
+        self.starts = folder / "starts"
+        self.starts.touch()
+        stub = folder / "counting_validator.py"
+        write_stub_validator(stub, COUNTING_VALIDATOR)
+        for patch in (
+            mock.patch.object(pm_plans_verify, "ROOT", self.tree),
+            mock.patch.object(pm_plans_verify.sys, "executable", str(stub)),
+            mock.patch.dict(os.environ, {
+                "PM_LANDING_CHECK_SHARED_RUNS_DIR": str(self.runs), "PM_LANDING_READINESS_REPO": str(self.tree),
+                "PM_LANDING_READINESS_SNAPSHOT": str(folder / "no-edition"), "PROBE_STARTS": str(self.starts)}),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def use(self, name="lint_path_refs", timeout_seconds=30):
+        import argparse
+
+        return pm_plans_verify.run_named_check(
+            name, None, argparse.Namespace(), progress=False, timeout_seconds=timeout_seconds)[1]
+
+    def started(self):
+        return self.starts.read_text(encoding="utf-8").split()
+
+    def git(self, *args):
+        subprocess.run(["git", "-C", str(self.tree), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+                       check=True, capture_output=True, stdin=subprocess.DEVNULL)
+
+
+class OneRunServesEveryUseTests(SharedRunsOfOneTree):
+    def test_two_uses_of_one_validator_start_it_once(self):
+        first, second = self.use(), self.use()
+        self.assertEqual(self.started(), ["lint-path-refs"])
+        per_use = {"reused_run": None, "elapsed_ms": None}
+        self.assertEqual({**first, **per_use}, {**second, **per_use})
+        self.assertEqual((first["reused_run"], second["reused_run"]), (False, True))
+
+    def test_two_uses_at_the_same_time_start_it_once(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(4) as pool:
+            reports = list(pool.map(lambda _index: self.use(), range(4)))
+        self.assertEqual(self.started(), ["lint-path-refs"])
+        self.assertEqual(len({report["generated_at_utc"] for report in reports}), 1)
+
+    def test_the_audit_name_of_the_same_command_keeps_its_own_check_name(self):
+        run_gates, audit = self.use("validate_auto_decisions"), self.use("auto_decisions")
+        self.assertEqual(self.started(), ["validate-auto-decisions"])
+        self.assertEqual((run_gates["check"], audit["check"]), ("validate-auto-decisions", "auto-decisions"))
+
+    def test_an_input_changed_between_two_uses_is_read_again(self):
+        old = self.watched.stat()
+        first = self.use()
+        for text in ("two", "one"):
+            self.watched.write_text(text, encoding="utf-8")
+            os.utime(self.watched, ns=(old.st_atime_ns, old.st_mtime_ns))
+            self.assertEqual(self.use()["failures"], [{"error": "seen", "text": text}])
+        self.assertEqual(first["failures"], [{"error": "seen", "text": "one"}])
+        self.assertEqual(len(self.started()), 3)
+
+    def test_a_link_that_leads_nowhere_is_not_a_link_to_an_empty_folder(self):
+        folder = self.tree.parent / "elsewhere"
+        (self.tree / "Plans/linked").symlink_to(folder, target_is_directory=True)
+        self.use()
+        folder.mkdir()
+        self.use()
+        self.assertEqual(len(self.started()), 2)
+        self.assertTrue(self.use()["reused_run"])
+        folder.rmdir()
+        self.use()
+        self.assertEqual(len(self.started()), 3)
+
+    def test_a_link_to_an_empty_folder_that_stood_still_serves_every_use(self):
+        folder = self.tree.parent / "elsewhere"
+        folder.mkdir()
+        (self.tree / "Plans/linked").symlink_to(folder, target_is_directory=True)
+        self.use()
+        self.assertTrue(self.use()["reused_run"])
+
+    def test_a_file_added_or_removed_between_two_uses_starts_it_again(self):
+        self.use()
+        added = self.tree / "Plans/added.txt"
+        added.touch()
+        self.use()
+        added.unlink()
+        self.use()
+        self.assertEqual(len(self.started()), 3)
+
+    def commit(self, *args, at=None):
+        dated = {} if at is None else {"GIT_COMMITTER_DATE": f"{at} +0000", "GIT_AUTHOR_DATE": f"{at} +0000"}
+        with mock.patch.dict(os.environ, dated):
+            self.git("commit", "-q", "--allow-empty", "-m", "one", *args)
+
+    def used_once_in_a_repository(self):
+        self.git("init", "-q", "-b", "main")
+        self.git("add", "Plans/watched.txt")
+        self.commit(at=1_700_000_000)
+        self.git("worktree", "add", "-q", "-b", "other", str(self.tree.parent / "other"))
+        self.use()
+        self.use()
+        self.assertEqual(len(self.started()), 1)
+
+    def on_the_other_branch(self, action):
+        tree, self.tree = self.tree, self.tree.parent / "other"
+        try:
+            action()
+        finally:
+            self.tree = tree
+
+    def test_a_commit_or_ignore_rule_added_between_two_uses_starts_it_again(self):
+        self.used_once_in_a_repository()
+        self.commit()
+        self.use()
+        self.assertEqual(len(self.started()), 2)
+        with (self.tree / ".git/info/exclude").open("a", encoding="utf-8") as ignored:
+            ignored.write("Plans/watched.txt\n")
+        self.use()
+        self.assertEqual(len(self.started()), 3)
+
+    def test_a_file_staged_before_the_first_commit_starts_it_again(self):
+        self.git("init", "-q", "-b", "main")
+        self.use()
+        self.use()
+        self.assertEqual(len(self.started()), 1)
+        self.git("add", "Plans/watched.txt")
+        self.git("rm", "-q", "--cached", "Plans/watched.txt")
+        self.use()
+        self.assertEqual(len(self.started()), 2)
+
+    def test_an_older_commit_that_arrives_after_the_run_started_starts_it_again(self):
+        self.used_once_in_a_repository()
+        self.on_the_other_branch(lambda: self.commit(at=1_700_000_500))
+        self.use()
+        self.assertEqual(len(self.started()), 2)
+
+    def test_an_older_commit_that_arrives_in_a_pack_starts_it_again(self):
+        self.used_once_in_a_repository()
+        self.on_the_other_branch(lambda: (self.commit(at=1_700_000_500), self.git("repack", "-adq")))
+        self.use()
+        self.assertEqual(len(self.started()), 2)
+
+    def test_a_commit_dated_ahead_that_arrives_after_the_run_started_starts_it_again(self):
+        self.used_once_in_a_repository()
+        self.on_the_other_branch(lambda: self.commit(at=int(time.time()) + 3600))
+        self.use()
+        self.assertEqual(len(self.started()), 2)
+
+    def test_a_file_or_folder_object_that_arrives_after_the_run_started_starts_it_again(self):
+        self.used_once_in_a_repository()
+        arriving = self.tree.parent / "arriving.txt"
+        arriving.write_text("new bytes", encoding="utf-8")
+        for expected, store in enumerate((lambda: self.git("hash-object", "-w", str(arriving)),
+                                          lambda: self.on_the_other_branch(self.write_the_index_as_a_folder)), 2):
+            store()
+            self.use()
+            self.use()
+            self.assertEqual(len(self.started()), expected)
+
+    def write_the_index_as_a_folder(self):
+        (self.tree / "Plans/more.txt").write_text("more", encoding="utf-8")
+        self.git("add", "Plans/more.txt")
+        self.git("write-tree")
+
+    def test_the_same_objects_in_a_repository_nobody_wrote_to_are_no_reason_to_start_it_again(self):
+        self.used_once_in_a_repository()
+        self.on_the_other_branch(lambda: self.git("status"))
+        self.use()
+        self.assertEqual(len(self.started()), 1)
+
+    def borrow_objects_from(self, name, listed):
+        lender = self.tree.parent / name
+        subprocess.run(["git", "init", "-q", str(lender)], check=True, stdin=subprocess.DEVNULL)
+        (self.tree / ".git/objects/info/alternates").write_text(listed.format(lender / ".git/objects"), encoding="utf-8")
+        return lender
+
+    def arrives_in(self, lender):
+        arriving = lender / "arriving.txt"
+        arriving.write_text("lent bytes", encoding="utf-8")
+        subprocess.run(["git", "-C", str(lender), "hash-object", "-w", "arriving.txt"], check=True,
+                       capture_output=True, stdin=subprocess.DEVNULL)
+
+    def test_an_object_that_arrives_in_a_borrowed_store_starts_it_again(self):
+        for name, listed in (("plain", "{}\n"), ("with a blank line", "\n{}\n\n"), ("with a comment", "# lent\n{}\n")):
+            with self.subTest(name):
+                self.setUp()
+                self.git("init", "-q", "-b", "main")
+                lender = self.borrow_objects_from("lender", listed)
+                self.use()
+                self.use()
+                self.assertEqual(len(self.started()), 1)
+                self.arrives_in(lender)
+                self.use()
+                self.assertEqual(len(self.started()), 2)
+
+    def test_an_object_that_arrives_in_a_store_the_environment_lends_starts_it_again(self):
+        self.git("init", "-q", "-b", "main")
+        lender = self.tree.parent / "lender"
+        subprocess.run(["git", "init", "-q", str(lender)], check=True, stdin=subprocess.DEVNULL)
+        with mock.patch.dict(os.environ, {"GIT_ALTERNATE_OBJECT_DIRECTORIES": str(lender / ".git/objects")}):
+            self.use()
+            self.use()
+            self.assertEqual(len(self.started()), 1)
+            self.arrives_in(lender)
+            self.use()
+        self.assertEqual(len(self.started()), 2)
+
+    def test_a_commit_removed_after_the_run_started_starts_it_again(self):
+        self.used_once_in_a_repository()
+        objects = self.tree / ".git/objects"
+        next(path for path in objects.glob("[0-9a-f][0-9a-f]/*")).unlink()
+        self.use()
+        self.assertEqual(len(self.started()), 2)
+
+    def test_a_file_or_folder_that_vanishes_while_the_tree_is_read_is_no_error(self):
+        tree = pm_tree_reads.Reach(self.tree)
+        (self.tree / "Plans/folder").mkdir()
+        listdir = os.listdir
+
+        def listed_with_what_just_vanished(folder):
+            return [*listdir(folder), "vanished.txt"] if Path(folder).name == "Plans" else listdir(folder)
+
+        with mock.patch.object(os, "listdir", listed_with_what_just_vanished):
+            during = pm_tree_reads.tree_inputs(tree)
+        self.assertFalse(pm_tree_reads.tree_unchanged(during, tree))
+        self.assertTrue(pm_tree_reads.tree_unchanged(pm_tree_reads.tree_inputs(tree), tree))
+
+    def link(self, at):
+        behind = self.tree.parent / "behind"
+        (behind / "deeper").mkdir(parents=True)
+        (behind / "deeper/row.json").write_text("{}", encoding="utf-8")
+        linked = self.tree / at
+        linked.parent.mkdir(parents=True, exist_ok=True)
+        linked.symlink_to(behind, target_is_directory=True)
+        return behind / "deeper/row.json"
+
+    def test_a_file_changed_behind_a_linked_folder_starts_it_again(self):
+        for at in ("Plans/linked", pm_plans_verify.AUDIT_REL, f"{pm_plans_verify.AUDIT_REL}/adjudication"):
+            with self.subTest(at):
+                self.setUp()
+                row = self.link(at)
+                self.use()
+                self.use()
+                self.assertEqual(len(self.started()), 1)
+                row.write_text("[]", encoding="utf-8")
+                self.use()
+                self.assertEqual(len(self.started()), 2)
+
+    def test_a_file_changed_behind_a_link_inside_a_linked_folder_starts_it_again(self):
+        row = self.link("Plans/linked")
+        beyond = self.tree.parent / "beyond"
+        beyond.mkdir()
+        (beyond / "far.json").write_text("{}", encoding="utf-8")
+        (row.parent / "onward").symlink_to(beyond, target_is_directory=True)
+        self.use()
+        self.use()
+        self.assertEqual(len(self.started()), 1)
+        (beyond / "far.json").write_text("[]", encoding="utf-8")
+        self.use()
+        self.assertEqual(len(self.started()), 2)
+
+    def test_links_that_lead_back_or_nowhere_end_the_walk(self):
+        row = self.link("Plans/linked")
+        (row.parent / "back").symlink_to(self.tree, target_is_directory=True)
+        (self.tree / "Plans/itself").symlink_to("itself")
+        (self.tree / "Plans/nowhere").symlink_to("missing")
+        self.use()
+        self.use()
+        self.assertEqual(len(self.started()), 1)
+        row.write_text("[]", encoding="utf-8")
+        self.use()
+        self.assertEqual(len(self.started()), 2)
+
+    def test_the_validator_that_reads_the_raw_captures_serves_every_use_too(self):
+        self.link(RAW_CAPTURE_LINK)
+        self.use("json_syntax")
+        self.use("json_syntax")
+        self.assertEqual(self.started(), ["json-syntax"])
+
+    def test_the_base_moved_between_two_uses_starts_it_again(self):
+        self.used_once_in_a_repository()
+        self.commit()
+        self.git("branch", "base", "HEAD~1")
+        with mock.patch.dict(os.environ, {"PM_LANDING_CHECK_BASE": "base"}):
+            self.use()
+            self.use()
+            self.assertEqual(len(self.started()), 2)
+            self.git("branch", "-f", "base", "HEAD")
+            self.use()
+            self.assertEqual(len(self.started()), 3)
+
+    def test_another_branch_moved_between_two_uses_is_no_reason_to_start_it_again(self):
+        self.used_once_in_a_repository()
+        self.commit()
+        self.git("branch", "elsewhere", "HEAD~1")
+        self.git("branch", "base", "HEAD~1")
+        with mock.patch.dict(os.environ, {"PM_LANDING_CHECK_BASE": "base"}):
+            self.use()
+            self.assertEqual(len(self.started()), 2)
+            self.git("branch", "-f", "elsewhere", "HEAD")
+            self.use()
+        self.assertEqual(len(self.started()), 2)
+
+    def test_an_input_changed_while_the_validator_ran_is_read_again(self):
+        with mock.patch.dict(os.environ, {"PROBE_BEHAVIOR": "edits_its_input"}):
+            seen = [self.use()["failures"][0]["text"] for _use in range(3)]
+        self.assertEqual(seen, ["one", "one+", "one++"])
+
+    def test_a_validator_killed_by_a_signal_is_started_again(self):
+        with mock.patch.dict(os.environ, {"PROBE_BEHAVIOR": "killed"}):
+            reports = [self.use(), self.use()]
+        self.assertEqual([report["failures"][0]["error"] for report in reports], ["validator_killed_by_signal"] * 2)
+        self.assertEqual(len(self.started()), 2)
+
+    def test_a_validator_that_ran_out_of_time_is_started_again(self):
+        with mock.patch.dict(os.environ, {"PROBE_BEHAVIOR": "hangs"}):
+            reports = [self.use(timeout_seconds=1), self.use(timeout_seconds=1)]
+        self.assertEqual([report["failures"][0]["error"] for report in reports], ["subprocess_timeout"] * 2)
+        self.assertEqual(len(self.started()), 2)
+
+    def the_kept_run(self):
+        return next(path for path in self.runs.iterdir() if path.suffix == ".json")
+
+    def test_a_kept_run_that_cannot_be_read_counts_as_not_there(self):
+        self.use()
+        whole = self.the_kept_run().read_text(encoding="utf-8")
+        parts = json.loads(whole)
+        unreadable = [whole[:len(whole) // 2], "", "{}", "[]", *(
+            json.dumps({**parts, "inputs": {name: said for name, said in parts["inputs"].items() if name != lost}})
+            for lost in parts["inputs"]), json.dumps({"inputs": parts["inputs"]}), *(
+            json.dumps({**parts, "inputs": {**parts["inputs"], name: other}})
+            for name, said in parts["inputs"].items() for other in (None, 1, "", [], {}) if type(other) is not type(said)),
+            *(json.dumps({**parts, "report": other}) for other in (None, 1, "", [], {})),
+            *(json.dumps({**parts, "inputs": other}) for other in (None, 1, "", [], {}))]
+        for number, text in enumerate(unreadable, 2):
+            with self.subTest(text=text[:40]):
+                self.the_kept_run().write_text(text, encoding="utf-8")
+                self.assertEqual(self.use()["failures"], [{"error": "seen", "text": "one"}])
+                self.assertEqual(len(self.started()), number)
+        self.assertTrue(self.use()["reused_run"])
+
+    def test_a_writer_killed_in_the_middle_leaves_no_half_run(self):
+        self.use()
+        before = self.the_kept_run().read_text(encoding="utf-8")
+        self.watched.write_text("two", encoding="utf-8")
+        write_text = Path.write_text
+
+        def killed_in_the_middle(path, text, **how):
+            write_text(path, text[:len(text) // 2], **how)
+            raise KeyboardInterrupt
+
+        with mock.patch.object(Path, "write_text", killed_in_the_middle), self.assertRaises(KeyboardInterrupt):
+            self.use()
+        self.assertEqual(self.the_kept_run().read_text(encoding="utf-8"), before)
+        self.assertEqual(self.use()["failures"], [{"error": "seen", "text": "two"}])
+
+    def shared_in_a_landing_of(self, tree, snapshot):
+        tree.mkdir(exist_ok=True)
+        env = {"PM_LANDING_CHECK_SHARED_RUNS_DIR": str(self.runs), "PM_LANDING_READINESS_REPO": str(tree),
+               "PM_LANDING_READINESS_SNAPSHOT": str(snapshot)}
+        return pm_plans_verify.SharedRuns.from_environment(tree, env), env
+
+    def answers(self, shared, env, command=("lint-path-refs",)):
+        ran = []
+
+        def run(about_to_start):
+            about_to_start()
+            ran.append(True)
+            return {"status": "pass", "failures": []}
+
+        shared.report(list(command), env, run)
+        return bool(ran)
+
+    def test_a_folder_or_file_named_on_the_command_line_is_read_wherever_it_is(self):
+        landing = self.shared_in_a_landing_of(self.tree.parent / "landed", self.tree.parent / "none")
+        (self.tree.parent / "run/deeper").mkdir(parents=True)
+        report = self.tree.parent / "run/deeper/report.json"
+        for named in (str(self.tree.parent / "run"), "../run", str(report)):
+            with self.subTest(named=named):
+                report.write_text("{}", encoding="utf-8")
+                command = ("validate-plan-migration", "--run-dir", named)
+                self.assertEqual([self.answers(*landing, command) for _use in range(2)], [True, False])
+                report.write_text("[1]", encoding="utf-8")
+                self.assertEqual([self.answers(*landing, command) for _use in range(2)], [True, False])
+
+    def test_two_landings_do_not_answer_for_each_other(self):
+        landings = [self.shared_in_a_landing_of(self.tree.parent / name, self.tree.parent / "none")
+                    for name in ("first", "second")]
+        self.assertEqual([self.answers(*landing) for landing in (*landings, landings[0])], [True, True, False])
+
+    def test_the_snapshot_and_the_edition_in_the_tree_are_both_read(self):
+        landed, snapshot = self.tree.parent / "landed", self.tree.parent / "snapshot"
+        landing = self.shared_in_a_landing_of(landed, snapshot)
+        for folder in (snapshot, landed / pm_plans_verify.AUDIT_REL):
+            folder.mkdir(parents=True)
+            (folder / "row.json").write_text("{}", encoding="utf-8")
+            self.assertEqual([self.answers(*landing), self.answers(*landing)], [True, False])
+            with (folder / "row.json").open("a", encoding="utf-8") as row:
+                row.write(" ")
+            self.assertEqual([self.answers(*landing), self.answers(*landing)], [True, False])
+
+    def test_a_tree_the_landing_does_not_check_starts_every_validator(self):
+        with mock.patch.dict(os.environ, {"PM_LANDING_READINESS_REPO": str(self.tree.parent / "landed")}):
+            self.use()
+            self.use()
+        self.assertEqual(len(self.started()), 2)
+
+    def test_another_command_or_environment_has_its_own_run(self):
+        self.use()
+        self.use("lint_contractrefs")
+        with mock.patch.dict(os.environ, {"PM_ANOTHER_INPUT": "1"}):
+            self.use()
+        self.assertEqual(self.started(), ["lint-path-refs", "lint-contractrefs", "lint-path-refs"])
+
+    def test_a_verifier_used_alone_starts_every_validator(self):
+        del os.environ["PM_LANDING_CHECK_SHARED_RUNS_DIR"]
+        self.use()
+        self.use()
+        self.assertEqual(len(self.started()), 2)
+
+
+class RawCapturesBetweenTwoWalksTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name) / "tree"
+        self.captures = Path(self._tmp.name) / "share"
+        for name in ("case-0/capture.json", "case-1/deeper/capture.json"):
+            self.write(name, "{}")
+        self.link = self.root / RAW_CAPTURE_LINK
+        self.link.parent.mkdir(parents=True)
+        self.link.symlink_to(self.captures, target_is_directory=True)
+
+    def write(self, name, text):
+        (self.captures / name).parent.mkdir(parents=True, exist_ok=True)
+        (self.captures / name).write_text(text, encoding="utf-8")
+
+    def changed_by(self, action):
+        before = pm_tree_reads.raw_capture_inputs(self.root)
+        action()
+        return [str(Path(path).relative_to(self.link)) for path in pm_tree_reads.changed_raw_captures(before, self.root)]
+
+    def test_captures_nobody_wrote_to_are_unchanged(self):
+        self.assertEqual(self.changed_by(lambda: (self.captures / "case-0/capture.json").read_text()), [])
+
+    def test_an_edited_an_added_and_a_removed_capture_are_named(self):
+        self.assertEqual(self.changed_by(lambda: self.write("case-1/deeper/capture.json", "{\"a\": 1}")),
+                         ["case-1/deeper/capture.json"])
+        self.assertEqual(self.changed_by(lambda: self.write("case-2/capture.json", "{}")),
+                         ["case-2", "case-2/capture.json"])
+        self.assertEqual(self.changed_by((self.captures / "case-0/capture.json").unlink), ["case-0/capture.json"])
+
+    def test_a_capture_edited_to_the_same_size_with_its_old_times_is_named(self):
+        old = (self.captures / "case-0/capture.json").stat()
+
+        def edit():
+            self.write("case-0/capture.json", "[]")
+            os.utime(self.captures / "case-0/capture.json", ns=(old.st_atime_ns, old.st_mtime_ns))
+
+        self.assertEqual(self.changed_by(edit), ["case-0/capture.json"])
+
+    def test_a_capture_edited_twice_within_one_tick_of_the_clock_is_named(self):
+        before = pm_tree_reads.raw_capture_inputs(self.root)
+        self.write("case-0/capture.json", "[]")
+        capture = str(self.link / "case-0/capture.json")
+        before["files"][capture] = pm_tree_reads.identity_digest(pm_tree_reads.entry_at(capture))
+        self.assertEqual(pm_tree_reads.changed_raw_captures(before, self.root), [capture])
+
+    def test_a_link_among_the_captures_that_leads_elsewhere_is_named_with_what_is_behind_it(self):
+        beyond = self.captures.parent / "beyond"
+        beyond.mkdir()
+        (beyond / "far.json").write_text("{}", encoding="utf-8")
+        (self.captures / "onward").symlink_to(beyond, target_is_directory=True)
+        self.assertEqual(self.changed_by(lambda: (beyond / "far.json").write_text("[1]")), ["onward/far.json"])
+        other = self.captures.parent / "other"
+        other.mkdir()
+
+        def lead_elsewhere():
+            (self.captures / "onward").unlink()
+            (self.captures / "onward").symlink_to(other, target_is_directory=True)
+
+        self.assertEqual(self.changed_by(lead_elsewhere), ["onward", "onward/far.json"])
+
+    def test_a_link_that_led_nowhere_and_now_to_an_empty_folder_is_named_once(self):
+        self.assertEqual(self.changed_by(lambda: None), [])
+        nowhere = self.captures.parent / "nowhere"
+        (self.captures / "onward").symlink_to(nowhere, target_is_directory=True)
+        self.assertEqual(self.changed_by(nowhere.mkdir), ["onward"])
+        self.assertEqual(self.changed_by(nowhere.rmdir), ["onward"])
+        self.assertEqual(self.changed_by(lambda: None), [])
+
+    def test_without_the_link_there_is_nothing_to_compare(self):
+        self.link.unlink()
+        self.assertEqual(self.changed_by(lambda: self.write("case-0/capture.json", "[1]")), [])
+
+
+class PersonalGitSettingsBetweenTwoUsesTests(SharedRunsOfOneTree):
+    def setUp(self):
+        super().setUp()
+        self.git("init", "-q")
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "one")
+        self.home = self.tree.parent / "home"
+        self.home.mkdir()
+        self.settings, self.excludes = self.home / "settings", self.home / "excludes"
+        self.excludes.write_text("private.json\n", encoding="utf-8")
+        self.settings.write_text(f"[core]\n\texcludesFile = {self.excludes}\n", encoding="utf-8")
+        patch = mock.patch.dict(os.environ, {"HOME": str(self.home), "GIT_CONFIG_GLOBAL": str(self.settings)})
+        patch.start()
+        self.addCleanup(patch.stop)
+        os.environ.pop("XDG_CONFIG_HOME", None)
+
+    def starts_again_after(self, change):
+        self.use()
+        self.assertTrue(self.use()["reused_run"])
+        change()
+        again = not self.use()["reused_run"]
+        self.assertTrue(self.use()["reused_run"])
+        return again
+
+    def test_the_excludes_file_that_the_settings_name(self):
+        self.assertTrue(self.starts_again_after(lambda: self.excludes.write_text("", encoding="utf-8")))
+
+    def test_the_settings_file_that_the_environment_names(self):
+        self.assertTrue(self.starts_again_after(lambda: self.settings.write_text("[core]\n", encoding="utf-8")))
+
+    def test_a_settings_file_that_another_one_includes(self):
+        included = self.home / "included"
+        included.write_text("[core]\n", encoding="utf-8")
+        self.settings.write_text("[include]\n\tpath = included\n", encoding="utf-8")
+        self.assertTrue(self.starts_again_after(
+            lambda: included.write_text(f"[core]\n\texcludesFile = {self.excludes}\n", encoding="utf-8")))
+
+    def test_the_settings_of_this_worktree_alone(self):
+        self.git("config", "extensions.worktreeConfig", "true")
+        self.assertTrue(self.starts_again_after(
+            lambda: self.git("config", "--worktree", "core.excludesFile", str(self.home / "other"))))
+
+    def test_the_excludes_file_git_reads_when_no_setting_names_one(self):
+        self.settings.write_text("", encoding="utf-8")
+        usual = self.home / ".config/git/ignore"
+        usual.parent.mkdir(parents=True)
+        self.assertTrue(self.starts_again_after(lambda: usual.write_text("private.json\n", encoding="utf-8")))
+
+    def test_a_file_that_no_setting_names_is_no_reason_to_start_it_again(self):
+        self.assertFalse(self.starts_again_after(lambda: (self.home / "other").write_text("x", encoding="utf-8")))
+
+    def test_an_object_store_named_only_in_the_environment_of_the_validator(self):
+        lent = self.tree.parent / "lent"
+        (lent / "pack").mkdir(parents=True)
+        given = {**os.environ, "GIT_ALTERNATE_OBJECT_DIRECTORIES": str(lent)}
+        shared = pm_shared_runs.SharedRuns.from_environment(self.tree, given)
+
+        def reused():
+            return shared.report(["lint-path-refs"], given,
+                                 lambda about_to_start: about_to_start() or {"status": "pass", "failures": []})[1]
+
+        self.assertEqual((reused(), reused()), (False, True))
+        (lent / "pack/new.idx").write_bytes(b"idx")
+        self.assertEqual((reused(), reused()), (False, True))
+
+
+class FullTemporaryDiskTests(SharedRunsOfOneTree):
+    @contextmanager
+    def no_space_for(self, ending):
+        import errno
+
+        def refusing(real):
+            def called(path, *args, **kwargs):
+                if path.name.endswith(ending):
+                    raise OSError(errno.ENOSPC, "No space left on device")
+                return real(path, *args, **kwargs)
+            return called
+
+        with mock.patch.object(Path, "write_text", refusing(Path.write_text)), \
+                mock.patch.object(Path, "open", refusing(Path.open)):
+            yield
+
+    def used_without_space_for(self, ending):
+        import contextlib
+        import io
+
+        said = io.StringIO()
+        with self.no_space_for(ending), contextlib.redirect_stderr(said):
+            reports = [self.use(), self.use()]
+        self.assertEqual([report["failures"] for report in reports], [[{"error": "seen", "text": "one"}]] * 2)
+        self.assertEqual([report["reused_run"] for report in reports], [False, False])
+        self.assertEqual(len(self.started()), 2)
+        return said.getvalue().splitlines()
+
+    def test_a_run_that_cannot_be_kept_is_reported_and_serves_no_later_use(self):
+        said = self.used_without_space_for(".unfinished")
+        self.assertEqual(len(said), 2)
+        self.assertIn("no later use can share this run of lint-path-refs", said[0])
+        self.assertIn("No space left on device", said[0])
+        self.assertEqual([path.suffix for path in self.runs.iterdir()], [".lock"])
+
+    def test_a_run_that_cannot_be_locked_is_reported_and_serves_no_later_use(self):
+        self.assertEqual(len(self.used_without_space_for(".lock")), 2)
+
+    def test_with_space_again_the_next_run_is_kept(self):
+        self.used_without_space_for(".unfinished")
+        self.assertEqual([self.use()["reused_run"], self.use()["reused_run"]], [False, True])
+
+
+class Pm7FixtureValidatorTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        (self.root / "scripts").mkdir()
+        patch = mock.patch.object(pm_plans_verify, "ROOT", self.root)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def report_of(self, program):
+        (self.root / "scripts/pm-validate-pm7-gui-fixtures.py").write_text(program, encoding="utf-8")
+        return pm_plans_verify.cmd_validate_pm7_gui_fixtures(None)
+
+    def test_a_killed_run_says_so_and_is_not_a_finished_one(self):
+        report = self.report_of("import os, signal\nos.kill(os.getpid(), signal.SIGKILL)\n")
+        self.assertEqual([row["error"] for row in report["failures"]], ["validator_killed_by_signal"])
+        self.assertFalse(pm_shared_runs.finished(report))
+
+    def test_a_run_without_a_readable_report_is_not_a_finished_one(self):
+        for program, error in (("", "validator_no_output"), ("print('oops')\n", "validator_output_not_json")):
+            report = self.report_of(program)
+            self.assertEqual([row["error"] for row in report["failures"]], [error])
+            self.assertFalse(pm_shared_runs.finished(report))
+
+    def test_what_a_finished_run_found_and_counted_is_reported_as_before(self):
+        rows = [{"error": "missing_fixture", "path": "Plans/A.json"}]
+        for failures, status, code in (([], "pass", 0), (rows, "fail", 1)):
+            said = json.dumps({"status": status, "failures": failures, "usage_fixture_count": 3})
+            report = self.report_of(f"import sys\nprint({said!r})\nsys.exit({code})\n")
+            self.assertEqual((report["status"], report["failures"], report["usage_fixture_count"]), (status, failures, 3))
+            self.assertEqual(report["check"], "validate-pm7-gui-fixtures")
+            self.assertTrue(pm_shared_runs.finished(report))
+
+
+class OutgrownReservationTests(unittest.TestCase):
+    def said_about(self, peak_mb):
+        import contextlib
+        import io
+
+        said = io.StringIO()
+        with mock.patch.object(pm_plans_verify, "measured_cost", lambda label, field: 1000), \
+                contextlib.redirect_stderr(said):
+            pm_plans_verify.report_outgrown_reservation("lint-path-refs", {"peak_memory_mb": peak_mb})
+        return said.getvalue()
+
+    def test_a_validator_that_outgrew_its_reservation_is_named(self):
+        self.assertIn("lint-path-refs used 1200 MB, more than the 1000 MB reserved", self.said_about(1200))
+
+    def test_a_validator_within_its_reservation_or_without_a_reading_is_not(self):
+        self.assertEqual((self.said_about(1050), self.said_about(None)), ("", ""))
+
+
+class ValidatorPeakTests(unittest.TestCase):
+    VERIFIER = """
+import importlib.util, subprocess, sys
+spec = importlib.util.spec_from_file_location("verifier", sys.argv[1])
+verifier = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(verifier)
+{work}
+print(verifier.process_cost()["peak_memory_mb"])
+"""
+    HOLD_300_MB = "bytes(bytearray(b'x') * (300 * 2**20))"
+
+    def peak_mb(self, work="", starter_holds_mb=0):
+        held = bytearray(b"x") * (starter_holds_mb * 2**20)
+        said = subprocess.run(
+            [sys.executable, "-B", "-c", self.VERIFIER.format(work=work), pm_plans_verify.__file__],
+            check=True, capture_output=True, text=True)
+        self.assertEqual(len(held), starter_holds_mb * 2**20)
+        return int(said.stdout)
+
+    def test_the_memory_of_the_program_that_starts_a_validator_is_not_in_its_peak(self):
+        self.assertLess(self.peak_mb(starter_holds_mb=400), 300)
+
+    def test_what_a_validator_or_a_program_it_starts_holds_is_in_its_peak(self):
+        self.assertGreater(self.peak_mb(self.HOLD_300_MB), 300)
+        self.assertGreater(self.peak_mb(f"subprocess.run([sys.executable, '-c', {self.HOLD_300_MB!r}], check=True)"), 300)
+
+
+class ExactPathTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        (self.root / "Plans/nested").mkdir(parents=True)
+        for index in range(20):
+            (self.root / f"Plans/nested/file-{index}.md").touch()
+        long_ago = time.time_ns() - 60_000_000_000
+        for folder in (self.root, self.root / "Plans", self.root / "Plans/nested"):
+            os.utime(folder, ns=(long_ago, long_ago))
+        patch = mock.patch.object(pm_plans_verify, "ROOT", self.root)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    @contextmanager
+    def counted_listings(self):
+        listings = []
+
+        def counting(real):
+            def listed(path):
+                listings.append(str(path))
+                return real(path)
+            return listed
+
+        with mock.patch.object(os, "listdir", counting(os.listdir)), \
+                mock.patch.object(os, "scandir", counting(os.scandir)):
+            yield listings
+
+    def resolve_all(self):
+        return [pm_plans_verify.exact_path(f"Plans/nested/file-{index}.md")[1] for index in range(20)]
+
+    def test_references_into_one_directory_list_it_once(self):
+        later = mock.patch.object(time, "time_ns", return_value=time.time_ns() + 60_000_000_000)
+        with later, self.counted_listings() as listings:
+            self.assertEqual(self.resolve_all(), [None] * 20)
+        self.assertEqual(len(listings), 3)
+
+    def test_a_directory_changed_between_two_references_is_listed_again(self):
+        later = mock.patch.object(time, "time_ns", return_value=time.time_ns() + 60_000_000_000)
+        with later:
+            self.assertEqual(self.resolve_all(), [None] * 20)
+            (self.root / "Plans/nested/file-3.md").rename(self.root / "Plans/nested/File-3.md")
+            errors = [error for error in self.resolve_all() if error]
+        self.assertEqual(errors, [{
+            "path": "Plans/nested/file-3.md", "error": "case_mismatched_ref", "actual": "Plans/nested/File-3.md"}])
+
+    def test_a_directory_that_just_changed_is_never_remembered(self):
+        with self.counted_listings() as listings:
+            self.resolve_all()
+        self.assertEqual(len(listings), 60)
+
+
 SLOT_PROBE = """
 import importlib.util, os, sys, time
 spec = importlib.util.spec_from_file_location("v", __MODULE__)
@@ -726,13 +1547,6 @@ GIB = 1024
 
 
 class ValidatorSlotsTests(unittest.TestCase):
-    """Deep review 2, D2-1/D2-2: the floor limits concurrency, never progress.
-
-    The arithmetic is `floor + headroom * running`. With the floor at 6 GiB and the headroom at 2 GiB,
-    a start with no validator running always happens (5 GiB runs one at a time and finishes), a second
-    validator needs 6 + 2 = 8 GiB, a third 6 + 2 * 2 = 10 GiB, and a fourth 6 + 2 * 3 = 12 GiB.
-    """
-
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
@@ -749,7 +1563,7 @@ class ValidatorSlotsTests(unittest.TestCase):
             headroom_mb=headroom_mb, settle_seconds=settle_seconds,
             clock=clock or time.monotonic)
 
-    def measure(self, pools, workers_per_pool, delay):
+    def measure(self, pools, workers_per_pool, delay, label="probe"):
         """Run `workers_per_pool` holders on each pool and return the peak active in their bodies."""
         import threading
 
@@ -759,7 +1573,7 @@ class ValidatorSlotsTests(unittest.TestCase):
 
         def work(pool):
             start.wait(timeout=30)
-            with pool.hold("probe"):
+            with pool.hold(label):
                 with locked:
                     state["now"] += 1
                     state["peak"] = max(state["peak"], state["now"])
@@ -784,22 +1598,17 @@ class ValidatorSlotsTests(unittest.TestCase):
         pool = self.pool(4, floor_mb=6 * GIB, headroom_mb=2 * GIB, available=lambda: 5 * GIB)
         self.assertEqual(self.measure([pool], 4, 0.05), 1)
 
-    def test_at_nine_gib_at_most_two_run_at_once(self):
-        # 9 GiB: a second start needs 6 + 2 = 8 GiB and fits; a third needs 6 + 2 * 2 = 10 GiB and
-        # does not, so at most two run at once.
-        pool = self.pool(4, floor_mb=6 * GIB, headroom_mb=2 * GIB, available=lambda: 9 * GIB)
-        self.assertEqual(9 * GIB >= 6 * GIB + 2 * GIB, True)
-        self.assertEqual(9 * GIB < 6 * GIB + 2 * GIB * 2, True)
-        self.assertEqual(self.measure([pool], 6, 0.1), 2)
+    def test_two_run_at_once_with_room_for_both_and_the_floor_and_not_with_less(self):
+        for available_mb, at_once in ((10 * GIB - 1, 1), (10 * GIB, 2), (12 * GIB - 1, 2), (12 * GIB, 3)):
+            with self.subTest(available_mb=available_mb):
+                pool = self.pool(4, floor_mb=6 * GIB, headroom_mb=2 * GIB, available=lambda: available_mb)
+                self.assertEqual(self.measure([pool], 6, 0.1), at_once)
 
     def test_at_twenty_gib_four_run_at_once(self):
-        # 20 GiB covers the fourth start (6 + 2 * 3 = 12 GiB); the slot count is what stops the fifth.
         pool = self.pool(4, floor_mb=6 * GIB, headroom_mb=2 * GIB, available=lambda: 20 * GIB)
         self.assertEqual(self.measure([pool], 8, 0.1), 4)
 
     def test_two_aggregates_share_one_start_lock(self):
-        # Two pools are two aggregate processes: one slot directory, one start lock. At 7 GiB a second
-        # start needs 8 GiB, so the shared lock lets exactly one validator start at a time.
         pools = [self.pool(4, floor_mb=6 * GIB, headroom_mb=2 * GIB, available=lambda: 7 * GIB)
                  for _ in range(2)]
         self.assertEqual(self.measure(pools, 4, 0.05), 1)
@@ -844,6 +1653,75 @@ class ValidatorSlotsTests(unittest.TestCase):
         waiter.join(timeout=10)
         self.assertEqual(float((self.directory / pm_plans_verify.LAST_START_NAME).read_text()), 110.0)
 
+    def test_measured_validators_reserve_their_own_peak(self):
+        pool = self.pool(4, floor_mb=6 * GIB, headroom_mb=2 * GIB, available=lambda: 7 * GIB)
+        self.assertEqual(self.measure([pool], 8, 0.1, label="lint-path-refs"), 4)
+
+    def started_beside_readiness(self, label, available_mb):
+        pools = [self.pool(4, floor_mb=6 * GIB, headroom_mb=2 * GIB, available=lambda: available_mb) for _ in range(2)]
+        with pools[0].hold("validate-implementation-readiness"):
+            slot = pools[1]._try_start(label)
+            if slot is not None:
+                slot.close()
+            return slot is not None
+
+    def test_a_start_needs_room_for_its_own_peak_as_well(self):
+        running, large, small = (pm_plans_verify.reserved_memory_mb(name, 0) for name in (
+            "validate-implementation-readiness", "validate-audit-closure", "lint-path-refs"))
+        self.assertLess(0, small)
+        self.assertLess(small, large)
+        room_beside_it = 6 * GIB + running
+        self.assertFalse(self.started_beside_readiness("lint-path-refs", room_beside_it + small - 1))
+        self.assertTrue(self.started_beside_readiness("lint-path-refs", room_beside_it + small))
+        self.assertFalse(self.started_beside_readiness("validate-audit-closure", room_beside_it + small))
+        self.assertFalse(self.started_beside_readiness("validate-audit-closure", room_beside_it + large - 1))
+        self.assertTrue(self.started_beside_readiness("validate-audit-closure", room_beside_it + large))
+
+    def test_a_slot_whose_reservation_cannot_be_written_is_held_and_given_back(self):
+        import contextlib
+        import errno
+        import io
+
+        class FullDisk(io.FileIO):
+            def write(self, _data):
+                raise OSError(errno.ENOSPC, "No space left on device")
+
+        pool = self.pool(1, headroom_mb=2 * GIB)
+        said = io.StringIO()
+        with mock.patch.object(Path, "open", lambda path, *_mode, **_how: FullDisk(path, "a+")), \
+                contextlib.redirect_stderr(said), pool.hold("lint-path-refs"):
+            self.assertEqual(self.pool(1, headroom_mb=2 * GIB)._running_reservations(), [2 * GIB])
+        self.assertEqual(self.pool(1)._running_reservations(), [])
+        self.assertIn("lint-path-refs", said.getvalue())
+        self.assertIn("No space left on device", said.getvalue())
+        with pool.hold("lint-path-refs"):
+            self.assertEqual(self.pool(1)._running_reservations(), [pm_plans_verify.reserved_memory_mb("lint-path-refs", 0)])
+
+    def test_a_validator_larger_than_the_free_memory_still_starts_when_nothing_runs(self):
+        pool = self.pool(4, floor_mb=6 * GIB, headroom_mb=2 * GIB, available=lambda: 1)
+        with pool.hold("validate-audit-closure"):
+            self.assertEqual(len(pool._running_reservations()), 1)
+
+    def test_a_large_measured_validator_holds_back_the_next_start(self):
+        import contextlib
+        import io
+
+        pools = [self.pool(4, floor_mb=6 * GIB, headroom_mb=2 * GIB, available=lambda: 7 * GIB) for _ in range(2)]
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors), pools[0].hold("validate-implementation-readiness"):
+            self.assertIsNone(pools[1]._try_start("lint-path-refs"))
+        peak_mb = pm_plans_verify.measured_cost("validate-implementation-readiness", "peak_memory_mb")
+        self.assertGreater(peak_mb, GIB)
+        own_mb = pm_plans_verify.measured_cost("lint-path-refs", "peak_memory_mb")
+        self.assertIn(f"+ {own_mb / 1024:.1f} GiB for this one, need {(6 * GIB + peak_mb + own_mb) / 1024:.1f} GiB",
+                      errors.getvalue())
+
+    def test_a_measured_start_needs_no_settle_time(self):
+        slept = []
+        pools = [self.pool(2, sleep=slept.append, settle_seconds=10.0) for _ in range(2)]
+        with pools[0].hold("lint-path-refs"), pools[1].hold("lint-path-refs"):
+            self.assertEqual(slept, [])
+
     def test_a_held_back_start_says_so_once_a_minute(self):
         import contextlib
         import io
@@ -868,7 +1746,7 @@ class ValidatorSlotsTests(unittest.TestCase):
                     sleep(pm_plans_verify.START_RETRY_SECONDS)
         lines = [line for line in errors.getvalue().splitlines() if "holding back" in line]
         self.assertEqual(len(lines), 2, errors.getvalue())
-        self.assertIn("need 8.0 GiB", lines[0])
+        self.assertIn("need 10.0 GiB", lines[0])
         self.assertIn("1 running validator(s)", lines[0])
 
     def test_the_budget_is_shared_by_every_holder_in_one_process(self):
@@ -922,11 +1800,12 @@ class ValidatorSlotsTests(unittest.TestCase):
         outer = self.pool(4, floor_mb=6 * GIB, headroom_mb=2 * GIB, available=lambda: 5 * GIB)
         inner = self.pool(4, floor_mb=6 * GIB, headroom_mb=2 * GIB, available=lambda: 5 * GIB)
         errors = io.StringIO()
-        with outer.hold("validate-evidence"):
+        with outer.hold("a-validator-nobody-measured"):
             with contextlib.redirect_stderr(errors):
                 self.assertIsNone(inner._try_start("validate-plan-graph"))
         self.assertIn("holding back validate-plan-graph", errors.getvalue())
-        self.assertIn("need 8.0 GiB", errors.getvalue())
+        own_mb = pm_plans_verify.measured_cost("validate-plan-graph", "peak_memory_mb")
+        self.assertIn(f"need {(8 * GIB + own_mb) / 1024:.1f} GiB", errors.getvalue())
 
     def test_a_permanent_flock_error_refuses_start_without_retrying(self):
         import errno

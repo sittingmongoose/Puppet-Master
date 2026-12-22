@@ -17,11 +17,15 @@ import sys
 import tempfile
 from collections import Counter
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 import yaml
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pm_unique_yaml import UniqueKeySafeLoader
 
 ROOT = Path(__file__).resolve().parents[1]
 PLANS = ROOT / "Plans"
@@ -79,28 +83,6 @@ CURRENT_SNAPSHOT_MODE = "current_planunit_state_snapshot"
 CURRENT_SNAPSHOT_COVERAGE_STATUS = "already_standardized_existing_planunits"
 CURRENT_SNAPSHOT_OPERATION = "verification_only_no_conversion"
 CURRENT_RUN_POINTER = MIGRATIONS / "current_run.json"
-
-
-class UniqueKeySafeLoader(yaml.SafeLoader):
-    """Safe YAML loader that rejects duplicate mapping keys."""
-
-
-def _construct_mapping_unique(loader: UniqueKeySafeLoader, node: yaml.MappingNode, deep: bool = False) -> dict[str, Any]:
-    mapping: dict[str, Any] = {}
-    for key_node, value_node in node.value:
-        key = loader.construct_object(key_node, deep=deep)
-        if key in mapping:
-            raise yaml.constructor.ConstructorError(
-                "while constructing a mapping",
-                node.start_mark,
-                f"found duplicate key: {key}",
-                key_node.start_mark,
-            )
-        mapping[key] = loader.construct_object(value_node, deep=deep)
-    return mapping
-
-
-UniqueKeySafeLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _construct_mapping_unique)
 
 
 def utc_now() -> str:
@@ -483,26 +465,34 @@ def slugify_heading(value: str) -> str:
     return value or "section"
 
 
+@lru_cache(maxsize=None)
+def parsed_plan_unit_block(block: str) -> tuple[Any, str | None]:
+    try:
+        return yaml.load(block, Loader=UniqueKeySafeLoader), None
+    except Exception as exc:  # noqa: BLE001
+        return None, str(exc)
+
+
 def extract_plan_unit_blocks(path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     text = path.read_text(encoding="utf-8")
+    path_ref = rel(path)
     units: list[dict[str, Any]] = []
     errors: list[dict[str, Any]] = []
     for match in PLAN_UNIT_FENCE_PATTERN.finditer(text):
         block = match.group(1)
         if "plan_unit_id:" not in block:
             continue
-        line = text[: match.start()].count("\n") + 1
-        try:
-            data = yaml.load(block, Loader=UniqueKeySafeLoader)
-        except Exception as exc:  # noqa: BLE001
-            errors.append({"path": rel(path), "line": line, "error": str(exc)})
+        line = text.count("\n", 0, match.start()) + 1
+        data, parse_error = parsed_plan_unit_block(block)
+        if parse_error is not None:
+            errors.append({"path": path_ref, "line": line, "error": parse_error})
             continue
         if not isinstance(data, dict) or not data.get("plan_unit_id"):
-            errors.append({"path": rel(path), "line": line, "error": "plan_unit_block_not_mapping"})
+            errors.append({"path": path_ref, "line": line, "error": "plan_unit_block_not_mapping"})
             continue
         missing = sorted(PLAN_UNIT_REQUIRED_FIELDS - set(data))
         unit = dict(data)
-        unit["_path"] = rel(path)
+        unit["_path"] = path_ref
         unit["_line"] = line
         unit["_missing_required_fields"] = missing
         units.append(unit)
@@ -544,7 +534,11 @@ def classification_reason(text: str) -> str:
 
 
 def segment_doc(path: Path, run_id: str) -> list[dict[str, Any]]:
-    source = path.read_bytes()
+    return list(segment_source(path.read_bytes(), rel(path), path.stem, run_id))
+
+
+@lru_cache(maxsize=None)
+def segment_source(source: bytes, source_path: str, stem: str, run_id: str) -> tuple[dict[str, Any], ...]:
     lines_b = line_bytes(source)
     lines_s = source.decode("utf-8", errors="replace").splitlines()
     offsets = line_start_offsets(source)
@@ -566,18 +560,18 @@ def segment_doc(path: Path, run_id: str) -> list[dict[str, Any]]:
         body_end = end_line
         span_bytes = source[byte_start:byte_end]
         span_text = span_bytes.decode("utf-8", errors="replace")
-        span_id = f"{path.stem.replace('.', '_')}-S{index:04d}"
+        span_id = f"{stem.replace('.', '_')}-S{index:04d}"
         rows.append(
             {
                 "schema_id": "pm.plan_migration.span.v1",
                 "run_id": run_id,
                 "span_id": span_id,
-                "source_path": rel(path),
+                "source_path": source_path,
                 "ordinal": index,
                 "span_kind": "section" if level else "preamble",
                 "heading_level": level,
                 "heading_text": title,
-                "heading_slug_alias": slugify_heading(title or path.stem),
+                "heading_slug_alias": slugify_heading(title or stem),
                 "line_start": start_line,
                 "line_end": end_line,
                 "byte_start": byte_start,
@@ -613,7 +607,7 @@ def segment_doc(path: Path, run_id: str) -> list[dict[str, Any]]:
                 },
             }
         )
-    return rows
+    return tuple(rows)
 
 
 def doc_inventory(

@@ -26,8 +26,10 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 import tempfile
+import warnings
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKS = {}
@@ -110,6 +112,10 @@ def _chain(error):
     return seen
 
 
+class CheckNotJudged(Exception):
+    pass
+
+
 class Context:
     """Per-run state: the repository root, scratch roots and caches."""
 
@@ -117,25 +123,57 @@ class Context:
         self.root = Path(root)
         self._temp = tempfile.TemporaryDirectory(prefix="pm-datetime-selfcheck-")
         self._count = 0
+        self._reported_folders = []
         self.cache = {}
 
     def close(self):
-        self._temp.cleanup()
+        try:
+            self._temp.cleanup()
+        except OSError:
+            if not self._reported_folders:
+                raise
 
-    def inventory(self):
+    def directory_for_copies(self):
+        directory = Path(self._temp.name) / "copies"
+        directory.mkdir(exist_ok=True)
+        return str(directory)
+
+    def _committed_inventory(self):
         if "inventory" not in self.cache:
             _, inv, _, _ = _mods()
             self.cache["inventory"] = json.loads((self.root / inv.INVENTORY).read_text())
-        return copy.deepcopy(self.cache["inventory"])
+        return self.cache["inventory"]
+
+    def inventory(self):
+        return copy.deepcopy(self._committed_inventory())
 
     def row(self, path, pointer):
-        return next(r for r in self.inventory()["nodes"] if r["path"] == path and r["pointer"] == pointer)
+        return copy.deepcopy(next(r for r in self._committed_inventory()["nodes"]
+                                  if r["path"] == path and r["pointer"] == pointer))
+
+    def _scratch_path(self, number):
+        return Path(self._temp.name) / ("root%d" % number)
+
+    @contextlib.contextmanager
+    def check_files(self):
+        start, kept = self._count, []
+        try:
+            yield kept
+        finally:
+            for index in range(start + 1, self._count + 1):
+                path = self._scratch_path(index)
+                try:
+                    if path.exists():
+                        shutil.rmtree(path)
+                except OSError as error:
+                    kept.append("%s (%s)" % (path, type(error).__name__))
+            self._reported_folders += kept
 
     def scratch(self, copies=(), exclusions=()):
         """A fresh scratch root with Plans/, scripts/, the listed repository files and exclusions."""
         _, inv, _, _ = _mods()
         self._count += 1
-        root = Path(self._temp.name) / ("root%d" % self._count)
+        root = self._scratch_path(self._count)
         (root / "Plans").mkdir(parents=True)
         (root / "scripts").mkdir()
         for path in copies:
@@ -159,12 +197,14 @@ def write(root, path, data):
 
 
 def run_check(name, context):
-    """One check's verdict: True, False or the exception type name (a failure)."""
-    try:
-        result = CHECKS[name](context)
-    except Exception as error:  # noqa: BLE001 - an exception fails the check, never passes it
-        return "exception:" + type(error).__name__
-    return result is True
+    with context.check_files() as kept:
+        try:
+            outcome = CHECKS[name](context) is True
+        except Exception as error:
+            outcome = "exception:" + type(error).__name__
+    if kept:
+        raise CheckNotJudged("self-check %s was not judged: could not remove %s" % (name, ", ".join(kept)))
+    return outcome
 
 
 def run_all(root=ROOT, *, names=None, progress=None):
@@ -175,7 +215,11 @@ def run_all(root=ROOT, *, names=None, progress=None):
         for index, name in enumerate(selected, 1):
             if progress:
                 progress(index, len(selected), name)
-            results[name] = run_check(name, context) is True
+            try:
+                results[name] = run_check(name, context) is True
+            except CheckNotJudged as error:
+                results[name] = False
+                warnings.warn(str(error))
         return results
     finally:
         context.close()
@@ -916,20 +960,66 @@ def _sel_anonymous_after_wrapper_changed(context):
     return admitted and _admission_reason(selection.verify_resources) == "datetime_schema_changed_after_admission"
 
 
+@contextlib.contextmanager
+def _selection_tree(inv, root):
+    saved = inv.ROOT
+    try:
+        inv.ROOT = root
+        yield
+    finally:
+        inv.ROOT = saved
+
+
 @check("datetime_unit_resource_selections_refuses_invalid_inventory")
 def _sel_invalid_inventory(context):
     _, inv, _, _ = _mods()
+    root = context.scratch(copies=[inv.INVENTORY_SCHEMA])
+    write(root, inv.INVENTORY, {"schema_id": "wrong"})
+    with _selection_tree(inv, root):
+        reason = _admission_reason(inv.resource_selections)
+    return (reason or "").startswith("datetime_inventory_invalid: ") and "inventory_schema" in reason
+
+
+@check("datetime_unit_selections_missing_schema")
+def _sel_schema_missing(context):
+    _, inv, _, _ = _mods()
     root = context.scratch()
     write(root, inv.INVENTORY, {"schema_id": "wrong"})
-    saved = inv.ROOT
-    inv.resource_selections.cache_clear()
-    try:
-        inv.ROOT = root
+    with _selection_tree(inv, root):
+        failure = _admission_reason(inv.resource_selections)
+        write(root, inv.INVENTORY_SCHEMA, (context.root / inv.INVENTORY_SCHEMA).read_bytes())
+        repaired = _admission_reason(inv.resource_selections)
+    return failure == "exception:FileNotFoundError" and "inventory_schema" in (repaired or "")
+
+
+def _selection_evidence_change(context, path, change):
+    _, inv, _, _ = _mods()
+    row = context.row(*REVIEWED)
+    root = _inventory_root(context, [row])
+    write(root, inv.INVENTORY, _inventory(context, [row]))
+    original = (root / path).read_bytes()
+    with _selection_tree(inv, root):
+        before = inv.resource_selections()
+        write(root, path, change(json.loads(original), inv.node_key(row)))
         reason = _admission_reason(inv.resource_selections)
-    finally:
-        inv.ROOT = saved
-        inv.resource_selections.cache_clear()
-    return (reason or "").startswith("datetime_inventory_invalid: ") and "inventory_schema" in reason
+        write(root, path, original)
+        after = inv.resource_selections()
+    return (row["resource_sha256"] in before and before == after and
+            "wildcard_value_evidence_changed" in (reason or ""))
+
+
+@check("datetime_unit_selection_battery_changed")
+def _sel_changed_battery(context):
+    _, _, probe, _ = _mods()
+    return _selection_evidence_change(
+        context, probe.BATTERY, lambda data, key: dict(data, samples=data["samples"][::-1]))
+
+
+@check("datetime_unit_selection_role_changed")
+def _sel_changed_role(context):
+    _, _, probe, _ = _mods()
+    return _selection_evidence_change(
+        context, probe.ROLES, lambda roles, key: [r for r in roles if tuple(r["node"]) != key])
 
 
 @check("datetime_unit_resource_selections_skip_lineage", slow=True)
@@ -2553,14 +2643,15 @@ def _kept_roles_sweep(context):
     dt = _mods()[0]
     sweep = probe.year_sweep({})
     kept = [r for r in context.inventory()["nodes"] if r["classification"] == "wildcard_non_timestamp_role"]
+    documents = {}
     for row in kept:
-        document = inv._source_document(context.root, row, {})
+        document = inv._source_document(context.root, row, documents)
         resource = inv.at(document, row["resource_pointer"])
         uri = resource.get("$id") or "https://puppetmaster.local/" + row["path"]
         selector = {"$schema": D202012, "$ref": uri + "#" + row["pointer"][len(row["resource_pointer"]):]}
         registry = Registry().with_resource(uri, Resource.from_contents(resource, default_specification=DRAFT202012))
         cls, registry = dt._closed_datetime_graph(selector, registry)
-        validator = cls(selector, registry=registry, format_checker=dt.format_checker())
+        validator = probe.once_per_string(cls)(selector, registry=registry, format_checker=dt.format_checker())
         if any(validator.is_valid({field: v}) for field in row["fields"] for v in sweep):
             return False
     records = [r for r in _role_rows(context)
@@ -4147,11 +4238,9 @@ def _node_controls(context):
     return context.cache["node_controls"]
 
 
-def _node_pinned_resources(context, source, embedded):
+def _node_pinned_resources(context, refs, embedded):
     from referencing import Resource
     from referencing.jsonschema import DRAFT202012
-    _, inv, _, _ = _mods()
-    refs = {node["$ref"] for _, node in inv.walk(source) if isinstance(node.get("$ref"), str)}
     pinned = []
     for path in NODE_PINNED_RESOURCES:
         if not (context.root / path).is_file():
@@ -4163,6 +4252,26 @@ def _node_pinned_resources(context, source, embedded):
         if any(ref == identity or ref.startswith(identity + "#") for ref in refs):
             pinned.append((identity, Resource.from_contents(document, default_specification=DRAFT202012)))
     return pinned
+
+
+def _node_preloads(context, source):
+    from referencing import Registry, Resource
+    from referencing.jsonschema import DRAFT202012
+    _, inv, _, _ = _mods()
+    kept = context.cache.setdefault("node_preloads", {})
+    if id(source) not in kept:
+        embedded = inv.embedded_resources(source)
+        nodes = [node for _, node in inv.walk(source)]
+        refs = {node["$ref"] for node in nodes if isinstance(node.get("$ref"), str)}
+        registry = Registry().with_resources(
+            (identity, Resource.from_contents(inv.at(source, pointer), default_specification=DRAFT202012))
+            for identity, pointer in embedded.items()).crawl()
+        for identity, pinned in _node_pinned_resources(context, refs, embedded):
+            registry = registry.with_resource(identity, pinned).crawl()
+        ambiguous = {node["$id"] for node in nodes if isinstance(node.get("$id"), str) and node["$id"] not in embedded}
+        kept[id(source)] = source, registry, ambiguous
+    _, registry, ambiguous = kept[id(source)]
+    return registry, ambiguous
 
 
 def _node_validator(context, row):
@@ -4186,21 +4295,14 @@ def _node_validator(context, row):
         # the selected resource after bind_nested_resource verifies it.
         preload_source = (resource if row["path"] == "Plans/dch_retained_recipes.json" and
                           row["resource_pointer"] else document)
-        embedded = inv.embedded_resources(preload_source)
+        registry, ambiguous = _node_preloads(context, preload_source)
         # Keep the original owner's already-crawled bindings. Some admitted
         # owner schemas inline the same EventRecord in several positions.
         original = Registry().with_resource(
             uri, Resource.from_contents(resource, default_specification=DRAFT202012)).crawl()
-        registry = Registry().with_resources(
-            (identity, Resource.from_contents(inv.at(preload_source, pointer), default_specification=DRAFT202012))
-            for identity, pointer in embedded.items()).crawl()
-        for identity, pinned in _node_pinned_resources(context, preload_source, embedded):
-            registry = registry.with_resource(identity, pinned).crawl()
         # Only additional preloads need the unique-ID rule. A unique ancestor
         # can expose an ambiguous nested ID through an absolute or relative
         # alias; neither alias may introduce a new binding.
-        ambiguous = {node["$id"] for _, node in inv.walk(preload_source)
-                     if isinstance(node.get("$id"), str) and node["$id"] not in embedded}
         for identity, loaded in list(registry.items()):
             if (identity not in original and isinstance(loaded.contents, dict) and
                     loaded.contents.get("$id") in ambiguous):
@@ -5165,17 +5267,10 @@ def _nested_fixture(context):
     local = Context(root)
     local.cache["node_controls"] = (fixture["objects"],
         {(r["path"], r["origin"], r["pointer"]): r["control"] for r in fixture["controls"]}, fixture["controls"])
-    saved, validate = inv.ROOT, inv.validate_inventory
-    inv.resource_selections.cache_clear()
     try:
-        inv.ROOT = root
-        # validate_inventory's default root is bound at import, so route the
-        # scratch selection through that same validator with an explicit root.
-        inv.validate_inventory = lambda inventory, root=root: validate(inventory, root)
-        yield local, rows, document, fixture
+        with _selection_tree(inv, root):
+            yield local, rows, document, fixture
     finally:
-        inv.ROOT, inv.validate_inventory = saved, validate
-        inv.resource_selections.cache_clear()
         local.close()
 
 

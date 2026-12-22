@@ -8,10 +8,14 @@ import hashlib
 import json
 import re
 import shutil
+import sys
 from datetime import datetime, timezone
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pm_tree_reads import exact_path_in
 
 ROOT = Path(__file__).resolve().parents[1]
 SHARD_BODY_DELIMITER = b"---\n\n"
@@ -30,39 +34,7 @@ def rel(path: Path) -> str:
 
 
 def exact_path(ref: str) -> tuple[Path | None, dict[str, Any] | None]:
-    """Resolve a repo-relative path only when every segment matches exact case."""
-    if not ref or any(token in ref for token in "*?[]"):
-        return ROOT / ref, None
-    posix = PurePosixPath(ref)
-    if posix.is_absolute():
-        return None, {"path": ref, "error": "absolute_ref_not_allowed"}
-
-    current = ROOT
-    resolved_parts: list[str] = []
-    for part in posix.parts:
-        if part in {"", "."}:
-            continue
-        if part == "..":
-            return None, {"path": ref, "error": "parent_ref_not_allowed"}
-        if not current.exists():
-            return None, {"path": ref, "error": "missing_parent", "parent": "/".join(resolved_parts)}
-        try:
-            children = {child.name: child for child in current.iterdir()}
-        except NotADirectoryError:
-            return None, {"path": ref, "error": "parent_not_directory", "parent": "/".join(resolved_parts)}
-        if part not in children:
-            case_matches = [child.name for child in children.values() if child.name.lower() == part.lower()]
-            if case_matches:
-                actual_parts = resolved_parts + [case_matches[0]]
-                return None, {
-                    "path": ref,
-                    "error": "case_mismatched_ref",
-                    "actual": "/".join(actual_parts),
-                }
-            return None, {"path": ref, "error": "missing_ref"}
-        current = children[part]
-        resolved_parts.append(part)
-    return current, None
+    return exact_path_in(ROOT, ref)
 
 
 def ref_failure(path_error: dict[str, Any], ref_key: str = "ref") -> dict[str, Any]:

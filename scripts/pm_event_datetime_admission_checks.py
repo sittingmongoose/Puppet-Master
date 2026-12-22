@@ -9,7 +9,27 @@ import re
 import tempfile
 
 
+REGRESSION_PIECES = ("admission", "self_checks", "freshness")
+
+
+def regression_piece(root, piece, names=None):
+    from pm_event_datetime_selfcheck import run_all
+    from pm_event_datetime_mutations import freshness_checks
+    if piece == "self_checks":
+        return run_all(root, names=names)
+    if piece == "freshness":
+        return freshness_checks(root)[0]
+    return admission_checks(root)
+
+
 def regression_checks(root):
+    checks = {}
+    for piece in REGRESSION_PIECES:
+        checks.update(regression_piece(root, piece))
+    return checks
+
+
+def admission_checks(root):
     import pm_event_datetime_inventory as inv
     from pm_event_datetime import datetime_validator
     from referencing import Registry, Resource
@@ -298,14 +318,6 @@ def regression_checks(root):
     checks.update(wildcard_battery_checks(root, inventory))
     checks.update(wildcard_context_checks(root, inventory))
     checks.update(wildcard_authority_checks(root, inventory))
-    # FIX16 gate-bar self-check: every fine-grained date-time check (the
-    # witnesses of the committed mutation set, the behaviour rules and the
-    # cycle-11 to cycle-14 attacks), and the freshness of the committed AST
-    # sites and owner-derived rules table.
-    from pm_event_datetime_selfcheck import run_all
-    from pm_event_datetime_mutations import freshness_checks
-    checks.update(run_all(root))
-    checks.update(freshness_checks(root)[0])
     return checks
 
 

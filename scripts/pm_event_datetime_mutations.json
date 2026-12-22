@@ -43,6 +43,15 @@
    ]
   },
   "points": {
+   "data:loop_member:datetime_inventory:_observe_resource_selections:drop_entry BATTERY#1": {
+    "witness": "check:datetime_unit_selection_battery_changed"
+   },
+   "data:loop_member:datetime_inventory:_observe_resource_selections:drop_entry ROLES#1": {
+    "witness": "check:datetime_unit_selection_role_changed"
+   },
+   "site:datetime_inventory:_read_bytes:reraise#1": {
+    "witness": "check:datetime_unit_selections_missing_schema"
+   },
    "site:datetime:date_time:date_time_profile#1": {
     "witness": "check:datetime_unit_date_time_profile_not_str"
    },
