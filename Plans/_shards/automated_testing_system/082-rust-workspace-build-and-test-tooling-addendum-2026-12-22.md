@@ -4,7 +4,7 @@ Source: `Plans/Automated_Testing_System.md`
 
 Source lines: L16917-L17223
 
-Source SHA256: `617a857ce0ecc86e7b7481cecedce9a2b37419190836ee163a0aa8993d0846b1`
+Source SHA256: `64545a77bbad7f1b0a02a69ed1adc9fd1774955b2637e8a5bdb8c17259e62b9e`
 
 ---
 
@@ -56,9 +56,9 @@ reasoning_tier: medium
 context_scope: rust_workspace_build
 implementation_surfaces:
   - Plans/Automated_Testing_System.md
-  - Cargo.toml
-  - crates/workspace-checks
-  - crates/<crate>/tests/<program>/main.rs
+  - future root Cargo.toml
+  - future crates/workspace-checks
+  - future crates/<crate>/tests/<program>/main.rs
 node_compile_hint: {mode: rust_workspace_build_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Architecture_Invariants.md#AI-070, acceptance items 1 and 3"
@@ -111,7 +111,7 @@ reasoning_tier: medium
 context_scope: rust_workspace_build
 implementation_surfaces:
   - Plans/Automated_Testing_System.md
-  - crates/workspace-checks
+  - future crates/workspace-checks
 node_compile_hint: {mode: rust_workspace_build_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Architecture_Invariants.md#AI-070, acceptance item 4"
@@ -170,8 +170,8 @@ reasoning_tier: high
 context_scope: rust_workspace_build
 implementation_surfaces:
   - Plans/Automated_Testing_System.md
-  - crates/puppet-master-core/src/clock.rs
-  - crates/workspace-checks
+  - future crates/puppet-master-core/src/clock.rs
+  - future crates/workspace-checks
 node_compile_hint: {mode: rust_workspace_build_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Architecture_Invariants.md#AI-070, acceptance item 5"
@@ -238,8 +238,8 @@ reasoning_tier: high
 context_scope: rust_workspace_build
 implementation_surfaces:
   - Plans/Automated_Testing_System.md
-  - crates/workspace-checks
-  - crates/<crate>/tests/<program>
+  - future crates/workspace-checks
+  - future crates/<crate>/tests/<program>
 node_compile_hint: {mode: rust_workspace_build_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Architecture_Invariants.md#AI-070, acceptance item 2"
@@ -299,8 +299,8 @@ reasoning_tier: medium
 context_scope: rust_workspace_build
 implementation_surfaces:
   - Plans/Automated_Testing_System.md
-  - scripts/pm-build
-  - crates/workspace-checks
+  - future scripts/pm-build
+  - future crates/workspace-checks
 node_compile_hint: {mode: rust_workspace_build_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Architecture_Invariants.md#AI-070, acceptance item 6"

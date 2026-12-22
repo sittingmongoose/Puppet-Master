@@ -1972,7 +1972,6 @@
       },
       "heading_count": 314,
       "implementation_surfaces": [
-        "Cargo.toml",
         "Concepts/pm7-tools/home_workspace_source.py",
         "Concepts/pm7-tools/verify/home_workspace_matrix.mjs",
         "Plans/Assistant_Plan_Runtime.md",
@@ -2087,10 +2086,6 @@
         "Plans/workflow_standard_source_contracts/native-v7",
         "Plans/working_notebook_contract_fixtures.json",
         "Plans/working_notebook_contracts.schema.json",
-        "crates/<crate>/tests/<program>",
-        "crates/<crate>/tests/<program>/main.rs",
-        "crates/puppet-master-core/src/clock.rs",
-        "crates/workspace-checks",
         "future DRY Method tests",
         "future Forge and Source Control contract/integration/security/GUI test harnesses",
         "future GUI tests",
@@ -2102,13 +2097,18 @@
         "future Test Capability Discovery",
         "future TestRunReceipt schemas",
         "future chat context circle tests",
+        "future crates/<crate>/tests/<program>",
+        "future crates/<crate>/tests/<program>/main.rs",
+        "future crates/puppet-master-core/src/clock.rs",
+        "future crates/workspace-checks",
         "future discovery conformance tests",
         "future inline visualizer tests",
         "future native Testing adapters",
         "future notification and sound tests",
+        "future root Cargo.toml",
+        "future scripts/pm-build",
         "future vision bridge tests",
         "scratchpad/pm-integration-20260831/audits/onboarding-doctor-128-current-runner/audit_runner.py",
-        "scripts/pm-build",
         "scripts/pm-collab-guard-tables.py",
         "scripts/pm-collab-table-generate.py",
         "scripts/pm-dc-c12-check.py",
@@ -2500,7 +2500,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "617a857ce0ecc86e7b7481cecedce9a2b37419190836ee163a0aa8993d0846b1",
+      "sha256": "64545a77bbad7f1b0a02a69ed1adc9fd1774955b2637e8a5bdb8c17259e62b9e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 216,
@@ -25460,7 +25460,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-22T10:06:30Z",
+  "generated_at_utc": "2026-12-22T12:03:07Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
