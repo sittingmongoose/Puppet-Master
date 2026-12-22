@@ -166,6 +166,7 @@ try:
         AUDIT_REL as READINESS_AUDIT_REL,
         SNAPSHOT_CAPABILITY, SNAPSHOT_ENV, SNAPSHOT_ENV_NAMES, SNAPSHOT_REPO_ENV, SNAPSHOT_WALK_ENV,
     )
+    from pm_shared_runs import SHARED_RUNS_DIR_ENV, SharedRuns
 finally:
     sys.dont_write_bytecode = _saved_bytecode
 
@@ -249,6 +250,7 @@ READINESS_SUBCHECKS = {
 }
 
 CHECKS = ("run-gates", "audit-governance", "plan-migration-validate")
+RUN_COST_FIELDS = ("elapsed_seconds", "cpu_seconds", "peak_memory_mb", "reused_run")
 
 # The exports brief of 2026-09-24: the commands whose report is a complete export of the rows the
 # aggregates count. Read in scripts/pm-plans-verify.py at bc1d99c11e: both aggregates re-invoke every
@@ -693,6 +695,24 @@ def stream_check_stderr(stream) -> str:
     return tail
 
 
+def wait_with_usage(proc: subprocess.Popen) -> tuple[int, Any]:
+    if not hasattr(os, "wait4"):
+        return proc.wait(), None
+    _pid, status, usage = os.wait4(proc.pid, 0)
+    proc.returncode = os.waitstatus_to_exitcode(status)
+    return proc.returncode, usage
+
+
+def run_cost(elapsed_seconds: float, usage: Any) -> dict[str, Any]:
+    units_per_mb = 1024 * 1024 if sys.platform == "darwin" else 1024
+    return {
+        "elapsed_seconds": round(elapsed_seconds, 2),
+        "cpu_seconds": None if usage is None else round(usage.ru_utime + usage.ru_stime, 2),
+        "peak_memory_mb": None if usage is None else usage.ru_maxrss // units_per_mb,
+        "reused_run": False,
+    }
+
+
 def run_check(name: str, root: Path, run_dir: str, timeout_seconds: int,
               jobs: int = 1, env: dict[str, str] | None = None,
               supports_jobs: bool | None = None) -> dict[str, Any]:
@@ -713,6 +733,7 @@ def run_check(name: str, root: Path, run_dir: str, timeout_seconds: int,
             if supports_jobs is None:
                 supports_jobs = target_accepts_jobs(root)
             argv = check_argv(name, report_file, timeout_seconds, jobs, supports_jobs)
+        started = time.monotonic()
         with subprocess.Popen(argv, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                               text=True, env=target_environment(env)) as proc:
             # Drain stderr while reading stdout so a held-back start is visible during the wait.
@@ -720,7 +741,8 @@ def run_check(name: str, root: Path, run_dir: str, timeout_seconds: int,
                 stderr = readers.submit(stream_check_stderr, proc.stderr)
                 try:
                     stdout = proc.stdout.read()
-                    returncode = proc.wait()
+                    returncode, usage = wait_with_usage(proc)
+                    elapsed_seconds = time.monotonic() - started
                     stderr_tail = stderr.result()
                 except BaseException:
                     proc.kill()
@@ -735,7 +757,7 @@ def run_check(name: str, root: Path, run_dir: str, timeout_seconds: int,
             ) from exc
     if not isinstance(report, dict):
         raise RuntimeError(f"{name}: the check's JSON output is not an object")
-    return report
+    return {**run_cost(elapsed_seconds, usage), **report}
 
 
 # ------------------------------------------------------------------------------- normalizing keys
@@ -1904,6 +1926,18 @@ def listed_totals(check: str, report: dict[str, Any]) -> dict[str, int]:
     }
 
 
+def validator_costs(check: str, report: dict[str, Any]) -> list[dict[str, Any]]:
+    if check == "plan-migration-validate":
+        entries = {"": report}
+    else:
+        entries = report.get("checks") if check == "run-gates" else report
+    return [
+        {"check": check, "subcheck": name, **{field: entry.get(field) for field in RUN_COST_FIELDS}}
+        for name, entry in sorted((entries if isinstance(entries, dict) else {}).items())
+        if isinstance(entry, dict) and "elapsed_seconds" in entry
+    ]
+
+
 def escape_newlines(text: str) -> str:
     return text.replace("\\", "\\\\").replace("\r", "\\r").replace("\n", "\\n")
 
@@ -2208,28 +2242,37 @@ def describe_pair(row: dict[str, Any]) -> str:
 def run_export(root: Path, argv: list[str], timeout_seconds: int,
                base_env: dict[str, str] | None = None,
                slot_pool=None) -> dict[str, Any]:
-    """Run one subcheck's command on its own and read the report it writes: its export (the exports brief).
+    env = target_environment(base_env)
+    env[AGGREGATE_CHILD_ENV] = "1"
+    shared = SharedRuns.from_environment(root, env)
+    if shared is None:
+        return run_export_process(root, argv, timeout_seconds, env, slot_pool, lambda: None)
+    unread: list[dict[str, Any]] = []
 
-    `argv` is the command and its arguments exactly as pm-plans-verify.py builds them for the aggregates
-    (aggregate_subcheck_argv). It runs the way an aggregate runs it: `python3 scripts/pm-plans-verify.py
-    <command> --report <file> <arguments>` from the root, in a process group of its own, marked as an
-    aggregate's child so that a validator it starts stays in that group, and killed with the whole group
-    when `timeout_seconds` runs out. The file is in a scratch directory outside the repository and is
-    deleted again; like the aggregates, it reads the command's stdout when the file is empty. Returns
-    {"report": the report or None, "timed_out": bool, "error": why it could not be read or None,
-    "elapsed_seconds": how long it ran}. `slot_pool` is the run's shared ValidatorSlots: the export
-    holds one slot while it runs, exactly as an aggregate validator does, and the start gate lets it
-    start at once because it runs after the checks, with nothing else of the run alive.
-    """
+    def run(about_to_start: Callable[[], None]) -> dict[str, Any]:
+        result = run_export_process(root, argv, timeout_seconds, env, slot_pool, about_to_start)
+        if result["report"] is None:
+            unread.append(result)
+            return {}
+        return {**result["report"], "elapsed_seconds": result["elapsed_seconds"]}
+
+    report, reused = shared.report([sys.executable, *argv], env, run)
+    if unread:
+        return unread[0]
+    return {"report": report, "timed_out": False, "error": None,
+            "elapsed_seconds": report.get("elapsed_seconds"), "reused_run": reused}
+
+
+def run_export_process(root: Path, argv: list[str], timeout_seconds: int, env: dict[str, str], slot_pool,
+                       about_to_start: Callable[[], None]) -> dict[str, Any]:
     held = slot_pool.hold(argv[0] if argv else "an export") if slot_pool is not None else nullcontext()
     with held:
+        about_to_start()
         started = time.monotonic()
         with tempfile.TemporaryDirectory(prefix="pm-landing-check-export-") as scratch:
             report_file = Path(scratch) / "export.json"
             command = [sys.executable, "scripts/pm-plans-verify.py", argv[0], "--report", str(report_file),
                        *argv[1:]]
-            env = target_environment(base_env)
-            env[AGGREGATE_CHILD_ENV] = "1"
             proc = subprocess.Popen(command, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                     text=True, start_new_session=True, env=env)
             try:
@@ -2522,15 +2565,15 @@ def main() -> int:
     parser.add_argument("--memory-floor-gb", type=float, default=DEFAULT_MEMORY_FLOOR_GB,
                         help="with --jobs above 1, the first validator of the run always starts, and a "
                              "second or later one only while MemAvailable is at least this many GiB plus "
-                             "the headroom for each validator already running (default: "
+                             "the memory reserved for each validator already running (default: "
                              f"{DEFAULT_MEMORY_FLOOR_GB:g})")
     parser.add_argument("--memory-headroom-gb", type=float, default=DEFAULT_MEMORY_HEADROOM_GB,
-                        help="with --jobs above 1, memory reserved for each validator already running when "
-                             "another start is considered; the heaviest validators measure about 1.9 GiB "
+                        help="with --jobs above 1, memory reserved for a running validator that has no "
+                             "measured peak in scripts/pm-validator-costs.json "
                              f"(default: {DEFAULT_MEMORY_HEADROOM_GB:g})")
     parser.add_argument("--start-settle-seconds", type=float, default=DEFAULT_START_SETTLE_SECONDS,
-                        help="with --jobs above 1, a start waits this long after the previous start before "
-                             "it reads memory, so the reading includes the process just started (default: "
+                        help="with --jobs above 1, a start waits this long after a start of a validator with "
+                             "no measured peak before it reads memory, so the reading includes it (default: "
                              f"{DEFAULT_START_SETTLE_SECONDS:g})")
     parser.add_argument("--json", action="store_true", help="print the machine-readable report instead of the summary")
     parser.add_argument("--allow-sparse", action="store_true",
@@ -2690,6 +2733,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     items: list[dict[str, Any]] = []
     counts: dict[str, dict[str, dict[str, int]]] = {}
     listed: dict[str, dict[str, int]] = {}
+    costs: list[dict[str, Any]] = []
     statuses: dict[str, str] = {}
     # Review L-07: whether both aggregates ran the same validator code at the same commit. Read
     # before any check, in both modes.
@@ -2719,8 +2763,10 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     # Only this run sets the worker budget and the aggregate-child flag; inherited copies would let a --jobs 1 run
     # honour another run's slots or switch off subcheck timeouts (cheap review r2 N2).
     for name in (SLOTS_DIR_ENV, SLOTS_COUNT_ENV, MEMORY_FLOOR_MB_ENV, MEMORY_HEADROOM_MB_ENV,
-                 START_SETTLE_SECONDS_ENV, AGGREGATE_CHILD_ENV):
+                 START_SETTLE_SECONDS_ENV, AGGREGATE_CHILD_ENV, SHARED_RUNS_DIR_ENV):
         child_env.pop(name, None)
+    if args.slots_root is not None:
+        child_env[SHARED_RUNS_DIR_ENV] = str(args.slots_root)
 
     snapshot = None
     if supports_snapshot:
@@ -2770,6 +2816,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         items.extend(check_items)
         counts[check] = check_counts
         listed[check] = listed_totals(check, report)
+        costs.extend(validator_costs(check, report))
         if check == "audit-governance" and jobs <= 1:
             after = tree_state(root)
 
@@ -3086,6 +3133,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                 "excused_by_kind": excused_by_kind(on_branch),
                 "resolved_buckets": resolved,
                 "subcheck_totals": totals,
+                "validator_costs": costs,
                 "bucket_counts": seen_buckets,
                 # The text report's "N of them with changed content on files this branch touched": a batch
                 # reads it as its own trigger input, and it is printed only when nothing blocks.

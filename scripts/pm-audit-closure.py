@@ -10,14 +10,20 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 import functools
 import os
 import posixpath
 
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+from pm_shared_runs import SharedRuns  # noqa: E402
+from pm_tree_reads import UnchangedReads  # noqa: E402
+
 DEFAULT_REGISTRY = ROOT / "Plans/.audits/_semantic_closure_registry.jsonl"
+COMMAND_LINE_FILES = ("pm-audit-closure.py", "pm_readiness_audit.py", "pm_shared_runs.py", "pm_tree_reads.py", "pm_unique_yaml.py")
 
 ALLOWED_STATUSES = {
     "repaired",
@@ -248,6 +254,8 @@ MATRIX_REQUIRED_FIELDS = {
 }
 ISO_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+OUTPUT_FILES_KEPT = 64
 
 
 def rel(path: Path) -> str:
@@ -589,7 +597,7 @@ def markdown_headings(lines: list[str]) -> list[dict[str, Any]]:
         raise AnchorError("section anchors need markdown-it-py (Debian/Ubuntu: python3-markdown-it)") from exc
     source = "\n".join(lines) + "\n"
     if source not in _MARKDOWN_HEADINGS:  # keyed by the text parsed; callers only read the list
-        tokens = MarkdownIt("commonmark").parse(source)
+        tokens = MarkdownIt("commonmark").disable("inline").parse(source)
         headings: list[dict[str, Any]] = []
         for position, token in enumerate(tokens):
             if token.type == "heading_open" and token.level == 0 and token.map and token.markup.startswith("#"):
@@ -607,38 +615,10 @@ def _section_end(headings: list[dict[str, Any]], position: int, line_count: int)
     return line_count
 
 
-_UNIQUE_YAML_LOADER: Any = None
-
-
 def _yaml_module() -> Any:
     import yaml  # noqa: PLC0415 - only anchor.v1 unit anchors need PyYAML.
 
     return yaml
-
-
-def _unique_key_yaml_loader() -> Any:
-    """SafeLoader that rejects duplicate mapping keys, as pm-plan-index.py's UniqueKeySafeLoader does."""
-    global _UNIQUE_YAML_LOADER  # noqa: PLW0603
-    if _UNIQUE_YAML_LOADER is None:
-        yaml = _yaml_module()
-
-        class UniqueKeySafeLoader(yaml.SafeLoader):
-            pass
-
-        def construct_mapping(loader: Any, node: Any, deep: bool = False) -> dict[Any, Any]:
-            mapping: dict[Any, Any] = {}
-            for key_node, value_node in node.value:
-                key = loader.construct_object(key_node, deep=deep)
-                if key in mapping:
-                    raise yaml.constructor.ConstructorError(
-                        "while constructing a mapping", node.start_mark, f"found duplicate key: {key}", key_node.start_mark
-                    )
-                mapping[key] = loader.construct_object(value_node, deep=deep)
-            return mapping
-
-        UniqueKeySafeLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_mapping)
-        _UNIQUE_YAML_LOADER = UniqueKeySafeLoader
-    return _UNIQUE_YAML_LOADER
 
 
 # Parses keyed by the text parsed, shared by every resolver in the process. Validation makes a
@@ -659,6 +639,7 @@ def _plan_units(text: str) -> tuple[dict[str, list[Any]], str | None]:
     """PlanUnit YAML blocks of one text keyed by plan_unit_id, with the first parse failure."""
     if text not in _PLAN_UNITS:
         yaml = _yaml_module()
+        from pm_unique_yaml import UniqueKeySafeLoader  # noqa: PLC0415
         found: dict[str, list[Any]] = {}
         problem: str | None = None
         for match in PLAN_UNIT_FENCE_RE.finditer(text):
@@ -667,7 +648,7 @@ def _plan_units(text: str) -> tuple[dict[str, list[Any]], str | None]:
                 continue
             if block not in _PLAN_UNIT_BLOCKS:
                 try:
-                    _PLAN_UNIT_BLOCKS[block] = (yaml.load(block, Loader=_unique_key_yaml_loader()), None)
+                    _PLAN_UNIT_BLOCKS[block] = (yaml.load(block, Loader=UniqueKeySafeLoader), None)
                 except Exception as exc:  # noqa: BLE001 - reported as an anchor failure.
                     _PLAN_UNIT_BLOCKS[block] = (None, str(exc))
             data, block_problem = _PLAN_UNIT_BLOCKS[block]
@@ -692,6 +673,7 @@ class AnchorResolver:
         self._jsonl: dict[str, list[dict[str, Any]]] = {}
         self._unit_errors: dict[str, str] = {}
         self._headings: dict[str, list[dict[str, Any]]] = {}
+        self._anchor_sha256: dict[str, str] = {}
         # Registry batch markers rebuilt from committed records files, by (registry, records file).
         self._registry_batches: dict[tuple[str, str], dict[str, dict[str, Any]] | str] = {}
 
@@ -839,8 +821,13 @@ class AnchorResolver:
     def sha256(self, ref: str) -> str:
         rel_path, kind, _ = parse_anchor_ref(ref)
         if kind is None:
-            return hashlib.sha256(self.read_bytes(rel_path)).hexdigest()
-        return sha256_text(self.content(ref)[0])
+            return self.whole_file_sha256(rel_path)
+        if ref not in self._anchor_sha256:
+            self._anchor_sha256[ref] = sha256_text(self.content(ref)[0])
+        return self._anchor_sha256[ref]
+
+    def whole_file_sha256(self, rel_path: str) -> str:
+        return hashlib.sha256(self.read_bytes(rel_path)).hexdigest()
 
 
 REGISTRY_SELF_ANCHOR_SCOPE = "exclude_self.v1"
@@ -882,8 +869,24 @@ class _RegistryAnchorResolver(AnchorResolver):
             return self.registry_bytes
         return self.source.read_bytes(rel_path)
 
+    def whole_file_sha256(self, rel_path: str) -> str:
+        if self._is_registry_candidate(rel_path):
+            return super().whole_file_sha256(rel_path)
+        return self.source.whole_file_sha256(rel_path)
+
+    def _is_registry_candidate(self, rel_path: str) -> bool:
+        return rel_path == self.registry_ref and self.registry_bytes is not None
+
+    def content(self, ref: str) -> tuple[str, str]:
+        if parse_anchor_ref(ref)[0] != self.registry_ref:
+            return self.source.content(ref)
+        return super().content(ref)
+
     def jsonl_rows(self, rel_path: str) -> list[dict[str, Any]]:
-        rows = super().jsonl_rows(rel_path)
+        if self._is_registry_candidate(rel_path):
+            rows = super().jsonl_rows(rel_path)
+        else:
+            rows = self.source.jsonl_rows(rel_path)
         if rel_path == self.registry_ref and self.exclude_closure_id is not None:
             return [row for row in rows if row.get("closure_id") != self.exclude_closure_id]
         return rows
@@ -891,6 +894,8 @@ class _RegistryAnchorResolver(AnchorResolver):
     def sha256(self, ref: str) -> str:
         batch = self.batch_anchor
         if batch is None or ref not in batch["row_sets"]:
+            if parse_anchor_ref(ref)[0] != self.registry_ref:
+                return self.source.sha256(ref)
             return super().sha256(ref)
 
         # Check the append contribution as well as the reviewed set. The common
@@ -982,8 +987,13 @@ class CommitResolver(AnchorResolver):
     def __init__(self, root: Path, commit: str) -> None:
         super().__init__(root)
         self.commit = commit
+        self._object_ids: dict[str, str] = {}
         self._blobs: dict[str, bytes] = {}
+        self._blob_sha256: dict[str, str] = {}
         self._dirs: dict[str, bool] = {}
+        self._known_commits: set[str] = set()
+        if _VALIDATION_CACHE is not None and COMMIT_SHA_RE.fullmatch(commit):
+            vars(self).update(_VALIDATION_CACHE.setdefault(("commit_reads", str(self.root), commit), vars(self)))
 
     def _git(self, *args: str) -> bytes:
         import subprocess  # noqa: PLC0415
@@ -994,11 +1004,14 @@ class CommitResolver(AnchorResolver):
         return proc.stdout
 
     def available(self) -> bool:
+        if self.commit in self._known_commits:
+            return True
         try:
             self._git("cat-file", "-e", f"{self.commit}^{{commit}}")
-            return True
         except AnchorError:
             return False
+        self._known_commits.add(self.commit)
+        return True
 
     def path(self, rel_path: str) -> Path:  # pragma: no cover - commit reads never touch the tree
         raise AnchorError("CommitResolver reads git objects, not paths")
@@ -1022,11 +1035,32 @@ class CommitResolver(AnchorResolver):
             entry = next((item for item in listing if item.endswith(b"\t" + rel_path.encode())), None)
             if entry is None:
                 raise AnchorError(f"{rel_path} does not exist at {self.commit[:12]}")
-            mode, kind, _ = entry.split(b"\t", 1)[0].split(b" ")
+            mode, kind, object_id = entry.split(b"\t", 1)[0].split(b" ")
             if kind != b"blob" or mode == b"120000":
                 raise AnchorError(f"{rel_path} at {self.commit[:12]} is not a regular file")
-            self._blobs[rel_path] = self._git("cat-file", "blob", f"{self.commit}:{rel_path}")
+            self._object_ids[rel_path] = object_id.decode()
+            self._blobs[rel_path] = self._one_copy(
+                "git_blob", rel_path, lambda: self._git("cat-file", "blob", object_id.decode()))
         return self._blobs[rel_path]
+
+    def _one_copy(self, what: str, rel_path: str, read: Callable[[], Any]) -> Any:
+        if _VALIDATION_CACHE is None:
+            return read()
+        key = (what, str(self.root), self._object_ids[rel_path])
+        if key not in _VALIDATION_CACHE:
+            _VALIDATION_CACHE[key] = read()
+        return _VALIDATION_CACHE[key]
+
+    def text(self, rel_path: str) -> str:
+        if rel_path not in self._text:
+            data = self.read_bytes(rel_path)
+            self._text[rel_path] = self._one_copy("git_text", rel_path, lambda: _normalized_text_bytes(data))
+        return self._text[rel_path]
+
+    def whole_file_sha256(self, rel_path: str) -> str:
+        if rel_path not in self._blob_sha256:
+            self._blob_sha256[rel_path] = super().whole_file_sha256(rel_path)
+        return self._blob_sha256[rel_path]
 
 
 def _strings(value: Any, *, keys: bool = False) -> list[str]:
@@ -1584,23 +1618,23 @@ def _is_sha256(value: Any) -> bool:
     return isinstance(value, str) and bool(SHA256_RE.match(value))
 
 
+@functools.lru_cache(maxsize=OUTPUT_FILES_KEPT)
+def _output_rows(text: str) -> tuple[Any, ...]:
+    try:
+        return tuple(strict_json_loads(raw) for raw in _lines(text) if raw.strip())
+    except (json.JSONDecodeError, AnchorError):
+        return ()
+
+
 def _jsonl_row_for(source: Path | str, line: int, closure_id: str, *, split_id: str | None = None) -> dict[str, Any] | None:
     """The one row of a review or worker output file that judges registry line `line`."""
-    found = None
     text = source.read_text(encoding="utf-8") if isinstance(source, Path) else source
-    for raw in _lines(text):
-        if not raw.strip():
-            continue
-        try:
-            item = strict_json_loads(raw)
-        except (json.JSONDecodeError, AnchorError):
-            return None
-        if (isinstance(item, dict) and item.get("line") == line and item.get("closure_id") == closure_id
-                and (split_id is None or item.get("split_id") == split_id)):
-            if found is not None:
-                return None
-            found = item
-    return found
+    found = [
+        item for item in _output_rows(text)
+        if isinstance(item, dict) and item.get("line") == line and item.get("closure_id") == closure_id
+        and (split_id is None or item.get("split_id") == split_id)
+    ]
+    return found[0] if len(found) == 1 else None
 
 
 def _target_split_anchor_hashes(target: dict[str, Any], resolver: AnchorResolver) -> dict[str, str]:
@@ -1680,7 +1714,7 @@ def _target_stale_refs(
                 if resolver.is_dir(rel_path):
                     continue
                 try:
-                    current = hashlib.sha256(resolver.read_bytes(rel_path)).hexdigest()
+                    current = resolver.whole_file_sha256(rel_path)
                 except AnchorError:
                     current = None
             if current != stored:
@@ -1719,6 +1753,21 @@ class ReceiptLedger:
         proc = subprocess.run(["git", "-C", str(self.root), *args], capture_output=True, input=stdin)
         return proc.stdout if proc.returncode == 0 else None
 
+    def _adders_in(self, folder: str, head: str) -> dict[str, list[str]]:
+        """The ordinary (non-merge) commits that add each path of `folder`. A merge never counts as the
+        adding commit; what a merge does to a receipt shows up as differing bytes."""
+        key = (str(self.root), head, folder)
+        if key not in _PATH_ADDERS:
+            found: dict[str, list[str]] = {}
+            log = self._git("log", head, "--full-history", "--no-renames", "--diff-filter=A", "--format=%x01%H",
+                            "--name-only", "-z", "--", folder) or b""
+            for part in log.split(b"\x01"):
+                sha, *names = part.split(b"\0")
+                for name in names:
+                    found.setdefault(name.decode().lstrip("\n"), []).append(sha.decode().strip())
+            _PATH_ADDERS[key] = found
+        return _PATH_ADDERS[key]
+
     def prefetch(self, paths: Any) -> None:
         todo = []
         for p in sorted({p for p in paths if isinstance(p, str) and p not in self._info}):
@@ -1744,17 +1793,8 @@ class ReceiptLedger:
                     mode, kind, obj = meta.split(b" ")
                     if kind == b"blob" and mode != b"120000":
                         blobs[name.decode()] = obj.decode()
-                # Ordinary (non-merge) commits that add each path. A merge never counts as the
-                # adding commit; what a merge does to a receipt shows up as differing bytes.
-                log = self._git("log", rev, "--full-history", "--no-renames", "--diff-filter=A", "--format=%x01%H",
-                                "--name-only", "-z", "--", *chunk) or b""
-                for part in log.split(b"\x01"):
-                    fields = part.split(b"\0")
-                    sha = fields[0].decode().strip()
-                    for name in fields[1:]:
-                        name_s = name.decode().lstrip("\n")
-                        if name_s in adders:
-                            adders[name_s].append(sha)
+                for path in chunk:
+                    adders[path] = self._adders_in(path.rpartition("/")[0] or path, head.decode().strip()).get(path, [])
                 queries = [(path, found[0]) for path, found in adders.items() if len(found) == 1]
                 if queries:
                     out = self._git("cat-file", "--batch-check=%(objectname) %(objecttype)",
@@ -2542,17 +2582,33 @@ def reaudit_split_anchor_hashes(
 _VALIDATION_CACHE: dict[tuple[str, ...], Any] | None = None
 
 
+def served_by_one_landing_run(validate: Any) -> Any:
+    shared = SharedRuns.from_environment(ROOT, os.environ)
+    if shared is None:
+        return validate
+
+    def validated(registry_path: Path) -> dict[str, Any]:
+        def run(about_to_start: Any) -> dict[str, Any]:
+            about_to_start()
+            return {"failures": [], "registry": validate(registry_path)}
+
+        return shared.report(["validate_registry", str(registry_path)], os.environ, run)[0]["registry"]
+
+    return validated
+
+
 @contextlib.contextmanager
 def validation_cache() -> Any:
-    """Keep HEAD lookups for the duration of a read-only validation; nested scopes share one."""
-    global _VALIDATION_CACHE  # noqa: PLW0603
-    outer = _VALIDATION_CACHE
-    if outer is None:
+    global _VALIDATION_CACHE, sha256_file, validate_registry  # noqa: PLW0603
+    outer = _VALIDATION_CACHE, sha256_file, validate_registry
+    if _VALIDATION_CACHE is None:
         _VALIDATION_CACHE = {}
+        sha256_file = UnchangedReads(sha256_file, keep=65536)
+        validate_registry = served_by_one_landing_run(validate_registry)
     try:
         yield
     finally:
-        _VALIDATION_CACHE = outer
+        _VALIDATION_CACHE, sha256_file, validate_registry = outer
 
 
 def _committed_entry(path: str) -> tuple[str, str] | None:
@@ -5409,6 +5465,7 @@ _GIT_ANCESTRY: dict[tuple[str, str, str], bool] = {}
 _COMMITTED_RECORDS: dict[tuple[str, str, str], dict[str, Any] | str] = {}
 _RECORD_SPLIT_REFS: dict[tuple[str, str, str, str], frozenset[str] | str] = {}
 _RECEIPT_LEDGERS: dict[tuple[str, bool, str], "ReceiptLedger"] = {}
+_PATH_ADDERS: dict[tuple[str, str, str], dict[str, list[str]]] = {}
 _REGISTRY_BATCH_INDEX: dict[tuple[str, ...], dict[str, Any]] = {}
 
 
@@ -7086,7 +7143,7 @@ def cmd_self_test(args: argparse.Namespace) -> int:
         # SOL10-3: the governance caller (pm-plans-verify.py) reads the registry with LF-only splitting too.
         here = Path(__file__).resolve().parent
         if (here / "pm-plans-verify.py").is_file():
-            for script in ("pm-audit-closure.py", "pm-plans-verify.py", "pm_wiring_inventory.py"):
+            for script in (*COMMAND_LINE_FILES, "pm-plans-verify.py", "pm_wiring_inventory.py"):
                 if (here / script).is_file():
                     shutil.copyfile(here / script, tmp / "scripts" / script)
             registry.write_text(json.dumps(legacy_row(closure_reason="Repaired left\u2028right."), sort_keys=True, ensure_ascii=False) + "\n",
@@ -7099,7 +7156,7 @@ def cmd_self_test(args: argparse.Namespace) -> int:
             gate = verify.cmd_validate_audit_closure(argparse.Namespace(registry=str(registry)))
             parse_failures = [f for f in gate.get("failures", []) if "json_parse" in json.dumps(f)]
             check("caller_reads_literal_line_separator", "\u2028" in registry.read_text(encoding="utf-8") and not parse_failures, gate)
-            for script in ("pm-audit-closure.py", "pm-plans-verify.py", "pm_wiring_inventory.py"):
+            for script in (*COMMAND_LINE_FILES, "pm-plans-verify.py", "pm_wiring_inventory.py"):
                 (tmp / "scripts" / script).unlink(missing_ok=True)
             sys.modules.pop(spec.name, None)
         # ASTRA-4: JSONL readers split on LF only; U+2028 inside a JSON string stays in it.
@@ -7422,7 +7479,8 @@ def cmd_self_test(args: argparse.Namespace) -> int:
         # Two concurrent CLI appends of the same record: one appends, the other skips it as done.
         append_with()
         write_registry([legacy_row()])
-        shutil.copyfile(Path(__file__).resolve(), tmp / "scripts" / "pm-audit-closure.py")
+        for script in COMMAND_LINE_FILES:
+            shutil.copyfile(Path(__file__).resolve().parent / script, tmp / "scripts" / script)
         cli = [sys.executable, str(tmp / "scripts" / "pm-audit-closure.py"), "reaudit-append",
                "--registry", rel(registry), "--records", rel(records_path)]
         procs = [subprocess.Popen(cli, cwd=tmp, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for _ in range(2)]
@@ -8365,7 +8423,8 @@ def cmd_self_test(args: argparse.Namespace) -> int:
         cli_root = tmp / "correction-cli"
         cli_script = cli_root / "scripts/pm-audit-closure.py"
         cli_script.parent.mkdir(parents=True)
-        cli_script.write_bytes(Path(__file__).read_bytes())
+        for script in COMMAND_LINE_FILES:
+            shutil.copyfile(Path(__file__).resolve().parent / script, cli_script.parent / script)
         (cli_root / "Plans/.audits").mkdir(parents=True)
         cli_owner = cli_root / "Plans/Fixture.md"
         cli_owner.write_text("The fixture repair is present.\n", encoding="utf-8")

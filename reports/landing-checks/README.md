@@ -184,10 +184,14 @@ directory while it runs. The standalone plan-migration check and the in-process 
 outside this budget. `--jobs` is capped at 8. `--jobs 1` runs the checks and validators serially.
 
 The memory floor limits concurrency. The first slot holder can always start. Each additional slot
-holder needs `MemAvailable` of at least `--memory-floor-gb` (6 GiB by default) plus
-`--memory-headroom-gb` (2 GiB) for each occupied slot. The start lock waits
-`--start-settle-seconds` (10 s by default) after the last start so the reading includes that process.
-A held-back start reports to stderr once a minute. The subcheck timeout starts when the validator
+holder needs `MemAvailable` of at least `--memory-floor-gb` (6 GiB by default) plus the memory
+reserved for each occupied slot. `scripts/pm-validator-costs.json` holds the measured peak and time of
+each validator. The peak is its reservation, and the validators that take longest start first. A
+validator without a measured peak reserves `--memory-headroom-gb` (2 GiB), and the next start waits
+`--start-settle-seconds` (10 s by default) after it so the reading includes that process. A validator
+that outgrows its reservation by more than a tenth says so on stderr. `validator_costs` in the
+`--json` report holds each validator's time, processor time and peak memory in that run, the numbers
+to record there. A held-back start reports to stderr once a minute. The subcheck timeout starts when the validator
 runs. When `MemAvailable` is unavailable, the slot count still applies.
 
 The checker reads `--jobs`, `landing-budget-v1` and `landing-readiness-snapshot-v1` support from the
@@ -198,9 +202,18 @@ exports serially against the live edition, with the end-of-run check below, and 
 host that cannot set up the shared slots also cause the aggregates to run serially. A verifier that
 accepts `--jobs` receives `--jobs 1` in that case.
 
-Both copies of a validator that `run-gates` and `audit-governance` share run on their own, once in
-each aggregate, as they always have: the pairing rule below judges them by what they report, not by
-sharing a run.
+With `--jobs` above 1, one run of a validator serves `run-gates`, `audit-governance` and the exports
+when its command line, its environment and every file of the checked tree and of the readiness snapshot
+are the same. File identity is device, inode, mode, size, modification time and change time, and the
+content hash for a file that changed within two seconds of the reading. HEAD, the index and git's settings
+count as inputs. So does a git object that disappeared, and a commit that arrived from elsewhere: validators
+ask git for commits by id, and a commit dated after the run started cannot be named by a file unchanged
+since before it. Objects other worktrees add to the shared store therefore do not count. Any difference
+starts the validator again, and so does a run that timed out, was killed or wrote no report. `reused_run` in
+`validator_costs` marks a copy that was served by another copy's run. `json-syntax` runs for every use,
+because it reads the raw captures through a link that leaves the tree. The pairing rule below still
+judges both copies by what they report. `--jobs 1`, a historical target and a host without shared slots
+run each copy on its own, as does `run-gates` or `audit-governance` outside the landing check.
 
 ## Readiness audit input identity
 
@@ -421,7 +434,7 @@ Then every row is keyed from the export and the subcheck is not truncated. The k
 row, as for a subcheck that prints everything: staleness is excused, a pre-existing or improved count
 never blocks, and a failure that is not staleness on a file the branch touched blocks, whether or not
 it falls inside the printed sample. A rise in the total stops nothing by itself, because every row it
-adds is keyed and judged. One export run serves both copies of a validator. The summary prints a line
+adds is keyed and judged. One run serves both copies of a validator and its export. The summary prints a line
 for each keyed subcheck, with how its rows came out, for example
 `[keyed    ] run-gates/validate_plan_graph (50 of 133 printed): its export (validate-plan-graph) holds
 all 133 rows, the printed total: 132 staleness, 1 pre-existing`.
