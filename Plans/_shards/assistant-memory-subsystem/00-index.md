@@ -1,6 +1,6 @@
 # Shard Index: Plans/assistant-memory-subsystem.md
 
-Generated: 2026-12-22T12:21:39Z
+Generated: 2026-12-22T12:48:14Z
 
 Source SHA256: `cd1b5551d452b46a1a33e880bb940a0b55d14e4eec8d3214cee00a0d69cd5c52`
 

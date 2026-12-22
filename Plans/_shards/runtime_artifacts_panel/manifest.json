@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-12-22T12:21:39Z",
+  "generated_at_utc": "2026-12-22T12:48:14Z",
   "index_path": "Plans/_shards/runtime_artifacts_panel/00-index.md",
-  "index_sha256": "561e49c44ff3e7eb4b8fddb3e519b75e25684a23646d40f06f6b7db22b6e33f4",
+  "index_sha256": "4efadc97581268890617c68ae7cc8a945be0680db8d6e24fd7ab24b78dbaac06",
   "manifest_path": "Plans/_shards/runtime_artifacts_panel/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [

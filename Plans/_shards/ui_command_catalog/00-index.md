@@ -1,6 +1,6 @@
 # Shard Index: Plans/UI_Command_Catalog.md
 
-Generated: 2026-12-22T12:21:39Z
+Generated: 2026-12-22T12:48:14Z
 
 Source SHA256: `19c71774eb4183590b66522705234e7fd90cf112fbf25ca6ba2609b8a656c32d`
 

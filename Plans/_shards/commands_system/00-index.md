@@ -1,6 +1,6 @@
 # Shard Index: Plans/Commands_System.md
 
-Generated: 2026-12-22T12:21:39Z
+Generated: 2026-12-22T12:48:14Z
 
 Source SHA256: `16a0535aa958e8068db22b49a90eb84d046ec5c2569f28b46cc89e588b42976f`
 

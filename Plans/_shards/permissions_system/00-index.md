@@ -1,6 +1,6 @@
 # Shard Index: Plans/Permissions_System.md
 
-Generated: 2026-12-22T12:21:39Z
+Generated: 2026-12-22T12:48:14Z
 
 Source SHA256: `331b724a43a959bc56740075872c7fbc157babf215105e7e7a13175a00e91726`
 

@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-12-22T12:21:39Z",
+  "generated_at_utc": "2026-12-22T12:48:14Z",
   "index_path": "Plans/_shards/containers_registry_and_unraid/00-index.md",
-  "index_sha256": "0a1864ae604b4eb8d4d03a2d97538b3df9b05b76b0533980413f627acdaabee1",
+  "index_sha256": "f0170860f860eb2db6d78e41371d92179c0876ff533b3091a975581c28f46c1a",
   "manifest_path": "Plans/_shards/containers_registry_and_unraid/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [

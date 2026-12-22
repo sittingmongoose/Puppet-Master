@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-12-22T12:21:39Z",
+  "generated_at_utc": "2026-12-22T12:48:14Z",
   "index_path": "Plans/_shards/contracts_v0/00-index.md",
-  "index_sha256": "73ac6d4af8e1fad36541ee3877911c4d363263fe273efb68d12377d13740fb9d",
+  "index_sha256": "49caa4ec1ce41b6355d487032f314ae894315ecaa6d843613b77581dc2ac11cc",
   "manifest_path": "Plans/_shards/contracts_v0/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [

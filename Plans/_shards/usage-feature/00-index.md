@@ -1,6 +1,6 @@
 # Shard Index: Plans/usage-feature.md
 
-Generated: 2026-12-22T12:21:39Z
+Generated: 2026-12-22T12:48:14Z
 
 Source SHA256: `c36638cd7819cd0788ec8e3f8a6b9cc9e2bc31b1ee55a1f77ff2e1371e8c9d3c`
 

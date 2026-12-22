@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28267,
+    "depends_on_edge_count": 28261,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31571,
+    "edge_count": 31565,
     "node_count": 9702,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3304,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-22T12:28:20Z",
+  "generated_at_utc": "2026-12-22T12:53:50Z",
   "gui_related_units": {
     "count": 3962,
     "units": [
@@ -48069,6 +48069,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Decision_Log.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Executor_Protocol.md"
       },
       {
@@ -48098,6 +48102,10 @@
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Project_Output_Artifacts.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Provider_OpenCode.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48139,6 +48147,11 @@
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
         "recomputed_sha256": "eb33ef82ddcf62a37143509f7e2aba6cdc98ba64e5bd4ffe60c549eac9b7c5d9"
+      },
+      {
+        "error": "event_authority_closure_frozen_pin_stale",
+        "path": "Plans/Decision_Log.md",
+        "pin": "holding_authority_source_sha256"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -49466,7 +49479,7 @@
         ]
       },
       {
-        "count": 1428,
+        "count": 1616,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {

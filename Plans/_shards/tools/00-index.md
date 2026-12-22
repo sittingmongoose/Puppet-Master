@@ -1,6 +1,6 @@
 # Shard Index: Plans/Tools.md
 
-Generated: 2026-12-22T12:21:39Z
+Generated: 2026-12-22T12:48:14Z
 
 Source SHA256: `255ccc9b88142dec1e844ca464ca5f0e4a77419adf302260697d11ed8defab87`
 

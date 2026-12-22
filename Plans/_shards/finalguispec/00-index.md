@@ -1,6 +1,6 @@
 # Shard Index: Plans/FinalGUISpec.md
 
-Generated: 2026-12-22T12:21:39Z
+Generated: 2026-12-22T12:48:14Z
 
 Source SHA256: `e236e8dc2d92fcaa6e828a300e956445f395921998a16c3fc84a0552788d7996`
 

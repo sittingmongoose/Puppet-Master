@@ -1,6 +1,6 @@
 # Shard Index: Plans/assistant-chat-design.md
 
-Generated: 2026-12-22T12:21:39Z
+Generated: 2026-12-22T12:48:14Z
 
 Source SHA256: `0aedcbb784d59274f2fe8fab765e09ba3cddcb79e5dda0a570d8a565a8fffbc5`
 

@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-12-22T12:21:39Z",
+  "generated_at_utc": "2026-12-22T12:48:14Z",
   "index_path": "Plans/_shards/worktreegitimprovement/00-index.md",
-  "index_sha256": "ee5c3e8f17b970778f5035100992b6dcd96de02fdb2bfcdc60b105ef6e1998c7",
+  "index_sha256": "ca0e1750bf5e87b9e60db595af5fcfcba635ad95cafb8929679dfd3fe9d3bc63",
   "manifest_path": "Plans/_shards/worktreegitimprovement/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
