@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L5341-L6491
+Source lines: L5343-L6494
 
-Source SHA256: `79a0299b60ece0795dceaba9327cb38981bce84381b9dbb29667e6e8a90426d3`
+Source SHA256: `2373cbfcb4a24cdfb70a680dadf036134c1722e63fe7347d95c19f27e8c29d80`
 
 ---
 
@@ -310,9 +310,10 @@ canonical_text: >-
 
   Not yet available. The project has no build or no driver for the surface yet, as in a new product, or the only way
   to prove its existing driver would change the user's project. The feature's first unit of work makes the driver, or
-  proves the existing one, and has its own acceptance items. It holds nothing else. In a new product it also makes the
-  smallest build the driver can start, which shows nothing the user asked for, so no journey crosses it. The driver
-  must start the exact build on a throwaway
+  proves the existing one, and has its own acceptance items. It holds nothing else. It waits for the setup unit of
+  PWIZ-134 where the plan has one. When a new product has no build that starts, not even one from that setup unit, the
+  driver unit also makes the smallest build the driver can start. That build shows nothing the user asked for, so no
+  journey crosses the unit. The driver must start the exact build on a throwaway
   profile with its own port and data. It must refuse a wrong build, instance or account and say which is wrong. It
   must perform one real user action. It offers the operations the project needs, such as doing an action, capturing
   what is seen and reading state, and it reuses the project's own tools, adding only what is missing. It keeps what

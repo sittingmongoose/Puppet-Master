@@ -2,9 +2,9 @@
 
 Source: `Plans/Plan_To_Node_Compilation.md`
 
-Source lines: L634-L1056
+Source lines: L634-L1057
 
-Source SHA256: `3ef6be8d4e3379a63dbfd634f34b933e2c3d28d40e480cddd3e1eeb4ea9a2e7b`
+Source SHA256: `1da5c121a9bab428e6656c897993422f6fed6874d5365264e98393d6b32271e5`
 
 ---
 
@@ -211,7 +211,7 @@ canonical_text: >-
     WorkGraph draft is the first executable-shaped artifact but remains reviewable and non-dispatched before Executor intake. It carries nodes, entrypoints, dependency_edges, scheduler_policy, graph_integrity, authority, evidence, and validation_state. When a later explicit runtime enablement exists, PlanCompile may draft WorkNodeRequest records for review, not runnable WorkNodes. Each WorkNode request schema must carry source PlanUnit refs, objective, implementation surfaces, read/write candidates, acceptance criteria, validator candidates, dependency refs, work_type, gui_related, frontend_related, effort_class, reasoning tier, context size, validation cost, risk class, authority risk, user-visible risk, capability_lane, capability_requirements, test_binding, model routing, and ordering metadata. The design-only default build order records discovery, source-control/worktree/safe-point discovery, environment/toolchain setup, contracts/schemas/storage, core runtime/execution, providers/models/settings/permissions, GUI shell/navigation, features, integration/seams, automated tests/browser/device checks, source-control promotion, and final Auditor certification.
     WorkNode request ordering metadata explicitly carries build_phase, dependency_type, depends_on, unblocks, manual_priority, required_before_start, required_after_start, required_before_completion, required_after_completion, parallel_group_id, scheduler_lane, and ordering_reason. Its test_binding includes generated_test_ids, reused_test_ids, completion_commands, browser_session_required, emulator_required, visual_evidence_required, expected_artifacts, flake_policy, test_gap_policy, and manual_only_acceptance_not_allowed when automated evidence is required. The current repair records schema contracts only and emits no NodeSeeds, WorkNodes, executable queues, or build tasks.
     Each request has its own request_id, and dependency_refs, depends_on and EP-105's source_request_id name requests by it. PNC-042 says what else a request carries to its builder. In a request risk_class is the level of the work: low, medium or high.
-    Groundwork gets no request of its own. A style sheet, a data store or a helper that several requests need belongs to the first request that needs it, and the others depend on that one. A driver unit has a request because PWIZ-117 gives it acceptance items.
+    Groundwork gets no request of its own. A style sheet, a data store or a helper that several requests need belongs to the first request that needs it, and the others depend on that one. Two kinds of units are the exception, because a standing rule demands them and gives them acceptance items: the setup unit (PWIZ-134), which holds those of ATS-407 item 7, and the driver unit (PWIZ-117). Each has a request of its own that builds nothing else. The setup unit comes first, and every other request waits for it. The driver unit follows, and every request whose checks use that driver waits for it. The features come last.
 gui_related: true
 gui_classification_reason: WorkNode request routing includes GUI/frontend flags and user-visible risk metadata that drive visible routing and testing surfaces.
 depends_on: [PNC-012, ATS-003]
@@ -221,6 +221,7 @@ acceptance_criteria:
   - Native runtime enablement may draft WorkNode requests, not runnable WorkNodes; the current repair emits no runtime artifacts.
   - Requests carry test binding, model routing, ordering, risk, GUI/frontend, authority, and validation metadata.
   - A request without its own request_id, or without the fields PNC-042 lists, is refused, and so is a request that holds no acceptance item.
+  - In a plan with a setup unit, a request that does not wait for it is refused. So is a request that does not wait for the driver unit its checks use.
   - Default build order covers discovery, safe points, environment, contracts, runtime, providers, GUI shell, features, integrations, automated checks, promotion, and Auditor certification before execution is accepted, with manual priority and required-before/after start/completion relationships.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates

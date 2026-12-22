@@ -13,7 +13,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from pm_request_carry_examples import example_failures, example_requests, with_changes
+from pm_request_carry_examples import SPLIT_REASON, example_failures, example_requests, setup_request, split_page, with_changes
 
 PLANS = ROOT / "Plans"
 CONTRACT_PATH = PLANS / "prd_planning_runtime_contracts.json"
@@ -612,6 +612,11 @@ def broken_request_shapes() -> list[tuple[str, tuple[Any, ...], Any]]:
         ("writer_answer_without_a_reason", ("input_meanings", 1, "filled"), {"by": "writer"}),
         ("program_entry_without_its_source", ("own_tests", 0, "filled"), {"by": "program"}),
         ("agreement_without_an_owner", ("agreements", 0, "owner_request_id"), None),
+        ("done_condition_that_shows_nothing", ("done_when", 1, "shows_sentence_ids"), None),
+        ("sentence_shown_and_only_context", ("passages", 1, "sentences", 1, "context_because"), "background"),
+        ("unasked_card_without_its_version", ("context_records", 0, "card_version"), None),
+        ("split_with_one_builder", ("unit_splits", 0), {"plan_unit_id": "PU-1", "request_ids": ["WR-1"], "because": SPLIT_REASON}),
+        ("split_without_a_reason", ("unit_splits", 0), {"plan_unit_id": "PU-1", "request_ids": ["WR-1", "WR-3"]}),
     ]
 
 
@@ -650,7 +655,8 @@ def validate_executable_handoff_fixtures() -> list[dict[str, Any]]:
             },
         ),
         ("complete_parallel_compile_worklist", "compile_worklist", sample_compile_worklist()),
-        *((f"complete_request_{request['request_id']}", "worknode_request", request) for request in example_requests()),
+        *((f"complete_request_{request['request_id']}", "worknode_request", request) for request in [*example_requests(), setup_request()]),
+        *((f"split_request_{request['request_id']}", "worknode_request", request) for request in split_page(SPLIT_REASON, SPLIT_REASON)),
         ("accepted_check", "check_acceptance_receipt", sample_check_acceptance_receipt()),
         (
             "refused_check",
