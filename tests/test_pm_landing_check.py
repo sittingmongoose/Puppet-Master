@@ -1865,7 +1865,8 @@ class LandingRun(unittest.TestCase):
     def touch(self, rel):
         path = self.repo / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("edited\n", encoding="utf-8")
+        with path.open("a", encoding="utf-8") as edited:
+            edited.write("edited\n")
         self.git("add", rel)
         self.git("commit", "-qm", rel)
 
@@ -2125,6 +2126,15 @@ class RuleOneReadinessGrowthCounter(LandingRun):
         self.assertEqual(code, 2, out)
         self.assertIn("[blocking ] run-gates/validate_implementation_readiness  124 -> 218", out)
 
+    def test_a_rise_whose_sample_shows_a_swapped_failure_that_is_not_staleness_blocks(self):
+        self.record_readiness()
+        kept = self.baseline_rows()
+        grown = [drift("Plans/Touched.md"), *kept[:-1], {**kept[-1], "key": "client_secret"}]
+        self.stub(gates={self.RG_READINESS: (grown, 218)}, audit={self.AG_READINESS: (grown, 218)})
+        code, out = self.compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("[blocking ] run-gates/validate_implementation_readiness  124 -> 218", out)
+
     def test_a_rise_whose_sample_shows_no_stale_growth_blocks(self):
         """Nothing printed says the rise is staleness, so it is judged like any truncated rise."""
         self.record_readiness()
@@ -2161,11 +2171,11 @@ class RuleTwoPreExisting(LandingRun):
     VALIDATOR = "scripts/pm-implementation-readiness.py"
 
     def test_seven_rows_dropping_to_three_on_a_touched_file_are_improved_and_exit_one(self):
-        seven = [self_test_row(f"check_{n}") for n in range(7)]
+        seven = [self_test_row(f"check_{n}", "residual") for n in range(7)]
         self.stub(audit={self.AG_READINESS: seven})
         self.record()
         self.touch(self.VALIDATOR)
-        three = [self_test_row(f"check_{n}", "residual") for n in range(3)]  # the content moved too
+        three = [self_test_row(f"check_{n}") for n in range(3)]
         self.stub(audit={self.AG_READINESS: three})
         code, out = self.compare()
         self.assertEqual(code, 1, out)
@@ -2179,6 +2189,15 @@ class RuleTwoPreExisting(LandingRun):
         self.assertEqual(report["changed_on_branch"], 3)
         self.assertEqual({(i["standing"], i["baseline_count"], i["count"]) for i in report["on_branch"]},
                          {("improved", 7, 3)})
+
+    def test_a_row_that_lists_one_failing_check_more_blocks_though_the_count_fell(self):
+        self.stub(audit={self.AG_READINESS: [self_test_row(f"check_{n}") for n in range(7)]})
+        self.record()
+        self.touch(self.VALIDATOR)
+        self.stub(audit={self.AG_READINESS: [self_test_row("check_0", "added"), self_test_row("check_1")]})
+        code, out = self.compare("--json")
+        report = json.loads(out)
+        self.assertEqual((code, report["blocking"], len(report["pre_existing"])), (2, 1, 1), out)
 
     def test_the_recorded_shape_one_row_whose_list_shrank_is_pre_existing(self):
         """What the storage registry repairs landing saw: one row listing seven false checks on main
@@ -2204,12 +2223,21 @@ class RuleTwoPreExisting(LandingRun):
         self.assertIn("Checks whose failure count rose: 1", out)
         self.assertIn("3 -> 4", out)
 
-    def test_changed_content_off_the_branch_is_pre_existing_not_new(self):
-        """Before rule 2 this row read as new; it is the same failure with a different surface."""
+    def test_a_failure_that_names_another_surface_off_the_branch_is_new_and_does_not_block(self):
         self.stub(gates={"lint_path_refs": [PATH_REF]})
         self.record()
         self.touch("Plans/Touched.md")
         self.stub(gates={"lint_path_refs": [dict(PATH_REF, implementation_surface="tests/fixtures/other")]})
+        code, out = self.compare()
+        self.assertEqual(code, 1, out)
+        self.assertIn("New since the baseline: 1", out)
+        self.assertIn("[new         ] run-gates/lint_path_refs", out)
+
+    def test_a_failure_off_the_branch_that_only_moved_is_pre_existing_not_new(self):
+        self.stub(gates={"lint_path_refs": [PATH_REF]})
+        self.record()
+        self.touch("Plans/Touched.md")
+        self.stub(gates={"lint_path_refs": [dict(PATH_REF, line=750)]})
         code, out = self.compare()
         self.assertEqual(code, 1, out)
         self.assertIn("New since the baseline: 0", out)
@@ -2228,7 +2256,7 @@ class RuleTwoPreExisting(LandingRun):
         self.stub(gates={self.RG_READINESS: ([self_test_row("check_1")] + filler, 79)})
         code, out = self.compare()
         self.assertEqual(code, 1, out)
-        self.assertIn("[pre-existing] run-gates/validate_implementation_readiness", out)
+        self.assertIn("[unknown-pre-existing] run-gates/validate_implementation_readiness", out)
 
     def test_a_row_the_baseline_sample_never_printed_is_unknown_pre_existing_not_a_block(self):
         """T272: rule 2 reads baseline.json, and a row above the baseline's print cap is not in it.
@@ -2247,6 +2275,153 @@ class RuleTwoPreExisting(LandingRun):
         self.assertEqual(code, 1, out)
         self.assertIn("[unknown-pre-existing] run-gates/validate_implementation_readiness", out)
         self.assertIn("(baseline reported 51, printed 50, 1 never keyed", out)
+
+
+def missing_link(ref, line=10, **more):
+    return {"path": "Plans/Touched.md", "error": "missing_ref", "ref": ref, "line": line, **more}
+
+
+def summary_row(*names, total=None, line=700):
+    return {"path": "Plans/Touched.md", "error": "audit_closure_reopened_rows_present",
+            "row_count": total or len(names),
+            "rows": [{"closure_id": name, "line": line + n} for n, name in enumerate(names)]}
+
+
+def open_findings(*findings):
+    rows = [{"finding_key": key, "closure_id": record, "line": 700} for key, record in findings]
+    return {"error": "closed_rows_reopened", "path": "Plans/Touched.md", "row_count": len(rows), "rows": rows}
+
+
+class SwappedFaults(LandingRun):
+    SUBCHECK = "lint_path_refs"
+
+    def landing(self, before, after, touched="Plans/Touched.md", record=()):
+        self.stub(gates={self.SUBCHECK: before})
+        code, out = self.run_main("--record-baseline", "--baseline", "baseline.json", *record)
+        self.assertEqual(code, 0, out + self.stderr)
+        self.touch(touched)
+        self.stub(gates={self.SUBCHECK: after})
+        code, out = self.compare("--json")
+        report = json.loads(out)
+        return code, report, [item["fields"].get("ref") for item in report["new"]]
+
+    def assert_blocks(self, before, after, **how):
+        code, report, _new = self.landing(before, after, **how)
+        self.assertEqual((code, report["blocking"], len(report["new"])), (2, 1, 1), report["on_branch"])
+
+    def assert_old(self, standing, before, after, **how):
+        code, report, _new = self.landing(before, after, **how)
+        self.assertEqual((code, report["blocking"], report["new"]), (1, 0, []), report["on_branch"])
+        self.assertEqual({item["standing"] for item in report["on_branch"]}, {standing})
+        return report
+
+    def test_a_new_fault_blocks_when_an_old_one_of_the_same_file_and_kind_disappears(self):
+        code, report, new = self.landing(
+            [missing_link("Plans/Old.md"), missing_link("Plans/Kept.md", 30)],
+            [missing_link("Plans/New.md"), missing_link("Plans/Kept.md", 30)])
+        self.assertEqual((code, report["blocking"], new), (2, 1, ["Plans/New.md"]))
+        self.assertEqual({item["fields"]["ref"]: item.get("standing") for item in report["on_branch"]},
+                         {"Plans/New.md": None, "Plans/Kept.md": "pre-existing"})
+
+    def test_a_fault_that_only_moved_by_some_lines_is_old(self):
+        self.assert_old("pre-existing", [missing_link("Plans/Old.md", 10)], [missing_link("Plans/Old.md", 25)])
+
+    def test_a_fault_whose_message_names_its_line_is_old_after_it_moved(self):
+        said = "Plans/Touched.md:{0}: bad anchor at line {0} column 3"
+        self.assert_old("pre-existing", [missing_link("Plans/Old.md", 10, detail=said.format(10))],
+                        [missing_link("Plans/Old.md", 25, detail=said.format(25))])
+
+    def test_a_record_number_in_a_ledger_names_the_fault_and_is_no_position(self):
+        said = "Plans/ledger.jsonl:{}: missing required closure proof"
+        self.assert_blocks([missing_link("-", detail=said.format(10))], [missing_link("-", detail=said.format(25))])
+
+    def test_the_same_fault_twice_where_it_was_once_blocks_though_the_count_did_not_rise(self):
+        self.assert_blocks([missing_link("Plans/Old.md"), missing_link("Plans/Gone.md", 30)],
+                           [missing_link("Plans/Old.md"), missing_link("Plans/Old.md", 40)])
+
+    def test_the_same_fault_twice_with_the_same_text_blocks(self):
+        self.assert_blocks([missing_link("Plans/Old.md"), missing_link("Plans/Gone.md", 30)],
+                           [missing_link("Plans/Old.md")] * 2)
+
+    def test_the_same_fault_twice_on_both_sides_is_old(self):
+        self.assert_old("pre-existing", [missing_link("Plans/Old.md"), missing_link("Plans/Old.md", 40)],
+                        [missing_link("Plans/Old.md", 12), missing_link("Plans/Old.md", 42)])
+
+    def test_an_old_finding_that_a_later_record_judges_open_again_is_old(self):
+        self.assert_old("pre-existing", [open_findings(("sfk-1", "audit-1"), ("sfk-2", "audit-2"))],
+                        [open_findings(("sfk-1", "reaudit--audit-1"))])
+
+    def test_a_new_finding_among_findings_that_later_records_judge_blocks(self):
+        self.assert_blocks([open_findings(("sfk-1", "audit-1"), ("sfk-2", "audit-2"))],
+                           [open_findings(("sfk-1", "reaudit--audit-1"), ("sfk-3", "audit-2"))])
+
+    def test_two_records_without_a_finding_key_are_two_faults(self):
+        self.assert_blocks([missing_link("-", closure_id="audit-1")], [missing_link("-", closure_id="reaudit--audit-1")])
+
+    def test_an_unchanged_old_fault_on_the_branch_is_old(self):
+        self.assert_old("pre-existing", [missing_link("Plans/Old.md")], [missing_link("Plans/Old.md")])
+
+    def test_an_unchanged_old_fault_off_the_branch_is_not_reported(self):
+        code, report, new = self.landing([missing_link("Plans/Old.md")], [missing_link("Plans/Old.md")],
+                                         touched="Plans/Elsewhere.md")
+        self.assertEqual((code, new, report["pre_existing"], report["on_branch"]), (0, [], [], []))
+
+    def test_a_finding_that_found_another_value_blocks(self):
+        self.assert_blocks([missing_link("-", expected=["a", "b"], actual=["a"])],
+                           [missing_link("-", expected=["a", "b"], actual=["b"])])
+
+    def test_a_finding_whose_hash_or_number_moved_is_old(self):
+        self.assert_old("pre-existing", [missing_link("-", expected=41, actual="a" * 64)],
+                        [missing_link("-", expected=42, actual="b" * 64)])
+
+    def test_a_swapped_fault_off_the_branch_is_reported_new_and_does_not_block(self):
+        elsewhere = {"path": "Plans/Base.md"}
+        code, report, new = self.landing([{**missing_link("Plans/Old.md"), **elsewhere}],
+                                         [{**missing_link("Plans/New.md"), **elsewhere}])
+        self.assertEqual((code, report["blocking"], new, report["pre_existing"]), (1, 0, ["Plans/New.md"], []))
+
+    def test_a_swapped_fault_blocks_in_a_bucket_too_large_for_its_fingerprints(self):
+        many = [missing_link(f"Plans/Old{n}.md", n) for n in range(5)]
+        self.assert_blocks(many, [*many[:-1], missing_link("Plans/New.md")], record=("--max-fingerprints", "2"))
+
+    def test_a_summary_row_that_lists_another_fault_blocks_though_it_lists_as_many(self):
+        self.assert_blocks([summary_row("a", "b")], [summary_row("a", "c")])
+
+    def test_a_summary_row_that_lists_one_fault_more_blocks_though_it_is_still_one_row(self):
+        self.assert_blocks([summary_row("a", "b")], [summary_row("a", "b", "c")])
+
+    def test_a_summary_row_that_lists_fewer_faults_is_old(self):
+        self.assert_old("pre-existing", [summary_row("a", "b", "c")], [summary_row("c", "a", line=900)])
+
+    def test_a_summary_row_that_prints_only_a_sample_of_no_more_faults_is_neither_provably_old_nor_new(self):
+        report = self.assert_old("unknown-pre-existing", [summary_row("a", "b", total=9)],
+                                 [summary_row("a", "c", total=8)])
+        self.assertEqual([(row["baseline_total"], row["baseline_sampled"], row["unprinted_rows"], row["unmatched_rows"])
+                          for row in report["unknown_pre_existing"]], [(9, 2, 7, 1)])
+
+    def test_a_summary_row_whose_sample_stands_for_more_faults_than_before_blocks(self):
+        self.assert_blocks([summary_row("a", "b", total=9)], [summary_row("a", "b", total=10)])
+
+    def landing_on_a_baseline_without_findings(self, after):
+        baseline, read = self.repo / "baseline.json", self.module.load_baseline
+
+        def without_findings(path):
+            recorded = read(path)
+            for row in recorded["buckets"] + recorded["export_buckets"]:
+                row.pop("findings", None)
+            return recorded
+
+        self.assertFalse(baseline.exists())
+        self.module.load_baseline = without_findings
+        return self.landing([missing_link("Plans/Old.md")], [after])
+
+    def test_a_baseline_without_recorded_findings_still_knows_an_unchanged_fault(self):
+        code, report, _new = self.landing_on_a_baseline_without_findings(missing_link("Plans/Old.md"))
+        self.assertEqual((code, report["blocking"], report["baseline_records_findings"]), (1, 0, False))
+
+    def test_a_baseline_without_recorded_findings_calls_a_changed_fault_new(self):
+        code, report, new = self.landing_on_a_baseline_without_findings(missing_link("Plans/New.md"))
+        self.assertEqual((code, new, report["baseline_records_findings"]), (2, ["Plans/New.md"], False))
 
 
 class RuleTwoNeedsACurrentBaseline(LandingRun):
@@ -2380,7 +2555,7 @@ class TruncatedBaselineRows(LandingRun):
         self.stub(audit={AUDIT_CLOSURE: ([closure_error(n) for n in range(67)] + [reopened_rows(56)], 68)})
         code, out = self.compare()
         self.assertEqual(code, 1, out)
-        self.assertIn("In a subcheck the baseline only sampled, its reported total covering this run's rows, "
+        self.assertIn("In a subcheck or a summary row the baseline only sampled, its total covering this run's rows, "
                       "so neither provably old nor new (never blocks): 1", out)
         self.assertIn("[unknown-pre-existing] audit-governance/audit_closure  "
                       "audit_closure_reopened_rows_present  "
@@ -2655,16 +2830,15 @@ class ReviewLimits(LandingRun):
         self.assertEqual(code, 2, out)
         self.assertIn("[blocking ] run-gates/validate_implementation_readiness  124 -> 218", out)
 
-    def test_a_same_bucket_swap_on_a_touched_file_is_pre_existing_and_flagged(self):
-        """L-04, a documented limit of rule 2: one missing ref fixed and another added on the same
-        edited document keeps the bucket count, so it does not block, but it is not called clean."""
+    def test_a_same_bucket_swap_on_a_touched_file_blocks_and_names_the_new_failure(self):
         self.stub(gates={"lint_path_refs": [dict(MISSING_REF, path="Plans/Touched.md")]})
         self.record()
         self.touch("Plans/Touched.md")
         self.stub(gates={"lint_path_refs": [dict(MISSING_REF, path="Plans/Touched.md", bad_ref="Plans/Other.md")]})
         code, out = self.compare()
-        self.assertEqual(code, 1, out)
-        self.assertIn("1 of them with changed content on files this branch touched", out)
+        self.assertEqual(code, 2, out)
+        self.assertIn("New since the baseline: 1", out)
+        self.assertIn("[blocking    ] run-gates/lint_path_refs", out)
         self.assertNotIn("nothing for this branch to fix", out)
 
     def test_a_timeout_alone_is_not_reported_as_nothing(self):
@@ -3328,11 +3502,17 @@ class ExportKeyedSubchecks(LandingRun):
                           if row["path"] == "Plans/Touched.schema.json"], [("audit-governance", 1), ("run-gates", 1)])
         self.assertFalse(any(row["path"] == "Plans/Touched.schema.json" for row in baseline["buckets"]))
 
-        # The branch edits the schema, and the row's content moves: pre-existing, listed with both counts.
         self.touch("Plans/Touched.schema.json")
-        moved = contract_rows(120, touched_at=110, touched_ref="#/$defs/renamed")
-        self.stub(gates={self.PRD_RG: moved}, audit={self.PRD_AG: moved})
-        self.exports[self.PRD] = moved
+        swapped = contract_rows(120, touched_at=110, touched_ref="#/$defs/renamed")
+        self.stub(gates={self.PRD_RG: swapped}, audit={self.PRD_AG: swapped})
+        self.exports[self.PRD] = swapped
+        code, out = self.compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("holds all 120 rows, the printed total: 119 pre-existing, 1 blocking", out)
+
+        kept = contract_rows(120, touched_at=110)
+        self.stub(gates={self.PRD_RG: kept}, audit={self.PRD_AG: kept})
+        self.exports[self.PRD] = kept
         code, out = self.compare()
         self.assertEqual(code, 1, out)
         self.assertIn("[pre-existing] run-gates/validate_prd_planning_runtime_contracts  unresolved_local_ref  "
@@ -3345,7 +3525,7 @@ class ExportKeyedSubchecks(LandingRun):
         self.assertIn("Naming a path this branch touches: 0", out)
 
         # A row added on the touched schema: its bucket grew, so it blocks, and it is named.
-        added = moved + [{"path": "Plans/Touched.schema.json", "error": "unresolved_local_ref", "ref": "#/$defs/added"}]
+        added = kept + [{"path": "Plans/Touched.schema.json", "error": "unresolved_local_ref", "ref": "#/$defs/added"}]
         self.stub(gates={self.PRD_RG: added}, audit={self.PRD_AG: added})
         self.exports[self.PRD] = added
         code, out = self.compare()
