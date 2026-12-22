@@ -393,6 +393,7 @@ EA_EVENT_CUE_RE = re.compile(
     r"expected_event_types|domain event|event stream|event payload|event schema)\b",
     re.I,
 )
+EA_LOWERCASE_EVENT_CUE_RE = re.compile(EA_EVENT_CUE_RE.pattern)
 EA_NEGATIVE_RE = re.compile(
     r"\b(?:must not|does not|do not|never|no)\b.{0,100}\b(?:emit|eventrecord|event family|persisted event)\b|"
     r"\b(?:not an?|without an?)\s+(?:eventrecord|event family|persisted event)",
@@ -483,6 +484,12 @@ def event_authority_required_sources(root: Path, *, historical_inventory: Path |
     return required
 
 
+def has_event_cue(window: str) -> bool:
+    if window.isascii():
+        return EA_LOWERCASE_EVENT_CUE_RE.search(window.lower()) is not None
+    return EA_EVENT_CUE_RE.search(window) is not None
+
+
 def event_authority_census_classify(token: str, window: str, registered: set[str], suffix: str) -> tuple[str, list[str]]:
     if token.startswith("cmd."):
         return "non_event_command", ["cmd_namespace"]
@@ -494,32 +501,51 @@ def event_authority_census_classify(token: str, window: str, registered: set[str
         return "explicit_non_event_or_forbidden_family", ["explicit_negative_event_context"]
     if EA_COMPAT_RE.search(window):
         return "compatibility_or_source_lineage", ["compatibility_or_source_lineage_context"]
-    if (suffix == ".json" or EA_SCHEMA_RE.search(window)) and EA_EVENT_CUE_RE.search(window):
+    if (suffix == ".json" or EA_SCHEMA_RE.search(window)) and has_event_cue(window):
         return "schema_or_fixture_event_example", ["schema_or_fixture_context", "event_language_context"]
-    if EA_EVENT_CUE_RE.search(window) and EA_EVENT_VERB_RE.search(token.rsplit(".", 1)[-1]):
+    if has_event_cue(window) and EA_EVENT_VERB_RE.search(token.rsplit(".", 1)[-1]):
         return "likely_persisted_event_candidate", ["event_language_context", "event_like_terminal_verb"]
     return "ambiguous_event_like_token", ["event_language_context_only"]
 
 
+class NamedIn:
+    def __init__(self, names: set[str]):
+        self._names = re.compile("|".join(re.escape(name) for name in sorted(names)))
+        letters = "".join(re.escape(letter) for letter in sorted(set().union(*names)))
+        self._runs = re.compile(f"[{letters}]{{{min(map(len, names))},}}")
+        self._in_every_name = "".join(set.intersection(*map(set, names)))
+        self._known: dict[str, bool] = {}
+
+    def __call__(self, line: str) -> bool:
+        return any(self._named(run) for run in self._runs.findall(line))
+
+    def _named(self, run: str) -> bool:
+        if not all(letter in run for letter in self._in_every_name):
+            return False
+        known = self._known.get(run)
+        if known is None:
+            known = self._known[run] = self._names.search(run) is not None
+        return known
+
+
 def event_authority_census_rows(sources: dict[str, bytes], registered: set[str]) -> list[dict[str, Any]]:
     """The occurrence census over repository-relative source bytes (the edition's EVENT_OCCURRENCES rows)."""
-    registered_re = re.compile("|".join(re.escape(t) for t in sorted(registered))) if registered else None
+    names_registered = NamedIn(registered) if registered else None
     by_token: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for path in sorted(sources):
         lines = sources[path].decode("utf-8", errors="replace").splitlines()
-        stripped = [line.strip() for line in lines]
         suffix = PurePosixPath(path).suffix
         for i, line in enumerate(lines):
-            tokens = EA_TOKEN_RE.findall(line)
+            tokens = EA_TOKEN_RE.findall(line) if "." in line else ()
             if not tokens:
                 continue
             lo, hi = max(0, i - 1), min(len(lines), i + 2)
-            window = " ".join(stripped[lo:hi])
-            if not EA_EVENT_CUE_RE.search(window) and not (registered_re is not None and registered_re.search(line)):
+            window = " ".join(line.strip() for line in lines[lo:hi])
+            if not has_event_cue(window) and not (names_registered is not None and names_registered(line)):
                 continue
+            context = line.strip()
             for token in tokens:
                 disposition, cues = event_authority_census_classify(token, window, registered, suffix)
-                context = stripped[i]
                 by_token[token].append({
                     "path": path,
                     "line": i + 1,
@@ -1671,6 +1697,7 @@ class _DepthCitations:
         self.external_groups: dict[tuple[str, str, tuple[bytes, ...]], frozenset[str]] = {}
         self.certified_adoptions: dict[str, bool] = {}
         self.certified_projections: dict[tuple[str, str], bool] = {}
+        self.group_declarations: dict[bytes, tuple[str, re.Match[bytes]] | None] = {}
         self.head_revision: str | None = None
         self.head_checked = False
 
@@ -1859,8 +1886,13 @@ class _DepthCitations:
             return path in references
         return f"{path}#{context.unit_id.decode()}" in references
 
+    def group_declaration(self, enclosure: bytes) -> tuple[str, re.Match[bytes]] | None:
+        if enclosure not in self.group_declarations:
+            self.group_declarations[enclosure] = self.searched_group_declaration(enclosure)
+        return self.group_declarations[enclosure]
+
     @staticmethod
-    def group_declaration(enclosure: bytes) -> tuple[str, re.Match[bytes]] | None:
+    def searched_group_declaration(enclosure: bytes) -> tuple[str, re.Match[bytes]] | None:
         for kind, pattern in (
             ("manifest", _DEPTH_EXTERNAL_GROUP),
             ("owner_ranges", _DEPTH_NUMBERED_GROUP),
