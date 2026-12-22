@@ -130,6 +130,7 @@ class DecisionWriterTests(unittest.TestCase):
     AUDIT = "Plans/.audits/event-authority-2026-08-12"
     INPUTS = (
         "scripts/pm-ea-*.py", "scripts/pm_ea_*.py", "scripts/pm_pnc019_currentness.py",
+        "scripts/pm_shared_runs.py", "scripts/pm_tree_reads.py",
         "scripts/pm-shard-plans.py", "Plans/event_family_registry.schema.json",
         "Plans/storage_value_registry.json", "Plans/*event*fixtures.json", "Plans/event_authority_w3e_oracle_plan.json",
         "Plans/panel_event_contracts/*.json", f"{AUDIT}/known37_event_types.json",
