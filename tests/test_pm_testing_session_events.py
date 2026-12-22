@@ -144,7 +144,12 @@ class TestingSessionEventTests(unittest.TestCase):
             with self.subTest(event=family["event_type"]):
                 payload, schema_id = owner.event_family_payload_schema(family)
                 self.assertIsInstance(payload, dict)
-                self.assertEqual(schema_id, family["payload_schema_id"])
+                self.assertTrue(owner.event_family_active_schema_ids_match(family, schema_id))
+                for claimed in ("payload_schema_id", "payload_schema_ref"):
+                    if family.get(claimed) is not None:
+                        wrong = "pm.event_payload.other.v1" if claimed == "payload_schema_id" else dict(
+                            family[claimed], schema_id="pm.event_payload.other.v1")
+                        self.assertFalse(owner.event_family_active_schema_ids_match(dict(family, **{claimed: wrong}), schema_id))
         failures = owner.event_family_registry_data_failures(
             registry, gate.load("Plans/event_family_registry.schema.json"),
             path_label="test:session-events", include_residuals=False)
