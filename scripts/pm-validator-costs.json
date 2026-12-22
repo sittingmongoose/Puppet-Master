@@ -4,11 +4,11 @@
     "elapsed_seconds": 0.6
   },
   "check-shards": {
-    "peak_memory_mb": 167,
+    "peak_memory_mb": 178,
     "elapsed_seconds": 16.3
   },
   "json-syntax": {
-    "peak_memory_mb": 471,
+    "peak_memory_mb": 474,
     "elapsed_seconds": 35.3
   },
   "lint-banned-phrases": {
@@ -24,11 +24,11 @@
     "elapsed_seconds": 1.8
   },
   "validate-audit-closure": {
-    "peak_memory_mb": 4278,
+    "peak_memory_mb": 4710,
     "elapsed_seconds": 770.9
   },
   "validate-audit-status-index": {
-    "peak_memory_mb": 4247,
+    "peak_memory_mb": 4710,
     "elapsed_seconds": 3.0
   },
   "validate-auto-decisions": {
@@ -36,11 +36,11 @@
     "elapsed_seconds": 0.6
   },
   "validate-browser-event-admission": {
-    "peak_memory_mb": 808,
+    "peak_memory_mb": 823,
     "elapsed_seconds": 457.7
   },
   "validate-case-l-non-event-materialization": {
-    "peak_memory_mb": 632,
+    "peak_memory_mb": 647,
     "elapsed_seconds": 320.6
   },
   "validate-evidence": {
@@ -52,11 +52,11 @@
     "elapsed_seconds": 0.8
   },
   "validate-forge-backup-acceptance": {
-    "peak_memory_mb": 116,
+    "peak_memory_mb": 117,
     "elapsed_seconds": 3.2
   },
   "validate-github-project-integration": {
-    "peak_memory_mb": 723,
+    "peak_memory_mb": 738,
     "elapsed_seconds": 328.9
   },
   "validate-goal-runtime-event-fixtures": {
@@ -72,7 +72,7 @@
     "elapsed_seconds": 748.7
   },
   "validate-new-contracts": {
-    "peak_memory_mb": 295,
+    "peak_memory_mb": 296,
     "elapsed_seconds": 411.1
   },
   "validate-plan-graph": {
@@ -80,7 +80,7 @@
     "elapsed_seconds": 2.9
   },
   "validate-plan-migration": {
-    "peak_memory_mb": 731,
+    "peak_memory_mb": 733,
     "elapsed_seconds": 254.7
   },
   "validate-plans-to-code-handoff-schema": {
@@ -92,7 +92,7 @@
     "elapsed_seconds": 8.2
   },
   "validate-prd-planning-runtime-contracts": {
-    "peak_memory_mb": 93,
+    "peak_memory_mb": 94,
     "elapsed_seconds": 2.2
   },
   "validate-project-output-fixtures": {
@@ -100,7 +100,7 @@
     "elapsed_seconds": 1.0
   },
   "validate-projects-refresh-contracts": {
-    "peak_memory_mb": 249,
+    "peak_memory_mb": 250,
     "elapsed_seconds": 82.6
   },
   "validate-runtime-artifact-schemas": {
@@ -116,19 +116,19 @@
     "elapsed_seconds": 2.4
   },
   "validate-testing-session-event-admission": {
-    "peak_memory_mb": 722,
+    "peak_memory_mb": 737,
     "elapsed_seconds": 339.1
   },
   "validate-touch-closure": {
-    "peak_memory_mb": 128,
+    "peak_memory_mb": 129,
     "elapsed_seconds": 29.6
   },
   "validate-ui-command-response": {
-    "peak_memory_mb": 201,
+    "peak_memory_mb": 203,
     "elapsed_seconds": 10.0
   },
   "validate-usage-contract-drift": {
-    "peak_memory_mb": 375,
+    "peak_memory_mb": 376,
     "elapsed_seconds": 40.0
   },
   "validate-usage-gui-fixtures": {
@@ -136,7 +136,7 @@
     "elapsed_seconds": 0.6
   },
   "validate-web-capability-contracts": {
-    "peak_memory_mb": 996,
+    "peak_memory_mb": 1069,
     "elapsed_seconds": 56.4
   },
   "validate-wiring-matrix": {
@@ -144,7 +144,7 @@
     "elapsed_seconds": 2.3
   },
   "validate-working-notebook-contracts": {
-    "peak_memory_mb": 139,
+    "peak_memory_mb": 140,
     "elapsed_seconds": 3.0
   },
   "verify-spec-lock": {
