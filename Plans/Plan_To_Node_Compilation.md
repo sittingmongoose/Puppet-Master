@@ -2790,7 +2790,8 @@ canonical_text: >-
   In every repair the accepted checks of the repaired WorkNode run again, and so do those of each WorkNode already built
   on it. A WorkNode whose checks pass stays as it is, and that run is the record that the repair left it whole. A
   WorkNode with a failing check is opened for a repair of its own.
-  A WorkNode that still waits for the repaired one starts when the repaired one's accepted checks pass again.
+  A WorkNode that still waits for the repaired one starts when the repaired one's accepted checks pass again
+  and, where a review finding asked for the repair, the confirmer of PWIZ-129 has answered fixed.
 gui_related: false
 gui_classification_reason: Defines compile stages and their record; no visual presentation.
 depends_on: [PNC-011, PNC-013, PNC-042, PWIZ-114, PWIZ-117, PWIZ-119, PWIZ-124, PWIZ-125, PWIZ-132, EP-3102]

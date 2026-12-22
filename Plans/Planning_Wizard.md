@@ -6542,7 +6542,10 @@ canonical_text: >-
   or memory, the better-way reader also looks for speed and memory gains there and gives each one as numbers measured
   before and after on the same workload and the same computer. A speed or memory number that an acceptance item states
   is held by that item's own check, not by this read. When a fix from round one waits for confirmation, the confirmer
-  sits in the same panel. Neither the wide read nor the better-way read ever runs again.
+  sits in the same panel. The plan declares that seat before the build, so the confirmer may answer for a fixed unit as
+  soon as that unit's accepted checks pass, and the units that wait for it are built on a confirmed fix. It answers once
+  for each fix, on that unit as it then stands, and its answers count in round two. Neither the wide read nor the
+  better-way read ever runs again.
 
   The confirmer is given only the findings whose fixes are due and the fixes made for them. For each finding it
   answers fixed or not fixed with PWIZ-126 evidence, or marks it not shown, and it raises nothing else; anything else
@@ -6618,6 +6621,7 @@ acceptance_criteria:
   - "A fix, a successor plan version, a rebuilt approach, a new name or a new build of the same feature keeps the feature's round count. No stand-in, fresh session or shortage of models adds a round."
   - "An accepted suggestion from the better-way reader becomes work of its own. A big suggestion reaches the user as a choice before the fixes and the final review. For an item that claims speed or memory, the reader looks for gains and gives before and after numbers for each gain on the same workload and computer. The item's own check still holds its target."
   - "The confirmer answers only on the findings whose fixes are due and their fixes, with fixed, not fixed or not shown, in the round after the fix: round two for fixes from round one, round three for fixes from round two. No read repeats."
+  - "A unit whose fix from round one passes its accepted checks is confirmed before a unit that waits for it starts, and that answer counts in round two: the feature still has at most three rounds, and no fix is confirmed twice."
   - "The model that did the wide read makes none of the fixes for its findings. The confirmer must show PWIZ-126 evidence for both fixed and not fixed. Fixed closes the finding, not fixed sends it back for a fix, and not shown closes nothing and starts no fix."
   - "In round three both verdict reviewers read the whole feature, including every fix made since round two, and settle every finding the confirmer marked not shown. The feature passes when neither has an open finding that matters and every finding due for confirmation is closed as fixed with evidence."
   - "The plan names the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each, and names no model; the models come from the one Default models list of SSYS-077, a blank role uses the model of the Checking finished work job of MS-109, which follows MS-109's own rule when it is blank too, and the wizard asks the user nothing about them. No role requires any particular model."

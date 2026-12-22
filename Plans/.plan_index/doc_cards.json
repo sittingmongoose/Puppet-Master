@@ -17129,7 +17129,7 @@
         "scripts/pm_request_carry_check.py",
         "scripts/pm_request_carry_examples.py"
       ],
-      "line_count": 2910,
+      "line_count": 2911,
       "path": "Plans/Plan_To_Node_Compilation.md",
       "plan_unit_count": 32,
       "plan_unit_ids": [
@@ -17197,7 +17197,7 @@
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "1d124061ba45bd5eacaf53e60c6f0fecc4c43064e548aa0a031ba50c7816691b",
+      "sha256": "32a8415c9736c103e7df8c242cffd0aa80420b1f82f8508d0bac7492d0aa558d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 32
@@ -17478,7 +17478,7 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6889,
+      "line_count": 6893,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 59,
       "plan_unit_ids": [
@@ -17575,7 +17575,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "bc658c6baaabddf2a3341985664575d4fb7ea7e8d1ad1e1712a15089ead23175",
+      "sha256": "bd1d61651ecd4cdd6b92013a80cf7ea11719e321c18761d60ca30b0d9db66cfa",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58,
@@ -25450,7 +25450,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-22T10:29:16Z",
+  "generated_at_utc": "2026-12-22T10:38:48Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
