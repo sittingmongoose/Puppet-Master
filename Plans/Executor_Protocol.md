@@ -6615,10 +6615,11 @@ owner_doc: Plans/Executor_Protocol.md
 canonical_text: >-
   Executor contributes the execution side of the Plans-to-Code Handoff Matrix. A complete WorkNode execution flow emits worknode_dispatch_receipt, source_control_preflight_receipt, safe_point_receipt, worknode_change_receipt, test_run_receipt, auditor_verification_receipt, repair_attempt_receipt when needed, merge_or_promotion_receipt when applicable, worknode_completion_receipt, and finalization evidence. Each transition records source artifact, destination artifact, owner, validator, receipt, retry route, rollback route, and user escalation condition. Worker claims are never enough to certify code complete.
   The receipt chain preserves source_artifact, destination_artifact, retry_route, rollback_route, all WorkNodes terminal, all automated tests passed or dispositioned, and artifact-backed handoff evidence before code completion is certified. The source-control chain must preserve the same repo_id, worktree_id, worktree_path, branch_ref, branch_head_state, baseline_commit_oid, head_commit_oid, safe_point_id, changed_files, conflict_refs, rollback_available, rollback_ref, and restore_command_or_action through preflight, safe point creation, mutation/change, optional promotion, finalization, and completion certification.
+  The attempt_receipt value of Plans/storage_value_registry.json is the one cross-surface receipt of an attempt. SP-043's key orchestrator.receipt.{run_id}.{attempt_id} finds it by run and attempt. A step that starts a workflow, that builds, publishes or starts an image, or that rolls out a workload writes its references into workflow_refs, docker_refs and kubernetes_refs of this receipt, and nowhere else. A workflow_refs entry holds two facts that are never worked out from each other: the attempt_id of the receipt is the attempt that started the workflow, and tested_revision_ref is the commit or diff the workflow ran on. A rerun has its own entry with its run_attempt.
   A run is certified complete only after every required verification, receipt, authority, and finalization gate clears. Unresolved validator failure, verifier unavailability, or an exhausted repair budget never yields certified complete; existing owner policy determines the disposition of the first two. An exhausted repair budget stops the run blocked with BlockedReasonCode budget_exhausted. When Settings planning.verification.repair-budget-exhaustion is ask_exception and the DL-081 route defined by EP-1120, GRS-1122 and HITL-1120 is installed and available for this run, the blocked stop requests approval from the project owner through that route. An approved completion uses completed_with_approved_verification_exception and records the approver and remaining risks. If the route is unavailable, the run stays blocked and issues no approval request. There is no degraded run state.
 gui_related: false
 gui_classification_reason: Execution receipts and certification handoffs are runtime/evidence contracts.
-depends_on: [EP-099, EP-100, EP-101, EP-102, PNC-014, SP-231]
+depends_on: [EP-099, EP-100, EP-101, EP-102, PNC-014, SP-231, SP-043]
 unblocks: [GRS-030, POA-048, RAP-029, CV-289]
 acceptance_criteria:
   - Every Executor handoff has artifact, owner, validator, receipt, retry, rollback, and escalation fields.
@@ -6627,6 +6628,7 @@ acceptance_criteria:
   - A run with unresolved validator failure, verifier unavailability, or exhausted repair budget cannot be certified complete.
   - An exhausted repair budget stops the run blocked with budget_exhausted. ask_exception adds an owner approval request only when the installed DL-081 route is available for this run. Any approved exception remains distinct from clean certification.
   - "A run finalizes only through the W-096 managed-path admission. Its source_control_finalization_receipt, or its merge_or_promotion_receipt, names the record in evidence_refs as pm.w096.admission/<record_id>, and the committed head equals the admitted or rebuilt commit. A finalization that carries a managed plan change is blocked, and a run without one completes."
+  - "A receipt with workflow_refs, docker_refs and kubernetes_refs passes the value schema of attempt_receipt, and a receipt without them passes as before. A workflow entry without tested_revision_ref is refused. Wrong: the schema refuses the references, or they stand in a second receipt."
   - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
@@ -6660,6 +6662,10 @@ preserved_exact_tokens:
   - "Plans-to-Code Handoff Matrix"
   - "artifact-backed handoff"
   - "worker says done is insufficient"
+  - "workflow_refs"
+  - "docker_refs"
+  - "kubernetes_refs"
+  - "tested_revision_ref"
   - "branch_head_state"
   - "baseline_commit_oid"
   - "head_commit_oid"

@@ -6258,7 +6258,8 @@
       "consumers": [
         "Runtime Artifacts panel",
         "Goal Runtime certification",
-        "audit evidence projector"
+        "audit evidence projector",
+        "run-to-repo lineage join (Plans/storage-plan.md#SP-3204)"
       ],
       "schema_version": "1.0.0",
       "encoding": "messagepack_canonical",
@@ -6288,7 +6289,10 @@
         "usage_event_ref",
         "worktree_id",
         "safe_point_id",
-        "unresolved_risks"
+        "unresolved_risks",
+        "workflow_refs",
+        "docker_refs",
+        "kubernetes_refs"
       ],
       "nullable_fields": [
         "provider_attempt_ref",
@@ -6297,10 +6301,10 @@
         "safe_point_id"
       ],
       "replay_behavior": "Replay joins attempt receipts by project/attempt/receipt and never treats receipt summaries as executable activation proof.",
-      "migration": "Older receipt aliases migrate into attempt_receipt with explicit schema_version, source refs, and redaction profile.",
+      "migration": "Older receipt aliases migrate into attempt_receipt with explicit schema_version, source refs, and redaction profile. orchestrator.receipt.{run_id}.{attempt_id} (Plans/storage-plan.md#SP-043) is a lookup name only: it finds the receipts whose run_id and attempt_id match and is never written.",
       "retention_compaction": "Retain canonical receipts and evidence refs; compact only derived summaries once source receipts remain reachable.",
       "redaction_no_secret_rule": "Receipt stores artifact/evidence refs and redacted summaries only, not raw provider output or credentials.",
-      "legacy_canonical_crosswalk_status": "Canonical cross-surface attempt receipt value.",
+      "legacy_canonical_crosswalk_status": "Canonical cross-surface attempt receipt value. It is the one cross-surface receipt of Plans/storage-plan.md#SP-043, whose key orchestrator.receipt.{run_id}.{attempt_id} finds it by run and attempt.",
       "value_schema": {
         "type": "object",
         "additionalProperties": false,
@@ -6445,10 +6449,88 @@
             "items": {
               "type": "string"
             }
+          },
+          "workflow_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "workflow_run_id",
+                "tested_revision_ref"
+              ],
+              "properties": {
+                "workflow_run_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "run_attempt": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "tested_revision_ref": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "docker_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "image_ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "build_result_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "publish_result_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "template_repo_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "container_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "kubernetes_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "workload_ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rollout_ref": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
           }
         }
       },
-      "compatibility_key_shapes": [],
+      "compatibility_key_shapes": [
+        "orchestrator.receipt.{run_id}.{attempt_id}"
+      ],
       "recovery_disposition": {
         "authority_class": "canonical_non_rebuildable",
         "strategy": "restore_from_mandatory_backup",
@@ -6461,12 +6543,19 @@
         "user_disclosure_required": true
       },
       "migration_disposition": {
-        "mode": "current_schema",
+        "mode": "compatibility_read_only",
         "canonical_write_key_only": true,
-        "compatibility_keys_read_only": false,
-        "ambiguity_policy": "not_applicable",
+        "compatibility_keys_read_only": true,
+        "ambiguity_policy": "fail_closed",
         "source_refs": [
-          "Plans/Executor_Protocol.md#EP-103"
+          "Plans/Executor_Protocol.md#EP-103",
+          "Plans/storage-plan.md#SP-043"
+        ],
+        "alias_dispositions": [
+          {
+            "key_shape": "orchestrator.receipt.{run_id}.{attempt_id}",
+            "disposition": "lookup_only"
+          }
         ]
       },
       "restore_disposition": {

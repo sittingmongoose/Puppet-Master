@@ -3704,32 +3704,38 @@ canonical_text: >-
   each attempt under it, from the worktree to the deployment. Each link names its own identity and its state. A row
   in History sums the attempts up in one line of words and numbers, such as 2 commits, PR 41, 1 image.
   The chain keeps run-to-workflow and workflow-to-diff together: an Actions run names the attempt that started it
-  and the commit or diff it ran on. It also shows the publish, runtime and template links and the Kubernetes rollout
+  and the commit or diff it ran on. These are two facts. When an attempt starts an older workflow again, the detail
+  names this attempt and the older commit, and a newer commit of the attempt does not read as tested. It also shows the publish, runtime and template links and the Kubernetes rollout
   in the order of the publish chain (CRAU-012).
   Each link has a button to the panel that owns it: Open in Source Control, Open in Actions & Pipelines, Open in
-  Docker Manager, or the Kubernetes or receipt view of OP-013. The panel opens on exactly this item.
+  Docker Manager, or the Kubernetes or receipt view of OP-013. The panel opens on exactly this item. The way back
+  works too: an item that names a run and an attempt has a button that opens that run at that attempt.
   A link that is unresolved stays in its place with the reason that SP-3204 names, and the chain then reads partial
   lineage. A category this attempt never tried reads not attempted. That is no gap and makes no chain partial.
   Nothing is left out silently and nothing is guessed.
   After a restart or a cleanup the chain is still there. A removed worktree says Removed with the date, and its
-  button opens the tombstone detail that storage keeps for it.
+  button opens the tombstone detail that storage keeps for it (SP-082). The button finds it by the worktree_id of
+  the link and never by its path.
   When Settings offers the row for derived artifact category visibility, what a person has hidden there is still
   counted, such as 3 hidden by your setting.
   Nothing here changes a repository, a pipeline or an image.
 gui_related: true
 gui_classification_reason: Describes what a person sees on a run and where the buttons lead.
 split_recommended: false
-depends_on: [FL-020, SP-3204, OP-012, OP-013, OP-015, OP-026, RGV-001, C-042, CRAU-012, RAP-024]
+depends_on: [FL-020, SP-3204, OP-012, OP-013, OP-015, OP-026, RGV-001, C-042, CRAU-012, RAP-024, SP-082]
 unblocks: []
 acceptance_criteria:
   - "Attempt 1 made one commit and failed, attempt 2 made two commits and PR 41: the detail shows one commit under attempt 1, two commits and PR 41 under attempt 2, and the row in History says 3 commits, PR 41. Wrong: three commits without a word about the attempt."
   - "PR 41 opens in Source Control on PR 41. Wrong: the panel opens on its last view."
-  - "An Actions run names the commit it ran on, and that commit is the one of the same attempt. Wrong: a workflow run without its diff."
+  - "PR 41 came from attempt 2: its button in Source Control opens this run at attempt 2. A PR that names no run has no such button. Wrong: the run opens at its last attempt, or there is no way back."
+  - "An Actions run names the attempt that started it and the commit it ran on. Wrong: a workflow run without its diff."
+  - "Attempt 2 makes a new commit and starts the workflow of attempt 1 again: the Actions run stands under attempt 2 and names the commit of attempt 1. Wrong: the new commit reads as tested."
   - "The run never tried to publish: publish reads not attempted and the chain is complete. Wrong: partial lineage."
   - "A push was tried and its result is not known: the link is unresolved with its reason and the chain reads partial lineage. Wrong: not attempted."
   - "The Run Graph shows the same chain for a node of this run, with the rollout in Kubernetes. Wrong: only History knows it."
   - "The receipt of a push names no run: no run claims that push. Wrong: the run with the nearest time gets it."
   - "The worktree was removed last week: the row still names it with Removed and the date, and its button opens the tombstone detail. Wrong: the whole chain is gone."
+  - "Another worktree uses the path of the removed one today: the button still opens the tombstone detail of the removed one. Wrong: it opens the other checkout."
   - "Without permission for the repository the link says no permission, and with the forge out of reach it says not reachable. Wrong: it looks as if there were no commit."
   - "As long as Settings has no row for hidden categories, all links are shown. Once it has one, a person who hides container artifacts reads 2 hidden by your setting. Wrong: the images are missing and nothing says so."
 validation_surfaces:
