@@ -2,9 +2,9 @@
 
 Source: `Plans/Automated_Testing_System.md`
 
-Source lines: L16634-L17019
+Source lines: L16634-L17082
 
-Source SHA256: `39378fdf548b9fe20940f5770715bd61e7bbf1eb79ecc60f5b4d5b3a8779d84a`
+Source SHA256: `60ea17e0b37fdc562a43261cc443b13db0c27eed4e993b7872beb5f2a547e20e`
 
 ---
 
@@ -394,3 +394,66 @@ owner_hints: [Plans/Automated_Testing_System.md, Plans/Planning_Wizard.md, Plans
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-2640, ContractName:Plans/Automated_Testing_System.md#ATS-002, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-007, ContractName:Plans/Automated_Testing_System.md#ATS-008, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/Planning_Wizard.md#PWIZ-122, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-134
+
+### ATS-407 - The basic checks every project gets with its first unit of work
+
+```yaml
+plan_unit_id: ATS-407
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Automated_Testing_System.md
+canonical_text: |-
+  Every project Puppet Master builds or changes gets seven basic checks with its first unit of work, before any unit that adds a feature. The user asks for nothing and picks no tool. This unit owns the seven. ATS-406 owns the practices that wait for a trigger.
+
+  Rules for all seven:
+  - Where they apply. To every project with program code, a single script included. A check that has no meaning in a language, such as types in a shell script, shows as not applicable with that reason. A language or a job without a usable tool shows as a named gap. Neither counts as passed.
+  - Tool. The tool that already does the job in the project stays, with its settings and its command. Only a missing job gets a tool, under ATS-007, with its version pinned. Which tool serves which language is a table the setup reads. No rule here depends on one language.
+  - Result. Each check reports through ATS-026 and ATS-027 with the commit it ran on, the tool and its version, what it found, and its time. The settings, excuses and old faults it is judged by come from the base commit, as Plans/Progression_Gates.md#PG-063 pair 3 says. A tool that is missing or crashed, and a check over its time, did not pass.
+  - Hold. A unit is complete only when every basic check it needs has passed on its final commit. Otherwise ATS-004 holds it.
+  - Switch. Each check is a testing capability family under ATS-008 with Auto, On and Off, for all projects or for one. Auto runs it as described here. Off keeps it from running. A check that is off is named "turned off" in the plan review, in the project's settings and in every feature's summary, and never shows as passed.
+  - What the user sees. One line in each feature's summary with how many checks ran, what failed and what is off. Details open on request. A failure names the check, the file with its line, and what to do.
+
+  1. Types. The language's own type check runs in its strict mode on new and changed code.
+  2. Lint. Rules that find real faults, such as an unawaited save, an unused result or code nothing calls. A name used from outside, such as a command or a published function, is listed once and is not a fault. A rule that is only taste stays off.
+  3. Format. One formatter with one setting. It changes the layout of files a unit touches and never reformats the rest of an existing project.
+  4. Import borders. A part of the project is reached only through its public entry, also when the import passes through another file. A package that is used but not declared, or declared but not used, fails. Where Plans/Planning_Wizard.md#PWIZ-118 gives the project walls, this check enforces those walls. A project with one part has only the package half.
+  5. Locked packages. Every package has an exact version in the lock file its own package manager writes. A fresh copy installs from that file alone and then needs no network for the other checks. A new package is named in the feature's summary.
+  6. Fast run and full run. The fast run holds the checks a change needs and takes up to 2 minutes. The full run holds all of them, builds from a fresh copy and takes up to 25 minutes. Work in progress uses the fast run. Completion needs the full run. The plan may set other times with its reason. A check left out of a fast run is not run, and the result says so.
+  7. Setup. The project's first unit of work adds the checks above. It is complete when the full run passes in a fresh copy, one fault planted for each check is refused by that check, and the project's own commands answer as before. Running it a second time changes nothing.
+
+  A new project has no old faults, so its first full run is clean. In an existing project the setup lists the faults it finds and repairs none on its own. PG-063 pair 9 says when a fault counts as old. The summary says how many are left. A project without tests gets one test that starts the real program or loads its public part.
+gui_related: true
+gui_classification_reason: Adds one line to the existing feature summary and seven families to the existing ATS-008 settings.
+depends_on: [DL-2640, ATS-002, ATS-004, ATS-007, ATS-008, ATS-026, ATS-027, PWIZ-118]
+unblocks: [PWIZ-134, PG-063]
+acceptance_criteria:
+  - "Start a new project in each supported language. Before its first feature unit, the full run passes in a fresh copy. Plant one fault for each check: a wrong type, an unawaited save, a misplaced indent, an import into another part's inner file, an undeclared package, and a changed version outside the lock file. Each run fails, names that check with the file and line, and no other check changes its answer."
+  - "Set up an existing project that has its own linter, its own test command and three old faults. Its linter, settings and commands are unchanged. The three faults are listed and the full run passes. A fourth fault of the same kind fails."
+  - "Run setup twice. The second run changes no file."
+  - "Turn format off for one project. Its plan review, settings and next summary show format as turned off and not as passed. A second project still runs it."
+  - "Set up a project of shell scripts. Types shows as not applicable with its reason, the checks that exist for the language run, and the summary counts neither as passed without a run."
+  - "Remove one tool, and let another run past its time. Neither check passes, and the unit stays open until both have run."
+  - "Cut the network after the packages are installed from the lock file. All other checks still give the same answers."
+validation_surfaces:
+  - "python3 scripts/pm-plan-index.py validate"
+risk_class: test_gap_escape
+reasoning_tier: high
+context_scope: worknode_test_binding
+implementation_surfaces: [Plans/Automated_Testing_System.md, Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
+node_compile_hint: {mode: worknode_test_binding_contract, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "Plans/Decision_Log.md#DL-2640"
+  - "/mnt/Cursor/share/t3-code/2026-12-15-quality-defaults/README.md, rows Q01, Q04, Q05, Q06, Q23, Q24 and Q26; SHA-256 71f54d2a51b36406f4cb59d5e800781c699b604aa7274125a9fa8889f6aa9f91"
+preserved_exact_tokens:
+  - "turned off"
+  - "not applicable"
+  - "not run"
+negative_constraints:
+  - "Do not replace a tool the project already uses for the same job."
+  - "Do not reformat or repair files of an existing project that no unit touches."
+  - "Do not count turned off, not applicable, not run or a named gap as passed."
+  - "Do not ask the user to choose a tool."
+owner_hints: [Plans/Automated_Testing_System.md, Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2640, ContractName:Plans/Automated_Testing_System.md#ATS-002, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-007, ContractName:Plans/Automated_Testing_System.md#ATS-008, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-134, ContractName:Plans/Progression_Gates.md#PG-063

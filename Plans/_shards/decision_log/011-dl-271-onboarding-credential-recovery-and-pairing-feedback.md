@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L28749-L65023
 
-Source SHA256: `34216b5d09164263b38df70ea8506b66b0267473d1a73044db1ffbfad7d4c499`
+Source SHA256: `5766b243fb08dd04771251b2e8c6371c6148fcde7aa9fb34a88da43599d9612f`
 
 ---
 
@@ -36245,16 +36245,16 @@ owner_doc: Plans/Decision_Log.md
 canonical_text: |-
   DL-2640 records what Jared asked on 2026-12-15 about 26 engineering practices: "This should also be a part of puppet master and users should have all these automatically. So a project built by puppet master starts with all this."
 
-  Seven of the 26 had no rule for user projects when this entry was written, and an eighth, breaking code on purpose, had only a narrow one. Plans/Automated_Testing_System.md#ATS-406 states all eight. Plans/Planning_Wizard.md#PWIZ-134 has the plan record which of them apply. Plans/Progression_Gates.md#PG-063 carries the thirteen pairs of cases the packet of that day sets for the gate, with the rules no other unit stated.
+  Seven of the 26 had no rule for user projects when this entry was written, and an eighth, breaking code on purpose, had only a narrow one. Plans/Automated_Testing_System.md#ATS-406 states all eight. Types, lint, format, import borders, locked packages, a fast and a full run, and their setup had rules for some projects only. Plans/Automated_Testing_System.md#ATS-407 gives them to every project with its first unit of work. Plans/Planning_Wizard.md#PWIZ-134 has the plan set up the basic checks first and record which of the eight apply. Plans/Progression_Gates.md#PG-063 carries the thirteen pairs of cases the packet of that day sets for the gate, with the rules no other unit stated.
 
-  "Automatically" means that the user picks no technique. Each practice starts by itself when its trigger is met. DL-2615's default for heavy practices stays: a formal proof, a run of wrong versions over a whole project and a release in steps wait until the user asks for them, and the plan names their cost first.
+  "Automatically" means that the user picks no technique. The basic checks start with the project. Each of the eight starts by itself when its trigger is met. DL-2615's default for heavy practices stays: a formal proof, a run of wrong versions over a whole project and a release in steps wait until the user asks for them, and the plan names their cost first.
 gui_related: false
 gui_classification_reason: Records a product decision about practices a plan carries; no screen changes by itself.
 split_recommended: false
 depends_on: [DL-2615, DL-2623]
-unblocks: [ATS-406, PWIZ-134, PG-063]
+unblocks: [ATS-406, ATS-407, PWIZ-134, PG-063]
 acceptance_criteria:
-  - "Plans/Automated_Testing_System.md#ATS-406, Plans/Planning_Wizard.md#PWIZ-134 and Plans/Progression_Gates.md#PG-063 exist and cite DL-2640."
+  - "Plans/Automated_Testing_System.md#ATS-406, Plans/Automated_Testing_System.md#ATS-407, Plans/Planning_Wizard.md#PWIZ-134 and Plans/Progression_Gates.md#PG-063 exist and cite DL-2640."
   - "DL-2640 rewrites no earlier Decision_Log entry, and the heavy practices of DL-2615 stay off by default."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -36282,4 +36282,4 @@ owner_hints:
   - Plans/Progression_Gates.md
 ```
 
-ContractRef: ContractName:Plans/Automated_Testing_System.md#ATS-406, ContractName:Plans/Planning_Wizard.md#PWIZ-134, ContractName:Plans/Progression_Gates.md#PG-063
+ContractRef: ContractName:Plans/Automated_Testing_System.md#ATS-406, ContractName:Plans/Automated_Testing_System.md#ATS-407, ContractName:Plans/Planning_Wizard.md#PWIZ-134, ContractName:Plans/Progression_Gates.md#PG-063
