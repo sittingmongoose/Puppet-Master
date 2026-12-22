@@ -2667,8 +2667,8 @@ canonical_text: >-
      function and check has one entry. So one request cannot say two things about one input.
   9. Every answer of the writer fits a listed hole, and no hole is left.
 
-  A part too large for one packet is split between acceptance items. The carried text of one packet stays under 60,000
-  characters.
+  A packet never gets a whole list of the plan, only the entries that name its own units or requirements. The carried
+  text of one packet stays under 60,000 characters. A part too large for that is split between acceptance items.
 
   Not held by a program: that a stated meaning is right, that no used term lacks a definition, and that two different
   fields agree. The session that accepts the checks reads for all three (PNC-043). Held by nothing before the builds
@@ -2702,6 +2702,7 @@ source_lineage:
   - "Blind test of 2026-12-22, jobs E1 and H1 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/blind2014/results/two-arms.json)"
   - "Thirteen judged drafts, 2026-12-08: most confirmed faults came from the packet a program made (/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/newformat/RESULT-sol.md)"
   - "One feature with 23 obligations in a plan of 13,434 words, measured 2026-12-22: 21 are checked through names outside their own sentence, one went to no assignment (pm-mail 1222095242-9dc6)"
+  - "Website run of 2026-12-22: eleven packets that each held the plan's whole lists of decisions, operations and data shapes had 85,661 to 158,349 characters (pm-mail 1222114405-0f60)"
   - "Eight judged pairs of writers, 2026-12-22: no file for the builder's own tests, the empty search value, a draft that contradicts itself (pm-mail 1222093242-d0e6)"
 preserved_exact_tokens:
   - "request_carry_check"
@@ -2723,7 +2724,7 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | `carried.passages` | The whole section of each of its PlanUnits and the whole paragraphs of the user's words behind its requirements, each with place and SHA-256; for each sentence of the user's words, its account | Program, from the pack (PWIZ-113) | `request_carry_check` | New plan version |
 | `carried.terms` | For each term used in an acceptance item, a done condition or a check: the source's own defining sentence | Program, from the sentences the plan marks as definitions (PWIZ-113) | `request_carry_check`; a used term nobody defined: the acceptor | New plan version |
 | `source_acceptance_unit_ids`, `acceptance_criteria` | The acceptance items it holds, all four parts unchanged | Program, from the PlanUnit's `acceptance_item_refs` (PDS-003) | `request_carry_check` | New plan version |
-| `carried.decisions` | Decisions already made that name its units or requirements, and each PlanUnit without an acceptance item that names one of its requirements (PDS-003), whole and in their own words | Program, from the pack | `request_carry_check` | New plan version |
+| `carried.decisions` | Decisions and contracts (PWIZ-110) that name its units or requirements, and each PlanUnit without an acceptance item that names one of its requirements (PDS-003), whole and in their own words | Program, from the pack | `request_carry_check` | New plan version |
 | `carried.input_meanings` | For each input at each way in (form, import, call, file): what an empty, a missing and a repeated value mean | Program, from the operation's contract (PWIZ-110); the writer where the contract is silent | A missing row: `request_carry_check`. A wrong one: the acceptor | The contract's rows: new plan version. The writer's: the acceptor |
 | `carried.must_call` | Existing code it must call: name, file, what it handles and what it leaves to the caller | Program: name and file, from the PlanUnit's `must_call` (PDS-003, PWIZ-130). Writer: what it handles, read from that file | `request_carry_check` finds the name in the file; after the build the must-call check of PG-062 | As PWIZ-130 says |
 | `carried.agreements` | What it shares with another request, or only with its own check: the exact name, data shape or order of events, the one request that owns it and those that use it, none when only the check does | Program, from interface bindings (PWIZ-110) and later units' must-call lists; the writer for what the plan leaves open, such as field names and element ids | Two sides that differ: `request_carry_check`. A shared name nobody listed: only the joined build | The plan's: new plan version. The writer's: the acceptor, in every request that names it at once |

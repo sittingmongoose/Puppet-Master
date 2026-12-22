@@ -1,26 +1,26 @@
 # Shard Index: Plans/Plan_To_Node_Compilation.md
 
-Generated: 2026-12-22T11:40:55Z
+Generated: 2026-12-22T11:54:53Z
 
-Source SHA256: `d2999369f6a03e1137ac0e46415cad4f4bf45700b2f642d179aff13a7853e29f`
+Source SHA256: `bc6c740e428018dc858cab0233e328dba93bb0a0918c07fcec3f3e63d3942529`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L3 `1dbdfeddaf41ebb1a28d9d6e83c5937cc703b8b31f506e03d68d053a4e005a2b`
-- [002 - 0. Scope](002-0.-scope.md) L5-L9 `940e51265949dc52e933b757455e1da238f87681d7e0f65b30f06cd9f3d78862`
-- [003 - 1. Boundary](003-1.-boundary.md) L11-L21 `bde311eca75dd6bc5170fc124d8196670c2317c1f7daf8a6d00f81f767700393`
-- [004 - 2. PlanUnits](004-2.-planunits.md) L23-L142 `7a7bbb55217c75dfc3215aca1bde907a4aa92a3cdfc21ab9806845c9a9a24649`
-- [005 - FABLE Residual Plan-To-Node Contract Cleanup Addendum - 2026-07-07](005-fable-residual-plan-to-node-contract-cleanup-addendum-2026-07-07.md) L144-L204 `97448754f7dd216ac594301989642e64bc1515f3acf2265017308ba492e8ec0f`
-- [006 - Implementation Readiness Gate Addendum - 2026-07-05](006-implementation-readiness-gate-addendum-2026-07-05.md) L206-L510 `f8e2a34956b90e805cbdac600f0798124707b910e42ae82c710cddca4a1a670c`
-- [007 - 4. Runtime Compiler Algorithm And Enablement](007-4.-runtime-compiler-algorithm-and-enablement.md) L512-L611 `796bfdf2804d235c7d427334782859c0aac1b0c1c359d91fbd57b082ce1bf455`
-- [008 - 5. Compilation Coverage](008-5.-compilation-coverage.md) L613-L632 `71a5e67c28b42e61d2c984b849baeecb885fcc3bfff94877437a9d72b67c903e`
-- [009 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](009-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L634-L1056 `df79ef07b738cbc3f0206e53a077c03cc99d51184a0bab7f6ed778f859099a6a`
-- [010 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](010-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L1059-L1463 `19d59d02bc980147370ecf539c176fc52364105dd038582617b69f24763841cf`
-- [011 - Ledger Compile Addendum - pldg-20260622-001-fff](011-ledger-compile-addendum-pldg-20260622-001-fff.md) L1465-L1508 `d6b36382b91e3034b847c283769d47a28aa94f26f66d6882532d2882b5817ee6`
-- [012 - Compile receipt timing and original dispatch evidence - 2026-09-13](012-compile-receipt-timing-and-original-dispatch-evidence-2026-09-13.md) L1511-L1710 `7470d149cae65ae09c893b11d828e9a3ee62dfd009d09c76483d0d00d4abf5b9`
-- [013 - PERF-001 Named Plan join consumer (2026-09-27)](013-perf-001-named-plan-join-consumer-2026-09-27.md) L1712-L1786 `7160717759ebdf6a1b9f5b96ee6cebf544b5d9516ac25aa972ccc0cf9fe66b99`
-- [014 - Command payload definitions (DL-333, 2026-11-05)](014-command-payload-definitions-dl-333-2026-11-05.md) L1788-L2195 `6414b520828724b7078af08f4f60f278bb02ce495562bcca0c840a92ca925347`
-- [015 - Rule fixtures at WorkNode request creation (DL-512, 2026-11-25)](015-rule-fixtures-at-worknode-request-creation-dl-512-2026-11-25.md) L2197-L2913 `6559c20b1ea5badccb353177b1758215e4c51522beb836ba10a088cac3774ca4`
-- [016 - Addendum — Managed planning paths at H-016 finalization (2026-12-02)](016-addendum-managed-planning-paths-at-h-016-finalization-2026-12-02.md) L2915-L2919 `f1c1b824035561350757c68879f5ca087a6331e73ae0e08d082db3d970414308`
+- [001 - Preamble](001-preamble.md) L1-L3 `e68363226f8d36d1300c6d2dc1cd0d9fae69e719f23b15bcfd56a7c7b80705a2`
+- [002 - 0. Scope](002-0.-scope.md) L5-L9 `4f75dbf092657b39b15c9723c15b0104145e4f82d821c80609d13d4c21cfe396`
+- [003 - 1. Boundary](003-1.-boundary.md) L11-L21 `cfb04bed3781ff302d00bdec96412de81f3722e121f40fcaae78e6d4b072d5dc`
+- [004 - 2. PlanUnits](004-2.-planunits.md) L23-L142 `c60bda86c7ba9c34d96e971e987edf5fbe0f6fb2b82c097f650d2ed1c14da229`
+- [005 - FABLE Residual Plan-To-Node Contract Cleanup Addendum - 2026-07-07](005-fable-residual-plan-to-node-contract-cleanup-addendum-2026-07-07.md) L144-L204 `2055ab837c1fdde17042063d21c6d33afcf539dbb4402a21c4d19df6c7145067`
+- [006 - Implementation Readiness Gate Addendum - 2026-07-05](006-implementation-readiness-gate-addendum-2026-07-05.md) L206-L510 `2c432c2e37830fb04ce81b3d17fdca9ff948ae65b4dd827c2faf3fa626c96da0`
+- [007 - 4. Runtime Compiler Algorithm And Enablement](007-4.-runtime-compiler-algorithm-and-enablement.md) L512-L611 `ad06d7c330ecbd141cb6fe1ba2c5c304a6ae5d31ffdb1ad3884673a3d86ae593`
+- [008 - 5. Compilation Coverage](008-5.-compilation-coverage.md) L613-L632 `5f7e5242d95e3cba32625669deaccf1ae4efd8f4d947db1f95c7dfe7ba32e5d7`
+- [009 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](009-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L634-L1056 `79b91bbd2257c5358c6fcb553ad5b161b7b3659d3b9760b42befa86e4217d736`
+- [010 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](010-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L1059-L1463 `655f6013478ef2bfdab88e583d0bbe03daadd99874eb24414b26b8504a811379`
+- [011 - Ledger Compile Addendum - pldg-20260622-001-fff](011-ledger-compile-addendum-pldg-20260622-001-fff.md) L1465-L1508 `8a7f30911642346eee437c0b23d9969d35d0fd4994e6bf3654a6ec7729718b92`
+- [012 - Compile receipt timing and original dispatch evidence - 2026-09-13](012-compile-receipt-timing-and-original-dispatch-evidence-2026-09-13.md) L1511-L1710 `9e0a51f90e94b9fe0ae2207ffaad9a1e6d79b710e91b037d4c02fef12de63f2b`
+- [013 - PERF-001 Named Plan join consumer (2026-09-27)](013-perf-001-named-plan-join-consumer-2026-09-27.md) L1712-L1786 `9376c91f78d03b1b0687f99f59288e86e334068bd4f82a2a7f9a3145271d733f`
+- [014 - Command payload definitions (DL-333, 2026-11-05)](014-command-payload-definitions-dl-333-2026-11-05.md) L1788-L2195 `97dd0b8be5226eac1226c1430a354e162038080b2241598f0c2885f9f92a1a97`
+- [015 - Rule fixtures at WorkNode request creation (DL-512, 2026-11-25)](015-rule-fixtures-at-worknode-request-creation-dl-512-2026-11-25.md) L2197-L2914 `e3227267c83f49f2289c4b0611c0940a56ac529e06315243e44dce7dc77c3b3c`
+- [016 - Addendum — Managed planning paths at H-016 finalization (2026-12-02)](016-addendum-managed-planning-paths-at-h-016-finalization-2026-12-02.md) L2916-L2920 `1818f323e5a0307f40546f724a2eef3900cb38f161c945d74b9a1b19db901737`

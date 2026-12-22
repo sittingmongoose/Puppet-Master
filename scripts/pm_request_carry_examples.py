@@ -395,7 +395,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     (
         "decision_with_the_words_of_another_text",
         [(1, ("decisions", 0, "place"), place_of("PLAN-members", IMPORT_SECTION))],
-        {"WR-2": ["decision_not_carried: DEC-1"]},
+        {"WR-2": ["decision_not_carried: DEC-1", "decision_of_another_request: DEC-1"]},
     ),
     ("empty_search_unstated", [(0, ("input_meanings", 1, "empty"), "")], {"WR-1": ["hole_input_without_meaning: command member find / --phone"]}),
     (
@@ -560,7 +560,10 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         "plan_unit_names_no_requirement",
         [(("plan_units", 1, "requirement_refs"), [])],
         [],
-        {"WR-2": ["account_names_nothing: S4"], "workgraph": ["plan_unit_without_requirement_refs: PU-2"]},
+        {
+            "WR-2": ["decision_of_another_request: DEC-1", "account_names_nothing: S4"],
+            "workgraph": ["plan_unit_without_requirement_refs: PU-2"],
+        },
     ),
     (
         "two_plan_units_hold_one_item",
@@ -569,6 +572,7 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         {"WR-1": ["item_not_named: AI-3"], "workgraph": ["item_in_2_plan_units: AI-3"]},
     ),
     ("contract_without_items_carried", [NO_DECISIONS, phone_contract()], [], {}),
+    ("decision_that_names_another_unit_only", [(("decisions", 0, "names"), ["REQ-2"])], [], {"WR-1": ["decision_of_another_request: DEC-1"]}),
     ("exclusion_that_names_another_unit", [(("exclusions", 0, "names"), ["REQ-2"])], [(0, ("not_built_here",), [])], {}),
     ("exclusion_that_names_this_unit", [(("exclusions", 0, "names"), ["REQ-1"])], [(0, ("not_built_here",), [])], {"WR-1": ["exclusion_left_out: S5"]}),
     ("contract_without_items_left_out", [NO_DECISIONS, phone_contract()], [(1, ("decisions",), [])], {"WR-2": ["decision_not_carried: PU-3"]}),

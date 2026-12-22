@@ -149,8 +149,14 @@ def missing_passages(request: Record, pack: Record) -> list[str]:
     ]
     binding = [(entry["decision_ref"], entry["place"]) for entry in pack["decisions"] if named_by(request, pack) & set(entry["names"])]
     binding += [(unit["plan_unit_id"], unit["section"]) for unit in binding_units(request, pack)]
-    printed = [*passages, *(entry["place"] for entry in request["carried"]["decisions"])]
-    return findings + [f"decision_not_carried: {name}" for name, place in binding if not any(covers(text, place) for text in printed)]
+    decisions = request["carried"]["decisions"]
+    printed = [*passages, *(entry["place"] for entry in decisions)]
+    findings += [f"decision_not_carried: {name}" for name, place in binding if not any(covers(text, place) for text in printed)]
+    return findings + [
+        f"decision_of_another_request: {entry['decision_ref']}"
+        for entry in decisions
+        if not any(covers(entry["place"], place) for _, place in binding)
+    ]
 
 
 def items_for(sentence: Record, request: Record, pack: Record) -> set[str]:
