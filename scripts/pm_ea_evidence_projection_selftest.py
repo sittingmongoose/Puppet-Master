@@ -4,6 +4,7 @@ import copy
 import importlib.util
 import json
 import unittest
+from argparse import Namespace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -201,6 +202,21 @@ class MovedAssessmentTests(unittest.TestCase):
             self.project(self.row, moved_by=None)
         with self.assertRaisesRegex(WRITER.Gap, 'only with the decision'):
             self.project(self.citing(self.current))
+
+    def test_move_needs_one_decision_number(self):
+        for reference in ('', 'DL-', 'DL-x', 'Plans/Decision_Log.md', 'Plans/Decision_Log.md#DL-2627', 'DL-2627 ', 'DL-2627\n', 'the owner'):
+            for row in (self.row, self.citing(self.current)):
+                with self.subTest(reference=reference, cites=WRITER.cited_assessment(row)[0]):
+                    with self.assertRaisesRegex(WRITER.Gap, 'approval.denied'):
+                        self.project(row, moved_by=reference)
+
+    def test_follow_refuses_a_record_without_a_decision_number(self):
+        for reference in ('', 'Plans/Decision_Log.md#', 'Plans/Decision_Log.md'):
+            record = {'decision_ref': reference, 'depth_assessment': {'path': self.current}}
+            with (self.subTest(reference=reference),
+                  patch.object(WRITER, 'merge2_dispositions', return_value=[(0, 'mirror', self.row, record)]),
+                  self.assertRaisesRegex(WRITER.Gap, 'approval.denied')):
+                WRITER.follow_moved_assessments(Namespace(report_dir=self.folder, check=True, out=None))
 
     def test_move_keeps_every_guard(self):
         with self.assertRaisesRegex(WRITER.Gap, 'cannot change a disposition'):
