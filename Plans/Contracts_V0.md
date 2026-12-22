@@ -17033,7 +17033,7 @@ owner_hints:
   - Plans/Contracts_V0.md
 ```
 
-### CV-172 - Route Reuse And Extra Args Prohibition
+### CV-172 - Route Reuse
 
 ```yaml
 plan_unit_id: CV-172
@@ -17043,14 +17043,13 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Route reuse is allowed only when open_disposition permits reuse and the
   destination still reveals the requested object, scope, and inspector target;
-  OpenFile reuse is one-tab-per-path-per-group, and producers may not add a
-  generic extra-args bag to bypass validation. Amended 2026-10-09 (DL-180): one
+  OpenFile reuse is one-tab-per-path-per-group. Amended 2026-10-09 (DL-180): one
   id is one tab in the whole workspace, so OpenFile reuse is one tab per path:
   an open of an open path reveals it where it is (CV-360), and the multi-group
   disposition is retired.
 gui_related: false
-gui_classification_reason: This unit defines route reuse and field validation constraints.
-split_recommended: true
+gui_classification_reason: This unit defines route reuse constraints.
+split_recommended: false
 depends_on: [CV-168, CV-169, CV-170]
 unblocks: []
 acceptance_criteria:
@@ -17058,13 +17057,12 @@ acceptance_criteria:
   - "The existing destination must still reveal the requested object, scope, and inspector target."
   - "OpenFile reuse is one tab per path in the whole workspace; an open of an open path reveals its tab where it is."
   - "No producer emits the retired multi-group disposition."
-  - "Route producers do not add generic extra-args bags to bypass field validation."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
-risk_class: route_extra_args_validation_bypass
+risk_class: route_reuse_wrong_destination
 reasoning_tier: high
-context_scope: route_reuse_extra_args_prohibition
+context_scope: route_reuse
 implementation_surfaces:
   - Plans/Contracts_V0.md
   - Plans/FileManager.md
@@ -17079,11 +17077,48 @@ preserved_exact_tokens:
   - "`reuse_existing`"
   - "`multi-group`"
   - "`open_disposition`"
+negative_constraints: []
+stale_retired_dispositions:
+  - "Amended 2026-10-09 (DL-180): one-tab-per-path-per-group and the multi-group disposition retire; one id is one tab in the whole workspace."
+owner_hints:
+  - Plans/Contracts_V0.md
+```
+
+### CV-3203 - Route Extra Args Prohibition
+
+```yaml
+plan_unit_id: CV-3203
+unit_type: constraint
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: >-
+  Producers may not add a generic extra-args bag to bypass validation.
+gui_related: false
+gui_classification_reason: This unit defines a field validation constraint.
+split_recommended: false
+depends_on: [CV-168, CV-169, CV-170]
+unblocks: []
+acceptance_criteria:
+  - "Route producers do not add generic extra-args bags to bypass field validation."
+validation_surfaces:
+  - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
+  - python3 scripts/pm-plan-index.py validate
+risk_class: route_extra_args_validation_bypass
+reasoning_tier: high
+context_scope: route_extra_args_prohibition
+implementation_surfaces:
+  - Plans/Contracts_V0.md
+  - Plans/FileManager.md
+  - Plans/UI_Command_Catalog.md
+node_compile_hint:
+  mode: route_extra_args_validation_constraint
+  create_worknodes: false
+source_lineage:
+  - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Contracts_V0-S0060
+preserved_exact_tokens:
   - "generic extra-args bag"
 negative_constraints:
   - "Route producers must not add a generic extra-args bag to bypass field validation."
-stale_retired_dispositions:
-  - "Amended 2026-10-09 (DL-180): one-tab-per-path-per-group and the multi-group disposition retire; one id is one tab in the whole workspace."
 owner_hints:
   - Plans/Contracts_V0.md
 ```
@@ -22686,6 +22721,7 @@ depends_on:
 - CV-276
 - CV-277
 - CV-278
+- CV-3203
 unblocks: []
 acceptance_criteria:
 - Contracts_V0-S0001 remains available for exact-text audit as source-token-bank material.
@@ -26853,7 +26889,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: Exact object, filter, focus, return, provider-binding, snapshot, and endpoint identity controls every affected visible deep link and reverse-navigation flow.
 split_recommended: false
-depends_on: [CV-054, CV-163, CV-164, CV-166, CV-168, CV-169, CV-170, CV-172, FGI-012, BRS-014, BRS-016, RAS-015, SCS-013, SRV-013]
+depends_on: [CV-054, CV-163, CV-164, CV-166, CV-168, CV-169, CV-170, FGI-012, BRS-014, BRS-016, RAS-015, SCS-013, SRV-013, CV-3203]
 unblocks: [C-052]
 acceptance_criteria:
   - "New route producers emit resolver_scope; legacy omission normalizes only to project with a non-null project_id. project_id is required-present and null only for server, application, bootstrap, or global resolution."
