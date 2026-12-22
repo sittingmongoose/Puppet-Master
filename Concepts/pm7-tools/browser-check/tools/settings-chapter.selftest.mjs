@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -566,7 +566,7 @@ const modeSpread = (img, rect) => {
 		const rect = { top: box.y, bottom: box.y + box.height, height: box.height, left: box.x, width: box.width, right: box.x + box.width };
 		const generalBox = { ...box, y: box.y - 38 };
 		const sc = { id: 'settings-document', scrollTop: 0, scrollHeight: 2800, clientHeight: 912,
-			getBoundingClientRect: () => rect, querySelectorAll: () => [] };
+			getBoundingClientRect: () => rect, querySelectorAll: () => [], addEventListener: () => {} };
 		const terminal = { getBoundingClientRect: () => ({ top: box.y + 500, bottom: box.y + 600, height: 100 }), querySelector: () => ({}) };
 		const last = { closest: () => ({ getBoundingClientRect: () => rect }), dataset: { workspaceMounted: 'false' } };
 		const root = {
@@ -900,7 +900,10 @@ const modeSpread = (img, rect) => {
 	assert.ok(note.indexOf('if ((!step && !edge)') < note.indexOf('O55FS_EDGE_TEXT') && note.indexOf('O55FS_EDGE_TEXT') < note.indexOf('o55fsInteractive()'), 'the key test, then the text field, then the style read');
 	// never laid out: a section content-visibility skipped since it was drawn and has not laid out once (nor shown, FO-245)
 	assert.match(code, /if \(e\.skipped\) \{ o55fsSkipped\.add\(s\); if \(!o55fsLaid\.has\(s\)\) o55fsUnseen\.add\(s\); \}\n  else \{ o55fsSkipped\.delete\(s\); o55fsLaid\.add\(s\); o55fsUnseen\.delete\(s\); \}/, 'a section joins the never-laid-out set when skipped before any layout, and leaves it at its first layout');
-	assert.match(code, /for \(const s of now\) \{\n      s\.style\.contentVisibility = 'visible';\n      if \(o55fsSkipped\.delete\(s\)\) \{ o55fsLaid\.add\(s\); o55fsUnseen\.delete\(s\); \}\n      shown\.push\(s\);\n    \}/, 'a skipped section shown before its frame (FO-245) is laid out');
+	assert.match(code, /function o55fsShowNow\(s\) \{\n  s\.style\.contentVisibility = 'visible';\n  if \(o55fsSkipped\.delete\(s\)\) \{ o55fsLaid\.add\(s\); o55fsUnseen\.delete\(s\); \}\n\}/, 'a skipped section shown before its frame (FO-245) is laid out');
+	assert.deepEqual([(code.match(/contentVisibility = 'visible'/g) || []).length, (code.match(/o55fsShowNow/g) || []).length], [1, 3], 'and every show goes through that one place: the in-view pass and a planned jump (C2)');
+	assert.match(code, /    now\.forEach\(o55fsShowNow\);\n    shown\.push\(\.\.\.now\);\n/, 'the in-view pass hands every section it shows back to content-visibility');
+	assert.match(code, /  shows\.forEach\(o55fsShowNow\);\n  o55fsShowFor\(shows\);\n/, 'and so does a planned jump');
 	assert.match(code, /const o55fsUnlaid = sc => \{\n  for \(const s of o55fsUnseen\) \{\n    if \(!s\.isConnected\) \{ o55fsUnseen\.delete\(s\); continue; \}\n    if \(sc\.contains\(s\) && !s\.closest\('details:not\(\[open\]\)'\)\) return true;/, 'only a connected section of the document outside a closed disclosure counts');
 	assert.match(note, /const k = o55fsEdge = \{ at: performance\.now\(\), end: e\.key === 'End', top: sc\.scrollTop \};/, 'the note keeps the time, the edge and the position at the key');
 	assert.match(note, /const watch = \(\) => \{ if \(o55fsEdge !== k\) return; const s = root\.querySelector\('#settings-document'\); if \(s\) o55fsEdgeScroll\(s\); if \(o55fsEdge === k\) requestAnimationFrame\(watch\); \};\n  requestAnimationFrame\(watch\);\n\}$/, 'the note is read in each frame\'s rAF while it lives, from the key\'s next frame');
@@ -938,13 +941,14 @@ const modeSpread = (img, rect) => {
 	assert.match(code, /function o55fsFillAndShowInView\(sc\) \{\n  for \(let round = 0; round < 4; round\+\+\) \{\n    const filled = o55fsFillNear\(sc, 0, true\), shown = o55fsShowNear\(sc\);\n    if \(!filled && !shown\) return;\n  \}\n\}/, 'fill and show repeat together: a section the show lays out can pull a pending list into the view (FO-265)');
 	{
 		const fill = fn('o55fsFill'), near = fn('o55fsFillNear'), rests = fn('o55fsFillRestsInView');
-		assert.match(fill, /const part = take != null && nodes\.filter\(n => n\.nodeType === 1\)\.length > take;\n  if \(part\) \{ p\.rest = \{ list, nodes \}; list\.replaceChildren\(\.\.\.o55fsTake\(nodes, take\)\); list\.removeAttribute\(O55FS_ATTR\); \}/, 'a jump\'s fill puts in only the rows down to the view\'s foot when the list has more, keeps the rest in page order on the pending entry and keeps the list\'s estimated height (FO-265 (ii))');
-		assert.match(fill, /if \(rest && rest\.list\.isConnected && sec && sec\.contains\(rest\.list\)\) \{\n    if \(take != null\) return false;\n    o55fs\.pending\.delete\(id\);\n    rest\.list\.append\(\.\.\.rest\.nodes\.splice\(0\)\);/, 'any later fill of that section appends the rest in order, so the list ends as the full fill draws it; another jump\'s fill leaves it');
+		assert.match(fill, /const count = nodes\.filter\(n => n\.nodeType === 1\)\.length, span = typeof take === 'number' \? \{ from: 0, to: take \} : take \|\| \{ from: 0, to: count \};\n  const from = Math\.min\(span\.from, count\), whole = span\.to >= count;\n  const head = from \? \{ spacer: o55fsSpacer\(from\), nodes: o55fsTake\(nodes, from\) \} : null;\n  const shown = whole \? nodes\.splice\(0\) : o55fsTake\(nodes, span\.to - from\);\n  if \(head \|\| !whole\) p\.rest = \{ list, nodes, head \}; else o55fs\.pending\.delete\(id\);\n  list\.replaceChildren\(\.\.\.\(head \? \[head\.spacer\] : \[\]\), \.\.\.shown\);\n  list\.removeAttribute\(O55FS_ATTR\);\n  if \(whole\) o55fsOwnHeight\(list\);/, 'a jump\'s fill puts in only the rows down to the view\'s foot when the list has more (a number takes rows from the first; a planned jump also leaves out the rows above the view, behind one spacer), keeps both ends in page order on the pending entry, and keeps the list\'s estimated height until its last row is in (FO-265 (ii), C2)');
+		assert.match(fill, /if \(rest && rest\.list\.isConnected && sec && sec\.contains\(rest\.list\)\) \{\n    if \(take != null\) return false;\n    o55fs\.pending\.delete\(id\);\n    const head = rest\.head;\n    if \(head && head\.spacer\.isConnected\) head\.spacer\.replaceWith\(\.\.\.head\.nodes\); else if \(head\) rest\.list\.prepend\(\.\.\.head\.nodes\);\n    rest\.list\.append\(\.\.\.rest\.nodes\.splice\(0\)\);\n    o55fsOwnHeight\(rest\.list\);/, 'any later fill of that section puts the rows above back in the spacer\'s place and appends the rest in order, so the list ends as the full fill draws it; another jump\'s fill leaves it');
 		assert.match(fill, /p\.rest = null;\n  const list = sec && sec\.querySelector/, 'a rest whose list a redraw replaced is dropped and the new shell is filled in full');
 		assert.match(near, /if \(!p \|\| \(part && p\.rest\) \|\| sec\.closest\('details:not\(\[open\]\)'\)\) continue;/, 'only the jump\'s fill skips a part-filled section; every other fill completes it');
 		assert.match(near, /near\.push\(\[sec\.dataset\.sectionId, part && box\.bottom > view\.bottom \? Math\.ceil\(\(view\.bottom - box\.top\) \/ o55fsRowH\(\)\) \+ 1 : null\]\);/, 'the jump cuts only a section that runs past the view\'s foot, at its estimated rows to the foot plus one');
 		assert.match(near, /return part \? filled \+ o55fsFillRestsInView\(sc\) : filled;/, 'then tops the cut lists up until each reaches the view\'s foot');
-		assert.match(rests, /const last = r\.list\.lastElementChild, edge = last \? last\.getBoundingClientRect\(\)\.bottom : r\.list\.getBoundingClientRect\(\)\.top;\n      if \(edge < bottom\) short\.push/, 'a cut list short of the view\'s foot (its rows taller than the estimate) gets more rows before the frame');
+		assert.match(rests, /if \(o55fsHeadInView\(r, view\)\) \{ heads\.push\(id\); continue; \}\n      const edge = o55fsHasRows\(r\.nodes\) \? o55fsRowsEnd\(r\) : Infinity;\n      if \(edge < view\.bottom\) short\.push/, 'a cut list short of the view\'s foot (its rows taller than the estimate) gets more rows before the frame, and a list whose spacer is in the view gets all of them, whoever made the jump');
+		assert.match(code, /const o55fsRowsEnd = r => \{ const last = r\.list\.lastElementChild; return last \? last\.getBoundingClientRect\(\)\.bottom : r\.list\.getBoundingClientRect\(\)\.top; \};/, 'short is judged by where its last row ends');
 		assert.match(code, /if \(o55fs\.pending\.has\(section\.id\) && workspace\.id === o55fs\.ws\) \{\n    if \(!o55fs\.pending\.get\(section\.id\)\.rest\) return o55fsShell\(section, workspace, index\);\n    o55fs\.pending\.delete\(section\.id\);\n  \}/, 'a redraw draws a part-filled section in full, never as an empty shell over rows on screen');
 		assert.match(code, /const parted = \[\.\.\.o55fs\.pending\.keys\(\)\]\.find\(id => o55fs\.pending\.get\(id\)\.rest\);/, 'the idle slices complete a part-filled section first, so a cut list never waits on a list marker it no longer has');
 	}
@@ -1588,4 +1592,101 @@ const modeSpread = (img, rect) => {
 	assert.equal(verdict(blind).ok, false, 'no painted frame sampled after the jump frame is not a pass');
 	assert.equal(jumpStillWorst(view(0), [view(-3), view(-102), view(5)]).at, 1, 'the worst painted frame is the one reported');
 	console.log('PASS FO-265 jump still: every painted frame after the jump frame is judged, not only the samples at 150 ms and after settling');
+}
+{
+	const X = (name, ts, dur, args = {}, tid = 1) => ({ ph: 'X', pid: 1, tid, name, ts, dur, args });
+	const ev = (type, ts, dur) => X('EventDispatch', ts, dur, { data: { type } });
+	const ult = (ts, dur, n, tid = 1) => X('UpdateLayoutTree', ts, dur, { elementCount: n }, tid);
+	const fn = (ts, dur, line) => X('FunctionCall', ts, dur, { data: { functionName: '', lineNumber: line } });
+	const paint = X('Paint', 41000, 500);
+	const base = [ev('wheel', 0, 500), ev('scroll', 10000, 20000), fn(10100, 19000, 7), ult(10200, 800, 90)];
+	const one = jumpRecalcs([...base, ult(31000, 9000, 700), paint]);
+	assert.equal(one.scroll.recalcs, 1, 'the read pass is the scroll event\'s one recalculation');
+	assert.equal(one.recalcs.length, 2, 'and the frame\'s own step is the second');
+	assert.equal(one.forced, 1, 'only the read pass was asked for by script');
+	const pre = { wheel: true, pendingAtWheel: true, handler: 18, built: 24, above: 1, inView: 21, below: 2, aboveIds: { 'editor-terminal-look': 1 } };
+	const v = (c, d = pre) => jumpRecalcVerdict(c, d, 'basic-dark normal');
+	assert.deepEqual(v(one).map((r) => r.ok), [true, true], 'one read pass and the frame\'s own step, one row above the view: passes');
+	const loop = jumpRecalcs([...base, ult(12000, 3000, 1235), ult(16000, 500, 18), ult(31000, 900, 8), paint]);
+	assert.equal(v(loop)[0].ok, false, 'three recalculations inside the scroll event fail');
+	assert.match(v(loop)[0].detail, /3 in the scroll event, 4 from it to the paint/);
+	const later = jumpRecalcs([...base, fn(31000, 3000, 9), ult(31100, 2000, 700), fn(35000, 2000, 11), ult(35100, 1000, 80), ult(38000, 500, 5), paint]);
+	assert.equal(later.scroll.recalcs, 1, 'recalculations in later callbacks are outside the scroll event');
+	assert.equal(v(later)[0].ok, false, 'four up to the paint fail even when the scroll event recalculated once');
+	assert.match(v(later)[0].detail, /forced by FunctionCall@9 at 21\.1 ms/, 'and each names the script that asked for it');
+	const after = jumpRecalcs([...base, ult(31000, 900, 700), paint, ult(50000, 900, 70), ult(52000, 900, 70), ult(54000, 900, 70)]);
+	assert.equal(v(after)[0].ok, true, 'recalculations after the jump frame\'s paint belong to later frames');
+	const other = jumpRecalcs([...base, ult(31000, 900, 700), paint, ult(12000, 500, 5, 2), ult(13000, 500, 5, 2)]);
+	assert.equal(other.recalcs.length, 2, 'another thread\'s recalculations are not the page\'s');
+	assert.equal(v(jumpRecalcs([...base, ult(31000, 900, 700)]))[0].ok, false, 'a trace without the jump frame\'s paint is not a pass');
+	assert.equal(v(jumpRecalcs([ev('wheel', 0, 500)]))[0].ok, false, 'a wheel with no scroll event after it is not a pass');
+	assert.equal(jumpRecalcs([ev('scroll', 10, 5)]), null, 'no wheel in the trace: nothing to judge');
+	assert.equal(v(one, { ...pre, pendingAtWheel: false })[0].ok, false, 'a jump onto rows already filled tests nothing');
+	const tall = { ...pre, built: 55, above: 38, inView: 17, below: 0, aboveIds: { 'editor-terminal-look': 38 } };
+	assert.equal(v(one, tall)[1].ok, false, '38 rows built above the view fail');
+	assert.match(v(one, tall)[1].detail, /38 above the view \(editor-terminal-look 38\)/);
+	assert.equal(v(one, { ...pre, built: 0, above: 0 })[1].ok, false, 'a jump that built no rows did not fill');
+	console.log('PASS FO-265 C2 jump recalculations: the scroll event and the jump frame up to its paint are counted from the trace, and rows built above the view are counted');
+}
+{
+	const code = readFileSync(new URL('../../../onboarding/opus-5.5/src/settings/kit.d/46-first-screen.js', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+	const cut = (from, to = '\n}\n') => { const a = code.indexOf(from); assert.ok(a >= 0, `found: ${from}`); return code.slice(a, code.indexOf(to, a) + to.length); };
+	const src = [cut('const o55fsRows = ', '\n'), cut('const o55fsRowH = ', '\n'), cut('const o55fsHasRows = ', '\n'), cut('const o55fsHeadInView = ', '\n'), cut('const o55fsRowsEnd = ', '\n'), cut('const o55fsInView = ', '\n'), cut('const o55fsOpen = ', '\n'),
+		cut('function o55fsUnjudged('), cut('const o55fsHiddenBlocks = ', '\n'), cut('const O55FS_ROW_FLOOR = ', '\n'), cut('function o55fsJumpPlan('), cut('function o55fsJumpFill('), cut('function o55fsJumpMissed('),
+		'return { plan: o55fsJumpPlan, fill: o55fsJumpFill, missed: o55fsJumpMissed };'].join('\n');
+	const VIEW = { top: 100, bottom: 1000 }, HEAD = 40, ROW = 70;
+	const make = (specs, scroll) => {
+		const log = [], skipped = new Set(), laid = new Set(), fresh = new Set(), pending = new Map();
+		const box = (top, height) => ({ top: top - scroll, bottom: top - scroll + height, height });
+		const read = (name, rect) => { log.push(`read ${name}`); return rect; };
+		const write = (name) => { log.push(`write ${name}`); };
+		let y = VIEW.top;
+		const secs = specs.map((spec) => {
+			const top = y, rows = spec.rows, height = HEAD + rows * ROW;
+			y += height;
+			const list = { getBoundingClientRect: () => read(`${spec.id} list`, box(top + HEAD, rows * ROW)), closest: () => null, isConnected: true };
+			const sec = { dataset: { sectionId: spec.id }, isConnected: true, style: {}, closest: () => null, querySelector: () => list, querySelectorAll: () => spec.pending && !spec.rest ? [list] : [], getBoundingClientRect: () => read(spec.id, box(top, height)) };
+			if (spec.rest) {
+				const at = top + HEAD + spec.rest.from * ROW, end = at + spec.rest.shown * ROW, left = rows - spec.rest.from - spec.rest.shown;
+				list.lastElementChild = { getBoundingClientRect: () => read(`${spec.id} last row`, box(end - ROW, ROW)) };
+				spec.entry = { list, nodes: Array.from({ length: left }, () => ({ nodeType: 1 })), head: spec.rest.from ? { spacer: { isConnected: true, getBoundingClientRect: () => read(`${spec.id} spacer`, box(top + HEAD, spec.rest.from * ROW)) }, nodes: [] } : null };
+			}
+			if (spec.pending || spec.rest) pending.set(spec.id, { section: { settings: Array(rows).fill(0) }, rest: spec.entry || null });
+			if (spec.skipped) skipped.add(sec);
+			return sec;
+		});
+		const sc = { contains: () => true, getBoundingClientRect: () => read('view', { ...VIEW, height: 900 }), querySelectorAll: (sel) => sel === '[data-section-id]' ? secs : [] };
+		const api = new Function('O55FS_ATTR', 'hostIsNarrow', 'o55fs', 'o55fsSkipped', 'o55fsLaid', 'o55fsFresh', 'o55fsFill', 'o55fsAddRows', 'o55fsShowNow', 'o55fsShowFor', 'o55fsRevealBlocks', src)(
+			'data-o55-fill', () => false, { pending }, skipped, laid, fresh,
+			(id, span) => write(`fill ${id} ${span ? `${span.from}-${span.to}` : 'all'}`), (id, r, n) => write(`add ${id} ${n}`), (s) => write(`show ${s.dataset.sectionId}`), () => {}, () => {});
+		return { sc, log, ...api };
+	};
+	const run = (specs, scroll) => { const m = make(specs, scroll); m.fill(m.sc); const first = m.log.findIndex((l) => l.startsWith('write')); return { ...m, reads: m.log.slice(0, first < 0 ? undefined : first), writes: m.log.filter((l) => l.startsWith('write')).map((l) => l.slice(6)), late: first < 0 ? [] : m.log.slice(first).filter((l) => l.startsWith('read')) }; };
+	const long = [{ id: 'a', rows: 10 }, { id: 'b', rows: 60, pending: true }, { id: 'c', rows: 12, pending: true }, { id: 'd', rows: 40, pending: true, skipped: true }];
+	const listTop = HEAD + 10 * ROW + HEAD, from = (r) => Number(r.writes.find((w) => w.startsWith('fill b')).match(/ (\d+)-/)[1]);
+	for (const into of [0, 69, 70, 139, 140, 1500, 2000, 3300, 4199]) {
+		const r = run(long, listTop + into);
+		assert.deepEqual(r.late, [], `${into} px into a long list: the jump reads nothing after its first write`);
+		const above = into - from(r) * ROW;
+		assert.ok(above >= 0 && above <= 2 * ROW, `${into} px into it: the rows start at the view's top or at most two above it (${above} px)`);
+		const to = Number(r.writes.find((w) => w.startsWith('fill b')).match(/-(\d+)$/)[1]);
+		assert.ok(to >= 60 || (to - from(r)) * ROW * 0.6 >= 900 + above, `${into} px into it: the rows reach the view's foot even if each is 0.6 of its estimate (${from(r)}-${to})`);
+	}
+	const top = run(long, 0);
+	assert.deepEqual([top.writes.filter((w) => w.startsWith('fill b'))[0]?.split(' ')[2].split('-')[0], top.late], ['0', []], 'a list whose first row is in the view is filled from it');
+	assert.equal(run(long, listTop + 1500).writes.some((w) => /^(fill|show) d/.test(w)), false, 'a far skipped section is neither filled nor shown');
+	const near = run(long, listTop + 60 * ROW);
+	assert.deepEqual([near.writes.some((w) => w === 'fill d 0-' + near.writes.find((x) => x.startsWith('fill d')).split('-')[1]), near.writes.includes('show d'), near.late], [true, true, []], 'a skipped pending section under a short list is filled and shown in the same pass');
+	const cutBelow = [{ id: 'a', rows: 10 }, { id: 'b', rows: 60, rest: { from: 20, shown: 22 } }];
+	assert.deepEqual(run(cutBelow, listTop + 32 * ROW).writes.map((w) => w.split(' ').slice(0, 2).join(' ')), ['add b'], 'a list an earlier jump cut short of the new foot gets more rows, and keeps its spacer');
+	assert.deepEqual(run(cutBelow, listTop + 10 * ROW).writes, ['fill b all'], 'a landing on that list\'s spacer gets all its rows');
+	assert.deepEqual(run(cutBelow, listTop + 25 * ROW).writes, [], 'and none where its rows already pass the foot');
+	const missed = (specs, scroll) => { const m = make(specs, scroll); return m.missed(m.sc); };
+	const whole = [{ id: 'a', rows: 10 }, { id: 'b', rows: 60, rest: { from: 20, shown: 40 } }];
+	assert.deepEqual([missed(cutBelow, listTop + 21 * ROW), missed(cutBelow, listTop + 32 * ROW), missed(cutBelow, listTop + 10 * ROW), missed(whole, listTop + 55 * ROW), missed(long, listTop), missed([{ id: 'a', rows: 40, skipped: true }], 0), missed([{ id: 'a', rows: 40 }], 0)],
+		[false, true, true, false, true, true, false], 'the check at the jump frame\'s layout finds rows short of the foot, a spacer, an empty list and a skipped section in the view, and nothing else: not a spacer above it, nor a list whose last row is in');
+	const scroll = code.slice(code.indexOf("root.addEventListener('scroll', e => {")), planned = scroll.slice(scroll.indexOf('if (own && o55fsHoldAfterLayout(own)) {'), scroll.indexOf('if (own || jumped) {'));
+	assert.match(planned, /^if \(own && o55fsHoldAfterLayout\(own\)\) \{\n    o55fsScrollTops\.set\(sc, sc\.scrollTop\);\n    o55fsJumpFill\(sc\);\n    o55fsFillNearAfterFrame\(sc, own\);\n    return;\n  \}\n  $/, 'only a jump the page owns is planned, and the scroll position is read before its writes; every other jump keeps the in-view passes');
+	assert.match(code, /if \(!current\?\.consumed \|\| current\.sc !== target \|\| target !== root\.querySelector\('#settings-document'\)\) return;\n    if \(o55fsJumpMissed\(target\)\) \{ o55fsFillAndShowInView\(target\); o55fsRevealInView\(target\); \}\n    o55fsScrollTops\.set\(target, target\.scrollTop\);\n    o55fsHoldWheelJump\(current\);/, 'at the jump frame\'s layout an owned jump\'s view is checked, any miss is mended, and only then is the reading line held');
+	console.log('PASS FO-265 C2 jump plan: a jump the page owns makes every read before its first write, builds at most two rows above the view and enough to its foot, and is checked at its own layout before the hold');
 }
