@@ -77,6 +77,7 @@ AUDIT = "Plans/.audits/event-authority-2026-08-12"
 FROZEN = AUDIT + "/independent-validator/pm_event_authority_independent_validator.py"
 LEDGER = AUDIT + "/individual-disposition/LEDGER.jsonl"
 LEDGER_ROWS = AUDIT + "/individual-disposition/rows"
+S6_SUMMARY = "reports/event-authority-20261124/s6-ledger/SUMMARY.json"
 OUTCOMES = AUDIT + "/recount/OUTCOMES.json"
 RECOUNT_LIST = "reports/event-authority-20261104/census-recount-20261104/NEW-LIST.json"
 RECOUNT_RECEIPT = "reports/event-authority-20261104/census-recount-20261104/RECEIPT.json"
@@ -959,7 +960,22 @@ def ledger_cell(cell: dict, event_type: str | None = None) -> dict:
     return {"status": "PASS", "citation": "; ".join(spans), "note": cell.get("finding") or ""}
 
 
-def project_disposition(row: dict, assessment: dict, assessment_path: str, digest: str) -> dict:
+ASSESSMENT_PIN = re.compile(r"(reports/[^\s()]+\.json) \(sha256 ([0-9a-f]{64})\)")
+
+
+def admission_record(event_type: str) -> dict:
+    return load(f"{RECORD_DIR}/{event_type}.json")
+
+
+def cited_assessment(row: dict) -> tuple[str, str]:
+    pins = ASSESSMENT_PIN.findall(row["disposition_rationale"])
+    if len(pins) != 1:
+        raise Gap("disposition must have exactly one current assessment pin: " + row["event_type"])
+    return pins[0]
+
+
+def project_disposition(row: dict, assessment: dict, assessment_path: str, digest: str,
+                        moved_by: str | None = None) -> dict:
     """Refresh an existing registration's projection, preserving its append checkpoints."""
     event_type = row["event_type"]
     subjects = assessment.get("rows", [])
@@ -972,11 +988,18 @@ def project_disposition(row: dict, assessment: dict, assessment_path: str, diges
         raise Gap("evidence maintenance cannot change a disposition: " + event_type)
     result = copy.deepcopy(row)
     result["evidence"] = {field: ledger_cell(cells[field], event_type) for field in row["evidence"]}
-    pattern = re.escape(assessment_path) + r" \(sha256 ([0-9a-f]{64})\)"
-    rationale, count = re.subn(pattern, lambda _: assessment_path + " (sha256 " + digest + ")",
-                               row["disposition_rationale"])
-    if count != 1:
-        raise Gap("disposition must have exactly one current assessment pin: " + event_type)
+    old_path, old_digest = cited_assessment(row)
+    if (old_path != assessment_path) != (moved_by is not None):
+        raise Gap("disposition may change its assessment only with the decision that moved it: " + event_type)
+    rationale = ASSESSMENT_PIN.sub(lambda _: assessment_path + " (sha256 " + digest + ")", row["disposition_rationale"])
+    if moved_by:
+        result["disposition_rationale"] = rationale + (
+            f" Evidence maintenance ({moved_by}): this row follows the assessment its admission record names. "
+            "No new admission or verdict change.")
+        result["quality_notes"] = row["quality_notes"] + [
+            f"{moved_by} moved this family's assessment to {assessment_path}. The predecessor {old_path}, "
+            f"sha256 {old_digest}, stays in the tree unchanged."]
+        return result
     note = (" Evidence maintenance 2026-11-19 (MERGE2-FIX2): current assessment digest and locators "
             "are projected by the writer; original one-family append checkpoints remain in the "
             "DL-077 record and immutable Git history. No new admission or verdict change.")
@@ -1010,25 +1033,79 @@ def disposition_problems(row: dict, assessment_path: str) -> list[str]:
     return problems
 
 
-def refresh_dispositions(args) -> int:
-    """Reproject existing CPU rows and mirrors; --check makes no changes."""
-    folder = args.report_dir.rstrip("/")
-    names = {item["event_type"] for item in load(folder + "/readiness-list.json")["ready"]}
-    lines = read_raw(LEDGER).splitlines(keepends=True)
-    updates = []
-    errors = []
+def merge2_dispositions(folder: str, lines: list[str]):
+    names = {item["event_type"] for item in load(folder.rstrip("/") + "/readiness-list.json")["ready"]}
     for index, line in enumerate(lines):
-        if not line.strip():
-            continue
-        row = json.loads(line)
+        row = json.loads(line) if line.strip() else {}
         event_type = row.get("event_type")
         if event_type not in names:
             continue
-        path = folder + "/depth/" + event_type + ".json"
         mirror = f"{LEDGER_ROWS}/ROW_{event_type}.json"
-        before_mirror = load(mirror)
-        if before_mirror != row:
+        if load(mirror) != row:
             raise Gap("disposition mirror disagrees before maintenance: " + event_type)
+        yield index, mirror, row, admission_record(event_type)
+
+
+def ledger_text(lines: list[str], updates: list[tuple[int, str, dict]]) -> str:
+    changed = {index: json.dumps(row, ensure_ascii=False) + "\n" for index, _, row in updates}
+    return "".join(changed.get(index, line) for index, line in enumerate(lines))
+
+
+def write_dispositions(lines: list[str], updates: list[tuple[int, str, dict]]) -> None:
+    for _, mirror, row in updates:
+        write_text(mirror, json.dumps(row, indent=2, ensure_ascii=False) + "\n")
+    write_text(LEDGER, ledger_text(lines, updates))
+
+
+def summary_with_ledger_pin(before: str, after: str) -> str:
+    summary = json.loads(read_raw(S6_SUMMARY))
+    pins = [entry for entry in summary["authority_inputs"] if entry["path"] == LEDGER]
+    if [entry["sha256"] for entry in pins] != [before]:
+        raise Gap("the s6 summary does not pin the disposition ledger as it stands")
+    pins[0]["sha256"] = after
+    return json.dumps(summary, indent=2, ensure_ascii=False) + "\n"
+
+
+def report_result(args, result: dict) -> int:
+    if args.out:
+        Path(args.out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(result))
+    return int(result["status"] == "fail")
+
+
+def follow_moved_assessments(args) -> int:
+    lines = read_raw(LEDGER).splitlines(keepends=True)
+    updates, moved, errors = [], [], []
+    for index, mirror, row, record in merge2_dispositions(args.report_dir, lines):
+        event_type, path = row["event_type"], record["depth_assessment"]["path"]
+        old_path, _ = cited_assessment(row)
+        if old_path == path:
+            continue
+        projected = project_disposition(row, load(path), path, sha256_file(REPO / path),
+                                        moved_by=record["decision_ref"].split("#")[-1])
+        moved.append({"line": index + 1, "event_type": event_type, "from": old_path, "to": path})
+        problems = disposition_problems(projected, path)
+        if args.check:
+            problems.append("disposition_cites_a_former_assessment")
+        if problems:
+            errors.append({"event_type": event_type, "problems": problems})
+        updates.append((index, mirror, projected))
+    if updates and not args.check and not errors:
+        summary = summary_with_ledger_pin(sha256_file(REPO / LEDGER),
+                                          sha256_bytes(ledger_text(lines, updates).encode("utf-8")))
+        write_dispositions(lines, updates)
+        write_text(S6_SUMMARY, summary)
+    return report_result(args, {"status": "fail" if errors else "pass", "moved": moved, "errors": errors,
+                                "check_only": args.check})
+
+
+def refresh_dispositions(args) -> int:
+    """Reproject existing CPU rows and mirrors; --check makes no changes."""
+    lines = read_raw(LEDGER).splitlines(keepends=True)
+    updates = []
+    errors = []
+    for index, mirror, row, record in merge2_dispositions(args.report_dir, lines):
+        event_type, path = row["event_type"], record["depth_assessment"]["path"]
         assessment = load(path)
         projected = project_disposition(row, assessment, path, sha256_file(REPO / path))
         problems = disposition_problems(row if args.check else projected, path)
@@ -1042,36 +1119,17 @@ def refresh_dispositions(args) -> int:
     result = {"status": "fail" if errors else "pass", "checked": len(updates), "errors": errors,
               "check_only": args.check, "original_registry_checkpoints_preserved": True}
     if not args.check and not errors:
-        for index, mirror, row in updates:
-            # Canonicalize only the refreshed rows/mirrors to LF. Untouched
-            # ledger lines retain their original bytes and historical editions.
-            lines[index] = json.dumps(row, ensure_ascii=False) + "\n"
-            write_text(mirror, json.dumps(row, indent=2, ensure_ascii=False) + "\n")
-        write_text(LEDGER, "".join(lines))
-    if args.out:
-        Path(args.out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(result))
-    return int(bool(errors))
+        write_dispositions(lines, updates)
+    return report_result(args, result)
 
 
 def refresh_retention_locators(args) -> int:
-    folder = args.report_dir.rstrip("/")
-    names = {item["event_type"] for item in load(folder + "/readiness-list.json")["ready"]}
     lines = read_raw(LEDGER).splitlines(keepends=True)
     updates, errors = [], []
     checked = 0
-    for index, line in enumerate(lines):
-        if not line.strip():
-            continue
-        row = json.loads(line)
-        event_type = row.get("event_type")
-        if event_type not in names:
-            continue
+    for index, mirror, row, record in merge2_dispositions(args.report_dir, lines):
         checked += 1
-        path = folder + "/depth/" + event_type + ".json"
-        mirror = f"{LEDGER_ROWS}/ROW_{event_type}.json"
-        if load(mirror) != row:
-            raise Gap("disposition mirror disagrees before maintenance: " + event_type)
+        event_type, path = row["event_type"], record["depth_assessment"]["path"]
         cells = load(path)["rows"][0]["cells"]
         projected = copy.deepcopy(row)
         projected["evidence"]["retention"] = ledger_cell(cells["retention"], event_type)
@@ -1091,14 +1149,8 @@ def refresh_retention_locators(args) -> int:
     result = {"status": "fail" if errors else "pass", "checked": checked, "changed": len(updates),
               "errors": errors, "check_only": args.check, "original_registry_checkpoints_preserved": True}
     if not args.check and not errors:
-        for index, mirror, row in updates:
-            lines[index] = json.dumps(row, ensure_ascii=False) + "\n"
-            write_text(mirror, json.dumps(row, indent=2, ensure_ascii=False) + "\n")
-        write_text(LEDGER, "".join(lines))
-    if args.out:
-        Path(args.out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(result))
-    return int(bool(errors))
+        write_dispositions(lines, updates)
+    return report_result(args, result)
 
 
 def apply_family(fam: dict, dl: str, args, state: dict) -> list[str]:
@@ -1497,6 +1549,12 @@ def main(argv=None) -> int:
     d.add_argument("--check", action="store_true")
     d.add_argument("--out", default="")
     d.set_defaults(func=refresh_dispositions)
+    f = sub.add_parser("follow-moved-assessments",
+                       help="let each CPU disposition cite the assessment its admission record names")
+    f.add_argument("--report-dir", default="reports/event-authority-20261116/admission-merge-2")
+    f.add_argument("--check", action="store_true")
+    f.add_argument("--out", default="")
+    f.set_defaults(func=follow_moved_assessments)
     r = sub.add_parser("refresh-retention-locators", help="project refreshed retention locators into the CPU dispositions")
     r.add_argument("--report-dir", default="reports/event-authority-20261116/admission-merge-2")
     r.add_argument("--check", action="store_true")

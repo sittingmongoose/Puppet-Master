@@ -1,5 +1,6 @@
 """Real Markdown subject controls for the admission evidence writer (T265)."""
 
+import copy
 import importlib.util
 import json
 import unittest
@@ -152,6 +153,70 @@ class MarkdownSubjectTests(unittest.TestCase):
         stopped, = citations('revisions', 'goal_run.stopped', criterion)
         self.assert_own_subject(stopped, 'goal_run.stopped', criterion)
         self.assert_wrong_subject(stopped, 'goal_run.blocked', criterion)
+
+
+class MovedAssessmentTests(unittest.TestCase):
+    event = 'approval.denied'
+    folder = 'reports/event-authority-20261116/admission-merge-2'
+    former = f'{folder}/depth/{event}.json'
+    current = f'{folder}/revisions/{event}.json'
+    former_sha, current_sha = 'a' * 64, 'b' * 64
+
+    def setUp(self):
+        self.assessment = WRITER.load(self.current)
+        self.row = self.citing(self.former)
+
+    def citing(self, path):
+        old_cell = {'status': 'PASS', 'citation': 'Plans/former.md:1', 'note': 'former'}
+        return {
+            'event_type': self.event, 'bucket': 'kept', 'disposition': 'KEEP_REGISTERED',
+            'disposition_rationale': f'Owner text. Assessment {path} (sha256 {self.former_sha}); tail.',
+            'evidence': {field: dict(old_cell) for field in WRITER.EVIDENCE_FIELDS},
+            'owner_veto': 'kept', 'quality_notes': ['kept'], 'cohort_pins': {'kept': True},
+        }
+
+    def project(self, row, moved_by='DL-2627', path=None):
+        return WRITER.project_disposition(row, self.assessment, path or self.current, self.current_sha, moved_by)
+
+    def test_row_follows_its_moved_assessment_and_nothing_else_changes(self):
+        before = copy.deepcopy(self.row)
+        result = self.project(self.row)
+        self.assertEqual(self.row, before)
+        self.assertEqual(list(result), list(before))
+        self.assertEqual({key for key in before if result[key] != before[key]},
+                         {'disposition_rationale', 'evidence', 'quality_notes'})
+        self.assertEqual(WRITER.cited_assessment(result), (self.current, self.current_sha))
+        self.assertTrue(result['disposition_rationale'].startswith(
+            f'Owner text. Assessment {self.current} (sha256 {self.current_sha}); tail. Evidence maintenance (DL-2627)'))
+        self.assertNotIn('MERGE2-FIX2', result['disposition_rationale'])
+        cells = self.assessment['rows'][0]['cells']
+        self.assertEqual(result['evidence'], {field: WRITER.ledger_cell(cells[field], self.event)
+                                              for field in WRITER.EVIDENCE_FIELDS})
+        self.assertEqual(result['quality_notes'][:-1], ['kept'])
+        for part in ('DL-2627', self.former, self.former_sha):
+            self.assertIn(part, result['quality_notes'][-1])
+
+    def test_move_and_decision_need_each_other(self):
+        with self.assertRaisesRegex(WRITER.Gap, 'only with the decision'):
+            self.project(self.row, moved_by=None)
+        with self.assertRaisesRegex(WRITER.Gap, 'only with the decision'):
+            self.project(self.citing(self.current))
+
+    def test_move_keeps_every_guard(self):
+        with self.assertRaisesRegex(WRITER.Gap, 'cannot change a disposition'):
+            self.project(dict(self.row, disposition='KEEP_QUARANTINED'))
+        second = self.row['disposition_rationale'] + f' Also {self.current} (sha256 {self.current_sha}).'
+        with self.assertRaisesRegex(WRITER.Gap, 'exactly one current assessment pin'):
+            self.project(dict(self.row, disposition_rationale=second))
+        self.assessment['rows'][0]['cells']['producer']['status'] = 'PARTIAL'
+        with self.assertRaisesRegex(WRITER.Gap, 'not twelve PASS cells'):
+            self.project(self.row)
+
+    def test_unmoved_row_refreshes_its_digest_without_a_new_note(self):
+        result = self.project(self.citing(self.current), moved_by=None)
+        self.assertEqual(WRITER.cited_assessment(result), (self.current, self.current_sha))
+        self.assertEqual(result['quality_notes'], ['kept'])
+        self.assertIn('MERGE2-FIX2', result['disposition_rationale'])
 
 
 if __name__ == '__main__':
