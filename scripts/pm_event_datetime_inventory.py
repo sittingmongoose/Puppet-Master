@@ -504,9 +504,6 @@ def ignored_audit_files(root, files):
 
 
 def _unique_object(pairs):
-    result = dict(pairs)
-    if len(result) == len(pairs):
-        return result
     result = {}
     for key, value in pairs:
         if key in result:

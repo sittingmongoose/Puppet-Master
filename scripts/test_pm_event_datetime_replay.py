@@ -424,6 +424,17 @@ class SharedWork(unittest.TestCase):
         self.assertFalse(answer["all_refused"])
         self.assertEqual(_exact_answer(self.answer(document, root)[0]), _exact_answer(intact))
 
+    def test_an_object_reader_that_stops_early_loses_members_of_an_ordinary_object(self):
+        name, key = "pm_event_datetime_inventory", "data:walk_domain:datetime_inventory:_unique_object:walk_first pairs#1"
+        sources = replay._sources()
+        text, file = sources[name]
+        point, = (point for point in replay.mutation_points(text, name) if point["key"] == key)
+        ordinary = '{"a": 1, "b": 2}'
+        self.assertEqual(inventory.decoded_documents(ordinary), [("json", {"a": 1, "b": 2})])
+        with replay.installed(name, replay.point_code(text, file, point), sources):
+            import pm_event_datetime_inventory as changed
+            self.assertEqual(changed.decoded_documents(ordinary), [("json", {"a": 1})])
+
     def test_one_validation_reads_the_resources_of_each_document_once(self):
         path, bank = "Plans/bank.json", {"a": self.source({}), "b": {"$id": self.other, "type": "string"}}
         bank["a"]["$defs"] = {name: {"title": name, "properties": {"observed_at_utc": {"$ref": self.other}}}
