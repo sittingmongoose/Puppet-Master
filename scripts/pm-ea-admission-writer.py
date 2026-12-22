@@ -961,6 +961,7 @@ def ledger_cell(cell: dict, event_type: str | None = None) -> dict:
 
 
 ASSESSMENT_PIN = re.compile(r"(reports/[^\s()]+\.json) \(sha256 ([0-9a-f]{64})\)")
+DECISION_ID = re.compile(r"DL-[0-9]+")
 
 
 def admission_record(event_type: str) -> dict:
@@ -989,10 +990,11 @@ def project_disposition(row: dict, assessment: dict, assessment_path: str, diges
     result = copy.deepcopy(row)
     result["evidence"] = {field: ledger_cell(cells[field], event_type) for field in row["evidence"]}
     old_path, old_digest = cited_assessment(row)
-    if (old_path != assessment_path) != (moved_by is not None):
-        raise Gap("disposition may change its assessment only with the decision that moved it: " + event_type)
+    moves = old_path != assessment_path
+    if moves != (moved_by is not None) or (moves and not DECISION_ID.fullmatch(moved_by)):
+        raise Gap("disposition may change its assessment only with the decision (DL-<number>) that moved it: " + event_type)
     rationale = ASSESSMENT_PIN.sub(lambda _: assessment_path + " (sha256 " + digest + ")", row["disposition_rationale"])
-    if moved_by:
+    if moves:
         result["disposition_rationale"] = rationale + (
             f" Evidence maintenance ({moved_by}): this row follows the assessment its admission record names. "
             "No new admission or verdict change.")
