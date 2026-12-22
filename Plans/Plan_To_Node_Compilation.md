@@ -2860,10 +2860,10 @@ canonical_text: >-
   The builder packet is the task capsule of PP-082 for one WorkNode. A program makes it from the request (PNC-042). It
   prints each carried text in full under its field, and the words behind each id it names. A later amendment stands
   directly under the text it amends, and a sentence that another request builds is marked "not built here" where it
-  stands. Then come the writer's answers marked as such, the build rules of the unit and the checks of PG-062 its
-  change has to pass. Words the user or the plan has taken back are printed apart, with what replaced them. Nobody
-  writes or edits a packet by hand, and the same request always gives the same packet. InstructionLoad (PP-082)
-  records the packet's SHA-256 and its size for the attempt.
+  stands. Then come the writer's answers, marked as such and as giving way to the source, the build rules of the unit
+  and the checks of PG-062 its change has to pass. Words the user or the plan has taken back are printed apart, with
+  what replaced them. Nobody writes or edits a packet by hand, and the same request always gives the same packet.
+  InstructionLoad (PP-082) records the packet's SHA-256 and its size for the attempt.
 
   A builder gets the packet and the project at its base commit. It reads the files of read_set first and may open any
   other file of the project; the run records what it opened. It does not get the plan, the request itself, the packets of
@@ -2886,6 +2886,11 @@ canonical_text: >-
   default: the builder builds neither, not even the one it takes to be right. When nothing else is left, it reports
   blocked and names the builder_request. That stop is no failed attempt. It uses up no retry, and the attempt after
   the answer counts under prerequisite_resume_count (EP-083).
+
+  For two such places the packet gives the builder these words: "If a check, a file list or a sentence contradicts
+  another, so that no program can satisfy both, build nothing on that point, no exception either. Quote both places,
+  say which reading you would take and what it costs if it is wrong, and end your turn with that question. Build the
+  rest. Two rules for different cases are no contradiction."
 
   The acceptor (PNC-043) says yes to another file only when an acceptance item cannot be met within the listed files.
   More work is no reason. When another request may change the same file at the same time, either that request makes the
@@ -2913,10 +2918,12 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - "Program order lanes2022/UNIT.md, 2026-12-22, point 3 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/lanes2022/UNIT.md)"
   - "Website rehearsal, gaps G-07, G-31 and G-35 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/website2016/gaps.json)"
+  - "Sixteen small builds with the words above, 2026-12-22: all eight orders with a contradiction ended in the question, and the eight without one were built whole and nobody asked (pm-mail 1222124225-f34d)"
   - "Test builds of 2026-12-22: two builders saw a wrong check, said so and built the error in (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/lanes2022/READERS-3.md)"
 preserved_exact_tokens:
   - "builder packet"
   - "builder_request"
+  - "Two rules for different cases are no contradiction."
 negative_constraints:
   - Do not show a builder the source of a check for its own open items.
   - Do not let a builder change a file outside its list before the acceptor's yes.
