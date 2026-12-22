@@ -1701,6 +1701,7 @@ acceptance_criteria:
 - "Worktree allocation follows the lane and effective-scope provider policy."
 - "Contamination, dirty state, conflict state, blocked recovery or a lineage mismatch disqualifies reuse of that worktree."
 - "worktree.deleted is emitted only after the grace-period and file-lock checks pass, so cleanup waits for both."
+- "worktree.created is recorded only after the allocation owns its branch and its folder exists, and before a node starts work there (CV-615). Repeating the same request returns the original allocation and makes no second worktree. A failed allocation records no worktree.created."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1736,6 +1737,8 @@ stale_retired_dispositions: []
 owner_hints:
 - Plans/WorktreeGitImprovement.md
 ```
+
+ContractRef: ContractName:Plans/Contracts_V0.md#CV-615, ContractName:Plans/Contracts_V0.md#CV-616
 
 ### W-016 - Runtime Lineage And Legacy State Migration
 
@@ -5257,6 +5260,7 @@ acceptance_criteria:
 - "For a testing-tool configuration write, the bounded write has a receipt and the written result is revalidated. In a separate run where that write fails after changing a file, its FileSafe/source-control safe point supports rolling back that change."
 - "An admitted Git local_reconcile_only operation carries push_targets=[] and reports publish_performed=false, with fork publication requiring separate admission to cmd.source_control.remote.publish. If the writer lease changes after preview and before dispatch, the stale reconciliation is refused before the fork workspace changes."
 - "Selecting a Project in the Planning Wizard does not implicitly allocate implementation worktrees or create execution safe points. Those operations belong to Executor provisioning after Plan Compile."
+- "An authorized baseline commit in a new repository leaves managed plan files out under W-096, compared with the empty tree. The files stay on disk and the ordinary project files are committed."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -5336,6 +5340,8 @@ owner_hints:
 - Plans/Executor_Protocol.md
 - Plans/Automated_Testing_System.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ## Ledger Compile Addendum - pldg-20260622-001-fff
 
@@ -5820,6 +5826,7 @@ acceptance_criteria:
   - Failed integration preserves the patch/result outside the worktree and records exact reason/evidence without claiming success.
   - Retry uses a new idempotent integration attempt with fresh target, permission, approval, and FileSafe observations.
   - No WorkNodes, NodeSeeds, executable queues, runtime resources, implementation files, or governance-seal artifacts are created by this PlanUnit.
+  - "Integration through cmd.git.worktree.merge passes the W-096 managed-path admission before the target ref moves. A child result that carries a managed plan change stays preserved outside the worktree and is blocked with the two W-096 choices. A child result without one integrates."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - Future integration conflict, stale-target, permission-drift, crash, and patch-survival fixtures.
@@ -5837,6 +5844,8 @@ negative_constraints:
   - Do not use cmd.chat.worktree.merge unless a real Assistant thread binding exists.
 owner_hints: [Plans/WorktreeGitImprovement.md, Plans/FileSafe.md, Plans/Permissions_System.md, Plans/UI_Command_Catalog.md]
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### W-082 - Child Worktree Typed Lease Lifecycle
 

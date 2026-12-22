@@ -16718,6 +16718,7 @@ unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
   received 2bda6aeed0): «production admission remains absent».'
+- "Start a server that comes up. One dev.session.started exists, and only after the launch succeeded. Start a command that exits at once. No started record exists and the person sees the failure."
 validation_surfaces:
 - python3 scripts/pm-ds15-event-contracts.py
 risk_class: event_authority_contract_drift
@@ -16910,6 +16911,7 @@ unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
   received 2bda6aeed0): «production admission remains absent».'
+- "Stop a server that needs three seconds to end. dev.session.stopping is stored before the process is asked to end, and the session shows stopping during those seconds, not stopped."
 validation_surfaces:
 - python3 scripts/pm-ds15-event-contracts.py
 risk_class: event_authority_contract_drift
@@ -17102,6 +17104,7 @@ unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
   received 2bda6aeed0): «production admission remains absent».'
+- "Stop a server. dev.session.stopped is stored only after the process ended and its port is free. Make the stop fail in a second case. No stopped record exists."
 validation_surfaces:
 - python3 scripts/pm-ds15-event-contracts.py
 risk_class: event_authority_contract_drift
@@ -17295,6 +17298,7 @@ unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
   received 2bda6aeed0): «production admission remains absent».'
+- "Restart a running server. The dev_session_id stays the same, and the records read dev.session.restarting and then dev.session.started. Let the new start fail in a second case. No started record follows the restarting one."
 validation_surfaces:
 - python3 scripts/pm-ds15-event-contracts.py
 risk_class: event_authority_contract_drift

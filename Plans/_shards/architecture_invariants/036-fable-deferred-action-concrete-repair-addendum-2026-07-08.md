@@ -4,7 +4,7 @@ Source: `Plans/Architecture_Invariants.md`
 
 Source lines: L4623-L4757
 
-Source SHA256: `b1286e29774de57f0a7ca233645b256307f2a1bff8f397e036c6c4b5cdcbe37f`
+Source SHA256: `2963b5581509876ef333982d544270316cd7d38f3ff851390cf990cbf95a1855`
 
 ---
 
@@ -95,7 +95,7 @@ canonical_text: |-
 gui_related: false
 gui_classification_reason: Sets workspace build, test and crate-layout rules; it has no visible surface.
 depends_on: []
-unblocks: []
+unblocks: [ATS-406, ATS-407, ATS-408, ATS-409, ATS-410]
 acceptance_criteria:
 - "No ordinary test or lint in a WorkNode, gate, script or CI file selects the release profile or a profile inheriting from it, by `--release`, `--profile` or an override, and every effective profile that ordinary tests or lints build with sets neither fat LTO nor `codegen-units = 1` and keeps debug info at 0 or `line-tables-only`."
 - "Every speed or latency budget in the plans has a speed check whose test every ordinary test run skips, the full landing run included, and whose own release-profile run selects it by exact name, shows that it ran and supplies the receipts its owner's CI or release gate requires."
@@ -142,4 +142,4 @@ owner_hints:
 - Plans/Plan_To_Node_Compilation.md
 ```
 
-ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md#ATS-024
+ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md#ATS-024, ContractName:Plans/Automated_Testing_System.md#ATS-406, ContractName:Plans/Automated_Testing_System.md#ATS-407, ContractName:Plans/Automated_Testing_System.md#ATS-408, ContractName:Plans/Automated_Testing_System.md#ATS-409, ContractName:Plans/Automated_Testing_System.md#ATS-410

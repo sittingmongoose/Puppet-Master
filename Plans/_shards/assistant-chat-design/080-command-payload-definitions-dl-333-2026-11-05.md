@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L29646-L33566
+Source lines: L29655-L33587
 
-Source SHA256: `b7c1863b8b705adfe50c2cbbc68c93724b821844bdc103b0ba7aa48f3c65a29d`
+Source SHA256: `0dff13c00b1b1771eaac98f64abe9e70bfd93975644edc02b5a4441732db0547`
 
 ---
 
@@ -2482,6 +2482,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Send one message and let the answer stream in. Exactly one stored chat.message exists for each of the two. Kill the program right after the commit and start it again. The same two are there. Send different words under a used operation number. They are refused, the first text stays and no agent starts. The same words again return the first record."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -2552,6 +2553,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Send a first message. The chat, the message and one chat.thread_created appear together. Close an unsent draft, and in a second case name an unknown Project. Nothing is stored in either. Repeat the creation with changed content under the same operation number. It is refused and the first content stays."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -2623,6 +2625,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Delete a chat that holds a known sentence. The chat disappears at once and one chat.thread_deleted exists. After the purge the sentence is found nowhere in the store, and restoring an older backup leaves the chat deleted. Delete it again under a new operation number, and create a chat under its old id. Both are refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -2761,6 +2764,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Ask for a worktree from an unknown starting point. One chat.thread_worktree_create_failed with its reason exists after a restart, and the chat has no worktree binding. Repeat the request under the same operation number. The first record comes back and Git is not called again. A failure record that also claims a working worktree is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -2830,6 +2834,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Merge a branch that conflicts. The target branch does not move, one chat.thread_worktree_merge_failed names the conflicting files, and the worktree stays bound. Repeat the request after a crash. Git does not run twice. A failure record that also holds a merge result is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -2899,6 +2904,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Merge a clean branch. The target branch holds the new commit, one chat.thread_worktree_merged names exactly that commit, and the worktree stays bound. Repeat the request. The first record comes back and no second merge runs. A merge record with an unknown commit is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -2967,6 +2973,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Open a pull request. The host has one, one chat.thread_worktree_pr_created holds its number and address, and the worktree stays bound. Repeat the request. There is still one of each. Let the host refuse in a second case. No created record exists. The same record with another number is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -3036,6 +3043,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Refuse the push. One chat.thread_worktree_pr_failed says push and the host has no branch. Refuse at the host in a second case. The record says api and names the branch already pushed. Retry that one. The earlier push is found and not repeated. A failure record that also holds a pull request number is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -3133,6 +3141,7 @@ acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
 - Review-round-2 acceptance rejects the independently mutated forbidden policy, body, retry, source and outcome
   cases applicable to this exact family; native evidence remains NOT_RUN.
+- "Merge in a project whose test fails. The target branch does not move and one chat.thread_worktree_pre_merge_test_failed holds the exit status and duration. Replay that record together with a merge request. It is refused. The person's own Merge Anyway is accepted once and recorded."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -3225,6 +3234,7 @@ acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
 - Review-round-2 acceptance rejects the independently mutated forbidden policy, body, retry, source and outcome
   cases applicable to this exact family; native evidence remains NOT_RUN.
+- "Merge in a project whose test passes. One chat.thread_worktree_pre_merge_test_passed comes before the merge record and both name the same content. Pass the test, add a commit and merge. The test runs again. The old passed record alone never admits the merge."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -3296,6 +3306,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Merge with a test that writes a file. One chat.thread_worktree_pre_merge_test_started and the safe point exist before that file does, and exactly one test result follows. Start the test with unsaved edits in the worktree. It is refused and no test process runs. Send the same start twice. One test process runs."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -3516,6 +3527,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Archive an idle chat. One chat.thread_archived exists and every message is still there. Archive a chat while its agent works. It is refused and nothing is stored. Archive the archived chat again under a new operation number. It is refused with its reason and there is still one record."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate

@@ -1965,7 +1965,7 @@ plan_unit_id: M-011
 unit_type: requirement
 status: accepted
 owner_doc: Plans/MiscPlan.md
-canonical_text: Git operations respect .gitignore, never introduce git add -f for paths that could be secrets, optionally guard staged sensitive files, and never log, commit, capture in evidence, or include in GitHub content tokens, keys, or credential file contents.
+canonical_text: Git operations respect .gitignore, never introduce git add -f for paths that could be secrets, optionally guard staged sensitive files, and never log, commit, capture in evidence, or include in GitHub content tokens, keys, or credential file contents. Every automatic commit that Puppet Master makes selects its staged changes under W-096, so that managed plan files stay out of it.
 gui_related: false
 gui_classification_reason: The unit covers backend cleanup, retention, security, storage, or execution-contract behavior rather than direct GUI presentation.
 split_recommended: true
@@ -1980,6 +1980,10 @@ acceptance_criteria:
 - "A git operation respects .gitignore and introduces no git add -f for a path that could be a secret."
 - "A token, a key or a credential file's contents never appear in a log, a commit, captured evidence or GitHub content."
 - "A staged file that matches a sensitive pattern is guarded where that guard is enabled."
+- "With an ordinary file changed and a managed plan file changed and staged beforehand, an automatic commit holds the ordinary file only. The person's staged entry and both files on disk stay as they were. The same holds for a plan file that Git already tracks and for one that an ignore exception lets in. A build that runs git add -A and commits everything fails this item."
+- "When Puppet Master cannot leave the managed files out safely, it makes no commit, names the reason and leaves the index and files unchanged."
+- "After the person chooses Keep them as my own files, the commit holds exactly the reviewed paths. The next automatic commit leaves managed files out again."
+- "An automatic commit that carries only ordinary files, a plan exported to an ordinary path included, goes through. Every attempted commit has its W-096 managed_path_admission_record, and its outcome agrees with the commit."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1993,6 +1997,7 @@ node_compile_hint:
   create_worknodes: false
 source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:MiscPlan-S0017
+- "Plans/Decision_Log.md#DL-2617"
 preserved_exact_tokens:
 - respect .gitignore
 - git add -A
@@ -2013,9 +2018,11 @@ preserved_exact_tokens:
 - tier metadata
 - file lists
 - acceptance criteria
+- "managed_path_admission_record"
 negative_constraints:
 - Do not introduce git add -f for paths that could be secrets.
 - Do not log, commit, include in evidence, or include in PR content tokens, keys, or credential file contents.
+- "Do not build an automatic commit from git add -A or GitManager::add_all. W-096 supersedes that recipe and the tokens stay here as lineage."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -2026,6 +2033,8 @@ preserved_contractrefs:
 - 'ContractRef: Invariant:INV-002, PolicyRule:no_secrets_in_storage, ContractName:Plans/Architecture_Invariants.md#INV-002'
 split_recommendation_reason: The source window contains multiple separable cleanup, security, DRY, GUI, and retention concerns; repeated source lineage preserves exact provenance without inventing subspans.
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Decision_Log.md#DL-2617
 
 ### M-012 - Git Clean Helper And Git Binary Resolution
 

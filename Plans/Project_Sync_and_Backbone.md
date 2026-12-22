@@ -85,6 +85,7 @@ acceptance_criteria:
   - A stale or partial inventory cannot authorize deletion or claim currentness.
   - Destructive source removal follows verified destination commit and explicit move policy.
   - Conflict and recovery outcomes use the closed vocabularies in this owner.
+  - "Project sync carries the approved Project Plan Package of POA-052 to another authorized computer that has no Git remote and no tracked plan files. The target verifies each entry's digest before it reports the plan current, and the plan opens there offline. With one entry changed or missing in transit, the plan is not reported current and the last verified copy stays."
 validation_surfaces: [sync fixture validation, interrupted-move recovery fixtures, conflict negative fixtures]
 risk_class: project_content_loss
 reasoning_tier: high
@@ -94,6 +95,8 @@ node_compile_hint: {mode: transactional_project_sync, create_worknodes: false, c
 source_lineage:
   - PM_Remaining_Runtime_Integration_Final_CORRECTED_2026-08-13/01_OWNER_AND_ARCHITECTURE_BOUNDARIES.md
 ```
+
+ContractRef: ContractName:Plans/Project_Output_Artifacts.md#POA-052
 
 ```yaml
 plan_unit_id: PSB-003

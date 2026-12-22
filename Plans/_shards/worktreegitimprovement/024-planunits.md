@@ -2,9 +2,9 @@
 
 Source: `Plans/WorktreeGitImprovement.md`
 
-Source lines: L942-L5011
+Source lines: L942-L5014
 
-Source SHA256: `60e62ed4925b7a771400c986da8354caaeb0bc273642e620221b0497aafbe546`
+Source SHA256: `b87f7db12914d4ae80504f0d2244cd90a2904834093a6b680005e158e8e17fcb`
 
 ---
 
@@ -770,6 +770,7 @@ acceptance_criteria:
 - "Worktree allocation follows the lane and effective-scope provider policy."
 - "Contamination, dirty state, conflict state, blocked recovery or a lineage mismatch disqualifies reuse of that worktree."
 - "worktree.deleted is emitted only after the grace-period and file-lock checks pass, so cleanup waits for both."
+- "worktree.created is recorded only after the allocation owns its branch and its folder exists, and before a node starts work there (CV-615). Repeating the same request returns the original allocation and makes no second worktree. A failed allocation records no worktree.created."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -805,6 +806,8 @@ stale_retired_dispositions: []
 owner_hints:
 - Plans/WorktreeGitImprovement.md
 ```
+
+ContractRef: ContractName:Plans/Contracts_V0.md#CV-615, ContractName:Plans/Contracts_V0.md#CV-616
 
 ### W-016 - Runtime Lineage And Legacy State Migration
 

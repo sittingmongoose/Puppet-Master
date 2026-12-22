@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L11486-L12867
+Source lines: L11486-L12870
 
-Source SHA256: `f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e`
+Source SHA256: `4539430f6c682eea47daa8513650ec12aa556687458229c7a39099cea1a566db`
 
 ---
 
@@ -962,6 +962,7 @@ acceptance_criteria:
   - Source Control and GitHub PR compatibility inputs normalize before availability, permission, telemetry, receipt, and dispatch and never receive a second handler or primary wiring row.
   - Panel review commands never impersonate or replace the thread-bound worktree PR commands.
   - Protected-branch merges are blocked without a domain.git_destructive_remote approval.
+  - "cmd.forge.review.create passes the W-096 managed-path admission of its own range against the proposed base before the provider is called, and cmd.forge.review.merge passes it as FGI-018 states. A blocked range names its plan files and offers the two W-096 choices."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py validate-wiring-matrix
@@ -997,6 +998,8 @@ owner_hints:
   - Plans/Source_Control_System.md
   - Plans/Permissions_System.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Forge_Integrations.md#FGI-018
 
 ### UCC-123 - Case L Storage Access Root And Navigation Commands
 

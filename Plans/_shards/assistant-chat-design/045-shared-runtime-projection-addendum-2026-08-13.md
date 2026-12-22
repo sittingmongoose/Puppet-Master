@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L3784-L23217
+Source lines: L3784-L23226
 
-Source SHA256: `b7c1863b8b705adfe50c2cbbc68c93724b821844bdc103b0ba7aa48f3c65a29d`
+Source SHA256: `0dff13c00b1b1771eaac98f64abe9e70bfd93975644edc02b5a4441732db0547`
 
 ---
 
@@ -16983,6 +16983,7 @@ unblocks: [ACD-357, ACD-358, ACD-359]
 acceptance_criteria:
   - Squash, Merge, and Rebase execution steps preserve their command sequences.
   - Canonical command templates may use `{worktree_branch}` for the source branch.
+  - "Each strategy passes the W-096 managed-path admission before the target branch moves, with and without a pre-merge test. Rebase and Merge inspect every newly reachable commit, a change that was later reverted included. Squash inspects the prospective tree. The exact commit that Git made after its hooks is inspected again. A merge that carries a managed plan change is blocked, keeps the person's files and index and offers the two W-096 choices. A merge without one goes through."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -17006,6 +17007,8 @@ owner_hints:
   - Plans/assistant-chat-design.md
   - Plans/WorktreeGitImprovement.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### ACD-357 - Worktree Merge Auto Fetch
 
@@ -17352,6 +17355,7 @@ acceptance_criteria:
   - PR flow pushes the worktree branch before opening the panel.
   - Push and API failures prevent panel opening and emit phase-specific failure events.
   - PR flow requires a configured GitHub remote and keeps the worktree bound after PR creation.
+  - "The auto-push passes the W-096 managed-path admission as a GI-031 push before the panel opens. The pull request then passes its own admission against the proposed base. Each has its own record. A push that carries a managed plan change is blocked and nothing leaves the computer."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -17380,6 +17384,8 @@ owner_hints:
   - Plans/assistant-chat-design.md
   - Plans/GitHub_Integration.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/GitHub_Integration.md#GI-031
 
 ### ACD-366 - Natural Language Merge Structured Action
 
@@ -17823,6 +17829,7 @@ acceptance_criteria:
   - Merge dialog transitions in-place to read-only test phase with live output.
   - Passing tests auto-proceed to commit with a brief passed indicator.
   - Failure, timeout, and process error show failure UI with Merge Anyway and Cancel; override is recorded in seglog.
+  - "Neither passing tests nor Merge Anyway admits a managed plan change. After both, the merge still passes the W-096 admission or is blocked by it."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -17850,6 +17857,8 @@ owner_hints:
   - Plans/assistant-chat-design.md
   - Plans/FinalGUISpec.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### ACD-377 - Pre Merge Test Clean Abort
 

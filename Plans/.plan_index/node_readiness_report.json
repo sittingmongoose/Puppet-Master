@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28300,
+    "depends_on_edge_count": 28314,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31619,
-    "node_count": 9708,
+    "edge_count": 31642,
+    "node_count": 9713,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3319,
+    "unblocks_edge_count": 3328,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-22T01:27:31Z",
+  "generated_at_utc": "2026-12-22T10:11:27Z",
   "gui_related_units": {
     "count": 3964,
     "units": [
@@ -2695,8 +2695,8 @@
         "source_location": {
           "heading": "ACD-357 - Worktree Merge Auto Fetch",
           "heading_level": 3,
-          "heading_line": 20783,
-          "line": 20785,
+          "heading_line": 20786,
+          "line": 20788,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2706,8 +2706,8 @@
         "source_location": {
           "heading": "ACD-360 - Post Merge Modal",
           "heading_level": 3,
-          "heading_line": 20906,
-          "line": 20908,
+          "heading_line": 20909,
+          "line": 20911,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2717,8 +2717,8 @@
         "source_location": {
           "heading": "ACD-361 - Source Control Conflict Routing",
           "heading_level": 3,
-          "heading_line": 20949,
-          "line": 20951,
+          "heading_line": 20952,
+          "line": 20954,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2728,8 +2728,8 @@
         "source_location": {
           "heading": "ACD-362 - Natural Language Conflict Assistance Boundary",
           "heading_level": 3,
-          "heading_line": 20991,
-          "line": 20993,
+          "heading_line": 20994,
+          "line": 20996,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2739,8 +2739,8 @@
         "source_location": {
           "heading": "ACD-364 - Worktree PR Panel Prefill",
           "heading_level": 3,
-          "heading_line": 21074,
-          "line": 21076,
+          "heading_line": 21077,
+          "line": 21079,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2750,8 +2750,8 @@
         "source_location": {
           "heading": "ACD-365 - Worktree PR Push And Failure Flow",
           "heading_level": 3,
-          "heading_line": 21112,
-          "line": 21114,
+          "heading_line": 21115,
+          "line": 21117,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2761,8 +2761,8 @@
         "source_location": {
           "heading": "ACD-366 - Natural Language Merge Structured Action",
           "heading_level": 3,
-          "heading_line": 21157,
-          "line": 21159,
+          "heading_line": 21163,
+          "line": 21165,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2772,8 +2772,8 @@
         "source_location": {
           "heading": "ACD-368 - Natural Language Merge Mode Guard",
           "heading_level": 3,
-          "heading_line": 21240,
-          "line": 21242,
+          "heading_line": 21246,
+          "line": 21248,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2783,8 +2783,8 @@
         "source_location": {
           "heading": "ACD-373 - Pre Merge Test Detection First Run UX",
           "heading_level": 3,
-          "heading_line": 21454,
-          "line": 21456,
+          "heading_line": 21460,
+          "line": 21462,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2794,8 +2794,8 @@
         "source_location": {
           "heading": "ACD-376 - Pre Merge Test Dialog UX",
           "heading_level": 3,
-          "heading_line": 21583,
-          "line": 21585,
+          "heading_line": 21589,
+          "line": 21591,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2805,8 +2805,8 @@
         "source_location": {
           "heading": "ACD-384 - Worktree Command Visibility Enablement",
           "heading_level": 3,
-          "heading_line": 21926,
-          "line": 21928,
+          "heading_line": 21935,
+          "line": 21937,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2816,8 +2816,8 @@
         "source_location": {
           "heading": "ACD-385 - File Manager Worktree Root Follow",
           "heading_level": 3,
-          "heading_line": 21978,
-          "line": 21980,
+          "heading_line": 21987,
+          "line": 21989,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2827,8 +2827,8 @@
         "source_location": {
           "heading": "ACD-386 - File Manager Worktree UI Scope",
           "heading_level": 3,
-          "heading_line": 22020,
-          "line": 22022,
+          "heading_line": 22029,
+          "line": 22031,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2838,8 +2838,8 @@
         "source_location": {
           "heading": "ACD-388 - Worktree Relative File Edit Cards",
           "heading_level": 3,
-          "heading_line": 22111,
-          "line": 22113,
+          "heading_line": 22120,
+          "line": 22122,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2849,8 +2849,8 @@
         "source_location": {
           "heading": "ACD-394 - Worktree Lifecycle Error Handling",
           "heading_level": 3,
-          "heading_line": 22369,
-          "line": 22371,
+          "heading_line": 22378,
+          "line": 22380,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2860,8 +2860,8 @@
         "source_location": {
           "heading": "ACD-395 - Merge Test Lock Error Handling",
           "heading_level": 3,
-          "heading_line": 22412,
-          "line": 22414,
+          "heading_line": 22421,
+          "line": 22423,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2871,8 +2871,8 @@
         "source_location": {
           "heading": "ACD-396 - Worktree UI Acceptance Criteria",
           "heading_level": 3,
-          "heading_line": 22455,
-          "line": 22457,
+          "heading_line": 22464,
+          "line": 22466,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2882,8 +2882,8 @@
         "source_location": {
           "heading": "ACD-398 - Worktree UI MVP Non Goals",
           "heading_level": 3,
-          "heading_line": 22532,
-          "line": 22534,
+          "heading_line": 22541,
+          "line": 22543,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2893,8 +2893,8 @@
         "source_location": {
           "heading": "ACD-403 - Shared Conversational Runtime Identity",
           "heading_level": 3,
-          "heading_line": 22758,
-          "line": 22760,
+          "heading_line": 22767,
+          "line": 22769,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2904,8 +2904,8 @@
         "source_location": {
           "heading": "ACD-405 - Execution Policy UI Identity Split",
           "heading_level": 3,
-          "heading_line": 22849,
-          "line": 22851,
+          "heading_line": 22858,
+          "line": 22860,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2915,8 +2915,8 @@
         "source_location": {
           "heading": "ACD-406 - Chat Package Seam Lane Boundary",
           "heading_level": 3,
-          "heading_line": 22892,
-          "line": 22894,
+          "heading_line": 22901,
+          "line": 22903,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2926,8 +2926,8 @@
         "source_location": {
           "heading": "ACD-409 - History Settings Graph Performance",
           "heading_level": 3,
-          "heading_line": 23039,
-          "line": 23041,
+          "heading_line": 23048,
+          "line": 23050,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2937,8 +2937,8 @@
         "source_location": {
           "heading": "ACD-410 - Internal Target Payload Navigation",
           "heading_level": 3,
-          "heading_line": 23084,
-          "line": 23086,
+          "heading_line": 23093,
+          "line": 23095,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2948,8 +2948,8 @@
         "source_location": {
           "heading": "ACD-413 - Extensibility And Traceability Recovery Compile Addendum",
           "heading_level": 3,
-          "heading_line": 23253,
-          "line": 23255,
+          "heading_line": 23262,
+          "line": 23264,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2959,8 +2959,8 @@
         "source_location": {
           "heading": "ACD-414 - Stale Newfeatures Reference Retargeting",
           "heading_level": 3,
-          "heading_line": 23292,
-          "line": 23294,
+          "heading_line": 23301,
+          "line": 23303,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2970,8 +2970,8 @@
         "source_location": {
           "heading": "ACD-415 - Extract Block Semantics Normalization",
           "heading_level": 3,
-          "heading_line": 23343,
-          "line": 23345,
+          "heading_line": 23352,
+          "line": 23354,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2981,8 +2981,8 @@
         "source_location": {
           "heading": "ACD-416 - Goal Mode Activation Status And Thread Controls",
           "heading_level": 3,
-          "heading_line": 23442,
-          "line": 23444,
+          "heading_line": 23451,
+          "line": 23453,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -2992,8 +2992,8 @@
         "source_location": {
           "heading": "ACD-417 - Goal Task Tracker Replan And Blocked State Projection",
           "heading_level": 3,
-          "heading_line": 23558,
-          "line": 23560,
+          "heading_line": 23567,
+          "line": 23569,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3003,8 +3003,8 @@
         "source_location": {
           "heading": "ACD-418 - Goal Evidence Activity And Completion Reports",
           "heading_level": 3,
-          "heading_line": 23631,
-          "line": 23633,
+          "heading_line": 23640,
+          "line": 23642,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3014,8 +3014,8 @@
         "source_location": {
           "heading": "ACD-419 - Collapsible Child Goal Display",
           "heading_level": 3,
-          "heading_line": 23707,
-          "line": 23709,
+          "heading_line": 23716,
+          "line": 23718,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3025,8 +3025,8 @@
         "source_location": {
           "heading": "ACD-420 - Visible Chat Goal Boundary And Doc Builder Exclusion",
           "heading_level": 3,
-          "heading_line": 23770,
-          "line": 23772,
+          "heading_line": 23779,
+          "line": 23781,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3036,8 +3036,8 @@
         "source_location": {
           "heading": "ACD-421 - Planning Product Chat Reuse And Structured Handoff",
           "heading_level": 3,
-          "heading_line": 23848,
-          "line": 23850,
+          "heading_line": 23857,
+          "line": 23859,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3047,8 +3047,8 @@
         "source_location": {
           "heading": "ACD-422 - Assistant Chat Discovery Activity And Toggle",
           "heading_level": 3,
-          "heading_line": 23940,
-          "line": 23942,
+          "heading_line": 23949,
+          "line": 23951,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3058,8 +3058,8 @@
         "source_location": {
           "heading": "ACD-423 - Assistant Chat File Mention Discovery Routing",
           "heading_level": 3,
-          "heading_line": 23984,
-          "line": 23986,
+          "heading_line": 23993,
+          "line": 23995,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3080,8 +3080,8 @@
         "source_location": {
           "heading": "ACD-425 - Assistant Chat Vision Bridge Controls",
           "heading_level": 3,
-          "heading_line": 24031,
-          "line": 24033,
+          "heading_line": 24040,
+          "line": 24042,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3091,8 +3091,8 @@
         "source_location": {
           "heading": "ACD-426 - Teach Teacher Threaded Guidance Workflow",
           "heading_level": 3,
-          "heading_line": 24169,
-          "line": 24171,
+          "heading_line": 24178,
+          "line": 24180,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3102,8 +3102,8 @@
         "source_location": {
           "heading": "ACD-427 - Inline Visualizer V2 Stream And Host Bridge",
           "heading_level": 3,
-          "heading_line": 24377,
-          "line": 24379,
+          "heading_line": 24386,
+          "line": 24388,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3113,8 +3113,8 @@
         "source_location": {
           "heading": "ACD-428 - Notification Trust Copy And Remote Action Boundary",
           "heading_level": 3,
-          "heading_line": 24464,
-          "line": 24466,
+          "heading_line": 24473,
+          "line": 24475,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3124,8 +3124,8 @@
         "source_location": {
           "heading": "ACD-429 - DRY Method What And Why Disclosure",
           "heading_level": 3,
-          "heading_line": 24522,
-          "line": 24524,
+          "heading_line": 24531,
+          "line": 24533,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3146,8 +3146,8 @@
         "source_location": {
           "heading": "ACD-431 - First-Run Teacher Handoff From Onboarding",
           "heading_level": 3,
-          "heading_line": 24590,
-          "line": 24592,
+          "heading_line": 24599,
+          "line": 24601,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3157,8 +3157,8 @@
         "source_location": {
           "heading": "ACD-432 - P0-SESSION-DRAFT-ATTACHMENT-ISOLATION",
           "heading_level": 3,
-          "heading_line": 24673,
-          "line": 24675,
+          "heading_line": 24682,
+          "line": 24684,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3168,8 +3168,8 @@
         "source_location": {
           "heading": "ACD-433 - FABLE Residual Chat Contract Mechanics",
           "heading_level": 3,
-          "heading_line": 24740,
-          "line": 24742,
+          "heading_line": 24749,
+          "line": 24751,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3179,8 +3179,8 @@
         "source_location": {
           "heading": "ACD-434 - Context Detail UsageRecord Projection Contract",
           "heading_level": 3,
-          "heading_line": 24864,
-          "line": 24866,
+          "heading_line": 24873,
+          "line": 24875,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3190,8 +3190,8 @@
         "source_location": {
           "heading": "ACD-435 - Stream Footer Pill Content Contract",
           "heading_level": 3,
-          "heading_line": 24953,
-          "line": 24955,
+          "heading_line": 24962,
+          "line": 24964,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3201,8 +3201,8 @@
         "source_location": {
           "heading": "ACD-436 - Footer FAB Fan-Out Behavior",
           "heading_level": 3,
-          "heading_line": 25019,
-          "line": 25021,
+          "heading_line": 25028,
+          "line": 25030,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3212,8 +3212,8 @@
         "source_location": {
           "heading": "ACD-437 - Selector Row Persona Model Mode Contract",
           "heading_level": 3,
-          "heading_line": 25073,
-          "line": 25075,
+          "heading_line": 25082,
+          "line": 25084,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3223,8 +3223,8 @@
         "source_location": {
           "heading": "ACD-438 - One Model And Depth Picker And Single-Overlay Invariant",
           "heading_level": 3,
-          "heading_line": 25129,
-          "line": 25131,
+          "heading_line": 25138,
+          "line": 25140,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3234,8 +3234,8 @@
         "source_location": {
           "heading": "ACD-439 - Corner-Origin Sprout Popout Motion Contract",
           "heading_level": 3,
-          "heading_line": 25210,
-          "line": 25212,
+          "heading_line": 25219,
+          "line": 25221,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3245,8 +3245,8 @@
         "source_location": {
           "heading": "ACD-440 - Effort And Thoroughness Option-Count Resize In Place",
           "heading_level": 3,
-          "heading_line": 25261,
-          "line": 25263,
+          "heading_line": 25270,
+          "line": 25272,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3256,8 +3256,8 @@
         "source_location": {
           "heading": "ACD-441 - Context Ring Click Sprout And Glow",
           "heading_level": 3,
-          "heading_line": 25309,
-          "line": 25311,
+          "heading_line": 25318,
+          "line": 25320,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3267,8 +3267,8 @@
         "source_location": {
           "heading": "ACD-442 - Header Chrome Menu Sprouts And Theme-Matched Popout Chrome",
           "heading_level": 3,
-          "heading_line": 25386,
-          "line": 25388,
+          "heading_line": 25395,
+          "line": 25397,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3278,8 +3278,8 @@
         "source_location": {
           "heading": "ACD-443 - Chat More-Options Kebab Menu",
           "heading_level": 3,
-          "heading_line": 25444,
-          "line": 25446,
+          "heading_line": 25453,
+          "line": 25455,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3289,8 +3289,8 @@
         "source_location": {
           "heading": "ACD-444 - Chats Rail Cleanup And Resize Collapse",
           "heading_level": 3,
-          "heading_line": 25509,
-          "line": 25511,
+          "heading_line": 25518,
+          "line": 25520,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3333,8 +3333,8 @@
         "source_location": {
           "heading": "ACD-448 - One Shared Assistant Seat And Coherent Context Ring Detail Contract",
           "heading_level": 3,
-          "heading_line": 25605,
-          "line": 25607,
+          "heading_line": 25614,
+          "line": 25616,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3344,8 +3344,8 @@
         "source_location": {
           "heading": "Working Notebook Surface Addendum (2026-09-05)",
           "heading_level": 2,
-          "heading_line": 25738,
-          "line": 25746,
+          "heading_line": 25747,
+          "line": 25755,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3355,8 +3355,8 @@
         "source_location": {
           "heading": "Working Notebook Surface Addendum (2026-09-05)",
           "heading_level": 2,
-          "heading_line": 25738,
-          "line": 25780,
+          "heading_line": 25747,
+          "line": 25789,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3366,8 +3366,8 @@
         "source_location": {
           "heading": "Working Notebook Surface Addendum (2026-09-05)",
           "heading_level": 2,
-          "heading_line": 25738,
-          "line": 25819,
+          "heading_line": 25747,
+          "line": 25828,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3377,8 +3377,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25879,
-          "line": 25906,
+          "heading_line": 25888,
+          "line": 25915,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3388,8 +3388,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25879,
-          "line": 25965,
+          "heading_line": 25888,
+          "line": 25974,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3399,8 +3399,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25879,
-          "line": 26035,
+          "heading_line": 25888,
+          "line": 26044,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3410,8 +3410,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25879,
-          "line": 26081,
+          "heading_line": 25888,
+          "line": 26090,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3421,8 +3421,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25879,
-          "line": 26131,
+          "heading_line": 25888,
+          "line": 26140,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3432,8 +3432,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25879,
-          "line": 26180,
+          "heading_line": 25888,
+          "line": 26189,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3443,8 +3443,8 @@
         "source_location": {
           "heading": "Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)",
           "heading_level": 2,
-          "heading_line": 25879,
-          "line": 26223,
+          "heading_line": 25888,
+          "line": 26232,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3454,8 +3454,8 @@
         "source_location": {
           "heading": "ACD-459 - Research Decision Artifact And Sequential Questionnaire Profile",
           "heading_level": 3,
-          "heading_line": 26292,
-          "line": 26294,
+          "heading_line": 26301,
+          "line": 26303,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3465,8 +3465,8 @@
         "source_location": {
           "heading": "Context Lens Source and Preview Reconciliation — 2026-09-10",
           "heading_level": 2,
-          "heading_line": 26373,
-          "line": 26406,
+          "heading_line": 26382,
+          "line": 26415,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3476,8 +3476,8 @@
         "source_location": {
           "heading": "ACD-461 - Compaction Completion Event Authority",
           "heading_level": 3,
-          "heading_line": 26454,
-          "line": 26456,
+          "heading_line": 26463,
+          "line": 26465,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3487,8 +3487,8 @@
         "source_location": {
           "heading": "ACD-462 - Composer Destination And Title Command Owner References",
           "heading_level": 3,
-          "heading_line": 26512,
-          "line": 26514,
+          "heading_line": 26521,
+          "line": 26523,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3498,8 +3498,8 @@
         "source_location": {
           "heading": "ACD-464 — Deleted restore-point passive history admission",
           "heading_level": 3,
-          "heading_line": 26772,
-          "line": 26774,
+          "heading_line": 26781,
+          "line": 26783,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3509,8 +3509,8 @@
         "source_location": {
           "heading": "ACD-465 — Restore-point created consumers",
           "heading_level": 3,
-          "heading_line": 26653,
-          "line": 26655,
+          "heading_line": 26662,
+          "line": 26664,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3520,8 +3520,8 @@
         "source_location": {
           "heading": "ACD-466 — Expired restore-point passive history admission",
           "heading_level": 3,
-          "heading_line": 26839,
-          "line": 26841,
+          "heading_line": 26848,
+          "line": 26850,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3531,8 +3531,8 @@
         "source_location": {
           "heading": "ACD-467 - External Research Decision Packet Consumer Boundary",
           "heading_level": 3,
-          "heading_line": 26906,
-          "line": 26908,
+          "heading_line": 26915,
+          "line": 26917,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3542,8 +3542,8 @@
         "source_location": {
           "heading": "ACD-469 - Turn Stage Transcript Rendering Families And Accent Budget",
           "heading_level": 3,
-          "heading_line": 26958,
-          "line": 26960,
+          "heading_line": 26967,
+          "line": 26969,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3553,8 +3553,8 @@
         "source_location": {
           "heading": "ACD-470 - Streaming Reply Presentation And Terminal Records",
           "heading_level": 3,
-          "heading_line": 27054,
-          "line": 27056,
+          "heading_line": 27063,
+          "line": 27065,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3564,8 +3564,8 @@
         "source_location": {
           "heading": "ACD-471 - Busy Sends Steer Or Queue With Queue Default Send Now Steers Stop Holds The Queue",
           "heading_level": 3,
-          "heading_line": 27137,
-          "line": 27139,
+          "heading_line": 27146,
+          "line": 27148,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3575,8 +3575,8 @@
         "source_location": {
           "heading": "ACD-472 - Follow Along Release Rules And The Fold Height Hold",
           "heading_level": 3,
-          "heading_line": 27206,
-          "line": 27208,
+          "heading_line": 27215,
+          "line": 27217,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3586,8 +3586,8 @@
         "source_location": {
           "heading": "ACD-473 - Working Activity Behaviour Over Operation Records",
           "heading_level": 3,
-          "heading_line": 27270,
-          "line": 27272,
+          "heading_line": 27279,
+          "line": 27281,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3597,8 +3597,8 @@
         "source_location": {
           "heading": "ACD-475 - Motion Voices By Theme Family And Chat Sound Cues",
           "heading_level": 3,
-          "heading_line": 27390,
-          "line": 27392,
+          "heading_line": 27399,
+          "line": 27401,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3608,8 +3608,8 @@
         "source_location": {
           "heading": "ACD-476 - Composer Dock And Per-Owner Attention Items",
           "heading_level": 3,
-          "heading_line": 27608,
-          "line": 27610,
+          "heading_line": 27617,
+          "line": 27619,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3619,8 +3619,8 @@
         "source_location": {
           "heading": "ACD-477 - Teach Capture Scope Safety Screen And Supersession",
           "heading_level": 3,
-          "heading_line": 27712,
-          "line": 27714,
+          "heading_line": 27721,
+          "line": 27723,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3630,8 +3630,8 @@
         "source_location": {
           "heading": "ACD-478 - Revert Files Row Confirm Sheet And Outcome Display",
           "heading_level": 3,
-          "heading_line": 27807,
-          "line": 27809,
+          "heading_line": 27816,
+          "line": 27818,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3641,8 +3641,8 @@
         "source_location": {
           "heading": "ACD-479 - Thread Title Attempts Title Lock And Header Title States",
           "heading_level": 3,
-          "heading_line": 27879,
-          "line": 27881,
+          "heading_line": 27888,
+          "line": 27890,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3652,8 +3652,8 @@
         "source_location": {
           "heading": "ACD-480 - Collaboration Run Views Are Editor Documents",
           "heading_level": 3,
-          "heading_line": 27956,
-          "line": 27958,
+          "heading_line": 27965,
+          "line": 27967,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3663,8 +3663,8 @@
         "source_location": {
           "heading": "ACD-481 - Teach Rule Lock And Turn Off",
           "heading_level": 3,
-          "heading_line": 28024,
-          "line": 28026,
+          "heading_line": 28033,
+          "line": 28035,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3674,8 +3674,8 @@
         "source_location": {
           "heading": "ACD-482 - Dock And Files Row Supersede The Stream Footer Summary",
           "heading_level": 3,
-          "heading_line": 28083,
-          "line": 28085,
+          "heading_line": 28092,
+          "line": 28094,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3685,8 +3685,8 @@
         "source_location": {
           "heading": "ACD-483 - Composer Source References For Sent Review Findings",
           "heading_level": 3,
-          "heading_line": 28150,
-          "line": 28152,
+          "heading_line": 28159,
+          "line": 28161,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3696,8 +3696,8 @@
         "source_location": {
           "heading": "ACD-484 - ELI5 Chat Override Project Default And App Default With Forward-Only Switching",
           "heading_level": 3,
-          "heading_line": 28210,
-          "line": 28212,
+          "heading_line": 28219,
+          "line": 28221,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3707,8 +3707,8 @@
         "source_location": {
           "heading": "ACD-485 - A Subagent Opens As A Read-Only Live Child Transcript",
           "heading_level": 3,
-          "heading_line": 28304,
-          "line": 28306,
+          "heading_line": 28313,
+          "line": 28315,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3718,8 +3718,8 @@
         "source_location": {
           "heading": "ACD-500 - What The Chat Opens Where, Its Column, Its Command Card And Teacher's Command Explanations",
           "heading_level": 3,
-          "heading_line": 28384,
-          "line": 28386,
+          "heading_line": 28393,
+          "line": 28395,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3729,8 +3729,8 @@
         "source_location": {
           "heading": "ACD-501 - What The 5.6 Pro Chat Must Meet When It Is Ported",
           "heading_level": 3,
-          "heading_line": 28637,
-          "line": 28639,
+          "heading_line": 28646,
+          "line": 28648,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3740,8 +3740,8 @@
         "source_location": {
           "heading": "ACD-502 - The Chat's Terminal Cards Hand Off To Terminal Tabs",
           "heading_level": 3,
-          "heading_line": 28764,
-          "line": 28766,
+          "heading_line": 28773,
+          "line": 28775,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3751,8 +3751,8 @@
         "source_location": {
           "heading": "ACD-503 - Grilling Rounds And What We Agreed",
           "heading_level": 3,
-          "heading_line": 28879,
-          "line": 28881,
+          "heading_line": 28888,
+          "line": 28890,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3762,8 +3762,8 @@
         "source_location": {
           "heading": "ACD-504 - The Hosted Chat Replaces The Stand-In",
           "heading_level": 3,
-          "heading_line": 28968,
-          "line": 28970,
+          "heading_line": 28977,
+          "line": 28979,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3773,8 +3773,8 @@
         "source_location": {
           "heading": "ACD-505 - Processes Activity Domain",
           "heading_level": 3,
-          "heading_line": 29069,
-          "line": 29071,
+          "heading_line": 29078,
+          "line": 29080,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3784,8 +3784,8 @@
         "source_location": {
           "heading": "ACD-506 - Full Activity Detail And Dynamic Chat Width",
           "heading_level": 3,
-          "heading_line": 29139,
-          "line": 29141,
+          "heading_line": 29148,
+          "line": 29150,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3795,8 +3795,8 @@
         "source_location": {
           "heading": "ACD-507 - Pip Hosts Faces And Orbit",
           "heading_level": 3,
-          "heading_line": 29218,
-          "line": 29220,
+          "heading_line": 29227,
+          "line": 29229,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3806,8 +3806,8 @@
         "source_location": {
           "heading": "ACD-508 - No Project Place Computer And Lazy Chat Folder",
           "heading_level": 3,
-          "heading_line": 29314,
-          "line": 29316,
+          "heading_line": 29323,
+          "line": 29325,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3817,8 +3817,8 @@
         "source_location": {
           "heading": "ACD-509 - Explicit Cross Project Reads And Thread Requests",
           "heading_level": 3,
-          "heading_line": 29402,
-          "line": 29404,
+          "heading_line": 29411,
+          "line": 29413,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3828,8 +3828,8 @@
         "source_location": {
           "heading": "ACD-510 - Two Explicit Conversion Paths And Current Preview",
           "heading_level": 3,
-          "heading_line": 29485,
-          "line": 29487,
+          "heading_line": 29494,
+          "line": 29496,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3839,8 +3839,8 @@
         "source_location": {
           "heading": "ACD-511 - Conversion Lineage Recovery Report And Undo",
           "heading_level": 3,
-          "heading_line": 29564,
-          "line": 29566,
+          "heading_line": 29573,
+          "line": 29575,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3850,8 +3850,8 @@
         "source_location": {
           "heading": "ACD-610 — bundle.selection_forward_blocked",
           "heading_level": 3,
-          "heading_line": 31934,
-          "line": 31940,
+          "heading_line": 31943,
+          "line": 31949,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3861,8 +3861,8 @@
         "source_location": {
           "heading": "ACD-611 — bundle.selection_sent_to_chat",
           "heading_level": 3,
-          "heading_line": 32003,
-          "line": 32009,
+          "heading_line": 32012,
+          "line": 32018,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3872,8 +3872,8 @@
         "source_location": {
           "heading": "ACD-612 — chat.message",
           "heading_level": 3,
-          "heading_line": 32073,
-          "line": 32079,
+          "heading_line": 32082,
+          "line": 32088,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3883,8 +3883,8 @@
         "source_location": {
           "heading": "ACD-613 — chat.thread_archived",
           "heading_level": 3,
-          "heading_line": 33096,
-          "line": 33102,
+          "heading_line": 33116,
+          "line": 33122,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3894,8 +3894,8 @@
         "source_location": {
           "heading": "ACD-614 — chat.thread_created",
           "heading_level": 3,
-          "heading_line": 32143,
-          "line": 32149,
+          "heading_line": 32153,
+          "line": 32159,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3905,8 +3905,8 @@
         "source_location": {
           "heading": "ACD-615 — chat.thread_deleted",
           "heading_level": 3,
-          "heading_line": 32213,
-          "line": 32219,
+          "heading_line": 32224,
+          "line": 32230,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3916,8 +3916,8 @@
         "source_location": {
           "heading": "ACD-616 — chat.thread_worktree_bound",
           "heading_level": 3,
-          "heading_line": 32284,
-          "line": 32290,
+          "heading_line": 32296,
+          "line": 32302,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3927,8 +3927,8 @@
         "source_location": {
           "heading": "ACD-617 — chat.thread_worktree_create_failed",
           "heading_level": 3,
-          "heading_line": 32353,
-          "line": 32359,
+          "heading_line": 32365,
+          "line": 32371,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3938,8 +3938,8 @@
         "source_location": {
           "heading": "ACD-618 — chat.thread_worktree_merge_failed",
           "heading_level": 3,
-          "heading_line": 32422,
-          "line": 32428,
+          "heading_line": 32435,
+          "line": 32441,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3949,8 +3949,8 @@
         "source_location": {
           "heading": "ACD-619 — chat.thread_worktree_merged",
           "heading_level": 3,
-          "heading_line": 32491,
-          "line": 32497,
+          "heading_line": 32505,
+          "line": 32511,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3960,8 +3960,8 @@
         "source_location": {
           "heading": "ACD-620 — chat.thread_worktree_pr_created",
           "heading_level": 3,
-          "heading_line": 32560,
-          "line": 32566,
+          "heading_line": 32575,
+          "line": 32581,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3971,8 +3971,8 @@
         "source_location": {
           "heading": "ACD-621 — chat.thread_worktree_pr_failed",
           "heading_level": 3,
-          "heading_line": 32628,
-          "line": 32634,
+          "heading_line": 32644,
+          "line": 32650,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3982,8 +3982,8 @@
         "source_location": {
           "heading": "ACD-622 — chat.thread_worktree_pre_merge_test_failed",
           "heading_level": 3,
-          "heading_line": 32697,
-          "line": 32709,
+          "heading_line": 32714,
+          "line": 32726,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -3993,8 +3993,8 @@
         "source_location": {
           "heading": "ACD-623 — chat.thread_worktree_pre_merge_test_passed",
           "heading_level": 3,
-          "heading_line": 32794,
-          "line": 32806,
+          "heading_line": 32812,
+          "line": 32824,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4004,8 +4004,8 @@
         "source_location": {
           "heading": "ACD-624 — chat.thread_worktree_pre_merge_test_started",
           "heading_level": 3,
-          "heading_line": 32886,
-          "line": 32892,
+          "heading_line": 32905,
+          "line": 32911,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4015,8 +4015,8 @@
         "source_location": {
           "heading": "ACD-625 — chat.thread_worktree_renamed",
           "heading_level": 3,
-          "heading_line": 32957,
-          "line": 32963,
+          "heading_line": 32977,
+          "line": 32983,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4026,8 +4026,8 @@
         "source_location": {
           "heading": "ACD-626 — chat.thread_worktree_unbound",
           "heading_level": 3,
-          "heading_line": 33026,
-          "line": 33032,
+          "heading_line": 33046,
+          "line": 33052,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4037,8 +4037,8 @@
         "source_location": {
           "heading": "ACD-627 — chat.response_stop_requested — request authority",
           "heading_level": 3,
-          "heading_line": 33181,
-          "line": 33191,
+          "heading_line": 33202,
+          "line": 33212,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4048,8 +4048,8 @@
         "source_location": {
           "heading": "ACD-628 — saved assistant-turn Stop outcome",
           "heading_level": 3,
-          "heading_line": 33275,
-          "line": 33283,
+          "heading_line": 33296,
+          "line": 33304,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4059,8 +4059,8 @@
         "source_location": {
           "heading": "ACD-637 - Chat Thread Lifecycle, Context Lens, Thread Worktree And Context Detail Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 29650,
-          "line": 29652,
+          "heading_line": 29659,
+          "line": 29661,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4070,8 +4070,8 @@
         "source_location": {
           "heading": "ACD-638 - Chat Message, Code-Block, Rewind Revert And Message Details Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 30710,
-          "line": 30712,
+          "heading_line": 30719,
+          "line": 30721,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4081,8 +4081,8 @@
         "source_location": {
           "heading": "ACD-639 - Chat Web Family And Stop Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 31147,
-          "line": 31149,
+          "heading_line": 31156,
+          "line": 31158,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4092,8 +4092,8 @@
         "source_location": {
           "heading": "ACD-640 - Chat Vision Bridge Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 31629,
-          "line": 31631,
+          "heading_line": 31638,
+          "line": 31640,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4103,8 +4103,8 @@
         "source_location": {
           "heading": "ACD-641 - Shared Rust Markdown Pipeline, Provenance, Parser Caps, And Agent Syntax",
           "heading_level": 3,
-          "heading_line": 33572,
-          "line": 33574,
+          "heading_line": 33593,
+          "line": 33595,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4114,8 +4114,8 @@
         "source_location": {
           "heading": "ACD-642 - Intra-Message Block Sealing, Streaming Highlighting, Caches, And Selection Pinning",
           "heading_level": 3,
-          "heading_line": 33665,
-          "line": 33667,
+          "heading_line": 33686,
+          "line": 33688,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4125,8 +4125,8 @@
         "source_location": {
           "heading": "ACD-643 - Shared Rust Sanitizer Allowlist, URL And Image Trust Policy, And TeX Math Rendering",
           "heading_level": 3,
-          "heading_line": 33791,
-          "line": 33793,
+          "heading_line": 33812,
+          "line": 33814,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -6710,8 +6710,8 @@
         "source_location": {
           "heading": "CDRY-021 — Wand module controls that are not commands",
           "heading_level": 3,
-          "heading_line": 7544,
-          "line": 7569,
+          "heading_line": 7547,
+          "line": 7572,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -6721,8 +6721,8 @@
         "source_location": {
           "heading": "CDRY-022 - The Wand Modules Mint Exactly Seven Commands On DL-130",
           "heading_level": 3,
-          "heading_line": 7810,
-          "line": 7832,
+          "heading_line": 7813,
+          "line": 7835,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -6732,8 +6732,8 @@
         "source_location": {
           "heading": "CDRY-023 - The Closure Answers Mint Exactly Two More Commands",
           "heading_level": 3,
-          "heading_line": 8009,
-          "line": 8023,
+          "heading_line": 8012,
+          "line": 8026,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8151,8 +8151,8 @@
         "source_location": {
           "heading": "CS-083 - Git Adapter Command Contracts And Sole Targets",
           "heading_level": 3,
-          "heading_line": 7447,
-          "line": 7449,
+          "heading_line": 7448,
+          "line": 7450,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8162,8 +8162,8 @@
         "source_location": {
           "heading": "CS-085 - Central Contract Records For The Wand Module Commands",
           "heading_level": 3,
-          "heading_line": 7691,
-          "line": 7714,
+          "heading_line": 7694,
+          "line": 7717,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8173,8 +8173,8 @@
         "source_location": {
           "heading": "CS-086 - Text-Editing Keys Inside Sheet Text Fields",
           "heading_level": 3,
-          "heading_line": 7632,
-          "line": 7636,
+          "heading_line": 7635,
+          "line": 7639,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8184,8 +8184,8 @@
         "source_location": {
           "heading": "CS-087 - Central Contract Records For The Closure-Wave Commands",
           "heading_level": 3,
-          "heading_line": 7907,
-          "line": 7938,
+          "heading_line": 7910,
+          "line": 7941,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8195,8 +8195,8 @@
         "source_location": {
           "heading": "CS-088 - cmd.chat.plan.open_version Opens One Exact Plan Version's Document",
           "heading_level": 3,
-          "heading_line": 8173,
-          "line": 8175,
+          "heading_line": 8176,
+          "line": 8178,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8206,8 +8206,8 @@
         "source_location": {
           "heading": "CS-093 - 5.6 Pro Chat Round Non-Command Controls And The Subagent Open Reuse",
           "heading_level": 3,
-          "heading_line": 8079,
-          "line": 8094,
+          "heading_line": 8082,
+          "line": 8097,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8217,8 +8217,8 @@
         "source_location": {
           "heading": "CS-100 - Panel Tab And Layout Command Families, Local Action Prefixes And The View-State Ruling",
           "heading_level": 3,
-          "heading_line": 8239,
-          "line": 8261,
+          "heading_line": 8242,
+          "line": 8264,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8228,8 +8228,8 @@
         "source_location": {
           "heading": "CS-101 - Aliases And Retired Ids Of The Panel And Terminal Redesign",
           "heading_level": 3,
-          "heading_line": 8372,
-          "line": 8408,
+          "heading_line": 8375,
+          "line": 8411,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8239,8 +8239,8 @@
         "source_location": {
           "heading": "CS-102 - Customize And Notification Local Actions",
           "heading_level": 3,
-          "heading_line": 8493,
-          "line": 8495,
+          "heading_line": 8496,
+          "line": 8498,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8250,8 +8250,8 @@
         "source_location": {
           "heading": "CS-103 - Wonderer Research Alias And Grilling Session Dispatch",
           "heading_level": 3,
-          "heading_line": 8592,
-          "line": 8594,
+          "heading_line": 8595,
+          "line": 8597,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8261,8 +8261,8 @@
         "source_location": {
           "heading": "CS-104 - Hosted Chat Dispatch And Local Actions",
           "heading_level": 3,
-          "heading_line": 8662,
-          "line": 8664,
+          "heading_line": 8665,
+          "line": 8667,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8272,8 +8272,8 @@
         "source_location": {
           "heading": "CS-105 - Project Box Dispatch And Shortcuts",
           "heading_level": 3,
-          "heading_line": 8769,
-          "line": 8771,
+          "heading_line": 8772,
+          "line": 8774,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8283,8 +8283,8 @@
         "source_location": {
           "heading": "CS-106 - Work Action Contracts And Local Prefixes",
           "heading_level": 3,
-          "heading_line": 8852,
-          "line": 8854,
+          "heading_line": 8855,
+          "line": 8857,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8294,8 +8294,8 @@
         "source_location": {
           "heading": "CS-107 - DL-270 Storage Profile Command Boundary",
           "heading_level": 3,
-          "heading_line": 9027,
-          "line": 9039,
+          "heading_line": 9030,
+          "line": 9042,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8305,8 +8305,8 @@
         "source_location": {
           "heading": "CS-108 — Free Models route disable owner contract",
           "heading_level": 3,
-          "heading_line": 9124,
-          "line": 9126,
+          "heading_line": 9127,
+          "line": 9129,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8316,8 +8316,8 @@
         "source_location": {
           "heading": "CS-109 - Projects Refresh Settings",
           "heading_level": 3,
-          "heading_line": 9243,
-          "line": 9245,
+          "heading_line": 9246,
+          "line": 9248,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8327,8 +8327,8 @@
         "source_location": {
           "heading": "CS-110 - Projects Refresh Projects",
           "heading_level": 3,
-          "heading_line": 9426,
-          "line": 9428,
+          "heading_line": 9429,
+          "line": 9431,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8338,8 +8338,8 @@
         "source_location": {
           "heading": "CS-111 - Projects Refresh No Project",
           "heading_level": 3,
-          "heading_line": 9796,
-          "line": 9798,
+          "heading_line": 9799,
+          "line": 9801,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8349,8 +8349,8 @@
         "source_location": {
           "heading": "CS-112 - Projects Refresh Automation",
           "heading_level": 3,
-          "heading_line": 10231,
-          "line": 10233,
+          "heading_line": 10234,
+          "line": 10236,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8360,8 +8360,8 @@
         "source_location": {
           "heading": "CS-113 - Projects Refresh Goal Crew",
           "heading_level": 3,
-          "heading_line": 10390,
-          "line": 10392,
+          "heading_line": 10393,
+          "line": 10395,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8371,8 +8371,8 @@
         "source_location": {
           "heading": "CS-114 - Projects Refresh Plan Schedule",
           "heading_level": 3,
-          "heading_line": 10550,
-          "line": 10552,
+          "heading_line": 10553,
+          "line": 10555,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8382,8 +8382,8 @@
         "source_location": {
           "heading": "CS-125 - Debug Investigation Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 10714,
-          "line": 10716,
+          "heading_line": 10717,
+          "line": 10719,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -14223,8 +14223,8 @@
         "source_location": {
           "heading": "EP-110 - P0-STREAM-HISTORY-COALESCER",
           "heading_level": 3,
-          "heading_line": 7114,
-          "line": 7116,
+          "heading_line": 7115,
+          "line": 7117,
           "path": "Plans/Executor_Protocol.md"
         }
       },
@@ -14234,8 +14234,8 @@
         "source_location": {
           "heading": "EP-111 - P0-WEBSOCKET-TRANSPORT-POLICY",
           "heading_level": 3,
-          "heading_line": 7186,
-          "line": 7188,
+          "heading_line": 7187,
+          "line": 7189,
           "path": "Plans/Executor_Protocol.md"
         }
       },
@@ -14245,8 +14245,8 @@
         "source_location": {
           "heading": "EP-112 - P1-WEBSOCKET-BACKPRESSURE-DIAGNOSTICS",
           "heading_level": 3,
-          "heading_line": 7259,
-          "line": 7261,
+          "heading_line": 7260,
+          "line": 7262,
           "path": "Plans/Executor_Protocol.md"
         }
       },
@@ -14256,8 +14256,8 @@
         "source_location": {
           "heading": "EP-129 - Collaboration Helper Message In Progress",
           "heading_level": 3,
-          "heading_line": 9097,
-          "line": 9099,
+          "heading_line": 9098,
+          "line": 9100,
           "path": "Plans/Executor_Protocol.md"
         }
       },
@@ -14267,8 +14267,8 @@
         "source_location": {
           "heading": "EP-236 - Runtime Recovery Command Payload Definitions (UCC-089..UCC-095)",
           "heading_level": 3,
-          "heading_line": 9372,
-          "line": 9374,
+          "heading_line": 9373,
+          "line": 9375,
           "path": "Plans/Executor_Protocol.md"
         }
       },
@@ -22330,8 +22330,8 @@
         "source_location": {
           "heading": "F3-705 - panel.undocked chat-only current action boundary",
           "heading_level": 3,
-          "heading_line": 52890,
-          "line": 52892,
+          "heading_line": 52891,
+          "line": 52893,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22341,8 +22341,8 @@
         "source_location": {
           "heading": "F3-706 - bundle.note_created Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 52938,
-          "line": 52940,
+          "heading_line": 52940,
+          "line": 52942,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22352,8 +22352,8 @@
         "source_location": {
           "heading": "F3-707 - bundle.note_status_changed Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 53198,
-          "line": 53200,
+          "heading_line": 53200,
+          "line": 53202,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22363,8 +22363,8 @@
         "source_location": {
           "heading": "F3-708 - bundle.annotation_state_changed Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 53459,
-          "line": 53461,
+          "heading_line": 53461,
+          "line": 53463,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22374,8 +22374,8 @@
         "source_location": {
           "heading": "F3-709 - concern.assigned Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 53711,
-          "line": 53713,
+          "heading_line": 53713,
+          "line": 53715,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22385,8 +22385,8 @@
         "source_location": {
           "heading": "F3-710 - concern.evidence_linked Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 53981,
-          "line": 53983,
+          "heading_line": 53983,
+          "line": 53985,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22396,8 +22396,8 @@
         "source_location": {
           "heading": "F3-711 - concern.promoted Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 54242,
-          "line": 54244,
+          "heading_line": 54244,
+          "line": 54246,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22407,8 +22407,8 @@
         "source_location": {
           "heading": "F3-712 - concern.reopened Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 54506,
-          "line": 54508,
+          "heading_line": 54508,
+          "line": 54510,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22418,8 +22418,8 @@
         "source_location": {
           "heading": "F3-713 - concern.resolved Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 54767,
-          "line": 54769,
+          "heading_line": 54769,
+          "line": 54771,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22429,8 +22429,8 @@
         "source_location": {
           "heading": "F3-714 - concern.updated Card 5 exact-family contract",
           "heading_level": 3,
-          "heading_line": 55039,
-          "line": 55041,
+          "heading_line": 55041,
+          "line": 55043,
           "path": "Plans/FinalGUISpec.md"
         }
       },
@@ -22660,8 +22660,8 @@
         "source_location": {
           "heading": "FGI-019 - Policy Evaluation Requeue That Degrades Truthfully",
           "heading_level": 3,
-          "heading_line": 7627,
-          "line": 7629,
+          "heading_line": 7630,
+          "line": 7632,
           "path": "Plans/Forge_Integrations.md"
         }
       },
@@ -22671,8 +22671,8 @@
         "source_location": {
           "heading": "FGI-020 - Provider Neutral Vote And Reviewer Carrier",
           "heading_level": 3,
-          "heading_line": 7670,
-          "line": 7672,
+          "heading_line": 7673,
+          "line": 7675,
           "path": "Plans/Forge_Integrations.md"
         }
       },
@@ -22682,8 +22682,8 @@
         "source_location": {
           "heading": "FGI-021 - Repository Delete And Hosted CI Command Closure",
           "heading_level": 3,
-          "heading_line": 7743,
-          "line": 7745,
+          "heading_line": 7746,
+          "line": 7748,
           "path": "Plans/Forge_Integrations.md"
         }
       },
@@ -22693,8 +22693,8 @@
         "source_location": {
           "heading": "FGI-022 - Review Edit And Runner Read Producer Closure",
           "heading_level": 3,
-          "heading_line": 7811,
-          "line": 7813,
+          "heading_line": 7814,
+          "line": 7816,
           "path": "Plans/Forge_Integrations.md"
         }
       },
@@ -22704,8 +22704,8 @@
         "source_location": {
           "heading": "FGI-024 - Contribution fork and team-project change workflow",
           "heading_level": 3,
-          "heading_line": 7952,
-          "line": 7954,
+          "heading_line": 7955,
+          "line": 7957,
           "path": "Plans/Forge_Integrations.md"
         }
       },
@@ -23815,8 +23815,8 @@
         "source_location": {
           "heading": "GI-032 - Optional GitHub, Repository Attachment, And Contribution PR Context",
           "heading_level": 3,
-          "heading_line": 1931,
-          "line": 1933,
+          "heading_line": 1940,
+          "line": 1942,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23826,8 +23826,8 @@
         "source_location": {
           "heading": "GI-033 - Remote Git Cache Discovery Transport And Disclosure",
           "heading_level": 3,
-          "heading_line": 2028,
-          "line": 2030,
+          "heading_line": 2037,
+          "line": 2039,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23837,8 +23837,8 @@
         "source_location": {
           "heading": "GI-034 - github_update_workflow",
           "heading_level": 3,
-          "heading_line": 2074,
-          "line": 2076,
+          "heading_line": 2083,
+          "line": 2085,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23848,8 +23848,8 @@
         "source_location": {
           "heading": "GI-035 - Rail Run-Job-Step Drill-Down Depth And Failure-First Expansion",
           "heading_level": 3,
-          "heading_line": 2303,
-          "line": 2305,
+          "heading_line": 2312,
+          "line": 2314,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23859,8 +23859,8 @@
         "source_location": {
           "heading": "GI-036 - Typed Workflow Dispatch Form Contract",
           "heading_level": 3,
-          "heading_line": 2371,
-          "line": 2373,
+          "heading_line": 2380,
+          "line": 2382,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23870,8 +23870,8 @@
         "source_location": {
           "heading": "GI-037 - Actions Blocked-Reason Taxonomy Reconciliation",
           "heading_level": 3,
-          "heading_line": 2434,
-          "line": 2436,
+          "heading_line": 2443,
+          "line": 2445,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23881,8 +23881,8 @@
         "source_location": {
           "heading": "GI-038 - Queued-Reason Sublabel Vocabulary",
           "heading_level": 3,
-          "heading_line": 2498,
-          "line": 2500,
+          "heading_line": 2507,
+          "line": 2509,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23892,8 +23892,8 @@
         "source_location": {
           "heading": "GI-039 - GitHub Actions Narrow-Width Rail IA",
           "heading_level": 3,
-          "heading_line": 2547,
-          "line": 2549,
+          "heading_line": 2556,
+          "line": 2558,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23903,8 +23903,8 @@
         "source_location": {
           "heading": "GI-040 - Scheduled-Workflow Observation Rule Consumption In Rail Rendering",
           "heading_level": 3,
-          "heading_line": 2607,
-          "line": 2609,
+          "heading_line": 2616,
+          "line": 2618,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23914,8 +23914,8 @@
         "source_location": {
           "heading": "GI-041 - Worktree Prune Command Duality Resolution",
           "heading_level": 3,
-          "heading_line": 2659,
-          "line": 2661,
+          "heading_line": 2668,
+          "line": 2670,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -24981,8 +24981,8 @@
         "source_location": {
           "heading": "JJI-004 - Colocated Repository Mutation Authority And Git Fencing",
           "heading_level": 3,
-          "heading_line": 220,
-          "line": 222,
+          "heading_line": 223,
+          "line": 225,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -24992,8 +24992,8 @@
         "source_location": {
           "heading": "JJI-005 - Undo, Operation Restore, Conflicts, FileSafe, And Recovery",
           "heading_level": 3,
-          "heading_line": 269,
-          "line": 271,
+          "heading_line": 272,
+          "line": 274,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25003,8 +25003,8 @@
         "source_location": {
           "heading": "JJI-006 - JJ Setup, GUI Projection, Compatibility, And Migration",
           "heading_level": 3,
-          "heading_line": 301,
-          "line": 303,
+          "heading_line": 304,
+          "line": 306,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25014,8 +25014,8 @@
         "source_location": {
           "heading": "JJI-007 - Central Sole Future Handler Bindings",
           "heading_level": 3,
-          "heading_line": 525,
-          "line": 527,
+          "heading_line": 528,
+          "line": 530,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25025,8 +25025,8 @@
         "source_location": {
           "heading": "JJI-008 - Complete JJ Backup Closure Across Layouts And Safe Restore Handoff",
           "heading_level": 3,
-          "heading_line": 576,
-          "line": 578,
+          "heading_line": 579,
+          "line": 581,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25036,8 +25036,8 @@
         "source_location": {
           "heading": "JJI-010 - Read Only And Earlier State Browsing",
           "heading_level": 3,
-          "heading_line": 810,
-          "line": 812,
+          "heading_line": 813,
+          "line": 815,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25047,8 +25047,8 @@
         "source_location": {
           "heading": "JJI-011 - Named Checkpoints And Receipt Based History Metadata",
           "heading_level": 3,
-          "heading_line": 878,
-          "line": 880,
+          "heading_line": 881,
+          "line": 883,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25058,8 +25058,8 @@
         "source_location": {
           "heading": "JJI-012 - Verified Group Undo Redo And Selected Operation Reversal",
           "heading_level": 3,
-          "heading_line": 943,
-          "line": 945,
+          "heading_line": 946,
+          "line": 948,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25069,8 +25069,8 @@
         "source_location": {
           "heading": "JJI-013 - Explicit History Storage Maintenance",
           "heading_level": 3,
-          "heading_line": 1011,
-          "line": 1013,
+          "heading_line": 1014,
+          "line": 1016,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25080,8 +25080,8 @@
         "source_location": {
           "heading": "JJI-014 - Explicit Workspace Adoption Repair And Visibility",
           "heading_level": 3,
-          "heading_line": 1070,
-          "line": 1072,
+          "heading_line": 1073,
+          "line": 1075,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25091,8 +25091,8 @@
         "source_location": {
           "heading": "JJI-017 - Version Comparison And Focused Change Evolution",
           "heading_level": 3,
-          "heading_line": 1277,
-          "line": 1279,
+          "heading_line": 1280,
+          "line": 1282,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25102,8 +25102,8 @@
         "source_location": {
           "heading": "JJI-018 - Exact Hunk Selection And Graph Rewrite Intent",
           "heading_level": 3,
-          "heading_line": 1337,
-          "line": 1339,
+          "heading_line": 1340,
+          "line": 1342,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25113,8 +25113,8 @@
         "source_location": {
           "heading": "JJI-019 - Conditional Conflict Publication And Bookmark Resolution",
           "heading_level": 3,
-          "heading_line": 1404,
-          "line": 1406,
+          "heading_line": 1407,
+          "line": 1409,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25124,8 +25124,8 @@
         "source_location": {
           "heading": "JJI-020 - History Annotation And Recovery Retention Boundary",
           "heading_level": 3,
-          "heading_line": 1479,
-          "line": 1481,
+          "heading_line": 1482,
+          "line": 1484,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25135,8 +25135,8 @@
         "source_location": {
           "heading": "JJI-023 - Inspected content limits and Settings-only object format",
           "heading_level": 3,
-          "heading_line": 1689,
-          "line": 1691,
+          "heading_line": 1692,
+          "line": 1694,
           "path": "Plans/Jujutsu_Integration.md"
         }
       },
@@ -25685,8 +25685,8 @@
         "source_location": {
           "heading": "M-020 - Advanced Cleanup Controls Placement And Widget Reuse",
           "heading_level": 3,
-          "heading_line": 2568,
-          "line": 2570,
+          "heading_line": 2577,
+          "line": 2579,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25696,8 +25696,8 @@
         "source_location": {
           "heading": "M-021 - Manual Clean Workspace Action And Project Context",
           "heading_level": 3,
-          "heading_line": 2637,
-          "line": 2639,
+          "heading_line": 2646,
+          "line": 2648,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25707,8 +25707,8 @@
         "source_location": {
           "heading": "M-022 - Cleanup Cross-Plan UI And Source-Control Boundaries",
           "heading_level": 3,
-          "heading_line": 2711,
-          "line": 2713,
+          "heading_line": 2720,
+          "line": 2722,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25718,8 +25718,8 @@
         "source_location": {
           "heading": "M-024 - Provider Bootstrap Trust Copy",
           "heading_level": 3,
-          "heading_line": 2834,
-          "line": 2836,
+          "heading_line": 2843,
+          "line": 2845,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25729,8 +25729,8 @@
         "source_location": {
           "heading": "M-025 - Shortcuts GUI Surface Defaults And Edit Flow",
           "heading_level": 3,
-          "heading_line": 2879,
-          "line": 2881,
+          "heading_line": 2888,
+          "line": 2890,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25740,8 +25740,8 @@
         "source_location": {
           "heading": "M-026 - Shortcut Registry Backend And Key Map Rebuild",
           "heading_level": 3,
-          "heading_line": 2959,
-          "line": 2961,
+          "heading_line": 2968,
+          "line": 2970,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25751,8 +25751,8 @@
         "source_location": {
           "heading": "M-027 - Shortcut Conflict And Config Failure UX",
           "heading_level": 3,
-          "heading_line": 3029,
-          "line": 3031,
+          "heading_line": 3038,
+          "line": 3040,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25762,8 +25762,8 @@
         "source_location": {
           "heading": "M-028 - Shortcut Export Import Filter And Label Helpers",
           "heading_level": 3,
-          "heading_line": 3091,
-          "line": 3093,
+          "heading_line": 3100,
+          "line": 3102,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25773,8 +25773,8 @@
         "source_location": {
           "heading": "M-029 - Skills Management Surface Owner Boundary",
           "heading_level": 3,
-          "heading_line": 3158,
-          "line": 3160,
+          "heading_line": 3167,
+          "line": 3169,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25784,8 +25784,8 @@
         "source_location": {
           "heading": "M-032 - Skills GUI CRUD Refresh And Errors",
           "heading_level": 3,
-          "heading_line": 3353,
-          "line": 3355,
+          "heading_line": 3362,
+          "line": 3364,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25795,8 +25795,8 @@
         "source_location": {
           "heading": "M-034 - Skill Projection Targets Drift And Manual Override",
           "heading_level": 3,
-          "heading_line": 3481,
-          "line": 3483,
+          "heading_line": 3490,
+          "line": 3492,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25806,8 +25806,8 @@
         "source_location": {
           "heading": "M-035 - Skills Gap Decisions And Readiness Table",
           "heading_level": 3,
-          "heading_line": 3544,
-          "line": 3546,
+          "heading_line": 3553,
+          "line": 3555,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25817,8 +25817,8 @@
         "source_location": {
           "heading": "M-036 - Skills Bulk Permission Pattern Control",
           "heading_level": 3,
-          "heading_line": 3611,
-          "line": 3613,
+          "heading_line": 3620,
+          "line": 3622,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25828,8 +25828,8 @@
         "source_location": {
           "heading": "M-037 - Skills Bulk Permission Backend Save Handling",
           "heading_level": 3,
-          "heading_line": 3675,
-          "line": 3677,
+          "heading_line": 3684,
+          "line": 3686,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25839,8 +25839,8 @@
         "source_location": {
           "heading": "M-038 - Skills Sort Filter List Controls",
           "heading_level": 3,
-          "heading_line": 3730,
-          "line": 3732,
+          "heading_line": 3739,
+          "line": 3741,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25850,8 +25850,8 @@
         "source_location": {
           "heading": "M-039 - Skills Preview Body Pane",
           "heading_level": 3,
-          "heading_line": 3789,
-          "line": 3791,
+          "heading_line": 3798,
+          "line": 3800,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25861,8 +25861,8 @@
         "source_location": {
           "heading": "M-040 - Skill Last Modified And Version Display",
           "heading_level": 3,
-          "heading_line": 3844,
-          "line": 3846,
+          "heading_line": 3853,
+          "line": 3855,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25872,8 +25872,8 @@
         "source_location": {
           "heading": "M-041 - Validate All Skills Read-Only Flow",
           "heading_level": 3,
-          "heading_line": 3900,
-          "line": 3902,
+          "heading_line": 3909,
+          "line": 3911,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25883,8 +25883,8 @@
         "source_location": {
           "heading": "M-042 - Shortcuts Skills Readiness And Order",
           "heading_level": 3,
-          "heading_line": 3955,
-          "line": 3957,
+          "heading_line": 3964,
+          "line": 3966,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25894,8 +25894,8 @@
         "source_location": {
           "heading": "M-046 - Cleanup UX Checklist",
           "heading_level": 3,
-          "heading_line": 4224,
-          "line": 4226,
+          "heading_line": 4233,
+          "line": 4235,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25905,8 +25905,8 @@
         "source_location": {
           "heading": "M-047 - Desktop Shortcuts Backend Checklist",
           "heading_level": 3,
-          "heading_line": 4284,
-          "line": 4286,
+          "heading_line": 4293,
+          "line": 4295,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25916,8 +25916,8 @@
         "source_location": {
           "heading": "M-049 - Shortcuts Enhancement Checklist",
           "heading_level": 3,
-          "heading_line": 4411,
-          "line": 4413,
+          "heading_line": 4420,
+          "line": 4422,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25927,8 +25927,8 @@
         "source_location": {
           "heading": "M-050 - Skills Enhancement Checklist",
           "heading_level": 3,
-          "heading_line": 4470,
-          "line": 4472,
+          "heading_line": 4479,
+          "line": 4481,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25938,8 +25938,8 @@
         "source_location": {
           "heading": "M-052 - Cleanup Risk Register",
           "heading_level": 3,
-          "heading_line": 4591,
-          "line": 4593,
+          "heading_line": 4600,
+          "line": 4602,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25949,8 +25949,8 @@
         "source_location": {
           "heading": "M-059 - Manual Clean Worktrees Dry Run Preview",
           "heading_level": 3,
-          "heading_line": 4972,
-          "line": 4974,
+          "heading_line": 4981,
+          "line": 4983,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25960,8 +25960,8 @@
         "source_location": {
           "heading": "M-063 - Cleanup Clarifications And Explicit Config",
           "heading_level": 3,
-          "heading_line": 5203,
-          "line": 5205,
+          "heading_line": 5212,
+          "line": 5214,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25971,8 +25971,8 @@
         "source_location": {
           "heading": "M-065 - Execution-Affecting GUI Runtime Projection",
           "heading_level": 3,
-          "heading_line": 5315,
-          "line": 5317,
+          "heading_line": 5324,
+          "line": 5326,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25982,8 +25982,8 @@
         "source_location": {
           "heading": "M-066 - Shortcut Gap Guards",
           "heading_level": 3,
-          "heading_line": 5367,
-          "line": 5369,
+          "heading_line": 5376,
+          "line": 5378,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -25993,8 +25993,8 @@
         "source_location": {
           "heading": "M-068 - Shortcuts Skills Implementation Risks",
           "heading_level": 3,
-          "heading_line": 5484,
-          "line": 5486,
+          "heading_line": 5493,
+          "line": 5495,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -26004,8 +26004,8 @@
         "source_location": {
           "heading": "M-069 - Cross-Plan Cleanup Owner Boundaries",
           "heading_level": 3,
-          "heading_line": 5542,
-          "line": 5544,
+          "heading_line": 5551,
+          "line": 5553,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -26015,8 +26015,8 @@
         "source_location": {
           "heading": "M-070 - Worktree Cleanup Dependency Distinction",
           "heading_level": 3,
-          "heading_line": 5608,
-          "line": 5610,
+          "heading_line": 5617,
+          "line": 5619,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -26026,8 +26026,8 @@
         "source_location": {
           "heading": "M-077 - Cleanup Lane Lifecycle And User Action Separation",
           "heading_level": 3,
-          "heading_line": 6029,
-          "line": 6031,
+          "heading_line": 6038,
+          "line": 6040,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -26037,8 +26037,8 @@
         "source_location": {
           "heading": "M-080 - Debug Cleanup Residue Visibility And Bundle Records",
           "heading_level": 3,
-          "heading_line": 6222,
-          "line": 6224,
+          "heading_line": 6231,
+          "line": 6233,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -26048,8 +26048,8 @@
         "source_location": {
           "heading": "M-084 - Workspace Cleanup Manager Sole Owner",
           "heading_level": 3,
-          "heading_line": 6561,
-          "line": 6563,
+          "heading_line": 6570,
+          "line": 6572,
           "path": "Plans/MiscPlan.md"
         }
       },
@@ -32264,7 +32264,7 @@
           "heading": "6. PlanUnits",
           "heading_level": 2,
           "heading_line": 48,
-          "line": 121,
+          "line": 124,
           "path": "Plans/Project_Sync_and_Backbone.md"
         }
       },
@@ -32274,8 +32274,8 @@
         "source_location": {
           "heading": "PSB-005 - Project Move And Content Update Command Closure",
           "heading_level": 3,
-          "heading_line": 189,
-          "line": 191,
+          "heading_line": 192,
+          "line": 194,
           "path": "Plans/Project_Sync_and_Backbone.md"
         }
       },
@@ -34155,8 +34155,8 @@
         "source_location": {
           "heading": "SCS-024 - Git Adapter Stage, Remote, Stash, And Branch Command Contracts",
           "heading_level": 3,
-          "heading_line": 1970,
-          "line": 1972,
+          "heading_line": 1991,
+          "line": 1993,
           "path": "Plans/Source_Control_System.md"
         }
       },
@@ -34166,8 +34166,8 @@
         "source_location": {
           "heading": "SCS-025 - Read-only source inspection and local remote addition",
           "heading_level": 3,
-          "heading_line": 2039,
-          "line": 2041,
+          "heading_line": 2069,
+          "line": 2071,
           "path": "Plans/Source_Control_System.md"
         }
       },
@@ -35618,8 +35618,8 @@
         "source_location": {
           "heading": "SMPFS-315 — preview.session.started owner contract",
           "heading_level": 3,
-          "heading_line": 17320,
-          "line": 17322,
+          "heading_line": 17324,
+          "line": 17326,
           "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
         }
       },
@@ -35629,8 +35629,8 @@
         "source_location": {
           "heading": "SMPFS-316 — preview.session.refreshed owner contract",
           "heading_level": 3,
-          "heading_line": 17513,
-          "line": 17515,
+          "heading_line": 17517,
+          "line": 17519,
           "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
         }
       },
@@ -35640,8 +35640,8 @@
         "source_location": {
           "heading": "SMPFS-317 — preview.session.stopped owner contract",
           "heading_level": 3,
-          "heading_line": 17710,
-          "line": 17712,
+          "heading_line": 17714,
+          "line": 17716,
           "path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
         }
       },
@@ -40095,8 +40095,8 @@
         "source_location": {
           "heading": "UCC-123 - Case L Storage Access Root And Navigation Commands",
           "heading_level": 3,
-          "heading_line": 12476,
-          "line": 12478,
+          "heading_line": 12479,
+          "line": 12481,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40106,8 +40106,8 @@
         "source_location": {
           "heading": "UCC-124 - Case L Retention Hold Compaction And Deletion Commands",
           "heading_level": 3,
-          "heading_line": 12559,
-          "line": 12561,
+          "heading_line": 12562,
+          "line": 12564,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40117,8 +40117,8 @@
         "source_location": {
           "heading": "UCC-125 - Case L Exact Baseline And Restore Command Contract",
           "heading_level": 3,
-          "heading_line": 12672,
-          "line": 12674,
+          "heading_line": 12675,
+          "line": 12677,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40128,8 +40128,8 @@
         "source_location": {
           "heading": "UCC-126 - Case L Chat Revert And Conversation Restore Point Commands",
           "heading_level": 3,
-          "heading_line": 12749,
-          "line": 12751,
+          "heading_line": 12752,
+          "line": 12754,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40139,8 +40139,8 @@
         "source_location": {
           "heading": "UCC-127 - Cozy Shelves Reconciliation Adoption And Namespace Reservations",
           "heading_level": 3,
-          "heading_line": 13121,
-          "line": 13123,
+          "heading_line": 13124,
+          "line": 13126,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40150,8 +40150,8 @@
         "source_location": {
           "heading": "UCC-128 - GitHub Actions Namespace Promotion And Open-In-GitHub Adjudication",
           "heading_level": 3,
-          "heading_line": 13171,
-          "line": 13173,
+          "heading_line": 13174,
+          "line": 13176,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40161,8 +40161,8 @@
         "source_location": {
           "heading": "UCC-129 - Agents Panel Navigation Command Family",
           "heading_level": 3,
-          "heading_line": 13227,
-          "line": 13229,
+          "heading_line": 13230,
+          "line": 13232,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40172,8 +40172,8 @@
         "source_location": {
           "heading": "UCC-130 - Runtime Artifacts Panel Command Rows",
           "heading_level": 3,
-          "heading_line": 13276,
-          "line": 13278,
+          "heading_line": 13279,
+          "line": 13281,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40183,8 +40183,8 @@
         "source_location": {
           "heading": "UCC-131 - Source Control Branch Stash And Commit Rows",
           "heading_level": 3,
-          "heading_line": 13327,
-          "line": 13329,
+          "heading_line": 13330,
+          "line": 13332,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40194,8 +40194,8 @@
         "source_location": {
           "heading": "UCC-132 - Project-Scope Worktree Merge Lock Unlock And GitHub PR Create",
           "heading_level": 3,
-          "heading_line": 13385,
-          "line": 13387,
+          "heading_line": 13391,
+          "line": 13393,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40205,8 +40205,8 @@
         "source_location": {
           "heading": "UCC-133 - Search Result Navigation Scope And Flag Toggle Rows",
           "heading_level": 3,
-          "heading_line": 13442,
-          "line": 13444,
+          "heading_line": 13448,
+          "line": 13450,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40216,8 +40216,8 @@
         "source_location": {
           "heading": "UCC-134 - Testing Quarantine Rows And Run Session Scope Split",
           "heading_level": 3,
-          "heading_line": 13496,
-          "line": 13498,
+          "heading_line": 13502,
+          "line": 13504,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40227,8 +40227,8 @@
         "source_location": {
           "heading": "UCC-135 - File Manager Editor And Chat Navigation Rows",
           "heading_level": 3,
-          "heading_line": 13545,
-          "line": 13547,
+          "heading_line": 13551,
+          "line": 13553,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40238,8 +40238,8 @@
         "source_location": {
           "heading": "UCC-136 - Docker Container Lifecycle Adjudication Image And Cleanup Rows",
           "heading_level": 3,
-          "heading_line": 13636,
-          "line": 13638,
+          "heading_line": 13642,
+          "line": 13644,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40249,8 +40249,8 @@
         "source_location": {
           "heading": "UCC-137 - Docker Compose Group Verbs Scenario Aliases And Context Adjudication",
           "heading_level": 3,
-          "heading_line": 13703,
-          "line": 13705,
+          "heading_line": 13709,
+          "line": 13711,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40260,8 +40260,8 @@
         "source_location": {
           "heading": "UCC-138 - Panel Switch Destination Vocabulary Undock Alias And Terminal Focus Adjudication",
           "heading_level": 3,
-          "heading_line": 13761,
-          "line": 13763,
+          "heading_line": 13767,
+          "line": 13769,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40271,8 +40271,8 @@
         "source_location": {
           "heading": "UCC-139 - Run & Debug Family Catalog Registration",
           "heading_level": 3,
-          "heading_line": 13980,
-          "line": 13982,
+          "heading_line": 13986,
+          "line": 13988,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40282,8 +40282,8 @@
         "source_location": {
           "heading": "UCC-140 - Orchestrator Run-Control Trio Catalog Registration",
           "heading_level": 3,
-          "heading_line": 14257,
-          "line": 14259,
+          "heading_line": 14263,
+          "line": 14265,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40293,8 +40293,8 @@
         "source_location": {
           "heading": "UCC-141 - Debug Family Wiring Re-Home Record",
           "heading_level": 3,
-          "heading_line": 14315,
-          "line": 14317,
+          "heading_line": 14321,
+          "line": 14323,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40304,8 +40304,8 @@
         "source_location": {
           "heading": "UCC-142 - Debug Investigation Verification and Cleanup Catalog Registration",
           "heading_level": 3,
-          "heading_line": 14374,
-          "line": 14376,
+          "heading_line": 14380,
+          "line": 14382,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40315,8 +40315,8 @@
         "source_location": {
           "heading": "UCC-143 - Chat Open Alias Adjudication",
           "heading_level": 3,
-          "heading_line": 14443,
-          "line": 14445,
+          "heading_line": 14449,
+          "line": 14451,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40326,8 +40326,8 @@
         "source_location": {
           "heading": "UCC-144 - Home Workspace Command Routing And Leaf Semantics",
           "heading_level": 3,
-          "heading_line": 14578,
-          "line": 14580,
+          "heading_line": 14584,
+          "line": 14586,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40337,8 +40337,8 @@
         "source_location": {
           "heading": "UCC-145 - Shared Runtime Command Catalog Registration",
           "heading_level": 3,
-          "heading_line": 14708,
-          "line": 14710,
+          "heading_line": 14714,
+          "line": 14716,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40348,8 +40348,8 @@
         "source_location": {
           "heading": "UCC-146 - Usage Forecast Command Registration And Settings Destination Identity",
           "heading_level": 3,
-          "heading_line": 14832,
-          "line": 14834,
+          "heading_line": 14838,
+          "line": 14840,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40359,8 +40359,8 @@
         "source_location": {
           "heading": "UCC-147 - PMConcept7 Existing Command Census And View-Local Dispositions",
           "heading_level": 3,
-          "heading_line": 14944,
-          "line": 14946,
+          "heading_line": 14950,
+          "line": 14952,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40370,8 +40370,8 @@
         "source_location": {
           "heading": "UCC-148 - Exact owner command rows and reverse consumer routes",
           "heading_level": 3,
-          "heading_line": 14215,
-          "line": 14217,
+          "heading_line": 14221,
+          "line": 14223,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40381,8 +40381,8 @@
         "source_location": {
           "heading": "UCC-149 - Agent plugin command rows and reverse consumers",
           "heading_level": 3,
-          "heading_line": 14127,
-          "line": 14129,
+          "heading_line": 14133,
+          "line": 14135,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40392,8 +40392,8 @@
         "source_location": {
           "heading": "UCC-150 - Guided Tour focus route is catalog-external local presentation",
           "heading_level": 3,
-          "heading_line": 14054,
-          "line": 14056,
+          "heading_line": 14060,
+          "line": 14062,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40403,8 +40403,8 @@
         "source_location": {
           "heading": "UCC-151 - Exact Server And Egolite Catalog Rows",
           "heading_level": 3,
-          "heading_line": 15285,
-          "line": 15287,
+          "heading_line": 15291,
+          "line": 15293,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40414,8 +40414,8 @@
         "source_location": {
           "heading": "UCC-152 - Remaining Touch Reverse-GUI Closure",
           "heading_level": 3,
-          "heading_line": 15608,
-          "line": 15610,
+          "heading_line": 15614,
+          "line": 15616,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40425,8 +40425,8 @@
         "source_location": {
           "heading": "UCC-153 - ConnectionDraft Activation Catalog And Reverse Coverage",
           "heading_level": 3,
-          "heading_line": 15707,
-          "line": 15709,
+          "heading_line": 15713,
+          "line": 15715,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40436,8 +40436,8 @@
         "source_location": {
           "heading": "UCC-154 - Post-Integration Auth Alias Reverse Coverage",
           "heading_level": 3,
-          "heading_line": 15752,
-          "line": 15754,
+          "heading_line": 15758,
+          "line": 15760,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40447,8 +40447,8 @@
         "source_location": {
           "heading": "UCC-155 - Neutral Source-Control Concrete Catalog And Reverse Coverage",
           "heading_level": 3,
-          "heading_line": 15796,
-          "line": 15798,
+          "heading_line": 15802,
+          "line": 15804,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40458,8 +40458,8 @@
         "source_location": {
           "heading": "UCC-156 - Assistant Redesign Command Registration And Alias Census",
           "heading_level": 3,
-          "heading_line": 16075,
-          "line": 16077,
+          "heading_line": 16081,
+          "line": 16083,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40469,8 +40469,8 @@
         "source_location": {
           "heading": "UCC-157 - Assistant Redesign Retired Command Surfaces",
           "heading_level": 3,
-          "heading_line": 16135,
-          "line": 16137,
+          "heading_line": 16141,
+          "line": 16143,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40480,8 +40480,8 @@
         "source_location": {
           "heading": "Working Notebook Command Rows Addendum (2026-09-05)",
           "heading_level": 2,
-          "heading_line": 16240,
-          "line": 16244,
+          "heading_line": 16246,
+          "line": 16250,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40491,8 +40491,8 @@
         "source_location": {
           "heading": "15. UI Command Catalog Dispositions and Exact Reuse Rules (APR-023)",
           "heading_level": 3,
-          "heading_line": 16324,
-          "line": 16348,
+          "heading_line": 16330,
+          "line": 16354,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40502,8 +40502,8 @@
         "source_location": {
           "heading": "UCC-160 - Accepted Terminal Action Contracts",
           "heading_level": 3,
-          "heading_line": 16420,
-          "line": 16422,
+          "heading_line": 16426,
+          "line": 16428,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40513,8 +40513,8 @@
         "source_location": {
           "heading": "UCC-161 — Research Decision Review",
           "heading_level": 3,
-          "heading_line": 16521,
-          "line": 16523,
+          "heading_line": 16527,
+          "line": 16529,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40524,8 +40524,8 @@
         "source_location": {
           "heading": "UCC-162 — Jujutsu Accepted Action Planning And Admission Boundary",
           "heading_level": 3,
-          "heading_line": 16664,
-          "line": 16666,
+          "heading_line": 16670,
+          "line": 16672,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40535,8 +40535,8 @@
         "source_location": {
           "heading": "UCC-163 — Jujutsu Consumer Action Inventory And Return Context",
           "heading_level": 3,
-          "heading_line": 16769,
-          "line": 16771,
+          "heading_line": 16775,
+          "line": 16777,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40546,8 +40546,8 @@
         "source_location": {
           "heading": "UCC-164 - Consume The Central Command Response Contract",
           "heading_level": 3,
-          "heading_line": 16589,
-          "line": 16591,
+          "heading_line": 16595,
+          "line": 16597,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40557,8 +40557,8 @@
         "source_location": {
           "heading": "UCC-165 - Project Recovery And Forge Delete/CI Central Admission",
           "heading_level": 3,
-          "heading_line": 16828,
-          "line": 16830,
+          "heading_line": 16834,
+          "line": 16836,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40568,8 +40568,8 @@
         "source_location": {
           "heading": "UCC-166 - Commands Shortcuts Central Consumers",
           "heading_level": 3,
-          "heading_line": 16975,
-          "line": 16977,
+          "heading_line": 16981,
+          "line": 16983,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40579,8 +40579,8 @@
         "source_location": {
           "heading": "UCC-167 - Git Adapter Command Mapping And Availability",
           "heading_level": 3,
-          "heading_line": 17082,
-          "line": 17084,
+          "heading_line": 17090,
+          "line": 17092,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40590,8 +40590,8 @@
         "source_location": {
           "heading": "UCC-168 - Chat Busy Send Steer Command And Reused Chat Controls",
           "heading_level": 3,
-          "heading_line": 17135,
-          "line": 17137,
+          "heading_line": 17144,
+          "line": 17146,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40601,8 +40601,8 @@
         "source_location": {
           "heading": "UCC-169 - Wand Module Source Surfaces And Catalog Revisions",
           "heading_level": 3,
-          "heading_line": 17268,
-          "line": 17270,
+          "heading_line": 17277,
+          "line": 17279,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40612,8 +40612,8 @@
         "source_location": {
           "heading": "UCC-170 - Wand Module Command Census",
           "heading_level": 3,
-          "heading_line": 17423,
-          "line": 17727,
+          "heading_line": 17432,
+          "line": 17736,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40623,8 +40623,8 @@
         "source_location": {
           "heading": "UCC-171 - Wand Module New Command Rows",
           "heading_level": 3,
-          "heading_line": 17848,
-          "line": 17881,
+          "heading_line": 17857,
+          "line": 17890,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40634,8 +40634,8 @@
         "source_location": {
           "heading": "UCC-172 - Wand Module Surfaces And Row Revisions After The Owner's Answers",
           "heading_level": 3,
-          "heading_line": 17991,
-          "line": 18019,
+          "heading_line": 18000,
+          "line": 18028,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40645,8 +40645,8 @@
         "source_location": {
           "heading": "UCC-173 - Wand Module Labels",
           "heading_level": 3,
-          "heading_line": 18129,
-          "line": 18150,
+          "heading_line": 18138,
+          "line": 18159,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40656,8 +40656,8 @@
         "source_location": {
           "heading": "UCC-174 - Wand Module Closure Command Rows",
           "heading_level": 3,
-          "heading_line": 18236,
-          "line": 18273,
+          "heading_line": 18245,
+          "line": 18282,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40667,8 +40667,8 @@
         "source_location": {
           "heading": "UCC-175 - ELI5 Sheet Surface And The ELI5 Setting Command",
           "heading_level": 3,
-          "heading_line": 18385,
-          "line": 18413,
+          "heading_line": 18394,
+          "line": 18422,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40678,8 +40678,8 @@
         "source_location": {
           "heading": "UCC-176 - Open Plan And A Bound Goal's Open Exact Plan · Vn Open One Exact Plan Version",
           "heading_level": 3,
-          "heading_line": 18653,
-          "line": 18655,
+          "heading_line": 18662,
+          "line": 18664,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40689,8 +40689,8 @@
         "source_location": {
           "heading": "UCC-188 - 5.6 Pro Chat Round Command Census And Subagent Open Reuse",
           "heading_level": 3,
-          "heading_line": 18560,
-          "line": 18562,
+          "heading_line": 18569,
+          "line": 18571,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40700,8 +40700,8 @@
         "source_location": {
           "heading": "UCC-200 - Panel Tab And Layout Commands, Menus, Lists And Open Routes",
           "heading_level": 3,
-          "heading_line": 19012,
-          "line": 19014,
+          "heading_line": 19021,
+          "line": 19023,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40711,8 +40711,8 @@
         "source_location": {
           "heading": "UCC-201 - Terminal Commands Re-Scoped To One Session Per Tab",
           "heading_level": 3,
-          "heading_line": 19399,
-          "line": 19401,
+          "heading_line": 19408,
+          "line": 19410,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40722,8 +40722,8 @@
         "source_location": {
           "heading": "UCC-202 - Duplicate Command Ids Settled",
           "heading_level": 3,
-          "heading_line": 19550,
-          "line": 19552,
+          "heading_line": 19559,
+          "line": 19561,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40733,8 +40733,8 @@
         "source_location": {
           "heading": "UCC-203 - The Chat Column's Commands And The Retired Chat Docking Rows",
           "heading_level": 3,
-          "heading_line": 19650,
-          "line": 19652,
+          "heading_line": 19659,
+          "line": 19661,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40744,8 +40744,8 @@
         "source_location": {
           "heading": "UCC-204 - Editor Appearance And Shared Control Dispatch",
           "heading_level": 3,
-          "heading_line": 19739,
-          "line": 19741,
+          "heading_line": 19748,
+          "line": 19750,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40755,8 +40755,8 @@
         "source_location": {
           "heading": "UCC-205 - Check It Across The Three Collaborative Kinds",
           "heading_level": 3,
-          "heading_line": 19859,
-          "line": 19861,
+          "heading_line": 19868,
+          "line": 19870,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40766,8 +40766,8 @@
         "source_location": {
           "heading": "UCC-206 - Grilling Controls Reuse The Question Host",
           "heading_level": 3,
-          "heading_line": 19942,
-          "line": 19944,
+          "heading_line": 19951,
+          "line": 19953,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40777,8 +40777,8 @@
         "source_location": {
           "heading": "UCC-207 - Chat Room Pause Switch And User Next Round",
           "heading_level": 3,
-          "heading_line": 20022,
-          "line": 20024,
+          "heading_line": 20031,
+          "line": 20033,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40788,8 +40788,8 @@
         "source_location": {
           "heading": "UCC-208 - Hosted Chat Producers Keep Their Existing Commands",
           "heading_level": 3,
-          "heading_line": 20100,
-          "line": 20102,
+          "heading_line": 20109,
+          "line": 20111,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40799,8 +40799,8 @@
         "source_location": {
           "heading": "UCC-209 - Project Box Command And Shortcut Producers",
           "heading_level": 3,
-          "heading_line": 20233,
-          "line": 20235,
+          "heading_line": 20242,
+          "line": 20244,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40810,8 +40810,8 @@
         "source_location": {
           "heading": "UCC-210 - Work Commands And Navigation",
           "heading_level": 3,
-          "heading_line": 20289,
-          "line": 20291,
+          "heading_line": 20298,
+          "line": 20300,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40821,8 +40821,8 @@
         "source_location": {
           "heading": "UCC-211 - Pip Editor And Settings Hosts",
           "heading_level": 3,
-          "heading_line": 20389,
-          "line": 20391,
+          "heading_line": 20398,
+          "line": 20400,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40832,8 +40832,8 @@
         "source_location": {
           "heading": "UCC-212 - DL-270 Chat Load-Older Command And Storage Dispositions",
           "heading_level": 3,
-          "heading_line": 20466,
-          "line": 20468,
+          "heading_line": 20475,
+          "line": 20477,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40843,8 +40843,8 @@
         "source_location": {
           "heading": "UCC-213 — Free Models route disable command",
           "heading_level": 3,
-          "heading_line": 20571,
-          "line": 20573,
+          "heading_line": 20580,
+          "line": 20582,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40854,8 +40854,8 @@
         "source_location": {
           "heading": "UCC-214 - Projects Refresh Settings",
           "heading_level": 3,
-          "heading_line": 20701,
-          "line": 20703,
+          "heading_line": 20710,
+          "line": 20712,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40865,8 +40865,8 @@
         "source_location": {
           "heading": "UCC-215 - Projects Refresh Projects",
           "heading_level": 3,
-          "heading_line": 20885,
-          "line": 20887,
+          "heading_line": 20894,
+          "line": 20896,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40876,8 +40876,8 @@
         "source_location": {
           "heading": "UCC-216 - Projects Refresh No Project",
           "heading_level": 3,
-          "heading_line": 21256,
-          "line": 21258,
+          "heading_line": 21265,
+          "line": 21267,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40887,8 +40887,8 @@
         "source_location": {
           "heading": "UCC-217 - Projects Refresh Automation",
           "heading_level": 3,
-          "heading_line": 21693,
-          "line": 21695,
+          "heading_line": 21702,
+          "line": 21704,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40898,8 +40898,8 @@
         "source_location": {
           "heading": "UCC-218 - Projects Refresh Goal Crew",
           "heading_level": 3,
-          "heading_line": 21853,
-          "line": 21855,
+          "heading_line": 21862,
+          "line": 21864,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40909,8 +40909,8 @@
         "source_location": {
           "heading": "UCC-219 - Projects Refresh Plan Schedule",
           "heading_level": 3,
-          "heading_line": 22014,
-          "line": 22016,
+          "heading_line": 22023,
+          "line": 22025,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -42240,8 +42240,8 @@
         "source_location": {
           "heading": "W-017 - Worktree Identity And Remote Context",
           "heading_level": 3,
-          "heading_line": 1804,
-          "line": 1806,
+          "heading_line": 1807,
+          "line": 1809,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42251,8 +42251,8 @@
         "source_location": {
           "heading": "W-018 - Multi Active SCM Status Strip",
           "heading_level": 3,
-          "heading_line": 1861,
-          "line": 1863,
+          "heading_line": 1864,
+          "line": 1866,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42262,8 +42262,8 @@
         "source_location": {
           "heading": "W-019 - Copy Reason Families And Receipt Lineage",
           "heading_level": 3,
-          "heading_line": 1924,
-          "line": 1926,
+          "heading_line": 1927,
+          "line": 1929,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42273,8 +42273,8 @@
         "source_location": {
           "heading": "W-027 - Naming Pattern GUI Policy",
           "heading_level": 3,
-          "heading_line": 2380,
-          "line": 2382,
+          "heading_line": 2383,
+          "line": 2385,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42284,8 +42284,8 @@
         "source_location": {
           "heading": "W-031 - Source Control GUI Owner Surface",
           "heading_level": 3,
-          "heading_line": 2584,
-          "line": 2586,
+          "heading_line": 2587,
+          "line": 2589,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42295,8 +42295,8 @@
         "source_location": {
           "heading": "W-032 - Worktree Topology View",
           "heading_level": 3,
-          "heading_line": 2638,
-          "line": 2640,
+          "heading_line": 2641,
+          "line": 2643,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42306,8 +42306,8 @@
         "source_location": {
           "heading": "W-033 - Safe Worktree Actions And Recovery Rows",
           "heading_level": 3,
-          "heading_line": 2693,
-          "line": 2695,
+          "heading_line": 2696,
+          "line": 2698,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42317,8 +42317,8 @@
         "source_location": {
           "heading": "W-034 - Source Control Graph And AI Commit Batching",
           "heading_level": 3,
-          "heading_line": 2755,
-          "line": 2757,
+          "heading_line": 2758,
+          "line": 2760,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42328,8 +42328,8 @@
         "source_location": {
           "heading": "W-035 - Review Mode And Compare Diff Identity",
           "heading_level": 3,
-          "heading_line": 2817,
-          "line": 2819,
+          "heading_line": 2820,
+          "line": 2822,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42339,8 +42339,8 @@
         "source_location": {
           "heading": "W-036 - Conflict Assistant",
           "heading_level": 3,
-          "heading_line": 2883,
-          "line": 2885,
+          "heading_line": 2886,
+          "line": 2888,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42350,8 +42350,8 @@
         "source_location": {
           "heading": "W-037 - Config Wiring Option B",
           "heading_level": 3,
-          "heading_line": 2944,
-          "line": 2946,
+          "heading_line": 2947,
+          "line": 2949,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42361,8 +42361,8 @@
         "source_location": {
           "heading": "W-038 - Execution-Affecting Projection Completeness",
           "heading_level": 3,
-          "heading_line": 3007,
-          "line": 3009,
+          "heading_line": 3010,
+          "line": 3012,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42372,8 +42372,8 @@
         "source_location": {
           "heading": "W-040 - Phase 1 Config Wiring Checklist",
           "heading_level": 3,
-          "heading_line": 3121,
-          "line": 3123,
+          "heading_line": 3124,
+          "line": 3126,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42383,8 +42383,8 @@
         "source_location": {
           "heading": "W-043 - Phase 4 GUI Checklist",
           "heading_level": 3,
-          "heading_line": 3305,
-          "line": 3307,
+          "heading_line": 3308,
+          "line": 3310,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42394,8 +42394,8 @@
         "source_location": {
           "heading": "W-044 - Phase 5 Testing And Acceptance",
           "heading_level": 3,
-          "heading_line": 3367,
-          "line": 3369,
+          "heading_line": 3370,
+          "line": 3372,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42405,8 +42405,8 @@
         "source_location": {
           "heading": "W-046 - Required Optional Scope Matrix",
           "heading_level": 3,
-          "heading_line": 3479,
-          "line": 3481,
+          "heading_line": 3482,
+          "line": 3484,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42416,8 +42416,8 @@
         "source_location": {
           "heading": "W-047 - Config Schema Migration And Save Timing",
           "heading_level": 3,
-          "heading_line": 3537,
-          "line": 3539,
+          "heading_line": 3540,
+          "line": 3542,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42427,8 +42427,8 @@
         "source_location": {
           "heading": "W-048 - Doctor Project Path Context",
           "heading_level": 3,
-          "heading_line": 3597,
-          "line": 3599,
+          "heading_line": 3600,
+          "line": 3602,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42438,8 +42438,8 @@
         "source_location": {
           "heading": "W-049 - Dashboard Current Project Config Hint",
           "heading_level": 3,
-          "heading_line": 3650,
-          "line": 3652,
+          "heading_line": 3653,
+          "line": 3655,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42449,8 +42449,8 @@
         "source_location": {
           "heading": "W-053 - Granularity BranchStrategy Decision",
           "heading_level": 3,
-          "heading_line": 3863,
-          "line": 3865,
+          "heading_line": 3866,
+          "line": 3868,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42460,8 +42460,8 @@
         "source_location": {
           "heading": "W-058 - Resolved Config Doctor Decisions",
           "heading_level": 3,
-          "heading_line": 4137,
-          "line": 4139,
+          "heading_line": 4140,
+          "line": 4142,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42471,8 +42471,8 @@
         "source_location": {
           "heading": "W-060 - Widget Reuse GUI DRY Compliance",
           "heading_level": 3,
-          "heading_line": 4249,
-          "line": 4251,
+          "heading_line": 4252,
+          "line": 4254,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42482,8 +42482,8 @@
         "source_location": {
           "heading": "W-067 - Source Control Lane Worktree Ownership UX",
           "heading_level": 3,
-          "heading_line": 4691,
-          "line": 4693,
+          "heading_line": 4694,
+          "line": 4696,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42493,8 +42493,8 @@
         "source_location": {
           "heading": "W-070 - Worktree Allocation And Lane Cleanup Header Recovery",
           "heading_level": 3,
-          "heading_line": 5030,
-          "line": 5032,
+          "heading_line": 5033,
+          "line": 5035,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42504,8 +42504,8 @@
         "source_location": {
           "heading": "W-071 - Worktree Lease And Write Surface UX",
           "heading_level": 3,
-          "heading_line": 5069,
-          "line": 5071,
+          "heading_line": 5072,
+          "line": 5074,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42515,8 +42515,8 @@
         "source_location": {
           "heading": "W-072 - Plans-To-Code Worktree Allocation And Source-Control Truth",
           "heading_level": 3,
-          "heading_line": 5134,
-          "line": 5136,
+          "heading_line": 5137,
+          "line": 5139,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42526,8 +42526,8 @@
         "source_location": {
           "heading": "W-075 - Worktree Panel Filter Taxonomy And Chip Presentation",
           "heading_level": 3,
-          "heading_line": 5491,
-          "line": 5493,
+          "heading_line": 5497,
+          "line": 5499,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42537,8 +42537,8 @@
         "source_location": {
           "heading": "W-076 - Concept Vocabulary Reconciliation Blocked By Gate",
           "heading_level": 3,
-          "heading_line": 5555,
-          "line": 5557,
+          "heading_line": 5561,
+          "line": 5563,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42548,8 +42548,8 @@
         "source_location": {
           "heading": "W-077 - Worktree Lock And Unlock Surface With Provenance",
           "heading_level": 3,
-          "heading_line": 5601,
-          "line": 5603,
+          "heading_line": 5607,
+          "line": 5609,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42559,8 +42559,8 @@
         "source_location": {
           "heading": "W-078 - Worktree Remove Escalation Ladder Canon",
           "heading_level": 3,
-          "heading_line": 5650,
-          "line": 5652,
+          "heading_line": 5656,
+          "line": 5658,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42570,8 +42570,8 @@
         "source_location": {
           "heading": "W-079 - Worktree Row Expander Consumption",
           "heading_level": 3,
-          "heading_line": 5702,
-          "line": 5704,
+          "heading_line": 5708,
+          "line": 5710,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42581,8 +42581,8 @@
         "source_location": {
           "heading": "W-095 - Project-Scope Worktree Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 5991,
-          "line": 5993,
+          "heading_line": 6000,
+          "line": 6002,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -42592,8 +42592,8 @@
         "source_location": {
           "heading": "W-096 - Managed Planning Paths At Git Effect Boundaries",
           "heading_level": 3,
-          "heading_line": 7978,
-          "line": 7980,
+          "heading_line": 7987,
+          "line": 7989,
           "path": "Plans/WorktreeGitImprovement.md"
         }
       },
@@ -43120,8 +43120,8 @@
         "source_location": {
           "heading": "WM-062 - Wand Module Producer Surfaces",
           "heading_level": 3,
-          "heading_line": 6074,
-          "line": 6078,
+          "heading_line": 6076,
+          "line": 6080,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43131,8 +43131,8 @@
         "source_location": {
           "heading": "WM-063 - Wand Module Wiring After The Owner's Answers",
           "heading_level": 3,
-          "heading_line": 6144,
-          "line": 6161,
+          "heading_line": 6146,
+          "line": 6163,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43142,8 +43142,8 @@
         "source_location": {
           "heading": "WM-064 - Wand Module Wiring After The Closure Answers",
           "heading_level": 3,
-          "heading_line": 6275,
-          "line": 6296,
+          "heading_line": 6277,
+          "line": 6298,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43153,8 +43153,8 @@
         "source_location": {
           "heading": "WM-065 - Open Exact Plan · Vn Raises The Open Plan Version Entry",
           "heading_level": 3,
-          "heading_line": 6562,
-          "line": 6564,
+          "heading_line": 6564,
+          "line": 6566,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43164,8 +43164,8 @@
         "source_location": {
           "heading": "WM-073 - Subagent Openers Reuse The Agents Open-Thread Entry",
           "heading_level": 3,
-          "heading_line": 6370,
-          "line": 6374,
+          "heading_line": 6372,
+          "line": 6376,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43175,8 +43175,8 @@
         "source_location": {
           "heading": "WM-074 - Send And Stop Chip Wiring",
           "heading_level": 3,
-          "heading_line": 6449,
-          "line": 6453,
+          "heading_line": 6451,
+          "line": 6455,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43186,8 +43186,8 @@
         "source_location": {
           "heading": "WM-075 - Goal Panel And To-Do Row Wiring After DL-147",
           "heading_level": 3,
-          "heading_line": 6503,
-          "line": 6507,
+          "heading_line": 6505,
+          "line": 6509,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43197,8 +43197,8 @@
         "source_location": {
           "heading": "WM-090 - Home Panels Wiring",
           "heading_level": 3,
-          "heading_line": 6855,
-          "line": 6857,
+          "heading_line": 6857,
+          "line": 6859,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43208,8 +43208,8 @@
         "source_location": {
           "heading": "WM-091 - Terminal Tab Wiring",
           "heading_level": 3,
-          "heading_line": 7198,
-          "line": 7200,
+          "heading_line": 7200,
+          "line": 7202,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43219,8 +43219,8 @@
         "source_location": {
           "heading": "WM-092 - One Event Set Per Command",
           "heading_level": 3,
-          "heading_line": 7320,
-          "line": 7322,
+          "heading_line": 7322,
+          "line": 7324,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43230,8 +43230,8 @@
         "source_location": {
           "heading": "WM-093 - Appearance Controls And Settings Bindings",
           "heading_level": 3,
-          "heading_line": 7394,
-          "line": 7396,
+          "heading_line": 7396,
+          "line": 7398,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43241,8 +43241,8 @@
         "source_location": {
           "heading": "WM-094 - Shared Research Alias And Grilling Control Wiring",
           "heading_level": 3,
-          "heading_line": 7507,
-          "line": 7509,
+          "heading_line": 7509,
+          "line": 7511,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43252,8 +43252,8 @@
         "source_location": {
           "heading": "WM-095 - Chat Room Pause And Next Round Wiring",
           "heading_level": 3,
-          "heading_line": 7589,
-          "line": 7591,
+          "heading_line": 7591,
+          "line": 7593,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43263,8 +43263,8 @@
         "source_location": {
           "heading": "WM-096 - Existing Wiring For The Hosted Chat",
           "heading_level": 3,
-          "heading_line": 7666,
-          "line": 7668,
+          "heading_line": 7668,
+          "line": 7670,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43274,8 +43274,8 @@
         "source_location": {
           "heading": "WM-097 - PM7 Project Pip And Work Control Closure",
           "heading_level": 3,
-          "heading_line": 7810,
-          "line": 7812,
+          "heading_line": 7812,
+          "line": 7814,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43285,8 +43285,8 @@
         "source_location": {
           "heading": "WM-098 - Storage Health, Record Inspector And Chat Paging Wiring",
           "heading_level": 3,
-          "heading_line": 7993,
-          "line": 7995,
+          "heading_line": 7995,
+          "line": 7997,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43296,8 +43296,8 @@
         "source_location": {
           "heading": "WM-099 — Footage auth and Free Models route producers",
           "heading_level": 3,
-          "heading_line": 8092,
-          "line": 8094,
+          "heading_line": 8094,
+          "line": 8096,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43307,8 +43307,8 @@
         "source_location": {
           "heading": "WM-100 - Projects Refresh Settings",
           "heading_level": 3,
-          "heading_line": 8166,
-          "line": 8168,
+          "heading_line": 8168,
+          "line": 8170,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43318,8 +43318,8 @@
         "source_location": {
           "heading": "WM-101 - Projects Refresh Projects",
           "heading_level": 3,
-          "heading_line": 8338,
-          "line": 8340,
+          "heading_line": 8340,
+          "line": 8342,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43329,8 +43329,8 @@
         "source_location": {
           "heading": "WM-102 - Projects Refresh No Project",
           "heading_level": 3,
-          "heading_line": 8530,
-          "line": 8532,
+          "heading_line": 8532,
+          "line": 8534,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43340,8 +43340,8 @@
         "source_location": {
           "heading": "WM-103 - Projects Refresh Automation",
           "heading_level": 3,
-          "heading_line": 8758,
-          "line": 8760,
+          "heading_line": 8760,
+          "line": 8762,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43351,8 +43351,8 @@
         "source_location": {
           "heading": "WM-104 - Projects Refresh Goal Crew",
           "heading_level": 3,
-          "heading_line": 8900,
-          "line": 8902,
+          "heading_line": 8902,
+          "line": 8904,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43362,8 +43362,8 @@
         "source_location": {
           "heading": "WM-105 - Projects Refresh Plan Schedule",
           "heading_level": 3,
-          "heading_line": 9038,
-          "line": 9040,
+          "heading_line": 9040,
+          "line": 9042,
           "path": "Plans/Wiring_Matrix.md"
         }
       },
@@ -43628,12 +43628,12 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9708,
+  "plan_unit_count": 9713,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4995,
+      "high": 4997,
       "low": 13,
-      "medium": 53,
+      "medium": 56,
       "standard": 4647
     },
     "risk_class_counts": {
@@ -44022,7 +44022,7 @@
       "build_output_examples_commands": 1,
       "build_preflight_gap": 1,
       "build_result_payload_minima": 1,
-      "build_throughput_and_host_neutrality": 2,
+      "build_throughput_and_host_neutrality": 7,
       "build_with_crew_against_changed_plan": 1,
       "builder_doc_state_drift": 1,
       "builder_gap_regression": 1,
@@ -47914,7 +47914,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9425,
+      "accepted": 9430,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47987,7 +47987,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6167,
+      "requirement": 6172,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
@@ -48060,6 +48060,24 @@
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
+        "actual": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1",
+        "error": "pnc019_source_hash_stale",
+        "expected": "0360c81b48e679a3ed86cead8faedf5d6519d497653f0422fd8def85d0163c34",
+        "source_path": "Plans/Executor_Protocol.md"
+      },
+      {
+        "actual": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
+        "error": "pnc019_source_hash_stale",
+        "expected": "617a857ce0ecc86e7b7481cecedce9a2b37419190836ee163a0aa8993d0846b1",
+        "source_path": "Plans/Automated_Testing_System.md"
+      },
+      {
+        "actual": "f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e",
+        "error": "pnc019_source_hash_stale",
+        "expected": "4539430f6c682eea47daa8513650ec12aa556687458229c7a39099cea1a566db",
+        "source_path": "Plans/UI_Command_Catalog.md"
+      },
+      {
         "actual": "741f79ab57b2277bae7cc1138ead91fdcb65c9f9579b350e93d303bc35ed349f",
         "error": "pnc019_source_hash_stale",
         "expected": "0b8f9b14f19fa1f6fec055b77a6634f608543aa66beb931d462cee873b511e9b",
@@ -48067,11 +48085,43 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Architecture_Invariants.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Automated_Testing_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Commands_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Decision_Log.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Executor_Protocol.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/FinalGUISpec.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Forge_Integrations.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/GitHub_Integration.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Jujutsu_Integration.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/MiscPlan.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48087,7 +48137,35 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Project_Sync_and_Backbone.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Settings_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Source_Control_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/UI_Command_Catalog.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Wiring_Matrix.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/WorktreeGitImprovement.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/assistant-chat-design.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48096,7 +48174,7 @@
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "84974f480ca002abe5ba8d11180dfaf6a286828ef5968e5c2317624eabec8d01"
+        "recomputed_sha256": "bf88a82f754cd73bd51405c413bc4735fbdd43deecf7bec07357225957337c9b"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48104,88 +48182,1317 @@
         "pin": "holding_authority_source_sha256"
       },
       {
-        "count": 242,
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "artifacts.capture_provenance.inspected",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "artifacts.demonstration_video.created",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "artifacts.demonstration_video.failed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "assistant_plan.schedule_invalidated",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "attempt.completed",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "attempt.started",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "browser.session.closed",
+        "non_pass": [
+          "owner_doc",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "browser.session.created",
+        "non_pass": [
+          "owner_doc",
+          "closed_payload_schema",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "browser.session.promoted",
+        "non_pass": [
+          "owner_doc",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "browser.session.state_changed",
+        "non_pass": [
+          "owner_doc",
+          "transitions",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "browser.session.takeover_state_changed",
+        "non_pass": [
+          "owner_doc",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "docker.compose.scenario.saved",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "execution_window.created",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.api.compatibility_changed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.connection.capabilities_changed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.connection.reauthorized",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.connection.validated",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.mirror.connected",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.mirror.degraded",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.mirror.detached",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.mirror.status_changed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.mirror.sync_completed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.mirror.sync_started",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.pipeline.cancelled",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.pipeline.completed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.pipeline.retried",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.pipeline.started",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.repository.authority_changed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.repository.created",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.repository.discovered",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.repository.eligibility_changed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.review.approved",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.review.changes_requested",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.review.closed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.review.created",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.review.marked_ready",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.review.merged",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.review.reopened",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.review.thread.reopened",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.review.thread.replied",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.review.thread.resolved",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.review.updated",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.review.version_created",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.webhook.delivery_failed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.webhook.delivery_recovered",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.webhook.received",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.webhook.redelivery_queued",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "forge.webhook.rejected",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "node.blocked",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "node.completed",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "node.started",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "node.unblocked",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "plan.decomposition_degraded",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "remediation.resolved",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "remediation.spawned",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "run.completed",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "run.graph_integrity_failed",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "run.node_backoff_expired",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "run.node_backoff_started",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "run.node_ready",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "run.node_retry_scheduled",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "scheduled_dispatch.cancelled",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "scheduled_dispatch.created",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "scheduled_dispatch.updated",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "scheduler.pass",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.backend.detected",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.backend.selected",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.checkpoint.created",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.checkpoint.restored",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.remote.fetch_completed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.remote.fetch_started",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.remote.publish_completed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.remote.publish_started",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.remote.sync_completed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.remote.sync_started",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.repository.bound",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.repository.unbound",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.status.refreshed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.workspace.created",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.workspace.opened",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.workspace.removed",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.workspace.switched",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.writer_lease.granted",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "source_control.writer_lease.lost",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "closed_payload_schema",
+          "scope_identity",
+          "replay_idempotency",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.bookmarked",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.clip_saved",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.effective_quality_changed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.health_degraded",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.health_recovered",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.interrupted",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.paused",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.provenance_rejected",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.provenance_verified",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.redaction_applied",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.resumed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.segment_corrupt",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.segment_finalized",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.segment_recovered",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.started",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.stopped",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.capture.target_changed",
+        "non_pass": [
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "testing.runtime_enabled_for_adapter",
+        "non_pass": [
+          "owner_doc",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "count": 1282,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
+          {
+            "detail": "stale pin: Plans/Executor_Protocol.md",
+            "exact_token": "all_writers.stop_block.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Automated_Testing_System.md",
+            "exact_token": "all_writers.v7"
+          },
+          {
+            "detail": "stale pin: Plans/Automated_Testing_System.md",
+            "exact_token": "anchor.retained_event_count"
+          },
           {
             "detail": "stale pin: Plans/Settings_System.md",
             "exact_token": "app.agent_rules.dry_method_default_guard"
           },
           {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "bundle_note_created_checkpoint.v1"
+            "detail": "stale pin: Plans/Executor_Protocol.md",
+            "exact_token": "append_original.v3"
           },
           {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "bundle_note_status_changed_checkpoint.v1"
+            "detail": "stale pin: Plans/Automated_Testing_System.md",
+            "exact_token": "application_workflow_contracts.schema.json"
           },
           {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.disable"
+            "detail": "stale pin: Plans/Executor_Protocol.md",
+            "exact_token": "apply_native.v3"
           },
           {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.enable"
+            "detail": "stale pin: Plans/Wiring_Matrix.md",
+            "exact_token": "assistant.chat.history.load_older"
           },
           {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.install"
+            "detail": "stale pin: Plans/Wiring_Matrix.md",
+            "exact_token": "assistant.redesign.cmd.browser_devtools_open"
           },
           {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.open_details"
+            "detail": "stale pin: Plans/Wiring_Matrix.md",
+            "exact_token": "assistant.redesign.cmd.chat_plan_open_version"
           },
           {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.open_logs"
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.compaction_commit.v1"
           },
           {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.reload"
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.focused_thread_detail.compaction.v1"
           },
           {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.remove"
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.focused_thread_projector.v1"
           },
           {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.review_changes"
+            "detail": "stale pin: Plans/WorktreeGitImprovement.md",
+            "exact_token": "branching.granularity"
           },
           {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.rollback"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_granted.v1"
           },
           {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.scan"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_lost.v1"
           },
           {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.update"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_renewed.v1"
           },
           {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.validate"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_takeover_completed.v1"
           },
           {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.bundle.note.change_status"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_takeover_requested.v1"
           },
           {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.bundle.note.create"
-          },
-          {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.chat.search"
-          },
-          {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.client.pair.start"
-          },
-          {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.computer_use.stop"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.handoff_history.session_interrupted.v1"
           }
         ]
       },

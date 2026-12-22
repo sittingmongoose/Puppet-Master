@@ -1877,11 +1877,11 @@ owner_hints: [Plans/Source_Control_System.md, Plans/FinalGUISpec.md, Plans/Azure
 
 ## Git Adapter Command Contracts - 2026-09-27 (ACT011/014/015/018/019/020/021)
 
-This addendum resolves the seven packet-sweep command mappings below as static
-owner contracts. It admits no native handler, EventRecord, runtime behavior, or readiness claim;
+This section holds the one list of Git-only adapter commands, eight in all, as static
+owner contracts: the seven packet-sweep mappings and the stop-tracking command of W-096. It admits no native handler, EventRecord, runtime behavior, or readiness claim;
 central catalog and production-intent wiring rows are specified separately. The nineteen neutral
 commands in `Plans/source_control_contracts.schema.json` are unchanged; the
-seven commands here live in the separate Git adapter family
+eight commands here live in the separate Git adapter family
 `Plans/git_adapter_command_contracts.schema.json` with fixtures in
 `Plans/git_adapter_command_contract_fixtures.json` and the focused validator
 `scripts/pm_git_adapter_commands.py`.
@@ -1895,6 +1895,7 @@ seven commands here live in the separate Git adapter family
 | ACT019 | `cmd.source_control.stash.apply` | Canonical equivalent with typed `stash_id` and `preview_ref`. |
 | ACT020 | `cmd.source_control.branch.create` | Canonical equivalent with typed `branch` and `base_oid`. |
 | ACT021 | `cmd.source_control.branch.delete` | New destructive delete with preview, guards, and dangerous confirmation. |
+| DL-2617 | `cmd.source_control.stop_tracking_managed_plans` | New staged tracking removal of reviewed managed plan files with preview and human consent (W-096). |
 
 `cmd.git.stage_hunks` and `cmd.git.unstage_hunks` stage selected hunks of one
 tracked file and do not demonstrate whole-file `paths[]` staging or unstaging
@@ -1953,6 +1954,26 @@ or vanished target), guard findings, and only then admission. Each refusal
 is typed; a stale or substituted preview is recomputed and reconfirmed,
 never repaired in place.
 
+`cmd.source_control.stop_tracking_managed_plans` dispatches through the closed
+`git_command_request` envelope and `git_command_scope`, with the exact paths,
+index identity, preview reference and human confirmation reference. The
+authoritative Git worktree supplies its own index, and the permission and
+FileSafe decisions apply to that worktree and selection. The Source Control
+status projection produces its immutable
+`pm.git_adapter.stop_tracking_managed_plans_preview.v1` record before dispatch.
+The record binds the repository context, currentness, worktree, index identity
+and generations, the selected paths with their HEAD and index blobs and on-disk
+identities, and availability or a refusal. Path-specific refusals name the path.
+Repo-wide `handler_unavailable`, `unsupported`, `permission_denied` and
+`stale_projection` refusals carry no path. Each change requires a new
+`preview_id`. The human confirmation reference resolves to its bound
+`preview_id` before effect, and a confirmation for another preview is refused.
+Before effect, dispatch checks preview and worktree identity, exact selection
+and index identity, expiry, current repository and index state, permission and
+FileSafe, and the recorded path findings. An index blob that survives in neither
+HEAD nor disk produces the W-096 refusal naming the affected path, even when
+HEAD or disk is absent.
+
 Every scope in this family requires exactly `scm_backend=git`, the exact
 `repo_id` and Git-native `workspace_id`, an expected Git state (HEAD OID,
 index generation, config generation), currentness generation with reference
@@ -1975,14 +1996,16 @@ unit_type: integration_contract
 status: accepted
 owner_doc: Plans/Source_Control_System.md
 canonical_text: >-
-  Source Control owns seven Git-only adapter commands in a schema family
+  Source Control owns eight Git-only adapter commands in a schema family
   separate from the nineteen neutral commands: whole-file cmd.git.stage and
   cmd.git.unstage with paths[], Git-scoped local cmd.source_control.remote.update,
   canonical cmd.source_control.stash.create and stash.apply with typed fields and
   an apply preview, canonical cmd.source_control.branch.create, and destructive
   cmd.source_control.branch.delete with an immutable branch/head preview,
   protected/checked-out/attached guards, explicit dangerous confirmation, and a
-  truthful tip-naming receipt. Every scope fences exact Git backend, repository,
+  truthful tip-naming receipt, and cmd.source_control.stop_tracking_managed_plans, which under W-096 stages only the
+  reviewed tracking removals of managed plan files in the selected worktree's own index, keeps the files on disk and
+  requires its own immutable preview and a human confirmation bound to that preview. Every scope fences exact Git backend, repository,
   workspace, HEAD/index/config generations, currentness, writer lease, permission,
   FileSafe, and action-specific fields; accepted never means terminal success and
   effect_unknown never means safe retry. Candidate cmd.git.stash.* and
@@ -2001,9 +2024,12 @@ acceptance_criteria:
   - cmd.git.stash.* and cmd.git.branch.* spellings are rejected as primaries; the nineteen neutral command shapes are byte-unchanged.
   - Every scope requires exactly scm_backend=git with expected HEAD/index/config generations, currentness, writer lease, permission, FileSafe, and action-specific fields; every request carries an idempotency key.
   - accepted results carry ObservableWork and no terminal receipt; terminal receipts leave after-generations null while effect_unknown; effect_unknown errors keep retry_allowed=false with reconciliation-only next actions.
-  - stash.apply and branch.delete previews are owner-typed immutable records binding repository, workspace, Git state, target, currentness, permission, FileSafe, expiry, and conflict or guard findings; dispatch revalidates request-to-preview exactly with typed substitution, expiry, stale, and guarded refusals, and cross-record join fixtures pin admitted plus each refusal.
+  - stash.apply, branch.delete and stop-tracking previews are owner-typed immutable records binding repository, workspace, Git state, target, currentness, permission, FileSafe, expiry, and conflict or guard findings; dispatch revalidates request-to-preview exactly with typed substitution, expiry, stale, and guarded refusals, and cross-record join fixtures pin admitted plus each refusal.
   - Every command has positive fixtures and schema plus semantic negative fixtures covering currentness and substitution; the focused validator pins that coverage.
   - Static owner, catalog, and production-intent wiring contracts only: no native handler, event, runtime, security, visual, readiness, WorkNode, or NodeSeed claim.
+  - "Select two tracked plan files in one of two linked worktrees, preview and confirm. The result stages exactly those two removals in that worktree's index, keeps both files on disk and every other staged entry, and returns the prior blobs, preview reference and receipt. The other worktree's index is unchanged."
+  - "Dispatch stop tracking without a human confirmation, with a confirmation for another preview, and after the index changed since the preview. Each is refused with its typed reason and changes nothing. With one selected file whose staged version exists in neither HEAD nor on disk, the whole request is refused and names that file."
+  - "The schema's command list, the fixtures, the focused validator, the UI Command Catalog, Commands System and the production wiring each hold the same eight command IDs."
 validation_surfaces: [Plans/git_adapter_command_contracts.schema.json, Plans/git_adapter_command_contract_fixtures.json, scripts/pm_git_adapter_commands.py]
 risk_class: git_adapter_command_authority_or_effect_overclaim
 reasoning_tier: high
@@ -2021,7 +2047,8 @@ source_lineage:
 - /mnt/Cursor/share/puppet-master/2026-11-02-projects-pass2/README.md (accepted cards P1-P12, S1-S16, N15/N25 and
   Y1/O1-O3 as applicable)
 - 'Jared, 2026-11-03 (verbatim): I approve the outstanding questions with their recommended settings.'
-preserved_exact_tokens: [cmd.git.stage, cmd.git.unstage, cmd.source_control.remote.update, cmd.source_control.stash.create, cmd.source_control.stash.apply, cmd.source_control.branch.create, cmd.source_control.branch.delete, paths, whole_file_only, include_untracked, local_config_only, expected_config_generation, preview_ref, pm.git_adapter.stash_apply_preview.v1, pm.git_adapter.branch_delete_preview.v1, dangerous_confirmation, accepted, effect_unknown, reconcile_effects]
+- "Plans/Decision_Log.md#DL-2617"
+preserved_exact_tokens: [cmd.git.stage, cmd.git.unstage, cmd.source_control.remote.update, cmd.source_control.stash.create, cmd.source_control.stash.apply, cmd.source_control.branch.create, cmd.source_control.branch.delete, paths, whole_file_only, include_untracked, local_config_only, expected_config_generation, preview_ref, pm.git_adapter.stash_apply_preview.v1, pm.git_adapter.branch_delete_preview.v1, dangerous_confirmation, accepted, effect_unknown, reconcile_effects, cmd.source_control.stop_tracking_managed_plans, pm.git_adapter.stop_tracking_managed_plans_preview.v1]
 negative_constraints:
   - Do not credit hunk commands with whole-file untracked/binary stage semantics.
   - Do not admit cmd.git.stash.* or cmd.git.branch.* as primaries.
@@ -2030,8 +2057,11 @@ negative_constraints:
   - Do not delete a branch without its preview, guards, dangerous confirmation, and tip-naming receipt.
   - Do not report accepted as terminal success or effect_unknown as safe retry.
   - Do not claim native handler execution, event, runtime proof, or readiness from these static contracts and production-intent rows.
+  - "Do not stop tracking a managed plan file without its current preview and human confirmation, and never delete it from disk."
 owner_hints: [Plans/Source_Control_System.md]
 ```
+
+ContractRef: ContractName:Plans/git_adapter_command_contracts.schema.json, ContractName:Plans/git_adapter_command_contract_fixtures.json, ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 
 ## Projects refresh accepted owner addendum (2026-11-03)
@@ -2053,6 +2083,8 @@ canonical_text: |-
   Both new primaries extend the neutral scope-aware command family deliberately; historical nineteen-ID v1 requests remain exact and the 31 Jujutsu command IDs do not grow. No new EventRecord follows from these receipts. Final dispatch uses the same Permissions admission as other source operations; inspection permission never authorizes add, fork, publish or destination writes.
 
   Contribution synchronization uses the existing cmd.source_control.remote.sync, sole handlers::source_control::remote_sync and unchanged catalog.source_control_remote_sync identity. Consume the five selected definitions in Plans/source_control_contracts.schema.json: source_control_command_request_v2, source_control_command_result_v2, source_control_command_scope_v2, remote_operation_target_v2 and remote_sync_local_reconcile_target_v2. The closed remote_effect branch retains the exact v1 target; the local_reconcile_only branch binds captured original repository/binding/remote/fetched revision and fetch receipt, fork repository/binding/native workspace and expected native revision, head/base and contribution/review refs, actual generations/lease/permission/FileSafe/Stop and the current preview/expiry/exact return. reconciliation_strategy is the existing resolved native merge/rebase policy ID/revision/hash, admitted by the actual backend capability. Require push_targets=[] and publish_performed=false. Changed original/fork/workspace/revision/strategy/lease or authority refuses rather than silently selecting a newer revision. Owner results retain exact before/after/local receipts and outcome_unknown reconciliation. Publication is a separately admitted cmd.source_control.remote.publish naming the fork; no new sync engine, remote-name role inference, network publication or direct-Git fallback is hidden in local reconciliation. Historical v1 bytes, semantic hashes, results and replay remain exact.
+
+  Before cmd.source_control.remote.sync local reconciliation makes commits reachable, it passes the W-096 managed-path admission. The source_control_command_result_v2 of that reconciliation and the separate cmd.source_control.remote.publish operation each bind their own admission by operation_id.
 
   For existing-Project chat conversion, ACD-510/511 owns the current preview and destination authority. Git defaults to a separate work branch/worktree in the chosen folder; direct main is Advanced only. Inspect the actual destination/history and block unsaved target buffers or a source-history graft before writes. Missing Git name/email remains a named owner blocker. Jujutsu follows JJI-023 and its admitted native adapter; this inspection receipt never authorizes conversion or publication.
 
@@ -2078,6 +2110,7 @@ acceptance_criteria:
   Git conversion preserves destination history and unsaved buffers; direct main requires the explicit Advanced choice and normal branch policy.
 - >-
   SSH inspection cannot perform trust/key installation or treat its result as repository identity; only current owner-validated prerequisites permit the actual fresh read.
+- "A local reconciliation that would make a commit with a managed plan change reachable is blocked by W-096 before the workspace changes, and so is a publish that carries one. Each attempt has its own managed_path_admission_record joined by operation_id. A reconciliation that leaves managed plan files unchanged goes through."
 validation_surfaces:
 - Plans/source_control_contracts.schema.json
 - scripts/pm-projects-refresh-contracts.py
@@ -2100,6 +2133,7 @@ source_lineage:
 - '/mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/C-requests.md#C-E01'
 - '/mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/Fb-requests.md#Fb-E01'
 - 'Plans/Server_System.md#SRV-018; Plans/Remote_Access_System.md#RAS-017; A interface freeze pm-mail 1103211659-9a77 (2026-11-03)'
+- "Plans/Decision_Log.md#DL-2617"
 preserved_exact_tokens:
 - cmd.source_control.repository.inspect
 - handlers::source_control::repository_inspect
@@ -2135,7 +2169,7 @@ stale_retired_dispositions:
   remain unproved.
 ```
 
-ContractRef: ContractName:Plans/Source_Control_System.md#SCS-025, ContractName:Plans/Plan_Document_System.md#PDS-003
+ContractRef: ContractName:Plans/Source_Control_System.md#SCS-025, ContractName:Plans/Plan_Document_System.md#PDS-003, ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 
 ### SCS-085 - Event Authority git.clone.completed 1.0.0 — newly authored owner contract under DL-045.
@@ -5065,13 +5099,3 @@ preserved_exact_tokens:
 - SP-278
 - projector_replay_only
 ```
-
-## Addendum — Git adapter stop tracking managed plans (2026-12-02)
-
-SCS-024 admits `cmd.source_control.stop_tracking_managed_plans` as the eighth Git-only adapter command under W-096. Dispatch uses the closed `git_command_request` envelope and `git_command_scope`, with the exact paths, index identity, preview reference and human confirmation reference. The authoritative Git worktree supplies its own index. The permission and FileSafe decisions apply to that worktree and selection.
-
-The Source Control status projection produces `pm.git_adapter.stop_tracking_managed_plans_preview.v1` before dispatch. This immutable preview records the bound repository context, currentness, worktree, index identity and generations, selected paths with HEAD and index blobs and on-disk identities, and availability or a refusal. Path-specific refusals name the path. Repo-wide handler_unavailable, unsupported, permission_denied and stale_projection refusals carry no path. Each change requires a new `preview_id`. Resolve the human confirmation ref to its bound preview_id before effect and refuse a confirmation for another preview. Before effect, dispatch checks preview and worktree identity, exact selection and index identity, expiry, current repository and index state, permission and FileSafe, and the recorded path findings. A substituted or stale preview requires a fresh preview and confirmation. An index blob that survives in neither HEAD nor disk produces the W-096 refusal naming the affected path even when HEAD or disk is absent.
-
-SCS-025 uses W-096 before cmd.source_control.remote.sync local reconciliation makes commits reachable. The source_control_command_result_v2 for that reconciliation and the separate cmd.source_control.remote.publish operation binds its own admission by operation_id.
-
-ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/git_adapter_command_contracts.schema.json, ContractName:Plans/git_adapter_command_contract_fixtures.json

@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L25187-L25204
+Source lines: L25196-L25213
 
-Source SHA256: `b7c1863b8b705adfe50c2cbbc68c93724b821844bdc103b0ba7aa48f3c65a29d`
+Source SHA256: `0dff13c00b1b1771eaac98f64abe9e70bfd93975644edc02b5a4441732db0547`
 
 ---
 

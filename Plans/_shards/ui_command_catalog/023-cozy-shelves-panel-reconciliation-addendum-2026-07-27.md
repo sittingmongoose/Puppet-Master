@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L12869-L13823
+Source lines: L12872-L13829
 
-Source SHA256: `f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e`
+Source SHA256: `4539430f6c682eea47daa8513650ec12aa556687458229c7a39099cea1a566db`
 
 ---
 
@@ -490,6 +490,7 @@ acceptance_criteria:
   - branch.switch is blocked with a reason on unsafe working trees instead of disappearing.
   - cmd.git.stash_pop, cmd.git.stash_drop, and cmd.git.switch_branch appear nowhere in production markup.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.
+  - "cmd.git.commit leaves managed plan files out of the commit under W-096, those staged beforehand included, and they stay staged. They enter a commit only after the person chose Keep them as my own files for exactly those paths, or as a reviewed tracking removal. When they cannot be left out safely, the commit is refused with the reason and the index and files are kept. A commit of ordinary staged files goes through."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py validate-wiring-matrix
@@ -523,6 +524,8 @@ owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/GitHub_Integration.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### UCC-132 - Project-Scope Worktree Merge Lock Unlock And GitHub PR Create
 

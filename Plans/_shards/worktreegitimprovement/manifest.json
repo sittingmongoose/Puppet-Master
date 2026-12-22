@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-10T21:15:24Z",
+  "generated_at_utc": "2026-12-22T09:55:10Z",
   "index_path": "Plans/_shards/worktreegitimprovement/00-index.md",
-  "index_sha256": "37486f79e326e2461f8ae48a9f3dec1c064486823a06ff26f705c21c670c5d71",
+  "index_sha256": "c48c77e689cabc92eca6bdbb19304b15e3980c6a72378bb6d21d33fb59569c54",
   "manifest_path": "Plans/_shards/worktreegitimprovement/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/worktreegitimprovement/001-preamble.md",
-      "sha256": "502b8eefe9594c3f621d9c09ff5ce37317660e11dff958ad047853687989fa41",
+      "sha256": "da5d3b14e31b970d32d44d0e26c2c6f19d84d50faa2261029665470c0fbe36b4",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/worktreegitimprovement/002-canonical-owner-section-requirements.md",
-      "sha256": "91851c0a89191f7c83532dbda4d268b024bddb4fb78dca84a56a20a527e3db4e",
+      "sha256": "4bd7cf1543511e519d7cfddf33470d6d05ae170c446e66689cc5cd6633750269",
       "shard_id": "002",
       "source_line_end": 21,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "Plan Document Status",
       "path": "Plans/_shards/worktreegitimprovement/003-plan-document-status.md",
-      "sha256": "1e7c9c05b09387fdc573126878da3a3739b763750ed327f6556343eca2745639",
+      "sha256": "a3e8f65fda5aeb78361babca199b7c318f35dcde8815ea5de0046abca5571b4d",
       "shard_id": "003",
       "source_line_end": 33,
       "source_line_start": 24,
@@ -35,7 +35,7 @@
     {
       "heading": "Rewrite alignment (2026-02-21)",
       "path": "Plans/_shards/worktreegitimprovement/004-rewrite-alignment-2026-02-21.md",
-      "sha256": "879b698dbfba5ed591095abce1b5c588bf897985f56ff78ceeb6932d4e9b1d8c",
+      "sha256": "a98a5509f176fa59f90dd021be7acaa77b618ece6c08dc0b798da5c9abf30511",
       "shard_id": "004",
       "source_line_end": 41,
       "source_line_start": 35,
@@ -44,7 +44,7 @@
     {
       "heading": "SSOT references (DRY)",
       "path": "Plans/_shards/worktreegitimprovement/005-ssot-references-dry.md",
-      "sha256": "9d7a42be81f5bfaf193955311b651aa874977c164e498289908ef3243a6bee23",
+      "sha256": "930d96a73ab342ab97d2539ff2bcfba25831861f33a4dc01bab70a86e2770eac",
       "shard_id": "005",
       "source_line_end": 55,
       "source_line_start": 43,
@@ -53,7 +53,7 @@
     {
       "heading": "Table of Contents",
       "path": "Plans/_shards/worktreegitimprovement/006-table-of-contents.md",
-      "sha256": "cd480aaded96c13b46204bd8b5a6eab5884f37581ac69801272af17788203608",
+      "sha256": "8af7e1af8e8470d1cccd8d3b1020730c0d534848136cb33fe3cac417ce9751fb",
       "shard_id": "006",
       "source_line_end": 68,
       "source_line_start": 57,
@@ -62,7 +62,7 @@
     {
       "heading": "1. Executive Summary",
       "path": "Plans/_shards/worktreegitimprovement/007-1.-executive-summary.md",
-      "sha256": "948d88e7cdba591d9d37ecdd33493e63a424dd2ee0ce2d5bf4744a56be7e68e8",
+      "sha256": "6db7de314a254d95cb7ccbea7961a53bcd86b42e65b41efd9f240a936c18709f",
       "shard_id": "007",
       "source_line_end": 95,
       "source_line_start": 70,
@@ -71,7 +71,7 @@
     {
       "heading": "2. Worktree Improvements",
       "path": "Plans/_shards/worktreegitimprovement/008-2.-worktree-improvements.md",
-      "sha256": "bab668f4adacb01dc2751bd068da221150c51d393dd678b203d504306f7e864e",
+      "sha256": "2ab3bcde7c2b9e3cde474d4bd0886418509978eed02786a51b68ff4a4e0c32d4",
       "shard_id": "008",
       "source_line_end": 342,
       "source_line_start": 97,
@@ -80,7 +80,7 @@
     {
       "heading": "3. Git Improvements",
       "path": "Plans/_shards/worktreegitimprovement/009-3.-git-improvements.md",
-      "sha256": "811c55754fc9eb5070edf18306766656b82558867dd247f04ecc3277f52af6ef",
+      "sha256": "bea128fc109ed782b4716ed3fecff5a97fd59eee372556a6b4d9e8b598e06929",
       "shard_id": "009",
       "source_line_end": 443,
       "source_line_start": 344,
@@ -89,7 +89,7 @@
     {
       "heading": "4. GUI for Git & Worktrees",
       "path": "Plans/_shards/worktreegitimprovement/010-4.-gui-for-git-worktrees.md",
-      "sha256": "6279df393a9309be55bbf4994eb202c4db7add853d8611c1d90e9eab52b112e5",
+      "sha256": "8e42bc808fce1068ab2b92646bf6e251758ad4a476743aaa1b7a8f7020e48731",
       "shard_id": "010",
       "source_line_end": 473,
       "source_line_start": 445,
@@ -98,7 +98,7 @@
     {
       "heading": "5. Config Wiring (Prerequisite)",
       "path": "Plans/_shards/worktreegitimprovement/011-5.-config-wiring-prerequisite.md",
-      "sha256": "2a6b2247472786c613ec1fbc05e8e88e852c0bb315d97ee0da0620f38f9427cc",
+      "sha256": "9c9d332b94d6dcea67cabf9be466c5978b5749769c6a4d42bb0f9fe20dee7d38",
       "shard_id": "011",
       "source_line_end": 512,
       "source_line_start": 475,
@@ -107,7 +107,7 @@
     {
       "heading": "6. Implementation Checklist",
       "path": "Plans/_shards/worktreegitimprovement/012-6.-implementation-checklist.md",
-      "sha256": "cc6a7df57b8b9189c34e33c3b9b22053448d326769e0b482cb492753cc866101",
+      "sha256": "4799bad2c0ce9a70b3275039f1c706dbfdbbc7c9bb253e276786eb197268039b",
       "shard_id": "012",
       "source_line_end": 603,
       "source_line_start": 514,
@@ -116,7 +116,7 @@
     {
       "heading": "7. Gaps, Risks, and Implementation Notes",
       "path": "Plans/_shards/worktreegitimprovement/013-7.-gaps-risks-and-implementation-notes.md",
-      "sha256": "1fbcaf0062f81296948e40c75ace09b0de978f1357dca949f3ddf36b18e99bb8",
+      "sha256": "b4a3dcebb8419b5963f42696673171cee1902386541217dec1fb26409adb4478",
       "shard_id": "013",
       "source_line_end": 684,
       "source_line_start": 605,
@@ -125,7 +125,7 @@
     {
       "heading": "DRY Method Compliance",
       "path": "Plans/_shards/worktreegitimprovement/014-dry-method-compliance.md",
-      "sha256": "a4c8a3967f35c41c2312f40c535abe4f4d5fbd7ce2aa01899ea8dc88abce7972",
+      "sha256": "09a3c1139f4f26e9d8eafae6b1061c189589e7278261ff65d37582eda2593f80",
       "shard_id": "014",
       "source_line_end": 725,
       "source_line_start": 686,
@@ -134,7 +134,7 @@
     {
       "heading": "7.12 Crews and Subagent Communication Enhancements for Git/Worktree Operations",
       "path": "Plans/_shards/worktreegitimprovement/015-7.12-crews-and-subagent-communication-enhancements-for-git-workt.md",
-      "sha256": "bc06169e9c9f2a8079c4dd009059fc065b29017e9393f42b6905674af8452620",
+      "sha256": "ec618dd1adf5baddb0b6ed96ca2c8fcf72aad24f27f0bd0e8972d9a449b45d4c",
       "shard_id": "015",
       "source_line_end": 744,
       "source_line_start": 727,
@@ -143,7 +143,7 @@
     {
       "heading": "7.13 Lifecycle and Quality Enhancements for Git/Worktree Operations",
       "path": "Plans/_shards/worktreegitimprovement/016-7.13-lifecycle-and-quality-enhancements-for-git-worktree-operati.md",
-      "sha256": "ab7196db4d5039ec11de64c967e97a00b9e5e1235cec1f5da84b3b7742c9424e",
+      "sha256": "99e7b3286258eef067d9f890fbf7eebbd7c5acab859c3d8a2f2281e07c4fcf7b",
       "shard_id": "016",
       "source_line_end": 759,
       "source_line_start": 745,
@@ -152,7 +152,7 @@
     {
       "heading": "8. References",
       "path": "Plans/_shards/worktreegitimprovement/017-8.-references.md",
-      "sha256": "1f8ed6be8f852b97d88e9de14b0ac88d57ebf4b9eea5481303c2c29db19f0d74",
+      "sha256": "e4b66504c5c1f153fb576423ad8a5f9ea023571243245ffb6abee20b6edefd8e",
       "shard_id": "017",
       "source_line_end": 766,
       "source_line_start": 760,
@@ -161,7 +161,7 @@
     {
       "heading": "Safe-Point and Retry Integration Addendum (2026-03-08)",
       "path": "Plans/_shards/worktreegitimprovement/018-safe-point-and-retry-integration-addendum-2026-03-08.md",
-      "sha256": "668588290c5c2c55612496266f6c3c1b251ac36496d9531997a815d364ce92fa",
+      "sha256": "6e5bebaceac86db595c53369be39382c8f0a9658b0a986ac6dc2a22b87e8acc1",
       "shard_id": "018",
       "source_line_end": 791,
       "source_line_start": 768,
@@ -170,7 +170,7 @@
     {
       "heading": "Safe Point / Worktree Recovery Alignment Addendum (2026-03-09)",
       "path": "Plans/_shards/worktreegitimprovement/019-safe-point-worktree-recovery-alignment-addendum-2026-03-09.md",
-      "sha256": "5f526f8954a563dc0a4e81e110a329d1cfb1cb6f0ed1198b5753b881159069c4",
+      "sha256": "1134123ee483ce83d9371ab184ef3e423bf4f579a6dc4e12db71a6ca1ba85306",
       "shard_id": "019",
       "source_line_end": 801,
       "source_line_start": 792,
@@ -179,7 +179,7 @@
     {
       "heading": "Runtime Worktree Conflict Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/worktreegitimprovement/020-runtime-worktree-conflict-canonical-alignment-2026-03-09.md",
-      "sha256": "f7b44b619afa796d73690b3e5c9dc6459fe34fe6dadeae8fc054c38b1b6feaff",
+      "sha256": "ca866641a4be236c9907ced17eead56e15595f88147967752300c5a2dfebd182",
       "shard_id": "020",
       "source_line_end": 838,
       "source_line_start": 802,
@@ -188,7 +188,7 @@
     {
       "heading": "Worktree Lane Allocation and Source Control Reconciliation",
       "path": "Plans/_shards/worktreegitimprovement/021-worktree-lane-allocation-and-source-control-reconciliation.md",
-      "sha256": "53ade732fab7facda905ffb6e0ac770a4ce39f2b379941e6558e3da396496250",
+      "sha256": "81ce519e55dce2e8f3805d5afb815909e0c5abe83744fb48d8551dc1aa4786fb",
       "shard_id": "021",
       "source_line_end": 870,
       "source_line_start": 840,
@@ -197,7 +197,7 @@
     {
       "heading": "Child Worktree Runtime Lifecycle and Typed Lease Protocol",
       "path": "Plans/_shards/worktreegitimprovement/022-child-worktree-runtime-lifecycle-and-typed-lease-protocol.md",
-      "sha256": "f121d37283dd6528f7ff1fc9fcda1a57df6e025b65bd3f6350c50fb8477aef37",
+      "sha256": "1597af6d09a975e91ac87788e084fb43a5d498c0967f2cab4c37dc0bd4d8f14d",
       "shard_id": "022",
       "source_line_end": 934,
       "source_line_start": 872,
@@ -206,7 +206,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/worktreegitimprovement/023-owner-consumer-map.md",
-      "sha256": "dc0306efd257076503aae9b36a82f5ad70cde104ccbcb5233a5bf4a42b5eb5d9",
+      "sha256": "83a9146bb0d02fd7706cdbbbd3381ca27825b51fd1f9d4f0e8be64c26e4e64e2",
       "shard_id": "023",
       "source_line_end": 940,
       "source_line_start": 936,
@@ -215,115 +215,115 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/worktreegitimprovement/024-planunits.md",
-      "sha256": "aa89eaf7b7d2c2e5500369b406ea00440f3b935468a5f92bbba1c3ab2b8a241a",
+      "sha256": "7d41cc4349908e46940bbc8371131d81b3cf86156f62334746cd358eab31b2b4",
       "shard_id": "024",
-      "source_line_end": 5011,
+      "source_line_end": 5014,
       "source_line_start": 942,
       "split_rule": "heading-##"
     },
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/worktreegitimprovement/025-migration-coverage.md",
-      "sha256": "3f94ab0970ca9b8a1c0539c555bc3e425a6d50972105856d46d700c11dfa02bb",
+      "sha256": "470d7c624abf93ec22947dd663090c44c3a584164d19481a0a1a29b47cf7b92c",
       "shard_id": "025",
-      "source_line_end": 5026,
-      "source_line_start": 5012,
+      "source_line_end": 5029,
+      "source_line_start": 5015,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-001",
       "path": "Plans/_shards/worktreegitimprovement/026-ledger-compile-addendum-pldg-20260614-001.md",
-      "sha256": "5a19a0b3e5cc6957cb2666fdbac3741cbd25f2e129fef400909ce70c5b149046",
+      "sha256": "8d08efffcd8585d1215748c4871be9dd057efa8136de96139c952fc196c8d8e2",
       "shard_id": "026",
-      "source_line_end": 5065,
-      "source_line_start": 5028,
+      "source_line_end": 5068,
+      "source_line_start": 5031,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-002",
       "path": "Plans/_shards/worktreegitimprovement/027-ledger-compile-addendum-pldg-20260616-002.md",
-      "sha256": "4563584f25bd81feb19083eedfe9fa793937e44b680fdbf301cbb0e88af144a5",
+      "sha256": "cb1e916ff992b7fd480c1022ab030911aef9450c9f2845e98f75bead4791d928",
       "shard_id": "027",
-      "source_line_end": 5130,
-      "source_line_start": 5067,
+      "source_line_end": 5133,
+      "source_line_start": 5070,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/worktreegitimprovement/028-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "b7024d6cf4b74b70fdd147066d930a7fd781a2fc6cf833a5dbdde8784265396e",
+      "sha256": "7e2144499bd11c268e9464f14df48358832e4d47683c891bb4afc45cde143565",
       "shard_id": "028",
-      "source_line_end": 5199,
-      "source_line_start": 5132,
+      "source_line_end": 5202,
+      "source_line_start": 5135,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/worktreegitimprovement/029-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "e1967484131e5251fd472811a59b28948f6f9f01ba9cb28905b3052986124875",
+      "sha256": "fd737ec1c1d726000ae4ba63140f2011f948a6a84a63076d633e5c5e20a6aef9",
       "shard_id": "029",
-      "source_line_end": 5338,
-      "source_line_start": 5202,
+      "source_line_end": 5344,
+      "source_line_start": 5205,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/worktreegitimprovement/030-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "409aecab162aeec7ab189a026869b1e2f352da8c9b97a1f2f408050f9ded7ebc",
+      "sha256": "eaab72c11708ac1464bc5f9e3b9c4456ba45aa767c731ab9e2b1fe55f945ffa5",
       "shard_id": "030",
-      "source_line_end": 5384,
-      "source_line_start": 5340,
+      "source_line_end": 5390,
+      "source_line_start": 5346,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/worktreegitimprovement/031-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "593308196ff5e706457b64b48e194f13c33213f8ed7e16ca160ffda2072e5042",
+      "sha256": "8e34d454912d67be951b31f714a21ba8a0fec197c3cead447f5b7c45b5636a70",
       "shard_id": "031",
-      "source_line_end": 5485,
-      "source_line_start": 5386,
+      "source_line_end": 5491,
+      "source_line_start": 5392,
       "split_rule": "heading-##"
     },
     {
       "heading": "Cozy Shelves Panel Reconciliation Addendum - 2026-07-27",
       "path": "Plans/_shards/worktreegitimprovement/032-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md",
-      "sha256": "dda9d9377bacef4341b82fbc79b0c89a11bdb9bd5de55edcd4356fd95c74a5a8",
+      "sha256": "9339cb8f5cf530ad350edcd69f29a2295ef24dd195ed601c2306d897e9bc3db6",
       "shard_id": "032",
-      "source_line_end": 5750,
-      "source_line_start": 5487,
+      "source_line_end": 5756,
+      "source_line_start": 5493,
       "split_rule": "heading-##"
     },
     {
       "heading": "Corrected Runtime Integration Child-Worktree Addendum - 2026-08-13",
       "path": "Plans/_shards/worktreegitimprovement/033-corrected-runtime-integration-child-worktree-addendum-2026-08-13.md",
-      "sha256": "16acf3ce255da617d3aa88427d211afab2445599bd657271beea9bd9bd9bc9b1",
+      "sha256": "6b5bf9893baabffd9281bcaa4f04e676d5b5a061c1c7c0933c8174090b41a806",
       "shard_id": "033",
-      "source_line_end": 5987,
-      "source_line_start": 5752,
+      "source_line_end": 5996,
+      "source_line_start": 5758,
       "split_rule": "heading-##"
     },
     {
       "heading": "Command payload definitions (DL-333, 2026-11-05)",
       "path": "Plans/_shards/worktreegitimprovement/034-command-payload-definitions-dl-333-2026-11-05.md",
-      "sha256": "c1a1d925c96862e208e8dc69ae0c46a8bf987d0238396b91fe3ec9730493cd72",
+      "sha256": "7001bd488b1aa483d8461a7f374e77b37822e9b2c4f4a54a9e480248f6af23e3",
       "shard_id": "034",
-      "source_line_end": 7974,
-      "source_line_start": 5989,
+      "source_line_end": 7983,
+      "source_line_start": 5998,
       "split_rule": "heading-##"
     },
     {
       "heading": "Addendum \u2014 Managed planning paths in Git operations (2026-12-02)",
       "path": "Plans/_shards/worktreegitimprovement/035-addendum-managed-planning-paths-in-git-operations-2026-12-02.md",
-      "sha256": "a2e9387745c5f782c1e68de61632a4a02e5e444b15cd930e6e514f942b4cf14b",
+      "sha256": "7be06d11601102c6e4a5ed699b6dd0c9bb4915926b9b37e97926bab175a401cc",
       "shard_id": "035",
-      "source_line_end": 8048,
-      "source_line_start": 7976,
+      "source_line_end": 8057,
+      "source_line_start": 7985,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 8048,
+    "line_count": 8057,
     "path": "Plans/WorktreeGitImprovement.md",
-    "sha256": "60e62ed4925b7a771400c986da8354caaeb0bc273642e620221b0497aafbe546"
+    "sha256": "b87f7db12914d4ae80504f0d2244cd90a2904834093a6b680005e158e8e17fcb"
   }
 }

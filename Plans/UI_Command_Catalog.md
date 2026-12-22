@@ -12437,6 +12437,7 @@ acceptance_criteria:
   - Source Control and GitHub PR compatibility inputs normalize before availability, permission, telemetry, receipt, and dispatch and never receive a second handler or primary wiring row.
   - Panel review commands never impersonate or replace the thread-bound worktree PR commands.
   - Protected-branch merges are blocked without a domain.git_destructive_remote approval.
+  - "cmd.forge.review.create passes the W-096 managed-path admission of its own range against the proposed base before the provider is called, and cmd.forge.review.merge passes it as FGI-018 states. A blocked range names its plan files and offers the two W-096 choices."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py validate-wiring-matrix
@@ -12472,6 +12473,8 @@ owner_hints:
   - Plans/Source_Control_System.md
   - Plans/Permissions_System.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Forge_Integrations.md#FGI-018
 
 ### UCC-123 - Case L Storage Access Root And Navigation Commands
 
@@ -13348,6 +13351,7 @@ acceptance_criteria:
   - branch.switch is blocked with a reason on unsafe working trees instead of disappearing.
   - cmd.git.stash_pop, cmd.git.stash_drop, and cmd.git.switch_branch appear nowhere in production markup.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.
+  - "cmd.git.commit leaves managed plan files out of the commit under W-096, those staged beforehand included, and they stay staged. They enter a commit only after the person chose Keep them as my own files for exactly those paths, or as a reviewed tracking removal. When they cannot be left out safely, the commit is refused with the reason and the index and files are kept. A commit of ordinary staged files goes through."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py validate-wiring-matrix
@@ -13381,6 +13385,8 @@ owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/GitHub_Integration.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### UCC-132 - Project-Scope Worktree Merge Lock Unlock And GitHub PR Create
 
@@ -17077,6 +17083,8 @@ The Source Control owner keeps the nineteen backend-neutral primaries closed. Th
 | `cmd.source_control.branch.create` | Create Branch | Exact validated branch ref and immutable base commit; name collision, stale base, permission or handler absence disables | none | `handlers::source_control::branch_create` |
 | `cmd.source_control.branch.delete` | Delete Branch | Exact branch/head and current destructive preview; protected, checked-out or attached branch, stale head, missing dangerous-action authority or handler absence disables | explicit dangerous action | `handlers::source_control::branch_delete` |
 
+The eighth command of the SCS-024 list, `cmd.source_control.stop_tracking_managed_plans`, has its one catalog row under "Addendum — Project planning file commands (2026-12-02)".
+
 `cmd.git.stage_hunks` and `cmd.git.unstage_hunks` keep their hunk-scoped payloads; neither is an alias for a whole-file action. Remote update changes local remote configuration only and does not fetch, publish or grant a credential lease. A branch-create request does not automatically switch the workspace. Every mutation receives an owner-typed result/receipt or typed refusal, with `expected_event_types=[]` pending separate Event Authority admission.
 
 ### UCC-167 - Git Adapter Command Mapping And Availability
@@ -17087,8 +17095,8 @@ unit_type: command_binding
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: >-
-  Seven Git-only primaries resolve whole-file staging, local remote configuration, stash create/apply,
-  and branch create/delete through the Source Control owner contract. The existing stash and branch-create
+  Eight Git-only primaries resolve whole-file staging, local remote configuration, stash create/apply,
+  branch create/delete, and stop tracking of managed plan files through the Source Control owner contract. The existing stash and branch-create
   command identities are retained; stage, unstage, remote update and branch delete are distinct primaries.
   Availability is exact Git repository/workspace/currentness/capability/permission state, with FileSafe,
   preview and dangerous-action gates for the relevant effects. Every route remains handler_unavailable
@@ -17098,25 +17106,26 @@ gui_classification_reason: Registers visible Source Control actions and exact di
 depends_on: [SCS-024, UCC-127]
 unblocks: [CS-083, WM-060]
 acceptance_criteria:
-  - The seven table identities each have one owner, sole future handler, typed request/result and production-intent wiring row.
+  - The eight SCS-024 identities each have one catalog row, one owner, sole future handler, typed request/result and production-intent wiring row.
   - Whole-file paths include untracked and binary files and never normalize to hunk commands.
   - Existing stash and branch-create primaries retain their command IDs; historical Git-prefixed spellings are not independently registered.
   - Remote update has no transport side effect and branch deletion fails closed on stale or protected targets.
+  - "Stop tracking is offered only while the Source Control status lists managed plan files that Git still tracks. It shows the reviewed paths, asks for its own confirmation and names the reason when it is unavailable."
 validation_surfaces: [Plans/git_adapter_command_contracts.schema.json, Plans/git_adapter_command_contract_fixtures.json, Plans/Wiring_Matrix.production.json, scripts/pm_git_adapter_commands.py]
 risk_class: wrong_git_target_or_phantom_handler
 reasoning_tier: high
 context_scope: packet_git_command_mapping
 implementation_surfaces: [Plans/UI_Command_Catalog.md, future Git adapter and Source Control panel]
 node_compile_hint: {mode: static_command_catalog_only, create_worknodes: false, create_nodeseeds: false}
-source_lineage: [source_report:packet-sweep-20260927/cross-contracts/report.md, source_report:packet-sweep-20260927/egolite/command_followup.json]
-preserved_exact_tokens: [cmd.git.stage, cmd.git.unstage, cmd.source_control.remote.update, cmd.source_control.stash.create, cmd.source_control.stash.apply, cmd.source_control.branch.create, cmd.source_control.branch.delete, handler_unavailable, "expected_event_types=[]"]
+source_lineage: [source_report:packet-sweep-20260927/cross-contracts/report.md, source_report:packet-sweep-20260927/egolite/command_followup.json, "Plans/Decision_Log.md#DL-2617"]
+preserved_exact_tokens: [cmd.git.stage, cmd.git.unstage, cmd.source_control.remote.update, cmd.source_control.stash.create, cmd.source_control.stash.apply, cmd.source_control.branch.create, cmd.source_control.branch.delete, handler_unavailable, "expected_event_types=[]", cmd.source_control.stop_tracking_managed_plans]
 negative_constraints:
   - Do not route whole-file Git staging through hunk commands or through Jujutsu.
   - Do not treat a catalog row, future handler string or planning receipt as runtime proof.
   - Do not infer a repository, remote, branch, stash or selected path from UI focus alone.
 ```
 
-ContractRef: ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/Commands_System.md#CS-083, ContractName:Plans/Wiring_Matrix.md#WM-060
+ContractRef: ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/Commands_System.md#CS-083, ContractName:Plans/Wiring_Matrix.md#WM-060, ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### Forge review edit and runner read producers
 

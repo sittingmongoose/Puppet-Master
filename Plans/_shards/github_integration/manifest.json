@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-10T03:38:05Z",
+  "generated_at_utc": "2026-12-22T09:55:10Z",
   "index_path": "Plans/_shards/github_integration/00-index.md",
-  "index_sha256": "7b1a907aff46c8b8a5d6ee3ee6605ab0935dd7a47122c2dcd07c926f81a6e4cc",
+  "index_sha256": "2a4591b768bdd7782c34dccf5b3b4f81d42eaf69fedf92614a1eef54d83cf657",
   "manifest_path": "Plans/_shards/github_integration/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/github_integration/001-preamble.md",
-      "sha256": "463a152d6ddbb5d03a1ebed5e34f592eaf9e2d6fe81a03b42c6616e4a117924b",
+      "sha256": "56d6800bfd10db3db522f7e9c598d77e6f90a4d80f405777121331f180b77680",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/github_integration/002-canonical-owner-section-requirements.md",
-      "sha256": "f36387f618976fe49260db5a5543a90874905091526d51b29ace396973b67874",
+      "sha256": "67cb62f0c16cea30486eb01d629b68caec1ff60afcbb15792947356c0d3dd752",
       "shard_id": "002",
       "source_line_end": 30,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "Change Summary",
       "path": "Plans/_shards/github_integration/003-change-summary.md",
-      "sha256": "254650deb0ad3277caa021ec01edf7e21eb822b36b62d35e960ce1943bf47e9b",
+      "sha256": "55b9dc3358fd63c341e0b26ce9bb641baffcd49ebb1ddc2ba71b81661836cf76",
       "shard_id": "003",
       "source_line_end": 41,
       "source_line_start": 32,
@@ -35,7 +35,7 @@
     {
       "heading": "SSOT References (DRY)",
       "path": "Plans/_shards/github_integration/004-ssot-references-dry.md",
-      "sha256": "77d05eb0347d4c98b9debbcdd458fc17e2cdc8b6e731280b10d3834ac37d6d97",
+      "sha256": "8cd6d3f54f4ec84f4865cfbbed9ceb35064803b0334b46f0510c517eb843d5d6",
       "shard_id": "004",
       "source_line_end": 78,
       "source_line_start": 43,
@@ -44,7 +44,7 @@
     {
       "heading": "Canonical owner and consumer reconciliation",
       "path": "Plans/_shards/github_integration/005-canonical-owner-and-consumer-reconciliation.md",
-      "sha256": "b01f730c9d1f6899a406eef8c7ced12281a0024ad04052bfbb23ffab26369a7e",
+      "sha256": "0b816a9d4a50e3c06c2635b03c95a9577a3f67b6cc4baaa05f12f6b6ff3c13c1",
       "shard_id": "005",
       "source_line_end": 227,
       "source_line_start": 80,
@@ -53,7 +53,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/github_integration/006-owner-consumer-map.md",
-      "sha256": "20742219184568153a427ec077db73344716d8ec68f42abebe118db009aaaf0b",
+      "sha256": "89507405499b54e6a7f8e59090cf261c461f725edf0fecb2d1e00fcae33af175",
       "shard_id": "006",
       "source_line_end": 233,
       "source_line_start": 229,
@@ -62,7 +62,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/github_integration/007-planunits.md",
-      "sha256": "d8c3f09a81cbd94cdef373b64ae7a02d0d280b6f839f5da77e6463e56d1095a7",
+      "sha256": "1cb1a46067e7bbde9d898daad819d8a4accf22b8ffcea06dc4f2035e35029488",
       "shard_id": "007",
       "source_line_end": 1864,
       "source_line_start": 235,
@@ -71,7 +71,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/github_integration/008-migration-coverage.md",
-      "sha256": "4e8d5cbf101bdcb7466dec17242007f3a367e5681ad85b0d2e51cdac9f06e2cc",
+      "sha256": "3c25b11bf6871a1d1a64303eb51de1c5cc0657cf85c35429317b623cd92fd3fe",
       "shard_id": "008",
       "source_line_end": 1876,
       "source_line_start": 1866,
@@ -80,88 +80,79 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/github_integration/009-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "b1aa9d6e0b7e9c83b250ff8040a8b5a05357f2f9a7aa765dd9ee3f55be0bbbf8",
+      "sha256": "a5b8828586b4b168d41e7565d6bb8998450dde74c03f33e866cae08af832eb3b",
       "shard_id": "009",
-      "source_line_end": 1924,
+      "source_line_end": 1933,
       "source_line_start": 1878,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/github_integration/010-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "b9aaa6581fceae0a96670310c9221b34532884245468bd4bec1f10558f0b8ba1",
+      "sha256": "e6c0eba0cc4a54ea8745a98ab8c40f041cd0e718c82dba932dab614173d4c6a0",
       "shard_id": "010",
-      "source_line_end": 2024,
-      "source_line_start": 1927,
+      "source_line_end": 2033,
+      "source_line_start": 1936,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/github_integration/011-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "4946ac69816430645faa5971da5d51b0d312b6052e9f431618a821c374418bd9",
+      "sha256": "4cde9e3af6aeef3ddbf0bc295b6a0d2e577d08a2c3ee274c19b732c90d4992ba",
       "shard_id": "011",
-      "source_line_end": 2068,
-      "source_line_start": 2026,
+      "source_line_end": 2077,
+      "source_line_start": 2035,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/github_integration/012-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "201e97342b36b50e33526f4c68fbb338b43e89657a7768955582a3ef9b6f1a07",
+      "sha256": "b257a9331c769884b988a4421e6e5e6039d0ccf7d6dc8b4774034de78933ba51",
       "shard_id": "012",
-      "source_line_end": 2142,
-      "source_line_start": 2070,
+      "source_line_end": 2151,
+      "source_line_start": 2079,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/github_integration/013-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "9a68730c23c4ef0a7c9b8d54e26345c4ac599ec1dd5438ddbb04eafad1dfca69",
+      "sha256": "b4798cf8b0077e7b7553478a791405f86aa509bff69a275a9231597c59837a51",
       "shard_id": "013",
-      "source_line_end": 2290,
-      "source_line_start": 2144,
+      "source_line_end": 2299,
+      "source_line_start": 2153,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)",
       "path": "Plans/_shards/github_integration/014-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md",
-      "sha256": "3992bbc23c085736279a133e1574035e463356b5c1a5d860cc8c8b87ac1aa634",
+      "sha256": "0318ebb5f7d256f03d87ad2585fe15830818c92c669c916448f0b36019c4c8b5",
       "shard_id": "014",
-      "source_line_end": 2297,
-      "source_line_start": 2291,
+      "source_line_end": 2306,
+      "source_line_start": 2300,
       "split_rule": "heading-##"
     },
     {
       "heading": "Cozy Shelves Panel Reconciliation Addendum - 2026-07-27",
       "path": "Plans/_shards/github_integration/015-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md",
-      "sha256": "4f79c4276038bec3facef8585530c4f8b052dfea15d1a67e9f55c3094d459a03",
+      "sha256": "fe4f6eba7a86066a3219484047a2bbf0ac5cb4eab0b94dbb87cb0dafda1a2f46",
       "shard_id": "015",
-      "source_line_end": 2713,
-      "source_line_start": 2299,
+      "source_line_end": 2722,
+      "source_line_start": 2308,
       "split_rule": "heading-##"
     },
     {
       "heading": "Existing Project creation intake and emit-only event obligations \u2014 GI-042",
       "path": "Plans/_shards/github_integration/016-existing-project-creation-intake-and-emit-only-event-obligations.md",
-      "sha256": "18c66a2c069e66086782416337e52677b123a427918809fe3faea16d509d0085",
+      "sha256": "8bc892c7d58cbb00ef0404c63ae449d91ceb5d64a0747e9fb11f54550de1d64a",
       "shard_id": "016",
-      "source_line_end": 2824,
-      "source_line_start": 2715,
-      "split_rule": "heading-##"
-    },
-    {
-      "heading": "Addendum \u2014 Managed planning paths at GitHub promotion (2026-12-02)",
-      "path": "Plans/_shards/github_integration/017-addendum-managed-planning-paths-at-github-promotion-2026-12-02.md",
-      "sha256": "e23bed9bbd72ff03875b71228b2aa482aa2105597d3755a24a4c699fa6c195f1",
-      "shard_id": "017",
-      "source_line_end": 2830,
-      "source_line_start": 2826,
+      "source_line_end": 2833,
+      "source_line_start": 2724,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 2830,
+    "line_count": 2833,
     "path": "Plans/GitHub_Integration.md",
-    "sha256": "baf2a6718a99ccc84f99bb75334ca514c48cd0527c6d3529b177c15c5176edb6"
+    "sha256": "5ad6bdf75f8f1c8d62674fa5e02be746936ddb31733988b4ddf5552fa75acaae"
   }
 }

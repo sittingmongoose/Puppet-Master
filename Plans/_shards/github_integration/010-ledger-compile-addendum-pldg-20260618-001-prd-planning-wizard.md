@@ -2,9 +2,9 @@
 
 Source: `Plans/GitHub_Integration.md`
 
-Source lines: L1927-L2024
+Source lines: L1936-L2033
 
-Source SHA256: `baf2a6718a99ccc84f99bb75334ca514c48cd0527c6d3529b177c15c5176edb6`
+Source SHA256: `5ad6bdf75f8f1c8d62674fa5e02be746936ddb31733988b4ddf5552fa75acaae`
 
 ---
 

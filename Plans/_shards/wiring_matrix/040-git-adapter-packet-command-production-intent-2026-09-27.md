@@ -2,9 +2,9 @@
 
 Source: `Plans/Wiring_Matrix.md`
 
-Source lines: L5979-L6068
+Source lines: L5979-L6070
 
-Source SHA256: `98b6b80f79c5c06e87dd5c1d363ce7e5a9d237c296d1bf29b2191e9fb1beae46`
+Source SHA256: `1d530a7a9c8446aca4bf08c22efc5a07a1cc9e909ec3191deb58c0ecc8ece6db`
 
 ---
 
@@ -19,7 +19,7 @@ plan_unit_id: WM-060
 unit_type: integration_contract
 status: accepted
 owner_doc: Plans/Wiring_Matrix.md
-canonical_text: 'Seven Git-only command rows bind the UCC-167 primaries to the SCS-024 owner request/result,
+canonical_text: 'Eight Git-only command rows bind the UCC-167 primaries to the SCS-024 owner request/result,
   sole future handler, projected availability/disabled reason, owner receipt and deterministic return. Source
   Control, palette and authorized automation share exact target and refusal semantics. The rows are production
   intent only and retain handler_unavailable and expected_event_types=[].
@@ -43,7 +43,7 @@ depends_on:
 - CS-083
 unblocks: []
 acceptance_criteria:
-- Seven exact production rows and reverse touch-closure entries agree on command ID, owner, handler, request/result
+- Eight exact production rows and reverse touch-closure entries agree on command ID, owner, handler, request/result
   and consumer surfaces.
 - Dispatch refuses stale, wrong-backend, wrong-target, FileSafe, permission, preview and dangerous-action failures
   before any effect.
@@ -73,6 +73,7 @@ source_lineage:
 - Plans/UI_Command_Catalog.md#UCC-167
 - Plans/Commands_System.md#CS-083
 - source_ref:chat:2026-11-03-projects-pass2-approved
+- "Plans/Decision_Log.md#DL-2617"
 preserved_exact_tokens:
 - cmd.git.stage
 - cmd.git.unstage
@@ -83,6 +84,7 @@ preserved_exact_tokens:
 - cmd.source_control.branch.delete
 - handler_unavailable
 - expected_event_types=[]
+- "cmd.source_control.stop_tracking_managed_plans"
 negative_constraints:
 - Do not treat production-intent strings or static fixtures as a native handler or Event Authority admission.
 - Do not infer repository, workspace, paths, remote, stash or branch from mutable UI focus.
@@ -93,7 +95,7 @@ owner_hints:
 - Plans/Wiring_Matrix.md
 ```
 
-ContractRef: ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/UI_Command_Catalog.md#UCC-167, ContractName:Plans/Commands_System.md#CS-083
+ContractRef: ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/UI_Command_Catalog.md#UCC-167, ContractName:Plans/Commands_System.md#CS-083, ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### WM-061 - Forge Review Edit And Runner Producer Binding
 
