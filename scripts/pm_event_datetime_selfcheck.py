@@ -26,6 +26,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 
@@ -140,11 +141,25 @@ class Context:
         return copy.deepcopy(next(r for r in self._committed_inventory()["nodes"]
                                   if r["path"] == path and r["pointer"] == pointer))
 
+    def _scratch_path(self, number):
+        return Path(self._temp.name) / ("root%d" % number)
+
+    @contextlib.contextmanager
+    def check_files(self):
+        start = self._count
+        try:
+            yield
+        finally:
+            for index in range(start + 1, self._count + 1):
+                path = self._scratch_path(index)
+                if path.exists():
+                    shutil.rmtree(path)
+
     def scratch(self, copies=(), exclusions=()):
         """A fresh scratch root with Plans/, scripts/, the listed repository files and exclusions."""
         _, inv, _, _ = _mods()
         self._count += 1
-        root = Path(self._temp.name) / ("root%d" % self._count)
+        root = self._scratch_path(self._count)
         (root / "Plans").mkdir(parents=True)
         (root / "scripts").mkdir()
         for path in copies:
@@ -168,12 +183,11 @@ def write(root, path, data):
 
 
 def run_check(name, context):
-    """One check's verdict: True, False or the exception type name (a failure)."""
-    try:
-        result = CHECKS[name](context)
-    except Exception as error:  # noqa: BLE001 - an exception fails the check, never passes it
-        return "exception:" + type(error).__name__
-    return result is True
+    with context.check_files():
+        try:
+            return CHECKS[name](context) is True
+        except Exception as error:
+            return "exception:" + type(error).__name__
 
 
 def run_all(root=ROOT, *, names=None, progress=None):
@@ -925,18 +939,66 @@ def _sel_anonymous_after_wrapper_changed(context):
     return admitted and _admission_reason(selection.verify_resources) == "datetime_schema_changed_after_admission"
 
 
-@check("datetime_unit_resource_selections_refuses_invalid_inventory")
-def _sel_invalid_inventory(context):
-    _, inv, _, _ = _mods()
-    root = context.scratch()
-    write(root, inv.INVENTORY, {"schema_id": "wrong"})
+@contextlib.contextmanager
+def _selection_tree(inv, root):
     saved = inv.ROOT
     try:
         inv.ROOT = root
-        reason = _admission_reason(inv.resource_selections)
+        yield
     finally:
         inv.ROOT = saved
+
+
+@check("datetime_unit_resource_selections_refuses_invalid_inventory")
+def _sel_invalid_inventory(context):
+    _, inv, _, _ = _mods()
+    root = context.scratch(copies=[inv.INVENTORY_SCHEMA])
+    write(root, inv.INVENTORY, {"schema_id": "wrong"})
+    with _selection_tree(inv, root):
+        reason = _admission_reason(inv.resource_selections)
     return (reason or "").startswith("datetime_inventory_invalid: ") and "inventory_schema" in reason
+
+
+@check("datetime_unit_selections_missing_schema")
+def _sel_schema_missing(context):
+    _, inv, _, _ = _mods()
+    root = context.scratch()
+    write(root, inv.INVENTORY, {"schema_id": "wrong"})
+    with _selection_tree(inv, root):
+        failure = _admission_reason(inv.resource_selections)
+        write(root, inv.INVENTORY_SCHEMA, (context.root / inv.INVENTORY_SCHEMA).read_bytes())
+        repaired = _admission_reason(inv.resource_selections)
+    return failure == "exception:FileNotFoundError" and "inventory_schema" in (repaired or "")
+
+
+def _selection_evidence_change(context, path, change):
+    _, inv, _, _ = _mods()
+    row = context.row(*REVIEWED)
+    root = _inventory_root(context, [row])
+    write(root, inv.INVENTORY, _inventory(context, [row]))
+    original = (root / path).read_bytes()
+    with _selection_tree(inv, root):
+        before = inv.resource_selections()
+        write(root, path, change(json.loads(original), inv.node_key(row)))
+        reason = _admission_reason(inv.resource_selections)
+        write(root, path, original)
+        after = inv.resource_selections()
+    return (row["resource_sha256"] in before and before == after and
+            "wildcard_value_evidence_changed" in (reason or ""))
+
+
+@check("datetime_unit_selection_battery_changed")
+def _sel_changed_battery(context):
+    _, _, probe, _ = _mods()
+    return _selection_evidence_change(
+        context, probe.BATTERY, lambda data, key: dict(data, samples=data["samples"][::-1]))
+
+
+@check("datetime_unit_selection_role_changed")
+def _sel_changed_role(context):
+    _, _, probe, _ = _mods()
+    return _selection_evidence_change(
+        context, probe.ROLES, lambda roles, key: [r for r in roles if tuple(r["node"]) != key])
 
 
 @check("datetime_unit_resource_selections_skip_lineage", slow=True)
@@ -5184,15 +5246,10 @@ def _nested_fixture(context):
     local = Context(root)
     local.cache["node_controls"] = (fixture["objects"],
         {(r["path"], r["origin"], r["pointer"]): r["control"] for r in fixture["controls"]}, fixture["controls"])
-    saved, validate = inv.ROOT, inv.validate_inventory
     try:
-        inv.ROOT = root
-        # validate_inventory's default root is bound at import, so route the
-        # scratch selection through that same validator with an explicit root.
-        inv.validate_inventory = lambda inventory, root=root: validate(inventory, root)
-        yield local, rows, document, fixture
+        with _selection_tree(inv, root):
+            yield local, rows, document, fixture
     finally:
-        inv.ROOT, inv.validate_inventory = saved, validate
         local.close()
 
 

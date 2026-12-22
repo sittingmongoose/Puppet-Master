@@ -42,7 +42,7 @@ from collections import deque
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 import copy
-from functools import lru_cache
+from functools import lru_cache, partial
 import hashlib
 from itertools import groupby
 import json
@@ -880,6 +880,29 @@ def _clear_corpus_caches():
             cached.cache_clear()
 
 
+def _use(modules, code):
+    import pm_event_datetime_selfcheck as selfcheck
+    selfcheck.CODE.clear()
+    selfcheck.CODE.update(code)
+    _clear_corpus_caches()
+    for name, module in modules.items():
+        if module is None:
+            sys.modules.pop(name, None)
+        else:
+            sys.modules[name] = module
+
+
+@contextmanager
+def _in_use(modules, code):
+    import pm_event_datetime_selfcheck as selfcheck
+    replaced, replaced_code = {name: sys.modules.get(name) for name in modules}, dict(selfcheck.CODE)
+    _use(modules, code)
+    try:
+        yield
+    finally:
+        _use(replaced, replaced_code)
+
+
 @contextmanager
 def installed(target, code, sources):
     """Fresh module objects for all date-time modules, the target built from code.
@@ -894,12 +917,6 @@ def installed(target, code, sources):
         for name in ("pm_event_datetime_inventory", "pm_event_datetime_value_probe", "pm_event_datetime"):
             text, file = sources[name]
             _load_module(name, code if name == target else compile(text, file, "exec"), file)
-        # T71 (REVIEW-numrule-tb3-opus finding 7): under a mutant whose inventory fails validation, resource_selections()
-        # raises, nothing is cached, and every validator build re-validated the whole inventory (a --all rerun of DT16
-        # hit 3,000 s). Its outcome for the committed inventory, a result or the raised error, is computed once per
-        # installed mutant: it reads only the committed files and the mutant's code, which do not change while the
-        # mutant is installed. A call against any other root (a self-check's scratch inventory) goes to the module's own
-        # lru_cache unchanged, and cache_clear() clears both, so the checks that clear or redirect it behave as before.
         inventory = sys.modules["pm_event_datetime_inventory"]
         original, memo, committed = inventory.resource_selections, {}, (inventory.ROOT, inventory.INVENTORY)
         def selections():
@@ -916,20 +933,18 @@ def installed(target, code, sources):
         def cache_clear():
             memo.clear()
             original.cache_clear()
+        def forget_failure():
+            if "error" in memo:
+                cache_clear()
         selections.cache_clear = cache_clear
+        selections.forget_failure = forget_failure
         selections.answered = lambda: bool(memo)
         selections.__wrapped__ = original
         inventory.resource_selections = selections
         selfcheck.CODE[target] = code
-        yield
+        yield partial(_in_use, saved, {})
     finally:
-        selfcheck.CODE.clear()
-        _clear_corpus_caches()
-        for name, module in saved.items():
-            if module is None:
-                sys.modules.pop(name, None)
-            else:
-                sys.modules[name] = module
+        _use(saved, {})
 
 
 def _corpus():
@@ -961,10 +976,20 @@ def run_case(case_id):
     return not corpus_module.case_failures(m, case, _corpus())[1]
 
 
+WITNESS_FAMILIES = ("check", "case", "regression", "integration")
+
+
+def _family(witness):
+    kind = witness.partition(":")[0]
+    if kind not in WITNESS_FAMILIES:
+        raise ValueError("unknown witness kind: " + witness)
+    return kind
+
+
 def run_witness(witness, context):
     """True when the witness passes; False (or an exception name) when the mutant breaks it."""
     import pm_event_datetime_selfcheck as selfcheck
-    kind, _, name = witness.partition(":")
+    kind, name = _family(witness), witness.partition(":")[2]
     if kind == "check":
         if name not in selfcheck.CHECKS:
             raise ValueError("unknown self-check: " + name)
@@ -995,7 +1020,6 @@ def run_witness(witness, context):
         if "__exception__" in context.integration:
             return context.integration["__exception__"]
         return context.integration.get(name, False) is True
-    raise ValueError("unknown witness kind: " + witness)
 
 
 def _regression_outcomes(piece=None, names=None):
@@ -1074,10 +1098,6 @@ def _shares(names, count):
     return [names[start:start + size] for start in range(0, len(names), size)]
 
 
-def _family(witness):
-    return witness.partition(":")[0]
-
-
 def _plan(witnesses, shares):
     from pm_event_datetime_admission_checks import REGRESSION_PIECES
     import pm_event_datetime_selfcheck as selfcheck
@@ -1139,6 +1159,25 @@ def _failed_in_copies(witnesses, context, workers):
     return []
 
 
+def _outcome_alone(witness):
+    import pm_event_datetime_selfcheck as selfcheck
+    context = selfcheck.Context()
+    try:
+        return run_witness(witness, context)
+    finally:
+        context.close()
+
+
+def _require_the_change_to_blame(witness, unchanged_program):
+    with unchanged_program():
+        outcome = _outcome_alone(witness)
+    if outcome is not True:
+        raise ValueError("%s does not pass on the unchanged program either: %s" % (witness, outcome))
+    sys.modules["pm_event_datetime_inventory"].resource_selections.forget_failure()
+    if _outcome_alone(witness) is True:
+        raise ValueError("%s failed once and passed when it was repeated" % witness)
+
+
 def run_mutant(target, build, sources, witnesses, *, time_limit=180):
     """Build and install one mutant and run its witnesses; never counts a harness error as caught."""
     started = time.monotonic()
@@ -1147,8 +1186,12 @@ def run_mutant(target, build, sources, witnesses, *, time_limit=180):
     except Exception as error:  # noqa: BLE001
         return {"result": "build_error", "error": type(error).__name__ + ": " + str(error)[:200]}
     try:
-        with installed(target, code, sources), _time_limit(time_limit):
+        for witness in witnesses:
+            _family(witness)
+        with installed(target, code, sources) as unchanged_program, _time_limit(time_limit):
             failed = _failed_witnesses(witnesses)
+            for witness in failed:
+                _require_the_change_to_blame(witness, unchanged_program)
     except (Exception, MutantTimeout) as error:  # noqa: BLE001
         return {"result": "runner_exception", "error": type(error).__name__ + ": " + str(error)[:200]}
     return {"result": "caught" if failed else "survives", "failed": failed,

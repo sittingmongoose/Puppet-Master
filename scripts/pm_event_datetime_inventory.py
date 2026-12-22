@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from contextvars import ContextVar
 import hashlib
 import json
 import marshal
@@ -1084,10 +1085,38 @@ def scan(root=ROOT, report=None, relaxed_inventory_exclusion=False):
     return rows, errors
 
 
+_CURRENT_READS = ContextVar("_CURRENT_READS", default=None)
+
+
+def _read_bytes(path):
+    reads = _CURRENT_READS.get()
+    path = Path(path)
+    try:
+        data = path.read_bytes()
+    except OSError:
+        if reads is not None:
+            reads[str(path)] = None
+        raise
+    if reads is not None:
+        reads[str(path)] = hashlib.sha256(data).hexdigest()
+    return data
+
+
+def _read_text(path):
+    return _read_bytes(path).decode().replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _file_digest(path):
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
 def _source_document(root, row, cache):
     path = row["path"]
     if path not in cache:
-        text = decode_text((root / path).read_bytes())
+        text = decode_text(_read_bytes(root / path))
         try:
             cache[path] = dict(decoded_documents(text))
         except ValueError:
@@ -1249,7 +1278,7 @@ def validate_inventory(inventory, root=ROOT):
     """Validate schema, structural assertions and owner evidence before use."""
     from jsonschema import Draft202012Validator
     root = Path(root)
-    schema = json.loads((root / INVENTORY_SCHEMA).read_text())
+    schema = json.loads(_read_text(root / INVENTORY_SCHEMA))
     errors = [{"error": "inventory_schema", "pointer": list(e.absolute_path), "detail": e.message}
               for e in Draft202012Validator(schema).iter_errors(inventory)]
     if errors:
@@ -1278,11 +1307,11 @@ def validate_inventory(inventory, root=ROOT):
                 source = root / citation["path"]
                 if "pointer" in citation:
                     if citation["path"] not in documents:
-                        documents[citation["path"]] = dict(decoded_documents(decode_text(source.read_bytes())))
+                        documents[citation["path"]] = dict(decoded_documents(decode_text(_read_bytes(source))))
                     valid = at(documents[citation["path"]]["json"], citation["pointer"]) == citation["value"]
                 else:
                     if citation["path"] not in texts:
-                        texts[citation["path"]] = decode_text(source.read_bytes())
+                        texts[citation["path"]] = decode_text(_read_bytes(source))
                     quote = citation["quote"]
                     valid = len(quote.split()) >= 2 and quote in texts[citation["path"]]
                     quote_names_profile |= valid and "storage_utc_z" in quote and "CV-253" in quote
@@ -1457,13 +1486,9 @@ def bind_nested_resource(row, document):
 
 
 def _resource_selections(root, text):
-    """Exact resource digest -> ALL classified paths, after integrity checks.
-
-    The root and the inventory bytes are the call, so a cached outcome answers
-    only for the tree and the file it was read from.
-    """
+    root = Path(root)
     inventory = json.loads(text)
-    errors = validate_inventory(inventory)
+    errors = validate_inventory(inventory, root)
     if errors:
         raise DatetimeAdmissionError("datetime_inventory_invalid: " + json.dumps(errors[:3]))
     selections = {}
@@ -1471,7 +1496,7 @@ def _resource_selections(root, text):
     for row in inventory["nodes"]:
         if row["classification"] == "source_lineage_schema_patch":
             continue
-        row = bind_nested_resource(row, _source_document(Path(root), row, documents))
+        row = bind_nested_resource(row, _source_document(root, row, documents))
         relative_pointer = row["pointer"][len(row["resource_pointer"]):]
         selections.setdefault(row["resource_sha256"], {})[relative_pointer] = row
     return selections
@@ -1481,19 +1506,38 @@ _RESOURCE_SELECTION_OUTCOME = {}
 
 
 def _resource_selection_source():
-    """The root and the inventory bytes one outcome was computed from."""
     root = Path(ROOT)
     return str(root.resolve()), (root / INVENTORY).read_text()
 
 
+def _observe_resource_selections(root, text):
+    reads = {}
+    token = _CURRENT_READS.set(reads)
+    try:
+        try:
+            outcome = (True, _resource_selections(root, text))
+        except DatetimeAdmissionError as error:
+            outcome = (False, error.reason)
+    finally:
+        _CURRENT_READS.reset(token)
+    from pm_event_datetime_value_probe import BATTERY, ROLES
+    dependencies = {**reads, **{str(Path(root) / path): _file_digest(Path(root) / path)
+                                for path in (BATTERY, ROLES)}}
+    return outcome, dependencies
+
+
+def _dependencies_unchanged(dependencies):
+    return all(_file_digest(path) == value for path, value in dependencies.items())
+
+
 def resource_selections():
     key = _resource_selection_source()
-    if key not in _RESOURCE_SELECTION_OUTCOME:
-        try:
-            _RESOURCE_SELECTION_OUTCOME[key] = (True, _resource_selections(*key))
-        except DatetimeAdmissionError as error:
-            _RESOURCE_SELECTION_OUTCOME[key] = (False, error.reason)
-    passed, outcome = _RESOURCE_SELECTION_OUTCOME[key]
+    entry = _RESOURCE_SELECTION_OUTCOME.get(key)
+    if entry is None or not _dependencies_unchanged(entry[2]):
+        outcome, dependencies = _observe_resource_selections(*key)
+        entry = (*outcome, dependencies)
+        _RESOURCE_SELECTION_OUTCOME[key] = entry
+    passed, outcome, _ = entry
     if not passed:
         raise DatetimeAdmissionError(outcome)
     return outcome

@@ -2,6 +2,7 @@
 import collections
 from contextlib import redirect_stderr, redirect_stdout
 import copy
+import errno
 import io
 import json
 import multiprocessing
@@ -9,6 +10,7 @@ import os
 from pathlib import Path
 import pickle
 import signal
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -88,6 +90,7 @@ class ReplayCoverage(unittest.TestCase):
             refused, other = Path(temporary) / "refused", Path(temporary) / "other"
             for root in (refused, other):
                 (root / "Plans").mkdir(parents=True)
+                checks.write(root, inventory.INVENTORY_SCHEMA, (checks.ROOT / inventory.INVENTORY_SCHEMA).read_bytes())
             (refused / inventory.INVENTORY).write_text(json.dumps({"schema_id": "wrong"}))
             (other / inventory.INVENTORY).write_text(json.dumps({"nodes": []}))
             inventory.resource_selections.cache_clear()
@@ -103,6 +106,42 @@ class ReplayCoverage(unittest.TestCase):
                     self.assertEqual(inventory.resource_selections(), {})
             finally:
                 inventory.resource_selections.cache_clear()
+
+    def test_a_selection_answers_only_for_the_files_it_was_made_from(self):
+        context = checks.Context()
+        self.addCleanup(context.close)
+        row = context.row(*checks.REVIEWED)
+        root = checks._inventory_root(context, [row])
+        checks.write(root, inventory.INVENTORY, checks._inventory(context, [row]))
+        inventory.resource_selections.cache_clear()
+        self.addCleanup(inventory.resource_selections.cache_clear)
+        with patch.object(inventory, "ROOT", root), patch.object(
+                inventory, "_resource_selections", wraps=inventory._resource_selections) as made:
+            selected = inventory.resource_selections()
+            self.assertEqual(inventory.resource_selections(), selected)
+            self.assertEqual(made.call_count, 1)
+            for path, changed in ((row["path"], {}), (inventory.INVENTORY_SCHEMA, {"type": "array"}),
+                                  (probe.BATTERY, {}), (probe.ROLES, [])):
+                with self.subTest(path=path):
+                    committed = (root / path).read_bytes()
+                    checks.write(root, path, changed)
+                    with self.assertRaisesRegex(inventory.DatetimeAdmissionError, "datetime_inventory_invalid"):
+                        inventory.resource_selections()
+                    (root / path).write_bytes(committed)
+                    self.assertEqual(inventory.resource_selections(), selected)
+
+    def test_a_check_leaves_none_of_its_scratch_trees(self):
+        context = checks.Context()
+        self.addCleanup(context.close)
+        earlier, made = context.scratch(), []
+
+        def check(context):
+            made.extend(context.scratch() for _ in range(2))
+            self.assertTrue(all(root.is_dir() for root in made))
+            raise ValueError("a failing check")
+        with patch.dict(checks.CHECKS, {"makes_trees": check}):
+            self.assertEqual(checks.run_check("makes_trees", context), "exception:ValueError")
+        self.assertEqual([root.exists() for root in (earlier, *made)], [True, False, False])
 
     def test_unknown_witness_reaches_the_runner_instead_of_the_intact_filter(self):
         self.assertEqual(replay._intact_passing_witnesses(
@@ -582,14 +621,14 @@ class SharedWitnesses(unittest.TestCase):
             *("regression:" + name for name in replay.regression_names()),
             *("integration:" + name for name in self.integration)]
 
-    def replayed(self, faults=(), workers=1, witnesses=None, act=lambda name: None, time_limit=60):
+    def replayed(self, faults=(), workers=1, witnesses=None, act=lambda name: None, time_limit=60, always=()):
         sources = replay._sources()
         name = "pm_event_datetime"
         text, file = sources[name]
 
         def outcome(witness):
             act(witness)
-            return witness not in faults
+            return witness not in always and (witness not in faults or sys.modules["pm_event_datetime"] is dt)
 
         def check(name):
             def run(context):
@@ -662,3 +701,103 @@ class SharedWitnesses(unittest.TestCase):
                 result = self.replayed(workers=2, witnesses=witnesses)
                 self.assertEqual(result["result"], "runner_exception")
                 self.assertIn("order of their families", result["error"])
+
+    def test_a_witness_that_fails_without_the_change_proves_nothing(self):
+        for witness in ("check:check_01", "check:check_30", "case:case_39", "regression:own", "integration:owner_b"):
+            for workers in (1, 3):
+                with self.subTest(witness=witness, workers=workers):
+                    self.assertEqual(self.replayed(always=(witness,), workers=workers), {
+                        "result": "runner_exception",
+                        "error": "ValueError: %s does not pass on the unchanged program either: False" % witness})
+
+    def test_a_witness_that_fails_only_once_proves_nothing(self):
+        for witness in ("check:check_30", "case:case_39"):
+            for workers in (1, 3):
+                with self.subTest(witness=witness, workers=workers), tempfile.TemporaryDirectory() as directory:
+                    marker = Path(directory) / "disk_was_full"
+
+                    def full_once(name):
+                        if name == witness and not marker.exists():
+                            marker.touch()
+                            raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
+                    self.assertEqual(self.replayed(workers=workers, act=full_once), {
+                        "result": "runner_exception",
+                        "error": "ValueError: %s failed once and passed when it was repeated" % witness})
+
+    def test_an_unknown_family_is_refused_before_anything_runs(self):
+        for workers in (1, 2):
+            with self.subTest(workers=workers):
+                ran = []
+                self.assertEqual(self.replayed(workers=workers, witnesses=[*self.witnesses[:6], "bogus:anything"],
+                                               act=ran.append), {
+                    "result": "runner_exception", "error": "ValueError: unknown witness kind: bogus:anything"})
+                self.assertEqual(ran, [])
+
+
+class OnlyTheChangeIsBlamed(unittest.TestCase):
+    scan, battery = "check:datetime_unit_scan_finds_declaration", "check:datetime_unit_battery_committed"
+
+    def judged(self, witness, target="pm_event_datetime_value_probe", old="", new=""):
+        sources = replay._sources()
+        text, file = sources[target]
+        self.assertTrue(not old or text.count(old) == 1)
+        result = replay.run_mutant(target, lambda: compile(text.replace(old, new) if old else text, file, "exec"),
+                                   sources, [witness])
+        result.pop("seconds", None)
+        return result
+
+    def unproven(self, witness, reason):
+        return {"result": "runner_exception", "error": "ValueError: %s %s" % (witness, reason)}
+
+    def test_a_failed_witness_runs_on_the_unchanged_program_and_again_on_the_changed_one(self):
+        ran = []
+
+        def fails_when_changed(context):
+            unchanged = sys.modules["pm_event_datetime_inventory"] is inventory
+            ran.append((unchanged, list(checks.CODE)))
+            return unchanged
+        with patch.dict(checks.CHECKS, {"fails_when_changed": fails_when_changed}):
+            self.assertEqual(self.judged("check:fails_when_changed"),
+                             {"result": "caught", "failed": ["check:fails_when_changed"]})
+        changed = (False, ["pm_event_datetime_value_probe"])
+        self.assertEqual(ran, [changed, (True, []), changed])
+        self.assertIs(sys.modules["pm_event_datetime_inventory"], inventory)
+        self.assertEqual(checks.CODE, {})
+
+    def test_a_full_disk_is_no_catch(self):
+        def full(context, *copies, **options):
+            raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
+        with patch.object(checks.Context, "scratch", full):
+            self.assertEqual(self.judged(self.scan), self.unproven(
+                self.scan, "does not pass on the unchanged program either: exception:OSError"))
+        self.assertEqual(self.judged(self.scan), {"result": "survives", "failed": []})
+
+    def test_a_missing_file_is_a_catch_only_when_the_change_misses_it(self):
+        begin = checks.Context.__init__
+        with tempfile.TemporaryDirectory() as empty, patch.object(
+                checks.Context, "__init__", lambda context, root=None: begin(context, empty)):
+            self.assertEqual(self.judged(self.battery), self.unproven(
+                self.battery, "does not pass on the unchanged program either: exception:FileNotFoundError"))
+        self.assertEqual(self.judged(self.battery), {"result": "survives", "failed": []})
+        self.assertEqual(self.judged(self.battery, old=probe.BATTERY, new="scripts/no_such_battery.json"),
+                         {"result": "caught", "failed": [self.battery]})
+
+    def test_a_selection_that_failed_once_is_not_remembered_as_a_catch(self):
+        for failures, expected in ((1, "failed once and passed when it was repeated"), (2, None)):
+            with self.subTest(failures=failures):
+                self.addCleanup(inventory.resource_selections.cache_clear)
+                inventory.resource_selections.cache_clear()
+                left = [OSError(errno.EIO, os.strerror(errno.EIO)) for _ in range(failures)]
+
+                def select(root, text):
+                    if left and sys.modules["pm_event_datetime_inventory"] is not inventory:
+                        raise left.pop()
+                    return {}
+
+                def selects(context):
+                    current = sys.modules["pm_event_datetime_inventory"]
+                    with patch.object(current, "_resource_selections", select):
+                        return current.resource_selections() == {}
+                with patch.dict(checks.CHECKS, {"selects": selects}):
+                    self.assertEqual(self.judged("check:selects"), self.unproven("check:selects", expected) if expected
+                                     else {"result": "caught", "failed": ["check:selects"]})
