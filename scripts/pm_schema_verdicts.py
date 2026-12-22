@@ -36,32 +36,42 @@ def content_validator(schema: Any) -> Any:
     return _content_validator(json.dumps(schema))
 
 
-class SchemaVerdicts:
-    def __init__(self, *, keep: int):
-        self._keep = keep
-        self._known: dict[tuple[int, bytes], tuple[Any, bool]] = {}
+def has_no_errors(validator: Any, instance: Any) -> bool:
+    return not list(validator.iter_errors(instance))
 
-    def accepts(self, validator: Any, instance: Any) -> bool:
+
+class VerdictOncePerContent:
+    def __init__(self, judge: Callable[[Any, Any], Any], *, keep: int):
+        self._judge = judge
+        self._keep = keep
+        self._known: dict[tuple[int, bytes], tuple[Any, Any]] = {}
+
+    def __call__(self, validator: Any, instance: Any) -> Any:
         content = exact_content(instance)
         if content is None:
-            return not list(validator.iter_errors(instance))
+            return self._judge(validator, instance)
         known = self._known.get((id(validator), content))
         if known is not None:
             return known[1]
-        accepted = not list(validator.iter_errors(instance))
+        verdict = self._judge(validator, instance)
         while len(self._known) >= self._keep:
             del self._known[next(iter(self._known))]
-        self._known[id(validator), content] = (validator, accepted)
-        return accepted
+        self._known[id(validator), content] = (validator, verdict)
+        return verdict
+
+
+class SchemaVerdicts:
+    def __init__(self, *, keep: int):
+        self.accepts = VerdictOncePerContent(has_no_errors, keep=keep)
 
 
 class OncePerContent:
-    def __init__(self, compute: Callable[[Any], str], *, keep: int):
+    def __init__(self, compute: Callable[[Any], Any], *, keep: int):
         self._compute = compute
         self._keep = keep
-        self._known: dict[bytes, str] = {}
+        self._known: dict[bytes, Any] = {}
 
-    def __call__(self, value: Any) -> str:
+    def __call__(self, value: Any) -> Any:
         content = exact_content(value)
         known = None if content is None else self._known.get(content)
         if known is not None:

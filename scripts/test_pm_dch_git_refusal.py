@@ -1,6 +1,7 @@
 import contextlib
 import json
 import os
+import re
 import shutil
 import site
 import subprocess
@@ -18,6 +19,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 import pm_ea_admission_mode as admission_mode  # noqa: E402
 import pm_ea_postfix_corrections as corrections  # noqa: E402
+from pm_checker_parts import share_of  # noqa: E402
 
 FAMILIES = ("config.migrated", "run.background_enqueued", "tool.denied", "tool.execution_completed",
             "tool.execution_started", "tool.invoked", "usage.event")
@@ -64,6 +66,34 @@ def small_tree(scratch, family, repository=True):
     return root
 
 
+CONTRACTS_PARTS = 4
+
+
+def contract_families():
+    return [contract["event_type"] for contract in json.loads((REPO / "Plans/dt_event_contracts.json").read_text())["families"]]
+
+
+def contracts_share(part):
+    return share_of(contract_families(), part, CONTRACTS_PARTS)
+
+
+def check_contracts_script_part(test, part):
+    with tempfile.TemporaryDirectory(prefix="pm-dch-git-refusal-") as scratch, git_env(dict(REFUSED, TMPDIR=scratch)) as env:
+        proc = subprocess.run([sys.executable, "-B", str(REPO / "scripts" / "pm-dt-event-contracts.py"),
+                               "--part", f"{part}/{CONTRACTS_PARTS}"],
+                              cwd=str(REPO), capture_output=True, text=True, timeout=1800, env=env)
+    test.assertEqual(1, proc.returncode, proc.stderr[-2000:])
+    report = json.loads(proc.stdout)
+    test.assertEqual([part, CONTRACTS_PARTS], report["part"])
+    test.assertEqual(contracts_share(part), list(report["per_family_checks"]))
+    refused = [failure.split(":", 1)[0] for failure in report["failures"]]
+    test.assertEqual([family for family in contracts_share(part) if family in FAMILIES], refused)
+    for failure in report["failures"]:
+        test.assertIn("git_refused", failure, failure)
+        test.assertIn("dubious ownership", failure, failure)
+        test.assertNotIn("registry_after_mismatch", failure, failure)
+
+
 class GitRefusalNaming(unittest.TestCase):
     def setUp(self):
         self.scratch = tempfile.mkdtemp(prefix="pm-dch-git-refusal-")
@@ -84,17 +114,14 @@ class GitRefusalNaming(unittest.TestCase):
         self.assertEqual("refused", verdict["detail"]["git"], verdict)
         self.assertIn("dubious ownership", verdict["detail"]["reason"], verdict)
 
-    def test_contracts_script_refused_tree_names_git_refusal(self):
-        with git_env(dict(REFUSED, TMPDIR=self.scratch)) as env:
-            proc = subprocess.run([sys.executable, "-B", str(REPO / "scripts" / "pm-dt-event-contracts.py")],
-                                  cwd=str(REPO), capture_output=True, text=True, timeout=1800, env=env)
-        self.assertEqual(1, proc.returncode, proc.stderr[-2000:])
-        failures = json.loads(proc.stdout)["failures"]
-        self.assertEqual(7, len(failures), failures)
-        for failure in failures:
-            self.assertIn("git_refused", failure, failure)
-            self.assertIn("dubious ownership", failure, failure)
-            self.assertNotIn("registry_after_mismatch", failure, failure)
+    def test_the_part_files_together_run_the_contracts_script_for_every_family(self):
+        run_parts = [re.findall(r"check_contracts_script_part\(self, (\d+)\)", path.read_text(encoding="utf-8"))
+                     for path in sorted(Path(__file__).parent.glob("test_pm_dch_git_refusal_contracts_*.py"))]
+        self.assertEqual(run_parts, [[str(part)] for part in range(1, CONTRACTS_PARTS + 1)])
+        shares = [name for part in range(1, CONTRACTS_PARTS + 1) for name in contracts_share(part)]
+        self.assertEqual(sorted(shares), sorted(contract_families()))
+        self.assertEqual(len(set(shares)), len(shares))
+        self.assertLessEqual(set(FAMILIES), set(shares))
 
     def test_directory_that_is_not_a_repository_is_named(self):
         root = small_tree(self.scratch, CORRECTED, repository=False)

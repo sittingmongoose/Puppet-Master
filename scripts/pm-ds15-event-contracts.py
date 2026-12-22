@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Execute DS15 static contract oracles. No production effects or native proof."""
-import argparse
 import ast
 import copy
 import hashlib
@@ -28,6 +27,7 @@ from pm_event_numbers import (EVENT_VALUE, FrozenRecipe, OriginalBinding, Origin
                               storage_value_bytes)
 from pm_event_datetime import EVENT_RECORD, STORAGE_UTC_Z, date_time  # noqa: E402
 from pm_event_datetime import format_checker as datetime_format_checker  # noqa: E402
+from pm_checker_parts import part_from_command_line, share_of  # noqa: E402
 
 # Sweep part 2B (S-FMT1, CV-1101). Every `format: date-time` a DS15 validator meets is checked by the
 # shared predicate `pm_event_datetime.date_time`, installed through the shared explicitly registered
@@ -2000,10 +2000,6 @@ def numeric_case_results(case):
     return parent_ok, wire, whole, proof_success(got), (data, got)
 
 
-def share_of(items, part, parts):
-    return items[part - 1::parts]
-
-
 def check_numeric_contracts(part=1, parts=1):
     cases = read('Plans/ds15_numeric_contract_fixtures.json')
     assert len({z['id'] for z in cases}) == len(cases), 'Duplicate numeric case id'
@@ -2176,15 +2172,5 @@ def admission_text_refusal(name, registry):
     return None if name not in json.dumps(rest) else ' (named outside its admitted row)'
 
 
-def chosen_part(text):
-    part, parts = (int(number) for number in text.split('/'))
-    if not 1 <= part <= parts:
-        raise ValueError(text)
-    return part, parts
-
-
 if __name__ == '__main__':
-    options = argparse.ArgumentParser(description='DS15 preparation oracles.')
-    options.add_argument('--part', type=chosen_part, default=(1, 1), metavar='K/N',
-                         help='judge every N-th family and number case, starting at the K-th; the last part also judges what they share')
-    main(*options.parse_args().part)
+    main(*part_from_command_line('DS15 preparation oracles.', 'family and number case'))
