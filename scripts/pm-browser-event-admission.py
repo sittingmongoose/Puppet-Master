@@ -570,25 +570,26 @@ def set_pointer(value, path, replacement):
     parent[parts[-1].replace("~1", "/").replace("~0", "~")] = replacement
 
 
+@lru_cache(maxsize=4)
+def payload_validators(encoded_schemas, pointers):
+    payloads, owner, envelope = json.loads(encoded_schemas)
+    owner_ids = (owner["$id"], urljoin(payloads["$id"], owner["$id"]))
+    resources = [(schema["$id"], Resource.from_contents(schema)) for schema in (payloads, envelope)]
+    resources += [(uri, Resource.from_contents(owner)) for uri in owner_ids]
+    registry = body_route.schema_registry(ROOT).with_resources(resources).crawl()
+    body_route.eager(registry, payloads, owner, envelope)
+    return tuple((event_type, Draft202012Validator(pointer(payloads, json_pointer), registry=registry,
+                                                   format_checker=FormatChecker()))
+                 for event_type, json_pointer in pointers)
+
+
 def contract_context():
     admission = load_json("Plans/browser_event_admission.json")
     payloads = load_json("Plans/browser_event_payloads.schema.json")
     owner = load_json("Plans/section15_browser_program_contracts.schema.json")
     envelope = load_json("Plans/event_record.schema.json")
-    # The existing owner uses a relative $id. Resolve it at the referring
-    # document's URI as JSON Schema requires, and also retain its catalog ID.
-    # Registry lookup is deliberately offline; no remote retrieval is enabled.
-    resources = [(schema["$id"], Resource.from_contents(schema)) for schema in (payloads, owner, envelope)]
-    resources.append((urljoin(payloads["$id"], owner["$id"]), Resource.from_contents(owner)))
-    registry = body_route.schema_registry(ROOT).with_resources(resources).crawl()
-    body_route.eager(registry, payloads, owner, envelope)
-    validators = {
-        row["event_type"]: Draft202012Validator(
-            pointer(payloads, row["payload_schema_ref"]["json_pointer"]),
-            registry=registry, format_checker=FormatChecker(),
-        )
-        for row in admission["rows"]
-    }
+    pointers = tuple((row["event_type"], row["payload_schema_ref"]["json_pointer"]) for row in admission["rows"])
+    validators = dict(payload_validators(json.dumps([payloads, owner, envelope]), pointers))
     return admission, payloads, owner, envelope, validators
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import bisect
 import copy
 import hashlib
 import importlib.util
@@ -65,6 +66,36 @@ def load_registry(root: Path = ROOT) -> dict:
     return json.loads((Path(root) / REGISTRY).read_text(encoding="utf-8"))
 
 
+class DecisionSections:
+    def __init__(self, reader):
+        self.reader = reader
+        self.documents = {}
+
+    def __call__(self, path, number, required=()):
+        if required or ":" in number or "\n" in number:
+            return self.reader(path, number, required)
+        raw, markers, headings = self.document(Path(path))
+        starts = markers.get(number.encode(), ())
+        if len(starts) != 1:
+            return self.reader(path, number, required)
+        body_start = raw.index(b"\n", starts[0]) + 1
+        following = bisect.bisect_left(headings, body_start)
+        return raw[starts[0]:headings[following] if following < len(headings) else len(raw)]
+
+    def document(self, path):
+        written = path.stat()
+        edition = (written.st_dev, written.st_ino, written.st_size, written.st_mtime_ns, written.st_ctime_ns)
+        known = self.documents.get(path)
+        if known is None or known[0] != edition:
+            raw = path.read_bytes()
+            markers = {}
+            for found in re.finditer(rb"(?=### ([^:\n]*):)", raw):
+                markers.setdefault(found.group(1), []).append(found.start())
+            headings = [found.start() for found in re.finditer(rb"(?m)^#{1,3} ", raw)]
+            known = self.documents[path] = (edition, (raw, markers, headings))
+        return known[1]
+
+
 def frozen_module(root: Path = ROOT):
     """The frozen seal check, loaded from ``root`` itself so its paths are that tree's (never edited)."""
     path = (Path(root) / FROZEN).resolve()
@@ -72,6 +103,7 @@ def frozen_module(root: Path = ROOT):
         spec = importlib.util.spec_from_file_location("pm_ea_admission_mode_frozen_%d" % len(_FROZEN), path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        module.decision_section_bytes = DecisionSections(module.decision_section_bytes)
         _FROZEN[path] = module
     return _FROZEN[path]
 
