@@ -192,7 +192,10 @@ class Pnc019CurrentnessTests(unittest.TestCase):
         registry = json.loads(
             (ROOT / currentness.EVENT_FAMILY_REGISTRY_REL_PATH).read_text(encoding="utf-8")
         )
-        checkpoint = currentness.CURRENT_EVENT_AUTHORITY_CHECKPOINT
+        checkpoint = replace(
+            currentness.open_event_authority_checkpoint(),
+            denominator_event_types_sha256=currentness._registry_event_types_sha256(registry["families"]),
+        )
 
         denominator_only = replace(
             checkpoint,
@@ -236,13 +239,23 @@ class Pnc019CurrentnessTests(unittest.TestCase):
             ),
             [],
         )
+        for proved in (None, "0" * 64):
+            with self.subTest(proved_family_set=proved):
+                self.assertEqual(
+                    {
+                        failure["error"]
+                        for failure in currentness.pnc019_event_authority_failures_for_registry(
+                            registry,
+                            checkpoint=replace(cleared, denominator_event_types_sha256=proved),
+                        )
+                    },
+                    {"event_denominator_unresolved", "event_family_contract_depth_unresolved"},
+                )
 
-    def test_current_event_authority_audit_rehashes_cleanly_and_remains_open(self) -> None:
+    def test_current_event_authority_audit_rehashes_cleanly_and_is_closed(self) -> None:
         self.assertEqual(currentness.event_authority_audit_failures(ROOT), [])
-        failures = currentness.pnc019_event_authority_clearance_failures(ROOT)
-        errors = {failure["error"] for failure in failures}
-        self.assertIn("event_denominator_unresolved", errors)
-        self.assertIn("event_family_contract_depth_unresolved", errors)
+        self.assertEqual(currentness.pnc019_event_authority_clearance_failures(ROOT), [])
+        self.assertEqual(currentness.event_authority_denominator_status(ROOT), "CLOSED")
 
     def test_event_authority_inventory_excludes_derived_consumers(self) -> None:
         for path in (

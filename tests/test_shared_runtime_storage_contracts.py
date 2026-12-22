@@ -68,6 +68,14 @@ def load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+
+def readiness_module(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts/pm-implementation-readiness.py")
+    readiness = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(readiness)
+    return readiness
+
+
 class SharedRuntimeStorageContractsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -204,50 +212,17 @@ class SharedRuntimeStorageContractsTest(unittest.TestCase):
             Draft202012Validator.check_schema(schema)
 
     def test_registry_has_exact_family_and_status_counts(self) -> None:
-        # Re-pinned 2026-09-24 (reports/storage-owner-closeout-20260924/REPORT.md, Task 2) to the
-        # landed, recorded registry. The earlier pin, 84 families (66 materialized, 17 deferred,
-        # 1 alias), was the registry as of dc3a300310. 99a3c7db9d added the four deferred Working
-        # Notebook families (Plans/storage-plan.md, Working Notebook And Context Transition Storage
-        # Addendum, SP-255 to SP-257), giving 88. The 26 recorded commits af6856d039 to f6350caf27
-        # named in the census comment of scripts/pm-implementation-readiness.py then added 206
-        # materialized families and removed none; f6350caf27 moved the count last.
-        # Re-pinned 2026-09-25 (SP-320, DL-045; branch plans/ea-s09-coordination-prep-20260925):
-        # coordination_event_records and coordination_read_model_projections are materialized in place
-        # as SP-320 keyed value compositions, so 272 materialized and 21 deferred become 274 and 19.
-        # SP-322 adds one Release-owned schedule family after this SP-320 pin.
-        # Re-pinned 2026-11-04 to the registry on main, following the readiness census re-pins in
-        # scripts/pm-implementation-readiness.py (STORAGE_VALUE_REGISTRY_EXPECTED_FAMILY_COUNT = 344), which this
-        # test had not followed since SP-322: SP-323 (project_automation_pause) and SP-330/SP-332
-        # (home_workspace_layout_v2) add two materialized families; SP-249/SP-330 (dashboard_board_layout,
-        # widget_presets), SP-331 (terminal_appearance_presets) and SP-330 (home_named_layouts) add four
-        # deferred_not_build_blocking families; the projects/settings refresh (SP-337..SP-353, DL-280..DL-300)
-        # adds 41 materialized families and the 2026-11-04 full-review fix (finding 14) two more. None was removed.
-        # 275 + 2 + 43 = 320 materialized, 19 + 4 = 23 deferred, 1 alias: 344.
-        # Re-pinned on plans/ea-w2-orchestrator-20261104: SP-723/CV-740 adds crew_board_message_application_v2,
-        # one materialized family, to main's 344. 321 materialized, 23 deferred, 1 alias: 345.
-        # Re-pinned once at batch-2 integration from the merged registry, following the readiness census:
-        # main's 344 + 152 lane rows = 496; 465 materialized, 30 deferred, 1 alias.
-        self.assertEqual(len(self.registry["families"]), 496)
-        self.assertEqual(
-            Counter(row["status"] for row in self.registry["families"]),
-            Counter(
-                {
-                    "materialized": 465,
-                    "deferred_not_build_blocking": 30,
-                    "compatibility_alias": 1,
-                }
-            ),
-        )
+        census = readiness_module("storage_readiness_census")
+        self.assertEqual(len(self.registry["families"]), census.STORAGE_VALUE_REGISTRY_EXPECTED_FAMILY_COUNT)
+        self.assertEqual(len({row["family_id"] for row in self.registry["families"]}), len(self.registry["families"]))
+        self.assertEqual(Counter(row["status"] for row in self.registry["families"]),
+                         census.STORAGE_VALUE_REGISTRY_EXPECTED_STATUS_COUNTS)
 
     def test_board_member_with_stored_schema_id_is_refused(self) -> None:
         # SP-320 (Plans/storage-plan.md section 2.3.1): an EventRecord payload member carries schema_version and
         # no schema_id, because the envelope's payload_schema_id names it. One negative per SP-720..722 family:
         # the stored header is the only defect, so the row's field list names it too.
-        spec = importlib.util.spec_from_file_location(
-            "storage_readiness_board_members", ROOT / "scripts/pm-implementation-readiness.py"
-        )
-        readiness = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(readiness)
+        readiness = readiness_module("storage_readiness_board_members")
         row = next(row for row in self.registry["families"] if row["family_id"] == "coordination_event_records")
         self.assertEqual(readiness.storage_value_keyed_composition_failures(row, row_path="live"), [])
         for member in ("crew_board_message_posted", "crew_board_message_read", "crew_board_messages_archived"):
