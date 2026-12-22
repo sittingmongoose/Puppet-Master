@@ -1,18 +1,19 @@
 from __future__ import annotations
 
+import ast
 import hashlib
 import os
+import stat
 import subprocess
 import time
 from pathlib import Path, PurePosixPath
 from typing import Any, Callable, Generic, Iterator, TypeVar
 
-from pm_readiness_audit import AUDIT_REL
-
 Read = TypeVar("Read")
 SETTLED_AFTER_NS = 2_000_000_000
 NOT_AN_INPUT = frozenset({"__pycache__", ".git"})
 LOOSE_OBJECT_NAME_LENGTH = 38
+RAW_CAPTURE_LINK = "tests/agent_packet_restrictions"
 
 
 def stat_identity(info: os.stat_result) -> tuple[int, ...]:
@@ -101,11 +102,18 @@ def exact_path_in(
     return current, None
 
 
-def path_status(path: str) -> os.stat_result | None:
+def path_status(path: str, *, follow_symlinks: bool = True) -> os.stat_result | None:
     try:
-        return os.stat(path)
+        return os.stat(path, follow_symlinks=follow_symlinks)
     except OSError:
         return None
+
+
+def names_in(folder: str) -> list[str]:
+    try:
+        return sorted(os.listdir(folder))
+    except OSError:
+        return []
 
 
 def content_sha256(path: str) -> str | None:
@@ -115,71 +123,49 @@ def content_sha256(path: str) -> str | None:
         return None
 
 
-def walked_files(start: str) -> Iterator[tuple[str, os.stat_result | None]]:
-    pending = [start]
+def walked_files(starts: list[Path], unwalked_link: Path) -> Iterator[tuple[str, os.stat_result | None]]:
+    pending = [str(start) for start in starts]
+    walked: set[tuple[int, int]] = set()
     while pending:
-        try:
-            with os.scandir(pending.pop()) as found:
-                entries = sorted(found, key=lambda entry: entry.name)
-        except OSError:
+        folder = pending.pop()
+        itself = path_status(folder)
+        if itself is None or (itself.st_dev, itself.st_ino) in walked:
             continue
-        for entry in entries:
-            if entry.name in NOT_AN_INPUT:
+        walked.add((itself.st_dev, itself.st_ino))
+        for name in names_in(folder):
+            if name in NOT_AN_INPUT:
                 continue
-            if entry.is_dir(follow_symlinks=False):
-                yield entry.path, None
-                pending.append(entry.path)
+            path = os.path.join(folder, name)
+            status = path_status(path, follow_symlinks=False)
+            linked = status is not None and stat.S_ISLNK(status.st_mode)
+            if linked:
+                yield path, status
+                status = path_status(path)
+            if status is None or not stat.S_ISDIR(status.st_mode):
+                yield path, status
                 continue
-            yield entry.path, entry.stat(follow_symlinks=False)
-            if entry.is_symlink():
-                yield entry.path, path_status(entry.path)
+            yield path, None
+            if not (linked and path == str(unwalked_link)):
+                pending.append(path)
 
 
-def object_files(objects: str) -> Iterator[str]:
-    try:
-        for name in sorted(os.listdir(objects)):
-            if name == "pack" or len(name) == 2:
-                folder = os.path.join(objects, name)
-                yield from (os.path.join(folder, found) for found in os.listdir(folder)
-                            if found.endswith(".idx") or len(found) == LOOSE_OBJECT_NAME_LENGTH)
-        borrowed = Path(objects, "info/alternates").read_text(encoding="utf-8").splitlines()
-    except OSError:
-        return
-    for folder in borrowed:
-        yield from object_files(os.path.join(objects, folder))
-
-
-def git_read(root: Path, *args: str, given: str = "") -> list[str] | None:
-    found = subprocess.run(["git", "-C", str(root), *args], input=given, capture_output=True, text=True, check=False)
+def git_read(root: Path, *args: str) -> list[str] | None:
+    found = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=False)
     return found.stdout.splitlines() if found.returncode == 0 else None
 
 
-def objects_in(stored: str) -> list[str] | None:
-    if not stored.endswith(".idx"):
-        return [os.path.basename(os.path.dirname(stored)) + os.path.basename(stored)]
-    try:
-        with open(stored, "rb") as index:
-            listed = subprocess.run(["git", "show-index"], stdin=index, capture_output=True, text=True, check=False)
-    except OSError:
-        return None
-    return [line.split()[1] for line in listed.stdout.splitlines()] if listed.returncode == 0 else None
+def borrowed_stores(root: Path) -> list[str]:
+    said = git_read(root, "-c", "core.quotePath=false", "count-objects", "-v") or []
+    named = [line.removeprefix("alternate: ") for line in said if line.startswith("alternate: ")]
+    return [ast.literal_eval(name) if name.startswith('"') else name for name in named]
 
 
-def holds_a_commit_an_unchanged_file_can_name(root: Path, stored: set[str], started: int) -> bool:
-    objects: list[str] = []
-    for path in stored:
-        found = objects_in(path)
-        if found is None:
-            return True
-        objects.extend(found)
-    kinds = git_read(root, "cat-file", "--batch-check=%(objecttype) %(objectname)", given="\n".join(objects))
-    if kinds is None:
-        return True
-    commits = [line.split()[1] for line in kinds if line.startswith("commit ")]
-    if not commits:
-        return False
-    dates = git_read(root, "log", "--no-walk=unsorted", "--format=%ct", "--stdin", given="\n".join(commits))
-    return dates is None or any(int(date) <= started for date in dates)
+def object_files(store: str) -> Iterator[str]:
+    for name in names_in(store):
+        if name == "pack" or len(name) == 2:
+            folder = os.path.join(store, name)
+            yield from (os.path.join(folder, found) for found in names_in(folder)
+                        if found.endswith(".idx") or len(found) == LOOSE_OBJECT_NAME_LENGTH)
 
 
 def user_git_files() -> list[str]:
@@ -187,16 +173,18 @@ def user_git_files() -> list[str]:
     return [os.path.expanduser("~/.gitconfig"), os.path.join(settings, "git/config"), os.path.join(settings, "git/ignore")]
 
 
-def git_files(root: Path) -> tuple[list[str], str | None]:
+def git_files(root: Path) -> tuple[list[str], list[str]]:
     found = git_read(root, "rev-parse", "--path-format=absolute", "--git-path", "objects", "--git-path", "index",
-                     "--git-path", "config", "--git-path", "info/exclude", "--verify", "HEAD") or []
-    return [*found[1:], *user_git_files()], found[0] if found else None
+                     "--git-path", "config", "--git-path", "info/exclude")
+    if found is None:
+        return user_git_files(), []
+    head = git_read(root, "rev-parse", "--quiet", "--verify", "HEAD") or []
+    return [*found[1:], *head, *user_git_files()], [found[0], *borrowed_stores(root)]
 
 
 def input_files(root: Path, snapshot: str | Path | None,
                 of_git: list[str]) -> Iterator[tuple[str, os.stat_result | None]]:
-    for start in (root, snapshot or root / AUDIT_REL):
-        yield from walked_files(str(start))
+    yield from walked_files([root, *([Path(snapshot)] if snapshot else [])], root / RAW_CAPTURE_LINK)
     for path in of_git:
         yield path, path_status(path)
 
@@ -205,19 +193,16 @@ def tree_inputs(root: Path, snapshot: str | Path | None) -> dict[str, Any]:
     now_ns = time.time_ns()
     digest = hashlib.sha256()
     too_new_to_trust: dict[str, str | None] = {}
-    of_git, objects = git_files(root)
-    stored = sorted(object_files(objects)) if objects else []
+    of_git, stores = git_files(root)
+    stored = sorted({path for store in stores for path in object_files(store)})
     for path, status in input_files(root, snapshot, of_git):
         digest.update(f"{path}\0{status and stat_identity(status)}\n".encode("utf-8", "surrogateescape"))
         if status is not None and not settled(status, now_ns):
             too_new_to_trust[path] = content_sha256(path)
-    return {"files": digest.hexdigest(), "contents": too_new_to_trust, "objects": stored,
-            "started": now_ns // 1_000_000_000}
+    return {"files": digest.hexdigest(), "contents": too_new_to_trust, "objects": stored}
 
 
 def tree_unchanged(kept: dict[str, Any], root: Path, snapshot: str | Path | None) -> bool:
     now = tree_inputs(root, snapshot)
-    was, stored = set(kept["objects"]), set(now["objects"])
-    return (kept["files"] == now["files"] and was <= stored
-            and all(content_sha256(path) == known for path, known in kept["contents"].items())
-            and (was == stored or not holds_a_commit_an_unchanged_file_can_name(root, stored - was, kept["started"])))
+    return (kept["files"] == now["files"] and kept["objects"] == now["objects"]
+            and all(content_sha256(path) == known for path, known in kept["contents"].items()))

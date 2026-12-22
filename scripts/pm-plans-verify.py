@@ -30,8 +30,8 @@ from urllib.parse import urlparse
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pm_readiness_audit import AUDIT_REL, SNAPSHOT_CAPABILITY, audit_input, logical_path, snapshot_for, tree_paths
-from pm_shared_runs import SharedRuns
-from pm_tree_reads import exact_path_in
+from pm_shared_runs import RUN_COST_FIELDS, SharedRuns, peak_memory_mb
+from pm_tree_reads import RAW_CAPTURE_LINK, exact_path_in
 from pm_wiring_inventory import command_handler_bindings, wiring_command_excluded
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,7 +42,7 @@ PLAN_UNITS_INDEX = PLANS / ".plan_index/plan_units.jsonl"
 DEFAULT_PLAN_MIGRATION_RUN = PLANS / ".plan_migration/pds-20260611-002-atomize-planunits"
 RAW_EVIDENCE_CAPTURE_MANIFEST = ROOT / "tests/fixtures/governance/raw_evidence_capture_modes.json"
 RAW_EVIDENCE_CAPTURE_MANIFEST_SCHEMA = ROOT / "tests/fixtures/governance/raw_evidence_capture_modes.schema.json"
-RAW_EVIDENCE_CAPTURE_ROOT = "tests/agent_packet_restrictions/"
+RAW_EVIDENCE_CAPTURE_ROOT = f"{RAW_CAPTURE_LINK}/"
 # The same Cursor share at its per-OS mount point: the Linux VM/Nas1 mount and the
 # macOS mount. Admission still requires the exact manifest path under the resolved
 # root plus its recorded SHA-256, so naming both mounts admits no other directory.
@@ -207,8 +207,9 @@ def reserved_memory_mb(label: str, unmeasured_mb: int) -> int:
 def report_outgrown_reservation(label: str, report: dict[str, Any]) -> None:
     reserved_mb, peak_mb = measured_cost(label, "peak_memory_mb"), report.get("peak_memory_mb")
     if reserved_mb is not None and peak_mb is not None and peak_mb > reserved_mb * OUTGROWN_RESERVATION:
-        print(f"[pm-plans-verify] {label} used {peak_mb} MB, more than the {math.ceil(reserved_mb)} MB reserved "
-              f"for it: record its new peak in scripts/{VALIDATOR_COSTS.name}", file=sys.stderr, flush=True)
+        print(f"[pm-plans-verify] outgrown reservation: {label} used {peak_mb} MB, more than the "
+              f"{math.ceil(reserved_mb)} MB reserved for it: record its new peak in scripts/{VALIDATOR_COSTS.name}",
+              file=sys.stderr, flush=True)
 
 
 class ValidatorSlots:
@@ -304,14 +305,15 @@ class ValidatorSlots:
         except OSError:
             pass
 
-    def _log_held_back(self, label: str, available: int, threshold: int, reservations: list[int]) -> None:
+    def _log_held_back(self, label: str, available: int, own_mb: int, running: list[int]) -> None:
         now = self._clock()
         if now - self._last_hold_log < HOLD_LOG_SECONDS:
             return
         self._last_hold_log = now
         print(f"[pm-plans-verify] holding back {label}: {available / 1024:.1f} GiB available, "
-              f"floor {self.floor_mb / 1024:.1f} GiB + {sum(reservations) / 1024:.1f} GiB reserved for "
-              f"{len(reservations)} running validator(s), need {threshold / 1024:.1f} GiB",
+              f"floor {self.floor_mb / 1024:.1f} GiB + {sum(running) / 1024:.1f} GiB reserved for "
+              f"{len(running)} running validator(s) + {own_mb / 1024:.1f} GiB for this one, "
+              f"need {(self.floor_mb + sum(running) + own_mb) / 1024:.1f} GiB",
               file=sys.stderr, flush=True)
 
     def _take(self, reservation_mb: int):
@@ -331,18 +333,18 @@ class ValidatorSlots:
         return None
 
     def _try_start(self, label: str):
+        own_mb = reserved_memory_mb(label, self.headroom_mb)
         with self._start_lock():
-            reservations = self._running_reservations()
-            if reservations:
+            running = self._running_reservations()
+            if running:
                 self._settle_if_needed()
-                reservations = self._running_reservations()
-            if reservations:
-                threshold = self.floor_mb + sum(reservations)
+                running = self._running_reservations()
+            if running:
                 available = self._available()
-                if available is not None and available < threshold:
-                    self._log_held_back(label, available, threshold, reservations)
+                if available is not None and available < self.floor_mb + sum(running) + own_mb:
+                    self._log_held_back(label, available, own_mb, running)
                     return None
-            slot = self._take(reserved_memory_mb(label, self.headroom_mb))
+            slot = self._take(own_mb)
             if slot is not None and measured_cost(label, "peak_memory_mb") is None:
                 self._note_start()
             return slot
@@ -693,6 +695,11 @@ def aggregate_jobs(args: argparse.Namespace) -> int:
     return max(1, min(requested if requested > 0 else default_jobs(), MAX_JOBS))
 
 
+def expected_seconds(name: str) -> float:
+    measured = measured_cost(name, "elapsed_seconds")
+    return math.inf if measured is None else measured
+
+
 def run_aggregate_checks(
     check_specs: list[tuple[str, Any, argparse.Namespace]],
     *,
@@ -717,7 +724,7 @@ def run_aggregate_checks(
     in_process = {index for index, (name, _func, _namespace) in enumerate(check_specs)
                   if name in _INPROCESS_AGGREGATE_CHECKS}
     longest_first = sorted(set(range(len(check_specs))) - in_process,
-                           key=lambda index: -(measured_cost(check_specs[index][0], "elapsed_seconds") or math.inf))
+                           key=lambda index: -expected_seconds(check_specs[index][0]))
 
     def run(index: int) -> tuple[str, dict[str, Any]]:
         name, func, namespace = check_specs[index]
@@ -7098,9 +7105,6 @@ def cmd_validate_bootstrap_ledgers(args: argparse.Namespace) -> dict[str, Any]:
     )
 
 
-RUN_COST_FIELDS = ("elapsed_seconds", "cpu_seconds", "peak_memory_mb", "reused_run")
-
-
 def compact_gate_report(report: dict[str, Any], sample_limit: int = 10) -> dict[str, Any]:
     return {
         "status": report.get("status"),
@@ -7773,10 +7777,9 @@ def process_cost() -> dict[str, float | None]:
     except ImportError:
         return {"cpu_seconds": None, "peak_memory_mb": None}
     used = [resource.getrusage(who) for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
-    units_per_mb = 1024 * 1024 if sys.platform == "darwin" else 1024
     return {
         "cpu_seconds": round(sum(usage.ru_utime + usage.ru_stime for usage in used), 2),
-        "peak_memory_mb": sum(usage.ru_maxrss for usage in used) // units_per_mb,
+        "peak_memory_mb": sum(peak_memory_mb(usage) for usage in used),
     }
 
 

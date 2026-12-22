@@ -184,8 +184,8 @@ directory while it runs. The standalone plan-migration check and the in-process 
 outside this budget. `--jobs` is capped at 8. `--jobs 1` runs the checks and validators serially.
 
 The memory floor limits concurrency. The first slot holder can always start. Each additional slot
-holder needs `MemAvailable` of at least `--memory-floor-gb` (6 GiB by default) plus the memory
-reserved for each occupied slot. `scripts/pm-validator-costs.json` holds the measured peak and time of
+holder needs `MemAvailable` of at least `--memory-floor-gb` (6 GiB by default) plus the memory reserved
+for each occupied slot and for itself. `scripts/pm-validator-costs.json` holds the measured peak and time of
 each validator. The peak is its reservation, and the validators that take longest start first. A
 validator without a measured peak reserves `--memory-headroom-gb` (2 GiB), and the next start waits
 `--start-settle-seconds` (10 s by default) after it so the reading includes that process. A validator
@@ -202,18 +202,24 @@ exports serially against the live edition, with the end-of-run check below, and 
 host that cannot set up the shared slots also cause the aggregates to run serially. A verifier that
 accepts `--jobs` receives `--jobs 1` in that case.
 
-With `--jobs` above 1, one run of a validator serves `run-gates`, `audit-governance` and the exports
-when its command line, its environment and every file of the checked tree and of the readiness snapshot
-are the same. File identity is device, inode, mode, size, modification time and change time, and the
-content hash for a file that changed within two seconds of the reading. HEAD, the index and git's settings
-count as inputs. So does a git object that disappeared, and a commit that arrived from elsewhere: validators
-ask git for commits by id, and a commit dated after the run started cannot be named by a file unchanged
-since before it. Objects other worktrees add to the shared store therefore do not count. Any difference
-starts the validator again, and so does a run that timed out, was killed or wrote no report. `reused_run` in
-`validator_costs` marks a copy that was served by another copy's run. `json-syntax` runs for every use,
-because it reads the raw captures through a link that leaves the tree. The pairing rule below still
-judges both copies by what they report. `--jobs 1`, a historical target and a host without shared slots
-run each copy on its own, as does `run-gates` or `audit-governance` outside the landing check.
+In a comparison against the baseline, with any `--jobs`, one run of a validator serves `run-gates`,
+`audit-governance` and the exports when the repository, its command line, its environment and every file it
+can read are the same. Those files are the checked tree, the readiness snapshot and everything behind a link
+to a folder. File identity is device, inode, mode, size, modification time and change time, and the content
+hash for a file that changed within two seconds of the reading. HEAD, the index, git's settings and the list
+of stored git objects count as inputs, borrowed object stores included, because validators ask git for
+objects by id. A commit, file or folder that arrives in the store while the check runs therefore starts the
+validators again that are used after it. So does any other difference, and a run that timed out, was killed
+or wrote no report. `reused_run` in `validator_costs` marks a copy that was served by another copy's run.
+The pairing rule below still judges both copies by what they report.
+
+One link is not followed: `tests/agent_packet_restrictions`, the raw captures. `json-syntax` alone reads
+there, the captures its manifest names, so `json-syntax` runs for every use.
+
+Every copy runs on its own in three cases. A baseline recording does, because every later landing is judged
+against it, and a wrong answer must not be written down twice from one run. A historical target does, because
+it reads the live readiness edition and not a snapshot. A host without file locks does, because two copies
+could not wait for each other. `run-gates` and `audit-governance` outside the landing check share nothing.
 
 ## Readiness audit input identity
 
@@ -626,13 +632,16 @@ positions (line numbers, offsets, indexes) taken out. So:
   a finding is judged again, and the finding keeps its key.
 - **Each recorded failure accounts for one.** The same failure twice where it was once raises the count.
   Two that say the same, where the baseline recorded one of them and another, are one old and one new.
+  Rows that say less are matched so that as many as possible have a recorded row of their own.
 - **A row that says less is old.** The storage registry repairs landing of 2026-09-24 stopped on an
   `implementation_readiness_self_tests_failed` row that listed seven failing self-test checks on `main`
   and three on the branch. Those three are among the recorded seven. A row that lists one check more, or
   counts one more, is new.
 - **A summary row that lists only some of what it counts** cannot settle a failure it did not list. When
-  the recorded row counted more than it listed, and the failures it did not list cover those that are
-  new to the list, the row is `unknown-pre-existing`.
+  the recorded count of a list (`row_count` of `rows`, `missing_count` of `missing_sample`) is higher than
+  the list is long, and the difference covers the failures that are new to that list, the row is
+  `unknown-pre-existing`. The rest of one list never excuses another, and a list without its own count
+  excuses nothing.
 
 A baseline recorded before `findings` existed has only fingerprints. Against it, a failure is old when its
 fingerprint is recorded, so a row that says less or moved reads as new until the baseline is recorded

@@ -2287,6 +2287,12 @@ def summary_row(*names, total=None, line=700):
             "rows": [{"closure_id": name, "line": line + n} for n, name in enumerate(names)]}
 
 
+def two_samples_row(missing, extra, missing_count, extra_count):
+    return {"path": "Plans/Touched.md", "error": "denominator_mismatch",
+            "missing_count": missing_count, "missing_sample": list(missing),
+            "extra_count": extra_count, "extra_sample": list(extra)}
+
+
 def open_findings(*findings):
     rows = [{"finding_key": key, "closure_id": record, "line": 700} for key, record in findings]
     return {"error": "closed_rows_reopened", "path": "Plans/Touched.md", "row_count": len(rows), "rows": rows}
@@ -2400,6 +2406,38 @@ class SwappedFaults(OneSubcheckLanding):
                                  [summary_row("a", "c", total=8)])
         self.assertEqual([(row["baseline_total"], row["baseline_sampled"], row["unprinted_rows"], row["unmatched_rows"])
                           for row in report["unknown_pre_existing"]], [(9, 2, 7, 1)])
+
+    def test_what_one_list_left_unprinted_does_not_excuse_another_list(self):
+        self.assert_blocks([two_samples_row("ab", "x", 10, 1)], [two_samples_row("ab", "y", 10, 1)])
+
+    def test_what_a_list_itself_left_unprinted_still_excuses_it(self):
+        self.assert_old("unknown-pre-existing", [two_samples_row("ab", "x", 10, 1)], [two_samples_row("ac", "x", 10, 1)])
+
+    def test_a_list_whose_total_nobody_wrote_down_is_not_excused_by_another_number(self):
+        row = {"path": "Plans/Touched.md", "error": "quarantined", "quarantined_row_count": 9}
+        self.assert_blocks([{**row, "evidence_refs": ["a"]}], [{**row, "evidence_refs": ["b"]}])
+
+    def test_two_shrunk_rows_are_both_old_when_each_has_a_row_it_shrank_from(self):
+        for order in (1, -1):
+            with self.subTest(order=order):
+                self.setUp()
+                self.assert_old("pre-existing", [summary_row(*"ab"), summary_row(*"bcd")],
+                                [summary_row("b"), summary_row("a")][::order])
+
+    def test_two_shrunk_rows_that_only_one_old_row_explains_are_one_old_and_one_new(self):
+        code, report, _new = self.landing([summary_row(*"ab"), summary_row(*"bcd")],
+                                          [summary_row("a"), summary_row("a", line=900)])
+        self.assertEqual((code, report["blocking"], len(report["new"])), (2, 1, 1), report["on_branch"])
+
+    def test_a_shrunk_row_leaves_the_row_that_a_turned_over_sample_needs(self):
+        for order in (1, -1):
+            with self.subTest(order=order):
+                self.setUp()
+                code, report, _new = self.landing([summary_row(*"abq", total=7), summary_row(*"abefghiz")],
+                                                  [summary_row("a"), summary_row(*"abc", total=6)][::order])
+                self.assertEqual((code, report["blocking"], report["new"]), (1, 0, []), report["on_branch"])
+                self.assertEqual(sorted(item["standing"] for item in report["on_branch"]),
+                                 ["pre-existing", "unknown-pre-existing"])
 
     def test_a_summary_row_whose_sample_stands_for_more_faults_than_before_blocks(self):
         self.assert_blocks([summary_row("a", "b", total=9)], [summary_row("a", "b", total=10)])
@@ -3361,6 +3399,28 @@ class ExportKeyedSubchecks(LandingRun):
         self.stub(gates={"validate_plan_graph": (rows, len(rows))}, audit={"plan_graph": (rows, len(rows))})
         self.exports["validate-plan-graph"] = rows if export is None else export
         return self.compare(*argv)
+
+    def land_readiness(self, rows, export="unreadable"):
+        before = [registry_row(n) for n in range(124)]
+        self.stub(gates={self.RG_READINESS: before}, audit={self.AG_READINESS: before})
+        self.exports["validate-implementation-readiness"] = before
+        self.record()
+        for touched in ("Plans/Touched.md", "Plans/storage_value_registry.json"):
+            self.touch(touched)
+        after = [drift("Plans/Touched.md"), *rows]
+        self.stub(gates={self.RG_READINESS: after}, audit={self.AG_READINESS: after})
+        self.exports["validate-implementation-readiness"] = after if export == "read" else export
+        return self.compare()
+
+    def test_a_readiness_sample_that_turned_over_is_judged_row_by_row_from_the_export(self):
+        turned_over = [registry_row(n) for n in reversed(range(124))]
+        for rows, export, expected in ((turned_over, "read", 1),
+                                       ([*turned_over[:-1], registry_row(999)], "read", 2),
+                                       (turned_over, "unreadable", 2)):
+            with self.subTest(export=export, last=rows[-1]):
+                self.setUp()
+                code, out = self.land_readiness(rows, export)
+                self.assertEqual(code, expected, out)
 
     def record_contracts(self, rows):
         """A baseline in which both copies of the contracts validator print a sample of `rows` and are keyed
@@ -5210,11 +5270,38 @@ class SharedWorkerBudget(LandingRun):
                 with self.subTest(option=option, value=value):
                     self.assertIn(f"{option} must be finite", self.refused("--jobs", "4", f"{option}={value}"))
 
+    def runs_are_shared(self, *argv, current_target=True):
+        self.capture()
+        self.module.target_readiness_snapshot_support = lambda root: current_target
+        shared = []
+        check = self.module.run_check
+
+        def seen(name, root, run_dir, timeout, jobs, env, supports_jobs):
+            shared.append(M.SHARED_RUNS_DIR_ENV in env)
+            return check(name, root, run_dir, timeout, jobs, env, supports_jobs)
+
+        with patch.object(self.module, "run_check", seen):
+            code, out = self.run_main(*argv, "--baseline", "baseline.json")
+        self.assertEqual((code, len(shared), len(set(shared))), (0, len(M.CHECKS), 1), out + self.stderr)
+        return shared[0]
+
+    def test_a_comparison_of_a_current_target_shares_runs_whatever_the_number_of_jobs(self):
+        self.runs_are_shared("--record-baseline")
+        for jobs in ("1", "4"):
+            with self.subTest(jobs=jobs):
+                self.assertTrue(self.runs_are_shared("--base", self.base, "--jobs", jobs))
+
+    def test_a_baseline_recording_and_a_historical_target_run_every_copy_on_its_own(self):
+        for jobs in ("1", "4"):
+            with self.subTest(jobs=jobs):
+                self.assertFalse(self.runs_are_shared("--record-baseline", "--jobs", jobs))
+                self.assertFalse(self.runs_are_shared("--base", self.base, "--jobs", jobs, current_target=False))
+
     def test_inherited_budget_and_child_flag_never_reach_children(self):
         seen = self.capture()
         inherited = {name: "inherited" for name in (
             M.SLOTS_DIR_ENV, M.SLOTS_COUNT_ENV, M.MEMORY_FLOOR_MB_ENV, M.MEMORY_HEADROOM_MB_ENV,
-            M.START_SETTLE_SECONDS_ENV, M.AGGREGATE_CHILD_ENV,
+            M.START_SETTLE_SECONDS_ENV, M.AGGREGATE_CHILD_ENV, M.SHARED_RUNS_DIR_ENV,
         )}
         check = self.module.run_check
 
@@ -5486,6 +5573,23 @@ class TargetJobsNegotiation(unittest.TestCase):
 
         self.assertTrue(report["forwarded"])
         self.assertEqual(stderr.getvalue(), "[pm-plans-verify] holding back validate-evidence\n")
+
+    def test_a_check_that_outgrew_its_reservation_is_named_to_the_person(self):
+        import contextlib
+        import io
+
+        spec = importlib.util.spec_from_file_location("reservation_test", ROOT / "scripts/pm-plans-verify.py")
+        verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verifier)
+        reserved = verifier.reserved_memory_mb("lint-path-refs", 0)
+        printed, forwarded = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stderr(printed):
+            print("[pm-plans-verify] start lint-path-refs", file=sys.stderr)
+            verifier.report_outgrown_reservation("lint-path-refs", {"peak_memory_mb": 2 * reserved})
+        with contextlib.redirect_stderr(forwarded):
+            M.stream_check_stderr(io.StringIO(printed.getvalue()))
+        self.assertIn(f"lint-path-refs used {2 * reserved} MB", forwarded.getvalue())
+        self.assertEqual(len(forwarded.getvalue().splitlines()), 1)
 
     def test_the_base_verifier_really_predates_the_option(self):
         """Two real versions of the same path: the base commit's verifier and this tree's."""

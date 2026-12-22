@@ -161,6 +161,7 @@ import textwrap
 import time
 from collections import Counter
 from datetime import datetime, timezone
+from functools import cache
 from pathlib import Path
 from typing import Any, Callable, Collection, Iterator
 
@@ -174,7 +175,7 @@ try:
         AUDIT_REL as READINESS_AUDIT_REL,
         SNAPSHOT_CAPABILITY, SNAPSHOT_ENV, SNAPSHOT_ENV_NAMES, SNAPSHOT_REPO_ENV, SNAPSHOT_WALK_ENV,
     )
-    from pm_shared_runs import SHARED_RUNS_DIR_ENV, SharedRuns
+    from pm_shared_runs import RUN_COST_FIELDS, SHARED_RUNS_DIR_ENV, SharedRuns, peak_memory_mb
 finally:
     sys.dont_write_bytecode = _saved_bytecode
 
@@ -263,7 +264,7 @@ READINESS_SUBCHECKS = {
 }
 
 CHECKS = ("run-gates", "audit-governance", "plan-migration-validate")
-RUN_COST_FIELDS = ("elapsed_seconds", "cpu_seconds", "peak_memory_mb", "reused_run")
+SAID_TO_THE_PERSON = ("[pm-plans-verify] holding back ", "[pm-plans-verify] outgrown reservation: ")
 
 # The exports brief of 2026-09-24: the commands whose report is a complete export of the rows the
 # aggregates count. Read in scripts/pm-plans-verify.py at bc1d99c11e: both aggregates re-invoke every
@@ -312,11 +313,8 @@ AGGREGATE_CHILD_ENV = "PM_PLANS_VERIFY_AGGREGATE_CHILD"
 # One worker budget for the whole check (review N-F). --jobs counts every validator running at once
 # across the three checks, not N per aggregate: this script creates that many slot files and passes
 # them to the aggregates and exports, which take one for each validator's lifetime (the same names
-# are read by scripts/pm-plans-verify.py). The memory floor limits concurrency, never progress (deep
-# review 2, D2-1/D2-2): with no validator of the run running, one always starts whatever MemAvailable
-# reads, and a second or later one starts only above the floor plus a headroom per validator already
-# running, after a settle time. --jobs 1 is today's serial run: no budget, no floor, nothing to wait
-# for.
+# are read by scripts/pm-plans-verify.py). --jobs 1 is today's serial run: no budget, no floor, nothing
+# to wait for.
 SLOTS_DIR_ENV = "PM_LANDING_CHECK_SLOTS_DIR"
 SLOTS_COUNT_ENV = "PM_LANDING_CHECK_SLOTS"
 MEMORY_FLOOR_MB_ENV = "PM_LANDING_CHECK_MEMORY_FLOOR_MB"
@@ -699,10 +697,10 @@ def check_argv(name: str, report_file: Path | None, timeout_seconds: int, jobs: 
 
 
 def stream_check_stderr(stream) -> str:
-    """Forward memory hold messages and retain the diagnostic tail for unreadable reports."""
+    """Forward what is said to the person and retain the diagnostic tail for unreadable reports."""
     tail = ""
     for line in stream:
-        if line.startswith("[pm-plans-verify] holding back "):
+        if line.startswith(SAID_TO_THE_PERSON):
             print(line, end="", file=sys.stderr, flush=True)
         tail = (tail + line)[-400:]
     return tail
@@ -717,11 +715,10 @@ def wait_with_usage(proc: subprocess.Popen) -> tuple[int, Any]:
 
 
 def run_cost(elapsed_seconds: float, usage: Any) -> dict[str, Any]:
-    units_per_mb = 1024 * 1024 if sys.platform == "darwin" else 1024
     return {
         "elapsed_seconds": round(elapsed_seconds, 2),
         "cpu_seconds": None if usage is None else round(usage.ru_utime + usage.ru_stime, 2),
-        "peak_memory_mb": None if usage is None else usage.ru_maxrss // units_per_mb,
+        "peak_memory_mb": None if usage is None else peak_memory_mb(usage),
         "reused_run": False,
     }
 
@@ -1314,11 +1311,11 @@ def says_no_more(now: Any, recorded: Any) -> bool:
             value <= recorded[name] if is_tally(name, value) and is_tally(name, recorded[name])
             else says_no_more(value, recorded[name])) for name, value in now.items())
     if isinstance(now, list) and isinstance(recorded, list):
-        return not said_anew(now, recorded)[0]
+        return not said_anew(now, recorded)
     return type(now) is type(recorded) and now == recorded
 
 
-def said_anew(now: list[Any], recorded: list[Any]) -> tuple[list[int], list[Any]]:
+def changed_rows(now: list[Any], recorded: list[Any]) -> tuple[list[int], list[Any]]:
     unclaimed: dict[str, list[Any]] = {}
     for old in recorded:
         unclaimed.setdefault(canonical(old), []).append(old)
@@ -1329,25 +1326,60 @@ def said_anew(now: list[Any], recorded: list[Any]) -> tuple[list[int], list[Any]
             same.pop()
         else:
             changed.append(index)
-    left = [old for same in unclaimed.values() for old in same]
-    anew = []
-    for index in changed:
-        shrunk_from = next((place for place, old in enumerate(left) if says_no_more(now[index], old)), None)
-        if shrunk_from is None:
-            anew.append(index)
-        else:
-            del left[shrunk_from]
-    return anew, left
+    return changed, [old for same in unclaimed.values() for old in same]
+
+
+def row_that_reaches_a_free_place(row: int, places: range, taken: dict[int, int],
+                                  fits: Callable[[int, int], Any]) -> tuple[int | None, dict[int, int]]:
+    asked_by: dict[int, int] = {}
+    asking = [row]
+    while asking:
+        asker = asking.pop()
+        for place in places:
+            if place in asked_by or not fits(asker, place):
+                continue
+            asked_by[place] = asker
+            if place not in taken:
+                return place, asked_by
+            asking.append(taken[place])
+    return None, asked_by
+
+
+def pair_up(rows: list[int], places: range, fits: Callable[[int, int], Any],
+            paired: dict[int, int] | None = None) -> dict[int, int]:
+    paired = dict(paired or {})
+    taken = {place: row for row, place in paired.items()}
+    fits = cache(fits)
+    for row in rows:
+        place, asked_by = row_that_reaches_a_free_place(row, places, taken, fits)
+        while place is not None:
+            mover = asked_by[place]
+            left = paired.get(mover)
+            paired[mover], taken[place] = place, mover
+            place = left
+    return paired
+
+
+def said_anew(now: list[Any], recorded: list[Any]) -> list[int]:
+    changed, left = changed_rows(now, recorded)
+    shrunk = pair_up(changed, range(len(left)), lambda row, place: says_no_more(now[row], left[place]))
+    return [row for row in changed if row not in shrunk]
+
+
+def total_of_the_list(name: str, said: dict[str, Any]) -> int:
+    listed = name.removesuffix("sample").removesuffix("_")
+    tallies = [f"{noun}_count".removeprefix("_") for noun in (listed, listed.removesuffix("s"))]
+    return next((said[tally] for tally in tallies if is_tally(tally, said.get(tally))), 0)
 
 
 def unlisted_faults(now: Any, recorded: Any) -> dict[str, int] | None:
     if not (isinstance(now, dict) and isinstance(recorded, dict)):
         return None
-    total = max((value for name, value in recorded.items() if is_tally(name, value)), default=0)
     for name, listed in recorded.items():
         if not (isinstance(listed, list) and isinstance(now.get(name), list)):
             continue
-        anew = len(said_anew(now[name], listed)[0])
+        total = total_of_the_list(name, recorded)
+        anew = len(said_anew(now[name], listed))
         rest = [{key: value for key, value in said.items() if key != name} for said in (now, recorded)]
         if anew <= total - len(listed) and says_no_more(*rest):
             return {"baseline_total": total, "baseline_sampled": len(listed),
@@ -1370,15 +1402,14 @@ def findings_on_record(items: list[dict[str, Any]],
                              if fingerprints is None or fingerprint_of(row) in fingerprints)
             continue
         now = [row["_said"] for row in rows]
-        anew, left = said_anew(now, old["findings"])
-        on_record.update((id(row), ON_RECORD) for index, row in enumerate(rows) if index not in anew)
-        for index in anew:
-            for place, listed in enumerate(left):
-                unlisted = unlisted_faults(now[index], listed)
-                if unlisted is not None:
-                    on_record[id(rows[index])] = unlisted
-                    del left[place]
-                    break
+        changed, left = changed_rows(now, old["findings"])
+        shrunk = pair_up(changed, range(len(left)), lambda row, place: says_no_more(now[row], left[place]))
+        paired = pair_up([row for row in changed if row not in shrunk], range(len(left)), lambda row, place: (
+            says_no_more if row in shrunk else unlisted_faults)(now[row], left[place]), shrunk)
+        unchanged = set(range(len(rows))).difference(changed)
+        on_record.update((id(rows[row]), ON_RECORD) for row in unchanged)
+        on_record.update((id(rows[row]), ON_RECORD if row in shrunk else unlisted_faults(now[row], left[place]))
+                         for row, place in paired.items())
     return on_record
 
 
@@ -2703,7 +2734,7 @@ def main() -> int:
     parser.add_argument("--memory-floor-gb", type=float, default=DEFAULT_MEMORY_FLOOR_GB,
                         help="with --jobs above 1, the first validator of the run always starts, and a "
                              "second or later one only while MemAvailable is at least this many GiB plus "
-                             "the memory reserved for each validator already running (default: "
+                             "the memory reserved for it and for each validator already running (default: "
                              f"{DEFAULT_MEMORY_FLOOR_GB:g})")
     parser.add_argument("--memory-headroom-gb", type=float, default=DEFAULT_MEMORY_HEADROOM_GB,
                         help="with --jobs above 1, memory reserved for a running validator that has no "
@@ -2903,7 +2934,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     for name in (SLOTS_DIR_ENV, SLOTS_COUNT_ENV, MEMORY_FLOOR_MB_ENV, MEMORY_HEADROOM_MB_ENV,
                  START_SETTLE_SECONDS_ENV, AGGREGATE_CHILD_ENV, SHARED_RUNS_DIR_ENV):
         child_env.pop(name, None)
-    if args.slots_root is not None:
+    if args.slots_root is not None and supports_snapshot and not args.record_baseline:
         child_env[SHARED_RUNS_DIR_ENV] = str(args.slots_root)
 
     snapshot = None
