@@ -27,6 +27,7 @@ import pm_event_payload_route as body_route
 import pm_ds_retained as retained
 from pm_ds_tables import Facts, entry as _ds_entry
 from pm_event_numbers import producer_semantic_digest
+from pm_registry_rows import registry_schema_errors
 Draft202012Validator = body_route.StrictValidator
 IDENTITIES = ("project_id", "thread_id", "run_id", "node_id", "attempt_id")
 MAX_PAYLOAD_BYTES = 65536
@@ -1027,7 +1028,7 @@ def validate(*, payloads_only=False):
         errors = candidate_failures(event, producer, context)
         if case["expected_error"] not in errors:
             failures.append({"case_id": case["case_id"], "error": "negative_not_rejected_for_expected_reason", "details": errors})
-    for error in Draft202012Validator(load_json("Plans/event_family_registry.schema.json")).iter_errors(registry):
+    for error in registry_schema_errors(registry, load_json("Plans/event_family_registry.schema.json")):
         failures.append({"error": "central_registry_schema", "detail": error.message})
     authority_reports = []
     if "browser.workspace.created" in admitted_events:

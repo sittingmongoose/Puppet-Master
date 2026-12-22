@@ -1,3 +1,4 @@
+import copy
 import json
 import re
 import sys
@@ -11,6 +12,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import pm_ea_admission_mode as admission_mode
 import pm_ea_postfix_corrections as corrections
 import pm_pnc019_currentness as currentness
+from jsonschema import Draft202012Validator
+from pm_registry_rows import registry_schema_errors
 
 LOG = ROOT / admission_mode.DECISION_LOG
 
@@ -64,6 +67,41 @@ class RegistryHashTests(unittest.TestCase):
         self.assertEqual([hashes.sha256(doc) for doc in (registry, changed, shorter, empty)], written)
         self.assertEqual(len(set(written)), 4)
         self.assertEqual(hashes.sha256(json.loads(json.dumps(registry))), written[0])
+
+
+class RegistryRowTests(unittest.TestCase):
+    def test_kept_rows_give_the_errors_of_a_full_validation(self):
+        registry = admission_mode.load_registry(ROOT)
+        registry["families"] = registry["families"][:60]
+        schema = json.loads((ROOT / "Plans/event_family_registry.schema.json").read_text(encoding="utf-8"))
+        documents = {"unchanged": registry}
+        for name, field, value in (("missing", "family_revision", None), ("number", "family_id", 1),
+                                   ("truth", "family_id", True), ("text", "source_refs", "x"), ("list", "source_refs", [])):
+            changed = documents[name] = copy.deepcopy(registry)
+            changed["families"][9][field] = value
+            if value is None:
+                del changed["families"][9][field]
+        documents["no rows"] = dict(registry, families=[])
+        documents["rows are text"] = dict(registry, families="x")
+        documents["extra member"] = dict(registry, other=1)
+
+        def described(errors):
+            return [(list(error.absolute_path), list(error.absolute_schema_path), error.message) for error in errors]
+
+        expected = {name: described(Draft202012Validator(schema).iter_errors(value)) for name, value in documents.items()}
+        self.assertEqual([name for name, errors in expected.items() if not errors], ["unchanged"])
+        for again in range(2):
+            for name, value in documents.items():
+                with self.subTest(document=name, again=again):
+                    self.assertEqual(described(registry_schema_errors(value, schema)), expected[name])
+
+    def test_a_changed_row_schema_forgets_the_kept_rows(self):
+        registry = {"families": [{"a": 1}]}
+        accepted = {"properties": {"families": {"items": {"properties": {"a": {"type": "integer"}}}}}}
+        refused = {"properties": {"families": {"items": {"properties": {"a": {"type": "string"}}}}}}
+        self.assertEqual([len(list(registry_schema_errors(registry, schema))) for schema in (accepted, refused, accepted)],
+                         [0, 1, 0])
+        self.assertEqual(len(list(registry_schema_errors({"families": [{"a": "1"}]}, accepted))), 1)
 
 
 class CensusReaderTests(unittest.TestCase):

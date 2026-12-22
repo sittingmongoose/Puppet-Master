@@ -17,6 +17,7 @@ from pm_emit_only_event_contract import (
     DENIAL, DISPOSITION, deny_admission, disposition_failures,
     input_shape_failures, invalid_input_report, preexisting_registry_unchanged,
 )
+from pm_registry_rows import registry_schema_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 from pm_pnc019_currentness import event_authority_denominator_status  # noqa: E402 - the denominator state comes from the installed edition
@@ -167,7 +168,7 @@ def validate():
     if admission.get("schema_id") != "pm.github_project_event_admission.v2":
         failures.append("manifest_schema_id")
     failures.extend(disposition_failures(admission, central, EVENTS))
-    if list(Draft202012Validator(load("Plans/event_family_registry.schema.json")).iter_errors(central)):
+    if list(registry_schema_errors(central, load("Plans/event_family_registry.schema.json"))):
         failures.append("registry_schema")
     if not preexisting_registry_unchanged(admission, central):
         failures.append("preexisting_registry_changed")

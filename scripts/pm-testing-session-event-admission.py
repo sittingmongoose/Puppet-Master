@@ -18,6 +18,7 @@ from pm_emit_only_event_contract import (
     DENIAL, DISPOSITION, deny_admission, disposition_failures,
     input_shape_failures, invalid_input_report, preexisting_registry_unchanged,
 )
+from pm_registry_rows import registry_schema_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 from pm_pnc019_currentness import event_authority_denominator_status  # noqa: E402 - the denominator state comes from the installed edition
@@ -211,7 +212,7 @@ def validate(*, payloads_only=False):
         failures.append("duplicate_central_event")
     if not preexisting_registry_unchanged(admission, registry):
         failures.append("preexisting_registry_rows_changed")
-    for error in Draft202012Validator(load("Plans/event_family_registry.schema.json")).iter_errors(registry):
+    for error in registry_schema_errors(registry, load("Plans/event_family_registry.schema.json")):
         failures.append("central_registry_schema:" + error.message)
     policies = {row["policy_id"]: row for row in load("Plans/storage_value_registry.json")["retention_policies"]}
     wiring = load("Plans/Wiring_Matrix.production.json")["entries"]

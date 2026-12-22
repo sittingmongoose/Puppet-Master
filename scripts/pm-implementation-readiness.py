@@ -42,6 +42,7 @@ def _load_pnc019_currentness():
 
 
 _pnc019_currentness = _load_pnc019_currentness()
+from pm_tree_reads import UnchangedReads  # noqa: E402
 EVENT_FAMILY_BULK_REGISTRATION_ALLOWED = _pnc019_currentness.EVENT_FAMILY_BULK_REGISTRATION_ALLOWED
 EVENT_FAMILY_DENOMINATOR_STATUS = _pnc019_currentness.EVENT_FAMILY_DENOMINATOR_STATUS
 EVENT_FAMILY_EVIDENCE_CURRENTNESS = _pnc019_currentness.EVENT_FAMILY_EVIDENCE_CURRENTNESS
@@ -1143,6 +1144,9 @@ def rel(path: Path) -> str:
 
 def read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+event_payload_document = UnchangedReads(read_json, keep=2048)
 
 
 def write_json(path: Path, payload: dict[str, Any]) -> None:
@@ -3036,7 +3040,7 @@ def event_family_payload_schema(
     if not path.exists():
         return None, None
     try:
-        schema: Any = read_json(path)
+        schema: Any = event_payload_document(path)
         document_id = schema.get("$id") if isinstance(schema, dict) else None
         pointer = ref.get("json_pointer", "#")
         if pointer not in {"#", ""}:
@@ -3165,13 +3169,16 @@ def event_family_usage_retention_ref() -> dict[str, Any]:
 
 
 def event_family_usage_retention_owner_matches() -> bool:
-    """Read the declaring unit's canonical text, without borrowing sibling prose."""
-    import yaml
-
     try:
-        text = (PLANS / "storage-plan.md").read_text(encoding="utf-8")
+        return usage_retention_owner_text_matches(PLANS / "storage-plan.md")
     except OSError:
         return False
+
+
+def read_usage_retention_owner_text(path: Path) -> bool:
+    import yaml
+
+    text = path.read_text(encoding="utf-8")
     blocks = re.findall(r"(?ms)^```yaml\n(plan_unit_id: SP-594\n.*?)^```", text)
     if len(blocks) != 1:
         return False
@@ -3189,6 +3196,9 @@ def event_family_usage_retention_owner_matches() -> bool:
         "anchor=first_durable_save, anchor_immutable=true and owner_ref=Plans/storage-plan.md#SP-594, "
         "with no policy_id or policy_version",
     ))
+
+
+usage_retention_owner_text_matches = UnchangedReads(read_usage_retention_owner_text, keep=2)
 
 
 def event_family_setting_retention_failures(
@@ -3272,10 +3282,11 @@ def event_family_registry_data_failures(
         )
     try:
         from jsonschema import Draft202012Validator
+        from pm_registry_rows import registry_schema_errors
 
         Draft202012Validator.check_schema(schema)
         schema_errors = sorted(
-            Draft202012Validator(schema).iter_errors(registry),
+            registry_schema_errors(registry, schema),
             key=lambda error: list(error.absolute_path),
         )
         for error in schema_errors:
