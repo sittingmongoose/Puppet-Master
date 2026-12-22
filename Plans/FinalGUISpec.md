@@ -37122,6 +37122,8 @@ canonical_text: |-
   DL-273, Jared 2026-11-01: Saved onboarding selections follow PWIZ-024 retirement invalidation on entry and resume. The wizard returns to explicit admitted service/address/account selection and never presents the retired selection or its authorization and Review as current.
 
   DL-273, Jared 2026-11-01: Source Control service controls and their activation consume the same current admission rule from PWIZ-024. A restored card choice cannot expose an eligible service action or open sign-in merely because the main online-service draft is unpicked; the person must select an admitted choice again.
+
+  FO-22, 2026-11-02, for the screens on which a person chooses: Missing service identity is shown as a choice to make, never as an empty service name, raw enum or unresolved placeholder. Your usual settings follows the resolved Everywhere ladder without copying; detached copies from Saved setups or source Projects remain separate owner-driven choices.
 gui_related: true
 gui_classification_reason: This unit owns what a person sees and chooses for source, place, access and providers during Onboarding.
 split_recommended: false
@@ -37253,6 +37255,9 @@ acceptance_criteria:
 
 - 'DL-273: Both control availability and activation refuse retired service choices from any state source
   before an auth or service-owner handoff; explicit reselection remains available.'
+- 'FO-22: A step whose service is missing asks for a service and shows no empty name, raw enum or placeholder.'
+- 'FO-22: A Project with Your usual settings holds no copy of them and follows the resolved Everywhere ladder; a detached
+  copy from a Saved setup or a source Project is a choice of its own.'
 validation_surfaces:
 - Plans/final_gui_interaction_contracts.schema.json
 - Plans/final_gui_interaction_contract_fixtures.json
@@ -37351,7 +37356,7 @@ canonical_text: |-
 
   DL-272 FO-16/FO-18/FO-19, 2026-11-01: PWIZ-022 owns choice-scoped refusal feedback and full readable detail values. MS-122’s no-AI Almost ready state suppresses all family celebrations before their Ready moment, including NieR. F3-663 consumes these rules with unchanged choice, identity and Creating gates.
 
-  FO-22, 2026-11-02: The visible step and typed Back control consume PWIZ-021’s current-answer navigation and PWIZ-024’s source-step entry/resume rules. Abandoned steps do not reappear through Back or subsequent Continue; fresh Review and a resumed service chooser keep their valid Back destination. Missing service identity is shown as a choice to make, never as an empty service name, raw enum or unresolved placeholder. F3-669/PWIZ-037 consume the same reviewed setup draft for New Project; all six entry ways, inspected full paths and retained spaces, Settings-only JJ object format, typed Starters and Standard backup are owner-driven. Your usual settings follows the resolved Everywhere ladder without copying; detached copies from Saved setups or source Projects remain separate owner-driven choices. Only Planning Wizard, PRD Builder and Orchestrator retain the no-project workflow gate; Goals/Crew/Plan/Deep Plan/scheduled tasks remain available. This supersedes only earlier Later/provider-deferred and universal no-Project Settings wording; current-answer FO-22 Back/Edit/Review, current DL-273 admission, all protected-auth/Recovery Kit gates, quiet Almost ready and O12 phases remain.
+  FO-22, 2026-11-02: The visible step and typed Back control consume PWIZ-021’s current-answer navigation and PWIZ-024’s source-step entry/resume rules. Abandoned steps do not reappear through Back or subsequent Continue; fresh Review and a resumed service chooser keep their valid Back destination. F3-669/PWIZ-037 consume the same reviewed setup draft for New Project; all six entry ways, inspected full paths and retained spaces, Settings-only JJ object format, typed Starters and Standard backup are owner-driven. Only Planning Wizard, PRD Builder and Orchestrator retain the no-project workflow gate; Goals/Crew/Plan/Deep Plan/scheduled tasks remain available. This supersedes only earlier Later/provider-deferred and universal no-Project Settings wording; current-answer FO-22 Back/Edit/Review, current DL-273 admission, all protected-auth/Recovery Kit gates, quiet Almost ready and O12 phases remain.
 gui_related: true
 gui_classification_reason: This unit owns what a person sees from Review through preparation and recovery to Ready.
 split_recommended: false
@@ -37363,10 +37368,10 @@ depends_on:
 - PWIZ-024
 - FGI-011
 unblocks:
-- F3-521
 - F3-524
 - F3-598
-- F3-599
+- F3-669
+- DR-080
 acceptance_criteria:
 - After owner completion and the last block landing, Ready draws the actual committed-Project, No project Later
   or connected destination beneath the exiting window; Later never launches a Project-only workflow.
@@ -37489,7 +37494,6 @@ depends_on:
 - DL-180
 - DL-186
 - PWIZ-035
-- F3-742
 unblocks:
 - F3-524
 - F3-598
@@ -38255,8 +38259,9 @@ acceptance_criteria:
 - Browser copy states that PM-native connector egress does not enroll an ordinary browser; private browser access still
   needs user-managed reachability or an approved public/other route. Funnel remains hosted-only, public, off by default,
   consent/preflight gated, and separable from private/LAN/proxy/Remote Link operation.
-- F3-520 consumes PWIZ-021's eleven-stage main, six-stage connect-existing and explicit-deferred graphs, narrow precommit
-  read/source-auth admission, exact Project commit fence, then paid/free-provider phases. Bootstrap Full Server recovery
+- F3-520 consumes PWIZ-021's eleven-stage main, six-stage connect-existing and explicit-deferred graphs; F3-741 consumes its
+  narrow precommit read/source-auth admission, F3-742 the exact Project commit fence, then F3-741 the paid/free-provider
+  phases. Bootstrap Full Server recovery
   renders before Product Onboarding after safe local claim; the Product `Restore a backup` route stays Project-scoped,
   and post-first-Project destination/Recovery Kit setup uses owner projections only.
 - F3-522 consumes N2-156's independent Backup and connector findings. Optional-off or inapplicable targets do not paint
@@ -44023,7 +44028,6 @@ depends_on:
 - F3-521
 - ACD-475
 - UCC-103
-- F3-742
 unblocks: []
 acceptance_criteria:
 - Onboarding and Tour cues appear as one category in the Notifications & Sounds mapping, beside the chat category.
@@ -50666,6 +50670,7 @@ depends_on:
 - SCS-025
 - F3-520
 - F3-741
+- F3-742
 unblocks: []
 acceptance_criteria:
 - All six entry ways share one current draft/Review and exact owner commit.

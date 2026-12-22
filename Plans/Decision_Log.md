@@ -28899,7 +28899,7 @@ canonical_text: 'DL-272 records the PM7 lead’s 2026-11-01 footage batch at int
   Final delta FO-16/FO-18/FO-19, lead 2026-11-01, integration 0cf2bf59e4: choosing another option ends the old refusal
   feedback without a cheer; no usable AI or Free Models means calm Almost ready in every look with no celebration;
   long values wrap in their pane with a fingerprint’s hash whole on its own line after its algorithm when needed.
-  PWIZ-022, MS-122, F3-520/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
+  PWIZ-022, MS-122, F3-520/741/742/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
   Settings rows or trust authority result. hosted Forgejo naming/admission and Forgejo restricted-token support remain
   Jared’s open questions.
 
@@ -28928,7 +28928,7 @@ acceptance_criteria:
 - 'Final delta FO-16/FO-18/FO-19, lead 2026-11-01, integration 0cf2bf59e4: choosing another option ends the old
   refusal feedback without a cheer; no usable AI or Free Models means calm Almost ready in every look with no celebration;
   long values wrap in their pane with a fingerprint’s hash whole on its own line after its algorithm when needed.
-  PWIZ-022, MS-122, F3-520/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
+  PWIZ-022, MS-122, F3-520/741/742/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
   Settings rows or trust authority result. hosted Forgejo naming/admission and Forgejo restricted-token support remain
   Jared’s open questions.'
 - 'Disposition amended by DL-273, Jared 2026-11-01: hosted Forgejo’s question is closed by removal of hosted Forgejo.

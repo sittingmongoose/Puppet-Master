@@ -249,7 +249,7 @@ ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/Decisio
 - **Help Entry Architecture** -- the dedicated help-entry architecture with related-concept linking. Each help entry is keyed by canonical concern/state terms and can expose related concepts without renaming the underlying canon.
 - **Project `activity_state`** -- the project-wide activity summary (`planning`, `running`, `waiting`, `blocked`, `cooling_down`, `ready`, `archived`) that answers what the project is doing now; `ready` is an open project with nothing running and nothing waiting on anyone.
 - **Project `attention_state`** -- the project-wide urgency summary (`quiet`, `watch`, `needs_attention`, `urgent`) that answers how strongly the project should surface alerts, badges, and resurfacing reminders.
-- **Blocked-owner taxonomy** -- the canonical owner classes for who must act next (`runtime_owner`, `approval_owner`, `account_owner`, `route_owner`, `policy_owner`).
+- **Blocked-owner taxonomy** -- the exactly eight kinds of owner that can have to act next, as `Plans/Orchestrator_Page.md` sets them: `Runtime`, `Package Overseer`, `Seam Overseer`, `Corroboration`, `Graph Patch`, `Recovery`, `User` and `External Resource`.
 - **Escalation ladder** -- the deterministic progression from inline help to context help to canonical help entry to owner-targeted remediation to explicit human escalation.
 - **Resurfacing / aging rules** -- the thresholds that age unresolved blockers, raise `attention_state`, and resurface the same help entry until the blocker is resolved, dismissed, or reassigned.
 
@@ -1054,15 +1054,19 @@ preserved_exact_tokens:
 - needs_attention
 - urgent
 - Blocked-owner taxonomy
-- runtime_owner
-- approval_owner
-- account_owner
-- route_owner
-- policy_owner
+- Runtime
+- Package Overseer
+- Seam Overseer
+- Corroboration
+- Graph Patch
+- Recovery
+- User
+- External Resource
 - Escalation ladder
 - Resurfacing / aging rules
 negative_constraints: []
 compatibility_only_notes:
+- "The five owner classes this section named before, runtime_owner, approval_owner, account_owner, route_owner and policy_owner, are retired since 2026-12-22: the Orchestrator page, the GUI specification and the Usage specification say exactly eight kinds."
 - "The project summary words idle, active, background_active, historical_only, none, advisory and attention_required, and blocked used as an urgency word, are retired since 2026-12-01 (CEN3, DL-2610); project activity and urgency use the doing-words this section defines, and the retired token lists in F3-123, SP-045 and DPP-015 need their owners' migration notes."
 stale_retired_dispositions: []
 owner_boundary_notes: []
