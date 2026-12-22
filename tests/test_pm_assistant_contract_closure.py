@@ -17,6 +17,7 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -25,6 +26,8 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import pm_ea_admission_mode as admission_mode
 FIXTURES_PATH = ROOT / "tests" / "fixtures" / "assistant_contract_closure" / "payload_fixtures.json"
 
 
@@ -47,6 +50,8 @@ shared_runtime_validator = _load_module(
     "shared_runtime_command_contracts_for_closure", "scripts/pm-shared-runtime-command-contracts.py"
 )
 
+readiness = _load_module("implementation_readiness_for_closure", "scripts/pm-implementation-readiness.py")
+
 REGISTRY = _load_json(ROOT / "Plans" / "storage_value_registry.json")
 REGISTRY_SCHEMA = _load_json(ROOT / "Plans" / "storage_value_registry.schema.json")
 CUSTODY = _load_json(ROOT / "Plans" / "goal_execution_binding_custody.schema.json")
@@ -57,6 +62,8 @@ WIRING = _load_json(ROOT / "Plans" / "Wiring_Matrix.production.json")
 EVENT_REGISTRY = _load_json(ROOT / "Plans" / "event_family_registry.json")
 SETTINGS = _load_json(ROOT / "Plans" / "settings_inventory.json")
 TOUCH = _load_json(ROOT / "Plans" / "touch_closure.json")
+COLLABORATION = _load_json(ROOT / "Plans" / "collaborative_workflows_contracts.schema.json")
+COLLABORATION_FIXTURES = _load_json(ROOT / "Plans" / "collaborative_workflows_contract_fixtures.json")
 GATE_REPORT = _load_json(ROOT / "Plans" / ".implementation_readiness" / "buildability_gate_report.json")
 FIXTURES = _load_json(FIXTURES_PATH)
 BSD_RECORDS = _load_json(ROOT / "Plans" / "back_seat_driver_contracts.schema.json")
@@ -141,6 +148,15 @@ def schema_doc_for(def_name: str) -> dict:
     raise AssertionError(f"unknown fixture schema def: {def_name}")
 
 
+def every_branch_refuses_for(error, keyword: str | None) -> bool:
+    if keyword is None:
+        return True
+    branches = {e.schema_path[0] for e in error.context}
+    return len(branches) == len(error.validator_value) and branches == {
+        e.schema_path[0] for e in error.context if e.validator == keyword and not e.relative_path
+    }
+
+
 def run_negative_fixtures(test: unittest.TestCase, *schemas: str) -> None:
     """Assert each selected negative fixture fails for its intended defect (D02)."""
     positive = FIXTURES["positive"]
@@ -159,6 +175,7 @@ def run_negative_fixtures(test: unittest.TestCase, *schemas: str) -> None:
             e.validator == negative["expected_keyword"]
             and (expected_path is None or list(e.absolute_path)[: len(expected_path)] == expected_path)
             and (expected_field is None or expected_field in e.message)
+            and every_branch_refuses_for(e, negative.get("expected_in_every_branch"))
             for e in errors
         )
         detail = [(e.validator, list(e.absolute_path), e.message[:120]) for e in errors]
@@ -454,12 +471,13 @@ class BsdEventEffectClosureTests(unittest.TestCase):
         self.assertEqual(recovery["authority_class"], "canonical_non_rebuildable")
         self.assertTrue(recovery["backup_required"])
 
-    def test_declared_bsd_events_stay_unregistered(self) -> None:
-        registered = {r["event_type"] for r in EVENT_REGISTRY["families"]}
+    def test_registered_bsd_events_are_the_declared_names_each_with_its_admission(self) -> None:
+        registered = {r["event_type"] for r in EVENT_REGISTRY["families"] if r["event_type"].startswith("bsd.")}
         for name in BSD_DECLARED_EVENTS:
-            self.assertIn(name, BSD_TEXT)  # §19 declares the exact semantic names
-            self.assertNotIn(name, registered)  # none is admitted; none is guessed into a column
-        self.assertFalse(any(t.startswith("bsd.") for t in registered))
+            self.assertIn(name, BSD_TEXT)
+        self.assertEqual(registered, set(BSD_DECLARED_EVENTS))
+        admissions = admission_mode.verdicts(sorted(registered), root=ROOT, registry=EVENT_REGISTRY)
+        self.assertEqual({name: row["mode"] for name, row in admissions.items()}, dict.fromkeys(registered, "admitted"))
 
     def test_markers_are_central_policy_not_stale_residue(self) -> None:
         self.assertIn("Event Authority denominator `UNKNOWN_OPEN`", SIR_TEXT)
@@ -595,9 +613,10 @@ class BsdLifecycleRecordClosureTests(unittest.TestCase):
         registered = {t["transform_id"] for t in REDACTION_TRANSFORMS["transforms"]}
         for transform_id in row["redaction_transform_ids"]:
             self.assertIn(transform_id, registered)
-        # The disposition adds no physical family (SP-251/SP-318 negative constraint).
-        # SP-322 adds one Release-owned schedule family after the 294-family Event Authority pin.
-        self.assertEqual(len(REGISTRY["families"]), 360)
+        self.assertEqual(
+            [f["family_id"] for f in REGISTRY["families"] if f["family_id"].startswith("bsd_")], ["bsd_runtime_record"]
+        )
+        self.assertEqual(len(REGISTRY["families"]), readiness.STORAGE_VALUE_REGISTRY_EXPECTED_FAMILY_COUNT)
 
     def test_lifecycle_not_folded_into_summary(self) -> None:
         self.assertNotIn("bsd_runtime_record", BSD_RECORDS["$defs"])
@@ -632,7 +651,6 @@ class LiveEquivalentPayloadClosureTests(unittest.TestCase):
         "pm.assistant_plan.question_budget_projection.v1",
         "pm.assistant_plan.question_budget_policy.v2",
         "pm.assistant_plan.deep_ledger_session.v1",
-        "pm.brainstorm.question_bank.v1",
         "pm.schedule.message_projection.v1",
         "pm.chat.scheduled_message_snapshot.v1",
         "pm.chat.todo_item.v2",
@@ -696,10 +714,19 @@ class LiveEquivalentPayloadClosureTests(unittest.TestCase):
         for token in ("pm.chat.todo_item.v2", "pm.chat.todo_work_binding.v1", "pm.chat.todo_transition.v1"):
             self.assertIn(token, TDR_TEXT)
 
-    def test_bsd_registration_stays_blocked_pending_authority(self) -> None:
-        # Item-1 blocked tripwire: the BSD lifecycle persistence/effect registration is pending
-        # central authority (physical-family denominator governance, Event Authority adjudication,
-        # designated reseal) - pinned here so silent partial registration cannot pass unnoticed.
+    def test_question_bank_payloads_validate_against_their_owner_definition(self) -> None:
+        validator = validator_for(COLLABORATION, "QuestionBank")
+        accepted = {c["name"]: c["value"] for c in COLLABORATION_FIXTURES["valid"] if c.get("definition") == "QuestionBank"}
+        self.assertEqual(len(accepted), 4)
+        for name, value in accepted.items():
+            with self.subTest(accepted=name):
+                self.assertEqual([e.message for e in validator.iter_errors(value)], [])
+                for field in COLLABORATION["$defs"]["QuestionBank"]["required"]:
+                    without = {k: v for k, v in value.items() if k != field}
+                    self.assertIn("required", {e.validator for e in validator.iter_errors(without)}, field)
+                self.assertFalse(validator.is_valid({**value, "schema_id": "pm.brainstorm.question_bank.v2"}))
+
+    def test_bsd_record_families_stay_blocked_pending_physical_registration(self) -> None:
         rows = [
             r
             for r in REGISTRY["contract_family_dispositions"]
@@ -718,16 +745,21 @@ class LiveEquivalentPayloadClosureTests(unittest.TestCase):
         for candidate in ("bsd_policy", "bsd_workflow_binding", "bsd_assignment",
                           "bsd_review_cycle", "bsd_finding", "bsd_quarantine"):
             self.assertNotIn(candidate, family_ids)
-        registered = {r["event_type"] for r in EVENT_REGISTRY["families"]}
-        self.assertFalse(any(t.startswith("bsd.") for t in registered))
 
 
 class TruthBoundaryTests(unittest.TestCase):
     """ACC-TRUTH-01: future declarations stay future; gates stay closed."""
 
-    def test_buildability_gate_stays_false(self) -> None:
-        self.assertTrue(REGISTRY["buildability_gate_policy"]["buildability_gate_passed_must_remain_false"])
-        self.assertFalse(GATE_REPORT["buildability_gate_passed"])
+    def test_buildability_gate_passes_only_without_open_blockers(self) -> None:
+        policy = REGISTRY["buildability_gate_policy"]
+        self.assertEqual(policy["scope"], "tier_0c_2_storage_value_contracts_only")
+        self.assertTrue(policy["buildability_gate_passed_must_remain_false"])
+        blockers = GATE_REPORT["remaining_open_blockers"]
+        self.assertEqual(GATE_REPORT["open_blocker_count"], len(blockers))
+        self.assertIs(GATE_REPORT["buildability_gate_passed"], not blockers)
+        self.assertEqual(GATE_REPORT["buildability_status"] == "pass", not blockers)
+        self.assertIs(GATE_REPORT["approve_and_build_gate"]["enabled"], not blockers)
+        self.assertIn("validator_pass_is_not_buildability", GATE_REPORT["false_proof_guardrails"])
 
     def test_future_contract_files_declared_not_materialized(self) -> None:
         # APR-073/074 materialize the static app companion. Native handler,

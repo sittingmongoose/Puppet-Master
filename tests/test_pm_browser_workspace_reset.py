@@ -750,14 +750,20 @@ class ResetBindingTests(unittest.TestCase):
         gate = reset_contract.sibling("pm-browser-event-admission")
         rows = gate.contract_context()[0]["rows"]
         admitted = {row["event_type"] for row in rows if row["admission_status"] == "admitted_static_contract"}
-        self.assertEqual(admitted, {"browser.workspace.created", "browser.workspace.reset"})
-        self.assertEqual(len([row for row in rows if row["admission_status"] == "prepared_not_admitted"]), 51)
+        own = {"browser.workspace.created", "browser.workspace.reset"}
+        self.assertEqual(admitted, own | set(gate.BROWSER_PROGRAM_FAMILIES))
+        self.assertEqual(len(admitted), len(rows))
         for row in rows:
-            if row["event_type"] in admitted:
+            if row["event_type"] == "browser.workspace.reset":
                 continue
-            forged = {**row, "admission_status": "admitted_static_contract", "authority_contract_ref": self.row["authority_contract_ref"]}
+            forged = {**row, "authority_contract_ref": self.row["authority_contract_ref"]}
+            expected = ("browser_authority_contract_ref_missing_or_mismatched" if row["event_type"] in own
+                        else "browser_program_authority_contract")
             with self.subTest(sibling=row["event_type"]):
-                self.assertEqual(gate.authority_binding_failures(forged), ["complete_browser_authority_binding_missing"])
+                self.assertEqual(gate.authority_binding_failures(row), [])
+                self.assertEqual(gate.authority_binding_failures(forged), [expected])
+        stranger = {**self.row, "event_type": "browser.workspace.unreviewed"}
+        self.assertEqual(gate.authority_binding_failures(stranger), ["complete_browser_authority_binding_missing"])
 
     def test_mutated_missing_and_duplicate_storage_bindings_are_rejected(self):
         original_load = reset_contract.load

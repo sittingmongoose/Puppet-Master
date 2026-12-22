@@ -89,7 +89,7 @@ class OrchestratorC12(unittest.TestCase):
         self.assertIn('index_row_event_id', closure.o.checkpoint_errors(case, ROOT, closure.c.UTC_FORMAT))
 
     def test_copy_tree_covers_all_equality_partitions(self):
-        with tempfile.TemporaryDirectory(prefix='copy-tree-', dir=Path.home() / 'pm-scratch/ea-c12-do') as tmp:
+        with tempfile.TemporaryDirectory(prefix='copy-tree-') as tmp:
             closure.copy_tree_evidence(Path(tmp))
             result = json.loads((Path(tmp) / 'copy-tree.json').read_text())
         self.assertEqual(result['equality_partitions'], 877)
@@ -124,8 +124,7 @@ class OrchestratorC12(unittest.TestCase):
         proof = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(proof)
         fixtures = {'probe': 1}
-        scratch = Path.home() / 'pm-scratch/ea-c12-do'
-        with tempfile.TemporaryDirectory(prefix='matrix-cache-', dir=scratch) as tmp:
+        with tempfile.TemporaryDirectory(prefix='matrix-cache-') as tmp:
             with patch.object(proof, 'boundary_matrix', side_effect=lambda boundary, f: {'value': repr(f['probe'])}) as build:
                 first = proof.cached_matrix('probe', fixtures, tmp)
                 self.assertEqual(proof.cached_matrix('probe', fixtures, tmp), first)

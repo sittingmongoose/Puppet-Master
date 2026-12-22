@@ -133,7 +133,10 @@ class RuntimeIdentityScopeTest(unittest.TestCase):
     def test_full_record_fixtures_use_the_repaired_identity(self) -> None:
         for case in self.fixtures["positive"]:
             with self.subTest(case=case["name"]):
-                self.assertEqual(list(self.root_validator.iter_errors(case["instance"])), [])
+                validator = self.root_validator
+                if "definition" in case:
+                    validator = validator.evolve(schema={**self.schema, "oneOf": [{"$ref": f"#/$defs/{case['definition']}"}]})
+                self.assertEqual(list(validator.iter_errors(case["instance"])), [])
 
         identity_records = [
             case["instance"]["identity"]

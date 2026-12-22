@@ -687,7 +687,8 @@
           "record": 42
         }
       },
-      "expected_keyword": "type",
+      "expected_keyword": "oneOf",
+      "expected_in_every_branch": "type",
       "expected_path": [
         "record"
       ]

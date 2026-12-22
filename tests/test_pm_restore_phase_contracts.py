@@ -156,8 +156,13 @@ class RestorePhaseContractsTest(unittest.TestCase):
         rows = [row for row in wiring["entries"].values() if row["ui_command_id"] in command_ids]
         self.assertEqual(command_ids, {row["ui_command_id"] for row in rows})
         for row in rows:
-            self.assertEqual(SCHEMA_REL + "#/$defs/backup_restore_command_request", row["request_schema_ref"])
-            self.assertEqual(SCHEMA_REL + "#/$defs/backup_restore_command_result", row["result_schema_ref"])
+            for side in ("request", "result"):
+                selected = row[f"{side}_schema_ref"]
+                self.assertEqual(f"{SCHEMA_REL}#/$defs/backup_restore_command_{side}_v2", selected)
+                union = json.loads((ROOT / SCHEMA_REL).read_text())["$defs"][selected.rsplit("/", 1)[1]]
+                self.assertEqual([branch["$ref"].rsplit("/", 1)[1] for branch in union["oneOf"]],
+                                 [f"backup_restore_command_{side}", {"request": "backup_policy_first_write_v2",
+                                                                    "result": "backup_policy_write_result_v2"}[side]])
         for consumer in ("Commands_System.md", "UI_Command_Catalog.md"):
             prose = (ROOT / "Plans" / consumer).read_text()
             for command in command_ids:

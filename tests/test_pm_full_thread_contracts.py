@@ -21,9 +21,8 @@ GATE_SPEC.loader.exec_module(GATE)
 SCHEMA = json.loads((ROOT / "Plans/full_thread_runtime_contracts.schema.json").read_text())
 FIXTURES = json.loads((ROOT / "Plans/full_thread_runtime_contract_fixtures.json").read_text())
 KINDS = {
-    "command_outcome": "CommandOutcomeRecord", "observable_work": "ObservableWorkRecord",
-    "full_thread_projection": "FullThreadProjectionRecord", "continuity": "ContinuityRecord",
-    "governor_decision": "GovernorDecisionRecord", "public_ingress_gate": "PublicIngressGateDecision",
+    definition["properties"]["record_kind"]["const"]: name
+    for name, definition in SCHEMA["$defs"].items() if "record_kind" in definition.get("properties", {})
 }
 
 
@@ -31,18 +30,19 @@ def example(name):
     return copy.deepcopy(next(case["instance"] for case in FIXTURES["positive"] if case["name"] == name))
 
 
-def structure_errors(record):
-    return list(Draft202012Validator(SCHEMA, format_checker=FormatChecker()).iter_errors(record))
+def structure_errors(record, definition=None):
+    schema = {**SCHEMA, "oneOf": [{"$ref": f"#/$defs/{definition}"}]} if definition else SCHEMA
+    return list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(record))
 
 
-def semantic_errors(record):
-    return SEMANTICS.full_thread_semantic_failures(KINDS[record["record_kind"]], record)
+def semantic_errors(record, definition=None):
+    return SEMANTICS.full_thread_semantic_failures(definition or KINDS[record["record_kind"]], record)
 
 
 class FullThreadContractTests(unittest.TestCase):
-    def assert_valid(self, record):
-        self.assertEqual([], [error.message for error in structure_errors(record)])
-        self.assertEqual([], semantic_errors(record))
+    def assert_valid(self, record, definition=None):
+        self.assertEqual([], [error.message for error in structure_errors(record, definition)])
+        self.assertEqual([], semantic_errors(record, definition))
 
     def assert_invalid(self, record):
         self.assertTrue(structure_errors(record) or semantic_errors(record))
@@ -63,9 +63,10 @@ class FullThreadContractTests(unittest.TestCase):
 
     def test_all_authored_positives(self):
         Draft202012Validator.check_schema(SCHEMA)
+        self.assertEqual({f"#/$defs/{name}" for name in KINDS.values()}, {row["$ref"] for row in SCHEMA["oneOf"]})
         for case in FIXTURES["positive"]:
             with self.subTest(case=case["name"]):
-                self.assert_valid(case["instance"])
+                self.assert_valid(case["instance"], case.get("definition"))
 
     def test_command_terminal_evidence_and_nonterminal_boundaries(self):
         for outcome in SCHEMA["$defs"]["CommandOutcomeRecord"]["properties"]["outcome"]["enum"]:

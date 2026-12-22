@@ -225,13 +225,14 @@ class RuntimeVocabularyMigrationTest(unittest.TestCase):
     def test_release_verifies_selected_renderer_order_without_reopening_choice(self) -> None:
         gui = (PLANS / "FinalGUISpec.md").read_text(encoding="utf-8")
         release = (PLANS / "Release_Supply_Chain.md").read_text(encoding="utf-8")
-        self.assertIn("Skia compiled in and selected by default", gui)
-        self.assertIn("Winit + Skia is compiled and selected by default", release)
-        self.assertIn("Winit + FemtoVG-wgpu is the fallback", release)
-        self.assertIn("Winit software renderer is the emergency path", release)
+        self.assertIn("Native desktop compiles and ships only Slint's Skia renderer", gui)
+        self.assertIn("Winit + Skia on the GPU by default, then Skia's own CPU raster (Winit + Skia CPU) as the only fallback", gui)
+        self.assertIn("FemtoVG and Slint's separate software renderer are retired (DL-139", gui)
+        self.assertIn("amended on 2026-10-01 (DL-139): Skia is the only renderer compiled and shipped", release)
+        self.assertIn("FemtoVG and Slint's separate software renderer are not packaged", release)
         self.assertIn(
-            "`SLINT_BACKEND` explicit override, persisted renderer preference, compiled Skia default, "
-            "FemtoVG-wgpu fallback, then software emergency fallback",
+            "`SLINT_BACKEND` explicit override, persisted renderer preference, then the compiled Skia GPU default "
+            "and the Skia CPU fallback",
             release,
         )
         self.assertIn("the compiled default never overrides either explicit operator choice", release)

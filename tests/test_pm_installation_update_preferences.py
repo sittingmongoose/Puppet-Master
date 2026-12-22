@@ -198,6 +198,7 @@ class InstallationUpdatePreferenceTests(unittest.TestCase):
             self.assertIn(label, owner)
         for command in ("cmd.installation.check_updates", "cmd.installation.update_policy.set"):
             self.assertIn(f"| `{command}` | `deferred_noncanonical_candidate` |", owner)
+        settings = " ".join(settings.split())
         self.assertIn("installed-tool update choices", settings.lower())
         self.assertIn("do not alter Puppet Master's separate app-update/restart policy", settings)
 
