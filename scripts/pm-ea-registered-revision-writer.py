@@ -338,10 +338,7 @@ def main():
         import yaml
         verb='confirms selected definition for' if confirmation else 'revises'
         entry=f"### {dl}: Event Authority {verb} {event} (S5b)\n\n```yaml\n"+yaml.safe_dump(metadata,sort_keys=False,allow_unicode=True,width=110)+'```\n\n'
-        log=w.read_raw(w.DECISION_LOG)
-        require(not re.search(r'(?m)^plan_unit_id: '+dl+r'$',log),dl+' is already used')
-        require(log.endswith('\n\n'),'Decision Log lacks pinned append boundary')
-        w.write_text(w.DECISION_LOG,log+entry)
+        w.write_decision(dl,entry)
         checkpoint(before,after,event,dl,confirmation)
         if a.commit:
             w.git('add','--',w.REGISTRY,w.DECISION_LOG,w.CURRENTNESS,w.LEGACY_GOLDEN,depth_path,'scripts/pm-implementation-readiness.py')

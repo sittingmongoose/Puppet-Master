@@ -332,12 +332,10 @@ def apply_one(plan, event, decision):
     write(depth_path, depth)
     revision_path = DIRECTORY+'/'+event+'.json'
     entry = decision_entry(number,event,row,before,after,record,depth_path,sha((ROOT/depth_path).read_bytes()),revision_path,family['findings'],plan['review'])
-    old_log = read(DL)
-    (ROOT/DL).write_text(old_log+entry)
+    writer().write_decision(number, entry)
     (ROOT/REGISTRY).write_bytes(after_raw)
     record['original_admission_decision_ref'] = record.get('original_admission_decision_ref',record['decision_ref'])
     record['decision_ref'] = DL+'#'+number
-    record['decision_section_sha256'] = sha(entry.lstrip('\n').encode())
     record['registry_row_sha256'] = canonical(row)
     record['depth_assessment']['sha256'] = sha((ROOT/depth_path).read_bytes())
     record['postfix_correction'] = revision_path

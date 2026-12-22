@@ -910,6 +910,14 @@ def decision_entry(dl: str, fam: dict, ctx: dict) -> str:
     return "\n".join(out)
 
 
+def write_decision(dl: str, entry: str) -> None:
+    log = read_raw(DECISION_LOG)
+    if f"### {dl}:" in log or re.search(rf"(?m)^plan_unit_id: {dl}$", log):
+        raise SystemExit(dl + " already exists in the Decision Log")
+    layout = load_module("decision_log_layout", "scripts/pm-shard-plans.py")
+    write_text(DECISION_LOG, layout.insert_decision(log, entry))
+
+
 def membership_cell(fam: dict, ctx: dict) -> dict:
     return {
         "status": "PASS",
@@ -1137,15 +1145,7 @@ def apply_family(fam: dict, dl: str, args, state: dict) -> list[str]:
     touched.append(depth_rel)
     ctx.update(depth_path=depth_rel, depth_sha256=sha256_bytes(depth_text.encode("utf-8")),
                record_path=f"{RECORD_DIR}/{et}.json")
-    # 3. The family's own Decision Log entry (appended; ends with a blank line so later
-    #    appends never move its pinned section bytes).
-    log = read_raw(DECISION_LOG)
-    if f"### {dl}:" in log or re.search(rf"(?m)^plan_unit_id: {dl}$", log):
-        raise SystemExit(dl + " already exists in the Decision Log")
-    if not log.endswith("\n\n"):
-        log += "\n"
-    entry = decision_entry(dl, fam, ctx)
-    write_text(DECISION_LOG, log + entry)
+    write_decision(dl, decision_entry(dl, fam, ctx))
     touched.append(DECISION_LOG)
     frozen = state["frozen"]
     section = frozen.decision_section_bytes(PLANS / "Decision_Log.md", dl)

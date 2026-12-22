@@ -16,6 +16,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 SHARD_BODY_DELIMITER = b"---\n\n"
 SHARD_BODY_MARKER = b"\n---\n\n"
+DECISION_LOG_END = "## End of the decisions"
 
 
 def utc_now() -> str:
@@ -157,6 +158,22 @@ def unended_decision_entry(lines: list[str]) -> dict[str, Any] | None:
         elif re.match(r"#{1,3} ", line):
             unended = None
     return unended
+
+
+def insert_decision(log: str, entry: str) -> str:
+    if not re.match(r"### DL-\d+", entry):
+        raise ValueError("a decision entry starts with its '### DL-NNN' heading")
+    closing = [match.start() for match in re.finditer(rf"(?m)^{re.escape(DECISION_LOG_END)}[ \t]*$", log)]
+    if len(closing) != 1:
+        raise ValueError(f"the decision log needs exactly one {DECISION_LOG_END!r} heading, found {len(closing)}")
+    decisions, end = log[: closing[0]], log[closing[0] :]
+    if not decisions.endswith("\n\n"):
+        raise ValueError(f"the decision log needs an empty line before {DECISION_LOG_END!r}")
+    extended = decisions + entry.rstrip("\n") + "\n\n" + end
+    unended = unended_decision_entry(extended.splitlines())
+    if unended:
+        raise ValueError(f"{unended['entry']} at line {unended['line']} has no heading behind it")
+    return extended
 
 
 def split_markdown(lines: list[str], line_chunk_end_pins: list[int] | None = None) -> list[dict[str, Any]]:
