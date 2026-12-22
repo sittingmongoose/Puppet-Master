@@ -63,9 +63,11 @@ REPO = Path(__file__).resolve().parents[1]
 PLANS = REPO / "Plans"
 
 WRITER_ID = "pm-ea-admission-writer.v1"
+UNWRITTEN_SHA256 = "0" * 64
 REGISTRY = "Plans/event_family_registry.json"
 REGISTRY_SCHEMA = "Plans/event_family_registry.schema.json"
 DECISION_LOG = "Plans/Decision_Log.md"
+DECISION_LOG_LAYOUT = load_module("pm_decision_log_layout", "scripts/pm-shard-plans.py")
 CURRENTNESS = "scripts/pm_pnc019_currentness.py"
 TEST_PINS = ("tests/test_pm_testing_session_events.py", "tests/test_pm_github_project_integration.py")
 # The EVT2 legacy golden oracle names the registry revision it recomputes against; readiness fails
@@ -910,12 +912,11 @@ def decision_entry(dl: str, fam: dict, ctx: dict) -> str:
     return "\n".join(out)
 
 
-def write_decision(dl: str, entry: str) -> None:
-    log = read_raw(DECISION_LOG)
-    if f"### {dl}:" in log or re.search(rf"(?m)^plan_unit_id: {dl}$", log):
-        raise SystemExit(dl + " already exists in the Decision Log")
-    layout = load_module("decision_log_layout", "scripts/pm-shard-plans.py")
-    write_text(DECISION_LOG, layout.insert_decision(log, entry))
+def extended_decision_log(entry: str) -> str:
+    try:
+        return DECISION_LOG_LAYOUT.insert_decision(read_raw(DECISION_LOG), entry)
+    except ValueError as refusal:
+        raise SystemExit(str(refusal)) from refusal
 
 
 def membership_cell(fam: dict, ctx: dict) -> dict:
@@ -1115,18 +1116,20 @@ def apply_family(fam: dict, dl: str, args, state: dict) -> list[str]:
     registry["families"].append(row)
     registry["registry_revision"] = next_revision(before["revision"], args.revision_date)
     rendered = render_registry(registry)
-    write_text(REGISTRY, rendered)
-    touched.append(REGISTRY)
     after = {"revision": registry["registry_revision"], "sha256": sha256_bytes(rendered.encode("utf-8")),
              "family_count": len(registry["families"])}
     ctx = {"before": before, "after": after, "row_sha256": canonical_sha256(row), "row_index": before["family_count"],
            "row_lines": row_lines(rendered, row["family_id"]), "bucket": state["recount"].get(et, {}).get("bucket"), "merge": args.merge}
-    # 2. Depth assessment: membership from the row, eleven carried cells re-read now.
     grade = state["grades"][fam["lane"]][et]
     if sha256_file(REPO / fam["grade"]["path"]) != fam["grade"]["sha256"]:
         raise SystemExit("reviewed grade bytes changed since prepare: " + fam["grade"]["path"])
-    cells = {"membership_version": membership_cell(fam, ctx), **carried_cells(grade, fam["grade"], lane=fam["lane"])}
     depth_rel = f"{args.report_dir}/depth/{et}.json"
+    ctx.update(depth_path=depth_rel, depth_sha256=UNWRITTEN_SHA256, record_path=f"{RECORD_DIR}/{et}.json")
+    extended_decision_log(decision_entry(dl, fam, ctx))
+    write_text(REGISTRY, rendered)
+    touched.append(REGISTRY)
+    # 2. Depth assessment: membership from the row, eleven carried cells re-read now.
+    cells = {"membership_version": membership_cell(fam, ctx), **carried_cells(grade, fam["grade"], lane=fam["lane"])}
     depth = {
         "schema_id": "pm.assurance.event_authority.admission_depth_assessment.v1",
         "assessment_kind": "admission_twelve_criteria",
@@ -1143,9 +1146,8 @@ def apply_family(fam: dict, dl: str, args, state: dict) -> list[str]:
     depth_text = json.dumps(depth, indent=1, ensure_ascii=False) + "\n"
     write_text(depth_rel, depth_text)
     touched.append(depth_rel)
-    ctx.update(depth_path=depth_rel, depth_sha256=sha256_bytes(depth_text.encode("utf-8")),
-               record_path=f"{RECORD_DIR}/{et}.json")
-    write_decision(dl, decision_entry(dl, fam, ctx))
+    ctx["depth_sha256"] = sha256_bytes(depth_text.encode("utf-8"))
+    write_text(DECISION_LOG, extended_decision_log(decision_entry(dl, fam, ctx)))
     touched.append(DECISION_LOG)
     frozen = state["frozen"]
     section = frozen.decision_section_bytes(PLANS / "Decision_Log.md", dl)
