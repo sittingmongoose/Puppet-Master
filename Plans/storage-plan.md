@@ -16377,6 +16377,7 @@ depends_on:
 - SP-057
 - SP-090
 - CV-286
+- SP-231
 unblocks: []
 acceptance_criteria:
 - Goal Runtime durable state and append-only event-log records have a storage owner for persistence/projection and
@@ -16397,6 +16398,7 @@ acceptance_criteria:
   scope; this unit stays the payload_owner_doc route of the registry row for that family, its mandatory durable per-Workflow-run
   GoalRun projection role is carried by GRS-085 in the two SP-317 families rather than by goal_run_projection.v1,
   and whole-v2 certified rows keep their historical interpretation.
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-plans-verify.py validate-goal-runtime-event-fixtures
@@ -17843,11 +17845,13 @@ canonical_text: >-
   storage-plan owns the Tier 0C-2 storage value-schema registry in
   Plans/storage_value_registry.json, with file shape governed by
   Plans/storage_value_registry.schema.json. The registry converts redb and
-  seglog key-template prose into versioned value contracts. Launch-critical
-  rows are fully materialized for ApprovedPlanPack, PlanApproved outbox,
-  PlanCompileRun, compiler wave contract, WorkGraph draft, WorkNodeRequest,
-  Executor intake report, attempt receipt, EventRecord index, blocked
-  projection, and goal receipt. Case L additionally requires materialized migration,
+  seglog key-template prose into versioned value contracts. Each launch-critical
+  or required-MVP row is fully materialized by the unit its owner_doc names, in
+  the form this unit sets, and SP-231 materializes every required row whose
+  owner_doc names no unit. The launch-critical rows are ApprovedPlanPack,
+  PlanApproved outbox, PlanCompileRun, compiler wave contract, WorkGraph draft,
+  WorkNodeRequest, Executor intake report, attempt receipt, EventRecord index,
+  blocked projection, and goal receipt. Case L additionally requires materialized migration,
   editor recovery/workspace, hotreload, onboarding, safe-point/restore transaction,
   restore-point, EventRecord dedupe, retention/anchor/maintenance/quarantine/deletion
   families under the registry-owner repair. Permission snapshots and genuinely later
@@ -17858,7 +17862,7 @@ canonical_text: >-
   API keys, OAuth values, local credential paths, or local machine secrets.
 gui_related: false
 gui_classification_reason: This unit defines backend storage value contracts and registry validation, not GUI presentation.
-depends_on: [SP-214, SP-216, SP-230, CV-287, CV-288, CV-290, CV-309, PWIZ-014, PNC-010, PNC-013, PNC-014, EP-099, EP-103]
+depends_on: [SP-230, CV-309]
 unblocks: []
 acceptance_criteria:
   - Plans/storage_value_registry.json parses and conforms to Plans/storage_value_registry.schema.json.
@@ -17869,6 +17873,15 @@ acceptance_criteria:
   - Non-critical families are not prose-only authority; deferred rows include owner, reason, and reopen condition.
   - Coordination event, read-model, and debug mirror export families are registered as non-launch-critical storage families; mirrors remain compatibility/debug surfaces only.
   - scripts/pm-implementation-readiness.py validate rejects missing schema_version, missing owners, missing materialized launch-critical families, and unredacted secret-bearing fields.
+  - >-
+    The check takes the unit that owes a required row from owner_doc alone. Exactly the units named there carry the criterion
+    "The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks." and need SP-231 first; a unit without that criterion and a unit that carries it without such a row both fail,
+    and a row that joins critical_family_ids or mvp_required_family_ids asks for it on its owner unit in the same change.
+  - >-
+    The required rows whose owner_doc names no unit stay with SP-231, and the report of the check names them as its open point.
+    event_record_index, event_id_dedupe_index, event_idempotency_dedupe_index, event_dedupe_checkpoint and blocked_projection
+    among them belong with the storage owner, not with a unit of the Shared Integration Runtime.
+  - In the app the check of the register lists every required row that is still missing with the unit that owes it, and passes only when none is missing.
   - This is partial storage-value progress only; IRB-002 remains open until all required persistence families and replay/migration behavior are executable and proven.
 validation_surfaces:
   - python3 scripts/pm-implementation-readiness.py validate
@@ -28869,6 +28882,7 @@ depends_on:
 - CV-339
 - SIR-047
 - DL-045
+- SP-231
 unblocks: []
 acceptance_criteria:
 - Strict HoldV2 uses the same physical table/key; exact v1 reads and seven bounded existing other-kind v1 writer roles remain independent.
@@ -28887,6 +28901,7 @@ acceptance_criteria:
 - Complete v2 backup is non-rebuildable; old restored pending work cannot first-mint; explicit v1 legacy admission preserves protection with null original set receipt.
 - History resolves actual immutable slots/current SP-278 source plus final disclosure authority, reports current protection separately and has no checkpoint, cleanup or mutation effect.
 - Shared exact frame/header/payload codec follows Case L-2 / SP-026 / SP-236; native authentication, exclusion, durability and recovery remain NOT_RUN, with no complete depth claim.
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
 validation_surfaces:
 - Plans/storage_retention_hold_value.schema.json
 - Plans/storage_retention_hold_contracts.schema.json
@@ -34706,7 +34721,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: The persisted record decides the visible panels, tabs, chat column and what survives an upgrade.
 split_recommended: false
-depends_on: [DL-180, DL-181, DL-186, DL-187, DL-188, SP-245, SP-273, F3-630, F3-635, SMPFS-180]
+depends_on: [DL-180, DL-181, DL-186, DL-187, DL-188, SP-245, SP-273, F3-630, F3-635, SMPFS-180, SP-231]
 unblocks: [SP-332, CV-361]
 acceptance_criteria:
 - home_workspace_layout_v2 is the only family a Home layout write targets; the v1 family and layout:v1 are read only
@@ -34745,6 +34760,7 @@ acceptance_criteria:
 - The old Dashboard layout widget_layout:v1:dashboard converts into no board and is never written.
 - A named layout's boards never name agents (fixture named_layout_boards_names_agents), and the chat column's keep_open,
   set by ui.chat_column.keep_open, is written like view state with no revision advance, receipt or event.
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
 validation_surfaces:
   - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
   - python3 scripts/pm-plan-index.py validate
@@ -51472,9 +51488,11 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-231
 unblocks: []
 acceptance_criteria:
 - Exact family closure is checked by scripts/pm-ds15-event-contracts.py; production admission remains absent.
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
 validation_surfaces:
 - python3 scripts/pm-ds15-event-contracts.py
 risk_class: event_authority_contract_drift

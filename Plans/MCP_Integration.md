@@ -2722,7 +2722,7 @@ canonical_text: >-
   attempt after revalidation.
 gui_related: false
 gui_classification_reason: Backend MCP protocol, state-machine, epoch, and recovery contract; not GUI implementation work.
-depends_on: [MI-016, MI-018, MI-019, MI-037, MI-039]
+depends_on: [MI-016, MI-018, MI-019, MI-037, MI-039, SP-231]
 unblocks: []
 acceptance_criteria:
   - McpServerLifecycleRecord uses Plans/shared_runtime_contracts.schema.json#/$defs/mcp_server_lifecycle_record while this document remains its semantic owner; Shared Integration Runtime supplies only common schema primitives, leases, admission, and recovery seams.
@@ -2731,6 +2731,7 @@ acceptance_criteria:
   - Old config, auth, connection, or catalog epoch callbacks cannot publish tools, overwrite new state, or re-arm subscriptions.
   - A disconnected or noninteractively refreshable invocation receives at most one additional attempt after config/auth/policy/schema/collision/deadline/breaker revalidation.
   - Interactive auth, permission/FileSafe/safety denial, schema mismatch, application failure, and incompatible protocol receive no automatic invoke-time retry.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
 validation_surfaces:
   - python3 scripts/pm-shared-runtime-contracts.py --self-test
   - python3 scripts/pm-shared-runtime-storage-materialize.py check

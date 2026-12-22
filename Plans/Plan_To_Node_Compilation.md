@@ -645,7 +645,7 @@ canonical_text: >-
   Resume must be possible through a bounded stage card, stage cards, worklists, compile-wave result receipts, and a single goal prompt carrying the compile_id plus current state refs, and the Codex bootstrap adapter may package Codex work packages without native runtime dispatch. Do not depend on the native Puppet Master scheduler for bootstrap. The explicit no-build boundary is No WorkNodes, No NodeSeeds, No executable queues, No final node manifests, and PlanCompile dry-run/non-executable schema examples may be documented but not emitted as runtime work.
 gui_related: false
 gui_classification_reason: State machine and compiler adapter contracts are backend planning/runtime design, not visual presentation.
-depends_on: [PNC-001, PNC-007, PNC-009]
+depends_on: [PNC-001, PNC-007, PNC-009, SP-231]
 unblocks: [PNC-011, PNC-012, PNC-013, PNC-014, GRS-028, OP-023, CV-289]
 acceptance_criteria:
   - Current bootstrap/v1 PlanCompile stays design_only_disabled until explicit enablement.
@@ -653,6 +653,7 @@ acceptance_criteria:
   - Resume is possible from durable state fields, source hashes, blockers, and exact NEXT routing without chat memory.
   - Compile-wave assignment contracts preserve bounded assignments, result status, retry/resume routes, durable evidence, and parent-only writes.
   - The state machine emits no executable WorkNodes, NodeSeeds, queues, final node manifests, implementation files, dispatched GoalRuns, or production build tasks.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
@@ -837,7 +838,7 @@ canonical_text: >-
     Groundwork gets no request of its own. A style sheet, a data store or a helper that several requests need belongs to the first request that needs it, and the others depend on that one. Two kinds of units are the exception, because a standing rule demands them and gives them acceptance items: the setup unit (PWIZ-134), which holds those of ATS-407 item 7, and the driver unit (PWIZ-117). Each has a request of its own that builds nothing else. The setup unit comes first, and every other request waits for it. The driver unit follows, and every request whose checks use that driver waits for it. The features come last.
 gui_related: true
 gui_classification_reason: WorkNode request routing includes GUI/frontend flags and user-visible risk metadata that drive visible routing and testing surfaces.
-depends_on: [PNC-012, ATS-003]
+depends_on: [PNC-012, ATS-003, SP-231]
 unblocks: [EP-099, EP-100, EP-101, CV-289]
 acceptance_criteria:
   - WorkGraph drafts remain reviewable and cannot dispatch before Executor intake.
@@ -846,6 +847,7 @@ acceptance_criteria:
   - A request without its own request_id, or without the fields PNC-042 lists, is refused, and so is a request that holds no acceptance item.
   - In a plan with a setup unit, a request that does not wait for it is refused. So is a request that does not wait for the driver unit its checks use.
   - Default build order covers discovery, safe points, environment, contracts, runtime, providers, GUI shell, features, integrations, automated checks, promotion, and Auditor certification before execution is accepted, with manual priority and required-before/after start/completion relationships.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-prd-planning-runtime-contracts
@@ -916,7 +918,7 @@ canonical_text: >-
   The PlanApproved handoff records the approval_cas_receipt, transactional outbox requirement, and deterministic idempotency_key over project_id, pack identity/version/hash, PlanningRun revision, topic map version, PlanUnit and acceptance-unit index hashes, testing policy hash, project-context snapshot hash, and final audit/closure hash so approval cannot create duplicate or stale PlanCompileRun state. The handoff matrix names Plans to WorkNodes as a design-only bridge. Do not expose this bridge as a built Puppet Master setting. Its schema boundary is the single `Plans/plans_to_code_handoff.schema.json` draft, whose `$defs` include a concrete strict payload definition for every `artifact_kind` enum value and whose top-level discriminator maps each `artifact_kind` to the matching `payload` schema, including `handoff_matrix`, `handoff_row`, `plan_compile_run`, `node_seed_candidate`, `worknode_request`, `check_acceptance_receipt`, `builder_request`, `test_capability_report`, `source_control_receipt`, `source_control_preflight_receipt`, `worknode_dispatch_receipt`, `auditor_cycle_report` and `validation_pass_report` while preserving source_artifact, destination_artifact, retry_route, rollback_route, and user_escalation_condition fields. Within that single schema_id=v1 draft, current bootstrap/v1 records use the historical design_only branch and runtime-capable v2 records use native_runtime only with runtime enablement evidence. H-001 through H-017 must remain present exactly once, and each row's schema_payload refs must resolve to concrete `$defs` or artifact_kind payloads. The historical per-artifact filename tokens `plan_compile_run.schema.json`, `node_seed_candidate.schema.json`, `worknode_request.schema.json`, and `test_capability_report.schema.json` are compatibility aliases for `$defs` in `Plans/plans_to_code_handoff.schema.json`, not separate schema files. The Goal-owned final certification handoff H-018 is retired by DL-478; workflow-owned Auditor verification and WorkNode completion receipts remain current.
 gui_related: false
 gui_classification_reason: Handoff matrix and schema boundaries are backend contract and traceability surfaces.
-depends_on: [PNC-010, PNC-011, PNC-012, PNC-013, PNC-015]
+depends_on: [PNC-010, PNC-011, PNC-012, PNC-013, PNC-015, SP-231]
 unblocks: [EP-102, GRS-030, POA-048, CV-289]
 acceptance_criteria:
   - Every handoff names artifact, owner, validator, receipt, retry, rollback, and escalation route.
@@ -927,6 +929,7 @@ acceptance_criteria:
   - PlanCompile consumes the Executor-owned execution_unit_context schema by reference and does not redefine context fields.
   - "`cmd.plan_compile.open_build` is a route/open or post-build reveal command with projected availability, disabled reason, and explicit receipt; it must not fabricate a PlanCompile success event or claim runtime activation while the branch is design_only."
   - Codex bootstrap external GUI-agent request is documented as a bootstrap artifact only, not a built Puppet Master setting.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema

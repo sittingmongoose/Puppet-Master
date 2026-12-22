@@ -852,7 +852,7 @@ owner_doc: Plans/Planning_Wizard.md
 canonical_text: 'Approve And Build is a compare-and-swap approval transaction over the exact PlanningRun revision, topic map version, ApprovedPlanPack identity, pack version, pack hash, project-context snapshot hash, PlanUnit index hash, acceptance-unit index hash, testing policy hash, and final audit/closure hash that were displayed in the final review. The approval command must carry those currentness inputs and fail closed when any planning state, source pack, project context, topic readiness, audit closure, testing policy, or Plan index input changes between final review and approval. A successful transaction atomically writes approval_cas_receipt, PlanApproved, and PlanCompileRun_created_or_bound, and returns the PlanCompileRun identity synchronously; projection reconciliation may lag, but run identity may not. PlanApproved and approval receipts consume any execution_unit_context payload through the Executor-owned schema and must preserve schema_version when embedding that packet. Duplicate delivery with the same CAS inputs and idempotency key returns the same PlanCompileRun. A stale CAS input routes to bounded revalidation or final-review refresh rather than silently approving a different plan.'
 gui_related: true
 gui_classification_reason: Approve And Build is a user-visible approval command and launch transition, while the CAS/currentness boundary is runtime contract behavior.
-depends_on: [PWIZ-010, PWIZ-012]
+depends_on: [PWIZ-010, PWIZ-012, SP-231]
 unblocks: []
 acceptance_criteria:
 - The final review shows the exact pack, PlanningRun revision, topic map version, project-context hash, PlanUnit and acceptance-unit index hashes, testing policy hash, and final audit/closure hash used by approval.
@@ -861,6 +861,7 @@ acceptance_criteria:
 - "`cmd.planning_wizard.approve_and_build` exposes projected availability, disabled reason, UICommandResponse, approval receipt, and canonical PlanApproved/PlanCompileRun-created-or-bound effects without emitting fabricated command_applied events."
 - Embedded execution_unit_context payloads, if present, carry schema_version and follow the Executor-owned schema.
 - Duplicate approval delivery with the same idempotency key and CAS inputs returns the existing PlanCompileRun.
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-plans-verify.py validate-prd-planning-runtime-contracts
@@ -2159,6 +2160,7 @@ depends_on:
 - PJCT-008
 - MACS-005
 - MS-122
+- SP-231
 unblocks: []
 acceptance_criteria:
 - The eleven exact ordered stage IDs consume product_onboarding_contracts.schema.json main_stage_order; Final GUI uses
@@ -2307,6 +2309,7 @@ acceptance_criteria:
   only; Cursor Origin source control and its native/mirror profiles and inspector are retired. Cursor AI is unchanged.
   generic_git and generic_host remain transport-only, never aliases that restore retired provider, review, CI, auth or
   mirror authority.'
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
 validation_surfaces:
 - Plans/product_onboarding_contracts.schema.json
 - Plans/product_onboarding_contract_fixtures.json

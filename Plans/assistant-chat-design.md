@@ -3808,7 +3808,7 @@ canonical_text: >-
   Assistant Chat lists threads from lightweight ThreadShell records, watches pinned threads through bounded PinnedSummary records, and subscribes to full ThreadDetail only for the focused thread. Server-owned work continues through client loss; queued commands and cursor/snapshot catch-up are visibly truthful without full-transcript fanout or duplicate effects.
 gui_related: true
 gui_classification_reason: This unit defines thread rail, pin, detail, queued, reconnect, catch-up, and server-continuation presentation.
-depends_on: [ACD-006, ACD-423, SIR-005, SIR-006]
+depends_on: [ACD-006, ACD-423, SIR-005, SIR-006, SP-231]
 unblocks: []
 acceptance_criteria:
   - ThreadShell, PinnedSummary, and ThreadDetail use the closed definitions in Plans/shared_runtime_contracts.schema.json and are registered only as derived, rebuildable projections.
@@ -3816,6 +3816,7 @@ acceptance_criteria:
   - Pinned summaries remain bounded and focused detail catches up without loss or duplication.
   - Client close/disconnect shows server continuation and does not cancel admitted work.
   - Stale outbox continuations are visibly rejected and cannot create another effect.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
 validation_surfaces: [python3 scripts/pm-shared-runtime-contracts.py --self-test, python3 scripts/pm-shared-runtime-storage-materialize.py check, future Chat shell-detail and reconnect fixtures]
 risk_class: chat_projection_fanout_or_continuation_drift
 reasoning_tier: high

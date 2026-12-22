@@ -519,6 +519,10 @@ EVENT_FAMILY_REQUIRED_SCOPE_POLICIES = {
 
 STORAGE_VALUE_REGISTRY_SCHEMA_PATH = PLANS / "storage_value_registry.schema.json"
 STORAGE_VALUE_REGISTRY_PATH = PLANS / "storage_value_registry.json"
+STORAGE_VALUE_REGISTER_UNIT_ID = "SP-231"
+STORAGE_VALUE_ROW_OWNER_CRITERION = (
+    "The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks."
+)
 HOME_WORKSPACE_LAYOUT_SCHEMA_PATH = PLANS / "home_workspace_layout.schema.json"
 SHARED_RUNTIME_CONTRACTS_SCHEMA_PATH = PLANS / "shared_runtime_contracts.schema.json"
 STORAGE_RECOVERY_CONTRACTS_SCHEMA_PATH = PLANS / "storage_recovery_contracts.schema.json"
@@ -7939,6 +7943,96 @@ def pnc019_event_index_consumer_failures() -> list[dict[str, Any]]:
     return failures
 
 
+def storage_value_required_row_owners(registry: dict[str, Any]) -> dict[str, list[str]]:
+    listed = [*(registry.get("critical_family_ids") or []), *(registry.get("mvp_required_family_ids") or [])]
+    required = {family_id for family_id in listed if isinstance(family_id, str)}
+    owners: dict[str, list[str]] = {}
+    for family in registry.get("families") or []:
+        if not isinstance(family, dict) or str(family.get("family_id")) not in required:
+            continue
+        anchor = str(family.get("owner_doc", "")).partition("#")[2]
+        named = re.fullmatch(r"[A-Z0-9]+-[0-9]+", anchor)
+        owners.setdefault(anchor if named else STORAGE_VALUE_REGISTER_UNIT_ID, []).append(family["family_id"])
+    return owners
+
+
+def storage_value_row_owner_failures(
+    registry: dict[str, Any], plan_units: list[dict[str, Any]], *, path_label: str
+) -> list[dict[str, Any]]:
+    owed = storage_value_required_row_owners(registry)
+    owed.pop(STORAGE_VALUE_REGISTER_UNIT_ID, None)
+    units = {str(unit.get("plan_unit_id")): unit for unit in plan_units}
+    carrying = {key for key, unit in units.items() if STORAGE_VALUE_ROW_OWNER_CRITERION in unit.get("acceptance_criteria", [])}
+    failures: list[dict[str, Any]] = []
+    for unit_id in sorted({*owed, *carrying}):
+        if unit_id not in units:
+            error = "storage_value_registry_row_owner_unit_missing"
+        elif unit_id not in owed:
+            error = "storage_value_registry_row_owner_criterion_without_row"
+        elif unit_id not in carrying:
+            error = "storage_value_registry_row_owner_criterion_missing"
+        elif STORAGE_VALUE_REGISTER_UNIT_ID not in units[unit_id].get("depends_on", []):
+            error = "storage_value_registry_row_owner_before_register"
+        else:
+            continue
+        failures.append({"path": path_label, "error": error, "plan_unit_id": unit_id, "family_ids": owed.get(unit_id, [])})
+    return failures
+
+
+def storage_value_row_owner_self_test_checks(
+    registry: dict[str, Any],
+    clone_registry: Callable[[], dict[str, Any]],
+    family_of: Callable[[dict[str, Any], str], dict[str, Any]],
+) -> dict[str, bool]:
+    def owner(unit_id: str) -> dict[str, Any]:
+        return {
+            "plan_unit_id": unit_id,
+            "acceptance_criteria": [STORAGE_VALUE_ROW_OWNER_CRITERION],
+            "depends_on": [STORAGE_VALUE_REGISTER_UNIT_ID],
+        }
+
+    def found(fixture: dict[str, Any], units: list[dict[str, Any]]) -> list[tuple[str, str]]:
+        failures = storage_value_row_owner_failures(fixture, units, path_label="self-test:row_owner")
+        return [(failure["error"].removeprefix("storage_value_registry_row_owner_"), failure["plan_unit_id"]) for failure in failures]
+
+    owners = storage_value_required_row_owners(registry)
+    register = {"plan_unit_id": STORAGE_VALUE_REGISTER_UNIT_ID, "acceptance_criteria": [], "depends_on": []}
+    bystander = {"plan_unit_id": "TEST-001", "acceptance_criteria": ["Another criterion."], "depends_on": []}
+    units = [register, bystander, *(owner(unit_id) for unit_id in owners if unit_id != STORAGE_VALUE_REGISTER_UNIT_ID)]
+    required = {family_id for family_ids in owners.values() for family_id in family_ids}
+    later_id = next(row["family_id"] for row in registry["families"] if row["family_id"] not in required)
+
+    moved = clone_registry()
+    family_of(moved, "executor_intake_report")["owner_doc"] = "Plans/Executor_Protocol.md#TEST-001"
+    moved_units = [bystander if unit["plan_unit_id"] == "EP-099" else unit for unit in units if unit is not bystander]
+    later = clone_registry()
+    family_of(later, later_id)["owner_doc"] = "Plans/storage-plan.md#TEST-001"
+    joined = json.loads(json.dumps(later))
+    joined["mvp_required_family_ids"].append(later_id)
+    heading = clone_registry()
+    family_of(heading, "executor_intake_report")["owner_doc"] = "Plans/Executor_Protocol.md#intake"
+    without_intake_owner = [unit for unit in units if unit["plan_unit_id"] != "EP-099"]
+    with_owner = [owner("TEST-001") if unit is bystander else unit for unit in units]
+    return {
+        "row_owner_criterion_on_every_named_unit_allowed": not found(registry, units),
+        "row_owner_taken_from_owner_doc": found(moved, moved_units) == [("criterion_missing", "TEST-001")],
+        "row_owner_moved_with_its_criterion_allowed": not found(
+            moved, [owner("TEST-001") if unit is bystander else unit for unit in moved_units]
+        ),
+        "row_owner_unknown_unit_rejected": found(registry, without_intake_owner) == [("unit_missing", "EP-099")],
+        "row_owner_criterion_without_row_rejected": found(registry, with_owner) == [("criterion_without_row", "TEST-001")],
+        "row_owner_register_not_needed_first_rejected": found(
+            registry, [{**unit, "depends_on": []} if unit["plan_unit_id"] == "EP-099" else unit for unit in units]
+        )
+        == [("before_register", "EP-099")],
+        "row_owner_later_row_allowed_without_criterion": not found(later, units),
+        "row_owner_later_row_joined_rejected": found(joined, units) == [("criterion_missing", "TEST-001")],
+        "row_owner_later_row_joined_with_criterion_allowed": not found(joined, with_owner),
+        "row_owner_heading_stays_with_register": not found(heading, without_intake_owner)
+        and "executor_intake_report" in storage_value_required_row_owners(heading)[STORAGE_VALUE_REGISTER_UNIT_ID],
+    }
+
+
 def storage_value_registry_contract_failures(actual_report: dict[str, Any], *, pnc019_certified: bool) -> list[dict[str, Any]]:
     failures: list[dict[str, Any]] = []
     if not STORAGE_VALUE_REGISTRY_SCHEMA_PATH.exists():
@@ -8038,6 +8132,12 @@ def storage_value_registry_contract_failures(actual_report: dict[str, Any], *, p
         )
     )
     failures.extend(storage_value_registry_data_failures(registry, path_label=rel(STORAGE_VALUE_REGISTRY_PATH)))
+    if PLAN_UNITS_INDEX_PATH.exists():
+        failures.extend(
+            storage_value_row_owner_failures(
+                registry, load_jsonl(PLAN_UNITS_INDEX_PATH), path_label=rel(STORAGE_VALUE_REGISTRY_PATH)
+            )
+        )
     failures.extend(pnc019_event_index_consumer_failures())
     failures.extend(storage_value_registry_spec_lock_failures())
 
@@ -9940,6 +10040,11 @@ def run_self_tests() -> dict[str, Any]:
         defer_storage_fixture_family,
     )
     storage_registry_checks = {
+        **storage_value_row_owner_self_test_checks(
+            storage_registry_fixture,
+            clone_storage_registry_fixture,
+            storage_fixture_family,
+        ),
         "valid_storage_value_registry": not storage_value_registry_data_failures(
             storage_registry_fixture,
             path_label="self-test:valid_storage_value_registry",
@@ -10252,6 +10357,7 @@ def validation_report(failures: list[dict[str, Any]], gate_report: dict[str, Any
         open_blocker_count = len(gate_report.get("remaining_open_blockers", []))
         buildability_gate_passed = gate_report.get("buildability_gate_passed")
         buildability_status = gate_report.get("buildability_status")
+    registry = read_json(STORAGE_VALUE_REGISTRY_PATH) if STORAGE_VALUE_REGISTRY_PATH.exists() else {}
     return {
         "schema_id": "pm.implementation_readiness.validation_report.v1",
         "generated_at_utc": utc_now(),
@@ -10261,6 +10367,7 @@ def validation_report(failures: list[dict[str, Any]], gate_report: dict[str, Any
         "buildability_status": buildability_status,
         "open_blocker_count": open_blocker_count,
         "required_blocker_families": REQUIRED_FAMILIES,
+        "storage_value_rows_without_owner_unit": storage_value_required_row_owners(registry).get(STORAGE_VALUE_REGISTER_UNIT_ID, []),
         "validator_semantics": "pass means readiness artifacts are current; it does not mean buildability_gate_passed is true",
     }
 

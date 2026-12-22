@@ -6375,12 +6375,13 @@ canonical_text: >-
     WorkNode requests become runnable only after Executor intake validates graph integrity, source-control requirements, test bindings, model routing, authority requirements, readiness prerequisites, and scheduler metadata. ExecutorIntakeReport is the boundary artifact proving that a WorkNodeRequest was accepted, rejected, or blocked. The strict runtime contract packet defines non-executable WorkGraph draft and WorkNodeRequest shapes before dispatch; Executor owns runnable dispatch, ready-state evaluation, capacity-aware scheduling, retry/backoff, blocked-state recovery, and failure-class recovery after explicit runtime enablement and accepted intake.
 gui_related: false
 gui_classification_reason: Intake, scheduling, retry, and blocked recovery are runtime protocol behavior, not visual presentation.
-depends_on: [PNC-013]
+depends_on: [PNC-013, SP-231]
 unblocks: [EP-100, EP-101, EP-102, GRS-030]
 acceptance_criteria:
   - WorkNodeRequest records cannot bypass Executor intake.
   - ExecutorIntakeReport validates graph integrity, source-control/test/model/authority metadata, readiness prerequisites, and scheduler metadata.
   - PlanCompile remains unable to dispatch runnable WorkNodes directly.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
@@ -6617,7 +6618,7 @@ canonical_text: >-
   A run is certified complete only after every required verification, receipt, authority, and finalization gate clears. Unresolved validator failure, verifier unavailability, or an exhausted repair budget never yields certified complete; existing owner policy determines the disposition of the first two. An exhausted repair budget stops the run blocked with BlockedReasonCode budget_exhausted. When Settings planning.verification.repair-budget-exhaustion is ask_exception and the DL-081 route defined by EP-1120, GRS-1122 and HITL-1120 is installed and available for this run, the blocked stop requests approval from the project owner through that route. An approved completion uses completed_with_approved_verification_exception and records the approver and remaining risks. If the route is unavailable, the run stays blocked and issues no approval request. There is no degraded run state.
 gui_related: false
 gui_classification_reason: Execution receipts and certification handoffs are runtime/evidence contracts.
-depends_on: [EP-099, EP-100, EP-101, EP-102, PNC-014]
+depends_on: [EP-099, EP-100, EP-101, EP-102, PNC-014, SP-231]
 unblocks: [GRS-030, POA-048, RAP-029, CV-289]
 acceptance_criteria:
   - Every Executor handoff has artifact, owner, validator, receipt, retry, rollback, and escalation fields.
@@ -6626,6 +6627,7 @@ acceptance_criteria:
   - A run with unresolved validator failure, verifier unavailability, or exhausted repair budget cannot be certified complete.
   - An exhausted repair budget stops the run blocked with budget_exhausted. ask_exception adds an owner approval request only when the installed DL-081 route is available for this run. Any approved exception remains distinct from clean certification.
   - "A run finalizes only through the W-096 managed-path admission. Its source_control_finalization_receipt, or its merge_or_promotion_receipt, names the record in evidence_refs as pm.w096.admission/<record_id>, and the committed head equals the admitted or rebuilt commit. A finalization that carries a managed plan change is blocked, and a run without one completes."
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets and pass its checks.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
