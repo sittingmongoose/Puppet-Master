@@ -64972,3 +64972,7 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-130, ContractName:Plans/Planning_Wizard.md#PWIZ-131, ContractName:Plans/Planning_Wizard.md#PWIZ-132
+
+## End of the decisions
+
+A new decision goes in directly before this heading, after one empty line. The shard check refuses a document whose last decision has no heading behind it.

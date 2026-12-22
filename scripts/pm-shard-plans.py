@@ -142,6 +142,23 @@ def normalize_generated_markdown(text: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def unended_decision_entry(lines: list[str]) -> dict[str, Any] | None:
+    fence = False
+    unended: dict[str, Any] | None = None
+    for number, line in enumerate(lines, start=1):
+        if line.lstrip().startswith(("```", "~~~")):
+            fence = not fence
+            continue
+        if fence:
+            continue
+        entry = re.match(r"### (DL-\d+)", line)
+        if entry:
+            unended = {"error": "last_decision_entry_without_following_heading", "line": number, "entry": entry.group(1)}
+        elif re.match(r"#{1,3} ", line):
+            unended = None
+    return unended
+
+
 def split_markdown(lines: list[str], line_chunk_end_pins: list[int] | None = None) -> list[dict[str, Any]]:
     pins = line_chunk_end_pins or []
     if (any(type(end) is not int or end < 1 or end > len(lines) for end in pins)
@@ -399,6 +416,9 @@ def check(config_path: Path, report_path: Path | None) -> dict[str, Any]:
 
         source_hash = sha256_file(source)
         source_line_bytes = source.read_bytes().splitlines(keepends=True)
+        unended = unended_decision_entry(source.read_text(encoding="utf-8").splitlines())
+        if unended:
+            doc_result["failures"].append({"path": source_ref, **unended})
         if manifest.get("schema_id") != "pm.plan_shards.manifest.v1":
             doc_result["failures"].append({"path": rel(manifest_path), "error": "invalid_schema_id"})
         if manifest.get("source", {}).get("path") != source_ref:
