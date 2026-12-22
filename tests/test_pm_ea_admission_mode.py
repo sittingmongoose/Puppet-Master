@@ -1066,7 +1066,7 @@ class Merge2Fix1EvidenceTests(unittest.TestCase):
         ledger = (REPO / w.LEDGER).read_text(encoding="utf-8").splitlines()
         stale = []
         for event_type in [json.loads(line)["event_type"] for line in ledger if json.loads(line).get("event_type") in names]:
-            depth = _read(REPO, folder + "/depth/" + event_type + ".json")
+            depth = _read(REPO, w.admission_record(event_type)["depth_assessment"]["path"])
             row = _read(REPO, "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_" + event_type + ".json")
             if w.ledger_cell(depth["rows"][0]["cells"]["retention"], event_type) != row["evidence"]["retention"]:
                 stale.append((event_type, row["evidence"]["retention"]["citation"]))
