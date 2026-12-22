@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28326,
+    "depends_on_edge_count": 28328,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31648,
+    "edge_count": 31650,
     "node_count": 9711,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3322,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-22T09:46:47Z",
+  "generated_at_utc": "2026-12-22T09:57:49Z",
   "gui_related_units": {
     "count": 3964,
     "units": [
@@ -14223,8 +14223,8 @@
         "source_location": {
           "heading": "EP-110 - P0-STREAM-HISTORY-COALESCER",
           "heading_level": 3,
-          "heading_line": 7114,
-          "line": 7116,
+          "heading_line": 7116,
+          "line": 7118,
           "path": "Plans/Executor_Protocol.md"
         }
       },
@@ -14234,8 +14234,8 @@
         "source_location": {
           "heading": "EP-111 - P0-WEBSOCKET-TRANSPORT-POLICY",
           "heading_level": 3,
-          "heading_line": 7186,
-          "line": 7188,
+          "heading_line": 7188,
+          "line": 7190,
           "path": "Plans/Executor_Protocol.md"
         }
       },
@@ -14245,8 +14245,8 @@
         "source_location": {
           "heading": "EP-112 - P1-WEBSOCKET-BACKPRESSURE-DIAGNOSTICS",
           "heading_level": 3,
-          "heading_line": 7259,
-          "line": 7261,
+          "heading_line": 7261,
+          "line": 7263,
           "path": "Plans/Executor_Protocol.md"
         }
       },
@@ -14256,8 +14256,8 @@
         "source_location": {
           "heading": "EP-129 - Collaboration Helper Message In Progress",
           "heading_level": 3,
-          "heading_line": 9097,
-          "line": 9099,
+          "heading_line": 9099,
+          "line": 9101,
           "path": "Plans/Executor_Protocol.md"
         }
       },
@@ -14267,8 +14267,8 @@
         "source_location": {
           "heading": "EP-236 - Runtime Recovery Command Payload Definitions (UCC-089..UCC-095)",
           "heading_level": 3,
-          "heading_line": 9372,
-          "line": 9374,
+          "heading_line": 9374,
+          "line": 9376,
           "path": "Plans/Executor_Protocol.md"
         }
       },
@@ -31438,8 +31438,8 @@
         "source_location": {
           "heading": "PRDB-004 - PRD Ledger, Projection, Structure, And Stable IDs",
           "heading_level": 3,
-          "heading_line": 260,
-          "line": 263,
+          "heading_line": 265,
+          "line": 268,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31449,8 +31449,8 @@
         "source_location": {
           "heading": "PRDB-005 - PRD Pack, Approval, Versioning, And Readiness",
           "heading_level": 3,
-          "heading_line": 333,
-          "line": 336,
+          "heading_line": 338,
+          "line": 341,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31460,8 +31460,8 @@
         "source_location": {
           "heading": "PRDB-007 - Conflicts, Source Priority, And Ledger-Backed Annotations",
           "heading_level": 3,
-          "heading_line": 572,
-          "line": 575,
+          "heading_line": 580,
+          "line": 583,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31471,8 +31471,8 @@
         "source_location": {
           "heading": "PRDB-009 - PRD Builder Source Picker Discovery Consumer",
           "heading_level": 3,
-          "heading_line": 1262,
-          "line": 1264,
+          "heading_line": 1270,
+          "line": 1272,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31482,8 +31482,8 @@
         "source_location": {
           "heading": "PRDB-011 - Conflict, Scoring, Resource Defaults, And Approval Command Contract",
           "heading_level": 3,
-          "heading_line": 1459,
-          "line": 1463,
+          "heading_line": 1467,
+          "line": 1471,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31493,8 +31493,8 @@
         "source_location": {
           "heading": "PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope",
           "heading_level": 3,
-          "heading_line": 1666,
-          "line": 1668,
+          "heading_line": 1681,
+          "line": 1683,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31504,8 +31504,8 @@
         "source_location": {
           "heading": "PRDB-014 - TargetedRevisionPass: Resubmit With Annotations",
           "heading_level": 3,
-          "heading_line": 638,
-          "line": 640,
+          "heading_line": 646,
+          "line": 648,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31515,8 +31515,8 @@
         "source_location": {
           "heading": "PRDB-024 - PRD Builder Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 1727,
-          "line": 1729,
+          "heading_line": 1742,
+          "line": 1744,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -32406,8 +32406,8 @@
         "source_location": {
           "heading": "PWIZ-013 - Planning Run GUI, Topic Progress, And Attached Audits",
           "heading_level": 3,
-          "heading_line": 1114,
-          "line": 1117,
+          "heading_line": 1115,
+          "line": 1118,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32428,8 +32428,8 @@
         "source_location": {
           "heading": "PWIZ-015 - Planning Wizard Source Picker Discovery Consumer",
           "heading_level": 3,
-          "heading_line": 1312,
-          "line": 1314,
+          "heading_line": 1313,
+          "line": 1315,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32439,8 +32439,8 @@
         "source_location": {
           "heading": "PWIZ-017 - Superseded Provider-First Handoff Source Lineage",
           "heading_level": 3,
-          "heading_line": 1518,
-          "line": 1520,
+          "heading_line": 1519,
+          "line": 1521,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32450,8 +32450,8 @@
         "source_location": {
           "heading": "PWIZ-018 - Approve And Build Buildability Gate",
           "heading_level": 3,
-          "heading_line": 1608,
-          "line": 1610,
+          "heading_line": 1609,
+          "line": 1611,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32461,8 +32461,8 @@
         "source_location": {
           "heading": "PWIZ-019 - Embedded Assistant Chat Instances In Wizard Workspace",
           "heading_level": 3,
-          "heading_line": 1700,
-          "line": 1702,
+          "heading_line": 1706,
+          "line": 1708,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32472,8 +32472,8 @@
         "source_location": {
           "heading": "PWIZ-020 - Replay Planning Flow Control",
           "heading_level": 3,
-          "heading_line": 1757,
-          "line": 1759,
+          "heading_line": 1763,
+          "line": 1765,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32483,8 +32483,8 @@
         "source_location": {
           "heading": "PWIZ-021 - Product Onboarding draft-first state machine and connect-existing shortcut",
           "heading_level": 3,
-          "heading_line": 1921,
-          "line": 1923,
+          "heading_line": 1927,
+          "line": 1929,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32494,8 +32494,8 @@
         "source_location": {
           "heading": "PWIZ-022 - Product Onboarding motion, accessibility, and migration",
           "heading_level": 3,
-          "heading_line": 2313,
-          "line": 2315,
+          "heading_line": 2319,
+          "line": 2321,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32505,8 +32505,8 @@
         "source_location": {
           "heading": "PWIZ-023 - Guided Tour newbie-first real-application practice",
           "heading_level": 3,
-          "heading_line": 2508,
-          "line": 2510,
+          "heading_line": 2514,
+          "line": 2516,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32516,8 +32516,8 @@
         "source_location": {
           "heading": "PWIZ-024 - Visible project routes, independent placement, and live reviewed setup draft",
           "heading_level": 3,
-          "heading_line": 2624,
-          "line": 2626,
+          "heading_line": 2630,
+          "line": 2632,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32527,8 +32527,8 @@
         "source_location": {
           "heading": "PWIZ-025 - Bootstrap recovery, connector phases, and forge parity",
           "heading_level": 3,
-          "heading_line": 2937,
-          "line": 2939,
+          "heading_line": 2943,
+          "line": 2945,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32538,8 +32538,8 @@
         "source_location": {
           "heading": "PWIZ-027 - Research Decision Dispositions Into Topics And Amendments",
           "heading_level": 3,
-          "heading_line": 3400,
-          "line": 3402,
+          "heading_line": 3406,
+          "line": 3408,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32549,8 +32549,8 @@
         "source_location": {
           "heading": "PWIZ-029 - Files reached through another Puppet Master",
           "heading_level": 3,
-          "heading_line": 3626,
-          "line": 3628,
+          "heading_line": 3632,
+          "line": 3634,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32560,8 +32560,8 @@
         "source_location": {
           "heading": "PWIZ-035 - The Tour's Workspace Chapter Teaches Panels",
           "heading_level": 3,
-          "heading_line": 3731,
-          "line": 3733,
+          "heading_line": 3737,
+          "line": 3739,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32571,8 +32571,8 @@
         "source_location": {
           "heading": "PWIZ-036 - The Chat Port Keeps The Accepted Tour Until Its Redo",
           "heading_level": 3,
-          "heading_line": 3900,
-          "line": 3902,
+          "heading_line": 3906,
+          "line": 3908,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32582,8 +32582,8 @@
         "source_location": {
           "heading": "PWIZ-037 - Shared New Project re-entry presentation",
           "heading_level": 3,
-          "heading_line": 3968,
-          "line": 3970,
+          "heading_line": 3974,
+          "line": 3976,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32593,8 +32593,8 @@
         "source_location": {
           "heading": "PWIZ-038 - Wizard Status And Blocked Lifecycle",
           "heading_level": 3,
-          "heading_line": 4103,
-          "line": 4105,
+          "heading_line": 4109,
+          "line": 4111,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32604,8 +32604,8 @@
         "source_location": {
           "heading": "PWIZ-109 - Planning Wizard Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 4192,
-          "line": 4194,
+          "heading_line": 4198,
+          "line": 4200,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32615,8 +32615,8 @@
         "source_location": {
           "heading": "PWIZ-129 - Review Limits And The Order Of A Feature Review",
           "heading_level": 3,
-          "heading_line": 6440,
-          "line": 6442,
+          "heading_line": 6477,
+          "line": 6479,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -48059,19 +48059,25 @@
       {
         "actual": "0f695282f412c5d4bddfde674b1b3c4dbd2320796572cf97ce79d0d18593a4cc",
         "error": "pnc019_source_hash_stale",
-        "expected": "d822ad08ec6db96c2833ed65729ab1fb8144c7a2e2dd970f91eb7952a6936ccc",
+        "expected": "e49c523d914e55f6dadb733658e5624ce7fbc1200cca4216b985be46c6dc881b",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d",
+        "expected": "bc658c6baaabddf2a3341985664575d4fb7ea7e8d1ad1e1712a15089ead23175",
         "source_path": "Plans/Planning_Wizard.md"
+      },
+      {
+        "actual": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1",
+        "error": "pnc019_source_hash_stale",
+        "expected": "0bbefd906d1ea78dd95d546f3e8dbe50399985530b9896be0a822d4919a277ac",
+        "source_path": "Plans/Executor_Protocol.md"
       },
       {
         "actual": "741f79ab57b2277bae7cc1138ead91fdcb65c9f9579b350e93d303bc35ed349f",
         "error": "pnc019_source_hash_stale",
-        "expected": "0b8f9b14f19fa1f6fec055b77a6634f608543aa66beb931d462cee873b511e9b",
+        "expected": "24c5bc2b7dbde9cd431930d328b6d01e863b099d3a46b13aa4d09ca81b43a634",
         "source_path": "Plans/Progression_Gates.md"
       },
       {
@@ -48080,11 +48086,19 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Executor_Protocol.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/FinalGUISpec.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Models_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/PRD_Builder.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48101,6 +48115,10 @@
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Progression_Gates.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Prompt_Pipeline.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48121,7 +48139,7 @@
       {
         "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "50a95567691cfb03e6ee8682c8d4a63a8a4efad351f4aacf455dd5b3fe8e1e3a"
+        "recomputed_sha256": "10d4591e66fd307bef3eb2f418f6cb0210f554e44f016abadf40af70575feae6"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48129,12 +48147,184 @@
         "pin": "holding_authority_source_sha256"
       },
       {
-        "count": 244,
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "attempt.completed",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "attempt.started",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "node.blocked",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "node.completed",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "node.started",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "node.unblocked",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "plan.decomposition_degraded",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "remediation.resolved",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "remediation.spawned",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "run.completed",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "run.graph_integrity_failed",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "run.node_backoff_expired",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "run.node_backoff_started",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "run.node_ready",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "run.node_retry_scheduled",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "scheduler.pass",
+        "non_pass": [
+          "producer",
+          "transitions"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.context_rehydrated",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "subagent.context_shrunk",
+        "non_pass": [
+          "owner_doc",
+          "producer",
+          "scope_identity",
+          "replay_idempotency",
+          "retention",
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints",
+          "compatibility_withdrawal",
+          "positive_negative_oracles"
+        ]
+      },
+      {
+        "count": 305,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
+            "detail": "stale pin: Plans/Executor_Protocol.md",
+            "exact_token": "all_writers.stop_block.v1"
+          },
+          {
             "detail": "stale pin: Plans/Settings_System.md",
             "exact_token": "app.agent_rules.dry_method_default_guard"
+          },
+          {
+            "detail": "stale pin: Plans/Executor_Protocol.md",
+            "exact_token": "append_original.v3"
+          },
+          {
+            "detail": "stale pin: Plans/Executor_Protocol.md",
+            "exact_token": "apply_native.v3"
           },
           {
             "detail": "stale pin: Plans/FinalGUISpec.md",
@@ -48143,6 +48333,34 @@
           {
             "detail": "stale pin: Plans/FinalGUISpec.md",
             "exact_token": "bundle_note_status_changed_checkpoint.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Executor_Protocol.md",
+            "exact_token": "catalog.orchestrator_pause"
+          },
+          {
+            "detail": "stale pin: Plans/Executor_Protocol.md",
+            "exact_token": "catalog.runtime_abort_run"
+          },
+          {
+            "detail": "stale pin: Plans/Executor_Protocol.md",
+            "exact_token": "catalog.runtime_approve"
+          },
+          {
+            "detail": "stale pin: Plans/Executor_Protocol.md",
+            "exact_token": "catalog.runtime_decline"
+          },
+          {
+            "detail": "stale pin: Plans/Executor_Protocol.md",
+            "exact_token": "catalog.runtime_replan"
+          },
+          {
+            "detail": "stale pin: Plans/Executor_Protocol.md",
+            "exact_token": "catalog.runtime_resume_after_prerequisite"
+          },
+          {
+            "detail": "stale pin: Plans/Executor_Protocol.md",
+            "exact_token": "catalog.runtime_start_fresh_attempt"
           },
           {
             "detail": "stale pin: Plans/Settings_System.md",
@@ -48171,46 +48389,6 @@
           {
             "detail": "stale pin: Plans/Settings_System.md",
             "exact_token": "cmd.agent_plugin.remove"
-          },
-          {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.review_changes"
-          },
-          {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.rollback"
-          },
-          {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.scan"
-          },
-          {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.update"
-          },
-          {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "cmd.agent_plugin.validate"
-          },
-          {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.bundle.note.change_status"
-          },
-          {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.bundle.note.create"
-          },
-          {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.chat.search"
-          },
-          {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.client.pair.start"
-          },
-          {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "cmd.computer_use.stop"
           }
         ]
       },

@@ -2,9 +2,9 @@
 
 Source: `Plans/PRD_Builder.md`
 
-Source lines: L2206-L2259
+Source lines: L2221-L2275
 
-Source SHA256: `4ebcf869d25f420eeeb81244c52f567b4db209af8473c0b2864b197e0e423981`
+Source SHA256: `d3df323e3288210732b9f6ead76e3d43b1f5cceb0ed738c4d505e9196e80aeea`
 
 ---
 
@@ -21,7 +21,8 @@ status: accepted
 owner_doc: Plans/PRD_Builder.md
 canonical_text: >-
   PRD Builder keeps the user's request in the user's exact words. It stores the text of each chat message and imported
-  source unchanged in the PRD ledger, with its source identity and SHA-256. PRD atoms point to the preserved text. The
+  source unchanged in the PRD ledger, with its source identity and SHA-256. PRD atoms point to the preserved text. Each
+  sentence gets its account under Plans/Planning_Wizard.md#PWIZ-113 while the PRD is written. The
   same text supplied by chat and by import has the same preserved text and hash. The Approved PRD Pack carries the
   preserved text to the Planning Wizard under Plans/Planning_Wizard.md#PWIZ-113.
 

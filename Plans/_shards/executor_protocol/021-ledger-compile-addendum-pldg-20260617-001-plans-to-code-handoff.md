@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L6365-L6673
+Source lines: L6365-L6675
 
-Source SHA256: `71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1`
+Source SHA256: `0bbefd906d1ea78dd95d546f3e8dbe50399985530b9896be0a822d4919a277ac`
 
 ---
 
@@ -126,6 +126,7 @@ owner_doc: Plans/Executor_Protocol.md
 canonical_text: >-
   Executor intake must validate WorkNode test_binding fields before dispatch: required capabilities, required harnesses, generated/reused tests, generated_test_ids, reused_test_ids, completion commands, browser/session requirements, emulator requirements, visual evidence requirements, flake policy, expected artifacts, and test_gap_policy. WorkNode completion cannot depend on human eyeballing. If automatic verification is unavailable, Executor blocks the WorkNode or requests test-harness work rather than marking it complete.
   Executor test intake preserves generated_test_ids, reused_test_ids, browser_session_required, visual_evidence_required, browser/GUI/device sessions, and manual_only_acceptance_not_allowed before completion is accepted.
+  Intake runs request_carry_check (Plans/Plan_To_Node_Compilation.md#PNC-042) and refuses a request with a finding, and one whose check has no accepted check_acceptance_receipt for its present SHA-256 (Plans/Plan_To_Node_Compilation.md#PNC-043).
 gui_related: true
 gui_classification_reason: Browser/session requirements, emulator requirements, screenshots, and visual evidence are user-visible verification surfaces.
 depends_on: [EP-099, ATS-003, ATS-004]
@@ -134,6 +135,7 @@ acceptance_criteria:
   - Test binding is validated during Executor intake before runnable dispatch.
   - Manual-only acceptance is not sufficient for WorkNode completion.
   - Test gaps become blockers or harness work.
+  - A request that lacks a carried field, and one whose check changed after the acceptor's yes, are refused before dispatch. The mended request and the newly accepted check pass.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema

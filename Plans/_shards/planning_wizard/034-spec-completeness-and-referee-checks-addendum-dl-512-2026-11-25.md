@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L4998-L5306
+Source lines: L5004-L5324
 
-Source SHA256: `f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d`
+Source SHA256: `bc658c6baaabddf2a3341985664575d4fb7ea7e8d1ad1e1712a15089ead23175`
 
 ---
 
@@ -24,7 +24,7 @@ owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
   Before a topic becomes Ready, as part of the PWIZ-006 audit, a completeness check runs over the topic's contracts;
   at final integration (PWIZ-007) it runs over every contract in the plan as part of PWIZ-011's Final Plan Pack audit. Contracts are the data shapes, events,
-  commands, operations, stateful entities and requirements the plan defines. The check looks for six kinds of
+  commands, operations, stateful entities and requirements the plan defines. The check looks for seven kinds of
   finding: a named field without a type; an operation or command without its failure results, each with a declared
   failure code, or a declared failure of an operation, command or event for which, on any of its callable surfaces the
   contract does not declare refusal-only, the approved contract establishes none of the cases Plans/Plan_To_Node_Compilation.md#PNC-038 defines for its passing
@@ -34,10 +34,15 @@ canonical_text: >-
   or artifact that does not resolve, including an operation or event without an interface binding (the callable
   surface it maps to: a route, command, function or storage port, and the observation surfaces through which its
   state and effects are read, written by the planning agent), or without an observation surface for a state or
-  effect assertion its owner text states; and the same identifier declared with incompatible types or enumeration members for overlapping cases, or
+  effect assertion its owner text states; an edge the plan leaves open, which is an input whose empty, missing or
+  repeated value has no stated meaning at one of its ways in, or, for anything people can take, book, order, send or
+  store, no statement of how many there can be or of what happens when there are no more; and the same identifier declared with incompatible types or enumeration members for overlapping cases, or
   two statements that contradict each other. A declared failure on a surface the contract declares refusal-only, or whose surface's
   evidenced limit is established, is therefore not that finding: PNC-038 binds its refusal with its stated effect
-  assertions or with that limit and records no gap. Code finds, without a model call, what structured declarations show:
+  assertions or with that limit and records no gap. A missing meaning of an input is settled as
+  safe_default_with_assumption, and one still open after the audit reaches Plans/Plan_To_Node_Compilation.md#PNC-042
+  as a hole. A missing limit is a product-policy choice and reaches the user as a plain decision. Code finds a missing
+  meaning wherever a contract lists its inputs; the Auditor looks for a missing limit. Code finds, without a model call, what structured declarations show:
   fields without types in tables and schemas, unresolved pointers, and one identifier declared with incompatible types
   or enumeration members for overlapping cases, where one identifier is one named contract, type, enumeration, event, command or state, or one
   field path of one contract, including a field the plan declares to be the same as another by reference or explicit
@@ -72,6 +77,7 @@ unblocks: [PWIZ-111, PWIZ-112, PNC-038, PNC-039]
 acceptance_criteria:
   - "The check runs over the topic's contracts before the topic becomes Ready and over every contract at final integration, and records each finding with its contract, kind, PWIZ-012 gap class, finding_level and outcome."
   - "Fields without types in structured declarations, unresolved pointers, and one identifier (one named contract, type, enumeration, event, command or state, or one field path of one contract, including a field declared the same as another by reference or pointer) declared with incompatible types or enumeration members for overlapping cases are found by code without a model call, and must pass as PWIZ-028 deterministic checks; same-named fields of distinct contracts are left to the Auditor as possible drift; a lawful conditional pair, such as a terminal route's null target beside a continuing route's stage name, passes, a genuine same-scope conflict fails, and uncertain overlap, or established overlap with unresolved type or enumeration-member compatibility, goes to the Auditor."
+  - "A plan with a search field and no word on an empty search gives one finding, and so does a plan with bookings and no word on how many fit or what a full one says. The first is settled without the user, the second reaches the user as a plain decision."
   - "Auditor-found findings go through PWIZ-028's bounded round; non-blocking ones left are recorded as open questions and as recorded gaps for PNC-038 and do not hold the topic out of Ready, and a blocking one left is a PWIZ-006 typed blocker."
   - "Every operation or event has an interface binding that resolves, including an observation surface for every owner-stated state or effect assertion, or a completeness finding of the pointer kind when the binding or surface is confirmed missing; a lookup blocked at an existing access or authority gate keeps that gate's class or blocker and is retried once access returns."
   - "No completeness finding becomes a technical question to the user; only a product-policy gap reaches the user, as a plain decision; a lookup stopped at an access or authority gate keeps that gate's PWIZ-012 class or typed blocker and is retried once access returns, never recorded as an unresolved pointer."
@@ -122,7 +128,12 @@ canonical_text: >-
   contract the topic's planning agent
   writes a referee from the owner's behaviour text, meaning its operations, states, transitions and declared failure
   results; at final integration the PWIZ-007 Overseer writes it the same way for a contract first found risky there,
-  and updates one whose owner behaviour text changed. The referee is a small executable owner model whose input is a prior owner state plus one operation or
+  and updates one whose owner behaviour text changed. Where a contract is risky only because it has a lifecycle or
+  because its rules differ by caller, its referee is two tables: a row for each state and operation, and a row for each
+  caller and operation, each with its outcome and what stays unchanged. The planning agent writes the rows. A program
+  checks that no pair is missing and that no two rows contradict each other, runs the tables as the owner model, and
+  makes the cases from the rows. Nobody writes code or a case by hand for it. Ordering, recovery and more than one
+  writer need a referee written as code. The referee is a small executable owner model whose input is a prior owner state plus one operation or
   event, or a short sequence of them, and whose output is the resulting state, any returned result and the observable effects, or a refusal with one of the
   contract's declared failure codes together with the state and effects that remain after it. The referee's state marks which parts survive a cut or restart. A rule whose refusal has no
   declared failure code is a PWIZ-110 finding; a declared validation code shared by several rules is enough when the validator's error path, together with the
@@ -186,6 +197,7 @@ unblocks: [PNC-038]
 acceptance_criteria:
   - "Each risky contract is recorded with the property that made it risky; plain create, read, update and delete persistence, or plain authentication, alone does not make a contract risky."
   - "The check runs before a topic becomes Ready and again at final integration, judging risk on the integrated plan: a contract first found risky there gets its first referee, changed risk properties get their cases, and a change to the contract's own declaration or a resolved dependency its referee or cases use reruns it, a referenced owner change behind a byte-identical consumer declaration included; matching earlier referees and cases are reused."
+  - "A booking that can be cancelled and shows its names only to the owner is risky by lifecycle and by caller alone. Its referee is the two tables in its plan, the program reports a missing pair, and nobody writes code or a case for it by hand."
   - "Referee inputs are a prior state plus an operation or event, or a short sequence, and the cases cover every state-machine transition with an illegal transition from each state wherever a declared operation or sequence can produce one, a total transition table recording its covered pairs instead, a write-cut-reopen case, and for writers and permissions the cases the owner's own mechanism defines (a stale fenced writer or the writer orders the owner's concurrency guarantee requires, with one bounded gap record for an untested larger family; a denied caller or each caller's exact visible result) wherever the matching property applies."
   - "Refusal codes are the contract's declared failure codes; a generated input earns refusal credit for a rule only when the whole contract refuses it because of that rule, by the companion's attribution, while multi-rule inputs remain admissible as named-gap evidence."
   - "A named gap rests on code-established coverage of the rule by its catching rules, with the recorded inputs and codes; a search that ends with neither an attributable refusal, recorded impossibility evidence nor a recorded deletion witness is a test gap, and a witness earns deletion-detection credit, never refusal credit; each member of a required list or other per-member constraint that stays per-member after the companion's attribution (not one inside a not, which is one assertion) is its own rule under the same polarity rule: its own refusal wherever that polarity is possible, otherwise its recorded evidence (recorded code evidence of a kind the companion defines (such as a named gap, a selector that guarantees the assertion, or a deletion that changes no approved outcome), or, where the bounded search records code evidence that no attributable refusal demonstrates the deletion, a recorded deletion witness whose whole-contract outcome changes when just that assertion is deleted, bound with its original approved outcome, which is then its required test); a refusal is credited to a rule only when the whole contract refuses the input because of that rule, by the companion's attribution."

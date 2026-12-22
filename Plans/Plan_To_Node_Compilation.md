@@ -2299,7 +2299,8 @@ canonical_text: >-
   existing oracle covering several obligations when its evidence verifies all of them, and measured release assertions
   staying with the build.
   No contract is exempt from schema fixtures because its acceptance criteria use other oracles. The compile model writes
-  behaviour fixtures; each cites the exact span it comes from and keeps an immutable reference to that span in the
+  behaviour fixtures, and where the referee is the tables of Plans/Planning_Wizard.md#PWIZ-111 a program makes them from
+  the rows; each cites the exact span it comes from and keeps an immutable reference to that span in the
   approved plan version, and before it binds, code validates the fixture record, confirms that its input has the schema result the approved
   contract specifies for the case (valid where the case expects the operation to reach the owner's own checks, and
   refused with that refusal's identity where the case expects an earlier schema refusal, as a shadowed refusal does),

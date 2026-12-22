@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6635-L6848
+Source lines: L6672-L6889
 
-Source SHA256: `f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d`
+Source SHA256: `bc658c6baaabddf2a3341985664575d4fb7ea7e8d1ad1e1712a15089ead23175`
 
 ---
 
@@ -33,7 +33,9 @@ canonical_text: >-
   For each entry the gate must show that the code the change adds calls the named implementation from the listed
   file on the path that does the work. A direct call or an indirect call the gate can verify counts. The name must
   resolve to a real identifier in that file. Text in a string, a reference without a call or a call only on an
-  unrelated path fails the check.
+  unrelated path fails the check. A call is on the path that does the work when its line runs during one of the unit's
+  accepted checks. Where the project keeps no record of the lines that ran, the gate lists the entry as not shown, and
+  the session that accepts checks settles it from the lines of the change.
 
   After the plan freezes, a unit's list changes only with the yes of the session that accepts checks under PWIZ-124,
   recorded with the unit, never by the builder. A builder that finds a listed piece missing or unfit stops and
@@ -50,7 +52,9 @@ canonical_text: >-
   PWIZ-128. It fails a change that adds a near-copy of code already there or of other code in the same change.
   Copies already in the tree never fail it. It reports both places of each copy with a mark that stays the
   same when lines move, and the fix gets that report. What counts as a near-copy is set in the project's own settings
-  for the check, found by running it on the project's real tree; the plan sets no values. Those settings are
+  for the check, found by running it on the project's real tree; the plan sets no values. A project that has no tree yet
+  starts with the setting the check ships with and gets its own on the first joined build. Markup is not compared and is
+  listed as not checked. Those settings are
   protected: a builder change that edits them fails the gate. A file in a language the check cannot read is listed as
   not checked; it neither fails the change nor counts as clean.
 

@@ -2,9 +2,9 @@
 
 Source: `Plans/PRD_Builder.md`
 
-Source lines: L1642-L1723
+Source lines: L1657-L1738
 
-Source SHA256: `4ebcf869d25f420eeeb81244c52f567b4db209af8473c0b2864b197e0e423981`
+Source SHA256: `d3df323e3288210732b9f6ead76e3d43b1f5cceb0ed738c4d505e9196e80aeea`
 
 ---
 
@@ -30,7 +30,7 @@ PRD content, approval, versioning, and readiness stay owned here; the join prove
 Approval and Planning Wizard handoff are mutate intent and require a current-edge accept; a
 historical edge authorizes read inspection only.
 
-ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-006, ContractName:Plans/PRD_Builder.md#PRDB-005
+ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-006, ContractName:Plans/PRD_Builder.md#PRDB-005, ContractName:Plans/Planning_Wizard.md#PWIZ-012
 
 ### PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope
 

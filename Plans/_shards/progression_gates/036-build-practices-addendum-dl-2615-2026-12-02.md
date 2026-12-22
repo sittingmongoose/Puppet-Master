@@ -2,9 +2,9 @@
 
 Source: `Plans/Progression_Gates.md`
 
-Source lines: L3766-L3920
+Source lines: L3766-L3927
 
-Source SHA256: `0b8f9b14f19fa1f6fec055b77a6634f608543aa66beb931d462cee873b511e9b`
+Source SHA256: `24c5bc2b7dbde9cd431930d328b6d01e863b099d3a46b13aa4d09ca81b43a634`
 
 ---
 
@@ -21,7 +21,7 @@ status: accepted
 owner_doc: Plans/Progression_Gates.md
 canonical_text: >-
   The Verifier runs this gate on work Puppet Master builds for a user, within PG-017's scope boundary. Checks 1, 3,
-  4 and 5 govern the applicable WorkNode's completion. The diff audit runs before the Verifier accepts TestRunReceipts
+  4, 5 and 6 govern the applicable WorkNode's completion. The diff audit runs before the Verifier accepts TestRunReceipts
   for the change. Check 2 applies when the feature's PWIZ-114 journey crosses more than one compiled WorkNode. It runs on the joined
   build before the feature is marked done. The WorkNode selected under Plans/Plan_To_Node_Compilation.md
   carries the journey binding and its evidence. Evaluate the replay's PASS or non-pass at feature completion only.
@@ -34,7 +34,7 @@ canonical_text: >-
   GATE-010 (PG-031) still owns wiring validation, and GATE-011 (PG-033) still owns traceability. A green repo-local
   run-gates result supplies no result for this gate.
 
-  The gate records a separate machine-readable state for each of its five checks, with the evidence or the reason
+  The gate records a separate machine-readable state for each of its six checks, with the evidence or the reason
   the plan makes that part inapplicable. The Verifier applies PG-018: only PASS allows normal progression. The
   wall check can pass as inapplicable when the Verifier confirms the plan declines the layout. At feature
   completion, check 2 can pass as inapplicable only when the accepted compile places the feature, or its journey,
@@ -118,9 +118,15 @@ canonical_text: >-
   MS-200's three evidence kinds. Exclude a claim without evidence from blocking and repair. This check passes when
   unsupported claims have been excluded from blocking and repair. The role that accepts findings into the repair loop
   decides whether the evidence shows the claimed consequence, as MS-200 specifies.
+
+  6. Reuse. Run PWIZ-130's two checks on the change. The must-call check takes each entry of the request's list
+  (Plans/Plan_To_Node_Compilation.md#PNC-042) and names each one the change does not call. The copy check names both
+  places of each near-copy with its mark. Its settings are protected like a harness under check 3. A copy that stays
+  is recorded here with its mark and the yes of the session that accepts checks. A file the copy check cannot read is
+  recorded as not checked and does not fail the check.
 gui_related: false
 gui_classification_reason: The gate produces machine-readable verification evidence and defines no visual surface.
-depends_on: ["DL-2615", "PG-017", "PG-018", "PG-021", "PG-022", "PG-023", "PG-028", "PG-031", "PG-033", "PWIZ-114", "PWIZ-117", "PWIZ-118", "PWIZ-119", "PWIZ-121", "PWIZ-123", "PWIZ-125", "PWIZ-126", "ATS-004", "ATS-005", "ATS-027", "ATS-401", "SSYS-078", "EP-1120", "PWIZ-124", "PWIZ-128"]
+depends_on: ["DL-2615", "PG-017", "PG-018", "PG-021", "PG-022", "PG-023", "PG-028", "PG-031", "PG-033", "PWIZ-114", "PWIZ-117", "PWIZ-118", "PWIZ-119", "PWIZ-121", "PWIZ-123", "PWIZ-125", "PWIZ-126", "ATS-004", "ATS-005", "ATS-027", "ATS-401", "SSYS-078", "EP-1120", "PWIZ-124", "PWIZ-128", "PWIZ-130", "PNC-042"]
 unblocks: []
 acceptance_criteria:
   - "Register a second app feature through the framework route, or through reserved names in a fixture with no framework route. The wall evidence passes an import from the shared place, fails direct and re-exported cross-wall imports of values and types and an import into the shared place from either side, and names the owner in each failure. Each wall check has a failing example and a legal neighbour."
@@ -132,7 +138,8 @@ acceptance_criteria:
   - "Run a normal build with a planted disallowed comment and a notes file its unit does not name. Check both failures, then check the clean build, a requested README or plan export its unit names and the named feature-map and driver files. Each allowed file passes. Confirm pre-existing comments are left alone and the stored plan remains available."
   - "On work bound to the default rule, add a constraint comment linking an outside RFC, one linking the project's own issue, a one-line copyright notice and an unnamed notes file. The gate keeps the RFC sentence and the copyright notice and rejects the own-issue comment and notes file. Set the project rule to off and repeat the same changes on work bound to that choice. Observe the Verifier skip comment inspection, reject the notes file in the document check and run the diff audit."
   - "Give the gate a blocking claim without evidence on an otherwise clean candidate. Check that no repair begins, check 5 records PASS and the candidate progresses. Give it a claim with an unrelated command result and verify that the presence check lets the judge examine it and the MS-200 judge rejects it. With a clean audited change, verify no blocking finding is produced."
-  - "Observe the five machine-readable states for a passing candidate and a candidate with an applicable non-PASS check. The Verifier progresses the first and blocks the second while preserving that check's state."
+  - "Run the gate on a change that leaves out a listed call, on one that adds a near-copy, and on a clean one. Check 6 fails the first with the entry and the second with both places and the mark, and passes the third. With an accepted copy recorded, the second passes."
+  - "Observe the six machine-readable states for a passing candidate and a candidate with an applicable non-PASS check. The Verifier progresses the first and blocks the second while preserving that check's state."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: progression_gate_drift
@@ -162,4 +169,4 @@ negative_constraints:
 owner_hints: ["Plans/Progression_Gates.md", "Plans/Executor_Protocol.md", "Plans/Automated_Testing_System.md", "Plans/Models_System.md", "Plans/Settings_System.md"]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Progression_Gates.md#PG-017, ContractName:Plans/Progression_Gates.md#PG-018, ContractName:Plans/Progression_Gates.md#PG-021, ContractName:Plans/Progression_Gates.md#PG-022, ContractName:Plans/Progression_Gates.md#PG-023, ContractName:Plans/Progression_Gates.md#PG-028, ContractName:Plans/Progression_Gates.md#PG-031, ContractName:Plans/Progression_Gates.md#PG-033, ContractName:Plans/Progression_Gates.md#GATE-005, ContractName:Plans/Progression_Gates.md#GATE-010, ContractName:Plans/Progression_Gates.md#GATE-011, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-114, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Planning_Wizard.md#PWIZ-123, ContractName:Plans/Planning_Wizard.md#PWIZ-125, ContractName:Plans/Planning_Wizard.md#PWIZ-126, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-401, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Models_System.md#MS-200, ContractName:Plans/Settings_System.md#SSYS-078, ContractName:Plans/Executor_Protocol.md#EP-1120, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-128
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Progression_Gates.md#PG-017, ContractName:Plans/Progression_Gates.md#PG-018, ContractName:Plans/Progression_Gates.md#PG-021, ContractName:Plans/Progression_Gates.md#PG-022, ContractName:Plans/Progression_Gates.md#PG-023, ContractName:Plans/Progression_Gates.md#PG-028, ContractName:Plans/Progression_Gates.md#PG-031, ContractName:Plans/Progression_Gates.md#PG-033, ContractName:Plans/Progression_Gates.md#GATE-005, ContractName:Plans/Progression_Gates.md#GATE-010, ContractName:Plans/Progression_Gates.md#GATE-011, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-114, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Planning_Wizard.md#PWIZ-123, ContractName:Plans/Planning_Wizard.md#PWIZ-125, ContractName:Plans/Planning_Wizard.md#PWIZ-126, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-401, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Models_System.md#MS-200, ContractName:Plans/Settings_System.md#SSYS-078, ContractName:Plans/Executor_Protocol.md#EP-1120, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Planning_Wizard.md#PWIZ-130, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-042

@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L7488-L7525
+Source lines: L7490-L7527
 
-Source SHA256: `71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1`
+Source SHA256: `0bbefd906d1ea78dd95d546f3e8dbe50399985530b9896be0a822d4919a277ac`
 
 ---
 

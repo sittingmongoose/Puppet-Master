@@ -88380,6 +88380,11 @@
     {
       "edge_type": "depends_on",
       "from": "PG-062",
+      "to": "PNC-042"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-062",
       "to": "PWIZ-114"
     },
     {
@@ -88426,6 +88431,11 @@
       "edge_type": "depends_on",
       "from": "PG-062",
       "to": "PWIZ-128"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-062",
+      "to": "PWIZ-130"
     },
     {
       "edge_type": "depends_on",
@@ -167958,7 +167968,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-22T09:42:39Z",
+  "generated_at_utc": "2026-12-22T09:53:58Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -232162,8 +232172,8 @@
       "source_location": {
         "heading": "EP-102 - Failure Signatures, Loop Breakers, And Plan Changes",
         "heading_level": 3,
-        "heading_line": 6523,
-        "line": 6525,
+        "heading_line": 6525,
+        "line": 6527,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232179,8 +232189,8 @@
       "source_location": {
         "heading": "EP-103 - Plans-To-Code Execution Receipt Chain",
         "heading_level": 3,
-        "heading_line": 6605,
-        "line": 6607,
+        "heading_line": 6607,
+        "line": 6609,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232196,8 +232206,8 @@
       "source_location": {
         "heading": "EP-104 - Three-Stage Executor Intake And Required Graph Acceptance",
         "heading_level": 3,
-        "heading_line": 6680,
-        "line": 6682,
+        "heading_line": 6682,
+        "line": 6684,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232213,8 +232223,8 @@
       "source_location": {
         "heading": "EP-105 - Runtime WorkNodeRecord Identity, Receipts, And Activation Consumers",
         "heading_level": 3,
-        "heading_line": 6801,
-        "line": 6803,
+        "heading_line": 6803,
+        "line": 6805,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232230,8 +232240,8 @@
       "source_location": {
         "heading": "EP-106 - Executor Discovery Orientation And Verification Handoff",
         "heading_level": 3,
-        "heading_line": 6755,
-        "line": 6757,
+        "heading_line": 6757,
+        "line": 6759,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232247,8 +232257,8 @@
       "source_location": {
         "heading": "EP-107 - Free Models Dispatch Fallback Attempt Bounds And In-Flight Isolation",
         "heading_level": 3,
-        "heading_line": 6901,
-        "line": 6903,
+        "heading_line": 6903,
+        "line": 6905,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232264,8 +232274,8 @@
       "source_location": {
         "heading": "EP-108 - Free Models PM-Owned Runtime Adapter Activation Boundary",
         "heading_level": 3,
-        "heading_line": 6958,
-        "line": 6960,
+        "heading_line": 6960,
+        "line": 6962,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232281,8 +232291,8 @@
       "source_location": {
         "heading": "EP-109 - HostCapabilityCommand Executor Intake Boundary",
         "heading_level": 3,
-        "heading_line": 7019,
-        "line": 7021,
+        "heading_line": 7021,
+        "line": 7023,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232298,8 +232308,8 @@
       "source_location": {
         "heading": "EP-110 - P0-STREAM-HISTORY-COALESCER",
         "heading_level": 3,
-        "heading_line": 7114,
-        "line": 7116,
+        "heading_line": 7116,
+        "line": 7118,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232315,8 +232325,8 @@
       "source_location": {
         "heading": "EP-111 - P0-WEBSOCKET-TRANSPORT-POLICY",
         "heading_level": 3,
-        "heading_line": 7186,
-        "line": 7188,
+        "heading_line": 7188,
+        "line": 7190,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232332,8 +232342,8 @@
       "source_location": {
         "heading": "EP-1110 - Fresh original stop/block all-writers source edition",
         "heading_level": 3,
-        "heading_line": 12682,
-        "line": 12684,
+        "heading_line": 12684,
+        "line": 12686,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232349,8 +232359,8 @@
       "source_location": {
         "heading": "EP-1111 - Original goal_run.stopped source and terminal publication",
         "heading_level": 3,
-        "heading_line": 12746,
-        "line": 12748,
+        "heading_line": 12748,
+        "line": 12750,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232366,8 +232376,8 @@
       "source_location": {
         "heading": "EP-1112 - Original goal_run.blocked source and scheduler result",
         "heading_level": 3,
-        "heading_line": 12808,
-        "line": 12810,
+        "heading_line": 12810,
+        "line": 12812,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232383,8 +232393,8 @@
       "source_location": {
         "heading": "EP-112 - P1-WEBSOCKET-BACKPRESSURE-DIAGNOSTICS",
         "heading_level": 3,
-        "heading_line": 7259,
-        "line": 7261,
+        "heading_line": 7261,
+        "line": 7263,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232400,8 +232410,8 @@
       "source_location": {
         "heading": "EP-1120 - Original approved exception Workflow decision and result mapping",
         "heading_level": 3,
-        "heading_line": 12867,
-        "line": 12869,
+        "heading_line": 12869,
+        "line": 12871,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232417,8 +232427,8 @@
       "source_location": {
         "heading": "EP-113 - P1-STREAM-HISTORY-COALESCER-REPLAY",
         "heading_level": 3,
-        "heading_line": 7328,
-        "line": 7330,
+        "heading_line": 7330,
+        "line": 7332,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232434,8 +232444,8 @@
       "source_location": {
         "heading": "EP-1130 - goal_run.started original producer suite adoption",
         "heading_level": 3,
-        "heading_line": 12941,
-        "line": 12943,
+        "heading_line": 12943,
+        "line": 12945,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232451,8 +232461,8 @@
       "source_location": {
         "heading": "EP-1131 - goal_run.cancelled original producer suite adoption",
         "heading_level": 3,
-        "heading_line": 12996,
-        "line": 12998,
+        "heading_line": 12998,
+        "line": 13000,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232468,8 +232478,8 @@
       "source_location": {
         "heading": "EP-1132 - goal_run.certified original producer suite adoption",
         "heading_level": 3,
-        "heading_line": 13049,
-        "line": 13051,
+        "heading_line": 13051,
+        "line": 13053,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232485,8 +232495,8 @@
       "source_location": {
         "heading": "EP-114 - FABLE Wake Coalescing And Transport Receipt Closure",
         "heading_level": 3,
-        "heading_line": 7413,
-        "line": 7415,
+        "heading_line": 7415,
+        "line": 7417,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232502,8 +232512,8 @@
       "source_location": {
         "heading": "Transition In-Flight Safety Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 7538,
-        "line": 7542,
+        "heading_line": 7540,
+        "line": 7544,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232519,8 +232529,8 @@
       "source_location": {
         "heading": "EP-116 - Run-start identity and recovery consumer",
         "heading_level": 3,
-        "heading_line": 7606,
-        "line": 7608,
+        "heading_line": 7608,
+        "line": 7610,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232536,8 +232546,8 @@
       "source_location": {
         "heading": "Complete later native dependencies remain separately admitted",
         "heading_level": 4,
-        "heading_line": 7748,
-        "line": 7771,
+        "heading_line": 7750,
+        "line": 7773,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232553,8 +232563,8 @@
       "source_location": {
         "heading": "Event and native qualification boundary",
         "heading_level": 4,
-        "heading_line": 7894,
-        "line": 7900,
+        "heading_line": 7896,
+        "line": 7902,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232570,8 +232580,8 @@
       "source_location": {
         "heading": "Event registry, terminal caller and remaining proof boundary",
         "heading_level": 4,
-        "heading_line": 8579,
-        "line": 8589,
+        "heading_line": 8581,
+        "line": 8591,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232587,8 +232597,8 @@
       "source_location": {
         "heading": "EP-120 - Original started Event to native publication custody join",
         "heading_level": 3,
-        "heading_line": 8655,
-        "line": 8669,
+        "heading_line": 8657,
+        "line": 8671,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232604,8 +232614,8 @@
       "source_location": {
         "heading": "EP-121 - Whole original positive D06 event and causal custody consumption",
         "heading_level": 3,
-        "heading_line": 8712,
-        "line": 8730,
+        "heading_line": 8714,
+        "line": 8732,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232621,8 +232631,8 @@
       "source_location": {
         "heading": "EP-122 — Original successful native lifecycle source and prebirth admission (2026-09-20)",
         "heading_level": 2,
-        "heading_line": 8777,
-        "line": 8779,
+        "heading_line": 8779,
+        "line": 8781,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232638,8 +232648,8 @@
       "source_location": {
         "heading": "EP-123 — Original certified producer source hooks and fresh installation boundary (2026-09-21)",
         "heading_level": 2,
-        "heading_line": 8876,
-        "line": 8878,
+        "heading_line": 8878,
+        "line": 8880,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232655,8 +232665,8 @@
       "source_location": {
         "heading": "EP-124 — Fresh all_writers.v7 before-birth installation and exact producer prepare.v2; whole native participants, original source acquisition, Q1–Q4 and joint certification lifecycle (2026-09-21)",
         "heading_level": 2,
-        "heading_line": 8936,
-        "line": 8938,
+        "heading_line": 8938,
+        "line": 8940,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232672,8 +232682,8 @@
       "source_location": {
         "heading": "EP-128 - Assistant Turn Presentation Stream",
         "heading_level": 3,
-        "heading_line": 9017,
-        "line": 9019,
+        "heading_line": 9019,
+        "line": 9021,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232689,8 +232699,8 @@
       "source_location": {
         "heading": "EP-129 - Collaboration Helper Message In Progress",
         "heading_level": 3,
-        "heading_line": 9097,
-        "line": 9099,
+        "heading_line": 9099,
+        "line": 9101,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232706,8 +232716,8 @@
       "source_location": {
         "heading": "EP-130 - One Finished Message Per Helper Message In Progress",
         "heading_level": 3,
-        "heading_line": 9166,
-        "line": 9168,
+        "heading_line": 9168,
+        "line": 9170,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232723,8 +232733,8 @@
       "source_location": {
         "heading": "EP-131 - A Helper Message In Progress That Does Not Finish",
         "heading_level": 3,
-        "heading_line": 9229,
-        "line": 9231,
+        "heading_line": 9231,
+        "line": 9233,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232740,8 +232750,8 @@
       "source_location": {
         "heading": "EP-132 - Application Dispatch And Historical Project Source Boundaries",
         "heading_level": 3,
-        "heading_line": 9301,
-        "line": 9303,
+        "heading_line": 9303,
+        "line": 9305,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232757,8 +232767,8 @@
       "source_location": {
         "heading": "EP-1460 - Canonical Graph Lock Event Adoption",
         "heading_level": 3,
-        "heading_line": 13108,
-        "line": 13110,
+        "heading_line": 13110,
+        "line": 13112,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232774,8 +232784,8 @@
       "source_location": {
         "heading": "EP-200 - Workflow run stop and block writers",
         "heading_level": 3,
-        "heading_line": 12604,
-        "line": 12606,
+        "heading_line": 12606,
+        "line": 12608,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232791,8 +232801,8 @@
       "source_location": {
         "heading": "attempt.completed source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 10923,
-        "line": 10980,
+        "heading_line": 10925,
+        "line": 10982,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232808,8 +232818,8 @@
       "source_location": {
         "heading": "attempt.started source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11036,
-        "line": 11091,
+        "heading_line": 11038,
+        "line": 11093,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232825,8 +232835,8 @@
       "source_location": {
         "heading": "node.blocked source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11147,
-        "line": 11205,
+        "heading_line": 11149,
+        "line": 11207,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232842,8 +232852,8 @@
       "source_location": {
         "heading": "node.completed source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11261,
-        "line": 11310,
+        "heading_line": 11263,
+        "line": 11312,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232859,8 +232869,8 @@
       "source_location": {
         "heading": "node.started source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11366,
-        "line": 11412,
+        "heading_line": 11368,
+        "line": 11414,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232876,8 +232886,8 @@
       "source_location": {
         "heading": "node.unblocked source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11468,
-        "line": 11514,
+        "heading_line": 11470,
+        "line": 11516,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232893,8 +232903,8 @@
       "source_location": {
         "heading": "plan.decomposition_degraded source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11570,
-        "line": 11612,
+        "heading_line": 11572,
+        "line": 11614,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232910,8 +232920,8 @@
       "source_location": {
         "heading": "remediation.resolved source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11668,
-        "line": 11722,
+        "heading_line": 11670,
+        "line": 11724,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232927,8 +232937,8 @@
       "source_location": {
         "heading": "remediation.spawned source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11778,
-        "line": 11829,
+        "heading_line": 11780,
+        "line": 11831,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232944,8 +232954,8 @@
       "source_location": {
         "heading": "run.completed source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11885,
-        "line": 11927,
+        "heading_line": 11887,
+        "line": 11929,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232961,8 +232971,8 @@
       "source_location": {
         "heading": "run.graph_integrity_failed source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11983,
-        "line": 12024,
+        "heading_line": 11985,
+        "line": 12026,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232978,8 +232988,8 @@
       "source_location": {
         "heading": "run.node_backoff_expired source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 12080,
-        "line": 12134,
+        "heading_line": 12082,
+        "line": 12136,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -232995,8 +233005,8 @@
       "source_location": {
         "heading": "run.node_backoff_started source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 12190,
-        "line": 12246,
+        "heading_line": 12192,
+        "line": 12248,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -233012,8 +233022,8 @@
       "source_location": {
         "heading": "run.node_ready source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 12302,
-        "line": 12345,
+        "heading_line": 12304,
+        "line": 12347,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -233029,8 +233039,8 @@
       "source_location": {
         "heading": "run.node_retry_scheduled source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 12401,
-        "line": 12456,
+        "heading_line": 12403,
+        "line": 12458,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -233046,8 +233056,8 @@
       "source_location": {
         "heading": "scheduler.pass source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 12514,
-        "line": 12563,
+        "heading_line": 12516,
+        "line": 12565,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -233063,8 +233073,8 @@
       "source_location": {
         "heading": "EP-236 - Runtime Recovery Command Payload Definitions (UCC-089..UCC-095)",
         "heading_level": 3,
-        "heading_line": 9372,
-        "line": 9374,
+        "heading_line": 9374,
+        "line": 9376,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -233080,8 +233090,8 @@
       "source_location": {
         "heading": "EP-3100 - Fresh all_writers.v8 source adoption and installation boundary",
         "heading_level": 3,
-        "heading_line": 13200,
-        "line": 13202,
+        "heading_line": 13202,
+        "line": 13204,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -233097,8 +233107,8 @@
       "source_location": {
         "heading": "EP-3101 - Workflow Replan writer",
         "heading_level": 3,
-        "heading_line": 13268,
-        "line": 13270,
+        "heading_line": 13270,
+        "line": 13272,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -233114,8 +233124,8 @@
       "source_location": {
         "heading": "EP-3102 - The loop for each unit through the real surface",
         "heading_level": 3,
-        "heading_line": 13342,
-        "line": 13344,
+        "heading_line": 13344,
+        "line": 13346,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -233131,8 +233141,8 @@
       "source_location": {
         "heading": "EP-3103 - Feature folders, walls and file rules during the build",
         "heading_level": 3,
-        "heading_line": 13428,
-        "line": 13430,
+        "heading_line": 13433,
+        "line": 13435,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -233148,8 +233158,8 @@
       "source_location": {
         "heading": "EP-3104 - A repeated mistake climbs to a stronger guard",
         "heading_level": 3,
-        "heading_line": 13504,
-        "line": 13506,
+        "heading_line": 13509,
+        "line": 13511,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -285984,8 +285994,8 @@
       "source_location": {
         "heading": "PNC-039 - WorkNode Requests From Deferred Acceptance Criteria Stay Blocked",
         "heading_level": 3,
-        "heading_line": 2518,
-        "line": 2523,
+        "heading_line": 2519,
+        "line": 2524,
         "path": "Plans/Plan_To_Node_Compilation.md"
       },
       "status": "accepted",
@@ -286001,8 +286011,8 @@
       "source_location": {
         "heading": "PNC-042 - What A WorkNode Carries To Its Builder",
         "heading_level": 3,
-        "heading_line": 2607,
-        "line": 2613,
+        "heading_line": 2608,
+        "line": 2614,
         "path": "Plans/Plan_To_Node_Compilation.md"
       },
       "status": "accepted",
@@ -286018,8 +286028,8 @@
       "source_location": {
         "heading": "PNC-043 - Checks Are Written And Accepted Before The First Builder Starts",
         "heading_level": 3,
-        "heading_line": 2723,
-        "line": 2728,
+        "heading_line": 2724,
+        "line": 2729,
         "path": "Plans/Plan_To_Node_Compilation.md"
       },
       "status": "accepted",
@@ -286035,8 +286045,8 @@
       "source_location": {
         "heading": "PNC-044 - What A Builder Reads, What It Sees Of A Check, And How It Asks For More",
         "heading_level": 3,
-        "heading_line": 2810,
-        "line": 2812,
+        "heading_line": 2811,
+        "line": 2813,
         "path": "Plans/Plan_To_Node_Compilation.md"
       },
       "status": "accepted",
@@ -289435,8 +289445,8 @@
       "source_location": {
         "heading": "PRDB-004 - PRD Ledger, Projection, Structure, And Stable IDs",
         "heading_level": 3,
-        "heading_line": 260,
-        "line": 263,
+        "heading_line": 265,
+        "line": 268,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -289452,8 +289462,8 @@
       "source_location": {
         "heading": "PRDB-005 - PRD Pack, Approval, Versioning, And Readiness",
         "heading_level": 3,
-        "heading_line": 333,
-        "line": 336,
+        "heading_line": 338,
+        "line": 341,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -289469,8 +289479,8 @@
       "source_location": {
         "heading": "PRDB-006 - Source Ingestion, Sharding, And Parallel Extraction",
         "heading_level": 3,
-        "heading_line": 424,
-        "line": 427,
+        "heading_line": 432,
+        "line": 435,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -289486,8 +289496,8 @@
       "source_location": {
         "heading": "PRDB-007 - Conflicts, Source Priority, And Ledger-Backed Annotations",
         "heading_level": 3,
-        "heading_line": 572,
-        "line": 575,
+        "heading_line": 580,
+        "line": 583,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -289503,8 +289513,8 @@
       "source_location": {
         "heading": "PRDB-008 - Untrusted Source Security And Intake Resource Limits",
         "heading_level": 3,
-        "heading_line": 509,
-        "line": 512,
+        "heading_line": 517,
+        "line": 520,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -289520,8 +289530,8 @@
       "source_location": {
         "heading": "PRDB-009 - PRD Builder Source Picker Discovery Consumer",
         "heading_level": 3,
-        "heading_line": 1262,
-        "line": 1264,
+        "heading_line": 1270,
+        "line": 1272,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -289537,8 +289547,8 @@
       "source_location": {
         "heading": "PRDB-010 - PRD Builder Historical Document Records",
         "heading_level": 3,
-        "heading_line": 1312,
-        "line": 1314,
+        "heading_line": 1320,
+        "line": 1322,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -289554,8 +289564,8 @@
       "source_location": {
         "heading": "PRDB-011 - Conflict, Scoring, Resource Defaults, And Approval Command Contract",
         "heading_level": 3,
-        "heading_line": 1459,
-        "line": 1463,
+        "heading_line": 1467,
+        "line": 1471,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -289571,8 +289581,8 @@
       "source_location": {
         "heading": "Notebook Research Assistance Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 1607,
-        "line": 1611,
+        "heading_line": 1622,
+        "line": 1626,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -289588,8 +289598,8 @@
       "source_location": {
         "heading": "PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope",
         "heading_level": 3,
-        "heading_line": 1666,
-        "line": 1668,
+        "heading_line": 1681,
+        "line": 1683,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -289605,8 +289615,8 @@
       "source_location": {
         "heading": "PRDB-014 - TargetedRevisionPass: Resubmit With Annotations",
         "heading_level": 3,
-        "heading_line": 638,
-        "line": 640,
+        "heading_line": 646,
+        "line": 648,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -289622,8 +289632,8 @@
       "source_location": {
         "heading": "PRDB-024 - PRD Builder Command Payload Definitions",
         "heading_level": 3,
-        "heading_line": 1727,
-        "line": 1729,
+        "heading_line": 1742,
+        "line": 1744,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -289639,8 +289649,8 @@
       "source_location": {
         "heading": "PRDB-025 - The User's Words, Acceptance In The User's Terms, No Technical Choices And No Requirement From Exploration",
         "heading_level": 3,
-        "heading_line": 2210,
-        "line": 2212,
+        "heading_line": 2225,
+        "line": 2227,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -292971,8 +292981,8 @@
       "source_location": {
         "heading": "PWIZ-013 - Planning Run GUI, Topic Progress, And Attached Audits",
         "heading_level": 3,
-        "heading_line": 1114,
-        "line": 1117,
+        "heading_line": 1115,
+        "line": 1118,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293005,8 +293015,8 @@
       "source_location": {
         "heading": "PWIZ-015 - Planning Wizard Source Picker Discovery Consumer",
         "heading_level": 3,
-        "heading_line": 1312,
-        "line": 1314,
+        "heading_line": 1313,
+        "line": 1315,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293022,8 +293032,8 @@
       "source_location": {
         "heading": "PWIZ-016 - Planning Wizard Historical Plan Pack Records",
         "heading_level": 3,
-        "heading_line": 1362,
-        "line": 1364,
+        "heading_line": 1363,
+        "line": 1365,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293039,8 +293049,8 @@
       "source_location": {
         "heading": "PWIZ-017 - Superseded Provider-First Handoff Source Lineage",
         "heading_level": 3,
-        "heading_line": 1518,
-        "line": 1520,
+        "heading_line": 1519,
+        "line": 1521,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "retired",
@@ -293056,8 +293066,8 @@
       "source_location": {
         "heading": "PWIZ-018 - Approve And Build Buildability Gate",
         "heading_level": 3,
-        "heading_line": 1608,
-        "line": 1610,
+        "heading_line": 1609,
+        "line": 1611,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293073,8 +293083,8 @@
       "source_location": {
         "heading": "PWIZ-019 - Embedded Assistant Chat Instances In Wizard Workspace",
         "heading_level": 3,
-        "heading_line": 1700,
-        "line": 1702,
+        "heading_line": 1706,
+        "line": 1708,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293090,8 +293100,8 @@
       "source_location": {
         "heading": "PWIZ-020 - Replay Planning Flow Control",
         "heading_level": 3,
-        "heading_line": 1757,
-        "line": 1759,
+        "heading_line": 1763,
+        "line": 1765,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293107,8 +293117,8 @@
       "source_location": {
         "heading": "PWIZ-021 - Product Onboarding draft-first state machine and connect-existing shortcut",
         "heading_level": 3,
-        "heading_line": 1921,
-        "line": 1923,
+        "heading_line": 1927,
+        "line": 1929,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293124,8 +293134,8 @@
       "source_location": {
         "heading": "PWIZ-022 - Product Onboarding motion, accessibility, and migration",
         "heading_level": 3,
-        "heading_line": 2313,
-        "line": 2315,
+        "heading_line": 2319,
+        "line": 2321,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293141,8 +293151,8 @@
       "source_location": {
         "heading": "PWIZ-023 - Guided Tour newbie-first real-application practice",
         "heading_level": 3,
-        "heading_line": 2508,
-        "line": 2510,
+        "heading_line": 2514,
+        "line": 2516,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293158,8 +293168,8 @@
       "source_location": {
         "heading": "PWIZ-024 - Visible project routes, independent placement, and live reviewed setup draft",
         "heading_level": 3,
-        "heading_line": 2624,
-        "line": 2626,
+        "heading_line": 2630,
+        "line": 2632,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293175,8 +293185,8 @@
       "source_location": {
         "heading": "PWIZ-025 - Bootstrap recovery, connector phases, and forge parity",
         "heading_level": 3,
-        "heading_line": 2937,
-        "line": 2939,
+        "heading_line": 2943,
+        "line": 2945,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293192,8 +293202,8 @@
       "source_location": {
         "heading": "Notebook Topic Research Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 3354,
-        "line": 3358,
+        "heading_line": 3360,
+        "line": 3364,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293209,8 +293219,8 @@
       "source_location": {
         "heading": "PWIZ-027 - Research Decision Dispositions Into Topics And Amendments",
         "heading_level": 3,
-        "heading_line": 3400,
-        "line": 3402,
+        "heading_line": 3406,
+        "line": 3408,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293226,8 +293236,8 @@
       "source_location": {
         "heading": "PWIZ-028 - Bounded Acceptance Of A Sealed Plan",
         "heading_level": 3,
-        "heading_line": 3518,
-        "line": 3520,
+        "heading_line": 3524,
+        "line": 3526,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293243,8 +293253,8 @@
       "source_location": {
         "heading": "PWIZ-029 - Files reached through another Puppet Master",
         "heading_level": 3,
-        "heading_line": 3626,
-        "line": 3628,
+        "heading_line": 3632,
+        "line": 3634,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293260,8 +293270,8 @@
       "source_location": {
         "heading": "PWIZ-035 - The Tour's Workspace Chapter Teaches Panels",
         "heading_level": 3,
-        "heading_line": 3731,
-        "line": 3733,
+        "heading_line": 3737,
+        "line": 3739,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293277,8 +293287,8 @@
       "source_location": {
         "heading": "PWIZ-036 - The Chat Port Keeps The Accepted Tour Until Its Redo",
         "heading_level": 3,
-        "heading_line": 3900,
-        "line": 3902,
+        "heading_line": 3906,
+        "line": 3908,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293294,8 +293304,8 @@
       "source_location": {
         "heading": "PWIZ-037 - Shared New Project re-entry presentation",
         "heading_level": 3,
-        "heading_line": 3968,
-        "line": 3970,
+        "heading_line": 3974,
+        "line": 3976,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293311,8 +293321,8 @@
       "source_location": {
         "heading": "PWIZ-038 - Wizard Status And Blocked Lifecycle",
         "heading_level": 3,
-        "heading_line": 4103,
-        "line": 4105,
+        "heading_line": 4109,
+        "line": 4111,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293328,8 +293338,8 @@
       "source_location": {
         "heading": "PWIZ-097 - Deferred Intake wizard.opened Observation",
         "heading_level": 3,
-        "heading_line": 4891,
-        "line": 4893,
+        "heading_line": 4897,
+        "line": 4899,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293345,8 +293355,8 @@
       "source_location": {
         "heading": "PWIZ-098 - Deferred Intake wizard.deferred_payload.loaded Observation",
         "heading_level": 3,
-        "heading_line": 4945,
-        "line": 4947,
+        "heading_line": 4951,
+        "line": 4953,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293362,8 +293372,8 @@
       "source_location": {
         "heading": "PWIZ-109 - Planning Wizard Command Payload Definitions",
         "heading_level": 3,
-        "heading_line": 4192,
-        "line": 4194,
+        "heading_line": 4198,
+        "line": 4200,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293379,8 +293389,8 @@
       "source_location": {
         "heading": "PWIZ-110 - Spec Completeness Check While Planning",
         "heading_level": 3,
-        "heading_line": 5004,
-        "line": 5006,
+        "heading_line": 5010,
+        "line": 5012,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293396,8 +293406,8 @@
       "source_location": {
         "heading": "PWIZ-111 - Referee Check For Risky Contracts While Planning",
         "heading_level": 3,
-        "heading_line": 5089,
-        "line": 5091,
+        "heading_line": 5101,
+        "line": 5103,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293413,8 +293423,8 @@
       "source_location": {
         "heading": "PWIZ-112 - Acceptance Criteria Deferred To WorkNode Creation",
         "heading_level": 3,
-        "heading_line": 5214,
-        "line": 5220,
+        "heading_line": 5232,
+        "line": 5238,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293430,8 +293440,8 @@
       "source_location": {
         "heading": "PWIZ-113 - The User's Words, The Restated Goal, And Acceptance Items Through The Real Surface",
         "heading_level": 3,
-        "heading_line": 5312,
-        "line": 5314,
+        "heading_line": 5330,
+        "line": 5332,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293447,8 +293457,8 @@
       "source_location": {
         "heading": "PWIZ-114 - One Journey Across The Units Of Work Of A Feature",
         "heading_level": 3,
-        "heading_line": 5391,
-        "line": 5393,
+        "heading_line": 5417,
+        "line": 5419,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293464,8 +293474,8 @@
       "source_location": {
         "heading": "PWIZ-115 - Technical Questions Stay Off The User's Cards, And A Small Trial Settles A Plan-Shaping Unknown",
         "heading_level": 3,
-        "heading_line": 5449,
-        "line": 5451,
+        "heading_line": 5477,
+        "line": 5479,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293481,8 +293491,8 @@
       "source_location": {
         "heading": "PWIZ-116 - Exploratory Output Never Becomes An Accepted Requirement By Itself",
         "heading_level": 3,
-        "heading_line": 5521,
-        "line": 5523,
+        "heading_line": 5549,
+        "line": 5551,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293498,8 +293508,8 @@
       "source_location": {
         "heading": "PWIZ-117 - Screen Checks Wait For The Capability Probe, And Unreachable Stays Unreachable",
         "heading_level": 3,
-        "heading_line": 5571,
-        "line": 5573,
+        "heading_line": 5600,
+        "line": 5602,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293515,8 +293525,8 @@
       "source_location": {
         "heading": "PWIZ-118 - Feature Folders And Walls, Only Where The Layout Applies",
         "heading_level": 3,
-        "heading_line": 5659,
-        "line": 5661,
+        "heading_line": 5690,
+        "line": 5692,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293532,8 +293542,8 @@
       "source_location": {
         "heading": "PWIZ-119 - The Frozen Plan Lists Every Required Silencing Switch, And Every Builder Change Is Audited Against It",
         "heading_level": 3,
-        "heading_line": 5740,
-        "line": 5742,
+        "heading_line": 5773,
+        "line": 5775,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293549,8 +293559,8 @@
       "source_location": {
         "heading": "PWIZ-120 - Test Depth Follows The Risk Sort And The Item's Claim, Never A Default",
         "heading_level": 3,
-        "heading_line": 5813,
-        "line": 5815,
+        "heading_line": 5846,
+        "line": 5848,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293566,8 +293576,8 @@
       "source_location": {
         "heading": "PWIZ-121 - No Comments And No Unasked Documents By Default, And Plans Kept In Puppet Master Storage",
         "heading_level": 3,
-        "heading_line": 5890,
-        "line": 5892,
+        "heading_line": 5925,
+        "line": 5927,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293583,8 +293593,8 @@
       "source_location": {
         "heading": "PWIZ-122 - Heavy Practices Stay Off By Default",
         "heading_level": 3,
-        "heading_line": 5987,
-        "line": 5989,
+        "heading_line": 6022,
+        "line": 6024,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293600,8 +293610,8 @@
       "source_location": {
         "heading": "PWIZ-123 - The Plan Says How The Project Will Be Checked, In Six Testing Stages",
         "heading_level": 3,
-        "heading_line": 6032,
-        "line": 6034,
+        "heading_line": 6067,
+        "line": 6069,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293617,8 +293627,8 @@
       "source_location": {
         "heading": "PWIZ-124 - One Check Per Item, Accepted Before The Build: Fail First, Build, Pass, Then The Second Look",
         "heading_level": 3,
-        "heading_line": 6103,
-        "line": 6105,
+        "heading_line": 6138,
+        "line": 6140,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293634,8 +293644,8 @@
       "source_location": {
         "heading": "PWIZ-125 - Someone Else Replays The Journey Before The Feature Is Done",
         "heading_level": 3,
-        "heading_line": 6211,
-        "line": 6213,
+        "heading_line": 6248,
+        "line": 6250,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293651,8 +293661,8 @@
       "source_location": {
         "heading": "PWIZ-126 - A Blocking Finding Carries Its Evidence",
         "heading_level": 3,
-        "heading_line": 6265,
-        "line": 6267,
+        "heading_line": 6302,
+        "line": 6304,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293668,8 +293678,8 @@
       "source_location": {
         "heading": "PWIZ-127 - A Repeated Mistake Climbs To A Stronger Guard",
         "heading_level": 3,
-        "heading_line": 6323,
-        "line": 6325,
+        "heading_line": 6360,
+        "line": 6362,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293685,8 +293695,8 @@
       "source_location": {
         "heading": "PWIZ-128 - Honest Results",
         "heading_level": 3,
-        "heading_line": 6370,
-        "line": 6372,
+        "heading_line": 6407,
+        "line": 6409,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293702,8 +293712,8 @@
       "source_location": {
         "heading": "PWIZ-129 - Review Limits And The Order Of A Feature Review",
         "heading_level": 3,
-        "heading_line": 6440,
-        "line": 6442,
+        "heading_line": 6477,
+        "line": 6479,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293719,8 +293729,8 @@
       "source_location": {
         "heading": "PWIZ-130 - Reuse Held By Two Checks: The Must-Call List And No Second Copy",
         "heading_level": 3,
-        "heading_line": 6639,
-        "line": 6641,
+        "heading_line": 6676,
+        "line": 6678,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293736,8 +293746,8 @@
       "source_location": {
         "heading": "PWIZ-131 - Nothing Asked For Is Dropped Without The User's Own Words",
         "heading_level": 3,
-        "heading_line": 6735,
-        "line": 6737,
+        "heading_line": 6776,
+        "line": 6778,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -293753,8 +293763,8 @@
       "source_location": {
         "heading": "PWIZ-132 - After Two Failed Rounds On One Kind Of Mistake, The Next Round Questions The Premise",
         "heading_level": 3,
-        "heading_line": 6794,
-        "line": 6796,
+        "heading_line": 6835,
+        "line": 6837,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -333054,9 +333064,9 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28326,
+    "depends_on_edge_count": 28328,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31648,
+    "edge_count": 31650,
     "node_count": 9711,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3322,

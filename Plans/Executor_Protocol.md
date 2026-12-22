@@ -6480,6 +6480,7 @@ owner_doc: Plans/Executor_Protocol.md
 canonical_text: >-
   Executor intake must validate WorkNode test_binding fields before dispatch: required capabilities, required harnesses, generated/reused tests, generated_test_ids, reused_test_ids, completion commands, browser/session requirements, emulator requirements, visual evidence requirements, flake policy, expected artifacts, and test_gap_policy. WorkNode completion cannot depend on human eyeballing. If automatic verification is unavailable, Executor blocks the WorkNode or requests test-harness work rather than marking it complete.
   Executor test intake preserves generated_test_ids, reused_test_ids, browser_session_required, visual_evidence_required, browser/GUI/device sessions, and manual_only_acceptance_not_allowed before completion is accepted.
+  Intake runs request_carry_check (Plans/Plan_To_Node_Compilation.md#PNC-042) and refuses a request with a finding, and one whose check has no accepted check_acceptance_receipt for its present SHA-256 (Plans/Plan_To_Node_Compilation.md#PNC-043).
 gui_related: true
 gui_classification_reason: Browser/session requirements, emulator requirements, screenshots, and visual evidence are user-visible verification surfaces.
 depends_on: [EP-099, ATS-003, ATS-004]
@@ -6488,6 +6489,7 @@ acceptance_criteria:
   - Test binding is validated during Executor intake before runnable dispatch.
   - Manual-only acceptance is not sufficient for WorkNode completion.
   - Test gaps become blockers or harness work.
+  - A request that lacks a carried field, and one whose check changed after the acceptor's yes, are refused before dispatch. The mended request and the newly accepted check pass.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
@@ -6684,7 +6686,7 @@ plan_unit_id: EP-104
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: 'Downstream intake is Executor Structural Intake, Provisioning Preflight, and Executor Activation Decision so graph/request validation occurs before repository, worktree, safe-point, test-harness, model, permissions, and credential provisioning. Activation requires all required active-scope WorkNodeRequests to be accepted together; optional work must be explicitly excluded or deferred before activation, and a mixed result cannot silently start a partial build. Plan Compile and Executor provisioning must compare live repository and environment state against the approved snapshot and route stale facts through bounded re-analysis or recompile rather than executing against invalid assumptions. Provisioning Preflight confirms that selected test capabilities, installations, services, browsers, devices, simulators, credentials, and commands remain current and runnable immediately before WorkNode execution.'
+canonical_text: 'Downstream intake is Executor Structural Intake, Provisioning Preflight, and Executor Activation Decision so graph/request validation occurs before repository, worktree, safe-point, test-harness, model, permissions, and credential provisioning. Activation requires all required active-scope WorkNodeRequests to be accepted together; optional work must be explicitly excluded or deferred before activation, and a mixed result cannot silently start a partial build. Plan Compile and Executor provisioning must compare live repository and environment state against the approved snapshot and route stale facts through bounded re-analysis or recompile rather than executing against invalid assumptions. Provisioning Preflight confirms that selected test capabilities, installations, services, browsers, devices, simulators, credentials, and commands remain current and runnable immediately before WorkNode execution. It keeps the source of a check out of the workspace of the builder whose open items the check proves (Plans/Plan_To_Node_Compilation.md#PNC-044).'
 gui_related: false
 gui_classification_reason: Backend, planning, contract, governance, or workflow behavior rather than visual presentation.
 depends_on: []
@@ -13362,13 +13364,16 @@ canonical_text: >-
   acceptance-item identity. For each runnable item, write the
   requirement-derived check through the real surface and have it accepted under PWIZ-124 before building the
   change. A builder never edits, replaces or weakens an accepted check alone; such a change goes back through that
-  acceptance. For behaviour that
+  acceptance. The Executor runs the check for the builder from outside its workspace and returns the item, what was
+  done, what was expected and what was seen (Plans/Plan_To_Node_Compilation.md#PNC-044). For behaviour that
   changes, run it on the unpatched build and show it failing for the reason the requirement names, subject to
   the first-driver case below. For a surface that needs a first driver unit under PWIZ-117, accept that unit's own
   checks before building it and prove the driver inside it. When there is no prior build, record its absence and
   run the accepted driver-proof checks for the first time on the first build under ATS-402. For those driver-proof
   items only, the recorded absence and that proof replace the prior-build runs and receipts. Every other check
-  that uses the driver, including a journey, is accepted after that proof. Show the driver reaching the intended
+  that uses the driver, including a journey, is accepted after that proof:
+  Plans/Plan_To_Node_Compilation.md#PNC-043 puts the acceptor's yes before any unit is built and the check's first run
+  after the proof. Show the driver reaching the intended
   target before counting a dependent check's failure as missing behaviour. For behaviour that must stay the same,
   show the check passing on the unpatched build and failing on a copy broken on purpose.
 
@@ -13423,7 +13428,7 @@ negative_constraints:
 owner_hints: ["Plans/Executor_Protocol.md", "Plans/Automated_Testing_System.md", "Plans/Plan_To_Node_Compilation.md", "Plans/Planning_Wizard.md"]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Executor_Protocol.md#EP-100, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Automated_Testing_System.md#ATS-003, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Progression_Gates.md#PG-062
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Executor_Protocol.md#EP-100, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Automated_Testing_System.md#ATS-003, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-044
 
 ### EP-3103 - Feature folders, walls and file rules during the build
 

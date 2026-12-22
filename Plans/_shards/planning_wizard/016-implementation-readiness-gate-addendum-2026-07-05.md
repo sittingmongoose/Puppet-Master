@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L1604-L1676
+Source lines: L1605-L1682
 
-Source SHA256: `f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d`
+Source SHA256: `bc658c6baaabddf2a3341985664575d4fb7ea7e8d1ad1e1712a15089ead23175`
 
 ---
 
@@ -32,6 +32,10 @@ canonical_text: >-
   projection, testing evidence, cancellation/restart, and negative-case rejection. PNC-019 bootstrap authority for
   the compiler/harness/certifier path is not ordinary Approve And Build enablement and must remain disabled for
   product work unless the buildability gate passes.
+
+  That report is about Puppet Master's own plans. It decides whether a build of Puppet Master may offer Approve And
+  Build at all. In a build that may, the plan of a user's project is buildable when PWIZ-012 calls it compile-ready,
+  and the final review lists that project's own open conditions as the disabled reasons.
 gui_related: true
 gui_classification_reason: Defines final-review button enablement and disabled reason behavior in the Planning Wizard GUI.
 depends_on: [PWIZ-010, PWIZ-012, PWIZ-014, PNC-019, PNC-022]
@@ -43,6 +47,7 @@ acceptance_criteria:
   - The production final-review control projects availability and disabled reason through the wiring matrix and cannot emit PlanApproved while buildability_gate_passed is false.
   - PNC-019 appears as a hard disabled reason while node readiness remains blocked_runtime_certification_incomplete.
   - PNC-019 bootstrap authority does not enable ordinary product Approve And Build or suppress open blocker-family disabled reasons.
+  - With buildability_gate_passed true, a user's project is held back only by its own open PWIZ-012 conditions, and the disabled reason names them. No report about Puppet Master's plans is written or read for that project.
   - Closed or accepted_risk readiness-blocker rows may remain as historical evidence without keeping Approve And Build disabled.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks are created by this gate.
 validation_surfaces:

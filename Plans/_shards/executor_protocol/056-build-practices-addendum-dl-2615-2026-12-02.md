@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L13338-L13547
+Source lines: L13340-L13552
 
-Source SHA256: `71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1`
+Source SHA256: `0bbefd906d1ea78dd95d546f3e8dbe50399985530b9896be0a822d4919a277ac`
 
 ---
 
@@ -35,13 +35,16 @@ canonical_text: >-
   acceptance-item identity. For each runnable item, write the
   requirement-derived check through the real surface and have it accepted under PWIZ-124 before building the
   change. A builder never edits, replaces or weakens an accepted check alone; such a change goes back through that
-  acceptance. For behaviour that
+  acceptance. The Executor runs the check for the builder from outside its workspace and returns the item, what was
+  done, what was expected and what was seen (Plans/Plan_To_Node_Compilation.md#PNC-044). For behaviour that
   changes, run it on the unpatched build and show it failing for the reason the requirement names, subject to
   the first-driver case below. For a surface that needs a first driver unit under PWIZ-117, accept that unit's own
   checks before building it and prove the driver inside it. When there is no prior build, record its absence and
   run the accepted driver-proof checks for the first time on the first build under ATS-402. For those driver-proof
   items only, the recorded absence and that proof replace the prior-build runs and receipts. Every other check
-  that uses the driver, including a journey, is accepted after that proof. Show the driver reaching the intended
+  that uses the driver, including a journey, is accepted after that proof:
+  Plans/Plan_To_Node_Compilation.md#PNC-043 puts the acceptor's yes before any unit is built and the check's first run
+  after the proof. Show the driver reaching the intended
   target before counting a dependent check's failure as missing behaviour. For behaviour that must stay the same,
   show the check passing on the unpatched build and failing on a copy broken on purpose.
 
@@ -96,7 +99,7 @@ negative_constraints:
 owner_hints: ["Plans/Executor_Protocol.md", "Plans/Automated_Testing_System.md", "Plans/Plan_To_Node_Compilation.md", "Plans/Planning_Wizard.md"]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Executor_Protocol.md#EP-100, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Automated_Testing_System.md#ATS-003, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Progression_Gates.md#PG-062
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Executor_Protocol.md#EP-100, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Automated_Testing_System.md#ATS-003, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-044
 
 ### EP-3103 - Feature folders, walls and file rules during the build
 

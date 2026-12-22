@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-09T20:17:00Z",
+  "generated_at_utc": "2026-12-22T09:52:22Z",
   "index_path": "Plans/_shards/prd_builder/00-index.md",
-  "index_sha256": "b58f99e0b2140d31858ba0a0c03fc5dec36893730bc2d627a57305ee95cbb7f4",
+  "index_sha256": "5c02569feac8d108b5ceff7cec2241ad3d547ccfea267f39bf59b597571a40f3",
   "manifest_path": "Plans/_shards/prd_builder/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/prd_builder/001-preamble.md",
-      "sha256": "8626a49c2a7efa193df8ab8584d7811e5b6dbab78cbe139c868171c1205cdcc1",
+      "sha256": "872156f0c53cf4e2ffce8dc78e49efb841421d3adbe0a41747f10a5ab8cb1ae8",
       "shard_id": "001",
       "source_line_end": 5,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/prd_builder/002-0.-scope.md",
-      "sha256": "0f69c50905e2c423c6e41d312a3d715537aa49d16721bc3f79fe25f31aca661c",
+      "sha256": "50a54e79aa16ce9a3b30a844fda1ed3fb425bca48f6f4931fc3942d35666bdbd",
       "shard_id": "002",
       "source_line_end": 9,
       "source_line_start": 7,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Ownership And Consumers",
       "path": "Plans/_shards/prd_builder/003-1.-ownership-and-consumers.md",
-      "sha256": "bd5a2e2afc77d1f1a36080550e6fba567330961774978f93ecb743a26a0deb3c",
+      "sha256": "953b9468a99d0bfb0532f4b406365e11080d8b38c257bc7b68b166c08943a583",
       "shard_id": "003",
       "source_line_end": 20,
       "source_line_start": 12,
@@ -35,142 +35,142 @@
     {
       "heading": "2. Canonical PlanUnits",
       "path": "Plans/_shards/prd_builder/004-2.-canonical-planunits.md",
-      "sha256": "54094fa14671b0479889f686e1a0701b47081b8417af5b39a8626b1bfb75fdb7",
+      "sha256": "1876ddb8b11e9773a530f259584db339e08c31aa3d830cbc3320ea4650487f00",
       "shard_id": "004",
-      "source_line_end": 765,
+      "source_line_end": 773,
       "source_line_start": 23,
       "split_rule": "heading-##"
     },
     {
       "heading": "Assistant redesign: BSD, Wonderer and Grill Me in the PRD Builder start flow (2026-09-03)",
       "path": "Plans/_shards/prd_builder/005-assistant-redesign-bsd-wonderer-and-grill-me-in-the-prd-builder-.md",
-      "sha256": "3d800374e0700c2ee23fe59aedb4927d2d634c8c11ce6948116e8de12a2e7d50",
+      "sha256": "af2422ca9e20251422f2e83377b726d1c592cf165b7a0d81378fcc94cf50950b",
       "shard_id": "005",
-      "source_line_end": 854,
-      "source_line_start": 771,
+      "source_line_end": 862,
+      "source_line_start": 779,
       "split_rule": "heading-##"
     },
     {
       "heading": "3. Contracts, Schemas, Events, Or Data Shapes",
       "path": "Plans/_shards/prd_builder/006-3.-contracts-schemas-events-or-data-shapes.md",
-      "sha256": "a74df2b2f65adb3a55ff234ffdffbbf6f999b7d740a56785f477586d599a5c87",
+      "sha256": "90fe7d922dc2a0ddcdf562300f2471e775bdb7bc5f8fe5ef3e5a756516ba8725",
       "shard_id": "006",
-      "source_line_end": 1234,
-      "source_line_start": 856,
+      "source_line_end": 1242,
+      "source_line_start": 864,
       "split_rule": "heading-##"
     },
     {
       "heading": "4. Integration Surfaces",
       "path": "Plans/_shards/prd_builder/007-4.-integration-surfaces.md",
-      "sha256": "64ff4ae38bf2c9a86f99906f8818bc0a91c967b5452f0ddecc56abcbd403fd42",
+      "sha256": "b7b194ed730cb524da65b841e5949bbd7126c02b81a2ea9c1fc71bc10d3564e4",
       "shard_id": "007",
-      "source_line_end": 1238,
-      "source_line_start": 1236,
+      "source_line_end": 1246,
+      "source_line_start": 1244,
       "split_rule": "heading-##"
     },
     {
       "heading": "5. Validation And Acceptance",
       "path": "Plans/_shards/prd_builder/008-5.-validation-and-acceptance.md",
-      "sha256": "e372c240b0acafc7a51ee95f04abbb49206ecd30739741f90d4dda3b2bd14ed0",
+      "sha256": "7625f8a9eb83f67c45337d508a0c5d519bd143b8be9c2f8edb1652f70a6fa315",
       "shard_id": "008",
-      "source_line_end": 1243,
-      "source_line_start": 1241,
+      "source_line_end": 1251,
+      "source_line_start": 1249,
       "split_rule": "heading-##"
     },
     {
       "heading": "6. Plan-To-Node Readiness",
       "path": "Plans/_shards/prd_builder/009-6.-plan-to-node-readiness.md",
-      "sha256": "70856db7f95148ee8875af5185271af9871376adefa1fed6dd0778bc1c3734f9",
+      "sha256": "6e79545615270eb7eb3b2d5601cd16d7acc68dc5bfb7adcda59257c591f1ffd4",
       "shard_id": "009",
-      "source_line_end": 1248,
-      "source_line_start": 1246,
+      "source_line_end": 1256,
+      "source_line_start": 1254,
       "split_rule": "heading-##"
     },
     {
       "heading": "7. Deferred, Retired, Compatibility, And Non-Goals",
       "path": "Plans/_shards/prd_builder/010-7.-deferred-retired-compatibility-and-non-goals.md",
-      "sha256": "b7a68a8b03175c706edc4b9fc63e11143ca7594b6058c8678794aa366b113117",
+      "sha256": "afe040be8c2d2d637937f8c8ab9fecf9779b7ede009aacfc66b9e0f2f72eaa10",
       "shard_id": "010",
-      "source_line_end": 1253,
-      "source_line_start": 1251,
+      "source_line_end": 1261,
+      "source_line_start": 1259,
       "split_rule": "heading-##"
     },
     {
       "heading": "8. Source Lineage And Governance",
       "path": "Plans/_shards/prd_builder/011-8.-source-lineage-and-governance.md",
-      "sha256": "a59321e3a5ef1f2a351aac767425b16e9d88a9f1255199ae2f0a294dbee9d675",
+      "sha256": "b0893d541b61a43d08ca846d64f71137e95b43b56ba8b9c5009c12ee1b4ea14d",
       "shard_id": "011",
-      "source_line_end": 1258,
-      "source_line_start": 1256,
+      "source_line_end": 1266,
+      "source_line_start": 1264,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/prd_builder/012-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "666f20823aedee352f29769f0a344d55b6326a029fb187636c0abdb58fe3766c",
+      "sha256": "3ea0dadc62dfe79d54d9afb9bb2b3f51bdc38b2b78574f615a98486b29cc5f1e",
       "shard_id": "012",
-      "source_line_end": 1305,
-      "source_line_start": 1260,
+      "source_line_end": 1313,
+      "source_line_start": 1268,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/prd_builder/013-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "c8463658db6b2c47afc1ee614ef55b9ce248de16cb761755e21afefc66ee3d04",
+      "sha256": "63f9f898ab6c665839a3d46ec3a582337fb7e097731443fc40cbdf08800a8525",
       "shard_id": "013",
-      "source_line_end": 1453,
-      "source_line_start": 1308,
+      "source_line_end": 1461,
+      "source_line_start": 1316,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Residual PRD Builder Contract Cleanup Addendum - 2026-07-07",
       "path": "Plans/_shards/prd_builder/014-fable-residual-prd-builder-contract-cleanup-addendum-2026-07-07.md",
-      "sha256": "5c34cc9f4965c4bd28a972460aea534e587b9ab19e176630e94784512fb374bc",
+      "sha256": "df363ded36842aa1f78e38ad0211c813bd7384601594d3ebb737df638bf11691",
       "shard_id": "014",
-      "source_line_end": 1605,
-      "source_line_start": 1455,
+      "source_line_end": 1620,
+      "source_line_start": 1463,
       "split_rule": "heading-##"
     },
     {
       "heading": "Notebook Research Assistance Addendum (2026-09-05)",
       "path": "Plans/_shards/prd_builder/015-notebook-research-assistance-addendum-2026-09-05.md",
-      "sha256": "6409f6a69529fdaab16e7d7f2a45200712679e8c1f4bb628909ad777df2cd593",
+      "sha256": "fd9e6a93aad96718cc803aaf658dd5986d8ecbf5b0fb249228e8d8c792dd047f",
       "shard_id": "015",
-      "source_line_end": 1640,
-      "source_line_start": 1607,
+      "source_line_end": 1655,
+      "source_line_start": 1622,
       "split_rule": "heading-##"
     },
     {
       "heading": "PERF-001 Named Plan consumer repair (2026-09-27)",
       "path": "Plans/_shards/prd_builder/016-perf-001-named-plan-consumer-repair-2026-09-27.md",
-      "sha256": "b8455ff2b77b903221595bf90ebbd57b948353f8a3be08715e073f399056c278",
+      "sha256": "1b55ec16fc7ee6cb78cb978015625f426bf25e8ef95957e96f659c02e9b1a2a1",
       "shard_id": "016",
-      "source_line_end": 1723,
-      "source_line_start": 1642,
+      "source_line_end": 1738,
+      "source_line_start": 1657,
       "split_rule": "heading-##"
     },
     {
       "heading": "Command payload definitions (DL-333, 2026-11-05)",
       "path": "Plans/_shards/prd_builder/017-command-payload-definitions-dl-333-2026-11-05.md",
-      "sha256": "38011df7c6625158e57cd2ea5f86b490772cb9bdbaa2f8fef012625b6785cdbc",
+      "sha256": "30f57d8f64aa89abe9ebed1352afecaf1864ec6043ba209d61626dd358670d44",
       "shard_id": "017",
-      "source_line_end": 2204,
-      "source_line_start": 1725,
+      "source_line_end": 2219,
+      "source_line_start": 1740,
       "split_rule": "heading-##"
     },
     {
       "heading": "Build practices addendum (DL-2615, 2026-12-02)",
       "path": "Plans/_shards/prd_builder/018-build-practices-addendum-dl-2615-2026-12-02.md",
-      "sha256": "3d3d310d0d068885d9ba9b8d675fe8a85ec92210d4c05e16e874ef5e64d6b4c8",
+      "sha256": "b13d574977bab4c311de032d7f4f8fdecda2d173a018393d327c2f1267e8bfff",
       "shard_id": "018",
-      "source_line_end": 2259,
-      "source_line_start": 2206,
+      "source_line_end": 2275,
+      "source_line_start": 2221,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 2259,
+    "line_count": 2275,
     "path": "Plans/PRD_Builder.md",
-    "sha256": "4ebcf869d25f420eeeb81244c52f567b4db209af8473c0b2864b197e0e423981"
+    "sha256": "d3df323e3288210732b9f6ead76e3d43b1f5cceb0ed738c4d505e9196e80aeea"
   }
 }

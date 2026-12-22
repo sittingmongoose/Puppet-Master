@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L5308-L6434
+Source lines: L5326-L6471
 
-Source SHA256: `f505d4c77601e44048c69a4f723056170f9ce0d06fa772a717813b271df15c6d`
+Source SHA256: `bc658c6baaabddf2a3341985664575d4fb7ea7e8d1ad1e1712a15089ead23175`
 
 ---
 
@@ -24,6 +24,13 @@ canonical_text: >-
   imported document or handoff seed unchanged, with its source identity and SHA-256. Planning records point to that
   preserved text. The same text supplied by chat and by import has the same preserved text and hash. Only the source
   identity differs.
+
+  Each sentence of the user's words has a number and one account: the requirements it ended in, the term it defines, or
+  why it binds nothing. A program numbers the sentences; a list item or a table row counts as one. This covers
+  everything the user says until Approve And Build, in a request, an answer, a correction or beside an approval. Words
+  said after the PRD is approved enter the plan as a planning answer or an amendment under PWIZ-005. The program lists
+  each sentence without an account, and such a sentence keeps the plan from Approve And Build. Plan review shows the
+  user the sentences that bind nothing, each with its reason.
 
   The plan opens with the user's words. Just below them, one or two plain lines state what the PlanningRun takes the
   goal to be and how the user will know it is done. These lines are visible from the plan's first topic onward. They
@@ -61,6 +68,7 @@ depends_on: [DL-2615, PWIZ-001, PWIZ-004, PWIZ-005, PWIZ-006, PWIZ-110, PWIZ-111
 unblocks: [PWIZ-114, PWIZ-117, PWIZ-120, PWIZ-124]
 acceptance_criteria:
   - "Each request message, imported document and handoff seed is stored unchanged with its source identity and SHA-256, and the same text given by chat and by import has equal preserved text and hash, differing only in source identity."
+  - "A wish said in the chat, in an answer or beside an approval has one account: the requirements it ended in, the term it defines, or the reason why it binds nothing, which plan review shows. A program lists a sentence without an account, and the plan does not reach Approve And Build with one."
   - "The plan opens with the user's words followed by one or two lines restating the goal and how the user will know it is done; the lines ask nothing, and a user correction to them is recorded as a planning answer."
   - "Every acceptance item in a plan the Planning Wizard writes has an id and its Action, Result and Second look parts; a missing part is a PWIZ-110 finding that the planning agent repairs, reaching the user only when the expected result is a product-policy choice, and a missing Still works line is a non-blocking note."
   - "A bug item's Action is the report's steps and its Result names the symptom shown on the unfixed build; an item with no user-visible behaviour says so and names the behaviour that must stay the same."
@@ -109,8 +117,8 @@ canonical_text: >-
   and requirement it names exists in the plan.
 
   The journey's check is accepted with the feature's other checks before any unit it crosses is built. When the
-  surface needs a driver unit under PWIZ-117, that unit comes first and proves the driver, and the journey is accepted
-  after it. The journey follows PWIZ-124's sequence for its kind. A journey through new behaviour fails on the
+  surface needs a driver unit under PWIZ-117, that unit comes first and proves the driver. It holds only the driver's
+  items, so no journey crosses it, and the journey's acceptance is complete after it (Plans/Plan_To_Node_Compilation.md#PNC-043). The journey follows PWIZ-124's sequence for its kind. A journey through new behaviour fails on the
   unchanged build. A journey through behaviour that must stay the same, as when existing work is split into units for
   a refactor, passes on the unchanged build and fails on a copy broken on purpose. While the journey crosses more than
   one compiled unit, it counts for the feature only on a run against the build that joins all of the units it crosses,
@@ -119,8 +127,10 @@ canonical_text: >-
   feature that the plan put in one unit across more than one compiled unit, that feature needs a journey under this
   rule, written and accepted before those units are built. If compilation merges a feature's units into one compiled
   unit, its journey stays an accepted check of that unit, with its assertions unchanged, and is part of that unit's
-  completion like any other check of it; it needs no separate replay under PWIZ-125. Plans/Plan_To_Node_Compilation.md
-  owns adding that journey and how every journey is bound to compiled units of work.
+  completion like any other check of it; it needs no separate replay under PWIZ-125. The session that
+  drafts the requests writes a journey the split makes necessary, only from steps the feature's accepted items already
+  hold, so the user is not asked again (Plans/Plan_To_Node_Compilation.md#PNC-015).
+  Plans/Plan_To_Node_Compilation.md owns how every journey is bound to compiled units of work.
 gui_related: false
 gui_classification_reason: The journey is one more acceptance item in the existing plan preview and plan review.
 depends_on: [DL-2615, PWIZ-007, PWIZ-011, PWIZ-110, PWIZ-113]
@@ -147,7 +157,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilation.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-125
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-125, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043
 
 ### PWIZ-115 - Technical Questions Stay Off The User's Cards, And A Small Trial Settles A Plan-Shaping Unknown
 
@@ -231,7 +241,8 @@ owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
   The output of an exploratory pass is planning evidence. It cannot by itself become an accepted requirement. This
   includes Wonderer's leads, Grill Me's widened questions, Back Seat Driver's advisory notes, excerpts from research
-  and scouts, and anything a trial under PWIZ-115 notices beyond the question it answered.
+  and scouts, and anything a trial under PWIZ-115 notices beyond the question it answered. SCA-001 to SCA-025 own when
+  Scout starts, what it may read and what it returns.
 
   A requirement, acceptance item or scope item can enter the plan only from a source named by PWIZ-012. The allowed
   sources are the Approved PRD Pack, a user planning answer, an accepted Planning Amendment, a repository fact, a
@@ -297,7 +308,8 @@ canonical_text: >-
 
   Not yet available. The project has no build or no driver for the surface yet, as in a new product, or the only way
   to prove its existing driver would change the user's project. The feature's first unit of work makes the driver, or
-  proves the existing one, and has its own acceptance items. The driver must start the exact build on a throwaway
+  proves the existing one, and has its own acceptance items. It holds nothing else. In a new product it also makes the
+  smallest build the driver can start, which shows nothing the user asked for, so no journey crosses it. The driver must start the exact build on a throwaway
   profile with its own port and data. It must refuse a wrong build, instance or account and say which is wrong. It
   must perform one real user action. It offers the operations the project needs, such as doing an action, capturing
   what is seen and reading state, and it reuses the project's own tools, adding only what is missing. It keeps what
@@ -305,8 +317,9 @@ canonical_text: >-
   prove the driver once, end to end: a fresh session given only one map entry does that flow through the driver; the
   evidence is still there after cleanup; a deliberately wrong target is refused; and, where the project can run two
   copies at once, two runs share no port, profile or data, and tearing one down leaves the other able to finish its
-  action. Every other check on that surface depends on this unit and is accepted only after this unit has proved the
-  driver.
+  action. Every other check on that surface depends on this unit and counts as accepted only after this unit has proved
+  the driver. Plans/Plan_To_Node_Compilation.md#PNC-043 says which part of that acceptance comes before any unit is
+  built.
 
   Unreachable. The plan records the reason, such as a missing simulator, display or configured back end, or a required
   tool the user declined to install, under Plans/Automated_Testing_System.md#ATS-007. The plan records each acceptance
@@ -357,7 +370,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-002, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-002, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043
 
 ### PWIZ-118 - Feature Folders And Walls, Only Where The Layout Applies
 
@@ -368,7 +381,9 @@ status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
   The layout applies only to a product with more than one feature and a part that must stay fast, such as a screen
-  that draws or a worker that must answer quickly. The layout does not apply to a handful of scripts or a simple
+  that draws or a worker that must answer quickly. A part must stay fast when the user's words or an acceptance item
+  promise it, or when it goes on drawing or answering while other work runs. A page that only shows content and sends
+  forms is no such part. The layout does not apply to a handful of scripts or a simple
   command-line tool. In those cases the plan records why it does not apply and plans no feature folders or walls. The
   planning run determines whether the layout applies from the project-context snapshot in PWIZ-008 and the plan's
   requirements. If the evidence cannot tell whether a named part must stay fast, the planning run asks only that plain
@@ -528,7 +543,9 @@ canonical_text: >-
   A requirement that adds or changes a parser, or changes in any way the data the product saves or exchanges, gets
   property-based and fuzz checks with generated inputs. Such a change includes, for example, a new format, changed
   saved values, as in a migration, a change to how values are translated on the way in or out, and a change to which
-  records an existing surface returns or accepts, such as a date filter whose end date becomes exclusive. An item that
+  records an existing surface returns or accepts, such as a date filter whose end date becomes exclusive. The generated
+  inputs run inside the item's one check, after its Action, from a recorded start value and within PWIZ-111's budget.
+  The session that accepts checks refuses a check that needs them and has none. An item that
   promises a restyle or move "looks the same" gets an exact picture match. Freeze the viewport, theme, data, scale and
   fonts, and check the real consumers of the changed styles too.
 
@@ -836,12 +853,14 @@ canonical_text: >-
   the behaviour is wrong. Having no check is better than having one that cannot fail. The plan gives these rules with
   the acceptance items, so whoever writes a check writes it to pass them. Each check is accepted before the unit it
   proves is built. This includes the driver unit's own checks under PWIZ-117, which prove the driver inside that unit.
-  On a surface that needs a driver unit, the checks of other units that use the driver, including a journey, are
-  accepted after the driver unit has proved it. The recording recipe for screen work and any journey checks are
+  On a surface that needs a driver unit, the acceptance of the other units' checks that use the driver, including a
+  journey, is complete after the driver unit has proved it. The recording recipe for screen work and any journey checks are
   accepted with the other checks. Before the build, the same session also approves or refuses each silencing switch
   the plan lists, under PWIZ-119. Once a check is accepted, a builder cannot edit, replace or weaken it alone. A
   replacement, or any change that alters what an accepted check proves, including a change to a harness or helper it
-  runs through, goes through the same acceptance.
+  runs through, goes through the same acceptance. Plans/Plan_To_Node_Compilation.md#PNC-043 says who writes the checks,
+  when each part of the acceptance happens and how a refusal travels back. Plans/Plan_To_Node_Compilation.md#PNC-044 says what a
+  builder sees of a check: what it looks for and how it ended, never its source.
 
   Use the real surface for the product. For a screen, use its real controls. For a back end, use its public API. Where
   the item promises saved state, cause that state through the product's real surface, such as a write through the API
@@ -909,7 +928,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md, Plans/Test_Capture_and_Motion_Evidence.md, Plans/Executor_Protocol.md, Plans/Progression_Gates.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-114, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-114, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-044
 
 ### PWIZ-125 - Someone Else Replays The Journey Before The Feature Is Done
 
