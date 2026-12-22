@@ -155,14 +155,21 @@ def _inventory_doc() -> dict:
 def _pending_rows(inventory: dict, existing: set[str], need) -> list[dict]:
     if not PENDING_INVENTORY.is_file():
         return []
-    active = {r['id'] for r in inventory['settings']}
-    unavailable = existing | active | set(inventory.get('retired_input_ids', []))
+    active = {r['id']: r for r in inventory['settings']}
+    retired = existing | set(inventory.get('retired_input_ids', []))
     pending = json.loads(PENDING_INVENTORY.read_text(encoding='utf-8'))['rows']
+    seen: set[str] = set()
+    admitted: list[dict] = []
     for row in pending:
         rid = row['id']
-        need(rid not in unavailable, f'O55 placement: pending row {rid} is duplicate, already in the inventory, or retired')
-        unavailable.add(rid)
-    return pending
+        need(rid not in seen, f'O55 placement: pending row {rid} is duplicated in the pending rows')
+        seen.add(rid)
+        if rid in active:
+            need(active[rid] == row, f'O55 placement: pending row {rid} is already in the inventory with different content')
+            continue
+        need(rid not in retired, f'O55 placement: pending row {rid} is duplicate, already in the inventory, or retired')
+        admitted.append(row)
+    return admitted
 
 
 def canon_retired(ids, inventory_doc: dict) -> list[str]:
