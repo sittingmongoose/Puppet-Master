@@ -6,7 +6,7 @@ import os
 import stat
 import subprocess
 import time
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from itertools import chain
 from pathlib import Path, PurePosixPath
@@ -19,6 +19,7 @@ LOOSE_OBJECT_NAME_LENGTH = 38
 RAW_CAPTURE_LINK = "tests/agent_packet_restrictions"
 CAPTURE_WALK_THREADS = 16
 LANDING_BASE_ENV = "PM_LANDING_CHECK_BASE"
+PERSONAL_GIT_FILES = {"core.excludesFile": "ignore", "core.attributesFile": "attributes"}
 
 
 def stat_identity(info: os.stat_result) -> tuple[int, ...]:
@@ -134,49 +135,71 @@ class Entry(NamedTuple):
     target: os.stat_result | None
 
 
+def entry_at(path: str) -> Entry:
+    itself = path_status(path, follow_symlinks=False)
+    if itself is not None and stat.S_ISLNK(itself.st_mode):
+        return Entry(path, link=itself, target=path_status(path))
+    return Entry(path, link=None, target=itself)
+
+
 def folder_entries(folder: str) -> list[Entry]:
-    entries = []
-    for name in names_in(folder):
-        if name in NOT_AN_INPUT:
-            continue
-        path = os.path.join(folder, name)
-        itself = path_status(path, follow_symlinks=False)
-        if itself is not None and stat.S_ISLNK(itself.st_mode):
-            entries.append(Entry(path, link=itself, target=path_status(path)))
-        else:
-            entries.append(Entry(path, link=None, target=itself))
-    return entries
+    return [entry_at(os.path.join(folder, name)) for name in names_in(folder) if name not in NOT_AN_INPUT]
 
 
 def is_folder(status: os.stat_result | None) -> bool:
     return status is not None and stat.S_ISDIR(status.st_mode)
 
 
-def walked_files(starts: Iterable[Path], left_out: Path | None = None,
-                 each: Callable[..., Iterable[list[Entry]]] = map) -> Iterator[tuple[str, list[os.stat_result]]]:
-    walked: set[tuple[int, int]] = set()
-    reached = [(str(start), path_status(str(start))) for start in starts]
-    while reached:
+def own_statuses(entry: Entry) -> list[os.stat_result]:
+    return [status for status in (entry.link, entry.target) if status is not None and not is_folder(status)]
+
+
+def identity_of(entry: Entry) -> str:
+    return repr((is_folder(entry.target), [stat_identity(status) for status in own_statuses(entry)]))
+
+
+def too_new_to_trust(entry: Entry, now_ns: int) -> bool:
+    return not all(settled(status, now_ns) for status in own_statuses(entry))
+
+
+def walked(starts: Iterable[Path], left_out: Path | None = None,
+           each: Callable[..., Iterable[list[Entry]]] = map) -> Iterator[Entry]:
+    known: set[tuple[int, int]] = set()
+    found: Iterable[Entry] = [entry_at(str(start)) for start in starts]
+    while True:
         folders: dict[tuple[int, int], str] = {}
-        for path, status in reached:
-            if status is not None and (status.st_dev, status.st_ino) not in walked:
-                folders.setdefault((status.st_dev, status.st_ino), path)
-        walked.update(folders)
-        reached = []
-        for path, link, target in chain.from_iterable(each(folder_entries, folders.values())):
-            folder = is_folder(target)
-            yield path, [status for status in (link, None if folder else target) if status is not None]
-            if folder and not (link is not None and path == str(left_out)):
-                reached.append((path, target))
+        for entry in found:
+            yield entry
+            if is_folder(entry.target) and not (entry.link is not None and entry.path == str(left_out)):
+                identity = entry.target.st_dev, entry.target.st_ino
+                if identity not in known:
+                    folders.setdefault(identity, entry.path)
+        if not folders:
+            return
+        known.update(folders)
+        found = chain.from_iterable(each(folder_entries, folders.values()))
 
 
-def git_read(root: Path, *args: str) -> list[str] | None:
-    found = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=False)
-    return found.stdout.splitlines() if found.returncode == 0 else None
+class Reach(NamedTuple):
+    root: Path
+    snapshot: Path | None = None
+    base: str | None = None
+    command: tuple[str, ...] = ()
+    env: Mapping[str, str] | None = None
 
 
-def borrowed_stores(root: Path) -> list[str]:
-    said = git_read(root, "-c", "core.quotePath=false", "count-objects", "-v") or []
+def git_said(reach: Reach, *args: str) -> bytes | None:
+    asked = subprocess.run(["git", "-C", str(reach.root), *args], capture_output=True, check=False, env=reach.env)
+    return asked.stdout if asked.returncode == 0 else None
+
+
+def git_lines(reach: Reach, *args: str) -> list[str] | None:
+    said = git_said(reach, *args)
+    return None if said is None else os.fsdecode(said).splitlines()
+
+
+def borrowed_stores(reach: Reach) -> list[str]:
+    said = git_lines(reach, "-c", "core.quotePath=false", "count-objects", "-v") or []
     named = [line.removeprefix("alternate: ") for line in said if line.startswith("alternate: ")]
     return [ast.literal_eval(name) if name.startswith('"') else name for name in named]
 
@@ -189,57 +212,51 @@ def object_files(store: str) -> Iterator[str]:
                         if found.endswith(".idx") or len(found) == LOOSE_OBJECT_NAME_LENGTH)
 
 
-def user_git_files() -> list[str]:
-    settings = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-    return [os.path.expanduser("~/.gitconfig"), os.path.join(settings, "git/config"), os.path.join(settings, "git/ignore")]
+def personal_git_file(reach: Reach, setting: str, usual_name: str) -> list[str]:
+    named = git_lines(reach, "config", "--path", "--get", setting)
+    if named is not None:
+        return [os.path.join(reach.root, path) for path in named if path]
+    env = os.environ if reach.env is None else reach.env
+    settings = env.get("XDG_CONFIG_HOME") or ("HOME" in env and os.path.join(env["HOME"], ".config"))
+    return [os.path.join(settings, "git", usual_name)] if settings else []
 
 
-def git_files(root: Path) -> tuple[list[str], list[str]]:
-    found = git_read(root, "rev-parse", "--path-format=absolute", "--git-path", "objects", "--git-path", "index",
-                     "--git-path", "config", "--git-path", "info/exclude")
+def git_files(reach: Reach) -> tuple[list[str], list[str]]:
+    personal = [path for setting, usual_name in PERSONAL_GIT_FILES.items()
+                for path in personal_git_file(reach, setting, usual_name)]
+    watched = [*personal, *(git_lines(reach, "var", "GIT_ATTR_SYSTEM") or [])]
+    found = git_lines(reach, "rev-parse", "--path-format=absolute", "--git-path", "objects", "--git-path", "index",
+                      "--git-path", "info/exclude", "--git-path", "info/attributes")
     if found is None:
-        return user_git_files(), []
-    return [*found[1:], *user_git_files()], [found[0], *borrowed_stores(root)]
+        return watched, []
+    return [*found[1:], *watched], [found[0], *borrowed_stores(reach)]
 
 
-class Reach(NamedTuple):
-    root: Path
-    snapshot: Path | None = None
-    base: str | None = None
-    command: tuple[str, ...] = ()
+def git_settings(reach: Reach) -> bytes:
+    return repr(git_said(reach, "config", "--list", "--show-scope", "-z")).encode()
 
 
 def revisions(reach: Reach) -> dict[str, list[str] | None]:
-    return {name: git_read(reach.root, "rev-parse", "--quiet", "--verify", name) for name in ("HEAD", reach.base) if name}
+    return {name: git_lines(reach, "rev-parse", "--quiet", "--verify", name) for name in ("HEAD", reach.base) if name}
 
 
-def input_files(reach: Reach, of_git: list[str]) -> Iterator[tuple[str, list[os.stat_result]]]:
+def input_entries(reach: Reach, of_git: list[str]) -> Iterator[Entry]:
     named = [reach.root / argument for argument in reach.command]
     pinned = [] if reach.snapshot is None else [reach.snapshot]
-    yield from walked_files([reach.root, *pinned, *named], reach.root / RAW_CAPTURE_LINK)
-    for path in (*map(str, named), *of_git):
-        status = path_status(path)
-        yield path, [] if status is None else [status]
-
-
-def identities(statuses: list[os.stat_result]) -> str:
-    return repr([stat_identity(status) for status in statuses])
-
-
-def too_new_to_trust(statuses: list[os.stat_result], now_ns: int) -> bool:
-    return not all(settled(status, now_ns) for status in statuses)
+    yield from walked([reach.root, *pinned, *named], reach.root / RAW_CAPTURE_LINK)
+    yield from map(entry_at, of_git)
 
 
 def tree_inputs(reach: Reach) -> dict[str, Any]:
     now_ns = time.time_ns()
-    digest = hashlib.sha256()
+    digest = hashlib.sha256(git_settings(reach))
     contents: dict[str, str | None] = {}
-    of_git, stores = git_files(reach.root)
+    of_git, stores = git_files(reach)
     stored = sorted({path for store in stores for path in object_files(store)})
-    for path, statuses in input_files(reach, of_git):
-        digest.update(f"{path}\0{identities(statuses)}\n".encode("utf-8", "surrogateescape"))
-        if too_new_to_trust(statuses, now_ns):
-            contents[path] = content_sha256(path)
+    for entry in input_entries(reach, of_git):
+        digest.update(f"{entry.path}\0{identity_of(entry)}\n".encode("utf-8", "surrogateescape"))
+        if too_new_to_trust(entry, now_ns):
+            contents[entry.path] = content_sha256(entry.path)
     return {"files": digest.hexdigest(), "contents": contents, "objects": stored, "revisions": revisions(reach)}
 
 
@@ -249,29 +266,29 @@ def tree_unchanged(kept: dict[str, Any], reach: Reach) -> bool:
         content_sha256(path) == known for path, known in kept["contents"].items())
 
 
-def raw_captures(root: Path) -> Iterator[tuple[str, list[os.stat_result]]]:
+def raw_captures(root: Path) -> Iterator[Entry]:
     link = root / RAW_CAPTURE_LINK
     with ThreadPoolExecutor(CAPTURE_WALK_THREADS) as pool:
-        yield from walked_files([link] if link.is_symlink() else [], each=pool.map)
+        yield from walked([link] if link.is_symlink() else [], each=pool.map)
 
 
-def identity_digest(statuses: list[os.stat_result]) -> bytes:
-    return hashlib.blake2b(identities(statuses).encode(), digest_size=16).digest()
+def identity_digest(entry: Entry) -> bytes:
+    return hashlib.blake2b(identity_of(entry).encode(), digest_size=16).digest()
 
 
 def raw_capture_inputs(root: Path) -> dict[str, dict[str, Any]]:
     now_ns = time.time_ns()
     files: dict[str, bytes] = {}
     contents: dict[str, str | None] = {}
-    for path, statuses in raw_captures(root):
-        files[path] = identity_digest(statuses)
-        if too_new_to_trust(statuses, now_ns):
-            contents[path] = content_sha256(path)
+    for entry in raw_captures(root):
+        files[entry.path] = identity_digest(entry)
+        if too_new_to_trust(entry, now_ns):
+            contents[entry.path] = content_sha256(entry.path)
     return {"files": files, "contents": contents}
 
 
 def changed_raw_captures(before: dict[str, dict[str, Any]], root: Path) -> list[str]:
     unseen = dict(before["files"])
-    changed = {path for path, statuses in raw_captures(root) if unseen.pop(path, None) != identity_digest(statuses)}
+    changed = {entry.path for entry in raw_captures(root) if unseen.pop(entry.path, None) != identity_digest(entry)}
     rewritten = (path for path, known in before["contents"].items() if content_sha256(path) != known)
     return sorted(changed.union(unseen, rewritten))

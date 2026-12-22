@@ -189,7 +189,8 @@ for each occupied slot and for itself. `scripts/pm-validator-costs.json` holds t
 each validator. The peak is its reservation, and the validators that take longest start first. A
 validator without a measured peak reserves `--memory-headroom-gb` (2 GiB), and the next start waits
 `--start-settle-seconds` (10 s by default) after it so the reading includes that process. A validator
-that outgrows its reservation by more than a tenth says so on stderr. `validator_costs` in the
+that outgrows its reservation by more than a tenth says so on stderr. When a full disk keeps a slot from
+noting its reservation, stderr says so and the others count `--memory-headroom-gb` for it. `validator_costs` in the
 `--json` report holds each validator's time, processor time and peak memory in that run, the numbers
 to record there. The peak leaves out the memory of the program that started the validator, and counts a program
 the validator starts with at least the validator's own memory at that moment, so it is never too low. A held-back start reports to stderr once a minute. The subcheck timeout starts when the validator
@@ -208,11 +209,15 @@ In a comparison against the baseline, with any `--jobs`, one run of a validator 
 read are the same. Those files are the checked tree, the readiness snapshot, whatever the command line names
 outside the tree, and everything behind a link to a folder. File identity is device, inode, mode, size,
 modification time and change time, and the content hash for a file that changed within two seconds of the
-reading. HEAD, the revision behind `--base`, the index, git's settings and the list of stored git objects count
-as inputs, borrowed object stores included, because validators ask git for objects by id. Other branches do not
+reading. A link that leads nowhere differs from a link to an empty folder. HEAD, the revision behind `--base`,
+the index and the list of stored git objects count as inputs, borrowed object stores included, because
+validators ask git for objects by id. So do git's settings as git itself lists them in the validator's
+environment, personal, included and per-worktree settings among them, and the excludes and attributes files
+that they name. Other branches do not
 count: other worktrees move theirs all day. A commit, file or folder that arrives in the store while the check
 runs therefore starts the validators again that are used after it. So does any other difference, and a run that
-timed out, was killed or wrote no report. `reused_run` in `validator_costs` marks a copy that was served by
+timed out, was killed or wrote no report. A run that cannot be written down, for instance on a full temporary
+disk, still counts: stderr says `not kept`, and the next use runs again. `reused_run` in `validator_costs` marks a copy that was served by
 another copy's run. The pairing rule below still judges both copies by what they report.
 
 One link is not followed at every use, because too much is behind it: `tests/agent_packet_restrictions`, the
@@ -644,7 +649,9 @@ positions (line numbers, offsets, indexes) taken out. So:
 - **A row that says less is old.** The storage registry repairs landing of 2026-09-24 stopped on an
   `implementation_readiness_self_tests_failed` row that listed seven failing self-test checks on `main`
   and three on the branch. Those three are among the recorded seven. A row that lists one check more, or
-  counts one more, is new.
+  counts one more, is new. So is a row that lost a field: without it, nobody can say it is the same failure.
+  Two fields list faults by name and may name fewer: `stale_pins`, where a document without stale pins is no
+  longer listed, and the `checks` of a self-test, where a check that came out true is no fault.
 - **A summary row that lists only some of what it counts** cannot settle a failure it did not list. When
   the recorded count of a list (`row_count` of `rows`, `missing_count` of `missing_sample`) is higher than
   the list is long, and the difference covers the failures that are new to that list, the row is

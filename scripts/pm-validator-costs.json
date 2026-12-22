@@ -28,7 +28,7 @@
     "elapsed_seconds": 770.9
   },
   "validate-audit-status-index": {
-    "peak_memory_mb": 3190,
+    "peak_memory_mb": 4247,
     "elapsed_seconds": 3.0
   },
   "validate-auto-decisions": {

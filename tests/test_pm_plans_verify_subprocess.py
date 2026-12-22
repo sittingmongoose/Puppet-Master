@@ -23,6 +23,7 @@ assert SPEC is not None and SPEC.loader is not None
 pm_plans_verify = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(pm_plans_verify)
 pm_tree_reads = sys.modules["pm_tree_reads"]
+pm_shared_runs = sys.modules["pm_shared_runs"]
 RAW_CAPTURE_LINK = pm_tree_reads.RAW_CAPTURE_LINK
 
 
@@ -773,7 +774,7 @@ Path(sys.argv[sys.argv.index("--report") + 1]).write_text(json.dumps(report))
 """
 
 
-class OneRunServesEveryUseTests(unittest.TestCase):
+class SharedRunsOfOneTree(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
@@ -807,6 +808,12 @@ class OneRunServesEveryUseTests(unittest.TestCase):
     def started(self):
         return self.starts.read_text(encoding="utf-8").split()
 
+    def git(self, *args):
+        subprocess.run(["git", "-C", str(self.tree), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+                       check=True, capture_output=True, stdin=subprocess.DEVNULL)
+
+
+class OneRunServesEveryUseTests(SharedRunsOfOneTree):
     def test_two_uses_of_one_validator_start_it_once(self):
         first, second = self.use(), self.use()
         self.assertEqual(self.started(), ["lint-path-refs"])
@@ -837,6 +844,25 @@ class OneRunServesEveryUseTests(unittest.TestCase):
         self.assertEqual(first["failures"], [{"error": "seen", "text": "one"}])
         self.assertEqual(len(self.started()), 3)
 
+    def test_a_link_that_leads_nowhere_is_not_a_link_to_an_empty_folder(self):
+        folder = self.tree.parent / "elsewhere"
+        (self.tree / "Plans/linked").symlink_to(folder, target_is_directory=True)
+        self.use()
+        folder.mkdir()
+        self.use()
+        self.assertEqual(len(self.started()), 2)
+        self.assertTrue(self.use()["reused_run"])
+        folder.rmdir()
+        self.use()
+        self.assertEqual(len(self.started()), 3)
+
+    def test_a_link_to_an_empty_folder_that_stood_still_serves_every_use(self):
+        folder = self.tree.parent / "elsewhere"
+        folder.mkdir()
+        (self.tree / "Plans/linked").symlink_to(folder, target_is_directory=True)
+        self.use()
+        self.assertTrue(self.use()["reused_run"])
+
     def test_a_file_added_or_removed_between_two_uses_starts_it_again(self):
         self.use()
         added = self.tree / "Plans/added.txt"
@@ -845,10 +871,6 @@ class OneRunServesEveryUseTests(unittest.TestCase):
         added.unlink()
         self.use()
         self.assertEqual(len(self.started()), 3)
-
-    def git(self, *args):
-        subprocess.run(["git", "-C", str(self.tree), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
-                       check=True, capture_output=True, stdin=subprocess.DEVNULL)
 
     def commit(self, *args, at=None):
         dated = {} if at is None else {"GIT_COMMITTER_DATE": f"{at} +0000", "GIT_AUTHOR_DATE": f"{at} +0000"}
@@ -1226,7 +1248,7 @@ class RawCapturesBetweenTwoWalksTests(unittest.TestCase):
         before = pm_tree_reads.raw_capture_inputs(self.root)
         self.write("case-0/capture.json", "[]")
         capture = str(self.link / "case-0/capture.json")
-        before["files"][capture] = pm_tree_reads.identity_digest([os.stat(capture)])
+        before["files"][capture] = pm_tree_reads.identity_digest(pm_tree_reads.entry_at(capture))
         self.assertEqual(pm_tree_reads.changed_raw_captures(before, self.root), [capture])
 
     def test_a_link_among_the_captures_that_leads_elsewhere_is_named_with_what_is_behind_it(self):
@@ -1244,9 +1266,161 @@ class RawCapturesBetweenTwoWalksTests(unittest.TestCase):
 
         self.assertEqual(self.changed_by(lead_elsewhere), ["onward", "onward/far.json"])
 
+    def test_a_link_that_led_nowhere_and_now_to_an_empty_folder_is_named_once(self):
+        self.assertEqual(self.changed_by(lambda: None), [])
+        nowhere = self.captures.parent / "nowhere"
+        (self.captures / "onward").symlink_to(nowhere, target_is_directory=True)
+        self.assertEqual(self.changed_by(nowhere.mkdir), ["onward"])
+        self.assertEqual(self.changed_by(nowhere.rmdir), ["onward"])
+        self.assertEqual(self.changed_by(lambda: None), [])
+
     def test_without_the_link_there_is_nothing_to_compare(self):
         self.link.unlink()
         self.assertEqual(self.changed_by(lambda: self.write("case-0/capture.json", "[1]")), [])
+
+
+class PersonalGitSettingsBetweenTwoUsesTests(SharedRunsOfOneTree):
+    def setUp(self):
+        super().setUp()
+        self.git("init", "-q")
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "one")
+        self.home = self.tree.parent / "home"
+        self.home.mkdir()
+        self.settings, self.excludes = self.home / "settings", self.home / "excludes"
+        self.excludes.write_text("private.json\n", encoding="utf-8")
+        self.settings.write_text(f"[core]\n\texcludesFile = {self.excludes}\n", encoding="utf-8")
+        patch = mock.patch.dict(os.environ, {"HOME": str(self.home), "GIT_CONFIG_GLOBAL": str(self.settings)})
+        patch.start()
+        self.addCleanup(patch.stop)
+        os.environ.pop("XDG_CONFIG_HOME", None)
+
+    def starts_again_after(self, change):
+        self.use()
+        self.assertTrue(self.use()["reused_run"])
+        change()
+        again = not self.use()["reused_run"]
+        self.assertTrue(self.use()["reused_run"])
+        return again
+
+    def test_the_excludes_file_that_the_settings_name(self):
+        self.assertTrue(self.starts_again_after(lambda: self.excludes.write_text("", encoding="utf-8")))
+
+    def test_the_settings_file_that_the_environment_names(self):
+        self.assertTrue(self.starts_again_after(lambda: self.settings.write_text("[core]\n", encoding="utf-8")))
+
+    def test_a_settings_file_that_another_one_includes(self):
+        included = self.home / "included"
+        included.write_text("[core]\n", encoding="utf-8")
+        self.settings.write_text("[include]\n\tpath = included\n", encoding="utf-8")
+        self.assertTrue(self.starts_again_after(
+            lambda: included.write_text(f"[core]\n\texcludesFile = {self.excludes}\n", encoding="utf-8")))
+
+    def test_the_settings_of_this_worktree_alone(self):
+        self.git("config", "extensions.worktreeConfig", "true")
+        self.assertTrue(self.starts_again_after(
+            lambda: self.git("config", "--worktree", "core.excludesFile", str(self.home / "other"))))
+
+    def test_the_excludes_file_git_reads_when_no_setting_names_one(self):
+        self.settings.write_text("", encoding="utf-8")
+        usual = self.home / ".config/git/ignore"
+        usual.parent.mkdir(parents=True)
+        self.assertTrue(self.starts_again_after(lambda: usual.write_text("private.json\n", encoding="utf-8")))
+
+    def test_a_file_that_no_setting_names_is_no_reason_to_start_it_again(self):
+        self.assertFalse(self.starts_again_after(lambda: (self.home / "other").write_text("x", encoding="utf-8")))
+
+    def test_an_object_store_named_only_in_the_environment_of_the_validator(self):
+        lent = self.tree.parent / "lent"
+        (lent / "pack").mkdir(parents=True)
+        given = {**os.environ, "GIT_ALTERNATE_OBJECT_DIRECTORIES": str(lent)}
+        shared = pm_shared_runs.SharedRuns.from_environment(self.tree, given)
+
+        def reused():
+            return shared.report(["lint-path-refs"], given,
+                                 lambda about_to_start: about_to_start() or {"status": "pass", "failures": []})[1]
+
+        self.assertEqual((reused(), reused()), (False, True))
+        (lent / "pack/new.idx").write_bytes(b"idx")
+        self.assertEqual((reused(), reused()), (False, True))
+
+
+class FullTemporaryDiskTests(SharedRunsOfOneTree):
+    @contextmanager
+    def no_space_for(self, ending):
+        import errno
+
+        def refusing(real):
+            def called(path, *args, **kwargs):
+                if path.name.endswith(ending):
+                    raise OSError(errno.ENOSPC, "No space left on device")
+                return real(path, *args, **kwargs)
+            return called
+
+        with mock.patch.object(Path, "write_text", refusing(Path.write_text)), \
+                mock.patch.object(Path, "open", refusing(Path.open)):
+            yield
+
+    def used_without_space_for(self, ending):
+        import contextlib
+        import io
+
+        said = io.StringIO()
+        with self.no_space_for(ending), contextlib.redirect_stderr(said):
+            reports = [self.use(), self.use()]
+        self.assertEqual([report["failures"] for report in reports], [[{"error": "seen", "text": "one"}]] * 2)
+        self.assertEqual([report["reused_run"] for report in reports], [False, False])
+        self.assertEqual(len(self.started()), 2)
+        return said.getvalue().splitlines()
+
+    def test_a_run_that_cannot_be_kept_is_reported_and_serves_no_later_use(self):
+        said = self.used_without_space_for(".unfinished")
+        self.assertEqual(len(said), 2)
+        self.assertIn("no later use can share this run of lint-path-refs", said[0])
+        self.assertIn("No space left on device", said[0])
+        self.assertEqual([path.suffix for path in self.runs.iterdir()], [".lock"])
+
+    def test_a_run_that_cannot_be_locked_is_reported_and_serves_no_later_use(self):
+        self.assertEqual(len(self.used_without_space_for(".lock")), 2)
+
+    def test_with_space_again_the_next_run_is_kept(self):
+        self.used_without_space_for(".unfinished")
+        self.assertEqual([self.use()["reused_run"], self.use()["reused_run"]], [False, True])
+
+
+class Pm7FixtureValidatorTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        (self.root / "scripts").mkdir()
+        patch = mock.patch.object(pm_plans_verify, "ROOT", self.root)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def report_of(self, program):
+        (self.root / "scripts/pm-validate-pm7-gui-fixtures.py").write_text(program, encoding="utf-8")
+        return pm_plans_verify.cmd_validate_pm7_gui_fixtures(None)
+
+    def test_a_killed_run_says_so_and_is_not_a_finished_one(self):
+        report = self.report_of("import os, signal\nos.kill(os.getpid(), signal.SIGKILL)\n")
+        self.assertEqual([row["error"] for row in report["failures"]], ["validator_killed_by_signal"])
+        self.assertFalse(pm_shared_runs.finished(report))
+
+    def test_a_run_without_a_readable_report_is_not_a_finished_one(self):
+        for program, error in (("", "validator_no_output"), ("print('oops')\n", "validator_output_not_json")):
+            report = self.report_of(program)
+            self.assertEqual([row["error"] for row in report["failures"]], [error])
+            self.assertFalse(pm_shared_runs.finished(report))
+
+    def test_what_a_finished_run_found_and_counted_is_reported_as_before(self):
+        rows = [{"error": "missing_fixture", "path": "Plans/A.json"}]
+        for failures, status, code in (([], "pass", 0), (rows, "fail", 1)):
+            said = json.dumps({"status": status, "failures": failures, "usage_fixture_count": 3})
+            report = self.report_of(f"import sys\nprint({said!r})\nsys.exit({code})\n")
+            self.assertEqual((report["status"], report["failures"], report["usage_fixture_count"]), (status, failures, 3))
+            self.assertEqual(report["check"], "validate-pm7-gui-fixtures")
+            self.assertTrue(pm_shared_runs.finished(report))
 
 
 class OutgrownReservationTests(unittest.TestCase):
@@ -1502,6 +1676,26 @@ class ValidatorSlotsTests(unittest.TestCase):
         self.assertFalse(self.started_beside_readiness("validate-audit-closure", room_beside_it + small))
         self.assertFalse(self.started_beside_readiness("validate-audit-closure", room_beside_it + large - 1))
         self.assertTrue(self.started_beside_readiness("validate-audit-closure", room_beside_it + large))
+
+    def test_a_slot_whose_reservation_cannot_be_written_is_held_and_given_back(self):
+        import contextlib
+        import errno
+        import io
+
+        class FullDisk(io.FileIO):
+            def write(self, _data):
+                raise OSError(errno.ENOSPC, "No space left on device")
+
+        pool = self.pool(1, headroom_mb=2 * GIB)
+        said = io.StringIO()
+        with mock.patch.object(Path, "open", lambda path, *_mode, **_how: FullDisk(path, "a+")), \
+                contextlib.redirect_stderr(said), pool.hold("lint-path-refs"):
+            self.assertEqual(self.pool(1, headroom_mb=2 * GIB)._running_reservations(), [2 * GIB])
+        self.assertEqual(self.pool(1)._running_reservations(), [])
+        self.assertIn("lint-path-refs", said.getvalue())
+        self.assertIn("No space left on device", said.getvalue())
+        with pool.hold("lint-path-refs"):
+            self.assertEqual(self.pool(1)._running_reservations(), [pm_plans_verify.reserved_memory_mb("lint-path-refs", 0)])
 
     def test_a_validator_larger_than_the_free_memory_still_starts_when_nothing_runs(self):
         pool = self.pool(4, floor_mb=6 * GIB, headroom_mb=2 * GIB, available=lambda: 1)

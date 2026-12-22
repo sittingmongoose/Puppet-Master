@@ -316,18 +316,24 @@ class ValidatorSlots:
               f"need {(self.floor_mb + sum(running) + own_mb) / 1024:.1f} GiB",
               file=sys.stderr, flush=True)
 
-    def _take(self, reservation_mb: int):
+    def _note_reservation(self, handle, label: str, reservation_mb: int) -> None:
+        try:
+            handle.truncate(0)
+            handle.write(str(reservation_mb).encode())
+        except OSError as problem:
+            print(f"[pm-plans-verify] unknown reservation: {label} runs, and until it ends each start counts "
+                  f"{self.headroom_mb} MB for it: {problem}", file=sys.stderr, flush=True)
+
+    def _take(self, label: str, reservation_mb: int):
         for index in range(self.count):
-            handle = (self.directory / f"slot-{index}.lock").open("a+b")
+            handle = (self.directory / f"slot-{index}.lock").open("a+b", buffering=0)
             try:
                 locked = self._try_slot_lock(handle)
             except OSError:
                 handle.close()
                 raise
             if locked:
-                handle.truncate(0)
-                handle.write(str(reservation_mb).encode())
-                handle.flush()
+                self._note_reservation(handle, label, reservation_mb)
                 return handle
             handle.close()
         return None
@@ -344,7 +350,7 @@ class ValidatorSlots:
                 if available is not None and available < self.floor_mb + sum(running) + own_mb:
                     self._log_held_back(label, available, own_mb, running)
                     return None
-            slot = self._take(own_mb)
+            slot = self._take(label, own_mb)
             if slot is not None and measured_cost(label, "peak_memory_mb") is None:
                 self._note_start()
             return slot
@@ -4195,18 +4201,12 @@ def cmd_validate_pm7_gui_fixtures(args: argparse.Namespace) -> dict[str, Any]:
     validator = ROOT / "scripts/pm-validate-pm7-gui-fixtures.py"
     if not validator.exists():
         return report_status("validate-pm7-gui-fixtures", [{"path": rel(validator), "error": "missing_pm7_gui_fixture_validator"}])
-    proc = subprocess.run(
-        [sys.executable, str(validator.relative_to(ROOT)), "validate"],
-        cwd=ROOT,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        timeout=300,
-    )
-    try:
-        raw = json.loads(proc.stdout)
-    except Exception:
-        raw = {"status": "fail", "failures": [{"error": "invalid_validator_output", "output": proc.stdout[-4000:]}]}
+    name = "validate-pm7-gui-fixtures"
+    proc, timeout_report = run_validator_subprocess(
+        name, [sys.executable, str(validator.relative_to(ROOT)), "validate"], timeout_seconds=300)
+    if timeout_report is not None:
+        return timeout_report
+    raw = parse_validator_json(name, proc)
     failures = list(raw.get("failures", []))
     if proc.returncode != 0 and not failures:
         failures.append({"error": "pm7_gui_fixture_validator_nonzero", "exit_code": proc.returncode, "output": proc.stdout[-4000:]})

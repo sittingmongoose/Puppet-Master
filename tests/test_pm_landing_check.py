@@ -2420,6 +2420,28 @@ class SwappedFaults(OneSubcheckLanding):
         del now["row_count"]
         self.assert_blocks([summary_row("a", "b", total=9)], [now])
 
+    def self_test(self, **checks):
+        return missing_link("Plans/Old.md", failures=[{"scenario": "one", "checks": checks}])
+
+    def test_a_self_test_that_prints_every_check_is_old_when_fewer_of_them_fail(self):
+        self.assert_old("pre-existing", [self.self_test(a=False, b=False, c=True)], [self.self_test(a=False, b=True, c=True)])
+
+    def test_a_self_test_with_one_more_check_that_passes_is_old(self):
+        self.assert_old("pre-existing", [self.self_test(a=False)], [self.self_test(a=False, added=True)])
+
+    def test_a_self_test_with_one_more_check_that_fails_is_new(self):
+        self.assert_blocks([self.self_test(a=False)], [self.self_test(a=False, added=False)])
+
+    def test_a_self_test_whose_other_check_fails_now_is_new(self):
+        self.assert_blocks([self.self_test(a=False, b=False, c=True)], [self.self_test(a=False, b=True, c=False)])
+
+    def test_a_fault_that_no_longer_says_all_that_was_recorded_is_new(self):
+        self.assert_blocks([missing_link("Plans/Old.md", symbol="OldName")], [missing_link("Plans/Old.md")])
+
+    def test_a_fault_with_a_listed_part_that_says_less_than_was_recorded_is_new(self):
+        self.assert_blocks([missing_link("Plans/Old.md", at=[{"name": "one", "symbol": "OldName"}])],
+                           [missing_link("Plans/Old.md", at=[{"name": "one"}])])
+
     def test_what_a_list_itself_left_unprinted_still_excuses_it(self):
         self.assert_old("unknown-pre-existing", [two_samples_row("ab", "x", 10, 1)], [two_samples_row("ac", "x", 10, 1)])
 
@@ -2519,6 +2541,9 @@ class StaleLedgerPins(OneSubcheckLanding):
     def test_an_untouched_document_with_fewer_stale_pins_is_old(self):
         self.assert_old("pre-existing", [stale_ledger(Base="ab")],
                         [stale_ledger(Base="b", Touched="c", ledger="reports/tokens-2.jsonl")])
+
+    def test_an_untouched_document_without_stale_pins_any_more_is_old(self):
+        self.assert_old("pre-existing", [stale_ledger(Base="ab", Other="c")], [stale_ledger(Base="ab", Touched="d")])
 
     def test_a_swapped_stale_pin_on_an_untouched_document_stops_the_landing(self):
         self.assert_blocks([stale_ledger(Base="ab", Touched="c")], [stale_ledger(Base="ad", Touched="c")])
@@ -5694,6 +5719,26 @@ class TargetJobsNegotiation(unittest.TestCase):
             M.stream_check_stderr(io.StringIO(printed.getvalue()))
         self.assertIn(f"lint-path-refs used {2 * reserved} MB", forwarded.getvalue())
         self.assertEqual(len(forwarded.getvalue().splitlines()), 1)
+
+    def test_what_a_full_temporary_disk_cost_is_named_to_the_person(self):
+        import contextlib
+        import errno
+        import io
+
+        printed, forwarded = io.StringIO(), io.StringIO()
+        problem = OSError(errno.ENOSPC, "No space left on device")
+        slot = unittest.mock.Mock(**{"truncate.side_effect": problem})
+        spec = importlib.util.spec_from_file_location("full_disk_test", ROOT / "scripts/pm-plans-verify.py")
+        verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verifier)
+        with contextlib.redirect_stderr(printed):
+            print("[pm-plans-verify] start lint-path-refs", file=sys.stderr)
+            sys.modules["pm_shared_runs"].say_not_shared(["python3", "lint-path-refs"], problem)
+            verifier.ValidatorSlots(ROOT, 1, fcntl_module=None)._note_reservation(slot, "lint-path-refs", 40)
+        with contextlib.redirect_stderr(forwarded):
+            M.stream_check_stderr(io.StringIO(printed.getvalue()))
+        self.assertEqual(forwarded.getvalue().splitlines(), printed.getvalue().splitlines()[1:])
+        self.assertEqual(len(forwarded.getvalue().splitlines()), 2)
 
     def test_the_base_verifier_really_predates_the_option(self):
         """Two real versions of the same path: the base commit's verifier and this tree's."""

@@ -176,7 +176,7 @@ try:
         SNAPSHOT_CAPABILITY, SNAPSHOT_ENV, SNAPSHOT_ENV_NAMES, SNAPSHOT_REPO_ENV, SNAPSHOT_WALK_ENV,
     )
     from pm_shared_runs import (
-        RUN_COST_FIELDS, SHARED_RUNS_DIR_ENV, SharedRuns, peak_memory_mb, peak_since_the_program_began_mb,
+        NOT_SHARED_LINE, RUN_COST_FIELDS, SHARED_RUNS_DIR_ENV, SharedRuns, peak_memory_mb, peak_since_the_program_began_mb,
     )
     from pm_tree_reads import LANDING_BASE_ENV, RAW_CAPTURE_LINK, changed_raw_captures, raw_capture_inputs
 finally:
@@ -246,6 +246,7 @@ STALENESS_ERRORS = {
 }
 STALENESS_ERROR_PREFIXES = ("current_snapshot_",)
 STALE_WHERE_THE_BRANCH_EDITED = {"event_authority_closure_token_ledger_stale": ("stale_pins", "broken_pins")}
+FAULTS_BY_NAME = frozenset({"checks", *(by_document for by_document, _never_stale in STALE_WHERE_THE_BRANCH_EDITED.values())})
 CURRENT_SNAPSHOT_EXACT_RE = re.compile(r"\Acurrent_snapshot_.+_exact_mismatch\Z")
 # The readiness validator checks the Spec Lock hash of every file it certifies, one kind per family:
 # event_record_, execution_unit_context_, non_executable_closure_ and storage_value_registry_ so far.
@@ -268,7 +269,8 @@ READINESS_SUBCHECKS = {
 }
 
 CHECKS = ("run-gates", "audit-governance", "plan-migration-validate")
-SAID_TO_THE_PERSON = ("[pm-plans-verify] holding back ", "[pm-plans-verify] outgrown reservation: ")
+SAID_TO_THE_PERSON = ("[pm-plans-verify] holding back ", "[pm-plans-verify] outgrown reservation: ",
+                      "[pm-plans-verify] unknown reservation: ", NOT_SHARED_LINE)
 
 # The exports brief of 2026-09-24: the commands whose report is a complete export of the rows the
 # aggregates count. Read in scripts/pm-plans-verify.py at bc1d99c11e: both aggregates re-invoke every
@@ -1315,11 +1317,19 @@ def without_positions(said: Any) -> Any:
     return said
 
 
+def field_says_no_more(name: str, now: Any, recorded: Any) -> bool:
+    if is_tally(name, now) and is_tally(name, recorded):
+        return now <= recorded
+    if name in FAULTS_BY_NAME and isinstance(now, dict) and isinstance(recorded, dict):
+        return all(fault in recorded and says_no_more(said, recorded[fault])
+                   for fault, said in now.items() if said is not True)
+    return says_no_more(now, recorded)
+
+
 def says_no_more(now: Any, recorded: Any) -> bool:
     if isinstance(now, dict) and isinstance(recorded, dict):
-        return all(name in recorded and (
-            value <= recorded[name] if is_tally(name, value) and is_tally(name, recorded[name])
-            else says_no_more(value, recorded[name])) for name, value in now.items())
+        return now.keys() == recorded.keys() and all(
+            field_says_no_more(name, value, recorded[name]) for name, value in now.items())
     if isinstance(now, list) and isinstance(recorded, list):
         return not said_anew(now, recorded)
     return type(now) is type(recorded) and now == recorded
