@@ -2366,6 +2366,7 @@
         "await_request_id",
         "request_id",
         "operation_id",
+        "command_outcome_ref",
         "status",
         "receiver_scope",
         "receiver_thread_id",
@@ -2400,6 +2401,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 256
+        },
+        "command_outcome_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_runtime_command_contracts.schema.json#/$defs/non_secret_ref"
         },
         "status": {
           "enum": [

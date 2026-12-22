@@ -721,7 +721,9 @@ class LiveEquivalentPayloadClosureTests(unittest.TestCase):
         for name, value in accepted.items():
             with self.subTest(accepted=name):
                 self.assertEqual([e.message for e in validator.iter_errors(value)], [])
-                for field in COLLABORATION["$defs"]["QuestionBank"]["required"]:
+                for field in ("schema_id", "schema_version", "baseline_limit", "grill_extension",
+                              "effective_limit", "asked_question_ids", "resolved_question_ids",
+                              "duplicate_question_ids", "research_routed_question_ids"):
                     without = {k: v for k, v in value.items() if k != field}
                     self.assertIn("required", {e.validator for e in validator.iter_errors(without)}, field)
                 self.assertFalse(validator.is_valid({**value, "schema_id": "pm.brainstorm.question_bank.v2"}))
