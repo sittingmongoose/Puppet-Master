@@ -2114,6 +2114,9 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         link.symlink_to(os.path.relpath(self.evidence / "raw", self.shared / "tests"), target_is_directory=True)
         return link
 
+    def test_the_copied_capture_link_is_the_one_the_verifier_reads(self):
+        self.assertEqual(land.RAW_LINK, land.raw_capture_verifier().RAW_CAPTURE_LINK)
+
     def test_guard_refuses_a_verbatim_relative_raw_link_that_dangles_here(self):
         # The reviewer's case: the shared checkout's relative link copied into a tree at another depth.
         self.relative_raw_link(self.shared)

@@ -30,7 +30,7 @@ from urllib.parse import urlparse
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pm_readiness_audit import AUDIT_REL, SNAPSHOT_CAPABILITY, audit_input, logical_path, snapshot_for, tree_paths
-from pm_shared_runs import RUN_COST_FIELDS, SharedRuns, peak_memory_mb
+from pm_shared_runs import RUN_COST_FIELDS, SharedRuns, peak_memory_mb, peak_since_the_program_began_mb
 from pm_tree_reads import RAW_CAPTURE_LINK, exact_path_in
 from pm_wiring_inventory import command_handler_bindings, wiring_command_excluded
 
@@ -7776,10 +7776,11 @@ def process_cost() -> dict[str, float | None]:
         import resource  # noqa: PLC0415
     except ImportError:
         return {"cpu_seconds": None, "peak_memory_mb": None}
-    used = [resource.getrusage(who) for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)]
+    own, children = resource.getrusage(resource.RUSAGE_SELF), resource.getrusage(resource.RUSAGE_CHILDREN)
+    own_peak_mb = peak_since_the_program_began_mb()
     return {
-        "cpu_seconds": round(sum(usage.ru_utime + usage.ru_stime for usage in used), 2),
-        "peak_memory_mb": sum(peak_memory_mb(usage) for usage in used),
+        "cpu_seconds": round(sum(usage.ru_utime + usage.ru_stime for usage in (own, children)), 2),
+        "peak_memory_mb": (peak_memory_mb(own) if own_peak_mb is None else own_peak_mb) + peak_memory_mb(children),
     }
 
 

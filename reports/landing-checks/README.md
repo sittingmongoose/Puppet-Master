@@ -191,7 +191,8 @@ validator without a measured peak reserves `--memory-headroom-gb` (2 GiB), and t
 `--start-settle-seconds` (10 s by default) after it so the reading includes that process. A validator
 that outgrows its reservation by more than a tenth says so on stderr. `validator_costs` in the
 `--json` report holds each validator's time, processor time and peak memory in that run, the numbers
-to record there. A held-back start reports to stderr once a minute. The subcheck timeout starts when the validator
+to record there. The peak leaves out the memory of the program that started the validator, and counts a program
+the validator starts with at least the validator's own memory at that moment, so it is never too low. A held-back start reports to stderr once a minute. The subcheck timeout starts when the validator
 runs. When `MemAvailable` is unavailable, the slot count still applies.
 
 The checker reads `--jobs`, `landing-budget-v1` and `landing-readiness-snapshot-v1` support from the
@@ -203,23 +204,30 @@ host that cannot set up the shared slots also cause the aggregates to run serial
 accepts `--jobs` receives `--jobs 1` in that case.
 
 In a comparison against the baseline, with any `--jobs`, one run of a validator serves `run-gates`,
-`audit-governance` and the exports when the repository, its command line, its environment and every file it
-can read are the same. Those files are the checked tree, the readiness snapshot and everything behind a link
-to a folder. File identity is device, inode, mode, size, modification time and change time, and the content
-hash for a file that changed within two seconds of the reading. HEAD, the index, git's settings and the list
-of stored git objects count as inputs, borrowed object stores included, because validators ask git for
-objects by id. A commit, file or folder that arrives in the store while the check runs therefore starts the
-validators again that are used after it. So does any other difference, and a run that timed out, was killed
-or wrote no report. `reused_run` in `validator_costs` marks a copy that was served by another copy's run.
-The pairing rule below still judges both copies by what they report.
+`audit-governance` and the exports when the repository, its command line, its environment and every file it can
+read are the same. Those files are the checked tree, the readiness snapshot, whatever the command line names
+outside the tree, and everything behind a link to a folder. File identity is device, inode, mode, size,
+modification time and change time, and the content hash for a file that changed within two seconds of the
+reading. HEAD, the revision behind `--base`, the index, git's settings and the list of stored git objects count
+as inputs, borrowed object stores included, because validators ask git for objects by id. Other branches do not
+count: other worktrees move theirs all day. A commit, file or folder that arrives in the store while the check
+runs therefore starts the validators again that are used after it. So does any other difference, and a run that
+timed out, was killed or wrote no report. `reused_run` in `validator_costs` marks a copy that was served by
+another copy's run. The pairing rule below still judges both copies by what they report.
 
-One link is not followed: `tests/agent_packet_restrictions`, the raw captures. `json-syntax` alone reads
-there, the captures its manifest names, so `json-syntax` runs for every use.
+One link is not followed at every use, because too much is behind it: `tests/agent_packet_restrictions`, the
+raw captures. The landing check compares them itself, once before the first validator starts and once after
+the last export: every name, size and time. When a capture was added, removed or written in between, the
+check stops with exit 3 and names it, since one run may have answered for two different sets of captures.
+That says nothing about the branch. When the writer is done, run the check again; there is nothing to restore
+and no baseline to record.
 
-Every copy runs on its own in three cases. A baseline recording does, because every later landing is judged
+Every copy runs on its own in four cases. A baseline recording does, because every later landing is judged
 against it, and a wrong answer must not be written down twice from one run. A historical target does, because
 it reads the live readiness edition and not a snapshot. A host without file locks does, because two copies
-could not wait for each other. `run-gates` and `audit-governance` outside the landing check share nothing.
+could not wait for each other. A tree other than the checked one does, such as the fixture of a self-test,
+because nobody compares the captures behind its link. `run-gates` and `audit-governance` outside the landing
+check share nothing.
 
 ## Readiness audit input identity
 

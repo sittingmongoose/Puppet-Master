@@ -35,6 +35,7 @@ def load_module():
 
 
 M = load_module()
+RAW_CAPTURE_LINK = sys.modules["pm_tree_reads"].RAW_CAPTURE_LINK
 
 
 def key_of(failure, check="run-gates", subcheck="verify_spec_lock", root=CHECKOUT):
@@ -2410,6 +2411,15 @@ class SwappedFaults(OneSubcheckLanding):
     def test_what_one_list_left_unprinted_does_not_excuse_another_list(self):
         self.assert_blocks([two_samples_row("ab", "x", 10, 1)], [two_samples_row("ab", "y", 10, 1)])
 
+    def test_a_list_without_a_name_of_its_own_is_not_excused_by_a_plain_count(self):
+        row = {"path": "Plans/Touched.md", "error": "stale"}
+        self.assert_blocks([{**row, "count": 9, "sample": ["a", "b"]}], [{**row, "count": 8, "sample": ["a", "c"]}])
+
+    def test_a_summary_row_that_no_longer_says_its_total_is_not_excused_by_the_recorded_one(self):
+        now = summary_row("a", "c")
+        del now["row_count"]
+        self.assert_blocks([summary_row("a", "b", total=9)], [now])
+
     def test_what_a_list_itself_left_unprinted_still_excuses_it(self):
         self.assert_old("unknown-pre-existing", [two_samples_row("ab", "x", 10, 1)], [two_samples_row("ac", "x", 10, 1)])
 
@@ -3343,16 +3353,23 @@ class ValidatorCostReport(LandingRun):
             {"check": "plan-migration-validate", "subcheck": "", **measured},
         ])
 
-    def test_a_check_that_reports_no_cost_gets_the_cost_of_its_process(self):
+    def cost_of_a_check_that_holds(self, held_mb):
         script = self.repo / "scripts/pm-plan-migration.py"
-        script.parent.mkdir()
-        script.write_text('print(\'{"status": "pass", "failures": []}\')\n', encoding="utf-8")
-        report = M.run_check("plan-migration-validate", self.repo, "Plans/.plan_migration/run-017", 30)
+        script.parent.mkdir(exist_ok=True)
+        script.write_text(f"held = bytearray(b'x') * ({held_mb} * 2**20)\n"
+                          'print(\'{"status": "pass", "failures": []}\')\n', encoding="utf-8")
+        return M.run_check("plan-migration-validate", self.repo, "Plans/.plan_migration/run-017", 30)
+
+    def test_a_check_that_reports_no_cost_gets_the_cost_of_its_process(self):
+        report = self.cost_of_a_check_that_holds(600)
         self.assertEqual((report["status"], report["failures"], report["reused_run"]), ("pass", [], False))
         self.assertGreater(report["elapsed_seconds"], 0)
         if hasattr(os, "wait4"):
-            self.assertGreater(report["peak_memory_mb"], 0)
+            self.assertGreater(report["peak_memory_mb"], 600)
             self.assertGreaterEqual(report["cpu_seconds"], 0)
+
+    def test_a_check_smaller_than_the_program_that_starts_it_gets_no_peak_of_its_own(self):
+        self.assertIsNone(self.cost_of_a_check_that_holds(0)["peak_memory_mb"])
 
 
 class ExportKeyedSubchecks(LandingRun):
@@ -4320,6 +4337,10 @@ class RunExport(unittest.TestCase):
         self.assertEqual((result["timed_out"], result["error"]), (False, None))
         self.assertEqual(events, [("start", "validate-evidence"), ("end", "validate-evidence")])
 
+    def landing_that_shares_runs_in(self, folder):
+        return {**os.environ, "PM_LANDING_CHECK_SHARED_RUNS_DIR": str(folder),
+                "PM_LANDING_READINESS_REPO": str(self.root), "PM_LANDING_READINESS_SNAPSHOT": f"{folder}/no-edition"}
+
     def test_an_export_reads_the_run_that_already_answered_until_an_input_changes(self):
         with tempfile.TemporaryDirectory() as outside:
             starts, shared = Path(outside) / "starts", Path(outside) / "shared"
@@ -4332,7 +4353,7 @@ class RunExport(unittest.TestCase):
                     {{"check": args[0], "status": "fail", "failures": [open("watched.txt").read()]}}))
             """)
             watched = self.root / "watched.txt"
-            environment = {**os.environ, "PM_LANDING_CHECK_SHARED_RUNS_DIR": str(shared)}
+            environment = self.landing_that_shares_runs_in(shared)
 
             def export():
                 return M.run_export(self.root, ["validate-evidence"], 30, environment)
@@ -4348,7 +4369,7 @@ class RunExport(unittest.TestCase):
 
     def test_an_export_that_cannot_be_read_is_never_kept(self):
         with tempfile.TemporaryDirectory() as shared:
-            environment = {**os.environ, "PM_LANDING_CHECK_SHARED_RUNS_DIR": shared}
+            environment = self.landing_that_shares_runs_in(shared)
             self.fake("print('not a report')")
             for _use in range(2):
                 self.assertIn("its report is not JSON",
@@ -5297,11 +5318,94 @@ class SharedWorkerBudget(LandingRun):
                 self.assertFalse(self.runs_are_shared("--record-baseline", "--jobs", jobs))
                 self.assertFalse(self.runs_are_shared("--base", self.base, "--jobs", jobs, current_target=False))
 
+    def link_the_raw_captures(self):
+        captures = self.repo.parent / f"{self.repo.name}-captures"
+        captures.mkdir()
+        self.addCleanup(shutil.rmtree, captures)
+        for name in ("a.json", "b.json"):
+            (captures / name).write_text("{}", encoding="utf-8")
+        link = self.repo / RAW_CAPTURE_LINK
+        link.parent.mkdir(parents=True)
+        link.symlink_to(captures, target_is_directory=True)
+        return captures
+
+    def landing_while(self, change, *, at, argv=()):
+        self.capture()
+        check, export = self.module.run_check, self.module.key_from_exports
+
+        def checking(name, *how):
+            if name == at:
+                change()
+            return check(name, *how)
+
+        def exporting(*how, **more):
+            exported = export(*how, **more)
+            if at == "exports":
+                change()
+            return exported
+
+        with patch.object(self.module, "run_check", checking), \
+                patch.object(self.module, "key_from_exports", exporting):
+            code, _out = self.run_main(*(argv or ("--base", self.base)), "--baseline", "baseline.json")
+        return code
+
+    def test_a_raw_capture_that_changed_during_the_checks_stops_the_landing_by_name(self):
+        captures = self.link_the_raw_captures()
+        self.capture()
+        self.record()
+        for at in (*M.CHECKS, "exports"):
+            with self.subTest(at=at):
+                code = self.landing_while(lambda: (captures / "b.json").write_text(f"[{at!r}]"), at=at)
+                self.assertEqual(code, 3, self.stderr)
+                self.assertIn(f"{RAW_CAPTURE_LINK}/b.json", self.stderr)
+                self.assertNotIn("a.json", self.stderr)
+                self.assertIn("run the check again", self.stderr)
+
+    def test_a_landing_whose_raw_captures_stand_still_goes_on(self):
+        captures = self.link_the_raw_captures()
+        self.capture()
+        self.record()
+        for at in (*M.CHECKS, "exports"):
+            with self.subTest(at=at):
+                self.assertEqual(self.landing_while(lambda: (captures / "b.json").read_text(), at=at), 0, self.stderr)
+
+    def test_a_baseline_recording_reads_the_raw_captures_anew_for_every_use_and_goes_on(self):
+        captures = self.link_the_raw_captures()
+        self.assertEqual(self.landing_while(lambda: (captures / "b.json").write_text("[1]"), at="exports",
+                                            argv=("--record-baseline",)), 0, self.stderr)
+
+    def test_many_changed_raw_captures_are_counted_past_the_first_five(self):
+        captures = self.link_the_raw_captures()
+        self.capture()
+        self.record()
+
+        def add_twelve():
+            for index in range(12):
+                (captures / f"new-{index:02}.json").write_text("{}", encoding="utf-8")
+
+        self.assertEqual(self.landing_while(add_twelve, at="run-gates"), 3)
+        self.assertIn("new-04.json and 7 more", self.stderr)
+        self.assertNotIn("new-05.json", self.stderr)
+
+    def test_the_children_learn_what_the_branch_is_measured_against(self):
+        self.capture()
+        self.record()
+        seen = []
+        check = self.module.run_check
+
+        def noting(name, root, run_dir, timeout, jobs, env, supports_jobs):
+            seen.append(env.get("PM_LANDING_CHECK_BASE"))
+            return check(name, root, run_dir, timeout, jobs, env, supports_jobs)
+
+        with patch.object(self.module, "run_check", noting):
+            self.compare()
+        self.assertEqual(seen, [self.base] * len(M.CHECKS))
+
     def test_inherited_budget_and_child_flag_never_reach_children(self):
         seen = self.capture()
         inherited = {name: "inherited" for name in (
             M.SLOTS_DIR_ENV, M.SLOTS_COUNT_ENV, M.MEMORY_FLOOR_MB_ENV, M.MEMORY_HEADROOM_MB_ENV,
-            M.START_SETTLE_SECONDS_ENV, M.AGGREGATE_CHILD_ENV, M.SHARED_RUNS_DIR_ENV,
+            M.START_SETTLE_SECONDS_ENV, M.AGGREGATE_CHILD_ENV, M.SHARED_RUNS_DIR_ENV, "PM_LANDING_CHECK_BASE",
         )}
         check = self.module.run_check
 

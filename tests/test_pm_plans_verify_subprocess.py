@@ -22,6 +22,8 @@ SPEC = importlib.util.spec_from_file_location("pm_plans_verify", MODULE_PATH)
 assert SPEC is not None and SPEC.loader is not None
 pm_plans_verify = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(pm_plans_verify)
+pm_tree_reads = sys.modules["pm_tree_reads"]
+RAW_CAPTURE_LINK = pm_tree_reads.RAW_CAPTURE_LINK
 
 
 def write_stub_validator(path: Path, body: str) -> None:
@@ -790,7 +792,8 @@ class OneRunServesEveryUseTests(unittest.TestCase):
             mock.patch.object(pm_plans_verify, "ROOT", self.tree),
             mock.patch.object(pm_plans_verify.sys, "executable", str(stub)),
             mock.patch.dict(os.environ, {
-                "PM_LANDING_CHECK_SHARED_RUNS_DIR": str(self.runs), "PROBE_STARTS": str(self.starts)}),
+                "PM_LANDING_CHECK_SHARED_RUNS_DIR": str(self.runs), "PM_LANDING_READINESS_REPO": str(self.tree),
+                "PM_LANDING_READINESS_SNAPSHOT": str(folder / "no-edition"), "PROBE_STARTS": str(self.starts)}),
         ):
             patch.start()
             self.addCleanup(patch.stop)
@@ -973,8 +976,7 @@ class OneRunServesEveryUseTests(unittest.TestCase):
         self.assertEqual(len(self.started()), 2)
 
     def test_a_file_or_folder_that_vanishes_while_the_tree_is_read_is_no_error(self):
-        from pm_tree_reads import tree_inputs, tree_unchanged
-
+        tree = pm_tree_reads.Reach(self.tree)
         (self.tree / "Plans/folder").mkdir()
         listdir = os.listdir
 
@@ -982,9 +984,9 @@ class OneRunServesEveryUseTests(unittest.TestCase):
             return [*listdir(folder), "vanished.txt"] if Path(folder).name == "Plans" else listdir(folder)
 
         with mock.patch.object(os, "listdir", listed_with_what_just_vanished):
-            during = tree_inputs(self.tree, None)
-        self.assertFalse(tree_unchanged(during, self.tree, None))
-        self.assertTrue(tree_unchanged(tree_inputs(self.tree, None), self.tree, None))
+            during = pm_tree_reads.tree_inputs(tree)
+        self.assertFalse(pm_tree_reads.tree_unchanged(during, tree))
+        self.assertTrue(pm_tree_reads.tree_unchanged(pm_tree_reads.tree_inputs(tree), tree))
 
     def link(self, at):
         behind = self.tree.parent / "behind"
@@ -1032,10 +1034,35 @@ class OneRunServesEveryUseTests(unittest.TestCase):
         self.use()
         self.assertEqual(len(self.started()), 2)
 
-    def test_the_validator_that_reads_captures_through_a_link_out_of_the_tree_runs_for_every_use(self):
+    def test_the_validator_that_reads_the_raw_captures_serves_every_use_too(self):
+        self.link(RAW_CAPTURE_LINK)
         self.use("json_syntax")
         self.use("json_syntax")
-        self.assertEqual(self.started(), ["json-syntax"] * 2)
+        self.assertEqual(self.started(), ["json-syntax"])
+
+    def test_the_base_moved_between_two_uses_starts_it_again(self):
+        self.used_once_in_a_repository()
+        self.commit()
+        self.git("branch", "base", "HEAD~1")
+        with mock.patch.dict(os.environ, {"PM_LANDING_CHECK_BASE": "base"}):
+            self.use()
+            self.use()
+            self.assertEqual(len(self.started()), 2)
+            self.git("branch", "-f", "base", "HEAD")
+            self.use()
+            self.assertEqual(len(self.started()), 3)
+
+    def test_another_branch_moved_between_two_uses_is_no_reason_to_start_it_again(self):
+        self.used_once_in_a_repository()
+        self.commit()
+        self.git("branch", "elsewhere", "HEAD~1")
+        self.git("branch", "base", "HEAD~1")
+        with mock.patch.dict(os.environ, {"PM_LANDING_CHECK_BASE": "base"}):
+            self.use()
+            self.assertEqual(len(self.started()), 2)
+            self.git("branch", "-f", "elsewhere", "HEAD")
+            self.use()
+        self.assertEqual(len(self.started()), 2)
 
     def test_an_input_changed_while_the_validator_ran_is_read_again(self):
         with mock.patch.dict(os.environ, {"PROBE_BEHAVIOR": "edits_its_input"}):
@@ -1063,7 +1090,11 @@ class OneRunServesEveryUseTests(unittest.TestCase):
         parts = json.loads(whole)
         unreadable = [whole[:len(whole) // 2], "", "{}", "[]", *(
             json.dumps({**parts, "inputs": {name: said for name, said in parts["inputs"].items() if name != lost}})
-            for lost in parts["inputs"]), json.dumps({"inputs": parts["inputs"]})]
+            for lost in parts["inputs"]), json.dumps({"inputs": parts["inputs"]}), *(
+            json.dumps({**parts, "inputs": {**parts["inputs"], name: other}})
+            for name, said in parts["inputs"].items() for other in (None, 1, "", [], {}) if type(other) is not type(said)),
+            *(json.dumps({**parts, "report": other}) for other in (None, 1, "", [], {})),
+            *(json.dumps({**parts, "inputs": other}) for other in (None, 1, "", [], {}))]
         for number, text in enumerate(unreadable, 2):
             with self.subTest(text=text[:40]):
                 self.the_kept_run().write_text(text, encoding="utf-8")
@@ -1086,12 +1117,13 @@ class OneRunServesEveryUseTests(unittest.TestCase):
         self.assertEqual(self.the_kept_run().read_text(encoding="utf-8"), before)
         self.assertEqual(self.use()["failures"], [{"error": "seen", "text": "two"}])
 
-    def elsewhere(self, name):
-        folder = self.tree.parent / name
-        folder.mkdir()
-        return pm_plans_verify.SharedRuns.from_environment(folder, os.environ)
+    def shared_in_a_landing_of(self, tree, snapshot):
+        tree.mkdir(exist_ok=True)
+        env = {"PM_LANDING_CHECK_SHARED_RUNS_DIR": str(self.runs), "PM_LANDING_READINESS_REPO": str(tree),
+               "PM_LANDING_READINESS_SNAPSHOT": str(snapshot)}
+        return pm_plans_verify.SharedRuns.from_environment(tree, env), env
 
-    def answers(self, shared, env):
+    def answers(self, shared, env, command=("lint-path-refs",)):
         ran = []
 
         def run(about_to_start):
@@ -1099,29 +1131,42 @@ class OneRunServesEveryUseTests(unittest.TestCase):
             ran.append(True)
             return {"status": "pass", "failures": []}
 
-        shared.report(["lint-path-refs"], env, run)
+        shared.report(list(command), env, run)
         return bool(ran)
 
-    def test_two_empty_trees_do_not_answer_for_each_other(self):
-        first, second = self.elsewhere("first"), self.elsewhere("second")
-        self.assertEqual([self.answers(first, {}), self.answers(second, {}), self.answers(first, {})],
-                         [True, True, False])
+    def test_a_folder_or_file_named_on_the_command_line_is_read_wherever_it_is(self):
+        landing = self.shared_in_a_landing_of(self.tree.parent / "landed", self.tree.parent / "none")
+        (self.tree.parent / "run/deeper").mkdir(parents=True)
+        report = self.tree.parent / "run/deeper/report.json"
+        for named in (str(self.tree.parent / "run"), "../run", str(report)):
+            with self.subTest(named=named):
+                report.write_text("{}", encoding="utf-8")
+                command = ("validate-plan-migration", "--run-dir", named)
+                self.assertEqual([self.answers(*landing, command) for _use in range(2)], [True, False])
+                report.write_text("[1]", encoding="utf-8")
+                self.assertEqual([self.answers(*landing, command) for _use in range(2)], [True, False])
 
-    def test_the_snapshot_of_another_repository_is_not_read(self):
-        snapshot, shared = self.tree.parent / "snapshot", self.elsewhere("first")
-        edition = self.tree.parent / "first" / pm_plans_verify.AUDIT_REL
-        for folder in (snapshot, edition):
+    def test_two_landings_do_not_answer_for_each_other(self):
+        landings = [self.shared_in_a_landing_of(self.tree.parent / name, self.tree.parent / "none")
+                    for name in ("first", "second")]
+        self.assertEqual([self.answers(*landing) for landing in (*landings, landings[0])], [True, True, False])
+
+    def test_the_snapshot_and_the_edition_in_the_tree_are_both_read(self):
+        landed, snapshot = self.tree.parent / "landed", self.tree.parent / "snapshot"
+        landing = self.shared_in_a_landing_of(landed, snapshot)
+        for folder in (snapshot, landed / pm_plans_verify.AUDIT_REL):
             folder.mkdir(parents=True)
             (folder / "row.json").write_text("{}", encoding="utf-8")
-        for pinned_for, changed, starts_again in (("other", edition, True), ("first", snapshot, True),
-                                                  ("other", snapshot, False)):
-            with self.subTest(pinned_for=pinned_for, changed=changed.name):
-                env = {"PM_LANDING_READINESS_SNAPSHOT": str(snapshot),
-                       "PM_LANDING_READINESS_REPO": str(self.tree.parent / pinned_for)}
-                self.answers(shared, env)
-                with (changed / "row.json").open("a", encoding="utf-8") as row:
-                    row.write(" ")
-                self.assertEqual(self.answers(shared, env), starts_again)
+            self.assertEqual([self.answers(*landing), self.answers(*landing)], [True, False])
+            with (folder / "row.json").open("a", encoding="utf-8") as row:
+                row.write(" ")
+            self.assertEqual([self.answers(*landing), self.answers(*landing)], [True, False])
+
+    def test_a_tree_the_landing_does_not_check_starts_every_validator(self):
+        with mock.patch.dict(os.environ, {"PM_LANDING_READINESS_REPO": str(self.tree.parent / "landed")}):
+            self.use()
+            self.use()
+        self.assertEqual(len(self.started()), 2)
 
     def test_another_command_or_environment_has_its_own_run(self):
         self.use()
@@ -1135,6 +1180,73 @@ class OneRunServesEveryUseTests(unittest.TestCase):
         self.use()
         self.use()
         self.assertEqual(len(self.started()), 2)
+
+
+class RawCapturesBetweenTwoWalksTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name) / "tree"
+        self.captures = Path(self._tmp.name) / "share"
+        for name in ("case-0/capture.json", "case-1/deeper/capture.json"):
+            self.write(name, "{}")
+        self.link = self.root / RAW_CAPTURE_LINK
+        self.link.parent.mkdir(parents=True)
+        self.link.symlink_to(self.captures, target_is_directory=True)
+
+    def write(self, name, text):
+        (self.captures / name).parent.mkdir(parents=True, exist_ok=True)
+        (self.captures / name).write_text(text, encoding="utf-8")
+
+    def changed_by(self, action):
+        before = pm_tree_reads.raw_capture_inputs(self.root)
+        action()
+        return [str(Path(path).relative_to(self.link)) for path in pm_tree_reads.changed_raw_captures(before, self.root)]
+
+    def test_captures_nobody_wrote_to_are_unchanged(self):
+        self.assertEqual(self.changed_by(lambda: (self.captures / "case-0/capture.json").read_text()), [])
+
+    def test_an_edited_an_added_and_a_removed_capture_are_named(self):
+        self.assertEqual(self.changed_by(lambda: self.write("case-1/deeper/capture.json", "{\"a\": 1}")),
+                         ["case-1/deeper/capture.json"])
+        self.assertEqual(self.changed_by(lambda: self.write("case-2/capture.json", "{}")),
+                         ["case-2", "case-2/capture.json"])
+        self.assertEqual(self.changed_by((self.captures / "case-0/capture.json").unlink), ["case-0/capture.json"])
+
+    def test_a_capture_edited_to_the_same_size_with_its_old_times_is_named(self):
+        old = (self.captures / "case-0/capture.json").stat()
+
+        def edit():
+            self.write("case-0/capture.json", "[]")
+            os.utime(self.captures / "case-0/capture.json", ns=(old.st_atime_ns, old.st_mtime_ns))
+
+        self.assertEqual(self.changed_by(edit), ["case-0/capture.json"])
+
+    def test_a_capture_edited_twice_within_one_tick_of_the_clock_is_named(self):
+        before = pm_tree_reads.raw_capture_inputs(self.root)
+        self.write("case-0/capture.json", "[]")
+        capture = str(self.link / "case-0/capture.json")
+        before["files"][capture] = pm_tree_reads.identity_digest([os.stat(capture)])
+        self.assertEqual(pm_tree_reads.changed_raw_captures(before, self.root), [capture])
+
+    def test_a_link_among_the_captures_that_leads_elsewhere_is_named_with_what_is_behind_it(self):
+        beyond = self.captures.parent / "beyond"
+        beyond.mkdir()
+        (beyond / "far.json").write_text("{}", encoding="utf-8")
+        (self.captures / "onward").symlink_to(beyond, target_is_directory=True)
+        self.assertEqual(self.changed_by(lambda: (beyond / "far.json").write_text("[1]")), ["onward/far.json"])
+        other = self.captures.parent / "other"
+        other.mkdir()
+
+        def lead_elsewhere():
+            (self.captures / "onward").unlink()
+            (self.captures / "onward").symlink_to(other, target_is_directory=True)
+
+        self.assertEqual(self.changed_by(lead_elsewhere), ["onward", "onward/far.json"])
+
+    def test_without_the_link_there_is_nothing_to_compare(self):
+        self.link.unlink()
+        self.assertEqual(self.changed_by(lambda: self.write("case-0/capture.json", "[1]")), [])
 
 
 class OutgrownReservationTests(unittest.TestCase):
@@ -1153,6 +1265,33 @@ class OutgrownReservationTests(unittest.TestCase):
 
     def test_a_validator_within_its_reservation_or_without_a_reading_is_not(self):
         self.assertEqual((self.said_about(1050), self.said_about(None)), ("", ""))
+
+
+class ValidatorPeakTests(unittest.TestCase):
+    VERIFIER = """
+import importlib.util, subprocess, sys
+spec = importlib.util.spec_from_file_location("verifier", sys.argv[1])
+verifier = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(verifier)
+{work}
+print(verifier.process_cost()["peak_memory_mb"])
+"""
+    HOLD_300_MB = "bytes(bytearray(b'x') * (300 * 2**20))"
+
+    def peak_mb(self, work="", starter_holds_mb=0):
+        held = bytearray(b"x") * (starter_holds_mb * 2**20)
+        said = subprocess.run(
+            [sys.executable, "-B", "-c", self.VERIFIER.format(work=work), pm_plans_verify.__file__],
+            check=True, capture_output=True, text=True)
+        self.assertEqual(len(held), starter_holds_mb * 2**20)
+        return int(said.stdout)
+
+    def test_the_memory_of_the_program_that_starts_a_validator_is_not_in_its_peak(self):
+        self.assertLess(self.peak_mb(starter_holds_mb=400), 300)
+
+    def test_what_a_validator_or_a_program_it_starts_holds_is_in_its_peak(self):
+        self.assertGreater(self.peak_mb(self.HOLD_300_MB), 300)
+        self.assertGreater(self.peak_mb(f"subprocess.run([sys.executable, '-c', {self.HOLD_300_MB!r}], check=True)"), 300)
 
 
 class ExactPathTests(unittest.TestCase):
@@ -1353,14 +1492,16 @@ class ValidatorSlotsTests(unittest.TestCase):
             return slot is not None
 
     def test_a_start_needs_room_for_its_own_peak_as_well(self):
-        peaks = {name: pm_plans_verify.reserved_memory_mb(name, 0)
-                 for name in ("validate-implementation-readiness", "validate-audit-closure", "lint-path-refs")}
-        self.assertEqual(peaks["validate-implementation-readiness"], 1572)
-        room = 6 * GIB + 1572 + peaks["validate-audit-closure"]
-        self.assertFalse(self.started_beside_readiness("validate-audit-closure", 7782))
-        self.assertFalse(self.started_beside_readiness("validate-audit-closure", room - 1))
-        self.assertTrue(self.started_beside_readiness("validate-audit-closure", room))
-        self.assertTrue(self.started_beside_readiness("lint-path-refs", 7782))
+        running, large, small = (pm_plans_verify.reserved_memory_mb(name, 0) for name in (
+            "validate-implementation-readiness", "validate-audit-closure", "lint-path-refs"))
+        self.assertLess(0, small)
+        self.assertLess(small, large)
+        room_beside_it = 6 * GIB + running
+        self.assertFalse(self.started_beside_readiness("lint-path-refs", room_beside_it + small - 1))
+        self.assertTrue(self.started_beside_readiness("lint-path-refs", room_beside_it + small))
+        self.assertFalse(self.started_beside_readiness("validate-audit-closure", room_beside_it + small))
+        self.assertFalse(self.started_beside_readiness("validate-audit-closure", room_beside_it + large - 1))
+        self.assertTrue(self.started_beside_readiness("validate-audit-closure", room_beside_it + large))
 
     def test_a_validator_larger_than_the_free_memory_still_starts_when_nothing_runs(self):
         pool = self.pool(4, floor_mb=6 * GIB, headroom_mb=2 * GIB, available=lambda: 1)

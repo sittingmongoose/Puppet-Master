@@ -31,7 +31,8 @@ from typing import Any
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pm_readiness_audit import AUDIT_REL, audit_input, snapshot_for
-from pm_tree_reads import tree_inputs, tree_unchanged
+from pm_shared_runs import landing_shares_runs_of
+from pm_tree_reads import LANDING_BASE_ENV, Reach, tree_inputs, tree_unchanged
 
 
 REQUIRED_PNC019_SOURCE_HASH_PATHS = (
@@ -680,15 +681,17 @@ def audit_error_detail(root: Path, exc: Exception) -> str:
     return detail
 
 
-_AUDITED_TREES: dict[tuple[Path, Path | None], tuple[dict[str, Any], list[dict[str, Any]]]] = {}
+_AUDITED_TREES: dict[Reach, tuple[dict[str, Any], list[dict[str, Any]]]] = {}
 
 
 def event_authority_audit_failures(root: Path) -> list[dict[str, Any]]:
-    snapshot = snapshot_for(root)
-    known = _AUDITED_TREES.get((root, snapshot))
-    if known is None or not tree_unchanged(known[0], root, snapshot):
-        known = tree_inputs(root, snapshot), rederived_event_authority_audit_failures(root)
-        _AUDITED_TREES[root, snapshot] = known
+    if not landing_shares_runs_of(root, os.environ):
+        return rederived_event_authority_audit_failures(root)
+    reach = Reach(root, snapshot_for(root), os.environ.get(LANDING_BASE_ENV))
+    known = _AUDITED_TREES.get(reach)
+    if known is None or not tree_unchanged(known[0], reach):
+        known = tree_inputs(reach), rederived_event_authority_audit_failures(root)
+        _AUDITED_TREES[reach] = known
     return deepcopy(known[1])
 
 

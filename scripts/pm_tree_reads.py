@@ -6,14 +6,19 @@ import os
 import stat
 import subprocess
 import time
+from collections.abc import Callable, Iterable, Iterator
+from concurrent.futures import ThreadPoolExecutor
+from itertools import chain
 from pathlib import Path, PurePosixPath
-from typing import Any, Callable, Generic, Iterator, TypeVar
+from typing import Any, Generic, NamedTuple, TypeVar
 
 Read = TypeVar("Read")
 SETTLED_AFTER_NS = 2_000_000_000
 NOT_AN_INPUT = frozenset({"__pycache__", ".git"})
 LOOSE_OBJECT_NAME_LENGTH = 38
 RAW_CAPTURE_LINK = "tests/agent_packet_restrictions"
+CAPTURE_WALK_THREADS = 16
+LANDING_BASE_ENV = "PM_LANDING_CHECK_BASE"
 
 
 def stat_identity(info: os.stat_result) -> tuple[int, ...]:
@@ -123,30 +128,46 @@ def content_sha256(path: str) -> str | None:
         return None
 
 
-def walked_files(starts: list[Path], unwalked_link: Path) -> Iterator[tuple[str, os.stat_result | None]]:
-    pending = [str(start) for start in starts]
-    walked: set[tuple[int, int]] = set()
-    while pending:
-        folder = pending.pop()
-        itself = path_status(folder)
-        if itself is None or (itself.st_dev, itself.st_ino) in walked:
+class Entry(NamedTuple):
+    path: str
+    link: os.stat_result | None
+    target: os.stat_result | None
+
+
+def folder_entries(folder: str) -> list[Entry]:
+    entries = []
+    for name in names_in(folder):
+        if name in NOT_AN_INPUT:
             continue
-        walked.add((itself.st_dev, itself.st_ino))
-        for name in names_in(folder):
-            if name in NOT_AN_INPUT:
-                continue
-            path = os.path.join(folder, name)
-            status = path_status(path, follow_symlinks=False)
-            linked = status is not None and stat.S_ISLNK(status.st_mode)
-            if linked:
-                yield path, status
-                status = path_status(path)
-            if status is None or not stat.S_ISDIR(status.st_mode):
-                yield path, status
-                continue
-            yield path, None
-            if not (linked and path == str(unwalked_link)):
-                pending.append(path)
+        path = os.path.join(folder, name)
+        itself = path_status(path, follow_symlinks=False)
+        if itself is not None and stat.S_ISLNK(itself.st_mode):
+            entries.append(Entry(path, link=itself, target=path_status(path)))
+        else:
+            entries.append(Entry(path, link=None, target=itself))
+    return entries
+
+
+def is_folder(status: os.stat_result | None) -> bool:
+    return status is not None and stat.S_ISDIR(status.st_mode)
+
+
+def walked_files(starts: Iterable[Path], left_out: Path | None = None,
+                 each: Callable[..., Iterable[list[Entry]]] = map) -> Iterator[tuple[str, list[os.stat_result]]]:
+    walked: set[tuple[int, int]] = set()
+    reached = [(str(start), path_status(str(start))) for start in starts]
+    while reached:
+        folders: dict[tuple[int, int], str] = {}
+        for path, status in reached:
+            if status is not None and (status.st_dev, status.st_ino) not in walked:
+                folders.setdefault((status.st_dev, status.st_ino), path)
+        walked.update(folders)
+        reached = []
+        for path, link, target in chain.from_iterable(each(folder_entries, folders.values())):
+            folder = is_folder(target)
+            yield path, [status for status in (link, None if folder else target) if status is not None]
+            if folder and not (link is not None and path == str(left_out)):
+                reached.append((path, target))
 
 
 def git_read(root: Path, *args: str) -> list[str] | None:
@@ -178,31 +199,79 @@ def git_files(root: Path) -> tuple[list[str], list[str]]:
                      "--git-path", "config", "--git-path", "info/exclude")
     if found is None:
         return user_git_files(), []
-    head = git_read(root, "rev-parse", "--quiet", "--verify", "HEAD") or []
-    return [*found[1:], *head, *user_git_files()], [found[0], *borrowed_stores(root)]
+    return [*found[1:], *user_git_files()], [found[0], *borrowed_stores(root)]
 
 
-def input_files(root: Path, snapshot: str | Path | None,
-                of_git: list[str]) -> Iterator[tuple[str, os.stat_result | None]]:
-    yield from walked_files([root, *([Path(snapshot)] if snapshot else [])], root / RAW_CAPTURE_LINK)
-    for path in of_git:
-        yield path, path_status(path)
+class Reach(NamedTuple):
+    root: Path
+    snapshot: Path | None = None
+    base: str | None = None
+    command: tuple[str, ...] = ()
 
 
-def tree_inputs(root: Path, snapshot: str | Path | None) -> dict[str, Any]:
+def revisions(reach: Reach) -> dict[str, list[str] | None]:
+    return {name: git_read(reach.root, "rev-parse", "--quiet", "--verify", name) for name in ("HEAD", reach.base) if name}
+
+
+def input_files(reach: Reach, of_git: list[str]) -> Iterator[tuple[str, list[os.stat_result]]]:
+    named = [reach.root / argument for argument in reach.command]
+    pinned = [] if reach.snapshot is None else [reach.snapshot]
+    yield from walked_files([reach.root, *pinned, *named], reach.root / RAW_CAPTURE_LINK)
+    for path in (*map(str, named), *of_git):
+        status = path_status(path)
+        yield path, [] if status is None else [status]
+
+
+def identities(statuses: list[os.stat_result]) -> str:
+    return repr([stat_identity(status) for status in statuses])
+
+
+def too_new_to_trust(statuses: list[os.stat_result], now_ns: int) -> bool:
+    return not all(settled(status, now_ns) for status in statuses)
+
+
+def tree_inputs(reach: Reach) -> dict[str, Any]:
     now_ns = time.time_ns()
     digest = hashlib.sha256()
-    too_new_to_trust: dict[str, str | None] = {}
-    of_git, stores = git_files(root)
+    contents: dict[str, str | None] = {}
+    of_git, stores = git_files(reach.root)
     stored = sorted({path for store in stores for path in object_files(store)})
-    for path, status in input_files(root, snapshot, of_git):
-        digest.update(f"{path}\0{status and stat_identity(status)}\n".encode("utf-8", "surrogateescape"))
-        if status is not None and not settled(status, now_ns):
-            too_new_to_trust[path] = content_sha256(path)
-    return {"files": digest.hexdigest(), "contents": too_new_to_trust, "objects": stored}
+    for path, statuses in input_files(reach, of_git):
+        digest.update(f"{path}\0{identities(statuses)}\n".encode("utf-8", "surrogateescape"))
+        if too_new_to_trust(statuses, now_ns):
+            contents[path] = content_sha256(path)
+    return {"files": digest.hexdigest(), "contents": contents, "objects": stored, "revisions": revisions(reach)}
 
 
-def tree_unchanged(kept: dict[str, Any], root: Path, snapshot: str | Path | None) -> bool:
-    now = tree_inputs(root, snapshot)
-    return (kept["files"] == now["files"] and kept["objects"] == now["objects"]
-            and all(content_sha256(path) == known for path, known in kept["contents"].items()))
+def tree_unchanged(kept: dict[str, Any], reach: Reach) -> bool:
+    now = tree_inputs(reach)
+    return all(kept[part] == now[part] for part in ("files", "objects", "revisions")) and all(
+        content_sha256(path) == known for path, known in kept["contents"].items())
+
+
+def raw_captures(root: Path) -> Iterator[tuple[str, list[os.stat_result]]]:
+    link = root / RAW_CAPTURE_LINK
+    with ThreadPoolExecutor(CAPTURE_WALK_THREADS) as pool:
+        yield from walked_files([link] if link.is_symlink() else [], each=pool.map)
+
+
+def identity_digest(statuses: list[os.stat_result]) -> bytes:
+    return hashlib.blake2b(identities(statuses).encode(), digest_size=16).digest()
+
+
+def raw_capture_inputs(root: Path) -> dict[str, dict[str, Any]]:
+    now_ns = time.time_ns()
+    files: dict[str, bytes] = {}
+    contents: dict[str, str | None] = {}
+    for path, statuses in raw_captures(root):
+        files[path] = identity_digest(statuses)
+        if too_new_to_trust(statuses, now_ns):
+            contents[path] = content_sha256(path)
+    return {"files": files, "contents": contents}
+
+
+def changed_raw_captures(before: dict[str, dict[str, Any]], root: Path) -> list[str]:
+    unseen = dict(before["files"])
+    changed = {path for path, statuses in raw_captures(root) if unseen.pop(path, None) != identity_digest(statuses)}
+    rewritten = (path for path, known in before["contents"].items() if content_sha256(path) != known)
+    return sorted(changed.union(unseen, rewritten))

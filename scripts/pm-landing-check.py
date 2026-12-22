@@ -175,7 +175,10 @@ try:
         AUDIT_REL as READINESS_AUDIT_REL,
         SNAPSHOT_CAPABILITY, SNAPSHOT_ENV, SNAPSHOT_ENV_NAMES, SNAPSHOT_REPO_ENV, SNAPSHOT_WALK_ENV,
     )
-    from pm_shared_runs import RUN_COST_FIELDS, SHARED_RUNS_DIR_ENV, SharedRuns, peak_memory_mb
+    from pm_shared_runs import (
+        RUN_COST_FIELDS, SHARED_RUNS_DIR_ENV, SharedRuns, peak_memory_mb, peak_since_the_program_began_mb,
+    )
+    from pm_tree_reads import LANDING_BASE_ENV, RAW_CAPTURE_LINK, changed_raw_captures, raw_capture_inputs
 finally:
     sys.dont_write_bytecode = _saved_bytecode
 
@@ -193,6 +196,7 @@ READINESS_AUDIT_DIRECT_INPUTS = (
     "adjudication/GROUP_ARTIFACT_MANIFEST.json",
     "adjudication/QUARANTINED_EVENT_DISPOSITIONS.jsonl",
 )
+NAMED_CAPTURES = 5
 READINESS_AUDIT_INPUTS_SCHEMA_ID = "pm.landing_check.readiness_audit_inputs.v1"
 SHARED_CHECKOUT = Path("/mnt/Cursor/PuppetMaster")
 SHARED_READINESS_AUDIT_ROOT = SHARED_CHECKOUT / READINESS_AUDIT_REL
@@ -310,11 +314,6 @@ LEGACY_AUDIT_CLOSURE_NO_EXPORT = (
 # run the same way.
 AGGREGATE_CHILD_ENV = "PM_PLANS_VERIFY_AGGREGATE_CHILD"
 
-# One worker budget for the whole check (review N-F). --jobs counts every validator running at once
-# across the three checks, not N per aggregate: this script creates that many slot files and passes
-# them to the aggregates and exports, which take one for each validator's lifetime (the same names
-# are read by scripts/pm-plans-verify.py). --jobs 1 is today's serial run: no budget, no floor, nothing
-# to wait for.
 SLOTS_DIR_ENV = "PM_LANDING_CHECK_SLOTS_DIR"
 SLOTS_COUNT_ENV = "PM_LANDING_CHECK_SLOTS"
 MEMORY_FLOOR_MB_ENV = "PM_LANDING_CHECK_MEMORY_FLOOR_MB"
@@ -547,6 +546,17 @@ def require_same_readiness_audit_inputs(recorded: Any, current: dict[str, Any], 
                            ". Restore the recorded inputs; do not re-record a baseline to make this landing pass")
 
 
+def require_same_raw_captures(before: dict[str, Any], root: Path) -> None:
+    changed = [Path(path).relative_to(root).as_posix() for path in changed_raw_captures(before, root)]
+    if changed:
+        named, unnamed = changed[:NAMED_CAPTURES], len(changed) - NAMED_CAPTURES
+        raise RuntimeError(
+            f"the raw captures behind {RAW_CAPTURE_LINK} changed during the checks: {', '.join(named)}"
+            + (f" and {unnamed} more" if unnamed > 0 else "")
+            + ". One run of a validator answers for every check, so some answers may be about the old captures. "
+              "This says nothing about the branch: when the writer is done, run the check again")
+
+
 # ---------------------------------------------------------------------------- running the checks
 
 
@@ -697,7 +707,6 @@ def check_argv(name: str, report_file: Path | None, timeout_seconds: int, jobs: 
 
 
 def stream_check_stderr(stream) -> str:
-    """Forward what is said to the person and retain the diagnostic tail for unreadable reports."""
     tail = ""
     for line in stream:
         if line.startswith(SAID_TO_THE_PERSON):
@@ -714,11 +723,12 @@ def wait_with_usage(proc: subprocess.Popen) -> tuple[int, Any]:
     return proc.returncode, usage
 
 
-def run_cost(elapsed_seconds: float, usage: Any) -> dict[str, Any]:
+def run_cost(elapsed_seconds: float, usage: Any, starter_mb: int) -> dict[str, Any]:
+    peak_mb = 0 if usage is None else peak_memory_mb(usage)
     return {
         "elapsed_seconds": round(elapsed_seconds, 2),
         "cpu_seconds": None if usage is None else round(usage.ru_utime + usage.ru_stime, 2),
-        "peak_memory_mb": None if usage is None else peak_memory_mb(usage),
+        "peak_memory_mb": peak_mb if peak_mb > starter_mb else None,
         "reused_run": False,
     }
 
@@ -743,7 +753,7 @@ def run_check(name: str, root: Path, run_dir: str, timeout_seconds: int,
             if supports_jobs is None:
                 supports_jobs = target_accepts_jobs(root)
             argv = check_argv(name, report_file, timeout_seconds, jobs, supports_jobs)
-        started = time.monotonic()
+        starter_mb, started = peak_since_the_program_began_mb() or 0, time.monotonic()
         with subprocess.Popen(argv, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                               text=True, env=target_environment(env)) as proc:
             # Drain stderr while reading stdout so a held-back start is visible during the wait.
@@ -767,7 +777,7 @@ def run_check(name: str, root: Path, run_dir: str, timeout_seconds: int,
             ) from exc
     if not isinstance(report, dict):
         raise RuntimeError(f"{name}: the check's JSON output is not an object")
-    return {**run_cost(elapsed_seconds, usage), **report}
+    return {**run_cost(elapsed_seconds, usage, starter_mb), **report}
 
 
 # ------------------------------------------------------------------------------- normalizing keys
@@ -1368,7 +1378,7 @@ def said_anew(now: list[Any], recorded: list[Any]) -> list[int]:
 
 def total_of_the_list(name: str, said: dict[str, Any]) -> int:
     listed = name.removesuffix("sample").removesuffix("_")
-    tallies = [f"{noun}_count".removeprefix("_") for noun in (listed, listed.removesuffix("s"))]
+    tallies = [f"{noun}_count" for noun in (listed, listed.removesuffix("s")) if noun]
     return next((said[tally] for tally in tallies if is_tally(tally, said.get(tally))), 0)
 
 
@@ -1381,7 +1391,7 @@ def unlisted_faults(now: Any, recorded: Any) -> dict[str, int] | None:
         total = total_of_the_list(name, recorded)
         anew = len(said_anew(now[name], listed))
         rest = [{key: value for key, value in said.items() if key != name} for said in (now, recorded)]
-        if anew <= total - len(listed) and says_no_more(*rest):
+        if total_of_the_list(name, now) and anew <= total - len(listed) and says_no_more(*rest):
             return {"baseline_total": total, "baseline_sampled": len(listed),
                     "unprinted_rows": total - len(listed), "unmatched_rows": anew}
     return None
@@ -2932,10 +2942,11 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     # Only this run sets the worker budget and the aggregate-child flag; inherited copies would let a --jobs 1 run
     # honour another run's slots or switch off subcheck timeouts (cheap review r2 N2).
     for name in (SLOTS_DIR_ENV, SLOTS_COUNT_ENV, MEMORY_FLOOR_MB_ENV, MEMORY_HEADROOM_MB_ENV,
-                 START_SETTLE_SECONDS_ENV, AGGREGATE_CHILD_ENV, SHARED_RUNS_DIR_ENV):
+                 START_SETTLE_SECONDS_ENV, AGGREGATE_CHILD_ENV, SHARED_RUNS_DIR_ENV, LANDING_BASE_ENV):
         child_env.pop(name, None)
     if args.slots_root is not None and supports_snapshot and not args.record_baseline:
         child_env[SHARED_RUNS_DIR_ENV] = str(args.slots_root)
+        child_env[LANDING_BASE_ENV] = args.base
 
     snapshot = None
     if supports_snapshot:
@@ -2953,6 +2964,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         child_env[SNAPSHOT_REPO_ENV] = str(root)
         child_env[SNAPSHOT_WALK_ENV] = "1" if live_edition.is_dir() and not live_edition.is_symlink() else "0"
     require_live_edition("before dispatch")
+    captures = raw_capture_inputs(root) if SHARED_RUNS_DIR_ENV in child_env else None
 
     export_pool = None
     if jobs > 1:
@@ -3055,6 +3067,9 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         snapshot_run_dir=snapshot_run_dir)
     require_same_readiness_audit_inputs(audit_inputs, readiness_audit_inputs(root),
                                       "changed during the exports")
+    if captures is not None:
+        require_same_raw_captures(captures, root)
+
     def require_final_edition() -> None:
         if snapshot is not None and (snapshot_hashes != readiness_edition_hashes(snapshot)
                                      or snapshot_stamp != readiness_edition_stamp(snapshot)):

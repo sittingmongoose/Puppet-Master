@@ -3,28 +3,42 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from pm_readiness_audit import snapshot_for
-from pm_tree_reads import tree_inputs, tree_unchanged
+from pm_tree_reads import LANDING_BASE_ENV, Reach, tree_inputs, tree_unchanged
 
 SHARED_RUNS_DIR_ENV = "PM_LANDING_CHECK_SHARED_RUNS_DIR"
 UNFINISHED_ERRORS = frozenset({
     "subprocess_timeout", "subcheck_timeout", "validator_killed_by_signal", "validator_no_output",
     "validator_output_not_json",
 })
-READS_BEYOND_THE_TREE = frozenset({"json-syntax"})
+KIND_OF_EACH_INPUT = {"files": str, "contents": dict, "objects": list, "revisions": dict}
+PEAK_SINCE_THE_PROGRAM_BEGAN = re.compile(r"^VmHWM:\s+(\d+) kB$", re.MULTILINE)
 RUN_COST_FIELDS = ("elapsed_seconds", "cpu_seconds", "peak_memory_mb", "reused_run")
+
+
+def landing_shares_runs_of(root: Path, env: Mapping[str, str]) -> bool:
+    return bool(env.get(SHARED_RUNS_DIR_ENV)) and snapshot_for(root, env) is not None
 
 
 def peak_memory_mb(usage: Any) -> int:
     return usage.ru_maxrss // (1024 * 1024 if sys.platform == "darwin" else 1024)
 
 
-def finished(report: dict[str, Any]) -> bool:
-    failures = report.get("failures")
+def peak_since_the_program_began_mb() -> int | None:
+    try:
+        stated = PEAK_SINCE_THE_PROGRAM_BEGAN.search(Path("/proc/self/status").read_text(encoding="utf-8"))
+    except OSError:
+        return None
+    return None if stated is None else int(stated[1]) // 1024
+
+
+def finished(report: Any) -> bool:
+    failures = report.get("failures") if isinstance(report, dict) else None
     return isinstance(failures, list) and not any(
         isinstance(failure, dict) and failure.get("error") in UNFINISHED_ERRORS for failure in failures
     )
@@ -33,11 +47,12 @@ def finished(report: dict[str, Any]) -> bool:
 def kept_run(path: Path) -> dict[str, Any] | None:
     try:
         kept = json.loads(path.read_text(encoding="utf-8"))
-        whole = {"inputs": {part: kept["inputs"][part] for part in ("files", "contents", "objects")},
-                 "report": kept["report"]}
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError):
         return None
-    return whole
+    inputs = kept.get("inputs") if isinstance(kept, dict) else None
+    whole = isinstance(inputs, dict) and finished(kept.get("report")) and all(
+        isinstance(inputs.get(part), kind) for part, kind in KIND_OF_EACH_INPUT.items())
+    return kept if whole else None
 
 
 def keep_run(path: Path, run: dict[str, Any]) -> None:
@@ -54,14 +69,13 @@ class SharedRuns:
 
     @classmethod
     def from_environment(cls, root: Path, env: Mapping[str, str]) -> "SharedRuns | None":
-        directory = env.get(SHARED_RUNS_DIR_ENV)
-        if not directory:
+        if not landing_shares_runs_of(root, env):
             return None
         try:
             import fcntl  # noqa: PLC0415
         except ImportError:
             return None
-        return cls(Path(directory), root, fcntl_module=fcntl)
+        return cls(Path(env[SHARED_RUNS_DIR_ENV]), root, fcntl_module=fcntl)
 
     def report(
         self,
@@ -69,18 +83,16 @@ class SharedRuns:
         env: Mapping[str, str],
         run: Callable[[Callable[[], None]], dict[str, Any]],
     ) -> tuple[dict[str, Any], bool]:
-        if not READS_BEYOND_THE_TREE.isdisjoint(argv):
-            return run(lambda: None), False
-        snapshot = snapshot_for(self._root, env)
+        reach = Reach(self._root, snapshot_for(self._root, env), env.get(LANDING_BASE_ENV), tuple(argv))
         key = hashlib.sha256(json.dumps([str(self._root), argv, sorted(env.items())]).encode()).hexdigest()
         kept_path = self._directory / f"{key}.json"
         with (self._directory / f"{key}.lock").open("a+b") as handle:
             self._fcntl.flock(handle.fileno(), self._fcntl.LOCK_EX)
             kept = kept_run(kept_path)
-            if kept is not None and tree_unchanged(kept["inputs"], self._root, snapshot):
+            if kept is not None and tree_unchanged(kept["inputs"], reach):
                 return kept["report"], True
             started_with: list[dict[str, Any]] = []
-            report = run(lambda: started_with.append(tree_inputs(self._root, snapshot)))
+            report = run(lambda: started_with.append(tree_inputs(reach)))
             if started_with and finished(report):
                 keep_run(kept_path, {"inputs": started_with[-1], "report": report})
             else:

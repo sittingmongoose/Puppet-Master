@@ -3194,6 +3194,29 @@ class PmAuditStatusIndexOpenSetTests(unittest.TestCase):
             self.commit()
             self.assertNotEqual(self.git_reads("HEAD")[1], before)
 
+    def in_a_landing_that_shares_runs_in(self, folder: str):
+        return patch.dict(os.environ, {
+            "PM_LANDING_CHECK_SHARED_RUNS_DIR": folder, "PM_LANDING_READINESS_REPO": str(self.root),
+            "PM_LANDING_READINESS_SNAPSHOT": f"{folder}/no-edition"})
+
+    def test_a_registry_that_changed_is_validated_again_inside_and_beside_the_landed_tree(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="pm-shared-runs-") as shared, self.in_a_landing_that_shares_runs_in(shared):
+            for folder in (self.root / "Plans", Path(shared) / "beside"):
+                with self.subTest(folder=folder.name):
+                    folder.mkdir(exist_ok=True)
+                    registry, reads = folder / "other_registry.jsonl", []
+
+                    def validate(path: Path) -> dict:
+                        reads.append(path.read_text(encoding="utf-8"))
+                        return {"text": reads[-1]}
+
+                    said = []
+                    for text in ("one", "one", "two"):
+                        if not registry.exists() or registry.read_text(encoding="utf-8") != text:
+                            registry.write_text(text, encoding="utf-8")
+                        said.append(pm_audit_closure.served_by_one_landing_run(validate)(registry)["text"])
+                    self.assertEqual((said, reads), (["one", "one", "two"], ["one", "two"]))
+
     def test_one_landing_validates_the_registry_once_for_the_closure_check_and_the_index(self) -> None:
         self.reopened_chain()
         self.generate()
@@ -3206,7 +3229,7 @@ class PmAuditStatusIndexOpenSetTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(prefix="pm-shared-runs-") as shared, \
                 patch.object(pm_audit_closure, "validate_registry", counting):
-            with patch.dict(os.environ, {"PM_LANDING_CHECK_SHARED_RUNS_DIR": shared}):
+            with self.in_a_landing_that_shares_runs_in(shared):
                 self.assertEqual(self.closure_command()["registry"]["open_rows"], [])
                 self.assertEqual(pm_audit_status_index.validate()["status"], "pass")
                 self.assertEqual(len(validations), 1)
