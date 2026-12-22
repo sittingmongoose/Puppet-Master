@@ -28,7 +28,7 @@ import pm_ds_retained as retained
 from pm_ds_tables import Facts, entry as _ds_entry
 from pm_event_numbers import producer_semantic_digest
 from pm_registry_rows import registry_schema_errors
-from pm_schema_verdicts import SchemaVerdicts
+from pm_schema_verdicts import OncePerContent, SchemaVerdicts
 from pm_tree_reads import UnchangedReads
 Draft202012Validator = body_route.StrictValidator
 IDENTITIES = ("project_id", "thread_id", "run_id", "node_id", "attempt_id")
@@ -402,8 +402,11 @@ def load_json(path):
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
-def fingerprint(value):
+def computed_fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+fingerprint = OncePerContent(computed_fingerprint, keep=4096)
 
 
 def historical_preexisting_rows(rows):
@@ -475,9 +478,12 @@ def admitted_coordination_rows():
 POST_AUGUST_RECORD_DIR = "reports/event-authority-20260911/admission-records"
 
 
-def dl077_row_sha256(row):
+def computed_dl077_row_sha256(row):
     """The DL-077 recipe the seal check uses for registry_row_sha256 (sorted keys, compact, UTF-8)."""
     return hashlib.sha256(json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+dl077_row_sha256 = OncePerContent(computed_dl077_row_sha256, keep=4096)
 
 
 admission_record = UnchangedReads(read_source_json, keep=2048)

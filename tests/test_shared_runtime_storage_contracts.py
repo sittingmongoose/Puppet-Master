@@ -69,6 +69,35 @@ def load_json(path: Path) -> dict:
 
 
 
+DS15_PARTS = 3
+
+
+def ds15_share(part: int) -> tuple[list[str], list[str]]:
+    contracts = load_json(PLANS / "ds15_event_contracts.json")
+    cases = load_json(PLANS / "ds15_numeric_contract_fixtures.json")
+    return ([contract["event_type"] for contract in contracts[part - 1::DS15_PARTS]],
+            [case["id"] for case in cases[part - 1::DS15_PARTS]])
+
+
+def check_ds15_part(test: unittest.TestCase, part: int) -> None:
+    families, numeric = ds15_share(part)
+    fixtures = {fixture["event_type"]: fixture for fixture in load_json(PLANS / "ds15_event_contract_fixtures.json")}
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/pm-ds15-event-contracts.py"), "--part", f"{part}/{DS15_PARTS}"],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+    test.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+    report = json.loads(proc.stdout)
+    test.assertEqual(report["part"], [part, DS15_PARTS])
+    test.assertEqual(report["families"], len(families))
+    test.assertEqual(report["semantic_oracles"], sum(len(fixtures[family]["semantic_cases"]) for family in families))
+    test.assertEqual(report["numeric_oracles"], len(numeric))
+    test.assertEqual(report["native_execution"], "NOT_RUN")
+    if part == DS15_PARTS:
+        test.assertGreaterEqual(report["value_oracles"], 49)
+        test.assertGreaterEqual(report["guard_proof_oracles"], 247)
+
+
 def readiness_module(name):
     spec = importlib.util.spec_from_file_location(name, ROOT / "scripts/pm-implementation-readiness.py")
     readiness = importlib.util.module_from_spec(spec)
@@ -369,19 +398,19 @@ class SharedRuntimeStorageContractsTest(unittest.TestCase):
         errors = readiness.storage_value_registry_data_failures(mutated, path_label="DS15:negative")
         self.assertTrue(any(e["error"] == "storage_value_registry_family_count_mismatch" for e in errors))
 
-    def test_ds15_full_semantic_and_migration_oracles(self) -> None:
-        proc = subprocess.run(
-            [sys.executable, str(ROOT / "scripts/pm-ds15-event-contracts.py")],
-            cwd=ROOT, capture_output=True, text=True, check=False,
-        )
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        report = json.loads(proc.stdout)
-        self.assertEqual(report["families"], 16)
-        self.assertGreaterEqual(report["semantic_oracles"], 11776)
-        self.assertGreaterEqual(report["value_oracles"], 49)
-        self.assertGreaterEqual(report["guard_proof_oracles"], 247)
-        self.assertGreaterEqual(report["numeric_oracles"], 3488)
-        self.assertEqual(report["native_execution"], "NOT_RUN")
+    def test_ds15_parts_together_judge_every_case_once(self) -> None:
+        fixtures = load_json(PLANS / "ds15_event_contract_fixtures.json")
+        cases = load_json(PLANS / "ds15_numeric_contract_fixtures.json")
+        contracts = load_json(PLANS / "ds15_event_contracts.json")
+        shares = [ds15_share(part) for part in range(1, DS15_PARTS + 1)]
+        self.assertCountEqual([family for families, _ in shares for family in families],
+                              [contract["event_type"] for contract in contracts])
+        self.assertCountEqual([case for _, numeric in shares for case in numeric], [case["id"] for case in cases])
+        self.assertEqual(len(contracts), 16)
+        self.assertGreaterEqual(sum(len(fixture["semantic_cases"]) for fixture in fixtures), 11776)
+        self.assertGreaterEqual(len(cases), 3488)
+        self.assertEqual(sorted(path.name for path in Path(__file__).parent.glob("test_ds15_event_contract_oracles_*.py")),
+                         [f"test_ds15_event_contract_oracles_{part}.py" for part in range(1, DS15_PARTS + 1)])
 
     def test_materializer_check_is_current(self) -> None:
         proc = subprocess.run(

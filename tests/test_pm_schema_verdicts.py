@@ -9,7 +9,7 @@ from jsonschema.validators import extend
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from pm_schema_verdicts import SchemaVerdicts  # noqa: E402
+from pm_schema_verdicts import OncePerContent, SchemaVerdicts  # noqa: E402
 
 
 class PlainText(str):
@@ -62,6 +62,25 @@ class SchemaVerdictTests(unittest.TestCase):
         verdicts = SchemaVerdicts(keep=2)
         self.assertEqual([verdicts.accepts(validator, value) for value in (1, 2, 3, 1, "3")], [True] * 4 + [False])
         self.assertEqual(checked, [1, 2, 3, 1, "3"])
+
+    def test_a_hash_is_computed_once_per_exact_content(self):
+        computed = []
+
+        def described(value):
+            computed.append(value)
+            return repr(value)
+
+        once = OncePerContent(described, keep=2)
+        row = {"revision": 1}
+        self.assertEqual([once(row), once({"revision": 1})], ["{'revision': 1}"] * 2)
+        self.assertEqual(len(computed), 1)
+        self.assertEqual(once({"revision": True}), "{'revision': True}")
+        row["revision"] = 2
+        self.assertEqual(once(row), "{'revision': 2}")
+        self.assertEqual(once({"revision": 1}), "{'revision': 1}")
+        self.assertEqual(len(computed), 4)
+        self.assertEqual([once(PlainText("a")), once(PlainText("a"))], ["'a'"] * 2)
+        self.assertEqual(len(computed), 6)
 
 
 if __name__ == "__main__":

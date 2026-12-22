@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import marshal
-from typing import Any
+from typing import Any, Callable
 
 EXACT_TYPES_ONLY = 0
 
@@ -31,3 +31,22 @@ class SchemaVerdicts:
             del self._known[next(iter(self._known))]
         self._known[id(validator), content] = (validator, accepted)
         return accepted
+
+
+class OncePerContent:
+    def __init__(self, compute: Callable[[Any], str], *, keep: int):
+        self._compute = compute
+        self._keep = keep
+        self._known: dict[bytes, str] = {}
+
+    def __call__(self, value: Any) -> str:
+        content = exact_content(value)
+        known = None if content is None else self._known.get(content)
+        if known is not None:
+            return known
+        computed = self._compute(value)
+        if content is not None:
+            while len(self._known) >= self._keep:
+                del self._known[next(iter(self._known))]
+            self._known[content] = computed
+        return computed
