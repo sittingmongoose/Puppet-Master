@@ -54,11 +54,15 @@ landing. The readiness validator's total is that growth counter: its rise is sta
 truncated rise, when the rows it printed show stale readiness rows growing on the branch's own files
 and nothing else new.
 
-A failure that is not staleness, in a baseline bucket whose count on the branch has not risen, is
-pre-existing, whether or not its content changed: it never stops a landing, and it is reported as
-"pre-existing" or "improved" with the baseline's count and the branch's. That is rule 2, and it
-counts against the baseline's commit, not against main, so it applies only while the baseline is
-current: its commit is an ancestor of the base, the branch's rebase target, and no more than seven
+A failure that is not staleness is pre-existing when its baseline bucket's count has not risen and the
+baseline recorded a failure of that bucket that says the same or more, as often: it never stops a
+landing, and it is reported as "pre-existing" or "improved" with the baseline's count and the branch's.
+One that says anything else is new, even when an old one of the same path and error disappeared in the
+same change. A failure that only moved says the same: line numbers, offsets and indexes are not compared,
+nor are hashes, times and measured numbers. A summary row that lists fewer failures, or a smaller count,
+than its recorded row says less; one that lists another failure than the recorded row listed is
+`unknown-pre-existing` when the recorded row counted more failures than it listed. That is rule 2, and
+it compares with the baseline's commit, not with main, so it applies only while the baseline is current: its commit is an ancestor of the base, the branch's rebase target, and no more than seven
 days older than it by commit time. Otherwise rule 2 is off for the landing, such a failure is judged
 as it was before rule 2, and the report's first lines say that the baseline is stale and must be
 re-recorded before the next landing, never to make this one pass.
@@ -118,12 +122,12 @@ replayed exactly.
 Exit codes:
   0  nothing to report, and every subcheck finished
   1  nothing it reports stops the landing: governance staleness on files the branch edited,
-     pre-existing failures whose count has not risen against a current baseline, or failures that
+     pre-existing failures a current baseline recorded, as often, or failures that
      are new but name none of the branch's files (push, and report them); or a subcheck timed out or
      was killed, so the run was not fully verified (rerun it on its own before pushing)
   2  it reports something that does stop the landing: a failure on the branch's files that is
-     neither staleness nor pre-existing (nor `unknown-pre-existing`, a row in a subcheck the
-     baseline only sampled whose total covers this run), a bucket that grew whose error kind is not
+     neither staleness nor pre-existing (nor `unknown-pre-existing`, a row in a subcheck or a
+     summary row the baseline only sampled whose total covers this run), a bucket that grew whose error kind is not
      staleness, or a rise in a subcheck whose failures are truncated, where the on-branch match
      cannot see what was added, other than the readiness growth counter; a subcheck keyed from its
      export is not truncated
@@ -199,6 +203,9 @@ VOLATILE_KEYS = {"generated_at_utc", "timestamp", "elapsed_seconds", "duration_s
 
 HASH_RE = re.compile(r"\b[0-9a-f]{32,}\b")
 TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?")
+POSITION_KEY_RE = re.compile(r"(?:\w+_)?(?:line|column|offset|index|ordinal)(?:_start|_end)?$|byte_(?:start|end)$")
+POSITION_TEXT_RE = re.compile(
+    r"(\.(?:md|json|ya?ml|toml|html|css|py|rs|sh|m?js|ts|txt)):\d+\b|\b(line|column|char|offset) \d+\b")
 SPAN_ID_RE_CACHE: dict[str, re.Pattern[str]] = {}
 
 # Error kinds that a canon edit is expected to produce until the next reseal Jared assigns.
@@ -834,23 +841,23 @@ def strip_root(text: str, root: Path) -> str:
     return text.replace(str(root) + "/", "").replace(str(root), "")
 
 
-def scrub(value: Any, root: Path) -> Any:
+def scrub(value: Any, root: Path, *, keep_said_values: bool = False) -> Any:
     if isinstance(value, str):
         text = strip_root(value, root)
         text = HASH_RE.sub("<hash>", text)
         text = TIME_RE.sub("<time>", text)
         return text
     if isinstance(value, list):
-        return [scrub(item, root) for item in value]
+        return [scrub(item, root, keep_said_values=keep_said_values) for item in value]
     if isinstance(value, dict):
         out: dict[str, Any] = {}
         for key in sorted(value):
             if key in VOLATILE_KEYS or key.endswith("_at_utc"):
                 continue
-            if key in VALUE_KEYS:
+            if key in VALUE_KEYS and not (keep_said_values and isinstance(value[key], (str, list, dict))):
                 out[key] = type_tag(value[key])
                 continue
-            out[key] = scrub(value[key], root)
+            out[key] = scrub(value[key], root, keep_said_values=keep_said_values)
         return out
     return value
 
@@ -871,6 +878,10 @@ def type_tag(value: Any) -> str:
     return "<value>"
 
 
+def what_is_said(fields: dict[str, Any], root: Path) -> Any:
+    return without_positions(scrub(fields, root, keep_said_values=True))
+
+
 def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "RenameContext | None" = None,
               snapshot_run_dir: str | None = None) -> dict[str, Any]:
     """Turn one raw failure into {key, check, subcheck, error, path, fields, stale}."""
@@ -889,6 +900,7 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
         prefixes = snapshot_run_prefixes_from(resolved_snapshot_run_dir(root, snapshot_run_dir))
         if prefixes and path.startswith(prefixes):
             stale = False
+    stale = stale or renamed_shard_ref(error, raw, root, context)
     return {
         "key": f"{check}|{subcheck}|{error}|{path}|{fingerprint}",
         "check": check,
@@ -896,7 +908,8 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
         "error": error,
         "path": path,
         "fields": rest,
-        "stale": stale or renamed_shard_ref(error, raw, root, context),
+        "stale": stale,
+        "_said": None if stale else what_is_said({k: v for k, v in raw.items() if k not in {"error", "path"}}, root),
         # The unscrubbed failure, for the branch-path match only. Scrubbing replaces the measured
         # `actual`/`expected` with a type tag, and some failures name a document only inside those
         # lists, so matching against the scrubbed fields would miss them. Keys starting with an
@@ -1141,6 +1154,10 @@ def describe_infrastructure(row: dict[str, Any]) -> str:
             f"{ran}; what it would report is unknown")
 
 
+def fingerprint_of(item: dict[str, Any]) -> str:
+    return item["key"].rsplit("|", 1)[1]
+
+
 def public(item: dict[str, Any]) -> dict[str, Any]:
     """The item without the working fields that are not meant to be printed."""
     return {key: value for key, value in item.items() if not key.startswith("_")}
@@ -1238,19 +1255,109 @@ def bucket_rose(count: int, baseline_count: int | None) -> bool:
     return baseline_count is None or count > baseline_count
 
 
-def standing_of(count: int, baseline_count: int | None) -> str | None:
-    """Rule 2: "pre-existing" or "improved" for a bucket the baseline holds whose count has not risen.
+UNKNOWN_PRE_EXISTING = "unknown-pre-existing"
+ON_RECORD: dict[str, int] = {}
 
-    A failure in such a bucket was on `main` before the branch, whatever its content says now: the
-    self-test failure that listed seven failing checks on `main` and three on the branch is one row
-    of one bucket both times, and only its fingerprint moved. None means the bucket is new or grew.
-    """
-    if bucket_rose(count, baseline_count):
+
+def standing_of(count: int, baseline_count: int | None, record: dict[str, int] | None) -> str | None:
+    if bucket_rose(count, baseline_count) or record is None:
         return None
+    if record:
+        return UNKNOWN_PRE_EXISTING
     return "pre-existing" if count == baseline_count else "improved"
 
 
-UNKNOWN_PRE_EXISTING = "unknown-pre-existing"
+def is_whole_number(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def is_tally(name: str, value: Any) -> bool:
+    return (name == "count" or name.endswith("_count")) and is_whole_number(value)
+
+
+def without_positions(said: Any) -> Any:
+    if isinstance(said, dict):
+        return {name: without_positions(value) for name, value in said.items()
+                if not (POSITION_KEY_RE.match(name) and is_whole_number(value))}
+    if isinstance(said, list):
+        return [without_positions(value) for value in said]
+    if isinstance(said, str):
+        return POSITION_TEXT_RE.sub(lambda found: f"{found[1] or found[2]} <position>", said)
+    return said
+
+
+def says_no_more(now: Any, recorded: Any) -> bool:
+    if isinstance(now, dict) and isinstance(recorded, dict):
+        return all(name in recorded and (
+            value <= recorded[name] if is_tally(name, value) and is_tally(name, recorded[name])
+            else says_no_more(value, recorded[name])) for name, value in now.items())
+    if isinstance(now, list) and isinstance(recorded, list):
+        return not said_anew(now, recorded)[0]
+    return type(now) is type(recorded) and now == recorded
+
+
+def said_anew(now: list[Any], recorded: list[Any]) -> tuple[list[int], list[Any]]:
+    unclaimed: dict[str, list[Any]] = {}
+    for old in recorded:
+        unclaimed.setdefault(canonical(old), []).append(old)
+    changed = []
+    for index, value in enumerate(now):
+        same = unclaimed.get(canonical(value))
+        if same:
+            same.pop()
+        else:
+            changed.append(index)
+    left = [old for same in unclaimed.values() for old in same]
+    anew = []
+    for index in changed:
+        shrunk_from = next((place for place, old in enumerate(left) if says_no_more(now[index], old)), None)
+        if shrunk_from is None:
+            anew.append(index)
+        else:
+            del left[shrunk_from]
+    return anew, left
+
+
+def unlisted_faults(now: Any, recorded: Any) -> dict[str, int] | None:
+    if not (isinstance(now, dict) and isinstance(recorded, dict)):
+        return None
+    total = max((value for name, value in recorded.items() if is_tally(name, value)), default=0)
+    for name, listed in recorded.items():
+        if not (isinstance(listed, list) and isinstance(now.get(name), list)):
+            continue
+        anew = len(said_anew(now[name], listed)[0])
+        rest = [{key: value for key, value in said.items() if key != name} for said in (now, recorded)]
+        if anew <= total - len(listed) and says_no_more(*rest):
+            return {"baseline_total": total, "baseline_sampled": len(listed),
+                    "unprinted_rows": total - len(listed), "unmatched_rows": anew}
+    return None
+
+
+def findings_on_record(items: list[dict[str, Any]],
+                       recorded: dict[str, dict[str, Any]]) -> dict[int, dict[str, int]]:
+    said: dict[str, list[dict[str, Any]]] = {}
+    for item in items:
+        if not item["stale"] and bucket_of(item) in recorded:
+            said.setdefault(bucket_of(item), []).append(item)
+    on_record: dict[int, dict[str, int]] = {}
+    for bucket, rows in said.items():
+        old = recorded[bucket]
+        if "findings" not in old:
+            fingerprints = old.get("nonstale_fingerprints", old.get("fingerprints"))
+            on_record.update((id(row), ON_RECORD) for row in rows
+                             if fingerprints is None or fingerprint_of(row) in fingerprints)
+            continue
+        now = [row["_said"] for row in rows]
+        anew, left = said_anew(now, old["findings"])
+        on_record.update((id(row), ON_RECORD) for index, row in enumerate(rows) if index not in anew)
+        for index in anew:
+            for place, listed in enumerate(left):
+                unlisted = unlisted_faults(now[index], listed)
+                if unlisted is not None:
+                    on_record[id(rows[index])] = unlisted
+                    del left[place]
+                    break
+    return on_record
 
 
 def unknown_pre_existing_subchecks(
@@ -1258,6 +1365,7 @@ def unknown_pre_existing_subchecks(
     baseline_checks: dict[str, Any],
     run_counts: dict[str, int],
     baseline_counts: dict[str, int],
+    off_record: Counter[str],
 ) -> dict[tuple[str, str], dict[str, int]]:
     """Subchecks the baseline only sampled, whose reported total covers every row this run prints.
 
@@ -1286,7 +1394,7 @@ def unknown_pre_existing_subchecks(
                 continue  # it rose: the truncated-rise rule judges what was added
             unprinted = reported - sampled
             unmatched = sum(
-                max(0, count - baseline_counts.get(bucket, 0))
+                max(0, count - baseline_counts.get(bucket, 0), off_record[bucket])
                 for bucket, count in run_counts.items()
                 if bucket_subcheck(bucket) == (check, name)
             )
@@ -1309,6 +1417,7 @@ def readiness_counter_is_staleness(
     run_counts: dict[str, int],
     baseline_counts: dict[str, int],
     on_branch_keys: set[str] | None = None,
+    off_record: Counter[str] = Counter(),
 ) -> bool:
     """Whether a readiness subcheck's rise is the growth counter of stale readiness rows.
 
@@ -1331,7 +1440,7 @@ def readiness_counter_is_staleness(
         rose = bucket_rose(run_counts.get(name, 0), baseline_counts.get(name))
         if item["stale"]:
             stale_growth = stale_growth or (rose and (on_branch_keys is None or item["key"] in on_branch_keys))
-        elif rose:
+        elif rose or off_record[name]:
             return False
     return stale_growth
 
@@ -1397,7 +1506,7 @@ def bucket_evidence(
         if item["error"] == "missing_ref" and item["stale"]:
             renamed[bucket] = renamed.get(bucket, 0) + 1
         if item["error"] == "audit_closure_validator_error" and not item["stale"]:
-            closure.setdefault(bucket, Counter())[item["key"].rsplit("|", 1)[1]] += 1
+            closure.setdefault(bucket, Counter())[fingerprint_of(item)] += 1
     return seen, renamed, closure
 
 
@@ -1736,10 +1845,13 @@ def bucket_rows(items: list[dict[str, Any]], max_fingerprints: int | None) -> li
     """The baseline's rows for these failures: one per bucket, with its count and fingerprints."""
     buckets: dict[str, list[str]] = {}
     nonstale_buckets: dict[str, list[str]] = {}
+    findings: dict[str, list[Any]] = {}
     for item in items:
         name = bucket_of(item)
-        fingerprint = item["key"].rsplit("|", 1)[1]
+        fingerprint = fingerprint_of(item)
         buckets.setdefault(name, []).append(fingerprint)
+        if not item["stale"]:
+            findings.setdefault(name, []).append(item["_said"])
         if item["error"] == "audit_closure_validator_error" and not item["stale"]:
             nonstale_buckets.setdefault(name, []).append(fingerprint)
     rows = []
@@ -1759,6 +1871,7 @@ def bucket_rows(items: list[dict[str, Any]], max_fingerprints: int | None) -> li
         row["fingerprints"] = (
             fingerprints if max_fingerprints is None or len(fingerprints) <= max_fingerprints else None
         )
+        row["findings"] = sorted(findings.get(name, []), key=canonical)
         if error == "audit_closure_validator_error":
             nonstale = nonstale_buckets.get(name, [])
             nonstale_fps = sorted(set(nonstale))
@@ -1777,6 +1890,17 @@ def load_baseline(path: Path) -> dict[str, Any]:
     return doc
 
 
+def recorded_buckets(
+    doc: dict[str, Any],
+    exported: set[tuple[str, str]] | frozenset[tuple[str, str]] = frozenset(),
+) -> dict[str, dict[str, Any]]:
+    return {
+        f"{row['check']}|{row.get('subcheck', '')}|{row['error']}|{row.get('path', '')}": row
+        for field in ("buckets", "export_buckets") for row in doc.get(field) or []
+        if ((row["check"], row.get("subcheck", "")) in exported) == (field == "export_buckets")
+    }
+
+
 def baseline_index(
     doc: dict[str, Any],
     exported: set[tuple[str, str]] | frozenset[tuple[str, str]] = frozenset(),
@@ -1788,14 +1912,10 @@ def baseline_index(
     """
     known: dict[str, set[str] | None] = {}
     counts: dict[str, int] = {}
-    for field in ("buckets", "export_buckets"):
-        for row in doc.get(field) or []:
-            if ((row["check"], row.get("subcheck", "")) in exported) != (field == "export_buckets"):
-                continue
-            name = f"{row['check']}|{row.get('subcheck', '')}|{row['error']}|{row.get('path', '')}"
-            fingerprints = row.get("fingerprints")
-            known[name] = set(fingerprints) if isinstance(fingerprints, list) else None
-            counts[name] = int(row.get("count", 0))
+    for name, row in recorded_buckets(doc, exported).items():
+        fingerprints = row.get("fingerprints")
+        known[name] = set(fingerprints) if isinstance(fingerprints, list) else None
+        counts[name] = int(row.get("count", 0))
     return known, counts
 
 
@@ -1810,16 +1930,12 @@ def baseline_closure_nonstale(
     """
     known_nonstale: dict[str, set[str] | None] = {}
     counts_nonstale: dict[str, int] = {}
-    for field in ("buckets", "export_buckets"):
-        for row in doc.get(field) or []:
-            if ((row["check"], row.get("subcheck", "")) in exported) != (field == "export_buckets"):
-                continue
-            if row.get("error") != "audit_closure_validator_error" or "nonstale_count" not in row:
-                continue
-            name = f"{row['check']}|{row.get('subcheck', '')}|{row['error']}|{row.get('path', '')}"
-            fps = row.get("nonstale_fingerprints")
-            known_nonstale[name] = set(fps) if isinstance(fps, list) else None
-            counts_nonstale[name] = int(row["nonstale_count"])
+    for name, row in recorded_buckets(doc, exported).items():
+        if row.get("error") != "audit_closure_validator_error" or "nonstale_count" not in row:
+            continue
+        fps = row.get("nonstale_fingerprints")
+        known_nonstale[name] = set(fps) if isinstance(fps, list) else None
+        counts_nonstale[name] = int(row["nonstale_count"])
     return known_nonstale, counts_nonstale
 
 
@@ -2973,8 +3089,13 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         if item["error"] == "audit_closure_validator_error" and not item["stale"]
     )
     rule_two = currency["rule_two_applies"]
-    unknown_covered = (unknown_pre_existing_subchecks(compared, baseline_checks, run_counts, baseline_counts)
-                       if rule_two else {})
+    recorded = recorded_buckets(baseline, from_export)
+    records_findings = all("findings" in row for row in recorded.values())
+    on_record = findings_on_record(items, recorded)
+    off_record = Counter(bucket_of(item) for item in items if not item["stale"] and id(item) not in on_record)
+    unknown_covered = (
+        unknown_pre_existing_subchecks(compared, baseline_checks, run_counts, baseline_counts, off_record)
+        if rule_two else {})
     new_items: list[dict[str, Any]] = []
     on_branch: list[dict[str, Any]] = []
     pre_existing: list[dict[str, Any]] = []
@@ -2992,14 +3113,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         fresh = False
         if not in_partial:
             fingerprints = known_nonstale[name] if closure_split and name in known_nonstale else known.get(name, set())
-            fingerprint = item["key"].rsplit("|", 1)[1]
-            fresh = fingerprints is not None and fingerprint not in fingerprints
-        # Rule 2: a failure that is not staleness, in a bucket the baseline holds whose count has not
-        # risen, is pre-existing, content changed or not. It never blocks and is reported with both
-        # counts whenever it would have been reported at all: on a branch file, or with new content.
-        # Only against a current baseline; against a stale one every failure is judged as before.
-        # For complete audit-closure buckets recording `nonstale_count`, compare non-stale counts so
-        # resolving a stale hash never excuses a newly introduced non-stale closure error.
+            fresh = (fingerprints is not None and fingerprint_of(item) not in fingerprints) or (
+                rule_two and not item["stale"] and id(item) not in on_record)
         snapshot_backstop = False
         if plan_migration_touched and snapshot_run_id:
             if CURRENT_SNAPSHOT_EXACT_RE.match(item["error"]) and item["path"].startswith(snapshot_prefixes):
@@ -3014,12 +3129,14 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             standing = None
             standing_counts = None
         elif closure_split:
-            standing = standing_of(run_nonstale_closure_counts[name], baseline_nonstale_counts[name])
+            standing = standing_of(run_nonstale_closure_counts[name], baseline_nonstale_counts[name],
+                                   on_record.get(id(item)))
             standing_counts = (baseline_nonstale_counts[name], run_nonstale_closure_counts[name])
         else:
-            standing = standing_of(run_counts[name], baseline_counts.get(name))
+            standing = standing_of(run_counts[name], baseline_counts.get(name), on_record.get(id(item)))
             standing_counts = (baseline_counts.get(name), run_counts[name])
-        covered = (None if standing or item["stale"] or not rule_two or snapshot_backstop
+        covered = (on_record[id(item)] if standing == UNKNOWN_PRE_EXISTING
+                   else None if standing or item["stale"] or not rule_two or snapshot_backstop
                    else unknown_covered.get((item["check"], item["subcheck"])))
         if covered is not None:
             standing = UNKNOWN_PRE_EXISTING
@@ -3038,14 +3155,10 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         if fresh and not standing:
             new_items.append(item)
         if standing == UNKNOWN_PRE_EXISTING:
-            # Only the rows that would be reported at all: one that names no branch path is not
-            # blocking, and listing every other row of a large sampled subcheck would drown the report.
-            if hits:
+            if hits or fresh:
                 unknown_pre_existing.append({**public(item), **counted, "branch_paths": hits})
         elif standing and (fresh or hits):
             pre_existing.append({**public(item), **counted, "branch_paths": hits})
-            # Same bucket count, different content, on a file the branch touched: the brief's rule
-            # excuses it, but it may be one failure fixed and another added. Say so.
             changed_on_branch += 1 if (fresh and hits) else 0
         if hits:
             on_branch.append({**public(item), "branch_paths": hits, **counted})
@@ -3066,7 +3179,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     subcheck_growth = grown_subchecks(compared, baseline.get("checks") or {})
     for row in subcheck_growth:
         row["stale"] = readiness_counter_is_staleness(row, items, run_counts, baseline_counts,
-                                                      {item["key"] for item in on_branch})
+                                                      {item["key"] for item in on_branch}, off_record)
     resolved = sorted(
         name for name in set(baseline_counts) - set(seen_buckets)
         if bucket_subcheck(name) not in partial and bucket_subcheck(name) not in did_not_finish
@@ -3097,6 +3210,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             {
                 "schema_id": "pm.landing_check.report.v1",
                 "baseline_currency": currency,
+                "baseline_records_findings": records_findings,
                 "readiness_audit_source": str(audit_source),
                 "readiness_audit_inputs": audit_inputs,
                 "branch_units": len(units),
@@ -3214,6 +3328,9 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             print(describe(item, item_tag(item, item["key"] in on_branch_keys)))
         if len(new_items) > 40:
             print(f"  ... {len(new_items) - 40} more")
+        if not records_findings:
+            print("The baseline names its findings by fingerprint alone: one that only moved reads as new until it "
+                  "is recorded again with --record-baseline")
         off = "" if rule_two else " (rule 2 is off: the baseline is stale, see the first lines)"
         print(f"Pre-existing, in a baseline bucket whose count has not risen (never blocks): {len(pre_existing)}{off}")
         if pre_existing:
@@ -3227,7 +3344,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         if len(pre_existing) > 40:
             print(f"  ... {len(pre_existing) - 40} more")
         if unknown_pre_existing:
-            print(f"In a subcheck the baseline only sampled, its reported total covering this run's rows, "
+            print(f"In a subcheck or a summary row the baseline only sampled, its total covering this run's rows, "
                   f"so neither provably old nor new (never blocks): {len(unknown_pre_existing)}")
             for item in unknown_pre_existing[:40]:
                 where = f"; names {', '.join(item['branch_paths'])}" if item["branch_paths"] else ""
