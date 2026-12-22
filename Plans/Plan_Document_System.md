@@ -142,7 +142,7 @@ plan_unit_id: PDS-003
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Plan_Document_System.md
-canonical_text: Every PlanUnit is a canonical addressable unit with plan_unit_id, unit_type, status, owner_doc, canonical_text, gui_related true/false, source_lineage, depends_on, unblocks, acceptance_criteria, validation_surfaces, risk_class, reasoning_tier, context_scope, implementation_surfaces, and node_compile_hint. A PlanUnit of a plan the Planning Wizard writes for a user also has requirement_refs and acceptance_item_refs. They name requirements and acceptance items of the same plan (PWIZ-113), neither is empty, and every acceptance item stands in exactly one PlanUnit, so a tool can follow a sentence of the user to the check that proves it. risk_class names the failure the unit guards against. The level of the work, low, medium or high, stands in the WorkNodeRequest (PNC-013).
+canonical_text: Every PlanUnit is a canonical addressable unit with plan_unit_id, unit_type, status, owner_doc, canonical_text, gui_related true/false, source_lineage, depends_on, unblocks, acceptance_criteria, validation_surfaces, risk_class, reasoning_tier, context_scope, implementation_surfaces, and node_compile_hint. A PlanUnit of a plan the Planning Wizard writes for a user also has requirement_refs, acceptance_item_refs and must_call. The first two name requirements and acceptance items of the same plan (PWIZ-113), neither is empty, and every acceptance item stands in exactly one PlanUnit, so a tool can follow a sentence of the user to the check that proves it. must_call is the list of PWIZ-130. Each entry has the name, its file and, for code another PlanUnit makes, that PlanUnit. An empty list says that the unit calls nothing. risk_class names the failure the unit guards against. The level of the work, low, medium or high, stands in the WorkNodeRequest (PNC-013).
 gui_related: false
 gui_classification_reason: The field contract is metadata/governance behavior, not GUI implementation work.
 depends_on: [PDS-001, PLS-005]
@@ -151,7 +151,7 @@ acceptance_criteria:
   - Every PlanUnit includes gui_related true/false.
   - Every PlanUnit preserves source_lineage and owner_doc.
   - PlanUnit fields expose enough metadata for generated indexes and future node-readiness.
-  - A user's plan in which a PlanUnit names no requirement or no acceptance item, or in which two PlanUnits hold one acceptance item, does not freeze. request_carry_check (PNC-042) reads both fields again when the plan is compiled.
+  - A user's plan in which a PlanUnit names no requirement or no acceptance item or has no must_call, or in which two PlanUnits hold one acceptance item, does not freeze. request_carry_check (PNC-042) reads the three fields again when the plan is compiled.
 validation_surfaces:
   - PlanUnit index generator.
   - Node-readiness report generator.

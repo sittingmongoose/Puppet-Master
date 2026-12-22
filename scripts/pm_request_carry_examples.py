@@ -14,10 +14,10 @@ SECOND_PARAGRAPH = (
 )
 THIRD_PARAGRAPH = "Text messages would be nice next year."
 PAGE_SECTION = (
-    "PU-1. The page /me has one box labelled Phone and one button labelled Save. After a save the page says Saved. "
-    "The command member find --phone prints the members with that number."
+    'PU-1. The page /me has one box labelled "Phone" and one button labelled "Save". After a save the page says "Saved". '
+    'The form sends the box as "phone_number". The command member find --phone prints the members with that number.'
 )
-IMPORT_SECTION = "PU-2. The desk opens /import, chooses a file and presses Import. The page then says how many members were added."
+IMPORT_SECTION = 'PU-2. The desk opens /import, chooses a file and presses "Import". The page then says how many members were added.'
 PHONE_DECISION = "DEC-1. The phone is kept exactly as it was typed."
 
 SOURCES = {
@@ -56,12 +56,17 @@ EXAMPLE_PACK: Record = {
             "section": place_of("PLAN-members", PAGE_SECTION),
             "requirement_refs": ["REQ-1"],
             "acceptance_item_refs": ["AI-1", "AI-2"],
+            "must_call": [],
         },
         {
             "plan_unit_id": "PU-2",
             "section": place_of("PLAN-members", IMPORT_SECTION),
             "requirement_refs": ["REQ-2"],
             "acceptance_item_refs": ["AI-3"],
+            "must_call": [
+                {"name": "readRows", "file": "src/rows.ts", "made_by_plan_unit_id": None},
+                {"name": "saveMember", "file": "src/member-store.ts", "made_by_plan_unit_id": "PU-1"},
+            ],
         },
     ],
     "acceptance_items": {
@@ -86,10 +91,6 @@ EXAMPLE_PACK: Record = {
             "repeated": "the file is refused",
         },
     ],
-    "must_call": [
-        {"plan_unit_id": "PU-2", "name": "readRows", "file": "src/rows.ts"},
-        {"plan_unit_id": "PU-2", "name": "saveMember", "file": "src/member-store.ts"},
-    ],
     "project_files": {"src/rows.ts": "export function readRows(file: File) { return [] }"},
 }
 
@@ -100,6 +101,15 @@ PHONE_SHAPE: Record = {
     "owner_request_id": "WR-1",
     "used_by_request_ids": ["WR-2"],
     "filled": {"by": "writer", "why": "The plan names saveMember and its file and leaves its argument open."},
+}
+
+SAVED_ELEMENT: Record = {
+    "agreement_id": "AG-2",
+    "kind": "name",
+    "value": "#saved is the element that says Saved",
+    "owner_request_id": "WR-1",
+    "used_by_request_ids": [],
+    "filled": {"by": "writer", "why": "The plan gives the word and no id for its element."},
 }
 
 
@@ -224,10 +234,10 @@ def example_requests() -> list[Record]:
             },
         ],
         "must_call": [],
-        "agreements": [copy.deepcopy(PHONE_SHAPE)],
+        "agreements": [copy.deepcopy(PHONE_SHAPE), copy.deepcopy(SAVED_ELEMENT)],
         "own_tests": [{"path": "tests/member-page.test.ts", "filled": {"by": "program", "from": "test_repository_discovery"}}],
         "check_looks_for": [
-            {"acceptance_item_ref": "AI-1", "looks_for": ["/me", "Phone", "Save", "Saved", "member find --phone"]},
+            {"acceptance_item_ref": "AI-1", "looks_for": ["/me", "phone_number", "Save", "Saved", "#saved", "member find --phone"]},
             {"acceptance_item_ref": "AI-2", "looks_for": ["/me", "Phone", "Save", "Saved"]},
         ],
         "done_when": [
@@ -298,7 +308,27 @@ Change = tuple[int, tuple[Any, ...], Any]
 
 BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     ("carried_text_changed", [(0, ("passages", 0, "place", "text_sha256"), sha256_text("retold"))], {"WR-1": ["changed_text: MSG-1"]}),
-    ("plan_unit_section_left_out", [(0, ("passages", 1), None)], {"WR-1": ["text_not_carried: PU-1"]}),
+    (
+        "plan_unit_section_left_out",
+        [(0, ("passages", 1), None)],
+        {
+            "WR-1": ["text_not_carried: PU-1", "hole_looked_for_not_in_packet: phone_number"],
+            "workgraph": ["name_in_no_packet: phone_number"],
+        },
+    ),
+    (
+        "section_cut_to_the_obligation",
+        [(0, ("passages", 1, "place"), place_of("PLAN-members", 'After a save the page says "Saved".'))],
+        {
+            "WR-1": ["text_not_carried: PU-1", "hole_looked_for_not_in_packet: phone_number"],
+            "workgraph": ["name_in_no_packet: phone_number"],
+        },
+    ),
+    (
+        "paragraph_cut_to_the_obligation",
+        [(1, ("passages", 0, "place"), EXAMPLE_PACK["sentences"][3]["place"]), (1, ("passages", 0, "sentences", 0), None)],
+        {"WR-2": ["passage_cut_short: P1"]},
+    ),
     ("sentence_left_out", [(0, ("passages", 0, "sentences", 1), None)], {"WR-1": ["sentence_without_account: S2"], "workgraph": ["sentence_built_nowhere: S2"]}),
     (
         "sentence_waved_away",
@@ -354,12 +384,29 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     (
         "called_function_misnamed",
         [(1, ("must_call", 0, "name"), "readRow")],
-        {"WR-2": ["must_call_not_carried: readRows", "must_call_not_found: readRow"]},
+        {"WR-2": ["must_call_not_carried: readRows", "answer_without_hole: readRow", "must_call_not_found: readRow"]},
     ),
     ("called_function_not_made_yet", [(1, ("ordering", "depends_on"), [])], {"WR-2": ["must_call_not_found: saveMember"]}),
+    (
+        "called_function_nobody_planned",
+        [
+            (
+                1,
+                ("must_call", 2),
+                {
+                    "name": "File",
+                    "file": "src/rows.ts",
+                    "made_by_request_id": None,
+                    "handles": "The chosen file.",
+                    "filled": {"by": "writer", "why": "It looked useful."},
+                },
+            )
+        ],
+        {"WR-2": ["answer_without_hole: File"]},
+    ),
     ("called_function_undescribed", [(1, ("must_call", 0, "handles"), "")], {"WR-2": ["hole_must_call_without_handling: readRows"]}),
     ("neighbours_disagree", [(1, ("agreements", 0, "value"), "saveMember(name: string, phone: string): Promise<void>")], {"WR-1": ["agreement_differs: AG-1 with WR-2"], "WR-2": ["agreement_differs: AG-1 with WR-1"]}),
-    ("neighbours_silent", [(0, ("agreements",), []), (1, ("agreements",), []), (0, ("done_when",), [])], {"WR-1": ["hole_sharing_without_agreement: WR-2"], "WR-2": ["hole_sharing_without_agreement: WR-1"]}),
+    ("neighbours_silent", [(0, ("agreements", 0), None), (1, ("agreements",), []), (0, ("done_when",), [])], {"WR-1": ["hole_sharing_without_agreement: WR-2"], "WR-2": ["hole_sharing_without_agreement: WR-1"]}),
     ("made_for_others_unshown", [(0, ("done_when",), [])], {"WR-1": ["hole_made_for_others_unshown: AG-1"]}),
     (
         "same_file_side_by_side",
@@ -370,13 +417,26 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         ],
         {"WR-2": ["must_call_not_found: saveMember"], "workgraph": ["file_changed_side_by_side: src/member-store.ts"]},
     ),
-    ("check_looks_for_a_secret_name", [(0, ("check_looks_for", 0, "looks_for", 1), "#phone-input")], {"WR-1": ["hole_looked_for_not_in_packet: #phone-input"]}),
+    ("check_looks_for_a_secret_name", [(0, ("agreements", 1), None)], {"WR-1": ["hole_looked_for_not_in_packet: #saved"]}),
+    (
+        "name_agreed_that_no_check_looks_for",
+        [(0, ("agreements", 1, "value"), "#hint is the element that says Saved")],
+        {"WR-1": ["answer_without_hole: AG-2", "hole_looked_for_not_in_packet: #saved"]},
+    ),
     ("packet_too_long", [(1, ("must_call", 0, "handles"), "x" * LONGEST_PACKET)], {"WR-2": [f"packet_too_long: more than {LONGEST_PACKET} characters"]}),
     ("check_looks_for_half_a_label", [(0, ("check_looks_for", 1, "looks_for", 1), "Phon")], {"WR-1": ["hole_looked_for_not_in_packet: Phon"]}),
 ]
 
 
+SHARED_ELEMENT: Record = {**SAVED_ELEMENT, "used_by_request_ids": ["WR-2"]}
+
+SOUND_COPIES: list[tuple[str, list[Change]]] = [
+    ("shared_name_shown_by_a_check", [(0, ("agreements", 1), SHARED_ELEMENT), (1, ("agreements", 1), SHARED_ELEMENT)]),
+]
+
+
 BROKEN_PLANS: list[tuple[str, tuple[Any, ...], Any, dict[str, list[str]]]] = [
+    ("plan_unit_is_silent_on_calls", ("plan_units", 0, "must_call"), None, {"workgraph": ["plan_unit_without_must_call: PU-1"]}),
     (
         "plan_unit_names_no_requirement",
         ("plan_units", 1, "requirement_refs"),
@@ -422,11 +482,12 @@ def example_failures() -> list[Record]:
     if clean:
         failures.append({"error": "valid_example_refused", "findings": clean})
     cases = [(case_id, EXAMPLE_PACK, with_changes(example_requests(), changes), expected) for case_id, changes, expected in BROKEN_COPIES]
+    cases += [(case_id, EXAMPLE_PACK, with_changes(example_requests(), changes), {}) for case_id, changes in SOUND_COPIES]
     cases += [(case_id, broken_plan(path, value), example_requests(), expected) for case_id, path, value, expected in BROKEN_PLANS]
     for case_id, pack, requests, expected in cases:
         found = carry_findings(pack, requests)
         if found != expected:
-            failures.append({"error": "broken_copy_findings_differ", "case": case_id, "expected": expected, "found": found})
+            failures.append({"error": "example_findings_differ", "case": case_id, "expected": expected, "found": found})
     return failures
 
 

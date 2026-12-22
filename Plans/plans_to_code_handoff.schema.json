@@ -1536,7 +1536,7 @@
         "kind": {"enum": ["name", "data_shape", "event_order"]},
         "value": {"type": "string", "minLength": 1},
         "owner_request_id": {"$ref": "#/$defs/ref"},
-        "used_by_request_ids": {"$ref": "#/$defs/non_empty_ref_list"},
+        "used_by_request_ids": {"$ref": "#/$defs/ref_list"},
         "filled": {"$ref": "#/$defs/filled_by"}
       }
     },

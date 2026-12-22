@@ -1,21 +1,21 @@
 # Shard Index: Plans/Plan_Document_System.md
 
-Generated: 2026-12-22T09:41:11Z
+Generated: 2026-12-22T09:57:50Z
 
-Source SHA256: `e58fe24abbe9fd8e6f60afeb0fa735e0eee98e138d1058b94aa50382a5c9182d`
+Source SHA256: `41f670e58bef19f6ec9515bb12b103fad57feca30a56d45d33857a07cc15e5ba`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L3 `18e7342dd3228d53008b159b5682d186d369f27f4f5be5d00d541060bc8f14a3`
-- [002 - 0. Scope](002-0.-scope.md) L5-L11 `76f3550d6fd7480f29d355d54fc582b7a63e2e6bca5fb1842f5d7da8686b529e`
-- [003 - 1. Profiles And Standard Document Shape](003-1.-profiles-and-standard-document-shape.md) L13-L66 `ce48409ddc919b44b4705c080db8a369a5cf2b8faad64c77591749dae36adaa2`
-- [004 - 2. PlanUnits](004-2.-planunits.md) L68-L700 `5a3bae32ab0b0f2e5db0a1775f9f1c4996177050f7a6f3cf90eadbe764399fc8`
-- [005 - 3. Compilation Coverage](005-3.-compilation-coverage.md) L702-L719 `262e07c9a3872c530abd1672b874b391089cf4ccf33968decb0b4d80f45b9d88`
-- [006 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](006-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L721-L794 `d73b2e310fc4b0e631c35a4bfce99670f22c81e656bf46d115d2f56effb82a49`
-- [007 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](007-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L797-L958 `9e4d6986956b1d786be78b7a78884ace45781fd709943a180fdad4bafba582b2`
-- [008 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](008-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L960-L1012 `2bf483a7ee87e5087accea09904fb7ea617581589acec3a13bd5f22d9f35317c`
-- [009 - Implementation Readiness Gate Addendum - 2026-07-05](009-implementation-readiness-gate-addendum-2026-07-05.md) L1014-L1187 `163b33802f8d31c1590b4e545d32e6be69c707a9dd6b7063181804406c1c3845`
-- [010 - FABLE Remaining Action Plan Repair Notes (2026-07-08)](010-fable-remaining-action-plan-repair-notes-2026-07-08.md) L1188-L1196 `a1764c06c073f4ac11283cdb67b5c260ebdf6fa7eb04fb79bafaaafad57016fe`
-- [011 - 4. Scoped Assistant Deep Plan PlanUnit Profile](011-4.-scoped-assistant-deep-plan-planunit-profile.md) L1198-L1393 `1794af36b6bb2b9e4e079acbe1628f3934327a5d7128d48573965920bf0930fd`
+- [001 - Preamble](001-preamble.md) L1-L3 `081f1c81ff6fb96cfaafae3d65e917ff5d4d4e04d7867630c46ed1bce461eb26`
+- [002 - 0. Scope](002-0.-scope.md) L5-L11 `f8154ab2530652d6da51bf8e001c86bac9b1d58936fb1c6841bbe23d310ee363`
+- [003 - 1. Profiles And Standard Document Shape](003-1.-profiles-and-standard-document-shape.md) L13-L66 `61f7b6ef4f057e4f9aa5a2513b67728c4806d30934803d445674f2f47df58630`
+- [004 - 2. PlanUnits](004-2.-planunits.md) L68-L700 `2429567eadc96494e7a402d442cd52e89a05038573dc2b2b4a71f42af597787e`
+- [005 - 3. Compilation Coverage](005-3.-compilation-coverage.md) L702-L719 `9406989b54e4bacb32f0247898a90e36e9e885c16ea13016738c7821b83a106e`
+- [006 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](006-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L721-L794 `6acdda689825851fc05c33d85bcda245131b655081af0476f0cf5df966d25399`
+- [007 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](007-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L797-L958 `9ec4bd16c4bfb463dc96ae6bed6f77122c0a442de5da1dde78cd63fc5b4efc02`
+- [008 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](008-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L960-L1012 `9a9651a5f5d14f221944bbf915fc331cc2d247d2e6bb65d633f36624cd195a51`
+- [009 - Implementation Readiness Gate Addendum - 2026-07-05](009-implementation-readiness-gate-addendum-2026-07-05.md) L1014-L1187 `a8a4b9e962b343cd469930d496d7deac0fb874530d0e8065b5c9e8aba12750f3`
+- [010 - FABLE Remaining Action Plan Repair Notes (2026-07-08)](010-fable-remaining-action-plan-repair-notes-2026-07-08.md) L1188-L1196 `2cf1aa0c1a83e74c2145c7fa9ef3f478d56cf506b7f5b56411aeb2afeb793c57`
+- [011 - 4. Scoped Assistant Deep Plan PlanUnit Profile](011-4.-scoped-assistant-deep-plan-planunit-profile.md) L1198-L1393 `1f2619dcc05c23f4da16912f95301d6906eff32865550a48163508894c3e4fe3`

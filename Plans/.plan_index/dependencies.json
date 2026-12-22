@@ -167968,7 +167968,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-22T09:53:58Z",
+  "generated_at_utc": "2026-12-22T10:06:15Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -286012,7 +286012,7 @@
         "heading": "PNC-042 - What A WorkNode Carries To Its Builder",
         "heading_level": 3,
         "heading_line": 2608,
-        "line": 2614,
+        "line": 2617,
         "path": "Plans/Plan_To_Node_Compilation.md"
       },
       "status": "accepted",
@@ -286028,8 +286028,8 @@
       "source_location": {
         "heading": "PNC-043 - Checks Are Written And Accepted Before The First Builder Starts",
         "heading_level": 3,
-        "heading_line": 2724,
-        "line": 2729,
+        "heading_line": 2737,
+        "line": 2742,
         "path": "Plans/Plan_To_Node_Compilation.md"
       },
       "status": "accepted",
@@ -286045,8 +286045,8 @@
       "source_location": {
         "heading": "PNC-044 - What A Builder Reads, What It Sees Of A Check, And How It Asks For More",
         "heading_level": 3,
-        "heading_line": 2811,
-        "line": 2813,
+        "heading_line": 2824,
+        "line": 2826,
         "path": "Plans/Plan_To_Node_Compilation.md"
       },
       "status": "accepted",
