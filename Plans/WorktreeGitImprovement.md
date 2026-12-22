@@ -1702,6 +1702,8 @@ acceptance_criteria:
 - "Contamination, dirty state, conflict state, blocked recovery or a lineage mismatch disqualifies reuse of that worktree."
 - "worktree.deleted is emitted only after the grace-period and file-lock checks pass, so cleanup waits for both."
 - "worktree.created is recorded only after the allocation owns its branch and its folder exists, and before a node starts work there (CV-615). Repeating the same request returns the original allocation and makes no second worktree. A failed allocation records no worktree.created."
+- "When a folder that this allocation does not own already stands at the planned path, that folder stays unchanged and no worktree.created names it."
+- "Try to delete a worktree while each of these holds, one at a time: its grace period still runs, it has uncommitted edits (W-078), a program holds a file in it, a lock or a safe point refers to it, a terminal is open in it, an editor is open in it, and blocked recovery still needs it. Each attempt is refused with its own reason, the folder stays and no worktree.deleted exists. With none left it is deleted once and one worktree.deleted exists. The same request again returns that record and removes nothing."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

@@ -3388,7 +3388,7 @@ The UI pre-check `/disabling` state is advisory only: all pre-checks are re-chec
 
 **Lock file format:** `{ "pid": <int>, "started_utc": "<ISO8601>", "worktree_id": "<string>", "strategy": "<string>" }`
 
-**Stale lock recovery:** On startup (lazy), if PID dead or lock older than 5 minutes → auto-remove. The stale lock is auto-removed before new merge execution proceeds. Toast: "Stale merge lock cleaned up."
+**Stale lock recovery:** On startup (lazy), if PID dead or lock older than 5 minutes → auto-remove. The age rule never removes a lock whose merge or pre-merge test still runs in a live Puppet Master process, because a pre-merge test may run for up to 1800 seconds; it covers a PID that another program has taken over. The stale lock is auto-removed before new merge execution proceeds. Toast: "Stale merge lock cleaned up."
 
 **Execution steps (when pre-merge test disabled):**
 - **Squash:** `git checkout {target}` → `git merge --squash {branch}` → `git commit -m "{message}"`
@@ -3631,7 +3631,7 @@ ContractRef: ContractName:Plans/GitHub_Integration.md, ContractName:Plans/Execut
 | Test output > 1MB | "[OUTPUT TRUNCATED]"; does not affect pass/fail |
 | Detached HEAD: merge/PR | Dialog error; buttons disabled |
 | Git hook rejects commit | "Merge failed: {hook} rejected commit"; Retry / Cancel |
-| Stale merge lock at startup | Auto-remove if PID dead or >5 min; advisory toast |
+| Stale merge lock at startup | Auto-remove if PID dead or >5 min, never while its merge or pre-merge test still runs; advisory toast |
 | Project switch with bound worktree | Button disabled; tooltip "Worktree belongs to project '{name}'"; no auto-unbind |
 | Worktree unbound mid-merge dialog | `binding-disappears-mid-dialog` FINAL behavior: dialog shows error and closes; no merge executes after the when-clause and binding re-check fail |
 | Revert with deleted worktree path | File-not-found error |
@@ -20708,13 +20708,17 @@ owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Stale lock recovery wording is preserved as compatibility disposition: lazy
   startup removes dead PID or older-than-five-minute lock before new merge and
-  toasts `Stale merge lock cleaned up.`
+  toasts `Stale merge lock cleaned up.` The age rule never removes a lock whose
+  merge or pre-merge test still runs in a live Puppet Master process, because a
+  pre-merge test may run for up to 1800 seconds; it covers a PID that another
+  program has taken over.
 gui_related: true
 gui_classification_reason: Stale lock recovery includes a visible toast.
 depends_on: [ACD-354]
 unblocks: []
 acceptance_criteria:
   - Startup lazily removes stale merge locks when PID is dead or lock is older than five minutes.
+  - "Let a pre-merge test run for longer than five minutes and ask for a second merge meanwhile. The lock stays and the second merge is refused. A lock of the same age whose process number now belongs to another program is removed and the merge starts."
   - Stale lock cleanup happens before new merge execution proceeds.
   - Cleanup toasts `Stale merge lock cleaned up.`
 validation_surfaces:
@@ -32408,7 +32412,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
-- "Ask for a worktree from an unknown starting point. One chat.thread_worktree_create_failed with its reason exists after a restart, and the chat has no worktree binding. Repeat the request under the same operation number. The first record comes back and Git is not called again. A failure record that also claims a working worktree is refused."
+- "Let Git start a creation and fail, for example because it may not write to the target folder. One chat.thread_worktree_create_failed with its reason exists after a restart, and the chat has no worktree binding. A request that is refused before Git is called, such as one for an unknown starting point, returns its reason and leaves no such record (ACD-332). Repeat the first request under the same operation number. The first record comes back and Git is not called again. A failure record that also claims a working worktree is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate

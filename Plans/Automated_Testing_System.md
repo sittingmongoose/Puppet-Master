@@ -16691,6 +16691,9 @@ acceptance_criteria:
   - "Decline a missing tool's installation. The probe records that reason, the dependent checks show not run, and the required WorkNode stays blocked with the blocker payload."
   - "Run a passing CLI smoke check with device UI unavailable. Its receipt shows a CLI pass while the device check stays not run and supplies no device pass."
   - "Give a fresh agent only one feature-map entry. Its run uses the driver to perform and read back the flow on the isolated build, and its evidence remains available after profile cleanup."
+  - "Start another build than the plan names. The action is withheld and the receipt names both builds. With the named build, the same action happens once."
+  - "Take away one capability while checks on another surface are planned. Those checks run and report their own result, and only the checks that need the missing one show not run."
+  - "Where the project supports concurrent copies, start two isolated copies and tear down one. The other finishes its action, and no profile, data folder or port was shared."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
 risk_class: false_test_capability
