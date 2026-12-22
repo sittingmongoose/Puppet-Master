@@ -1,18 +1,29 @@
 {
-  "build_order_blockers": [],
+  "build_order_blockers": [
+    {
+      "blocker_type": "unresolved_dependency_references",
+      "items": [
+        {
+          "field": "depends_on",
+          "plan_unit_id": "PWIZ-134",
+          "target": "PWIZ-133"
+        }
+      ]
+    }
+  ],
   "dependency_graph_summary": {
-    "build_order_available": true,
+    "build_order_available": false,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28343,
+    "depends_on_edge_count": 28345,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31670,
+    "edge_count": 31672,
     "node_count": 9713,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3327,
-    "unresolved_reference_count": 0
+    "unresolved_reference_count": 1
   },
-  "generated_at_utc": "2026-12-22T10:14:50Z",
+  "generated_at_utc": "2026-12-22T12:17:27Z",
   "gui_related_units": {
     "count": 3966,
     "units": [
@@ -48078,13 +48089,13 @@
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "77c8f1230f6439db5bc90ea01b07d6cc332554eed45fcb7b3cb19f58e1b2d827",
+        "expected": "36008fd01fb034250a312d9e8ff44cef6172fa241f113b049e8751fcaef146ba",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
         "actual": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
         "error": "pnc019_source_hash_stale",
-        "expected": "60ea17e0b37fdc562a43261cc443b13db0c27eed4e993b7872beb5f2a547e20e",
+        "expected": "80db0c0262caba9d3782cd5510d03d16a546b0ebf155309ce3529d5575dc3c36",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
@@ -48477,6 +48488,6 @@
   },
   "schema_id": "pm.plan_index.node_readiness_report.v1",
   "source_plan_unit_index": "Plans/.plan_index/plan_units.jsonl",
-  "status": "blocked_runtime_certification_incomplete",
-  "status_reason": "Plans are indexed with required PlanUnit metadata and the PlanCompile compiler contract is accepted, but native runtime readiness remains blocked by PNC-019 until an executable lifecycle certification harness passes and records evidence for the enabled runtime boundary."
+  "status": "blocked_plans_incomplete",
+  "status_reason": "PlanUnit coverage or required metadata is incomplete; see missing_required_metadata and coverage_report blockers."
 }

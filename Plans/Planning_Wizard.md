@@ -6872,10 +6872,11 @@ canonical_text: >-
   The planning run asks the user nothing about technique. It asks one plain question, and only when the project is
   already used by people other than the user, a change cannot be undone by putting the earlier version back, and the
   product can serve two versions at once: whether to release to everyone at once or to a small group first. The card
-  says what each answer costs in time. Without an answer the plan keeps one release for everyone and records that.
+  says what each answer costs in time. The card is a hard typed decision card under PWIZ-133: without an answer Approve
+  And Build waits.
 gui_related: false
-gui_classification_reason: The records appear in the existing Testing topic and plan review, and the one question uses the existing plain decision card.
-depends_on: [DL-2640, PWIZ-004, PWIZ-118, PWIZ-120, PWIZ-122, PWIZ-123, ATS-406, ATS-407]
+gui_classification_reason: The records appear in the existing Testing topic and plan review, and the one question uses the typed decision card of PWIZ-133.
+depends_on: [DL-2640, PWIZ-004, PWIZ-118, PWIZ-120, PWIZ-122, PWIZ-123, PWIZ-133, ATS-406, ATS-407]
 unblocks: []
 acceptance_criteria:
   - "The first unit of a plan for a new project sets up the seven basic checks, and every feature unit depends on it. The next plan for the same project plans no second setup."
@@ -6883,6 +6884,7 @@ acceptance_criteria:
   - "A plan that rewrites a price calculation behind an unchanged promise records the comparison of both versions with the requirement, the triggering fact, its check and its time."
   - "Adding a background job through a successor plan adds the matching record before the affected unit is built."
   - "A first release with no users brings no release question. A change to saved data of a hosted service that people already use, which cannot be undone, brings exactly one, in plain words with the time each answer costs."
+  - "While that release question is unanswered, Approve And Build is refused and names this card. Once it is answered, with either answer, the same approval goes on."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: test_gap_escape
@@ -6903,4 +6905,4 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2640, ContractName:Plans/Planning_Wizard.md#PWIZ-004, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-120, ContractName:Plans/Planning_Wizard.md#PWIZ-122, ContractName:Plans/Planning_Wizard.md#PWIZ-123, ContractName:Plans/Automated_Testing_System.md#ATS-406, ContractName:Plans/Automated_Testing_System.md#ATS-407
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2640, ContractName:Plans/Planning_Wizard.md#PWIZ-004, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-120, ContractName:Plans/Planning_Wizard.md#PWIZ-122, ContractName:Plans/Planning_Wizard.md#PWIZ-123, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Automated_Testing_System.md#ATS-406, ContractName:Plans/Automated_Testing_System.md#ATS-407
