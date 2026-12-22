@@ -250,6 +250,8 @@ ContractRef: ContractName:Plans/Tools.md, ContractName:Plans/Contracts_V0.md#Eve
 
 Rule: Plugin overrides of permission decisions MUST persist a typed override receipt and expose only its redacted projection. The historical `plugin.permission.override` label is a registered Event Authority family at revision 1.0.0 (DL-2353) whose producer is not adopted; no EventRecord may be produced under that identity until that producer adoption lands.
 
+The typed override receipt is immutable and contains exactly `receipt_id`, `operation_id`, `storage_instance_id`, `plugin_id`, `plugin_receipt_ref`, `invocation_ref`, `subject_ref`, `revision`, `actor_ref`, `permission_snapshot_id`, `decision` (`allow` or `deny`), `reason` (required for `deny`, otherwise null) and `decided_at`. The permission engine takes every value except `decision` and `reason` from the ask it opened, never from the plugin's answer. It saves the receipt before the tool runs or the refusal is returned. If the receipt cannot be saved, or the answer belongs to another plugin, invocation or revision, the answer has no effect and the ask is shown. `Continue` writes no receipt. The redacted projection is `Plans/dg6b_event_contracts.schema.json#/$defs/plugin_permission_override`; its `override_receipt_ref` names this receipt and every value the two share is equal.
+
 ContractRef: ContractName:Plans/Permissions_System.md#ASK-FLOW
 
 ### 4.3 Session hooks
@@ -1843,7 +1845,8 @@ acceptance_criteria:
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
 - "permission.ask fires when the permission engine resolves an invocation to ask, before the ask is presented to the user."
 - "The handler can Continue to present the ask UI, Allow, or Deny(reason)."
-- "A plugin permission override persists a typed override receipt with a redacted projection."
+- "A plugin permission override persists a typed override receipt with a redacted projection. The receipt has exactly the fields section 4.2 lists."
+- "An Allow whose receipt cannot be saved, or that answers another invocation, plugin or revision, does not run the tool and the ask is shown. An Allow for the open ask with a saved receipt runs it, and Continue shows the ask and writes no receipt."
 - "plugin.permission.override is an admitted event family at scope application_or_project whose producer requires_owner_adoption, so an override still persists its typed override receipt with a redacted projection and publishes no plugin.permission.override EventRecord until that adoption lands."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

@@ -4,7 +4,7 @@ Source: `Plans/Executor_Protocol.md`
 
 Source lines: L9370-L10906
 
-Source SHA256: `71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1`
+Source SHA256: `d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64`
 
 ---
 
@@ -749,7 +749,7 @@ command_payload_definitions:
           gap_note: "No catalog row states disabled reasons for cmd.runtime.restore_safe_point_then_retry itself. Its wrapper cmd.orchestrator.safe_point_retry, which shares its admission decision (Plans/Executor_Protocol.md:677), keeps safe_point_missing, state_changed, permission_denied and operation_in_progress (UI_Command_Catalog.md:10962). All four map through UCC-230 owner_state_code_map: permission_denied to permission_required, operation_in_progress to blocked_state_required, safe_point_missing to blocked_state_required and state_changed to stale_projection (the last two added to the map under DL-341), recorded in owner_state_codes."
         - key: field:idempotency_key
           choice: required
-          gap_note: "Canon disagrees: the catalog minimum args require idempotency_key (UI_Command_Catalog.md:1203), while Plans/Executor_Protocol.md:677 gives the exact canonical payload { project_id, run_id, node_id, blocked_sequence, attempt_id, safe_point_id, repo_id, worktree_id, baseline_target: \"safe_point\" } with no idempotency_key (and no allowed_action_id, which the overlay and Plans/Executor_Protocol.md:676 require). The definition follows the catalog row and the overlay; not settled here."
+          gap_note: "The catalog minimum args and the approved baseline-target retry and restore lifecycle both require idempotency_key, and the lifecycle's exact canonical payload is this definition. The FileSafe binding keeps only the nine effect fields and reaches idempotency_key and allowed_action_id through the original admission (Original FileSafe effect resolution)."
     - command_id: cmd.runtime.start_fresh_attempt
       ucc_units: [UCC-089, UCC-090, UCC-092, UCC-093, UCC-094, UCC-095]
       command_kind: domain_action

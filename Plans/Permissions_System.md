@@ -1212,9 +1212,14 @@ After any approval, policy, mode, or project change, a retry creates a new permi
 3. Approval reuse is valid only while `approval_scope_key`, `approval_target_ref`, and the relevant runtime identity context still match. For an eligible Assistant Chat session grant in a new run of the same chat, `approval_scope_key` matches through the chat-session reuse projection (section 6.1), which removes only run; every other member still must match. Drift invalidates the prior approval instead of silently reusing it.
 4. Historical run, attempt, chat, and audit views show the frozen permission snapshot that governed that execution; current Settings state must not be presented as historical effective permission state.
 5. Requested and effective permission states are both preserved per permission key. `requested_permission_state` records the state before clamping by mode, role, account, FileSafe, headless posture, or runtime capability; `effective_permission_state` records the state actually enforced. When the effective state is narrower than requested, `downgrade_reason` records the canonical reason code or policy source that caused the clamp.
-6. `actor_surface_context` identifies the actor and surface that requested the snapshot so approval, blocked, and audit surfaces can distinguish Assistant, Interviewer, builder, Orchestrator, subagent, user, and system requests without inferring that context from prose.
+6. `actor_surface_context` identifies the actor and surface that requested the snapshot so approval, blocked, and audit surfaces can distinguish Assistant, Interviewer, builder, Orchestrator, subagent, user, and system requests without inferring that context from prose. The writer fills it from the authenticated request:
+   - `actor_kind` agrees with the requester's `operational_identity.identity_kind` (`Plans/execution_unit_context.schema.json`). `human_user` allows only `user`. `system_service` allows only `system`. `assistant_agent` allows only `assistant`, `interviewer`, `builder`, `orchestrator` or `subagent`, as the owner that launched the agent recorded it. `provider_account` and `host_capability` never request a snapshot.
+   - `execution_role` is copied unchanged from the requester's `execution_unit_context`.
+   - `surface_route` is the registered route of the surface that sent the request, and null when the request came from no surface.
+   - `approval_target_ref` names the exact normalized target the permission check evaluated, and is null when the check had no approval target.
+   - A value that is unknown or disagrees with its source is not guessed, defaulted or left null. No snapshot is written and nothing is dispatched. Approval reuse repeats these comparisons against the original request and asks again on any difference.
 7. `permission_decision_context` records the target, mode, preflight, and policy context used to make the permission decision; consumers may index those refs but must not collapse them into the runtime identity block.
-8. `transport_host_ref` names the host or transport boundary that carried the operation, while `upstream_provider_ref` names the provider or adapter whose policy/account state influenced execution. They may match for local providers but remain separate when a bridge, proxy, tunnel, or hosted provider is involved.
+8. `transport_host_ref` names the host or transport boundary that carried the operation, while `upstream_provider_ref` names the provider or adapter whose policy/account state influenced execution. They may match for local providers but remain separate when a bridge, proxy, tunnel, or hosted provider is involved. `requested_platform` and `effective_platform` are copied from the runtime resolution admitted for the same attempt (`pm.requested_effective_runtime@1.0.0` for a Project run), whose platform fields name a provider entry or a PM runtime surface. Without that resolution, or when a value differs from it, no snapshot is written and none is reused. An unknown platform is never recorded as local.
 9. `Plans/storage-plan.md` owns the durable key family and joins for this record. This document owns the permission snapshot payload schema, its permission-specific enum sets (`/enums`), and its interpretation rules. Contracts_V0 owns the shared runtime enum families.
 10. Chat, provider, and storage surfaces may reference these fields, but they MUST NOT redefine the nested snapshot schema locally.
 
@@ -4641,6 +4646,8 @@ acceptance_criteria:
 - "PS-057 remains addressable as a fine-grained Permissions System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A permissions file that is not valid TOML, or that holds one rule with a missing or wrongly typed tool, pattern or action, is a parse failure of the whole file under TOML Persistence Failure And Atomicity Rules. The remaining rules of that file are not applied on their own."
+- "A permissions file with complete rules loads in its written order."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7133,6 +7140,8 @@ acceptance_criteria:
 - "A permission snapshot keeps requested_account_binding and effective_account_binding as two distinct bindings rather than one."
 - "resolved_permissions on a snapshot carries requested_permission_state, effective_permission_state, downgrade_reason, source and the effective value."
 - "A consumer that indexes the decision-context refs does not collapse them into the runtime_identity_context block."
+- "A snapshot whose requester has identity_kind assistant_agent and whose actor_kind is user is refused at write and at approval reuse. The same snapshot with actor_kind subagent, as the launching owner recorded it, is accepted."
+- "A snapshot whose execution_role, surface_route, approval_target_ref, requested_platform or effective_platform differs from the original request or its admitted runtime resolution is refused, and so is a null where that source has a value. A matching non-null value is accepted."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -9737,7 +9746,7 @@ Repairs row `sfk-fdf444265abf92192b7160bd`.
 
 - Permission TOML writes use write-temp, fsync-temp, atomic rename, then fsync-parent-directory when the platform exposes it.
 - The temp filename is `.permissions.{scope}.{nonce}.tmp` in the same directory as the target file. Cross-filesystem rename is forbidden.
-- Parse failure on load quarantines the bad file as `permissions.toml.corrupt.{timestamp_utc}`, loads the last valid redb projection if available, and surfaces `permission_config_parse_failed` with `path`, `line?`, `column?`, and `recovery_action_ids[]`.
+- Parse failure on load quarantines the bad file as `permissions.toml.corrupt.{timestamp_utc}`, loads the last valid redb projection if available, and surfaces `permission_config_parse_failed` with `path`, `line?`, `column?`, and `recovery_action_ids[]`. A rule whose tool, pattern or action is missing or has the wrong type is a parse failure too, in a file and in a stored rule record. PM never skips that rule and applies the rest, because the skipped rule may be a `deny`.
 - Concurrent write conflict is detected by comparing `loaded_config_hash` to the current file hash before rename. Conflict returns `permission_config_write_conflict` and must not overwrite the newer file.
 - If both file and projection are unreadable, default policy is fail-closed for mutation-capable tools and ask/deny according to the guard contract for read-only tools.
 

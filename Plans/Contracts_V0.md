@@ -249,7 +249,7 @@ Allowed `ConcernRecord.status` values are `active`, `acknowledged`, `resolved`, 
 
 ### Concern action policy and authority model
 
-Concern actions are authorized by `approval_scope_key`, `actor_ref`, `permission_snapshot_id`, and `allowed_action_ids[]`. User-visible actions such as acknowledge, resolve, dismiss, reopen, or link evidence must produce a typed command response and cannot mutate a concern record by editing projections directly. Decided 2026-11-28 (DL-2607, Jared, registry line 1467): acknowledge and dismiss are the two commands `cmd.concern.acknowledge` and `cmd.concern.dismiss`, each writing a concern history event; dismiss requires a non-empty reason, and both ask for confirmation first on a serious or blocking concern. Their catalog rows and wiring wait for the held `Plans/event_family_registry.json` and `Plans/Orchestrator_Page.md` (OP-004, OP-005), and admission of concern.acknowledged and concern.dismissed is Event Authority's decision after S11; until then no catalog row or wiring entry names them.
+Concern actions are authorized by `approval_scope_key`, `actor_ref`, `permission_snapshot_id`, and `allowed_action_ids[]`. `actor_ref` is a reference, not an identity. The handler resolves it to the current actor record and requires that record's `identity_kind` and `identity_id` to equal the authenticated requester's `operational_identity`. It never compares the text of the reference or a display name. A reference that does not resolve, or resolves to another actor, is refused and the concern stays unchanged. User-visible actions such as acknowledge, resolve, dismiss, reopen, or link evidence must produce a typed command response and cannot mutate a concern record by editing projections directly. Decided 2026-11-28 (DL-2607, Jared, registry line 1467): acknowledge and dismiss are the two commands `cmd.concern.acknowledge` and `cmd.concern.dismiss`, each writing a concern history event; dismiss requires a non-empty reason, and both ask for confirmation first on a serious or blocking concern. Their catalog rows and wiring wait for the held `Plans/event_family_registry.json` and `Plans/Orchestrator_Page.md` (OP-004, OP-005), and admission of concern.acknowledged and concern.dismissed is Event Authority's decision after S11; until then no catalog row or wiring entry names them.
 
 ### Concern linkage to adjacent families
 
@@ -11493,6 +11493,7 @@ acceptance_criteria:
   - Concern actions include actor authority, confirmation, rationale, reversibility, and audit fields.
   - Concern-action confirmation matrix requirements are preserved in the owner section.
   - Acknowledged, dismissed, resolved, and structural lineage edits remain distinct concern actions.
+  - A concern action whose actor_ref resolves to another identity_kind or identity_id than the authenticated requester is refused, even when both references end in the same text. The same action with a matching actor is accepted.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
