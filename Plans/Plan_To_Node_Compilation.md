@@ -2658,7 +2658,10 @@ canonical_text: >-
   (H-006). It reads the plan's side from the ApprovedPlanPack itself, never from the request or its sender, in the form
   of approved_plan_index (Plans/plans_to_code_handoff.schema.json). It refuses a pack that leaves out a part of that
   form, such as the build rules of a unit, the questions, the journeys or user_sources, or an amendment that one of its
-  sources holds under an "Amendment to" title. The field user_sources names the sources that hold the user's own words,
+  sources holds under an "Amendment to" title. Every PlanUnit, requirement and acceptance item that an entry of the pack
+  names stands in the pack, except what an exclusion leaves out. A program that cuts a pack down to one feature keeps
+  only the names that stand in the cut pack and leaves out an entry that has none left, because an empty list binds the
+  whole product. The field user_sources names the sources that hold the user's own words,
   in the order they were said, and no text of the plan and no card can stand in it. In the same way it first holds each
   request to its own form, worknode_request in the same file. A finding keeps the request in request_draft and goes to
   the writer, or to planning when the plan itself lacks the answer. A request passes only when all of this holds, and
@@ -2756,6 +2759,7 @@ acceptance_criteria:
   - "A sentence of a PlanUnit that a decision higher up in the same document replaced passes. Two sentences of the plan that replace each other are refused."
   - "A wish of the user whose account names itself, an earlier sentence, an older message, a PlanUnit, a decision or a list of words of the planner, a card or the question as the words that replaced it is refused, and so are two wishes that replace each other. One that names a later sentence, a later message or an answer of the user passes."
   - "A pack is refused by the name of the source when user_sources leaves out one that holds a wish or an answer, or names one that nobody has or that holds a PlanUnit, an amendment of the plan or a card. With the user's own sources in it, and no others, it passes."
+  - "A pack whose decision names a PlanUnit the pack does not have is refused by that name, and passes once the decision names only what stands there. The same holds for the names in an exclusion, a journey, an input, a card, a must-call entry and a sentence."
   - "A request that explains a term with a definition the user amended later is refused without that amendment and passes with it. The same holds for a definition that is a part of an amended PlanUnit or decision, and for a wish listed as not built here that a later message changes or takes back."
   - "A pack is refused when one of its sources holds an amendment of a PlanUnit under the title Amendment to PU-1 and its amendments leave it out. With the entry it passes."
   - "A pack without the build rules of a unit, the questions or the journeys is refused by the name of what it leaves out. A request that leaves out a field of its form, leaves one empty that needs content, or has one the form does not know is refused by the name of that field. Of two requests with one id both are read, and the double id is a finding of its own."
@@ -2788,6 +2792,7 @@ source_lineage:
   - "First reading of the plan stack, 2026-12-23, points H1 to H5, M1, M3, M4, M7 and M8 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-1/RULINGS-worknode.md)"
   - "Second reading of the plan stack, 2026-12-23, points 1 to 8 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-2/RULINGS-programs.md)"
   - "Third reading of the plan stack, 2026-12-23, points P1 to P5 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-3/RULINGS.md)"
+  - "Order for the next plan change, 2026-12-23: every name in the pack is in the pack (pm-mail 1223151122-da96)"
 preserved_exact_tokens:
   - "request_carry_check"
   - "not_built_here"

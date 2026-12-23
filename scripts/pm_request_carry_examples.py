@@ -1249,10 +1249,21 @@ PAGE_SEEN_FROM_THE_DESK: Change = (
 
 VALUE_IN_A_DECISION: list[PlanChange] = [
     *VALUE_SHOWN,
-    (("decisions", 3), {"decision_ref": "DEC-6", "place": place_of("PLAN-words", f"{VALUE_MEANS} {NO_VALUE}"), "names": ["REQ-9"]}),
+    (("decisions", 3), {"decision_ref": "DEC-6", "place": place_of("PLAN-words", f"{VALUE_MEANS} {NO_VALUE}"), "names": ["PU-2"]}),
 ]
 VALUE_AMENDED: PlanChange = (("amendments", "DEC-6"), [place_of("PLAN-later-words", VALUE_CHANGED)])
-VALUE_EXPLAINED: list[Change] = [VALUE_CARRIED, VALUE_DEFINED_FOR_THE_PAGE, value_defined(1, f"{VALUE_MEANS} {NO_VALUE}")]
+
+
+def value_decided(text: str, **accounts: list[Record]) -> Change:
+    return 1, ("decisions", 3), {"decision_ref": "DEC-6", "place": place_of("PLAN-words", text), **accounts}
+
+
+VALUE_EXPLAINED: list[Change] = [
+    VALUE_CARRIED,
+    VALUE_DEFINED_FOR_THE_PAGE,
+    value_defined(1, f"{VALUE_MEANS} {NO_VALUE}"),
+    value_decided(f"{VALUE_MEANS} {NO_VALUE}", sentences=[{"sentence_id": name, "defines": "Value"} for name in ("W-1", "W-2")]),
+]
 
 
 def printed_later(index: int, position: int, kind: str, place: Record, *accounts: Record) -> Change:
@@ -1266,11 +1277,13 @@ def printed_change(index: int, position: int, source_ref: str) -> Change:
 FIRST_CHANGE_DEFINES_THE_VALUE: list[PlanChange] = [
     VALUE_SHOWN[0],
     *listed([sentence("W-1", NEW_VALUE, "PLAN-later-words", defines="Value")]),
-    (("decisions", 3), {"decision_ref": "DEC-6", "place": place_of("PLAN-words", VALUE_MEANS), "names": ["REQ-9"]}),
+    (("decisions", 3), {"decision_ref": "DEC-6", "place": place_of("PLAN-words", VALUE_MEANS), "names": ["PU-2"]}),
     (("amendments", "DEC-6"), [place_of(name, SOURCES[name]) for name in ("PLAN-later-words", "PLAN-last-words")]),
 ]
 FIRST_CHANGE_PRINTED: list[Change] = [
     VALUE_CARRIED,
+    value_decided(VALUE_MEANS),
+    printed_later(1, 2, "amendment", place_of("PLAN-later-words", VALUE_CHANGED), {"sentence_id": "W-1", "defines": "Value"}),
     *((index, ("terms", 1), {"term": "Value", "place": place_of("PLAN-later-words", NEW_VALUE)}) for index in (0, 1)),
 ]
 
@@ -1350,6 +1363,35 @@ LABEL_OF_THE_USER: list[PlanChange] = [
 SECOND_BOX_BUILT: Change = printed_later(0, 5, "user_words", SAID_OF_THE_BOX, {"sentence_id": "S9", "built_here": ["AI-1"]})
 
 DRIVER_MADE_BEFORE: Record = {"kind": "prerequisite", "command": "npm run driver", "driver_plan_unit_id": "PU-0"}
+
+NAMES_NOBODY_HAS: list[tuple[PlanChange, list[Change], str]] = [
+    ((("decisions", 0, "names"), ["PU-1", "PU-9", "REQ-2"]), [], "PU-9 in decisions/DEC-1"),
+    ((("exclusions", 0, "names"), ["REQ-9"]), [(0, ("not_built_here", 0), None), (1, ("not_built_here", 0), None)], "REQ-9 in exclusions/S5"),
+    ((("journeys", "J-1"), ["PU-1", "PU-2", "PU-8"]), [], "PU-8 in journeys/J-1"),
+    ((("inputs", 0, "plan_unit_id"), "PU-9"), [(0, ("input_meanings", 0), None)], "PU-9 in inputs/form on /me / Phone"),
+    ((("context_records", 0, "cited_plan_unit_ids"), ["PU-9"]), [(0, ("context_records", 0), None)], "PU-9 in context_records/CARD-4"),
+    (
+        (("plan_units", 0, "acceptance_item_refs"), ["AI-1", "AI-2", "AI-8"]),
+        [
+            (0, ("source_acceptance_unit_ids",), ["AI-1", "AI-2", "AI-8"]),
+            (0, ("check_looks_for", 2), {"acceptance_item_ref": "AI-8", "looks_for": ["/me"]}),
+        ],
+        "AI-8 in plan_units/PU-1",
+    ),
+    (
+        (("journeys", "J-9"), ["PU-2"]),
+        [
+            (1, ("source_acceptance_unit_ids",), ["AI-3", "J-1", "J-9"]),
+            (1, ("check_looks_for", 2), {"acceptance_item_ref": "J-9", "looks_for": ["/import"]}),
+        ],
+        "J-9 in journeys/J-9",
+    ),
+    ((of_sentence("S1", "requirement_refs"), ["REQ-1", "PU-1"]), [], "PU-1 in sentences/S1"),
+    ((of_sentence("PU-1.2", "acceptance_item_refs"), ["AI-9"]), [], "AI-9 in sentences/PU-1.2"),
+    ((("plan_units", 1, "must_call", 1, "made_by_plan_unit_id"), "PU-9"), [], "PU-9 in plan_units/PU-2"),
+    ((("plan_units", 0, "build_rules", "driver"), DRIVER_MADE_BEFORE), [], "PU-0 in plan_units/PU-1"),
+    ((("plan_units", 1, "build_rules", "driver"), MAKES_THE_DRIVER), [], "AI-0 in plan_units/PU-2"),
+]
 
 CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[str]]]] = [
     (
@@ -1551,8 +1593,7 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         [(("plan_units", 1, "requirement_refs"), [])],
         [],
         {
-            "WR-2": ["passage_of_another_request: P1", "decision_of_another_request: DEC-1", "account_names_nothing: S4"],
-            "workgraph": ["plan_unit_without_requirement_refs: PU-2", "sentence_built_nowhere: S4"],
+            "workgraph": ["name_not_in_the_pack: REQ-2 in decisions/DEC-1", "name_not_in_the_pack: REQ-2 in sentences/S4"],
         },
     ),
     (
@@ -1869,7 +1910,7 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         "term_from_a_decision_without_its_later_amendment",
         [*VALUE_IN_A_DECISION, VALUE_AMENDED],
         VALUE_EXPLAINED,
-        {name: ["text_not_carried: amendment of DEC-6"] for name in ("WR-1", "WR-2")},
+        {"WR-1": ["text_not_carried: amendment of DEC-6"], "WR-2": ["decision_not_carried: amendment of DEC-6"]},
     ),
     ("term_from_a_decision_with_its_later_amendment", [*VALUE_IN_A_DECISION, VALUE_AMENDED], [*VALUE_EXPLAINED, printed_change(0, 5, "PLAN-later-words"), printed_change(1, 2, "PLAN-later-words")], {}),
     ("term_from_a_decision_nobody_amended", VALUE_IN_A_DECISION, VALUE_EXPLAINED, {}),
@@ -1877,12 +1918,12 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         "term_from_a_first_amendment_without_the_second",
         FIRST_CHANGE_DEFINES_THE_VALUE,
         FIRST_CHANGE_PRINTED,
-        {name: ["text_not_carried: amendment of DEC-6"] for name in ("WR-1", "WR-2")},
+        {"WR-1": ["text_not_carried: amendment of DEC-6"], "WR-2": ["decision_not_carried: amendment of DEC-6"]},
     ),
     (
         "term_from_a_first_amendment_with_the_second",
         FIRST_CHANGE_DEFINES_THE_VALUE,
-        [*FIRST_CHANGE_PRINTED, printed_change(0, 5, "PLAN-last-words"), printed_change(1, 2, "PLAN-last-words")],
+        [*FIRST_CHANGE_PRINTED, printed_change(0, 5, "PLAN-last-words"), (1, ("passages", 3), {**printed_change(1, 3, "PLAN-last-words")[2], "passage_id": "P9"})],
         {},
     ),
     ("sentence_without_a_number_beside_a_definition", PLUS_NUMBER_DEFINED, [PLUS_NUMBER_PRINTED], {"workgraph": [f"sentence_not_listed: MSG-8: {NO_PLUS_NUMBER_AT_THE_DESK}"]}),
@@ -1985,6 +2026,17 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         {},
     ),
     ("unit_for_later_that_nobody_builds", *excluded_too("PU-9"), {}),
+    *(
+        (f"pack_names_nobody_{number}", [change], filled_from_it, {"workgraph": [f"name_not_in_the_pack: {found}"]})
+        for number, (change, filled_from_it, found) in enumerate(NAMES_NOBODY_HAS, start=1)
+    ),
+    (
+        "decision_that_names_a_unit_outside_the_pack",
+        [(("decisions", 0, "names"), ["PU-1", "PU-9"])],
+        [(1, ("decisions", 0), None)],
+        {"workgraph": ["name_not_in_the_pack: PU-9 in decisions/DEC-1"]},
+    ),
+    ("same_decision_with_the_names_that_stand_in_the_pack", [(("decisions", 0, "names"), ["PU-1"])], [(1, ("decisions", 0), None)], {}),
 ]
 
 BEFORE_THE_CHECKS: list[Change] = [(0, ("agreements", 1), None), (0, ("check_looks_for",), []), (1, ("check_looks_for",), [])]

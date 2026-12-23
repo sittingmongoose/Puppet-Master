@@ -1006,11 +1006,35 @@ def places_of_the_pack(pack: Record) -> list[Record]:
     return places + [text for texts in pack["amendments"].values() for text in texts]
 
 
+def names_not_in_the_pack(pack: Record) -> list[str]:
+    planned = pack["plan_units"]
+    units = {unit["plan_unit_id"] for unit in planned}
+    requirements = {ref for unit in planned for ref in unit["requirement_refs"]}
+    items = set(pack["acceptance_items"])
+    drivers = {unit["plan_unit_id"]: unit["build_rules"]["driver"] for unit in planned if "build_rules" in unit}
+    named: list[tuple[str, list[str | None], set[str]]] = [
+        *((f"decisions/{entry['decision_ref']}", entry["names"], units | requirements) for entry in pack["decisions"]),
+        *((f"exclusions/{entry['what_ref']}", entry["names"], units | requirements) for entry in pack["exclusions"]),
+        *((f"journeys/{ref}", crossed, units) for ref, crossed in pack["journeys"].items()),
+        *((f"inputs/{entry['way_in']} / {entry['input']}", [entry["plan_unit_id"]], units) for entry in pack["inputs"]),
+        *((f"context_records/{entry['decision_id']}", entry["cited_plan_unit_ids"], units) for entry in pack["context_records"]),
+        *((f"sentences/{entry['sentence_id']}", entry.get("requirement_refs", []), requirements) for entry in pack["sentences"]),
+        *((f"sentences/{entry['sentence_id']}", entry.get("acceptance_item_refs", []), items) for entry in pack["sentences"]),
+        *((f"plan_units/{unit['plan_unit_id']}", unit["acceptance_item_refs"], items) for unit in planned),
+        *((f"plan_units/{unit['plan_unit_id']}", [entry["made_by_plan_unit_id"] for entry in unit["must_call"]], units) for unit in planned),
+        *((f"plan_units/{name}", [driver.get("driver_plan_unit_id")], units) for name, driver in drivers.items()),
+        *((f"plan_units/{name}", driver.get("proof_item_refs", []), items) for name, driver in drivers.items()),
+        *((f"journeys/{ref}", [ref], items) for ref in pack["journeys"]),
+    ]
+    return [f"name_not_in_the_pack: {name} in {owner}" for owner, names, known in named for name in names if name is not None and name not in known]
+
+
 def pack_findings(pack: Record) -> list[str]:
     names = [*(entry["sentence_id"] for entry in pack["sentences"]), *(unit["plan_unit_id"] for unit in pack["plan_units"])]
     findings = [f"stated_twice: {name} in the plan" for name, times in Counter(names).items() if times > 1]
     changed = [place["source_ref"] for place in places_of_the_pack(pack) if sha256_text(text_at(place, pack["sources"])) != place["text_sha256"]]
     findings += [f"changed_text: {name}" for name in dict.fromkeys(changed)]
+    findings += names_not_in_the_pack(pack)
     findings += [f"amendment_of_an_unknown_text: {name}" for name in sorted(set(pack["amendments"]) - {name for name, _ in texts_with_a_name(pack)})]
     findings += [
         f"amendment_left_out: {name} in {title['source_ref']}"
