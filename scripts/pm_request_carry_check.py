@@ -33,11 +33,13 @@ NOT_IN_FORCE = "\0"
 BLANK_LINES = re.compile(r"\n(?:[ \t]*\n)+")
 QUOTED_NAME = re.compile(r"`([^`\n]+)`|\"([^\"\n]+)\"|“([^”\n]+)”")
 ENTRY_BREAK = re.compile(r"\n(?=[ \t]*(?:[-*|]|\d+\.))")
+TITLE_OF_AN_AMENDMENT = re.compile(r"^#*[ \t]*Amendment to (.+)\n[ \t]*\n", re.MULTILINE)
 LIST_MARK = re.compile(r"(?:^|\n)[ \t]*(?:[-*|#]+|\d+\.)[ \t]*\Z")
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])[\"'”)]*[ \t\n]+(?=[^a-z\s])|\n(?=[ \t]*(?:[-*|#]|\d+\.))")
 
 SETTLED_BY_THE_PLAN = ("defines", "binds_nothing_because", "taken_back_by")
 ACCOUNTS = ("built_here", "built_by_request_ids", *SETTLED_BY_THE_PLAN, "context_because")
+ACCOUNTS_OF_THE_USER = ("requirement_refs", *SETTLED_BY_THE_PLAN)
 
 STATED_ONCE = (
     ("passages", ("passage_id",)),
@@ -121,6 +123,13 @@ def parts_of(place: Record, sources: dict[str, str], breaks: re.Pattern[str]) ->
 def whole_definition(place: Record, sources: dict[str, str]) -> Record:
     entries = [entry for entry in parts_of(whole_paragraphs(place, sources), sources, ENTRY_BREAK) if overlaps(entry, place)]
     return {**place, "start_offset": entries[0]["start_offset"], "end_offset": entries[-1]["end_offset"]}
+
+
+def whose_words(place: Record, pack: Record) -> str:
+    undecided = [*pack["questions"].values(), *(record["place"] for record in pack["context_records"])]
+    if any(overlaps(text, place) for text in undecided):
+        return "nobody"
+    return "user" if place["source_ref"] in pack["user_sources"] else "plan"
 
 
 def numbered_sentences(prefix: str, place: Record, sources: dict[str, str]) -> list[Record]:
@@ -243,7 +252,8 @@ def kinds_of(place: Record, pack: Record) -> set[str]:
         "amendment": any(overlaps(place, text) for text in later) or bool(amended_by(place, pack)),
         "question": any(overlaps(place, question) for question in pack["questions"].values()),
     }
-    return {kind for kind, right in kinds.items() if right} or {"user_words"}
+    of_the_user = {"user_words"} if whose_words(place, pack) == "user" else set()
+    return {kind for kind, right in kinds.items() if right} or of_the_user
 
 
 def drawn_units(request: Record, pack: Record) -> list[Record]:
@@ -365,6 +375,15 @@ def sentences_in(request: Record, pack: Record) -> list[Record]:
     ]
 
 
+def units_and_decisions(pack: Record) -> list[tuple[str, Record]]:
+    units = [(unit["plan_unit_id"], unit["section"]) for unit in pack["plan_units"]]
+    return units + [(entry["decision_ref"], entry["place"]) for entry in pack["decisions"]]
+
+
+def texts_with_a_name(pack: Record) -> list[tuple[str, Record]]:
+    return [*((entry["sentence_id"], entry["place"]) for entry in pack["sentences"]), *units_and_decisions(pack)]
+
+
 def left_out(finding: str, name: str, place: Record, printed: list[Record], pack: Record) -> list[str]:
     paragraphs = parts_of(place, pack["sources"], BLANK_LINES)
     missing = [part for part in paragraphs if not any(covers(text, part) for text in printed)]
@@ -406,7 +425,7 @@ def missing_passages(request: Record, pack: Record) -> list[str]:
     findings += [
         f"passage_cut_short: {entry['passage_id']}"
         for entry in request["carried"]["passages"]
-        if entry["kind"] == "user_words" and not covers(entry["place"], whole_paragraphs(entry["place"], pack["sources"]))
+        if whose_words(entry["place"], pack) == "user" and not covers(entry["place"], whole_paragraphs(entry["place"], pack["sources"]))
     ]
     binding = [(entry["decision_ref"], entry["place"]) for entry in pack["decisions"] if binds(entry, request, pack)]
     binding += [(unit["plan_unit_id"], unit["section"]) for unit in contracts]
@@ -457,7 +476,6 @@ def sentence_findings(request: Record, pack: Record, requests: dict[str, Record]
             findings.append(f"stated_twice: account of {account['sentence_id']}")
     conditions = conditions_for_sentences(request)
     texts = [entry["place"] for entry in entries]
-    plan_texts = [entry["place"] for entry in entries if "decision_ref" in entry or kinds_of(entry["place"], pack) != {"user_words"}]
     open_to_the_writer = set()
     without_their_sentence = set(accounts)
     for sentence in pack["sentences"]:
@@ -465,7 +483,7 @@ def sentence_findings(request: Record, pack: Record, requests: dict[str, Record]
         if not any(covers(place, sentence["place"]) for place in texts):
             continue
         without_their_sentence.discard(name)
-        of_the_plan = "requirement_refs" not in sentence and any(covers(place, sentence["place"]) for place in plan_texts)
+        of_the_plan = "requirement_refs" not in sentence and whose_words(sentence["place"], pack) != "user"
         account = accounts.get(name)
         if of_the_plan and account is None and not sentence.get("acceptance_item_refs") and "taken_back_by" not in sentence:
             open_to_the_writer.add(name)
@@ -855,22 +873,74 @@ def standing_rule_findings(pack: Record, requests: dict[str, Record]) -> list[st
     return findings
 
 
-def said_by_the_user(place: Record, pack: Record) -> bool:
-    of_the_plan = [unit["section"] for unit in pack["plan_units"]]
-    of_the_plan += [text for texts in pack["amendments"].values() for text in texts if amendment_title(text, pack)]
-    numbered = any(overlaps(entry["place"], place) for entry in pack["sentences"])
-    return numbered and place["source_ref"] not in {text["source_ref"] for text in of_the_plan}
+def is_numbered(place: Record, pack: Record) -> bool:
+    return any(overlaps(entry["place"], place) for entry in pack["sentences"]) and not unlisted_text(place, pack)
 
 
-def replaced_by_later_words(sentence: Record, pack: Record) -> bool:
+def said_later_by_the_user(later: Record, earlier: Record, pack: Record) -> bool:
+    if whose_words(later, pack) != "user" or not is_numbered(later, pack):
+        return False
+    before, after = (pack["user_sources"].index(place["source_ref"]) for place in (earlier, later))
+    return (before, earlier["end_offset"]) <= (after, later["start_offset"])
+
+
+def rightly_replaced(sentence: Record, pack: Record) -> bool:
     place, later = sentence["place"], sentence["taken_back_by"]
-    in_order = place["source_ref"] != later["source_ref"] or place["end_offset"] <= later["start_offset"]
-    return in_order and (said_by_the_user(later, pack) or not said_by_the_user(place, pack))
+    if whose_words(place, pack) == "user":
+        return said_later_by_the_user(later, place, pack)
+    return place["source_ref"] != later["source_ref"] or place["end_offset"] <= later["start_offset"]
+
+
+def titled_amendments(pack: Record) -> list[tuple[str, Record]]:
+    names = [name for name, _ in units_and_decisions(pack)]
+    titles = [(source, found) for source, text in pack["sources"].items() for found in TITLE_OF_AN_AMENDMENT.finditer(text)]
+    return [
+        (name, {"source_ref": source, "start_offset": found.start(), "end_offset": found.end()})
+        for source, found in titles
+        for name in names
+        if stands_in(found[1], name)
+    ]
+
+
+def sources_of_the_plan(pack: Record) -> set[str]:
+    places = [*(unit["section"] for unit in pack["plan_units"]), *(record["place"] for record in pack["context_records"])]
+    places += [title for _, title in titled_amendments(pack)]
+    for name, amended in texts_with_a_name(pack):
+        titled = [text for text in pack["amendments"].get(name, []) if amendment_title(text, pack)]
+        places += titled if titled and whose_words(amended, pack) != "user" else []
+    return {place["source_ref"] for place in places}
+
+
+def user_source_findings(pack: Record) -> list[str]:
+    named = pack["user_sources"]
+    of_the_plan = sources_of_the_plan(pack)
+    said = {*pack["questions"], *(entry["place"]["source_ref"] for entry in pack["sentences"] if "requirement_refs" in entry)}
+    findings = [f"user_source_unknown: {name}" for name in named if name not in pack["sources"]]
+    findings += [f"plan_text_named_as_the_users: {name}" for name in named if name in of_the_plan]
+    return findings + [f"user_source_left_out: {name}" for name in sorted(said - set(named))]
+
+
+def words_of_the_user_findings(pack: Record) -> list[str]:
+    findings = [
+        f"sentence_without_account: {entry['sentence_id']}"
+        for entry in pack["sentences"]
+        if not any(kind in entry for kind in ACCOUNTS_OF_THE_USER) and whose_words(entry["place"], pack) == "user"
+    ]
+    findings += [
+        f"taken_back_by_no_later_words: {entry['sentence_id']}"
+        for entry in pack["sentences"]
+        if "taken_back_by" in entry and not rightly_replaced(entry, pack)
+    ]
+    for name, first in texts_with_a_name(pack):
+        if name in pack["amendments"] and whose_words(first, pack) == "user":
+            texts = [first, *pack["amendments"][name]]
+            in_order = all(said_later_by_the_user(later, earlier, pack) for earlier, later in zip(texts, texts[1:]))
+            findings += [] if in_order else [f"amended_by_no_later_words: {name}"]
+    return findings
 
 
 def plan_findings(pack: Record) -> list[str]:
-    replaced = [entry for entry in pack["sentences"] if "taken_back_by" in entry]
-    findings = [f"taken_back_by_no_later_words: {entry['sentence_id']}" for entry in replaced if not replaced_by_later_words(entry, pack)]
+    findings = words_of_the_user_findings(pack)
     shown = {ref for unit in pack["plan_units"] if unit["acceptance_item_refs"] for ref in unit["requirement_refs"]}
     for unit in pack["plan_units"]:
         name = unit["plan_unit_id"]
@@ -995,8 +1065,9 @@ def under_a_name_each(request_list: list[Record]) -> dict[str, Record]:
 
 def request_carry_check(pack: Record, request_list: list[Record], checks_written: bool = True) -> dict[str, list[str]]:
     pack_errors = list(form_of("approved_plan_index").iter_errors(pack))
-    if pack_errors:
-        return {"workgraph": form_findings("pack", pack, pack_errors)}
+    wrong_pack = form_findings("pack", pack, pack_errors) or user_source_findings(pack)
+    if wrong_pack:
+        return {"workgraph": wrong_pack}
     requests = under_a_name_each(request_list)
     errors = {name: list(form_of("worknode_request").iter_errors(request)) for name, request in requests.items()}
     of_the_form = {name: form_findings("request", request, errors[name]) for name, request in requests.items()}

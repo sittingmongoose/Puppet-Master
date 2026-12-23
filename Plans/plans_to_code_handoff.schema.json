@@ -1731,12 +1731,13 @@
       "then": {"required": ["build_rules"]}
     },
     "approved_plan_index": {
-      "description": "What a program reads of the ApprovedPlanPack (PWIZ-010) to fill a WorkNodeRequest and to prove it complete with request_carry_check (PNC-042). questions: for each source that is an answer, the place of its question. amendments: for each sentence, PlanUnit or decision, its later texts. journeys: for each journey, the PlanUnits it crosses. names: the PlanUnits and requirements an entry binds; none means the whole product.",
+      "description": "What a program reads of the ApprovedPlanPack (PWIZ-010) to fill a WorkNodeRequest and to prove it complete with request_carry_check (PNC-042). user_sources: the sources that hold the user's own words, in the order they were said. questions: for each source that is an answer, the place of its question. amendments: for each sentence, PlanUnit or decision, its later texts. journeys: for each journey, the PlanUnits it crosses. names: the PlanUnits and requirements an entry binds; none means the whole product.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["sources", "sentences", "questions", "amendments", "journeys", "context_records", "plan_units", "acceptance_items", "decisions", "inputs", "exclusions", "has_test_layout", "project_files"],
+      "required": ["sources", "user_sources", "sentences", "questions", "amendments", "journeys", "context_records", "plan_units", "acceptance_items", "decisions", "inputs", "exclusions", "has_test_layout", "project_files"],
       "properties": {
         "sources": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}},
+        "user_sources": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/ref"}},
         "sentences": {"type": "array", "items": {"$ref": "#/$defs/planned_sentence"}},
         "questions": {"type": "object", "additionalProperties": {"$ref": "#/$defs/text_place"}},
         "amendments": {"type": "object", "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/text_place"}, "minItems": 1}},
