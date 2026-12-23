@@ -455,7 +455,7 @@
     },
     {
       "prefix": "ERS",
-      "emitter": "ExternalResearch packet owner after the chat artifact/decision-card owner confirms original delivery",
+      "emitter": "ExternalResearch packet owner after the chat artifact owner confirms original delivery",
       "source": "ERS-005/007, research_decision_packet/research_decision_card and actual destination thread delivery receipt under DL-036",
       "transition": "A delivered packet references its exact artifact and nonempty cards. Each card derives from one capability or product_choice union finding. Text-only labels, one-at-a-time presentation and the DL-036 response set remain. Delivery approves nothing, lands no capability, writes no answer and performs no subject-owner action.",
       "store": [
