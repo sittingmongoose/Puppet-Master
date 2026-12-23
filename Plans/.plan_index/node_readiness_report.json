@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3414,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-23T21:23:13Z",
+  "generated_at_utc": "2026-12-23T22:10:34Z",
   "gui_related_units": {
     "count": 4004,
     "units": [
@@ -48566,7 +48566,7 @@
       {
         "actual": "fff4f51f7f8f1753470b9720322ddb6033576ac8cb098b66c5dfc3b542717906",
         "error": "pnc019_source_hash_stale",
-        "expected": "0fb151120668c05b371f7df7d9d7f0b641bc73f958b3eb5c2b003cb33df23f0a",
+        "expected": "702c80ee202e92f37e50df767e0a1ee6912d2c8563ef1d8a60bda20f21249ffe",
         "source_path": "Plans/storage_value_registry.json"
       },
       {
@@ -48717,7 +48717,7 @@
       {
         "edition_sha256": "306187b1a420362a4d7c3f4a6c7dc42c7185fc963da784958f18b81bbc6e7aaa",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "8a4e1746d1e9397edeb048f628b15582d5fdd816a181086be3bb53fb2c137705"
+        "recomputed_sha256": "2253a8ebef25cae221c5ced188755c1999fd4215f9e0ff67255f1494042956b8"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48736,26 +48736,9 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
-        "event_type": "approval.chat_tool_requested",
-        "non_pass": [
-          "consumers_checkpoints"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
-        "event_type": "approval.chat_tool_resolved",
-        "non_pass": [
-          "consumers_checkpoints"
-        ]
-      },
-      {
-        "error": "event_authority_closure_depth_incomplete",
         "event_type": "approval.denied",
         "non_pass": [
-          "producer",
           "replay_idempotency",
-          "retention",
-          "redaction_custody",
           "consumers_checkpoints"
         ]
       },
@@ -48763,10 +48746,7 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "approval.granted",
         "non_pass": [
-          "producer",
           "replay_idempotency",
-          "retention",
-          "redaction_custody",
           "consumers_checkpoints"
         ]
       },
@@ -48774,10 +48754,7 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "approval.requested",
         "non_pass": [
-          "producer",
           "replay_idempotency",
-          "retention",
-          "redaction_custody",
           "transitions",
           "consumers_checkpoints"
         ]
@@ -48970,9 +48947,7 @@
         "non_pass": [
           "owner_doc",
           "producer",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints"
+          "transitions"
         ]
       },
       {
@@ -49934,7 +49909,6 @@
         "event_type": "tool.denied",
         "non_pass": [
           "replay_idempotency",
-          "redaction_custody",
           "consumers_checkpoints"
         ]
       },
@@ -49942,10 +49916,7 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "tool.invoked",
         "non_pass": [
-          "producer",
-          "scope_identity",
           "replay_idempotency",
-          "redaction_custody",
           "transitions",
           "consumers_checkpoints"
         ]
