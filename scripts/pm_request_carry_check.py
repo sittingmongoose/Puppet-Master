@@ -504,12 +504,13 @@ def changed_texts(request: Record, pack: Record) -> list[str]:
     return [f"changed_text: {place['source_ref']}" for place in places if sha256_text(text_at(place, pack["sources"])) != place["text_sha256"]]
 
 
-def amendments_of(names: list[str], pack: Record) -> list[tuple[str, Record]]:
-    return [(f"amendment of {name}", place) for name in names for place in pack["amendments"].get(name, [])]
-
-
 def with_amendments(wanted: list[tuple[str, Record]], pack: Record) -> list[tuple[str, Record]]:
-    return wanted + amendments_of([name for name, _ in wanted], pack)
+    return wanted + [(f"amendment of {name}", place) for name, _ in wanted for place in pack["amendments"].get(name, [])]
+
+
+def sentences_in(request: Record, pack: Record) -> list[Record]:
+    printed = printed_places(request, pack)
+    return [entry for entry in sentences_near(printed, pack) if any(overlaps(place, entry["place"]) for place in printed)]
 
 
 def units_and_decisions(pack: Record) -> list[tuple[str, Record]]:
@@ -523,11 +524,7 @@ def texts_with_a_name(pack: Record) -> list[tuple[str, Record]]:
 
 def later_texts(request: Record, pack: Record) -> list[tuple[str, Record]]:
     printed = printed_places(request, pack)
-    found = [
-        (f"what replaced {entry['sentence_id']}", entry["taken_back_by"])
-        for entry in sentences_near(printed, pack)
-        if "taken_back_by" in entry and any(overlaps(place, entry["place"]) for place in printed)
-    ]
+    found = [(f"what replaced {entry['sentence_id']}", entry["taken_back_by"]) for entry in sentences_in(request, pack) if "taken_back_by" in entry]
     for name, first in texts_with_a_name(pack):
         if name in pack["amendments"]:
             texts = [first, *pack["amendments"][name]]

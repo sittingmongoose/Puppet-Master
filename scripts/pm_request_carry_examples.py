@@ -575,6 +575,7 @@ PLAN_VERSION = ("unit_stage_card", "plan_snapshot_ref")
 
 NOT_TOLD = "function_to_make_not_named: saveMember in src/member-store.ts for WR-2"
 ANSWER_FIRST = "The page says Saved only after the store has answered."
+REMARK_REFUSED = "Additional properties are not allowed ('remark' was unexpected)"
 
 PlanChange = tuple[tuple[Any, ...], Any]
 
@@ -629,8 +630,16 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         [(0, ("not_built_here", 1), {**JOURNEY_ELSEWHERE, "built_by_request_id": None})],
         {"WR-1": ["item_not_where_said: J-1 in no request"]},
     ),
-    ("something_nobody_excluded_listed_as_not_built", [(0, ("not_built_here", 2), {"what_ref": "S4", "built_by_request_id": None, "because": "It can wait."})], {"WR-1": ["wrongly_not_built_here: S4"]}),
-    ("item_nobody_planned", [(1, ("source_acceptance_unit_ids",), ["AI-3", "J-1", "AI-9"])], {"WR-2": ["item_without_its_plan_unit: AI-9", "check_looks_for_missing: AI-9"]}),
+    (
+        "something_nobody_excluded_listed_as_not_built",
+        [(0, ("not_built_here", 2), {"what_ref": "S4", "built_by_request_id": None, "because": "It can wait."})],
+        {"WR-1": ["wrongly_not_built_here: S4"]},
+    ),
+    (
+        "item_nobody_planned",
+        [(1, ("source_acceptance_unit_ids",), ["AI-3", "J-1", "AI-9"])],
+        {"WR-2": ["item_without_its_plan_unit: AI-9", "check_looks_for_missing: AI-9"]},
+    ),
     (
         "journey_that_no_request_holds",
         [(1, ("source_acceptance_unit_ids",), ["AI-3"]), (1, ("acceptance_criteria", 1), None), (1, ("check_looks_for", 1), None)],
@@ -715,7 +724,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         {"WR-1": ["request_differs_from_its_form: carried/passages/P1/place/text_sha256: 'retold' does not match '^[0-9a-f]{64}(?![\\\\s\\\\S])'"]},
     ),
     *(
-        (f"remark_beside_{what}", [(1, (*path, "remark"), "Look here first.")], {"WR-2": [f"request_differs_from_its_form: carried/{where}: Additional properties are not allowed ('remark' was unexpected)"]})
+        (f"remark_beside_{what}", [(1, (*path, "remark"), "Look here first.")], {"WR-2": [f"request_differs_from_its_form: carried/{where}: {REMARK_REFUSED}"]})
         for what, path, where in (
             ("a_passage", ("passages", 0), "passages/P1"),
             ("the_account_of_a_sentence", ("passages", 0, "sentences", 0), "passages/P1/sentences/S3"),
@@ -727,7 +736,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     (
         "remark_in_a_field_nobody_knows",
         [(0, ("carried", "remark"), "Add a search box too.")],
-        {"WR-1": ["request_differs_from_its_form: carried: Additional properties are not allowed ('remark' was unexpected)"]},
+        {"WR-1": [f"request_differs_from_its_form: carried: {REMARK_REFUSED}"]},
     ),
     ("waits_for_a_request_nobody_wrote", [(1, ("ordering", "depends_on"), ["WR-1", "WR-9"])], {"workgraph": ["waits_for_no_request: WR-9 in WR-2"]}),
     *(
@@ -739,7 +748,11 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         for field in ("depends_on", "required_before_start", "required_before_completion")
     ),
     *(
-        (f"order_that_only_{kind}_in_{field}_gives", order_of_the_desk(kind, field), {"WR-2": ["file_to_read_not_found: src/member-store.ts", "must_call_not_found: saveMember"], **more})
+        (
+            f"order_that_only_{kind}_in_{field}_gives",
+            order_of_the_desk(kind, field),
+            {"WR-2": ["file_to_read_not_found: src/member-store.ts", "must_call_not_found: saveMember"], **more},
+        )
         for kind, field, more in (
             ("ordering_only", "depends_on", {}),
             ("blocks_completion", "depends_on", {}),
@@ -799,7 +812,11 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         [(1, ("passages", 0, "sentences", 1, "built_here"), ["AI-1"])],
         {"WR-2": ["account_names_nothing: S4"]},
     ),
-    ("sentence_of_a_unit_shown_by_an_item_of_its_neighbour", [(0, ("passages", 1, "sentences", 1, "built_here"), ["AI-2"])], {"WR-1": ["account_names_nothing: PU-1.2"]}),
+    (
+        "sentence_of_a_unit_shown_by_an_item_of_its_neighbour",
+        [(0, ("passages", 1, "sentences", 1, "built_here"), ["AI-2"])],
+        {"WR-1": ["account_names_nothing: PU-1.2"]},
+    ),
     ("sentence_of_an_item_without_an_account", [(1, ("passages", 1, "sentences", 1), None)], {"WR-2": ["sentence_without_account: PU-2.2"]}),
     (
         "item_dropped",
@@ -846,7 +863,11 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         )
     ),
     *(
-        (name, [*ITEM_HELD_TWICE, *more], {**found, "WR-2": ["item_without_its_plan_unit: AI-1", "check_looks_for_missing: AI-1"], "workgraph": ["item_held_2_times: AI-1"]})
+        (
+            name,
+            [*ITEM_HELD_TWICE, *more],
+            {**found, "WR-2": ["item_without_its_plan_unit: AI-1", "check_looks_for_missing: AI-1"], "workgraph": ["item_held_2_times: AI-1"]},
+        )
         for name, more, found in (
             ("item_held_twice", [], {}),
             (
@@ -884,7 +905,11 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         {"WR-1": ["text_not_carried: amendment of PU-1", "answer_without_hole: DW-2 for PU-1-change.2"]},
     ),
     ("answer_without_its_question", [(0, ("passages", 2), None)], {"WR-1": ["text_not_carried: question of ANSWER-1"]}),
-    ("answer_left_out_with_its_question", [(0, ("passages", 3), None), (0, ("passages", 2), None)], {"WR-1": ["text_not_carried: S6"], "workgraph": ["sentence_built_nowhere: S6"]}),
+    (
+        "answer_left_out_with_its_question",
+        [(0, ("passages", 3), None), (0, ("passages", 2), None)],
+        {"WR-1": ["text_not_carried: S6"], "workgraph": ["sentence_built_nowhere: S6"]},
+    ),
     ("journey_across_this_part_not_named", [(0, ("not_built_here", 1), None)], {"WR-1": ["item_not_named: J-1"]}),
     (
         "journey_held_before_its_last_part_is_built",
@@ -1050,7 +1075,11 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     ("made_for_others_unshown", [(0, ("done_when", 0), None)], {"WR-1": ["hole_made_for_others_unshown: AG-1"]}),
     ("done_condition_for_nothing_agreed", [(0, ("done_when", 2), shows_the_agreement("AG-9", "DW-3"))], {"WR-1": ["answer_without_hole: DW-3"]}),
     ("done_condition_for_what_another_request_makes", [(1, ("done_when", 1), shows_the_agreement("AG-1", "DW-3"))], {"WR-2": ["answer_without_hole: DW-3"]}),
-    ("done_condition_for_a_name_nobody_else_uses", [(0, ("done_when", 2), shows_the_agreement("AG-2", "DW-3"))], {"WR-1": ["answer_without_hole: AG-2", "answer_without_hole: DW-3"]}),
+    (
+        "done_condition_for_a_name_nobody_else_uses",
+        [(0, ("done_when", 2), shows_the_agreement("AG-2", "DW-3"))],
+        {"WR-1": ["answer_without_hole: AG-2", "answer_without_hole: DW-3"]},
+    ),
     (
         "done_condition_for_a_name_that_a_check_shows",
         [(0, ("agreements", 1), SHARED_ELEMENT), (1, ("agreements", 1), SHARED_ELEMENT), (0, ("done_when", 2), shows_the_agreement("AG-2", "DW-3"))],
@@ -1322,13 +1351,17 @@ TWO_WORDS_IN_ONE_ENTRY: list[PlanChange] = [
     VALUE_SHOWN[0],
     *listed([sentence("W-1", VALUE_MEANS, "PLAN-words", defines="Value"), sentence("W-2", NO_VALUE, "PLAN-words", defines="value of nothing")]),
 ]
+BOTH_WORDS = place_of("PLAN-words", f"{VALUE_MEANS} {NO_VALUE}")
 ONE_OF_THE_TWO_EXPLAINED: list[Change] = [VALUE_CARRIED, *(value_defined(index, f"{VALUE_MEANS} {NO_VALUE}") for index in (0, 1))]
-A_CIRCLE_BEHIND_A_THIRD: list[PlanChange] = listed(
-    [
-        {"sentence_id": name, "place": place_of("PLAN-words", words), "taken_back_by": place_of("PLAN-words", later)}
-        for name, words, later in (("W-1", VALUE_MEANS, NO_VALUE), ("W-2", NO_VALUE, QUIET_AT_THE_DESK), ("W-3", QUIET_AT_THE_DESK, NO_VALUE))
-    ]
-)
+
+
+def taken_back_in_turn(*pairs: tuple[str, str]) -> list[PlanChange]:
+    return listed(
+        [
+            {"sentence_id": f"W-{number}", "place": place_of("PLAN-words", words), "taken_back_by": place_of("PLAN-words", later)}
+            for number, (words, later) in enumerate(pairs, start=1)
+        ]
+    )
 
 
 CONTRACT_IN_PLACE_OF_THE_DECISION: PlanChange = (("decisions", 0), None)
@@ -2011,7 +2044,7 @@ DECISION_CHANGED_BY_A_PARAGRAPH: list[PlanChange] = [
 ]
 
 CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[str]]]] = [
-    ("pack_with_a_remark", [(("remark",), "Add a search box too.")], [], {"workgraph": ["pack_differs_from_its_form: Additional properties are not allowed ('remark' was unexpected)"]}),
+    ("pack_with_a_remark", [(("remark",), "Add a search box too.")], [], {"workgraph": [f"pack_differs_from_its_form: {REMARK_REFUSED}"]}),
     ("two_plan_units_under_one_name", [(("plan_units", 2), EXAMPLE_PACK["plan_units"][1])], [], {"workgraph": ["stated_twice: PU-2 in the plan"]}),
     (
         "document_the_plan_asks_for",
@@ -2080,7 +2113,12 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         ],
         {"workgraph": ["journey_not_held_by_the_last: J-1 in WR-2"]},
     ),
-    ("one_old_file_changed_and_not_read", OLD_FILE_FOR_BOTH, [*BOTH_WRITE_THE_FILE, (0, ("read_set",), ["src/session.ts"])], {"WR-1": ["file_to_read_left_out: src/texts.ts"]}),
+    (
+        "one_old_file_changed_and_not_read",
+        OLD_FILE_FOR_BOTH,
+        [*BOTH_WRITE_THE_FILE, (0, ("read_set",), ["src/session.ts"])],
+        {"WR-1": ["file_to_read_left_out: src/texts.ts"]},
+    ),
     (
         "one_new_file_in_two_requests_without_an_agreement",
         TEXTS_FOR_BOTH,
@@ -2112,7 +2150,12 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         [],
         {"workgraph": ["feature_without_a_journey: FEAT-phone in WR-1, WR-2"]},
     ),
-    ("feature_in_two_requests_with_a_journey_through_one", [(("journeys", "J-1"), ["PU-2"])], [], {"workgraph": ["feature_without_a_journey: FEAT-phone in WR-1, WR-2"]}),
+    (
+        "feature_in_two_requests_with_a_journey_through_one",
+        [(("journeys", "J-1"), ["PU-2"])],
+        [],
+        {"workgraph": ["feature_without_a_journey: FEAT-phone in WR-1, WR-2"]},
+    ),
     ("answer_carried_as_a_decision_without_its_question", ANSWER_BINDS_EVERYBODY, ANSWER_AS_A_DECISION, {"WR-2": ["text_not_carried: question of ANSWER-1"]}),
     ("answer_carried_as_a_decision_with_its_question", ANSWER_BINDS_EVERYBODY, [*ANSWER_AS_A_DECISION, QUESTION_BESIDE_IT], {}),
     ("answer_listed_as_an_exclusion_without_its_question", ANSWER_IS_AN_EXCLUSION, [EXCLUDED_ANSWER_LISTED], {"WR-1": ["text_not_carried: question of ANSWER-2"]}),
@@ -2138,7 +2181,12 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ("new_files_in_a_folder_of_nobody", [], [new_files(1, "src/import/")], {"WR-2": ["answer_without_hole: src/import/"]}),
     ("new_files_in_a_place_that_is_a_file", [], [new_files(1, "src/import-page.ts")], {"WR-2": ["answer_without_hole: src/import-page.ts"]}),
     *(
-        (f"file_of_an_earlier_request_in_one_folder{how}", IMPORT_FOLDER_FOR_BOTH, [*IMPORT_TEXTS_MADE_BY_THE_PAGE, new_files(1, "src/import/", "src/import/page.ts", *more)], found)
+        (
+            f"file_of_an_earlier_request_in_one_folder{how}",
+            IMPORT_FOLDER_FOR_BOTH,
+            [*IMPORT_TEXTS_MADE_BY_THE_PAGE, new_files(1, "src/import/", "src/import/page.ts", *more)],
+            found,
+        )
         for how, more, found in (("", [], {}), ("_called_new", ["src/import/texts.ts"], {"WR-2": ["answer_without_hole: src/import/texts.ts"]}))
     ),
     (
@@ -2170,8 +2218,18 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         [(0, ("implementation_surfaces", 2), "page: notes.txt")],
         {"WR-1": ["file_behind_a_kind: page: notes.txt"]},
     ),
-    ("project_file_with_a_blank_in_its_name_behind_a_kind", [(("project_files", "my notes.txt"), "")], [(0, ("implementation_surfaces", 2), "page: my notes.txt")], {"WR-1": ["file_behind_a_kind: page: my notes.txt"]}),
-    ("folder_that_only_the_project_has_named_as_file", [(("project_files", "docs/readme.txt"), "")], [(0, ("write_set_candidates", 3), "docs")], {"WR-1": ["folder_instead_of_file: docs"]}),
+    (
+        "project_file_with_a_blank_in_its_name_behind_a_kind",
+        [(("project_files", "my notes.txt"), "")],
+        [(0, ("implementation_surfaces", 2), "page: my notes.txt")],
+        {"WR-1": ["file_behind_a_kind: page: my notes.txt"]},
+    ),
+    (
+        "folder_that_only_the_project_has_named_as_file",
+        [(("project_files", "docs/readme.txt"), "")],
+        [(0, ("write_set_candidates", 3), "docs")],
+        {"WR-1": ["folder_instead_of_file: docs"]},
+    ),
     (
         "planned_file_beside_the_folders_behind_a_kind",
         [place_given(1, "src/import-page.ts", "import.html")],
@@ -2429,11 +2487,16 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         [VALUE_CARRIED, VALUE_DEFINED_FOR_THE_PAGE, value_defined(1, f"{VALUE_MEANS} {NO_VALUE}")],
         {},
     ),
-    ("second_word_of_one_entry_without_its_own_name", TWO_WORDS_IN_ONE_ENTRY, ONE_OF_THE_TWO_EXPLAINED, {name: ["term_without_definition: value of nothing"] for name in ("WR-1", "WR-2")}),
+    (
+        "second_word_of_one_entry_without_its_own_name",
+        TWO_WORDS_IN_ONE_ENTRY,
+        ONE_OF_THE_TWO_EXPLAINED,
+        {name: ["term_without_definition: value of nothing"] for name in ("WR-1", "WR-2")},
+    ),
     (
         "second_word_of_one_entry_with_its_own_name",
         TWO_WORDS_IN_ONE_ENTRY,
-        [*ONE_OF_THE_TWO_EXPLAINED, *((index, ("terms", 2), {**value_defined(index, f"{VALUE_MEANS} {NO_VALUE}")[2], "term": "value of nothing"}) for index in (0, 1))],
+        [*ONE_OF_THE_TWO_EXPLAINED, *((index, ("terms", 2), {"term": "value of nothing", "place": BOTH_WORDS}) for index in (0, 1))],
         {},
     ),
     (
@@ -2569,7 +2632,12 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ),
     ("wish_taken_back_by_the_question", *wish_replaced_by(1, place_of("ASKED-1", QUESTION)), replaced_by_nobody(1)),
     ("wish_taken_back_by_the_answer", *wish_replaced_by(1, place_of("ANSWER-1", ANSWER)), {}),
-    ("words_behind_a_wish_changed_since", [*WISH_REPLACED, (("sentences", 0, "taken_back_by", "text_sha256"), sha256_text("old"))], [], {"workgraph": ["changed_text: MSG-2"]}),
+    (
+        "words_behind_a_wish_changed_since",
+        [*WISH_REPLACED, (("sentences", 0, "taken_back_by", "text_sha256"), sha256_text("old"))],
+        [],
+        {"workgraph": ["changed_text: MSG-2"]},
+    ),
     (
         "function_made_anew_called_as_if_it_were_there",
         STORE_IS_THERE,
@@ -2588,9 +2656,24 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         {"WR-2": ["file_to_read_left_out: src/session.ts", "answer_without_hole: signedInMember", "must_call_not_found: signedInMember"]},
     ),
     ("own_test_in_a_file_the_plan_calls", [], own_test_in(1, "src/rows.ts", "src/import-page.ts"), {"WR-2": ["own_test_in_a_product_file: src/rows.ts"]}),
-    ("two_called_functions_of_one_name", [(("plan_units", 1, "must_call", 2), OLD_ROWS), (("project_files", "src/old-rows.ts"), "export function readRows() {}")], [(1, ("must_call", 2), {**example_requests()[1]["carried"]["must_call"][0], "file": "src/old-rows.ts"}), (1, ("read_set", 2), "src/old-rows.ts")], {}),
-    ("own_test_in_the_file_the_plan_gives_its_unit", [place_given(0, *PAGE_FILES, "tests/member-page.test.ts")], [place_carried(0, *PAGE_FILES, "tests/member-page.test.ts")], {}),
-    ("own_test_in_a_test_file_that_is_there", [(("project_files", "tests/member-page.test.ts"), "test()")], [(0, ("read_set", 1), "tests/member-page.test.ts")], {}),
+    (
+        "two_called_functions_of_one_name",
+        [(("plan_units", 1, "must_call", 2), OLD_ROWS), (("project_files", OLD_ROWS["file"]), "export function readRows() {}")],
+        [(1, ("must_call", 2), {**example_requests()[1]["carried"]["must_call"][0], "file": OLD_ROWS["file"]}), (1, ("read_set", 2), OLD_ROWS["file"])],
+        {},
+    ),
+    (
+        "own_test_in_the_file_the_plan_gives_its_unit",
+        [place_given(0, *PAGE_FILES, "tests/member-page.test.ts")],
+        [place_carried(0, *PAGE_FILES, "tests/member-page.test.ts")],
+        {},
+    ),
+    (
+        "own_test_in_a_test_file_that_is_there",
+        [(("project_files", "tests/member-page.test.ts"), "test()")],
+        [(0, ("read_set", 1), "tests/member-page.test.ts")],
+        {},
+    ),
     (
         "own_test_beside_the_code_it_tests",
         IMPORT_FOLDER,
@@ -2645,7 +2728,12 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ("user_source_nobody_has", [user_source("MSG-99")], [], {"workgraph": ["user_source_unknown: MSG-99"]}),
     ("answer_left_out_of_the_users_words", [(("user_sources", 1), None)], [], {"workgraph": ["user_source_left_out: ANSWER-1"]}),
     ("wishes_left_out_of_the_users_words", [(("user_sources", 0), None)], [], {"workgraph": ["user_source_left_out: MSG-1"]}),
-    ("answer_without_any_work_left_out_of_the_users_words", [*ANSWER_IS_AN_EXCLUSION, (("user_sources", 2), None)], [], {"workgraph": ["user_source_left_out: ANSWER-2"]}),
+    (
+        "answer_without_any_work_left_out_of_the_users_words",
+        [*ANSWER_IS_AN_EXCLUSION, (("user_sources", 2), None)],
+        [],
+        {"workgraph": ["user_source_left_out: ANSWER-2"]},
+    ),
     (
         "message_of_the_user_that_calls_itself_an_amendment",
         [
@@ -2777,7 +2865,13 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         )
         for what, place in (("a_card_nobody_was_asked", NOT_ASKED["place"]), ("a_question", place_of("ASKED-1", QUESTION)))
     ),
-    ("two_sentences_that_take_each_other_back_behind_a_third", A_CIRCLE_BEHIND_A_THIRD, [], {"workgraph": ["taken_back_by_no_later_words: W-2", "taken_back_by_no_later_words: W-3"]}),
+    ("sentence_taken_back_by_one_that_is_taken_back_too", taken_back_in_turn((VALUE_MEANS, NO_VALUE), (NO_VALUE, QUIET_AT_THE_DESK)), [], {}),
+    (
+        "sentence_taken_back_by_one_of_two_that_take_each_other_back",
+        taken_back_in_turn((VALUE_MEANS, NO_VALUE), (NO_VALUE, QUIET_AT_THE_DESK), (QUIET_AT_THE_DESK, NO_VALUE)),
+        [],
+        {"workgraph": ["taken_back_by_no_later_words: W-2", "taken_back_by_no_later_words: W-3"]},
+    ),
     (
         "two_sentences_of_the_plan_that_take_each_other_back",
         [*REFUSAL_REPLACED, (("sentences", len(EXAMPLE_PACK["sentences"]) + 1, "taken_back_by"), IMPORT_SENTENCES[-2]["place"])],
@@ -2855,6 +2949,7 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ("definition_of_a_word_that_stands_inside_another", *more_words_explained("Age", AGE), {"WR-2": ["term_of_another_request: Age"]}),
     ("definition_of_two_words_that_stand_apart", *more_words_explained("Quiet page", QUIET_PAGE), {"WR-2": ["term_of_another_request: Quiet page"]}),
     ("definition_of_a_word_in_the_plural", *more_words_explained("Duties", DUTIES, HELPER_ON_DUTY), {}),
+    ("definition_that_does_not_say_its_own_word", *more_words_explained("Duties", WHAT_HELPERS_DO, HELPER_ON_DUTY), {}),
     ("word_of_a_wish_for_later_and_a_word_of_its_definition", NEXT_YEAR_DEFINED, NEXT_YEAR_EXPLAINED, {}),
     (
         "word_of_a_card_nobody_was_asked_about_without_its_definition",
@@ -3185,24 +3280,35 @@ def rule_unit_cases() -> list[tuple[str, Record, list[Record], dict[str, list[st
         makes_it: Change = (1, ("unit_stage_card", "driver"), MAKES_THE_DRIVER)
         return with_changes([one_request_for_both_units(), setup_request()], [both_drivers, makes_it, *changes])
 
+    the_desk_builds_it_too = [example_requests()[0], in_one_request(example_requests()[1], setup_request())]
     nobody_waits_for_it: PlanChange = (("plan_units", 0, "build_rules", "driver"), PROVEN_DRIVER)
     second_uses_it = changed_plan([*drivers, nobody_waits_for_it, (("plan_units", 1, "build_rules", "driver"), DRIVER_MADE_BEFORE)])
     made_by_the_page = changed_plan([*drivers, (("plan_units", 1, "build_rules", "driver"), {**DRIVER_MADE_BEFORE, "driver_plan_unit_id": "PU-1"})])
 
     return [
         ("setup_unit_names_its_rule", plan, built(AFTER_THE_SETUP), {}),
-        ("feature_in_one_request_behind_the_setup_unit_without_a_journey", without_a_journey, with_changes([one_request_for_both_units(), setup_request()], [AFTER_THE_SETUP]), {}),
-        ("feature_in_two_requests_behind_the_setup_unit_without_a_journey", without_a_journey, built(AFTER_THE_SETUP), {"workgraph": ["feature_without_a_journey: FEAT-phone in WR-1, WR-2"]}),
+        (
+            "feature_in_one_request_behind_the_setup_unit_without_a_journey",
+            without_a_journey,
+            with_changes([one_request_for_both_units(), setup_request()], [AFTER_THE_SETUP]),
+            {},
+        ),
+        (
+            "feature_in_two_requests_behind_the_setup_unit_without_a_journey",
+            without_a_journey,
+            built(AFTER_THE_SETUP),
+            {"workgraph": ["feature_without_a_journey: FEAT-phone in WR-1, WR-2"]},
+        ),
         (
             "setup_unit_and_a_part_in_one_request",
             plan,
-            [example_requests()[0], in_one_request(example_requests()[1], setup_request())],
+            the_desk_builds_it_too,
             {"workgraph": ["standing_rule_unit_not_alone: WR-2", "starts_before_the_setup_unit: WR-1"]},
         ),
         (
             "driver_unit_and_a_part_in_one_request",
             changed_plan([*drivers, nobody_waits_for_it]),
-            with_changes([example_requests()[0], in_one_request(example_requests()[1], setup_request())], [(1, ("unit_stage_card", "driver"), [PROVEN_DRIVER, MAKES_THE_DRIVER])]),
+            with_changes(the_desk_builds_it_too, [(1, ("unit_stage_card", "driver"), [PROVEN_DRIVER, MAKES_THE_DRIVER])]),
             {"workgraph": ["standing_rule_unit_not_alone: WR-2"]},
         ),
         (
@@ -3693,29 +3799,34 @@ def question_inside_a_message_cases() -> list[tuple[str, Record, list[Record], d
         ],
     )
     not_listed = [entry for entry in EXAMPLE_PACK["sentences"] if entry["sentence_id"] not in ("PU-2.4", "PU-2.5")]
-    in_a_unit = {**pack, "sentences": [*not_listed, pack["sentences"][-1]], "questions": {**pack["questions"], "MSG-9": [place, place_of("PLAN-members", DESK_ONLY)]}}
-    without_its_check: Change = (1, ("done_when", 0), None)
+    questions = {**pack["questions"], "MSG-9": [place, place_of("PLAN-members", DESK_ONLY)]}
+    in_a_unit = {**pack, "sentences": [*not_listed, pack["sentences"][-1]], "questions": questions}
     return [
         ("question_that_the_user_repeats_before_the_answer", with_its_place, requests, {}),
         ("question_that_the_user_repeats_under_no_name", pack, requests, {"workgraph": [f"sentence_not_listed: MSG-9: > {quoted}"]}),
         (
             "sentences_of_a_unit_called_a_question",
             in_a_unit,
-            with_changes(requests, [without_its_check]),
+            with_changes(requests, [(1, ("done_when", 0), None)]),
             {"WR-1": ["text_not_carried: question of MSG-9"], "workgraph": [f"sentence_not_listed: PU-2: {DESK_ONLY[:60]}"]},
         ),
     ]
 
 
 def message_that_nobody_carries_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
-    first, second = "One number each.", "No, two."
+    first, second, blue_list = "One number each.", "No, two.", 'The page gets a "Blue list".'
     changed_at_once = f"{first}{second}"
     taken_back = {"taken_back_by": place_of("MSG-9", second, {"MSG-9": changed_at_once})}
     return [
-        ("wish_taken_back_by_the_words_right_behind_it", heard(changed_at_once, (first, taken_back), (second, {"binds_nothing_because": "so it is today"})), example_requests(), {}),
+        (
+            "wish_taken_back_by_the_words_right_behind_it",
+            heard(changed_at_once, (first, taken_back), (second, {"binds_nothing_because": "so it is today"})),
+            example_requests(),
+            {},
+        ),
         (
             "wish_with_a_name_in_marks_that_no_packet_has",
-            heard('The page gets a "Blue list".', ('The page gets a "Blue list".', FOR_THE_PAGE)),
+            heard(blue_list, (blue_list, FOR_THE_PAGE)),
             example_requests(),
             {"WR-1": ["text_not_carried: L1"], "workgraph": ["sentence_built_nowhere: L1", "name_in_no_packet: Blue list"]},
         ),
@@ -3723,11 +3834,13 @@ def message_that_nobody_carries_cases() -> list[tuple[str, Record, list[Record],
 
 
 def longest_packet_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
-    describes = ("must_call", 0, "handles")
-    room = LONGEST_PACKET - len(packet_text(with_changes(example_requests(), [(1, describes, "")])[1], EXAMPLE_PACK))
+    def described_with(letters: int) -> list[Record]:
+        return with_changes(example_requests(), [(1, ("must_call", 0, "handles"), "x" * letters)])
+
+    room = LONGEST_PACKET - len(packet_text(described_with(0)[1], EXAMPLE_PACK))
     return [
-        ("packet_as_long_as_it_may_be", EXAMPLE_PACK, with_changes(example_requests(), [(1, describes, "x" * room)]), {}),
-        ("packet_one_letter_too_long", EXAMPLE_PACK, with_changes(example_requests(), [(1, describes, "x" * (room + 1))]), {"WR-2": [f"packet_too_long: more than {LONGEST_PACKET} characters"]}),
+        ("packet_as_long_as_it_may_be", EXAMPLE_PACK, described_with(room), {}),
+        ("packet_one_letter_too_long", EXAMPLE_PACK, described_with(room + 1), {"WR-2": [f"packet_too_long: more than {LONGEST_PACKET} characters"]}),
     ]
 
 
