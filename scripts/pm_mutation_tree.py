@@ -16,7 +16,7 @@ def linked_tree(tree, repo, own_prefixes, copies):
         os.symlink(repo / name, tree / name)
     for path in sorted((repo / 'scripts').iterdir()):
         if path.is_file() and not path.name.startswith(tuple(own_prefixes)):
-            os.symlink(path, tree / 'scripts' / path.name)
+            shutil.copy2(path, tree / 'scripts' / path.name)
     for relative in copies:
         shutil.copyfile(repo / relative, tree / relative)
     admission_mode.git_backed_tree(tree, repo)
