@@ -6,17 +6,19 @@ Each mutation is one exact source edit on a different row (a row's inputs, a gat
 component, the owner-schema keyword set the checker validates in full, or a shared-call site). For every mutation a
 scratch tree gets a mutated copy of the checker and a fresh copy of the lane's table generator; the shared modules
 and Plans/ are linked read-only. The suite is: regenerate the tables from the mutated spec, then run the complete
-checker with --fail-fast. A mutation is killed when the suite exits non-zero; the first failure is recorded.
+checker, with --fail-fast for every mutation. A mutation is killed when the suite exits non-zero; the first failure is
+recorded.
 
-Usage: python3 scripts/pm-w3e-mutations.py --scratch DIR [--json OUT] [--only ID ...]
+Usage: python3 scripts/pm-w3e-mutations.py --scratch DIR [--json OUT] [--only ID ...] [--jobs N]
 """
 import argparse
 import json
-import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+from pm_mutation_tree import linked_tree, map_in_trees
 
 ROOT = Path(__file__).resolve().parents[1]
 ORACLE = 'scripts/pm_w3e_event_oracles.py'
@@ -167,27 +169,16 @@ MUTATIONS = [
 
 LANE_COPIES = ('scripts/pm_w3e_event_oracles.py', 'scripts/pm-w3e-table-generate.py')
 
-
-def scratch_tree(scratch):
-    """A tree whose lane files are real copies and whose shared files are links (never written)."""
-    if scratch.exists():
-        shutil.rmtree(scratch)
-    (scratch / 'scripts').mkdir(parents=True)
-    os.symlink(ROOT / 'Plans', scratch / 'Plans')
-    for path in sorted((ROOT / 'scripts').iterdir()):
-        if path.name.startswith(('pm_w3e_', 'pm-w3e-')) or path.is_dir():
-            continue
-        os.symlink(path, scratch / 'scripts' / path.name)
-    for rel in LANE_COPIES:
-        shutil.copyfile(ROOT / rel, scratch / rel)
+OWN = ('pm_w3e_', 'pm-w3e-')
 
 
-def run_suite(scratch):
+def run_suite(scratch, *checker_options):
     gen = subprocess.run([sys.executable, '-B', 'scripts/pm-w3e-table-generate.py'], cwd=scratch,
                          capture_output=True, text=True)
     if gen.returncode != 0:
         return gen.returncode, None, (gen.stderr or gen.stdout)[-400:]
-    chk = subprocess.run([sys.executable, '-B', ORACLE, '--fail-fast'], cwd=scratch, capture_output=True, text=True)
+    chk = subprocess.run([sys.executable, '-B', ORACLE, *checker_options], cwd=scratch, capture_output=True,
+                         text=True)
     detail = (chk.stdout or chk.stderr)[-600:]
     return gen.returncode, chk.returncode, detail
 
@@ -197,26 +188,41 @@ def main():
     parser.add_argument('--scratch', type=Path, required=True)
     parser.add_argument('--json', type=Path)
     parser.add_argument('--only', nargs='*')
+    parser.add_argument('--jobs', type=int, default=3)
     args = parser.parse_args()
     original = (ROOT / ORACLE).read_text()
     scratch = args.scratch.resolve()
     assert ROOT not in scratch.parents and scratch != ROOT, 'scratch must be outside the repository'
     selected = [m for m in MUTATIONS if not args.only or m[0] in args.only]
-    scratch_tree(scratch)
-    baseline = run_suite(scratch)
+    trees = [scratch / f'tree-{n}' for n in range(max(1, args.jobs))]
+
+    def run_edited(tree, source, *checker_options):
+        linked_tree(tree, ROOT, OWN, LANE_COPIES)
+        (tree / ORACLE).write_text(source)
+        return run_suite(tree, *checker_options)
+
+    baseline = run_edited(trees[0], original)
     results = [{'id': 'baseline', 'generator_exit': baseline[0], 'checker_exit': baseline[1],
                 'detail': baseline[2][-200:]}]
     print('baseline generator=%s checker=%s' % baseline[:2], flush=True)
+    if baseline[0] != 0 or baseline[1] != 0:
+        shutil.rmtree(scratch)
+        summary = {'baseline_clean': False, 'mutations': len(selected), 'mutations_run': 0, 'results': results}
+        if args.json:
+            args.json.write_text(json.dumps(summary, indent=1) + '\n')
+        print(json.dumps(summary))
+        return 1
     killed = 0
+    runnable = [m for m in selected if original.count(m[3]) == 1]
+    runs = map_in_trees(trees, [original.replace(m[3], m[4]) for m in runnable],
+                        lambda tree, source: run_edited(tree, source, '--fail-fast'))
     for mid, words, row, old, new in selected:
         count = original.count(old)
         if count != 1:
             results.append({'id': mid, 'row': row, 'words': words, 'error': 'anchor occurs %d times' % count})
             print('%-4s ANCHOR %d' % (mid, count), flush=True)
             continue
-        scratch_tree(scratch)
-        (scratch / ORACLE).write_text(original.replace(old, new))
-        gen, chk, detail = run_suite(scratch)
+        gen, chk, detail = next(runs)
         dead = gen != 0 or chk != 0
         killed += dead
         results.append({'id': mid, 'row': row, 'words': words, 'generator_exit': gen, 'checker_exit': chk,
@@ -224,12 +230,12 @@ def main():
         print('%-4s %-34s generator=%s checker=%s %s' % (mid, row, gen, chk, 'KILLED' if dead else 'SURVIVED'),
               flush=True)
     shutil.rmtree(scratch)
-    summary = {'baseline_clean': baseline[0] == 0 and baseline[1] == 0, 'mutations': len(selected),
+    summary = {'baseline_clean': True, 'mutations': len(selected),
                'killed': killed, 'rows': sorted({m[2] for m in selected}), 'results': results}
     if args.json:
         args.json.write_text(json.dumps(summary, indent=1) + '\n')
     print(json.dumps({k: v for k, v in summary.items() if k != 'results'}))
-    return 0 if summary['baseline_clean'] and killed == len(selected) else 1
+    return 0 if killed == len(selected) else 1
 
 
 if __name__ == '__main__':

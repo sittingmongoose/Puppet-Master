@@ -4,7 +4,7 @@ Source: `Plans/Commands_System.md`
 
 Source lines: L5314-L5399
 
-Source SHA256: `c5d3205925c85eefa87696b7a0572057056c5668f7e167bbadb689cb4aa03454`
+Source SHA256: `629961a0bfb44cf1fb920f07e3f10a925cb64726d9c956239db675ca34442e45`
 
 ---
 
@@ -20,7 +20,7 @@ exists, consumers must surface `handler_unavailable` or the exact owner-disabled
 |---|---|---|---|
 | `cmd.source_control.repository.clone` | `source_control_command_request` -> `source_control_command_result` | `handlers::source_control::repository_clone` | Ordinary Git only; never aliases Jujutsu clone. |
 | `cmd.jujutsu.git.clone` | `command_request` -> `command_result` | `handlers::jujutsu::git_clone` | Jujutsu-native operation and snapshot fence. |
-| `cmd.restore.preview` | `backup_restore_command_request` -> `backup_restore_command_result` | `handlers::backup_restore::preview_restore` | Validates and previews without activation. |
+| `cmd.restore.preview` | `backup_restore_command_request_v2` -> `backup_restore_command_result_v2` | `handlers::backup_restore::preview_restore` | Validates and previews without activation. |
 | `cmd.server.connect` | `command_payload` -> `command_result` | `handlers::server::connect` | One id carries `connect`, `reconnect`, and `resume`; no duplicate reconnect/resume commands. |
 | `cmd.server.bootstrap.start` | `supplemental_command_payload` -> `supplemental_command_result` | `handlers::server::bootstrap_start` | Post-claim standalone/container bootstrap only. |
 | `cmd.client.pair.start` | `supplemental_command_payload` -> `supplemental_command_result` | `handlers::client_pairing::start` | Starts one generation-fenced pairing run; grants no trust. |

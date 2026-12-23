@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import copy
 import importlib.util
 import json
 import os
@@ -18,8 +17,11 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import pm_pnc019_currentness as currentness  # noqa: E402
-
-RAW_CAPTURE_LINK = sys.modules["pm_tree_reads"].RAW_CAPTURE_LINK
+from pm_readiness_audit import (  # noqa: E402
+    AUDIT_REL, SNAPSHOT_ENV, SNAPSHOT_REPO_ENV, SNAPSHOT_WALK_ENV,
+)
+from pm_shared_runs import SHARED_RUNS_DIR_ENV, landing_shares_runs_of  # noqa: E402
+from pm_tree_reads import RAW_CAPTURE_LINK, changed_raw_captures, raw_capture_inputs  # noqa: E402
 
 
 def load_script(module_name: str, relative_path: str):
@@ -63,40 +65,68 @@ CURRENTNESS_HELPER_PATH = "scripts/pm_pnc019_currentness.py"
 
 
 class Pnc019CurrentnessTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.temp_dir = tempfile.TemporaryDirectory(dir=ROOT)
-        self.addCleanup(self.temp_dir.cleanup)
-        self.receipt_path = Path(self.temp_dir.name) / "pnc019_certification_receipt.json"
-        self.receipt = json.loads(
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.receipt = json.loads(
             pm_readiness.PNC019_CERTIFICATION_RECEIPT_PATH.read_text(encoding="utf-8")
         )
-        self.current_hashes = {
+        cls.current_hashes = {
             path: currentness.sha256_file(ROOT / path)
             for path in currentness.REQUIRED_PNC019_SOURCE_HASH_PATHS
         }
+        receipts = tempfile.TemporaryDirectory(dir=ROOT)
+        cls.addClassCleanup(receipts.cleanup)
+        cls.current_receipt = cls.written_receipt(Path(receipts.name) / "current.json", cls.current_hashes)
+        cls.receipts_without = {
+            absent: cls.written_receipt(
+                Path(receipts.name) / f"without_{index}.json",
+                {path: sha for path, sha in cls.current_hashes.items() if path != absent},
+            )
+            for index, absent in enumerate(PRIOR_CONSUMER_GAP_PATHS)
+        }
+        if not landing_shares_runs_of(ROOT, os.environ):
+            cls.name_this_tree_as_a_landing_does()
 
-    def write_receipt(self, source_hashes: dict[str, str]) -> None:
-        receipt = copy.deepcopy(self.receipt)
-        receipt["source_hashes"] = source_hashes
-        self.receipt_path.write_text(
-            json.dumps(receipt, indent=2, sort_keys=True) + "\n",
+    @classmethod
+    def name_this_tree_as_a_landing_does(cls) -> None:
+        shared_runs = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(shared_runs.cleanup)
+        edition = ROOT / AUDIT_REL
+        named = mock.patch.dict(os.environ, {
+            SHARED_RUNS_DIR_ENV: shared_runs.name, SNAPSHOT_REPO_ENV: str(ROOT), SNAPSHOT_ENV: str(edition),
+            SNAPSHOT_WALK_ENV: "1"})
+        named.start()
+        cls.addClassCleanup(named.stop)
+        cls.addClassCleanup(cls.require_unchanged_raw_captures, raw_capture_inputs(ROOT))
+
+    @classmethod
+    def require_unchanged_raw_captures(cls, before: dict) -> None:
+        changed = changed_raw_captures(before, ROOT)
+        if changed:
+            raise AssertionError(f"raw captures changed while one audit answered for every test: {changed[:20]}")
+
+    @classmethod
+    def written_receipt(cls, path: Path, source_hashes: dict[str, str]) -> Path:
+        path.write_text(
+            json.dumps({**cls.receipt, "source_hashes": source_hashes}, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
+        return path
 
-    def readiness_failures(self) -> list[dict[str, object]]:
+    def readiness_failures(self, receipt_path: Path) -> list[dict[str, object]]:
         with mock.patch.object(
             pm_readiness,
             "PNC019_CERTIFICATION_RECEIPT_PATH",
-            self.receipt_path,
+            receipt_path,
         ):
             return pm_readiness.pnc019_certification_receipt_failures()
 
     @unittest.skipIf(pm_plan_index is None, "PyYAML is unavailable to this Python interpreter")
-    def plan_status(self) -> dict[str, object]:
+    def plan_status(self, receipt_path: Path) -> dict[str, object]:
         with mock.patch.object(
             pm_plan_index,
             "PNC019_CERTIFICATION_RECEIPT_PATH",
-            self.receipt_path,
+            receipt_path,
         ):
             return pm_plan_index.pnc019_certification_status()
 
@@ -112,15 +142,13 @@ class Pnc019CurrentnessTests(unittest.TestCase):
 
     @unittest.skipIf(pm_plan_index is None, "PyYAML is unavailable to this Python interpreter")
     def test_all_current_hashes_still_fail_closed_on_denominator_and_depth(self) -> None:
-        self.write_receipt(self.current_hashes)
-
-        plan_status = self.plan_status()
+        plan_status = self.plan_status(self.current_receipt)
         plan_errors = {failure.get("error") for failure in plan_status["failures"]}
         self.assertFalse(plan_status["complete"])
         self.assertIn("event_denominator_unresolved", plan_errors)
         self.assertIn("event_family_contract_depth_unresolved", plan_errors)
 
-        readiness_failures = self.readiness_failures()
+        readiness_failures = self.readiness_failures(self.current_receipt)
         readiness_errors = {failure.get("error") for failure in readiness_failures}
         self.assertIn("event_denominator_unresolved", readiness_errors)
         self.assertIn("event_family_contract_depth_unresolved", readiness_errors)
@@ -148,12 +176,9 @@ class Pnc019CurrentnessTests(unittest.TestCase):
     def test_prior_five_path_gap_is_enforced_by_both_consumers(self) -> None:
         for source_path in PRIOR_CONSUMER_GAP_PATHS:
             with self.subTest(source_path=source_path):
-                hashes = dict(self.current_hashes)
-                hashes.pop(source_path)
-                self.write_receipt(hashes)
-
-                plan_failures = self.plan_status()["failures"]
-                readiness_failures = self.readiness_failures()
+                receipt_path = self.receipts_without[source_path]
+                plan_failures = self.plan_status(receipt_path)["failures"]
+                readiness_failures = self.readiness_failures(receipt_path)
                 for failures in (plan_failures, readiness_failures):
                     self.assertTrue(
                         any(
@@ -195,7 +220,10 @@ class Pnc019CurrentnessTests(unittest.TestCase):
         registry = json.loads(
             (ROOT / currentness.EVENT_FAMILY_REGISTRY_REL_PATH).read_text(encoding="utf-8")
         )
-        checkpoint = currentness.CURRENT_EVENT_AUTHORITY_CHECKPOINT
+        checkpoint = replace(
+            currentness.open_event_authority_checkpoint(),
+            denominator_event_types_sha256=currentness._registry_event_types_sha256(registry["families"]),
+        )
 
         denominator_only = replace(
             checkpoint,
@@ -239,13 +267,23 @@ class Pnc019CurrentnessTests(unittest.TestCase):
             ),
             [],
         )
+        for proved in (None, "0" * 64):
+            with self.subTest(proved_family_set=proved):
+                self.assertEqual(
+                    {
+                        failure["error"]
+                        for failure in currentness.pnc019_event_authority_failures_for_registry(
+                            registry,
+                            checkpoint=replace(cleared, denominator_event_types_sha256=proved),
+                        )
+                    },
+                    {"event_denominator_unresolved", "event_family_contract_depth_unresolved"},
+                )
 
-    def test_current_event_authority_audit_rehashes_cleanly_and_remains_open(self) -> None:
+    def test_current_event_authority_audit_rehashes_cleanly_and_is_closed(self) -> None:
         self.assertEqual(currentness.event_authority_audit_failures(ROOT), [])
-        failures = currentness.pnc019_event_authority_clearance_failures(ROOT)
-        errors = {failure["error"] for failure in failures}
-        self.assertIn("event_denominator_unresolved", errors)
-        self.assertIn("event_family_contract_depth_unresolved", errors)
+        self.assertEqual(currentness.pnc019_event_authority_clearance_failures(ROOT), [])
+        self.assertEqual(currentness.event_authority_denominator_status(ROOT), "CLOSED")
 
     def test_event_authority_inventory_excludes_derived_consumers(self) -> None:
         for path in (
@@ -392,6 +430,20 @@ class EventAuthorityRepeatedWorkTests(unittest.TestCase):
             self.assertIn(self.DRIFT, second)
             self.pin("Plans/A.md", currentness.sha256_file(self.root / "Plans/A.md"))
             self.assertNotIn(self.DRIFT, self.audited_and_hashed()[0])
+
+    def test_processes_of_one_landing_audit_an_unchanged_tree_once(self) -> None:
+        def another_process() -> tuple[list, int]:
+            currentness._AUDITED_TREES.clear()
+            return self.audited_and_hashed()
+
+        with self.in_a_landing_of(self.root):
+            first, hashed_first = another_process()
+            second, hashed_second = another_process()
+            self.assertEqual((hashed_first > 0, hashed_second), (True, 0))
+            self.assertEqual(first, second)
+            self.pin("Plans/A.md", currentness.sha256_file(self.root / "Plans/A.md"))
+            self.assertNotIn(self.DRIFT, another_process()[0])
+        self.assertGreater(another_process()[1], 0)
 
     def test_a_changed_raw_capture_that_no_landing_compares_is_audited_again(self) -> None:
         self.assert_audits_a_changed_raw_capture_again()

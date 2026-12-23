@@ -188,6 +188,23 @@ def impact_row(audit_refs: dict[str, str], finding: dict, *, drift_field: str | 
     return row
 
 
+class EvidencePathTests(unittest.TestCase):
+    def test_a_path_through_a_link_or_out_of_the_repository_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch) / "repository"
+            (root / "kept").mkdir(parents=True)
+            (root / "kept/evidence.json").write_text("{}", encoding="utf-8")
+            (root / "linked").symlink_to(root / "kept", target_is_directory=True)
+            (root / "linked.json").symlink_to(root / "kept/evidence.json")
+            (root / "outside").symlink_to(scratch, target_is_directory=True)
+            self.assertEqual(pm_audit_closure.contained_path(root, "kept/evidence.json"),
+                             (root / "kept/evidence.json").resolve())
+            for path in ("linked/evidence.json", "linked.json", "outside/repository/kept/evidence.json",
+                         "../repository/kept/evidence.json", "/kept/evidence.json"):
+                with self.subTest(path=path), self.assertRaises(pm_audit_closure.AnchorError):
+                    pm_audit_closure.contained_path(root, path)
+
+
 class PmAuditClosureSelfAnchorTests(unittest.TestCase):
     def setUp(self) -> None:
         temporary = tempfile.TemporaryDirectory(prefix="pm-self-anchor-")

@@ -27,6 +27,8 @@ from pm_event_numbers import (
     Refusal, RetainedDispatcher, current_integer, decode_storage_value, storage_uint64, storage_value_bytes)
 import pm_event_numbers
 from pm_event_datetime import EVENT_RECORD, STORAGE_UTC_Z, date_time, format_checker
+from pm_checker_parts import part_from_command_line, share_of
+from pm_schema_verdicts import OncePerContent, VerdictOncePerContent
 from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT202012
@@ -165,7 +167,7 @@ def source_digest(value):
     return hashlib.sha256(source_bytes(value)).hexdigest()
 
 
-def schema_error_count(validator, value):
+def count_schema_errors(validator, value):
     """Schema errors of one value. jsonschema formats each error message with repr(instance),
     which raises ValueError for an integer past Python's 4,300-digit str() limit: that only
     happens while an error is being reported, so it counts as one more error, never a crash."""
@@ -179,6 +181,9 @@ def schema_error_count(validator, value):
         except ValueError:
             return count + 1
         count += 1
+
+
+schema_error_count = VerdictOncePerContent(count_schema_errors, keep=8192)
 
 
 def schema_valid(validator, value):
@@ -240,9 +245,12 @@ def checkpoint_source_constraints(schema):
     return compose(schema)
 
 
-def lane_validator(schema):
+def build_lane_validator(schema):
     """The lane validator: owner schema, shared integer slots and the registered CV-1101 predicate."""
     return DTValidator(checkpoint_source_constraints(schema), format_checker=DATE_TIME_FORMAT)
+
+
+lane_validator = OncePerContent(build_lane_validator, keep=256)
 
 
 STORAGE_TIME_FIELDS = ('observed_at_utc', 'persisted_at_utc')
@@ -284,8 +292,11 @@ class EventRecordValidator:
         return schema_valid(self, event)
 
 
+event_record_validator = OncePerContent(EventRecordValidator, keep=4)
+
+
 def event_schema_errors(event):
-    return schema_error_count(EventRecordValidator(load('Plans/event_record.schema.json')), event)
+    return schema_error_count(event_record_validator(load('Plans/event_record.schema.json')), event)
 
 
 def int_text(value):
@@ -3058,9 +3069,9 @@ def shared_checks(inputs, check, block=None):
             check(sum(known) == case['expected_known_cost_microdollars'] and len(contributions) == case['expected_records'], 'usage replacement: ' + case['case'])
 
 
-def main():
+def main(part=1, parts=1):
     inputs = checker_inputs()
-    contracts = inputs['contracts']
+    contracts = share_of(inputs['contracts'], part, parts)
     checks = 0
     failures = []
     counts = {}
@@ -3085,8 +3096,10 @@ def main():
         start = checks
         standing[c['event_type']] = family_checks(c, inputs, check)
         counts[c['event_type']] = checks - start
-    shared_checks(inputs, check)
-    print(json.dumps({'status': 'pass' if not failures else 'fail', 'families': len(contracts), 'checks': checks,
+    if part == parts:
+        shared_checks(inputs, check)
+    print(json.dumps({'status': 'pass' if not failures else 'fail', **({'part': [part, parts]} if parts > 1 else {}),
+                      'families': len(contracts), 'checks': checks,
                       'per_family_checks': counts, 'standing_checks': standing, 'failures': failures, 'native_execution': 'NOT_RUN',
                       'boundary': 'original-owner and SP-278 authentication are assumed adapters; no native proof'}, indent=2))
     return checker_exit_code(failures)
@@ -3114,4 +3127,4 @@ def registration_refusal(name, registered):
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    raise SystemExit(main(*part_from_command_line('DT preparation oracles.', 'family')))

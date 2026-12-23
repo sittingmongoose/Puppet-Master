@@ -58,12 +58,16 @@ class FinalGuiTourV3Tests(unittest.TestCase):
     def test_real_mutation_gate_resolves_shared_owner_offline(self):
         # Exercise the actual negative_mutations loop, not just a helper. The
         # old loop bypassed the registered schemas and attempted retrieval.
+        fixture = "Plans/final_gui_interaction_contract_fixtures.json"
+        pairs = [pair for pair in gate.CONTRACT_PAIRS if pair[1] == fixture]
+        self.assertEqual(len(pairs), 1)
         output = io.StringIO()
-        with mock.patch("urllib.request.urlopen", side_effect=AssertionError("network schema lookup forbidden")), contextlib.redirect_stdout(output):
+        with (mock.patch.object(gate, "CONTRACT_PAIRS", pairs), contextlib.redirect_stdout(output),
+              mock.patch("urllib.request.urlopen", side_effect=AssertionError("network schema lookup forbidden"))):
             gate.main()
         report = json.loads(output.getvalue())
-        relevant = [row for row in report["findings"] if row.get("fixture") == "Plans/final_gui_interaction_contract_fixtures.json"]
-        self.assertEqual(relevant, [])
+        self.assertEqual([row for row in report["findings"] if row.get("fixture") == fixture], [])
+        self.assertGreaterEqual(report["counts"]["contract_pairs"], 1)
 
     def test_checkpoint_storage_is_pending_not_runtime_admission(self):
         schema = gate.load_json(ROOT / "Plans/storage_value_registry.schema.json")

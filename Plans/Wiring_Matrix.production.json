@@ -11566,7 +11566,7 @@
     "catalog.backup_archive_retrieve": {
       "acceptance_checks": [
         "cmd.backup.archive.retrieve names exactly one owner-adjudicated future target handlers::backup_restore::backup_archive_retrieve in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_archive_retrieve.availability and state.commands.backup_archive_retrieve.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -11649,7 +11649,7 @@
     "catalog.backup_history_complete": {
       "acceptance_checks": [
         "cmd.backup.history.complete names exactly one owner-adjudicated future target handlers::backup_restore::backup_history_complete in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_history_complete.availability and state.commands.backup_history_complete.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -11728,7 +11728,7 @@
     "catalog.backup_browse": {
       "acceptance_checks": [
         "cmd.backup.browse names exactly one owner-adjudicated future target handlers::backup_restore::backup_browse in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_browse.availability and state.commands.backup_browse.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -11812,7 +11812,7 @@
     "catalog.backup_cancel": {
       "acceptance_checks": [
         "cmd.backup.cancel names exactly one owner-adjudicated future target handlers::backup_restore::backup_cancel in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_cancel.availability and state.commands.backup_cancel.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -11895,7 +11895,7 @@
     "catalog.backup_delete": {
       "acceptance_checks": [
         "cmd.backup.delete names exactly one owner-adjudicated future target handlers::backup_restore::backup_delete in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_delete.availability and state.commands.backup_delete.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -11978,7 +11978,7 @@
     "catalog.backup_destination_add": {
       "acceptance_checks": [
         "cmd.backup.destination.add names exactly one owner-adjudicated future target handlers::backup_restore::backup_destination_add in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_destination_add.availability and state.commands.backup_destination_add.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -12061,7 +12061,7 @@
     "catalog.backup_destination_discover": {
       "acceptance_checks": [
         "cmd.backup.destination.discover names exactly one owner-adjudicated future target handlers::backup_restore::backup_destination_discover in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_destination_discover.availability and state.commands.backup_destination_discover.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -12144,7 +12144,7 @@
     "catalog.backup_destination_remove": {
       "acceptance_checks": [
         "cmd.backup.destination.remove names exactly one owner-adjudicated future target handlers::backup_restore::backup_destination_remove in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_destination_remove.availability and state.commands.backup_destination_remove.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -12227,7 +12227,7 @@
     "catalog.backup_destination_test": {
       "acceptance_checks": [
         "cmd.backup.destination.test names exactly one owner-adjudicated future target handlers::backup_restore::backup_destination_test in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_destination_test.availability and state.commands.backup_destination_test.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -12311,7 +12311,7 @@
     "catalog.backup_destination_update": {
       "acceptance_checks": [
         "cmd.backup.destination.update names exactly one owner-adjudicated future target handlers::backup_restore::backup_destination_update in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_destination_update.availability and state.commands.backup_destination_update.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -12394,7 +12394,7 @@
     "catalog.backup_export": {
       "acceptance_checks": [
         "cmd.backup.export names exactly one owner-adjudicated future target handlers::backup_restore::backup_export in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_export.availability and state.commands.backup_export.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -12477,7 +12477,7 @@
     "catalog.backup_extract": {
       "acceptance_checks": [
         "cmd.backup.extract names exactly one owner-adjudicated future target handlers::backup_restore::backup_extract in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_extract.availability and state.commands.backup_extract.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -12560,7 +12560,7 @@
     "catalog.backup_file_compare": {
       "acceptance_checks": [
         "cmd.backup.file.compare names exactly one owner-adjudicated future target handlers::backup_restore::backup_file_compare in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_file_compare.availability and state.commands.backup_file_compare.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -12643,7 +12643,7 @@
     "catalog.backup_file_download": {
       "acceptance_checks": [
         "cmd.backup.file.download names exactly one owner-adjudicated future target handlers::backup_restore::backup_file_download in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_file_download.availability and state.commands.backup_file_download.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -12726,7 +12726,7 @@
     "catalog.backup_open_details": {
       "acceptance_checks": [
         "cmd.backup.open_details names exactly one owner-adjudicated future target handlers::backup_restore::backup_open_details in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_open_details.availability and state.commands.backup_open_details.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -12809,7 +12809,7 @@
     "catalog.backup_open_history": {
       "acceptance_checks": [
         "cmd.backup.open_history names exactly one owner-adjudicated future target handlers::backup_restore::backup_open_history in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_open_history.availability and state.commands.backup_open_history.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -12892,7 +12892,7 @@
     "catalog.backup_policy_update": {
       "acceptance_checks": [
         "cmd.backup.policy.update names exactly one owner-adjudicated future target handlers::backup_restore::backup_policy_update in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_policy_update.availability and state.commands.backup_policy_update.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -12975,7 +12975,7 @@
     "catalog.backup_project_create": {
       "acceptance_checks": [
         "cmd.backup.project.create names exactly one owner-adjudicated future target handlers::backup_restore::backup_project_create in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_project_create.availability and state.commands.backup_project_create.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -13058,7 +13058,7 @@
     "catalog.backup_protect": {
       "acceptance_checks": [
         "cmd.backup.protect names exactly one owner-adjudicated future target handlers::backup_restore::backup_protect in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_protect.availability and state.commands.backup_protect.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -13141,7 +13141,7 @@
     "catalog.backup_prune": {
       "acceptance_checks": [
         "cmd.backup.prune names exactly one owner-adjudicated future target handlers::backup_restore::backup_prune in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_prune.availability and state.commands.backup_prune.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -13224,7 +13224,7 @@
     "catalog.backup_recovery_key_acknowledge_saved": {
       "acceptance_checks": [
         "cmd.backup.recovery_key.acknowledge_saved names exactly one owner-adjudicated future target handlers::backup_restore::recovery_key_acknowledge_saved in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_recovery_key_acknowledge_saved.availability and state.commands.backup_recovery_key_acknowledge_saved.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -13307,7 +13307,7 @@
     "catalog.backup_recovery_key_copy": {
       "acceptance_checks": [
         "cmd.backup.recovery_key.copy names exactly one owner-adjudicated future target handlers::backup_restore::recovery_key_copy in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_recovery_key_copy.availability and state.commands.backup_recovery_key_copy.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -13390,7 +13390,7 @@
     "catalog.backup_recovery_key_export": {
       "acceptance_checks": [
         "cmd.backup.recovery_key.export names exactly one owner-adjudicated future target handlers::backup_restore::recovery_key_export in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_recovery_key_export.availability and state.commands.backup_recovery_key_export.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -13473,7 +13473,7 @@
     "catalog.backup_recovery_key_print": {
       "acceptance_checks": [
         "cmd.backup.recovery_key.print names exactly one owner-adjudicated future target handlers::backup_restore::recovery_key_print in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_recovery_key_print.availability and state.commands.backup_recovery_key_print.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -13556,7 +13556,7 @@
     "catalog.backup_recovery_key_reencrypt": {
       "acceptance_checks": [
         "cmd.backup.recovery_key.reencrypt names exactly one owner-adjudicated future target handlers::backup_restore::recovery_key_reencrypt in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_recovery_key_reencrypt.availability and state.commands.backup_recovery_key_reencrypt.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -13639,7 +13639,7 @@
     "catalog.backup_recovery_key_rotate": {
       "acceptance_checks": [
         "cmd.backup.recovery_key.rotate names exactly one owner-adjudicated future target handlers::backup_restore::recovery_key_rotate in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_recovery_key_rotate.availability and state.commands.backup_recovery_key_rotate.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -13722,7 +13722,7 @@
     "catalog.backup_recovery_key_test": {
       "acceptance_checks": [
         "cmd.backup.recovery_key.test names exactly one owner-adjudicated future target handlers::backup_restore::recovery_key_test in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_recovery_key_test.availability and state.commands.backup_recovery_key_test.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -13805,7 +13805,7 @@
     "catalog.backup_retention_preview": {
       "acceptance_checks": [
         "cmd.backup.retention.preview names exactly one owner-adjudicated future target handlers::backup_restore::backup_retention_preview in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_retention_preview.availability and state.commands.backup_retention_preview.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -13888,7 +13888,7 @@
     "catalog.backup_retry": {
       "acceptance_checks": [
         "cmd.backup.retry names exactly one owner-adjudicated future target handlers::backup_restore::backup_retry in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_retry.availability and state.commands.backup_retry.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -13971,7 +13971,7 @@
     "catalog.backup_server_create": {
       "acceptance_checks": [
         "cmd.backup.server.create names exactly one owner-adjudicated future target handlers::backup_restore::backup_server_create in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_server_create.availability and state.commands.backup_server_create.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -14054,7 +14054,7 @@
     "catalog.backup_test_restore": {
       "acceptance_checks": [
         "cmd.backup.test_restore names exactly one owner-adjudicated future target handlers::backup_restore::backup_test_restore in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_test_restore.availability and state.commands.backup_test_restore.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -14137,7 +14137,7 @@
     "catalog.backup_unlock": {
       "acceptance_checks": [
         "cmd.backup.unlock names exactly one owner-adjudicated future target handlers::backup_restore::backup_unlock in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_unlock.availability and state.commands.backup_unlock.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -14220,7 +14220,7 @@
     "catalog.backup_verify": {
       "acceptance_checks": [
         "cmd.backup.verify names exactly one owner-adjudicated future target handlers::backup_restore::backup_verify in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.backup_verify.availability and state.commands.backup_verify.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -57727,7 +57727,7 @@
     "catalog.restore_cancel": {
       "acceptance_checks": [
         "cmd.restore.cancel names exactly one owner-adjudicated future target handlers::backup_restore::restore_cancel in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.restore_cancel.availability and state.commands.restore_cancel.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -57810,7 +57810,7 @@
     "catalog.restore_open_details": {
       "acceptance_checks": [
         "cmd.restore.open_details names exactly one owner-adjudicated future target handlers::backup_restore::restore_open_details in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.restore_open_details.availability and state.commands.restore_open_details.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -57971,7 +57971,7 @@
     "catalog.restore_project_as_new": {
       "acceptance_checks": [
         "cmd.restore.project_as_new names exactly one owner-adjudicated future target handlers::backup_restore::restore_project_as_new in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.restore_project_as_new.availability and state.commands.restore_project_as_new.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -58054,7 +58054,7 @@
     "catalog.restore_project_in_place": {
       "acceptance_checks": [
         "cmd.restore.project_in_place names exactly one owner-adjudicated future target handlers::backup_restore::restore_project_in_place in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.restore_project_in_place.availability and state.commands.restore_project_in_place.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -58137,7 +58137,7 @@
     "catalog.restore_retry": {
       "acceptance_checks": [
         "cmd.restore.retry names exactly one owner-adjudicated future target handlers::backup_restore::restore_retry in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.restore_retry.availability and state.commands.restore_retry.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -58220,7 +58220,7 @@
     "catalog.restore_rollback": {
       "acceptance_checks": [
         "cmd.restore.rollback names exactly one owner-adjudicated future target handlers::backup_restore::restore_rollback in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.restore_rollback.availability and state.commands.restore_rollback.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -58303,7 +58303,7 @@
     "catalog.restore_selective": {
       "acceptance_checks": [
         "cmd.restore.selective names exactly one owner-adjudicated future target handlers::backup_restore::restore_selective in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.restore_selective.availability and state.commands.restore_selective.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
@@ -58386,7 +58386,7 @@
     "catalog.restore_server_full": {
       "acceptance_checks": [
         "cmd.restore.server_full names exactly one owner-adjudicated future target handlers::backup_restore::restore_server_full in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
-        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2 -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2 and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
         "Read state.commands.restore_server_full.availability and state.commands.restore_server_full.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",

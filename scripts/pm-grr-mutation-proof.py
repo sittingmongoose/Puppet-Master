@@ -2,17 +2,19 @@
 """Mutation proof for the PNC-019 rv8b goal_run.replanned checker: weaken one derivation clause at a time.
 
 Each mutation is one exact source edit (old text that occurs exactly once, its replacement) in the checker's fact
-derivation, shared-call seams or retained-read selection (scripts/pm_goal_run_replan_oracles.py). The generated
-table modules are proved separately by the gated guard tool. For every mutation the runner copies the checker,
-its table modules and the shared modules into a scratch root beside a symlink to the real Plans/ (the repository
-is never touched), applies the edit, and runs the checker with --no-corpus --outcomes in a fresh interpreter.
+derivation, shared-call seams or retained-read selection (scripts/pm_goal_run_replan_oracles.py). The generated table
+modules are proved separately by the gated guard tool. For each job the runner builds one scratch tree
+(scripts/pm_mutation_tree.py) with real copies of the checker and its tables and links to everything they read; the
+repository is never written. For every mutation it applies the edit there and runs the checker with --no-corpus
+--outcomes in a fresh interpreter.
 
-Kill condition (only the expected refusal counts): every declared detector case must show exactly its declared
-outcome under the mutant: None (accepted) for a single-defect witness whose row the mutant deletes or weakens, or
-the declared row for a copy-swap witness or for a distinct-copy control that a wrong-field mutant refuses. A crash,
-a timeout or any other outcome of a detector is not a kill. Changes in other cases are recorded as collateral and
-never count. The baseline (no edit) must give every detector its committed expected outcome.
-Usage: python3 scripts/pm-grr-mutation-proof.py --scratch <dir> [--json <file>]
+Kill condition (only the expected refusal counts): every declared detector case must show exactly its declared outcome
+under the mutant: None (accepted) for a single-defect witness whose row the mutant deletes or weakens, or the declared
+row for a copy-swap witness or for a distinct-copy control that a wrong-field mutant refuses, and at least one
+detector must differ from the baseline. A crash, a timeout or any other outcome of a detector is not a kill. Changes
+in other cases are recorded as collateral and never count. The baseline (no edit) must give every detector its
+committed expected outcome; when it fails, no mutation runs and the report carries the checker's own error.
+Usage: python3 scripts/pm-grr-mutation-proof.py --scratch <dir> [--json <file>] [--jobs <n>]
 """
 import argparse
 import json
@@ -22,10 +24,11 @@ import sys
 import time
 from pathlib import Path
 
+from pm_mutation_tree import linked_tree, map_in_trees
+
 ROOT = Path(__file__).resolve().parents[1]
 C = 'scripts/pm_goal_run_replan_oracles.py'
-SHARED = ('pm_event_numbers.py', 'pm_event_datetime.py', 'pm_contract_formats.py', 'pm_event_index_binding.py',
-          'pm_event_numbers_corpus.py', 'pm_guard_isolation.py')
+OWN = ('pm_grr_', 'pm-grr-', 'pm_goal_run_replan_oracles')
 POS = 'pos-blocked-continue/publish'
 
 # (id, old, new, {detector case: expected outcome under the mutant}, what the edit does)
@@ -186,35 +189,28 @@ MUTATIONS = [
 ]
 
 
-def run_one(scratch, mutation, timeout):
-    mid, old, new, detectors, _what = mutation
-    root = scratch / mid
-    if root.exists():
-        shutil.rmtree(root)
-    (root / 'scripts').mkdir(parents=True)
-    (root / 'Plans').symlink_to(ROOT / 'Plans')
-    for name in SHARED + ('pm_goal_run_replan_oracles.py',):
-        shutil.copy2(ROOT / 'scripts' / name, root / 'scripts' / name)
-    for p in (ROOT / 'scripts').glob('pm_grr_table_*.py'):
-        shutil.copy2(p, root / 'scripts' / p.name)
+def run_one(root, mutation, timeout):
+    mid, old, new, _detectors, _what = mutation
+    original = (ROOT / C).read_text()
+    text = original
     if old is not None:
-        target = root / C
-        text = target.read_text()
         olds, news = (old, new) if type(old) is tuple else ((old,), (new,))
         for o, n in zip(olds, news):
             if text.count(o) != 1:
                 return dict(id=mid, status='invalid_edit', count=text.count(o))
             text = text.replace(o, n)
-        target.write_text(text)
+    (root / C).write_text(text)
     out = root / 'outcomes.json'
+    out.unlink(missing_ok=True)
     t = time.monotonic()
     try:
-        proc = subprocess.run([sys.executable, str(root / C), '--no-corpus', '--outcomes', str(out)], capture_output=True,
-                              text=True, timeout=timeout)
+        proc = subprocess.run([sys.executable, '-B', str(root / C), '--no-corpus', '--outcomes', str(out)],
+                              capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         return dict(id=mid, status='timeout')
+    finally:
+        (root / C).write_text(original)
     got = {r['id']: r['got'] for r in json.loads(out.read_text())} if out.exists() else {}
-    shutil.rmtree(root)
     return dict(id=mid, exit=proc.returncode, seconds=round(time.monotonic() - t, 1), got=got,
                 stderr=proc.stderr[-400:] if not got else '')
 
@@ -224,30 +220,41 @@ def main():
     ap.add_argument('--scratch', type=Path, required=True)
     ap.add_argument('--json', type=Path)
     ap.add_argument('--timeout', type=int, default=300)
+    ap.add_argument('--jobs', type=int, default=3)
     args = ap.parse_args()
-    args.scratch.mkdir(parents=True, exist_ok=True)
-    base = run_one(args.scratch, ('BASE', None, None, {}, 'baseline'), args.timeout)
+    trees_dir = args.scratch / 'grr-mutation-trees'
+    if trees_dir.exists():
+        shutil.rmtree(trees_dir)
+    roots = [trees_dir / f'tree-{n}' for n in range(max(1, args.jobs))]
+    copies = [C, *(str(p.relative_to(ROOT)) for p in sorted((ROOT / 'scripts').glob('pm_grr_table_*.py')))]
+    for root in roots:
+        linked_tree(root, ROOT, OWN, copies)
+
+    base = run_one(roots[0], ('BASE', None, None, {}, 'baseline'), args.timeout)
     baseline = base.get('got', {})
-    expected = {}
-    for mid, old, new, detectors, what in MUTATIONS:
-        for case in detectors:
-            expected.setdefault(case, baseline.get(case, 'missing'))
-    results = [dict(id='BASE', status='baseline_pass' if base.get('exit') == 0 and baseline else 'baseline_fail')]
-    for m in MUTATIONS:
-        mid, old, new, detectors, what = m
-        r = run_one(args.scratch, m, args.timeout)
+    if base.get('exit') != 0 or not baseline:
+        report = {'status': 'fail', 'baseline': 'baseline_fail', 'mutants': len(MUTATIONS), 'mutants_run': 0,
+                  'error': base.get('stderr') or base.get('status') or 'the unchanged checker refused its own cases'}
+        if args.json:
+            args.json.write_text(json.dumps(report, indent=1, sort_keys=True) + '\n')
+        print(json.dumps(report))
+        return 1
+    results = [dict(id='BASE', status='baseline_pass')]
+    runs = map_in_trees(roots, MUTATIONS, lambda root, m: run_one(root, m, args.timeout))
+    for (mid, _old, _new, detectors, what), r in zip(MUTATIONS, runs):
         got = r.get('got', {})
         observed = {case: got.get(case, 'missing') for case in detectors}
-        killed = bool(got) and all(observed[c] == want for c, want in detectors.items())
+        changed = any(observed[c] != baseline.get(c, 'missing') for c in detectors)
+        killed = bool(got) and changed and all(observed[c] == want for c, want in detectors.items())
         collateral = sorted(c for c in got if c not in detectors and got[c] != baseline.get(c))
         results.append(dict(id=mid, what=what, status='killed' if killed else r.get('status', 'survived'),
                             detectors={c: dict(baseline=baseline.get(c), want=w, got=observed[c]) for c, w in detectors.items()},
                             collateral=len(collateral), collateral_sample=collateral[:6], seconds=r.get('seconds')))
         print(mid, results[-1]['status'], file=sys.stderr, flush=True)
     killed = sum(1 for r in results[1:] if r['status'] == 'killed')
-    ok = results[0]['status'] == 'baseline_pass' and killed == len(MUTATIONS)
+    ok = killed == len(MUTATIONS)
     report = {'status': 'pass' if ok else 'fail', 'mutants': len(MUTATIONS), 'killed': killed,
-              'kill_condition': 'every declared detector shows exactly its declared outcome; nothing else counts',
+              'kill_condition': 'every declared detector shows exactly its declared outcome and at least one differs from the baseline',
               'results': results}
     if args.json:
         args.json.write_text(json.dumps(report, indent=1, sort_keys=True) + '\n')

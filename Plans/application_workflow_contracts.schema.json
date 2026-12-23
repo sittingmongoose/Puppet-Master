@@ -15607,6 +15607,7 @@
       "additionalProperties": false,
       "required": [
         "request_id",
+        "command_outcome_ref",
         "target_thread_id",
         "status",
         "outbox_commit_evidence",
@@ -15621,6 +15622,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 256
+        },
+        "command_outcome_ref": {
+          "$ref": "https://puppetmaster.local/schemas/application-workflows/1.0.0/contracts.schema.json#/$defs/goal_runtime_lineage_non_secret_refApplicationV1"
         },
         "target_thread_id": {
           "anyOf": [
@@ -15852,6 +15856,7 @@
       "additionalProperties": false,
       "required": [
         "request_id",
+        "command_outcome_ref",
         "target_thread_id",
         "status",
         "outbox_commit_evidence",
@@ -15866,6 +15871,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 256
+        },
+        "command_outcome_ref": {
+          "$ref": "https://puppetmaster.local/schemas/application-workflows/1.0.0/contracts.schema.json#/$defs/goal_runtime_lineage_non_secret_refApplicationV1"
         },
         "target_thread_id": {
           "anyOf": [

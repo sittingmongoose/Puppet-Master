@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L27282-L27362
 
-Source SHA256: `3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380`
+Source SHA256: `b956f44748059909736339d831ec771f2a671e16136354543db643dfcbc0a6f6`
 
 ---
 
@@ -33,7 +33,7 @@ acceptance_criteria:
   - Projector replay is non-appendable, idempotent, generation-monotonic and effect-free; it cannot execute commands, restore leases/processes, deliver prompts, create UsageRecords, or retry unknown effects.
   - Candidate fixtures and CandidateReplayOracle test prepared payload semantics without admission; the default ReplayOracle separately rejects every unadmitted family without projection or checkpoint advance. Admitted-label-only, central-row-only, mismatched-binding and mixed-subset cases fail closed as applicable.
   - Each new family requires a separate complete owner/Storage review and landing under DL-046. Missing technical bindings may be newly authored only after the decision's per-family search and scoped-negative-evidence requirements; the prepared payloads are not proof of contract depth. Native signed-producer lookup, durable checkpoint atomicity and runtime security are separate proof obligations; a passing consistency report is not admission completion.
-validation_surfaces: [Plans/browser_event_admission_fixtures.json, tests/test_pm_browser_event_admission.py, python3 scripts/pm-browser-event-admission.py, python3 scripts/pm-plans-verify.py validate-browser-event-admission]
+validation_surfaces: [Plans/browser_event_admission_fixtures.json, tests/test_pm_browser_event_admission.py, tests/test_pm_browser_event_prepared.py, tests/test_pm_browser_event_preservation.py, tests/test_pm_browser_event_row_pins.py, tests/test_pm_browser_event_owner_text.py, python3 scripts/pm-browser-event-admission.py, python3 scripts/pm-plans-verify.py validate-browser-event-admission]
 risk_class: browser_event_payload_identity_scope_or_replay_escape
 reasoning_tier: high
 context_scope: browser_eventrecord_contract

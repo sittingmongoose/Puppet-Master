@@ -1,5 +1,4 @@
 import ast
-import copy
 import importlib.util
 import json
 import os
@@ -10,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -19,6 +19,10 @@ USER_SITE = site.getusersitepackages()
 if USER_SITE and USER_SITE not in sys.path and Path(USER_SITE).is_dir():
     sys.path.append(USER_SITE)
 SCRIPTS = REPO / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+import pm_dch_pinned_inventory as pinned  # noqa: E402
+
 FAMILY = "bundle.selection_forward_blocked"
 REGISTERED = "registered checkpoint exactly equals selected schema"
 TABLE_PHASES = "declared phases differ from table modules"
@@ -28,9 +32,7 @@ INVENTORY_REL = "Plans/" + INVENTORY_NAME
 EXCLUSIONS_REL = "scripts/" + EXCLUSIONS_NAME
 FIXTURES = "dch_event_contract_fixtures.json"
 REGISTRY = "storage_value_registry.json"
-PIN = "bfbe9bc8faa2b8c5f50325742f6d2b7ee593b6d160a0a85ff05801102ecd05f0"
 BASE = "9f741f9de39447a11b2cc2a13ea3fef5a4dde463"
-BATCH_PIN = "bfbe9bc8"
 BATCH = "2a082f1f5e"
 ORIGINAL = "pm_dch_events_original.py"
 REQUIRES = "requires a date-time validator"
@@ -98,77 +100,25 @@ def _check_names(output):
         return []
 
 
-class DchInventoryTests(unittest.TestCase):
+class DchInventoryTree(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.scratch = Path(tempfile.mkdtemp(prefix="dch-inv-", dir=temp_root()))
         cls.addClassCleanup(shutil.rmtree, cls.scratch, ignore_errors=True)
         cls.root = cls._checkout("tree", BASE)
-        cls.stale_bytes = {rel: (cls.root / rel).read_bytes() for rel in (INVENTORY_REL, EXCLUSIONS_REL)}
-        cls.fresh_state = False
-        cls._refresh_fresh()
+
+    def _refreshed(self):
+        return self._refresh(self.root)
 
     @classmethod
-    def _fresh_root(cls):
-        if not cls.fresh_state:
-            cls.fresh_inventory_errors = cls._refresh(cls.root, PIN)
-            cls.fresh_state = True
-        return cls.root
+    def _refresh(cls, root):
+        pinned.install_refreshed_inventory(root, pinned.kept_inventory(root, temp_root()))
+        return root
 
-    def _stale_root(self):
-        for rel, data in self.stale_bytes.items():
-            (self.root / rel).write_bytes(data)
-        type(self).fresh_state = False
-        self.addCleanup(setattr, type(self), "fresh_state", False)
-        return self.root
-
-    @classmethod
-    def _inventory_module(cls, root):
-        scripts = str(root / "scripts")
-        if scripts not in sys.path:
-            sys.path.insert(0, scripts)
-        spec = importlib.util.spec_from_file_location(
-            "pm_event_datetime_inventory", root / "scripts" / "pm_event_datetime_inventory.py")
-        module = importlib.util.module_from_spec(spec)
-        sys.modules["pm_event_datetime_inventory"] = module
-        spec.loader.exec_module(module)
-        return module
-
-    @classmethod
-    def _refresh(cls, root, prefix):
-        module = cls._inventory_module(root)
-        inventory_path = root / "Plans" / INVENTORY_NAME
-        inventory = json.loads(inventory_path.read_text())
-        projected = module.source_inventory_projection(inventory, root)
-        inventory_path.write_text(json.dumps(projected, indent=2) + "\n")
-        pin = module.derived_inventory_pin(projected, root)
-        assert pin.startswith(prefix), pin
-        exclusions_path = root / "scripts" / EXCLUSIONS_NAME
-        exclusions = json.loads(exclusions_path.read_text())
-        for row in exclusions:
-            if row.get("path") == "Plans/" + INVENTORY_NAME and row.get("origin") == "json":
-                row["sha256"] = pin
-        exclusions_path.write_text(json.dumps(exclusions, indent=2) + "\n")
-        return module.validate_inventory(projected, root)
-
-    @classmethod
-    def _refresh_fresh(cls):
-        cls.fresh_inventory_errors = cls._refresh(cls.root, PIN)
-        cls.fresh_state = True
-
-    @classmethod
-    def _batch(cls):
-        if getattr(cls, "batch", None) is None:
-            cls.batch = cls._checkout("batch", BATCH)
-            cls.batch_inventory_errors = cls._refresh(cls.batch, BATCH_PIN)
-        return cls.batch
-
-    def _assert_fresh_inventory_valid(self, root=None):
-        root = root or self._fresh_root()
-        self.assertEqual(self.fresh_inventory_errors, [])
+    @staticmethod
+    def _inventory_errors(root):
         inventory = json.loads((root / "Plans" / INVENTORY_NAME).read_text())
-        module = self._inventory_module(root)
-        self.assertEqual(module.validate_inventory(inventory, root), [])
+        return pinned.inventory_module(root).validate_inventory(inventory, root)
 
     @classmethod
     def _checkout_argv(cls, name, ref):
@@ -194,6 +144,7 @@ class DchInventoryTests(unittest.TestCase):
                             capture_output=True, timeout=300)
         shutil.copy2(dest / "scripts" / "pm_dch_events.py", dest / "scripts" / ORIGINAL)
         shutil.copy2(SCRIPTS / "pm_dch_events.py", dest / "scripts" / "pm_dch_events.py")
+        pinned.use_landing_modules(dest)
         return dest
 
     @staticmethod
@@ -212,7 +163,10 @@ class DchInventoryTests(unittest.TestCase):
         return proc.returncode, proc.stdout, proc.stderr
 
     def _parity(self, root):
-        return self._run(root), self._run(root, self._original(root))
+        with ThreadPoolExecutor(max_workers=2) as side_by_side:
+            landing = side_by_side.submit(self._run, root)
+            original = side_by_side.submit(self._run, root, self._original(root))
+            return landing.result(), original.result()
 
     def _mutate_inventory(self, root, mutate):
         path = root / "Plans" / INVENTORY_NAME
@@ -241,142 +195,19 @@ class DchInventoryTests(unittest.TestCase):
         self.assertTrue(any("date-time inventory" in failure for failure in failures), failures)
         self.assertTrue(any(REGISTERED in failure for failure in failures), failures)
 
-    def test_stale_inventory_runs_registered_check(self):
-        self._assert_named_checkpoint_failure(self._stale_root())
 
-    def test_inventory_malformed_json(self):
-        path = self._stale_root() / "Plans" / INVENTORY_NAME
-        saved = path.read_bytes()
-        path.write_text("{not json")
-        self.addCleanup(path.write_bytes, saved)
-        code, out, err = self._run(self._stale_root())
-        self.assertEqual(code, 1, err)
-        self.assertTrue(any("date-time inventory" in f for f in _check_names(out)), out)
-
-    def test_inventory_missing_file(self):
-        path = self._stale_root() / "Plans" / INVENTORY_NAME
-        saved = path.read_bytes()
-        path.unlink()
-        self.addCleanup(path.write_bytes, saved)
-        code, out, err = self._run(self._stale_root())
-        self.assertEqual(code, 1, err)
-        self.assertTrue(any("date-time inventory" in f for f in _check_names(out)), out)
-
-    def test_inventory_changed_node_digest(self):
-        self._assert_fresh_inventory_valid()
-        self._mutate_inventory(self._fresh_root(), lambda inv: inv["nodes"][0].update(node_sha256="0" * 64))
-        code, out, err = self._run(self._fresh_root())
-        self.assertEqual(code, 1, err)
-        failures = _check_names(out)
-        named = [f for f in failures if "date-time inventory" in f and "inventory_node_changed" in f]
-        self.assertTrue(named, failures)
-        self.assertIn('"field": "node_sha256"', named[0])
-        self.assertNotIn('"field": "resource_sha256"', named[0])
-
-    def test_inventory_changed_resource_digest_only(self):
-        self._assert_fresh_inventory_valid()
-        self._mutate_inventory(self._fresh_root(), lambda inv: inv["nodes"][0].update(resource_sha256="0" * 64))
-        code, out, err = self._run(self._fresh_root())
-        self.assertEqual(code, 1, err)
-        failures = _check_names(out)
-        named = [f for f in failures if "date-time inventory" in f and "inventory_node_changed" in f]
-        self.assertTrue(named, failures)
-        self.assertIn('"field": "resource_sha256"', named[0])
-        self.assertNotIn('"field": "node_sha256"', named[0])
-
-    def test_fresh_duplicate_inventory_row(self):
-        self._assert_fresh_inventory_valid()
-        self._mutate_inventory(self._fresh_root(), lambda inv: inv.update(nodes=inv["nodes"][:1] + inv["nodes"]))
-        code, out, err = self._run(self._fresh_root())
-        self.assertEqual(code, 1, err)
-        self.assertNotIn("Traceback", err)
-        failures = _check_names(out)
-        self.assertTrue(any(f.startswith("shared: date-time inventory") and "duplicate_inventory_node" in f
-                            for f in failures), failures)
-
-    def test_stale_validator_sections_named(self):
-        code, out, err = self._run(self._stale_root())
-        self.assertEqual(code, 1, err)
-        self.assertNotIn("Traceback", err)
-        failures = _check_names(out)
-        for section in SECTIONS:
-            self.assertTrue(any(section in failure for failure in failures), (section, failures))
-
-    def test_stale_changed_fixture_instance(self):
-        def mutate(data):
-            for case in data:
-                if case["event_type"] == FAMILY and case["edition"] == "application":
-                    case["storage_instance_id"] = "00000000-0000-4000-8000-000000000002"
-        self._mutate_json(self._stale_root(), FIXTURES, mutate)
-        code, out, err = self._run(self._stale_root())
-        self.assertEqual(code, 1, err)
-        failures = _check_names(out)
-        self.assertTrue(any(f == FAMILY + ": actual Storage fixture instance" for f in failures), failures)
-
+class DchInventoryTests(DchInventoryTree):
     def test_base_is_an_immutable_commit(self):
         kind = subprocess.run(["git", "-c", "safe.directory=" + str(REPO), "-C", str(REPO), "cat-file", "-t", BASE],
                               check=True, capture_output=True, text=True, timeout=120).stdout.strip()
         self.assertEqual(kind, "commit")
         self.assertEqual(len(BASE), 40)
 
-    def test_planted_projection_change_moves_the_derived_pin(self):
-        module = self._inventory_module(self._fresh_root())
-        inventory = json.loads((self._fresh_root() / "Plans" / INVENTORY_NAME).read_text())
-        row = inventory["nodes"][0]
-        single = dict(inventory, nodes=[row])
-        before = module.derived_inventory_pin(single, self._fresh_root())
-        path = self._fresh_root() / row["path"]
-        saved = path.read_bytes()
-        self.addCleanup(path.write_bytes, saved)
-        document = json.loads(saved)
-        module.at(document, row["resource_pointer"])["title"] = "planted projection change"
-        path.write_text(json.dumps(document, indent=2) + "\n")
-        projected = module.source_inventory_projection(single, self._fresh_root())["nodes"][0]
-        self.assertNotEqual(projected["resource_sha256"], row["resource_sha256"])
-        self.assertEqual(projected["role_evidence"]["resource_title"], "planted projection change")
-        self.assertNotEqual(module.derived_inventory_pin(single, self._fresh_root()), before)
-        self.assertFalse(module.derived_inventory_pin(single, self._fresh_root()).startswith(before))
-
-    def test_fresh_parity_with_original(self):
-        (code, out, err), (original_code, original_out, original_err) = self._parity(self._fresh_root())
-        self.assertEqual(original_code, 0, original_err[-2000:])
-        self.assertEqual((code, out), (original_code, original_out), err[-2000:])
-        self.assertEqual(_check_names(out), [])
-
-    def test_fresh_undeclared_table_module(self):
-        module = self._fresh_root() / "scripts" / "pm_dch_table_sd_complete.py"
-        copy_path = self._fresh_root() / "scripts" / "pm_dch_table_review_unregistered.py"
-        shutil.copy2(module, copy_path)
-        self.addCleanup(copy_path.unlink)
-        (code, out, err), (original_code, original_out, original_err) = self._parity(self._fresh_root())
-        self.assertEqual(code, 1, err)
-        self.assertEqual((code, out), (original_code, original_out), original_err[-2000:])
-        self.assertTrue(any(TABLE_PHASES in failure for failure in _check_names(out)), out)
-
-    def test_fresh_planted_registered_break(self):
-        self._assert_fresh_inventory_valid()
-        self._mutate_json(self._fresh_root(), REGISTRY, lambda data: next(
-            family for family in data["families"]
-            if family["value_schema_id"] == "pm.storage_value.dch_" + FAMILY.replace(".", "_") + "_checkpoint.v1"
-        ).update(schema_version="9.9.9-planted"))
-        code, out, err = self._run(self._fresh_root())
-        self.assertEqual(code, 1, err)
-        self.assertEqual(_check_names(out), [FAMILY + ": " + REGISTERED])
-
-    def test_fresh_batch2_registered_break_parity(self):
-        batch = self._batch()
-        self.assertEqual(self.batch_inventory_errors, [])
-        (code, out, err), (original_code, original_out, original_err) = self._parity(batch)
-        self.assertEqual(code, 1, err)
-        self.assertNotIn("Traceback", err)
-        self.assertEqual((code, out), (original_code, original_out), original_err[-2000:])
-        self.assertEqual(_check_names(out), [FAMILY + ": " + REGISTERED])
-
     def test_scratch_is_under_the_configured_temp_root(self):
         self.assertEqual(temp_root(), Path(self.scratch).parent)
 
     def test_the_suite_builds_one_base_tree_per_run(self):
-        self.assertEqual(["tree"], [name for name in self.checkout_names if name != "batch"])
+        self.assertEqual(["tree"], self.checkout_names)
 
     @staticmethod
     def _head(root):
@@ -429,7 +260,7 @@ class DchInventoryTests(unittest.TestCase):
 
 
 class SuiteTreeWorkers(unittest.TestCase):
-    SUITES = sorted(SCRIPTS.glob("test_pm_dch_*.py")) + [REPO / "tests" / "test_pm_ea_admission_mode.py"]
+    SUITES = sorted(SCRIPTS.glob("test_pm_dch_*.py")) + sorted((REPO / "tests").glob("test_pm_ea_admission_*.py"))
 
     @staticmethod
     def _tree_argvs(path):

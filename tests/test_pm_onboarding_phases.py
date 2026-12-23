@@ -3,6 +3,7 @@
 These exercise resolved fixture values, not native owner authority or persistence.
 """
 
+from collections import Counter
 import copy
 from datetime import datetime, timezone
 import hashlib
@@ -16,6 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("onboarding_gate", ROOT / "scripts/pm-new-contracts-verify.py")
 GATE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(GATE)
+CENSUS_SPEC = importlib.util.spec_from_file_location("storage_census", ROOT / "scripts/pm-implementation-readiness.py")
+CENSUS = importlib.util.module_from_spec(CENSUS_SPEC)
+CENSUS_SPEC.loader.exec_module(CENSUS)
 from pm_onboarding_semantics import (
     onboarding_action_join_failures,
     onboarding_application_auth_join_failures,
@@ -339,46 +343,14 @@ class OnboardingStorageTests(unittest.TestCase):
         cls.bundle = cls.storage.expected_bundle()
 
     def test_existing_family_and_retention_census_is_unchanged(self):
-        # Re-pinned 2026-09-24 (reports/storage-owner-closeout-20260924/REPORT.md, Task 2) to the
-        # landed, recorded registry. The earlier pin was the registry as of 7db6a87c60, whose landed
-        # twin is b09294e44b (same 88-row digest, including the corrected Onboarding schema), plus
-        # run_started_index_checkpoint (af6856d039) and browser_workspace_created_index_checkpoint
-        # (69553720f1). Every later move is a landed commit with its own record:
-        # - 204 more families through 4d9d21297d to f6350caf27, named in the census comment of
-        #   scripts/pm-implementation-readiness.py; none removed;
-        # - three retention policies, at 0fed14e345, 74c5485e3b and 6621d9dc1d;
-        # - four of the 88 rows: event_record_index (d21fd2cf23), restore_point_record (7fa3b65df7),
-        #   retention_hold_record (2080658ff8) and goal_receipt (679e066a2a, 274c681e43);
-        # - run_started_index_checkpoint, at 38d896d3f0;
-        # - two of the 88 rows, coordination_event_records and coordination_read_model_projections,
-        #   materialized in place as SP-320 keyed value compositions (DL-045, 2026-09-25, branch
-        #   plans/ea-s09-coordination-prep-20260925); no other row of the 88 changed. The same two rows
-        #   moved again with the cycle-1 review repairs on that branch: CP-01 (platform is an open runtime
-        #   platform ID, not a closed list), CP-02 (the recovery epoch in the idempotency key) and CP-08
-        #   (path_ref rejects Windows drive, home-relative and backslash paths), and once more with the
-        #   cycle-2 residual R4-01 (the platform form admits hyphens), on branch
-        #   plans/ea-s09-coord-registered-20260925.
         families = self.registry["families"]
-        # SP-322 adds the Release-owned application_update_check_schedule family.
-        # Re-pinned 2026-11-04 to the live registry at 2d749bee0e and the
-        # STORAGE_VALUE_REGISTRY_EXPECTED_FAMILY_COUNT readiness census:
-        # 344 families = 320 materialized + 23 deferred + 1 alias.
-        # Re-pinned on plans/ea-w2-orchestrator-20261104: SP-723/CV-740 adds crew_board_message_application_v2,
-        # one materialized family: 345 families = 321 materialized + 23 deferred + 1 alias.
-        # Re-pinned once at batch-2 integration from the merged registry (the readiness census comment names
-        # each lane's rows): 496 families = 465 materialized + 30 deferred + 1 alias.
-        self.assertEqual(len(families), 496)
-        self.assertEqual(len({row["family_id"] for row in families}), 496)
+        self.assertEqual(len(families), CENSUS.STORAGE_VALUE_REGISTRY_EXPECTED_FAMILY_COUNT)
+        self.assertEqual(len({row["family_id"] for row in families}), len(families))
         added = [row for row in families if row["family_id"] == "run_started_index_checkpoint"]
         browser_checkpoint = [row for row in families if row["family_id"] == "browser_workspace_created_index_checkpoint"]
         self.assertEqual(len(browser_checkpoint), 1)
         self.assertEqual(len(added), 1)
-        # Re-pinned 2026-11-04: the live registry is no longer append-ordered
-        # by the historical 88-row snapshot. Check its exact current status
-        # census and the named checkpoint owners instead of obsolete offsets.
-        self.assertEqual(sum(row["status"] == "materialized" for row in families), 465)
-        self.assertEqual(sum(row["status"] == "deferred_not_build_blocking" for row in families), 30)
-        self.assertEqual(sum(row["status"] == "compatibility_alias" for row in families), 1)
+        self.assertEqual(Counter(row["status"] for row in families), CENSUS.STORAGE_VALUE_REGISTRY_EXPECTED_STATUS_COUNTS)
         def canonical_digest(value):
             return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         self.assertEqual(canonical_digest(added[0]), "24060bdb4077754dc609915d59ffd6357f3ae042e4ff34e75f91683937055842")
@@ -386,13 +358,7 @@ class OnboardingStorageTests(unittest.TestCase):
         browser = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(browser)
         self.assertEqual(browser_checkpoint[0], browser.expected_storage_family())
-        # Re-pinned 2026-11-04 (Plans/storage-plan.md Case L-3, DL-084 and DL-092; branch
-        # plans/ea-storage-retention-20261104): RP-CHAT-THREAD-LIFETIME@1.0.0 materializes the Chat content
-        # class. DL-401 and DL-415..DL-421 materialize telemetry plus six no-project policies
-        # on 2026-11-05, bringing the total to 35. The family rows pinned above are unchanged.
-        # DL-454, DL-455, DL-457, DL-460, DL-463 and DL-464 add six further application policies
-        # the same day, bringing the total to 41.
-        self.assertEqual(len(self.registry["retention_policies"]), 41)
+        self.assertEqual(len(self.registry["retention_policies"]), CENSUS.STORAGE_VALUE_REGISTRY_EXPECTED_RETENTION_POLICY_COUNT)
         self.assertEqual(self.storage.validate(self.registry), [])
         failures, counts = GATE.validate_onboarding_storage_contract()
         self.assertEqual(failures, [])

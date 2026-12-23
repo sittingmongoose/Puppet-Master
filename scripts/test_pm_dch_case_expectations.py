@@ -92,12 +92,8 @@ class ImportSwitches(unittest.TestCase):
             self.assertTrue(Path(module.__file__).resolve().is_relative_to(REPO / "scripts"), module.__file__)
 
 
-SUITES = (("scripts", "test_pm_dch_case_expectations.py"),
-          ("scripts", "test_pm_dch_checkpoint_physical_first.py"),
-          ("scripts", "test_pm_dch_events_inventory.py"),
-          ("scripts", "test_pm_dch_git_refusal.py"),
-          ("scripts", "test_pm_dch_stale_cases.py"),
-          ("tests", "test_pm_ea_admission_mode.py"))
+SUITES = (*(("scripts", path.name) for path in sorted((REPO / "scripts").glob("test_pm_dch_*.py"))),
+          *(("tests", path.name) for path in sorted((REPO / "tests").glob("test_pm_ea_admission_*.py"))))
 PROBE = ("import sys\n"
          "import unittest\n"
          "loader = unittest.TestLoader()\n"

@@ -23,9 +23,7 @@ GITHUB = module("emit_only_github", "pm-github-project-integration.py")
 SHARED = module("emit_only_shared", "pm_emit_only_event_contract.py")
 EVENTS = set(TESTING.EVENTS) | set(GITHUB.EVENTS)
 DENIAL = "event_not_admitted_dl039"
-# Same value as pm_emit_only_event_contract.PREEXISTING_REGISTRY_ROWS_SHA256, re-frozen 2026-09-23
-# after the six landed goal v3 adoptions named there.
-PREFIX_SHA256 = "a27cf49b63d364ae0d6d6f62b0ebc8d3ebe9e66df6de8e58814d099194d81050"
+PREFIX_SHA256 = "237b757a8f78e70fc77d3332f27eb51f0c4f80f2f5fbc16d5ff6792a344c49f8"
 
 
 def failures(gate, case, *, candidate=False):
@@ -127,7 +125,7 @@ class EmitOnlyEventBoundaryTests(unittest.TestCase):
         self.assertEqual(EVENTS & {row["event_type"] for row in rows}, set())
         self.assertGreaterEqual(len(rows), 40)
         self.assertEqual(len({row["family_id"] for row in rows[:40]}), 40)
-        self.assertEqual(TESTING.digest(rows[:40]), PREFIX_SHA256)
+        self.assertEqual(TESTING.digest(SHARED.legacy_registry_rows(rows[:40])), PREFIX_SHA256)
 
     def test_valid_candidates_are_not_event_admission(self):
         for gate in (TESTING, GITHUB):

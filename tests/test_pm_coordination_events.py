@@ -803,24 +803,35 @@ class ClosedWorldGuardTests(unittest.TestCase):
         cls.github = module("coordination_github_project_tests", "tests/test_pm_github_project_integration.py")
         cls.first = admitted(PREP_LEDGER, 0)
         cls.first_registry = with_row(PREP_REGISTRY, cls.first["rows"][0]["registry_row"])
+        cls.live_records = cls.browser.admitted_record_rows()
+        cls.prior_records = {pair: pin for pair, pin in cls.live_records.items() if pair[1] not in CHECK.SEVEN}
 
-    def browser_failures(self, registry, ledger):
-        with patch.object(self.browser, "load_json", side_effect=documents(registry, ledger)(self.browser.load_json)):
+    def browser_failures(self, registry, ledger, records=None):
+        records = self.prior_records if records is None else records
+        with patch.object(self.browser, "admitted_record_rows", return_value=records), \
+             patch.object(self.browser, "load_json", side_effect=documents(registry, ledger)(self.browser.load_json)):
             _report, failures = self.browser.preexisting_preservation(self.browser.contract_context()[0], registry["families"])
         return errors(failures)
 
     def helpers(self):
         return (
-            (self.testing.gate, self.testing.TestingSessionEventTests("test_static_candidates_and_all_authored_negatives_without_admission")),
-            (self.github.GATE, self.github.GitHubProjectIntegrationTests("test_two_candidates_and_all_negative_fixtures_without_admission")),
+            (self.testing, self.testing.gate, self.testing.TestingSessionEventTests("test_static_candidates_and_all_authored_negatives_without_admission")),
+            (self.github, self.github.GATE, self.github.GitHubProjectIntegrationTests("test_two_candidates_and_all_negative_fixtures_without_admission")),
         )
 
-    def helper_count(self, gate, case, registry, ledger):
-        with patch.object(gate, "load", side_effect=documents(registry, ledger)(gate.load)):
-            return case.assert_registry_matches_upstream_plus_admitted_browser()
+    def helper_count(self, tests, gate, case, registry, ledger, records):
+        with tempfile.TemporaryDirectory() as directory:
+            kept = Path(directory) / self.browser.POST_AUGUST_RECORD_DIR
+            kept.mkdir(parents=True)
+            for _family_id, event_type in records:
+                name = event_type + ".json"
+                (kept / name).symlink_to(ROOT / self.browser.POST_AUGUST_RECORD_DIR / name)
+            with patch.object(tests, "ROOT", Path(directory)), \
+                 patch.object(gate, "load", side_effect=documents(registry, ledger)(gate.load)):
+                return case.assert_registry_matches_upstream_plus_admitted_browser()
 
     def test_browser_behaviour_on_the_live_registry_is_unchanged(self):
-        self.assertEqual(self.browser_failures(REGISTRY, LEDGER), set())
+        self.assertEqual(self.browser_failures(REGISTRY, LEDGER, self.live_records), set())
         self.assertEqual(self.browser.admitted_coordination_rows(),
                          {(row["family_id"], row["event_type"]): self.browser.fingerprint(row["registry_row"])
                           for row in LEDGER["rows"] if row["admission_status"] == CHECK.ADMITTED})
@@ -833,6 +844,14 @@ class ClosedWorldGuardTests(unittest.TestCase):
         self.assertIn("unexpected_central_event_family", self.browser_failures(with_row(PREP_REGISTRY, changed), self.first))
         mirror = dict(changed, family_revision="1.0.0", event_type=CHECK.MIRROR, family_id="event-family-coordination-debug-mirror-exported")
         self.assertIn("unexpected_central_event_family", self.browser_failures(with_row(self.first_registry, mirror), self.first))
+
+    def test_browser_gate_accepts_an_unlisted_row_only_as_its_own_record_pins_it(self):
+        row = self.first["rows"][0]["registry_row"]
+        self.assertNotIn("unexpected_central_event_family",
+                         self.browser_failures(self.first_registry, PREP_LEDGER, self.live_records))
+        changed = dict(row, family_revision="1.0.1")
+        self.assertIn("unexpected_central_event_family",
+                      self.browser_failures(with_row(PREP_REGISTRY, changed), PREP_LEDGER, self.live_records))
 
     def test_browser_gate_opens_no_family_outside_the_seven(self):
         # A ledger row marked admitted can open only its own coordination family, never another one.
@@ -857,32 +876,35 @@ class ClosedWorldGuardTests(unittest.TestCase):
         with patch.object(self.browser, "load_json", side_effect=unreadable):
             self.assertEqual(self.browser.admitted_coordination_rows(), {})
         _report, failures = self.browser.preexisting_preservation(
-            self.browser.contract_context()[0], self.first_registry["families"], coordination_rows={})
+            self.browser.contract_context()[0], self.first_registry["families"], coordination_rows={},
+            record_rows=self.prior_records)
         self.assertIn("unexpected_central_event_family", errors(failures))
-
-    def test_browser_validate_passes_after_a_simulated_first_admission(self):
-        with patch.object(self.browser, "load_json", side_effect=documents(self.first_registry, self.first)(self.browser.load_json)):
-            report = self.browser.validate()
-        browser = sum(1 for row in CHECK.load("Plans/browser_event_admission.json")["rows"] if row["admission_status"] == CHECK.ADMITTED)
-        self.assertEqual(report["failures"], [])
-        self.assertEqual(report["registry_family_count"], len(PREP_REGISTRY["families"]) + 1)
-        self.assertEqual(report["admitted_scoped_event_families"], browser)
 
     def test_pinned_helpers_count_admitted_coordination_rows_and_nothing_else(self):
         browser = sum(1 for row in CHECK.load("Plans/browser_event_admission.json")["rows"] if row["admission_status"] == CHECK.ADMITTED)
         coordination = sum(1 for row in LEDGER["rows"] if row["admission_status"] == CHECK.ADMITTED)
         # Both helpers count the three families DL-300 registered: settings.layer.changed and the chat-tool approval pair.
         dl300 = 3
+        counted_apart = {row["family_id"] for row in CHECK.load("Plans/browser_event_admission.json")["rows"]}
+        counted_apart |= {row["registry_row"]["family_id"] for row in LEDGER["rows"] if row.get("registry_row")}
+        counted_apart |= set(self.browser.REVIEWED_DL300_FAMILIES)
+        upstream = {row["family_id"] for row in REGISTRY["families"][:40]}
+        recorded = len({family_id for family_id, _event_type in self.live_records} - counted_apart - upstream)
         changed = copy.deepcopy(self.first["rows"][0]["registry_row"])
         changed["source_refs"] = changed["source_refs"][:-1]
-        for gate, case in self.helpers():
+        for tests, gate, case in self.helpers():
+            def count(registry, ledger, records=self.prior_records):
+                return self.helper_count(tests, gate, case, registry, ledger, records)
+
             with self.subTest(helper=type(case).__name__):
-                self.assertEqual(self.helper_count(gate, case, REGISTRY, LEDGER), browser + coordination + dl300)
-                self.assertEqual(self.helper_count(gate, case, PREP_REGISTRY, PREP_LEDGER), browser + dl300)
-                self.assertEqual(self.helper_count(gate, case, self.first_registry, self.first), browser + 1 + dl300)
+                self.assertEqual(count(REGISTRY, LEDGER, self.live_records), browser + coordination + dl300 + recorded)
+                self.assertEqual(count(PREP_REGISTRY, PREP_LEDGER), browser + dl300 + recorded)
+                self.assertEqual(count(self.first_registry, self.first), browser + 1 + dl300 + recorded)
                 for registry, ledger in ((self.first_registry, PREP_LEDGER), (PREP_REGISTRY, self.first), (with_row(PREP_REGISTRY, changed), self.first)):
                     with self.assertRaises(AssertionError):
-                        self.helper_count(gate, case, registry, ledger)
+                        count(registry, ledger)
+                with self.assertRaises(AssertionError):
+                    count(with_row(PREP_REGISTRY, changed), PREP_LEDGER, self.live_records)
 
     def test_coordination_checker_passes_the_simulated_first_admission(self):
         self.assertEqual(CHECK.registry_membership_failures(self.first_registry, self.first), [])

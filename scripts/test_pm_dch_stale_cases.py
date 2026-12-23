@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -29,6 +30,16 @@ def collector():
         seen.append((bool(ok), label))
 
     return seen, check
+
+
+def assert_every_case_ran_or_is_named(test, failures):
+    for label in SETS:
+        test.assertTrue(any(f.startswith(label + " requires a date-time validator: ") for f in failures), label)
+    named = [f for f in failures if ": not run (date-time inventory " in f]
+    test.assertGreater(len(named), 100)
+    ran = [f for f in failures
+           if f.startswith("shared: number corpus ") and ": not run (date-time inventory " not in f]
+    test.assertTrue(ran)
 
 
 class CorpusCases(unittest.TestCase):
@@ -72,10 +83,14 @@ class StaleTreeRun(unittest.TestCase):
     def test_stale_tree_runs_or_names_every_case(self):
         scratch = tempfile.mkdtemp(prefix="dch-stale-")
         self.addCleanup(__import__("shutil").rmtree, scratch, ignore_errors=True)
-        stale = events._inventory_error()
         env = dict(os.environ, TMPDIR=scratch)
-        proc = subprocess.run([sys.executable, "-B", str(REPO / "scripts" / "pm_dch_events.py"), "--family", FAMILY],
-                              cwd=str(REPO), capture_output=True, text=True, timeout=1800, env=env)
+        with ThreadPoolExecutor(max_workers=1) as beside:
+            checker = beside.submit(
+                subprocess.run,
+                [sys.executable, "-B", str(REPO / "scripts" / "pm_dch_events.py"), "--family", FAMILY],
+                cwd=str(REPO), capture_output=True, text=True, timeout=1800, env=env)
+            stale = events._inventory_error()
+            proc = checker.result()
         self.assertNotIn("Traceback", proc.stderr)
         failures = json.loads(proc.stdout)["failures"]
         if stale is None:
@@ -83,13 +98,7 @@ class StaleTreeRun(unittest.TestCase):
             self.assertFalse([f for f in failures if "requires a date-time validator" in f], failures[:5])
             return
         self.assertEqual(proc.returncode, 1)
-        for label in SETS:
-            self.assertTrue(any(f.startswith(label + " requires a date-time validator: ") for f in failures), label)
-        named = [f for f in failures if ": not run (date-time inventory " in f]
-        self.assertGreater(len(named), 100)
-        ran = [f for f in failures
-               if f.startswith("shared: number corpus ") and ": not run (date-time inventory " not in f]
-        self.assertTrue(ran)
+        assert_every_case_ran_or_is_named(self, failures)
 
 
 if __name__ == "__main__":

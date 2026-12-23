@@ -27,6 +27,7 @@ from pm_event_numbers import (EVENT_VALUE, FrozenRecipe, OriginalBinding, Origin
                               storage_value_bytes)
 from pm_event_datetime import EVENT_RECORD, STORAGE_UTC_Z, date_time  # noqa: E402
 from pm_event_datetime import format_checker as datetime_format_checker  # noqa: E402
+from pm_checker_parts import part_from_command_line, share_of  # noqa: E402
 
 # Sweep part 2B (S-FMT1, CV-1101). Every `format: date-time` a DS15 validator meets is checked by the
 # shared predicate `pm_event_datetime.date_time`, installed through the shared explicitly registered
@@ -257,9 +258,33 @@ _app_spec = importlib.util.spec_from_file_location('pm_ds15_app_hash', ROOT / 's
 _app = importlib.util.module_from_spec(_app_spec)
 _app_spec.loader.exec_module(_app)
 
+class SchemaTexts:
+    def __init__(self):
+        self.held = {}
+
+    def hold(self, schema):
+        self.held[id(schema)] = [schema, None]
+        return schema
+
+    def __call__(self, schema):
+        known = self.held.get(id(schema))
+        if known is None:
+            return json.dumps(schema, sort_keys=True)
+        if known[1] is None:
+            known[1] = json.dumps(schema, sort_keys=True)
+        return known[1]
+
+
+schema_text = SchemaTexts()
+
+
 @lru_cache(maxsize=None)
 def read(path):
-    return json.loads((ROOT / path).read_text())
+    document = json.loads((ROOT / path).read_text())
+    if isinstance(document, dict):
+        for part in (document, *document.get('$defs', {}).values(), *document.get('properties', {}).values()):
+            schema_text.hold(part)
+    return document
 
 
 def _payload_schema_refs():
@@ -380,7 +405,7 @@ class MemoizedValidation:
 
 
 def validator(schema, recipe=CURRENT):
-    return cached_validator(json.dumps(schema, sort_keys=True), recipe)
+    return cached_validator(schema_text(schema), recipe)
 
 
 def check_reference_closure(schema, registry):
@@ -650,11 +675,15 @@ def commitment(event, recipe):
 RECEIPT_PHASES = {'AppendReceipt': 'sch_receipt', 'custody_v2': 'sch_custody', 'full_value_result': 'sch_result'}
 
 
+@lru_cache(maxsize=None)
+def receipt_schema(kind_name):
+    schema = read('Plans/event_append_receipt_contracts.schema.json')
+    return schema_text.hold({'$defs': schema['$defs'], '$ref': '#/$defs/' + kind_name})
+
+
 def shared_valid(kind_name, value, recipe):
     """First receipt, custody and issued result: Storage's records of a retained original (its selected recipe)."""
-    schema = read('Plans/event_append_receipt_contracts.schema.json')
-    v = validator({'$defs': schema['$defs'], '$ref': '#/$defs/' + kind_name}, recipe)
-    return not schema_refused(RECEIPT_PHASES[kind_name], v, value)
+    return not schema_refused(RECEIPT_PHASES[kind_name], validator(receipt_schema(kind_name), recipe), value)
 
 
 # ---------------------------------------------------------------------------
@@ -944,12 +973,16 @@ def authority_types_ok(value):
     return not refused('authority_types', **authority_facts(value))
 
 
+@lru_cache(maxsize=None)
+def retained_context_schema(event_type):
+    complete = read('Plans/ds15_authority_context.schema.json')
+    return schema_text.hold(dict(complete['$defs'][event_type], required=['scope', 'owner_command_authorized']))
+
+
 def context_types_ok(c, value, retained=False, recipe=CURRENT):
     complete = read('Plans/ds15_authority_context.schema.json')
     validator(complete)
-    schema = complete['$defs'][c['event_type']]
-    if retained:
-        schema = dict(schema, required=['scope', 'owner_command_authorized'])
+    schema = retained_context_schema(c['event_type']) if retained else complete['$defs'][c['event_type']]
     phase = 'sch_context_v1' if recipe == V1 else 'sch_context_retained' if retained else 'sch_context'
     return not schema_refused(phase, validator(schema, recipe), value)
 
@@ -1967,13 +2000,14 @@ def numeric_case_results(case):
     return parent_ok, wire, whole, proof_success(got), (data, got)
 
 
-def check_numeric_contracts():
+def check_numeric_contracts(part=1, parts=1):
     cases = read('Plans/ds15_numeric_contract_fixtures.json')
     assert len({z['id'] for z in cases}) == len(cases), 'Duplicate numeric case id'
     for family in PREPARED_FAMILIES:
         own = [z for z in cases if z['event_type'] == family]
         assert {'1', '1.0', '1e0', '0', '-0', '01', '2.0', '0.0'} <= {z['token'] for z in own}
-    for case in cases:
+    judged = share_of(cases, part, parts)
+    for case in judged:
         c = next(c for c in read('Plans/ds15_event_contracts.json') if c['event_type'] == case['event_type'])
         parent_ok, wire, whole, typed_ok, typed_run = numeric_case_results(case)
         assert parent_ok, (case['id'], 'invalid numeric parent')
@@ -1998,7 +2032,7 @@ def check_numeric_contracts():
             assert not case['valid'], case['id']
         else:
             assert proof_success(numeric_operation(case, decoded)) == proof_success(got), case['id']
-    return len(cases)
+    return len(judged)
 
 
 def check_guard_proofs():
@@ -2010,7 +2044,7 @@ def check_guard_proofs():
     return len(proofs)
 
 
-def main():
+def main(part=1, parts=1):
     for schema_ref in ('Plans/ds15_authority_context.schema.json', 'Plans/ds15_migration_inputs.schema.json', 'Plans/ds15_browser_owner_record.schema.json', 'Plans/ds15_original_evidence.schema.json'):
         validator(read(schema_ref))
     shared = read('Plans/event_append_receipt_full_value_fixtures.json')
@@ -2023,7 +2057,8 @@ def main():
     registry = read('Plans/event_family_registry.json')
     value_registry = read('Plans/storage_value_registry.json')
     count = semantic_count = schema_count = predicate_count = 0
-    for c in contracts:
+    judged = share_of(contracts, part, parts)
+    for c in judged:
         name = c['event_type']
         assert c['numeric_schema_profile_ref'] == 'Plans/ds15_integer_domain.schema.json'
         assert (refused := admission_text_refusal(name, registry)) is None, name + ' unexpectedly admitted' + refused
@@ -2087,9 +2122,20 @@ def main():
             else:
                 raise AssertionError((name, case['id'], 'unresolved schema reference accepted'))
             schema_count += 1
+    numeric_cases = check_numeric_contracts(part, parts)
+    report = {'status': 'pass', 'families': len(judged), 'payload_oracles': count, 'semantic_oracles': semantic_count,
+              'reference_closure_oracles': schema_count, 'predicate_oracles': predicate_count,
+              'numeric_oracles': numeric_cases, 'native_execution': 'NOT_RUN'}
+    if parts > 1:
+        report['part'] = [part, parts]
+    if part == parts:
+        report.update(check_shared_contracts())
+    print(json.dumps(report))
+
+
+def check_shared_contracts():
     value_cases = check_value_contracts() if (ROOT / 'Plans/ds15_value_contract_fixtures.json').exists() else 0
     guard_proofs = check_guard_proofs()
-    numeric_cases = check_numeric_contracts()
     assert not table_order_errors(), ('table require order', table_order_errors())
     # Sweep part 2A witnesses: each refused at exactly its own row (Plans/ds15_p2a_cases.json).
     import pm_ds15_p2a_cases as p2a
@@ -2104,7 +2150,9 @@ def main():
     problems = p2b.check(sys.modules[__name__], deck2, p2b_cases)
     assert not problems, ('sweep part 2B witnesses', problems)
     sealed = original_custody()
-    print(json.dumps({'status':'pass','families':len(contracts),'payload_oracles':count,'semantic_oracles':semantic_count,'reference_closure_oracles':schema_count,'predicate_oracles':predicate_count,'value_oracles':value_cases,'guard_proof_oracles':guard_proofs,'numeric_oracles':numeric_cases,'sweep_p2a_witnesses':len(p2a_cases),'sweep_p2b_witnesses':len(p2b_cases),'sealed_originals':sum(len(v) for v in sealed['sealed'].values()),'custody_stores':len(sealed['stores']),'native_execution':'NOT_RUN'}))
+    return {'value_oracles': value_cases, 'guard_proof_oracles': guard_proofs, 'sweep_p2a_witnesses': len(p2a_cases),
+            'sweep_p2b_witnesses': len(p2b_cases), 'sealed_originals': sum(len(v) for v in sealed['sealed'].values()),
+            'custody_stores': len(sealed['stores'])}
 
 
 def admission_text_refusal(name, registry):
@@ -2124,4 +2172,5 @@ def admission_text_refusal(name, registry):
     return None if name not in json.dumps(rest) else ' (named outside its admitted row)'
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    main(*part_from_command_line('DS15 preparation oracles.', 'family and number case'))

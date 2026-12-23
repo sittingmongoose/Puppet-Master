@@ -12160,6 +12160,10 @@ validation_surfaces:
   - Plans/browser_event_admission_fixtures.json
   - Plans/section15_browser_program_contract_fixtures.json
   - tests/test_pm_browser_event_admission.py
+  - tests/test_pm_browser_event_prepared.py
+  - tests/test_pm_browser_event_preservation.py
+  - tests/test_pm_browser_event_row_pins.py
+  - tests/test_pm_browser_event_owner_text.py
   - tests/test_pm_browser_program_semantics.py
 risk_class: browser_event_scope_retention_replay_or_consumer_drift
 reasoning_tier: high

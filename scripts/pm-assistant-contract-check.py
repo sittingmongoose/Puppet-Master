@@ -11,6 +11,7 @@ from pathlib import Path
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pm_wiring_inventory import command_handler_bindings,wiring_command_excluded
+import pm_ea_admission_mode as admission_mode
 
 def read(root,path):return json.loads((root/path).read_text())
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -25,6 +26,10 @@ def payload_binding_error(candidate, registered, successor=None):
     if registered.get('payload_schema_id')!=successor.get('payload_schema_ref',{}).get('schema_id'):
         return 'Current registry disagrees with the row-local successor payload'
     return None
+
+def browser_events_without_admission(root,registry,candidates):
+    others=[r['event_type'] for r in registry['families'] if r['event_type'].startswith('browser.') and r['event_type'] not in candidates]
+    return sorted(e for e,v in admission_mode.verdicts(others,root=root,registry=registry).items() if v['mode']!='admitted')
 
 def inspect_browser_admission(root):
     """Use the central executable oracle rather than a second admission test."""
@@ -250,8 +255,8 @@ def check(root):
                                  successor_admission_present=bool(r and successors.get(e,{}).get('admission_status')=='admitted_static_contract')))
     expected={r['event_type']for r in rows}
     if len(expected)!=53 or len(rows)!=53:gap('candidate_set_drift','Browser events','Expected the exact reviewed 53-name candidate set')
-    unknown_registered=sorted(e for e in registered if e.startswith('browser.')and e not in expected)
-    if unknown_registered:gap('new_browser_registry_members','Browser events',unknown_registered)
+    unadmitted=browser_events_without_admission(root,event_registry,expected)
+    if unadmitted:gap('browser_registry_member_without_admission','Browser events',unadmitted)
     browser_ids=owner['$defs']['browser_command_id']['enum']
     bsd_text=(root/'Plans/Back_Seat_Driver.md').read_text();bsd_ids=sorted(set(re.findall(r'^\| `(cmd\.bsd\.[a-z_.]+)` \|',bsd_text,re.M)))
     catalogue=(root/'Plans/UI_Command_Catalog.md').read_text();wiring=read(root,'Plans/Wiring_Matrix.production.json')['entries'];touch=read(root,'Plans/touch_closure.json')

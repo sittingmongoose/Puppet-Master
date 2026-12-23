@@ -26,6 +26,17 @@ FIXTURES = json.loads((ROOT / "Plans/ui_command_response_fixtures.json").read_te
 CASES = {row["case_id"]: row for row in FIXTURES["valid"]}
 
 
+def result_branches(ref):
+    path, pointer = ref.split("#", 1)
+    definition = OWNER.schema(path)
+    for part in pointer.strip("/").split("/"):
+        definition = definition[part]
+    if set(definition) != {"oneOf"}:
+        return [(path, pointer)]
+    return [tuple(branch["$ref"].removeprefix("https://puppetmaster.local/").split("#", 1))
+            for branch in definition["oneOf"]]
+
+
 class UICommandResponseTests(unittest.TestCase):
     def test_all_exact_fixture_cases(self):
         report = GATE.validate()
@@ -43,9 +54,9 @@ class UICommandResponseTests(unittest.TestCase):
         self.assertEqual(len(refs), 26)
         for command, ref in refs.items():
             with self.subTest(command=command):
-                path, pointer = ref.split("#", 1)
-                errors = OWNER.structural_failures(path, {}, "#" + pointer)
-                self.assertIn("'command_outcome_ref' is a required property", errors)
+                for path, pointer in result_branches(ref):
+                    errors = OWNER.structural_failures(path, {}, "#" + pointer)
+                    self.assertIn("'command_outcome_ref' is a required property", errors, pointer)
 
     def test_acceptance_acknowledgement_execution_are_pending(self):
         for state in ("accepted", "acknowledged", "executing"):

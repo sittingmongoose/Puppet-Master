@@ -11,7 +11,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import subprocess
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +24,16 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTER_PATH = ROOT / "Plans/runtime_integration_disposition.json"
 SCHEMA_PATH = ROOT / "Plans/runtime_integration_disposition.schema.json"
 CLOSED_AT = "2026-08-14T00:00:00Z"
+OWNER_FILES_COMMIT = "dc3a3003107149285484a74908c5e60540a099ab"
+LINES_ADDED_AFTER_THE_REGISTER = {
+    "Plans/00-plans-index.md": ((640, 641), (5356, 5497)),
+}
+HASH_OF_A_TEXT_THAT_WAS_NEVER_COMMITTED = {
+    "decision": "DL-2641",
+    "path": "Plans/FinalGUISpec.md",
+    "owner_file_sha256": "2dcca519db4e9b088c8648d7289fcb9e92858f7c37d9e83de04aef731ae1aa43",
+    "item_ids": {"SET-012", "SET-013", "MGR-001", "MGR-002", "MGR-003", "MGR-004", "MGR-005", "MGR-026"},
+}
 
 CANON_REPAIR_IDS = {
     "SET-012", "SET-013", "PROV-002", "PROV-007", "PROV-010", "PROV-011",
@@ -100,12 +112,53 @@ def read_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def file_sha256(relative_path: str) -> str:
-    path = ROOT / relative_path.split("#", 1)[0]
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+@lru_cache(maxsize=None)
+def dated_file_sha256(plain_path: str) -> str | None:
+    shown = subprocess.run(["git", "-C", str(ROOT), "show", f"{OWNER_FILES_COMMIT}:{plain_path}"],
+                           capture_output=True, check=False)
+    if shown.returncode:
+        return None
+    lines = shown.stdout.splitlines(keepends=True)
+    for first, last in reversed(LINES_ADDED_AFTER_THE_REGISTER.get(plain_path, ())):
+        del lines[first - 1:last]
+    return hashlib.sha256(b"".join(lines)).hexdigest()
 
 
-def anchor(path: str, identity: str, kind: str) -> dict[str, str]:
+def decision_text(decision: str) -> str:
+    log = (ROOT / "Plans/Decision_Log.md").read_text(encoding="utf-8")
+    _before, _heading, after = log.partition(f"\n### {decision} ")
+    return after.partition("\n### ")[0]
+
+
+def decided_as_uncheckable(item_id: str, value: dict[str, str]) -> bool:
+    known = HASH_OF_A_TEXT_THAT_WAS_NEVER_COMMITTED
+    return (item_id in known["item_ids"] and value["path"] == known["path"]
+            and value["owner_file_sha256"] == known["owner_file_sha256"]
+            and known["owner_file_sha256"] in decision_text(known["decision"]))
+
+
+def recorded_file_hashes(register: dict[str, Any]) -> dict[str, str]:
+    return {
+        value["path"]: value["owner_file_sha256"]
+        for item in register["items"]
+        for value in item.get("evidence", {}).get("exact_live_plan_anchors", [])
+        if "owner_file_sha256" in value
+    }
+
+
+class OwnerFileHashes:
+    def __init__(self, register: dict[str, Any]):
+        self.recorded = recorded_file_hashes(register)
+
+    def __call__(self, relative_path: str) -> str:
+        plain_path = relative_path.split("#", 1)[0]
+        known = self.recorded.get(plain_path) or dated_file_sha256(plain_path)
+        if known is None:
+            raise ValueError(f"{plain_path} is not in {OWNER_FILES_COMMIT}")
+        return known
+
+
+def anchor(path: str, identity: str, kind: str, file_sha256: OwnerFileHashes) -> dict[str, str]:
     plain_path = path.split("#", 1)[0]
     return {
         "path": plain_path,
@@ -115,7 +168,7 @@ def anchor(path: str, identity: str, kind: str) -> dict[str, str]:
     }
 
 
-def classify_legacy_anchor(path: str, identity: str) -> tuple[str, str]:
+def classify_legacy_anchor(path: str, identity: str, file_sha256: OwnerFileHashes) -> tuple[str, str]:
     plain_path = path.split("#", 1)[0]
     text = (ROOT / plain_path).read_text(encoding="utf-8")
     if f"plan_unit_id: {identity}" in text:
@@ -141,7 +194,7 @@ def status_for(item: dict[str, Any]) -> str:
     }[disposition]
 
 
-def transform_item(source: dict[str, Any]) -> dict[str, Any]:
+def transform_item(source: dict[str, Any], file_sha256: OwnerFileHashes) -> dict[str, Any]:
     item = {
         key: source[key]
         for key in (
@@ -174,20 +227,20 @@ def transform_item(source: dict[str, Any]) -> dict[str, Any]:
     exact_anchors: list[dict[str, str]] = []
     if item_id in AUDITED_OWNER_ANCHORS:
         path, identity, kind = AUDITED_OWNER_ANCHORS[item_id]
-        exact_anchors.append(anchor(path, identity, kind))
+        exact_anchors.append(anchor(path, identity, kind, file_sha256))
     else:
         for legacy in source.get("evidence", {}).get("exact_live_plan_anchors", []):
             path = legacy["path"]
-            identity, kind = classify_legacy_anchor(path, legacy["anchor_or_plan_unit_id"])
-            exact_anchors.append(anchor(path, identity, kind))
+            identity, kind = classify_legacy_anchor(path, legacy["anchor_or_plan_unit_id"], file_sha256)
+            exact_anchors.append(anchor(path, identity, kind, file_sha256))
 
     primary_path = owner["primary"].split("#", 1)[0]
     if not any(value["path"] == primary_path for value in exact_anchors):
         if primary_path.endswith(".json"):
-            exact_anchors.insert(0, anchor(primary_path, "$", "json_pointer"))
+            exact_anchors.insert(0, anchor(primary_path, "$", "json_pointer", file_sha256))
         else:
             digest = file_sha256(primary_path)
-            exact_anchors.insert(0, anchor(primary_path, f"sha256:{digest}", "accepted_owner_file_custody"))
+            exact_anchors.insert(0, anchor(primary_path, f"sha256:{digest}", "accepted_owner_file_custody", file_sha256))
 
     evidence = {
         "source_packet": list(source["evidence"]["source_packet"]),
@@ -237,7 +290,8 @@ def transform_item(source: dict[str, Any]) -> dict[str, Any]:
 
 
 def build(source: dict[str, Any]) -> dict[str, Any]:
-    items = [transform_item(item) for item in source["items"]]
+    file_sha256 = OwnerFileHashes(source)
+    items = [transform_item(item, file_sha256) for item in source["items"]]
     dispositions = Counter(item["disposition"] for item in items)
     canon_statuses = Counter(item["canon_closure"]["status"] for item in items)
     owner_acceptance = Counter(item["canon_closure"]["owner_acceptance_status"] for item in items)
@@ -345,8 +399,9 @@ def validate(register: dict[str, Any]) -> list[str]:
             if not path.is_file():
                 failures.append(f"{item['item_id']}:missing_anchor_path:{value['path']}")
                 continue
-            if hashlib.sha256(path.read_bytes()).hexdigest() != value["owner_file_sha256"]:
-                failures.append(f"{item['item_id']}:owner_file_hash_stale:{value['path']}")
+            if (dated_file_sha256(value["path"]) != value["owner_file_sha256"]
+                    and not decided_as_uncheckable(item["item_id"], value)):
+                failures.append(f"{item['item_id']}:owner_file_hash_not_of_its_commit:{value['path']}")
             text = path.read_text(encoding="utf-8")
             if value["anchor_kind"] == "plan_unit" and f"plan_unit_id: {value['anchor_or_plan_unit_id']}" not in text:
                 failures.append(f"{item['item_id']}:plan_unit_anchor_missing:{value['anchor_or_plan_unit_id']}")

@@ -20,6 +20,8 @@ def module(name, filename):
     return loaded
 
 
+from pm_ea_payload_selectors import selector_id
+
 GATE = module("github_project_gate", "pm-github-project-integration.py")
 
 
@@ -121,7 +123,7 @@ class GitHubProjectIntegrationTests(unittest.TestCase):
 
     def test_standard_gate_is_registered_and_passes(self):
         self.assertIn("validate-github-project-integration", STANDARD.COMMANDS)
-        self.assertEqual(STANDARD.cmd_validate_github_project_integration(argparse.Namespace(subcheck_timeout_seconds=20))["status"], "pass")
+        self.assertEqual(STANDARD.cmd_validate_github_project_integration(argparse.Namespace())["status"], "pass")
         self.assertEqual(STANDARD.cmd_validate_wiring_matrix(argparse.Namespace())["status"], "pass")
 
     def test_request_before_project_and_bound_after_commit(self):
@@ -285,7 +287,9 @@ class GitHubProjectIntegrationTests(unittest.TestCase):
         for row in GATE.load("Plans/event_family_registry.json")["families"]:
             payload, schema_id = readiness.event_family_payload_schema(row)
             self.assertIsInstance(payload, dict, row["event_type"])
-            self.assertEqual(schema_id, row["payload_schema_id"])
+            self.assertIsInstance(schema_id, str, row["event_type"])
+            scope = "application" if row["scope_policy"] == "application_only" else "project"
+            self.assertEqual(selector_id(row["event_type"], scope, payload, schema_id), row["payload_schema_id"])
         failures = readiness.event_family_registry_data_failures(
             GATE.load("Plans/event_family_registry.json"), GATE.load("Plans/event_family_registry.schema.json"),
             path_label="test:github-project-events", include_residuals=False)

@@ -38,6 +38,8 @@ if str(ROOT / "scripts") not in sys.path:
 from pm_pnc019_currentness import event_authority_denominator_status  # noqa: E402 - the denominator state comes from the installed edition
 
 from pm_coordination_guard_bridge import gate_code, gate_items
+from pm_registry_rows import registry_schema_errors
+from pm_tree_reads import UnchangedReads
 from pm_coordination_table_ledger_unprovable import LEDGER_RESOURCE_GAPS
 from pm_coordination_numbers import (
     SEALED_TIMESTAMP_PROFILE,
@@ -707,7 +709,7 @@ def _projection_timestamp_node(node: Any, local: bool) -> bool:
 
 def projection_timestamp_sites(root: Path = ROOT) -> list[tuple[str, str, str]]:
     """Every (document, owning schema pointer, field) whose property schema is a projection timestamp."""
-    projection = load(PROJECTION_PATH, root)
+    projection = referenced_json(root / PROJECTION_PATH)
     sites: list[tuple[str, str, str]] = []
 
     def walk(document: str, node: Any, pointer: str, local: bool) -> None:
@@ -728,7 +730,7 @@ def projection_timestamp_sites(root: Path = ROOT) -> list[tuple[str, str, str]]:
                        if isinstance(definition, dict) and type(definition.get("$ref")) is str
                        and definition["$ref"].startswith(APPLICATION_CONTRACTS_URI + "#/$defs/")})
     if external:
-        application = load(APPLICATION_CONTRACTS_PATH, root).get("$defs", {})
+        application = referenced_json(root / APPLICATION_CONTRACTS_PATH).get("$defs", {})
         for name in external:
             walk(APPLICATION_CONTRACTS_PATH, application.get(name), "#/$defs/" + name, False)
     return sites
@@ -807,6 +809,19 @@ def expected_registry_row(index: int, event_type: str, definition: str) -> dict[
     }
 
 
+def read_referenced_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def read_referenced_text(path: Path) -> tuple[str, set[str], set[str]]:
+    text = path.read_text(encoding="utf-8")
+    return text, heading_slugs(text), set(re.findall(r"^plan_unit_id: ([A-Z0-9]+-[0-9]+)\s*$", text, re.MULTILINE))
+
+
+referenced_json = UnchangedReads(read_referenced_json, keep=64)
+referenced_text = UnchangedReads(read_referenced_text, keep=64)
+
+
 def ref_resolves(ref: str, root: Path = ROOT) -> bool:
     """A source ref resolves: the file exists, and a JSON pointer, PlanUnit ID or anchor it names exists."""
     path, _, fragment = ref.partition("#")
@@ -817,16 +832,14 @@ def ref_resolves(ref: str, root: Path = ROOT) -> bool:
         return True
     if path.endswith(".json"):
         try:
-            resolve_pointer(json.loads(target.read_text(encoding="utf-8")), "#" + fragment)
+            resolve_pointer(referenced_json(target), "#" + fragment)
         except (KeyError, IndexError, ValueError, TypeError):
             return False
         return True
-    text = target.read_text(encoding="utf-8")
+    text, slugs, plan_units = referenced_text(target)
     if re.fullmatch(r"[A-Z0-9]+-[0-9]+", fragment):
-        return re.search(rf"^plan_unit_id: {re.escape(fragment)}\s*$", text, re.MULTILINE) is not None
-    if f'<a id="{fragment}"></a>' in text:
-        return True
-    return fragment.lower() in heading_slugs(text)
+        return fragment in plan_units
+    return f'<a id="{fragment}"></a>' in text or fragment.lower() in slugs
 
 
 def heading_slugs(text: str) -> set[str]:
@@ -980,7 +993,7 @@ def registry_preflight_failures(ledger: dict[str, Any] | None = None, registry: 
             continue
         candidate = copy.deepcopy(registry)
         candidate["families"].append(copy.deepcopy(row["registry_row"]))
-        schema_errors = [error.message for error in Draft202012Validator(schema).iter_errors(candidate)]
+        schema_errors = [error.message for error in registry_schema_errors(candidate, schema)]
         added = [failure for failure in readiness.event_family_registry_data_failures(
             candidate, schema, path_label="coordination-preflight", include_residuals=False)
             if canonical(failure) not in baseline and failure.get("error") != "event_family_registry_kernel_row_count_mismatch"]

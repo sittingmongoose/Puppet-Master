@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L14167-L14431
 
-Source SHA256: `d8c8a98779f6a9502d03157ff54860c004177e8b7ad9133386b93a896be22a17`
+Source SHA256: `e9bbb64d9b0b43d87c94ca18265a02aff7821122f3f1c8089c42c011b841d4ba`
 
 ---
 
@@ -22,7 +22,7 @@ DL-273, Jared 2026-11-01: shared Git/Jujutsu clone routes use the current Settin
 |---|---|---|---|---|
 | `cmd.source_control.repository.clone` | Clone Git Repository | `source_control_command_request` -> `source_control_command_result` | `handlers::source_control::repository_clone` | Product Onboarding first-project branch; Settings Source Control manager |
 | `cmd.jujutsu.git.clone` | Clone with Jujutsu | `command_request` -> `command_result` | `handlers::jujutsu::git_clone` | Product Onboarding first-project branch; Settings Source Control manager |
-| `cmd.restore.preview` | Preview Restore | `backup_restore_command_request` -> `backup_restore_command_result` | `handlers::backup_restore::preview_restore` | Product Onboarding restore branch; Settings Backup/Restore manager; Doctor recovery route |
+| `cmd.restore.preview` | Preview Restore | `backup_restore_command_request_v2` -> `backup_restore_command_result_v2` | `handlers::backup_restore::preview_restore` | Product Onboarding restore branch; Settings Backup/Restore manager; Doctor recovery route |
 | `cmd.server.connect` | Connect Server | `command_payload` -> `command_result` | `handlers::server::connect` | Product Onboarding discovered/known Server branch; Settings Server manager; Doctor connectivity route |
 | `cmd.server.bootstrap.start` | Start Server Bootstrap | `supplemental_command_payload` -> `supplemental_command_result` | `handlers::server::bootstrap_start` | Product Onboarding post-claim standalone/container branch; Settings Server manager |
 | `cmd.client.pair.start` | Start Client Pairing | `supplemental_command_payload` -> `supplemental_command_result` | `handlers::client_pairing::start` | Product Onboarding pairing methods; Settings paired-clients manager |

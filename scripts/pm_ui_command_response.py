@@ -52,7 +52,7 @@ def schema(path: str) -> dict[str, Any]:
 @lru_cache(maxsize=1)
 def registry():
     value = schema(RESPONSE_SCHEMA)
-    return contracts().offline_schema_registry().with_resource(value["$id"], Resource.from_contents(value))
+    return contracts().offline_schema_registry().with_resource(value["$id"], Resource.from_contents(value)).crawl()
 
 
 def owner_result_digest(value: dict[str, Any]) -> str:
@@ -62,12 +62,15 @@ def owner_result_digest(value: dict[str, Any]) -> str:
     return hashlib.sha256(owner.jcs_bytes(value)).hexdigest()
 
 
-def structural_failures(path: str, value: Any, pointer: str = "#") -> list[str]:
+@lru_cache(maxsize=None)
+def structural_validator(path: str, pointer: str):
     doc = schema(path)
     selected = doc if pointer == "#" else {"$ref": pointer}
-    validator = contracts().validator_for(doc, selected, registry())
-    validator = validator.evolve(format_checker=FormatChecker())
-    return [error.message for error in validator.iter_errors(value)]
+    return contracts().validator_for(doc, selected, registry()).evolve(format_checker=FormatChecker())
+
+
+def structural_failures(path: str, value: Any, pointer: str = "#") -> list[str]:
+    return [error.message for error in structural_validator(path, pointer).iter_errors(value)]
 
 
 def response_bundle_failures(bundle: dict[str, Any]) -> list[str]:

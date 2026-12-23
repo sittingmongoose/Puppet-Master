@@ -50,14 +50,8 @@ class TestingSessionEventTests(unittest.TestCase):
         upstream = [row for row in families if row["family_id"] in upstream_ids]
         self.assertEqual(len(upstream), 40)
         self.assertEqual({row["family_id"] for row in upstream}, upstream_ids)
-        encoded = json.dumps(sorted(upstream, key=lambda row: row["family_id"]), sort_keys=True, separators=(",", ":")).encode()
-        # Re-frozen 2026-11-05 (was b59cc61d..., last true at d86090abd9) after three landed registry
-        # changes: c0d688db9f (DL-188/D42 workspace.layout_changed 2.0.0; terminal.workgroup_moved
-        # source_refs), 634412b3ac (terminal.workgroup_moved source_refs) and 102a7e99e8 (CV-366 exact
-        # application selectors on eleven goal rows). No Testing Session row is among the 40.
-        # Re-frozen 2026-09-23 (was a3246c0e..., last true at 4fe66204bd) after six landed, recorded
-        # goal v3 adoptions: 3890d86c70, 5fc9747b6f, 1136661ddc, e686963ad5, a3c511657f, f6350caf27.
-        self.assertEqual(hashlib.sha256(encoded).hexdigest(), "d78354d22eef69af1ccfe7762ab49b347049f2fd764d7f07fcc29349f21aecac")
+        self.assertTrue(gate.preexisting_registry_unchanged(
+            gate.load("Plans/testing_session_event_admission.json"), {"families": families}))
         admitted_ids = {row["family_id"] for row in manifest["rows"] if row["admission_status"] == "admitted_static_contract"}
         coordination_rows = {row["family_id"]: row["registry_row"] for row in coordination["rows"]
                              if row["admission_status"] == "admitted_static_contract"}
@@ -150,7 +144,12 @@ class TestingSessionEventTests(unittest.TestCase):
             with self.subTest(event=family["event_type"]):
                 payload, schema_id = owner.event_family_payload_schema(family)
                 self.assertIsInstance(payload, dict)
-                self.assertEqual(schema_id, family["payload_schema_id"])
+                self.assertTrue(owner.event_family_active_schema_ids_match(family, schema_id))
+                for claimed in ("payload_schema_id", "payload_schema_ref"):
+                    if family.get(claimed) is not None:
+                        wrong = "pm.event_payload.other.v1" if claimed == "payload_schema_id" else dict(
+                            family[claimed], schema_id="pm.event_payload.other.v1")
+                        self.assertFalse(owner.event_family_active_schema_ids_match(dict(family, **{claimed: wrong}), schema_id))
         failures = owner.event_family_registry_data_failures(
             registry, gate.load("Plans/event_family_registry.schema.json"),
             path_label="test:session-events", include_residuals=False)

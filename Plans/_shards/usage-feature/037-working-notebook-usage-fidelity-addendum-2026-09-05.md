@@ -4,7 +4,7 @@ Source: `Plans/usage-feature.md`
 
 Source lines: L7111-L7255
 
-Source SHA256: `68665a3ce89576320a7b8f0bdfe867c41f60a89c1818ab662f8e06f5aa63ff41`
+Source SHA256: `a5acaa8dd6a5b01382d2ba11b0613cdba92a4334eb6fd634f220e61b769caba0`
 
 ---
 
@@ -142,7 +142,7 @@ acceptance_criteria:
   - External adapters retain actual billable-session and explicit session-close receipts without treating event presence or success as provider settlement.
   - Requested/effective strategy, coverage, turns, bytes or token estimates are not proof of savings or benchmark comparability.
   - Replay cannot duplicate usage, restore a billable session, dispatch a program, or expose AuthBrowserSession, page bodies, credentials or capture content.
-validation_surfaces: [Plans/browser_event_admission_fixtures.json, python3 scripts/pm-browser-event-admission.py, tests/test_pm_browser_event_admission.py, future native Browser operational attribution and provider usage integration fixtures]
+validation_surfaces: [Plans/browser_event_admission_fixtures.json, python3 scripts/pm-browser-event-admission.py, tests/test_pm_browser_event_admission.py, tests/test_pm_browser_event_prepared.py, tests/test_pm_browser_event_preservation.py, tests/test_pm_browser_event_row_pins.py, tests/test_pm_browser_event_owner_text.py, future native Browser operational attribution and provider usage integration fixtures]
 risk_class: browser_operational_attribution_or_synthetic_usage
 reasoning_tier: high
 context_scope: browser_usage_consumer

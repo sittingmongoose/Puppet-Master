@@ -18,6 +18,8 @@ from pm_emit_only_event_contract import (
     DENIAL, DISPOSITION, deny_admission, disposition_failures,
     input_shape_failures, invalid_input_report, preexisting_registry_unchanged,
 )
+from pm_registry_rows import registry_schema_errors
+from pm_schema_verdicts import SchemaVerdicts, content_validator
 
 ROOT = Path(__file__).resolve().parents[1]
 from pm_pnc019_currentness import event_authority_denominator_status  # noqa: E402 - the denominator state comes from the installed edition
@@ -95,15 +97,14 @@ def transition_key(request):
                   {"command_id": request["command_id"]})
 
 
+schema_verdicts = SchemaVerdicts(keep=4096)
+
+
 @lru_cache(maxsize=1)
 def payload_validator():
     doc = load(PAYLOAD)
     registry = response.registry().with_resource(doc["$id"], Resource.from_contents(doc)).crawl()
     return Draft202012Validator(doc, registry=registry, format_checker=FormatChecker())
-
-
-def payload_errors(value):
-    return list(payload_validator().iter_errors(value))
 
 
 def candidate_failures(event, producer, request, snapshot):
@@ -123,11 +124,10 @@ def candidate_failures(event, producer, request, snapshot):
         return ["event_type_shape"]
     if event_type not in EVENTS:
         return ["unknown_testing_event"]
-    if list(Draft202012Validator(load("Plans/event_record.schema.json"),
-                                format_checker=FormatChecker()).iter_errors(event)):
+    if not schema_verdicts.accepts(content_validator(load("Plans/event_record.schema.json")), event):
         errors.append("envelope_schema")
     payload = event.get("payload")
-    if payload_errors(payload):
+    if not schema_verdicts.accepts(payload_validator(), payload):
         return errors + ["payload_schema"]
     if response.structural_failures(REQUEST, request, "#/$defs/TestingSessionCommandRequest"):
         return errors + ["request_schema"]
@@ -211,7 +211,7 @@ def validate(*, payloads_only=False):
         failures.append("duplicate_central_event")
     if not preexisting_registry_unchanged(admission, registry):
         failures.append("preexisting_registry_rows_changed")
-    for error in Draft202012Validator(load("Plans/event_family_registry.schema.json")).iter_errors(registry):
+    for error in registry_schema_errors(registry, load("Plans/event_family_registry.schema.json")):
         failures.append("central_registry_schema:" + error.message)
     policies = {row["policy_id"]: row for row in load("Plans/storage_value_registry.json")["retention_policies"]}
     wiring = load("Plans/Wiring_Matrix.production.json")["entries"]

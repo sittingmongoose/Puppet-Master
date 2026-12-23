@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import bisect
 import copy
 import hashlib
 import importlib.util
@@ -13,6 +14,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+from pm_ea_postfix_corrections import DIRECTORY as CORRECTION_DIR, RegistryHashes, prior_states, with_row
+
 REGISTRY = "Plans/event_family_registry.json"
 DECISION_LOG = "Plans/Decision_Log.md"
 RECORD_DIR = "reports/event-authority-20260911/admission-records"
@@ -39,7 +44,9 @@ CODES = (
 
 _FROZEN: dict = {}
 _HISTORY: dict = {}
-_STATES: dict = {}
+_LINEAGES: dict = {}
+LINEAGES_KEPT = 6
+OWNER_CORRECTIONS = "scripts/pm_ea_reviewed_owner_corrections.json"
 _GIT: dict = {}
 _POST_AUGUST: dict = {}
 
@@ -59,6 +66,36 @@ def load_registry(root: Path = ROOT) -> dict:
     return json.loads((Path(root) / REGISTRY).read_text(encoding="utf-8"))
 
 
+class DecisionSections:
+    def __init__(self, reader):
+        self.reader = reader
+        self.documents = {}
+
+    def __call__(self, path, number, required=()):
+        if required or ":" in number or "\n" in number:
+            return self.reader(path, number, required)
+        raw, markers, headings = self.document(Path(path))
+        starts = markers.get(number.encode(), ())
+        if len(starts) != 1:
+            return self.reader(path, number, required)
+        body_start = raw.index(b"\n", starts[0]) + 1
+        following = bisect.bisect_left(headings, body_start)
+        return raw[starts[0]:headings[following] if following < len(headings) else len(raw)]
+
+    def document(self, path):
+        written = path.stat()
+        edition = (written.st_dev, written.st_ino, written.st_size, written.st_mtime_ns, written.st_ctime_ns)
+        known = self.documents.get(path)
+        if known is None or known[0] != edition:
+            raw = path.read_bytes()
+            markers = {}
+            for found in re.finditer(rb"(?=### ([^:\n]*):)", raw):
+                markers.setdefault(found.group(1), []).append(found.start())
+            headings = [found.start() for found in re.finditer(rb"(?m)^#{1,3} ", raw)]
+            known = self.documents[path] = (edition, (raw, markers, headings))
+        return known[1]
+
+
 def frozen_module(root: Path = ROOT):
     """The frozen seal check, loaded from ``root`` itself so its paths are that tree's (never edited)."""
     path = (Path(root) / FROZEN).resolve()
@@ -66,6 +103,7 @@ def frozen_module(root: Path = ROOT):
         spec = importlib.util.spec_from_file_location("pm_ea_admission_mode_frozen_%d" % len(_FROZEN), path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+        module.decision_section_bytes = DecisionSections(module.decision_section_bytes)
         _FROZEN[path] = module
     return _FROZEN[path]
 
@@ -74,7 +112,6 @@ def reset_caches() -> None:
     """Forget loaded frozen modules and git histories (a test that edits a tree between verdicts)."""
     _FROZEN.clear()
     _HISTORY.clear()
-    _STATES.clear()
     _GIT.clear()
     _POST_AUGUST.clear()
 
@@ -223,11 +260,38 @@ def _git_refusal(root: Path) -> dict | None:
     return {"route": "git", "git": known[0], "reason": known[1]}
 
 
-def _prefix(doc: dict, revision: str, count: int) -> bytes:
-    rebuilt = dict(doc)
-    rebuilt["families"] = doc["families"][:count]
-    rebuilt["registry_revision"] = revision
-    return rendered(rebuilt)
+class RegistryLineage:
+    def __init__(self, registry: dict, root: Path):
+        self.registry = registry
+        self.hashes = RegistryHashes()
+        self.states = revision_states(registry, root, self.hashes)
+
+    def prefix_sha256(self, doc: dict, pinned: dict) -> str:
+        return self.hashes.sha256(_prefix(doc, pinned["revision"], pinned["family_count"]))
+
+
+def registry_lineage(doc: dict, root: Path) -> RegistryLineage:
+    root = Path(root).resolve()
+    written = json.dumps(doc, ensure_ascii=False)
+    key = (hashlib.sha256(written.encode("utf-8")).hexdigest(),
+           tuple(_content_sha256(path) for path in lineage_inputs(root)))
+    if key not in _LINEAGES:
+        while len(_LINEAGES) >= LINEAGES_KEPT:
+            del _LINEAGES[next(iter(_LINEAGES))]
+        _LINEAGES[key] = RegistryLineage(json.loads(written), root)
+    return _LINEAGES[key]
+
+
+def lineage_inputs(root: Path) -> list[Path]:
+    return [root / OWNER_CORRECTIONS, *sorted((root / CORRECTION_DIR).glob("*.json")), *revision_record_paths(root)]
+
+
+def revision_record_paths(root: Path) -> list[Path]:
+    return [path for directory in sorted(root.glob(REVISION_DIR_GLOB)) for path in sorted(directory.glob("*.json"))]
+
+
+def _prefix(doc: dict, revision: str, count: int) -> dict:
+    return dict(doc, families=doc["families"][:count], registry_revision=revision)
 
 
 def _pins_match(side: dict, doc) -> bool:
@@ -292,7 +356,8 @@ def registry_history_problem(record: dict, registry: dict, index: int, root: Pat
         historical_row_sha = pin["predecessor_sha256"]
     # Rebuild witnesses: the registry being judged, then (when a caller judges another registry document, as the
     # lanes' synthetic witnesses do) this tree's own registry file, with the family's row at its own position.
-    witnesses = [(registry, index)]
+    judged = registry_lineage(registry, root)
+    witnesses = [(judged, judged.registry, index)]
     try:
         own = load_registry(root)
     except (OSError, ValueError):
@@ -301,24 +366,28 @@ def registry_history_problem(record: dict, registry: dict, index: int, root: Pat
         own_index = [i for i, f in enumerate(own["families"])
                      if isinstance(f, dict) and f.get("event_type") == record.get("event_type")]
         if len(own_index) == 1:
-            witnesses.append((own, own_index[0]))
+            kept = registry_lineage(own, root)
+            witnesses.append((kept, kept.registry, own_index[0]))
     # Registry states before later in-place row revisions (S5b), each proved by its revision record's own pins.
-    for doc, _ in list(witnesses):
-        for state in revision_states(doc, root):
+    for lineage, _, _ in list(witnesses):
+        for state in lineage.states:
             at = [i for i, f in enumerate(state["families"])
                   if isinstance(f, dict) and f.get("event_type") == record.get("event_type")]
             if len(at) == 1:
-                witnesses.append((state, at[0]))
+                witnesses.append((lineage, state, at[0]))
     rebuilt_before = rebuilt_after = None
-    for doc, at in witnesses:
+    for lineage, doc, at in witnesses:
         last = after["family_count"] - 1
         if last - appended < at <= last and after["family_count"] <= len(doc["families"]):
-            this_before = hashlib.sha256(_prefix(doc, before["revision"], before["family_count"])).hexdigest()
-            this_after = hashlib.sha256(_prefix(doc, after["revision"], after["family_count"])).hexdigest()
-            if this_before == before["sha256"] and this_after == after["sha256"]:
+            this_before = lineage.prefix_sha256(doc, before)
+            before_proved = this_before == before["sha256"]
+            if rebuilt_before is not None and not before_proved:
+                continue
+            this_after = lineage.prefix_sha256(doc, after)
+            if before_proved and this_after == after["sha256"]:
                 return None
             # Report the first witness, or the first that proves the before pin (it names the after pin's mismatch).
-            if rebuilt_before is None or (this_before == before["sha256"] != rebuilt_before):
+            if this_before != rebuilt_before:
                 rebuilt_before, rebuilt_after = this_before, this_after
     history = _git_history(root)
     if history is None:
@@ -639,19 +708,15 @@ def revision_records(event_type: str, root: Path = ROOT) -> list[str]:
     return found
 
 
-def _replaced(doc: dict, event_type: str, row: dict, revision: str) -> bytes | None:
+def _replaced(doc: dict, event_type: str, row: dict, revision: str) -> dict | None:
     """``doc`` at ``revision`` with the family's one row replaced by ``row``; None when the family is not there once."""
     at = [i for i, f in enumerate(doc["families"]) if isinstance(f, dict) and f.get("event_type") == event_type]
     if len(at) != 1:
         return None
-    rebuilt = dict(doc)
-    rebuilt["families"] = list(doc["families"])
-    rebuilt["families"][at[0]] = row
-    rebuilt["registry_revision"] = revision
-    return rendered(rebuilt)
+    return with_row(doc, at[0], row, revision)
 
 
-def revision_states(doc: dict, root: Path = ROOT) -> list[dict]:
+def revision_states(doc: dict, root: Path, hashes: RegistryHashes) -> list[dict]:
     """Registry states before each in-place row revision, newest first, rebuilt from ``doc`` without git.
 
     A revision record applies to a state only when that state's first N rows at the record's after revision render
@@ -663,33 +728,28 @@ def revision_states(doc: dict, root: Path = ROOT) -> list[dict]:
     root = Path(root).resolve()
     if not isinstance(doc, dict) or not isinstance(doc.get("families"), list):
         return []
-    key = (root, hashlib.sha256(rendered(doc)).hexdigest())
-    if key in _STATES:
-        return _STATES[key]
     pending = []
-    for directory in sorted(root.glob(REVISION_DIR_GLOB)):
-        for path in sorted(directory.glob("*.json")):
-            try:
-                rec = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                continue
-            if (isinstance(rec, dict) and isinstance(rec.get("registry_row"), dict) and isinstance(rec.get("before_row"), dict)
-                    and all(isinstance(rec.get(s), dict) and type(rec[s].get("family_count")) is int
-                            and isinstance(rec[s].get("revision"), str) and isinstance(rec[s].get("sha256"), str)
-                            for s in ("registry_before", "registry_after"))):
-                pending.append(rec)
-    from pm_ea_postfix_corrections import prior_states
-    states = prior_states(doc, root)
+    for path in revision_record_paths(root):
+        try:
+            rec = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if (isinstance(rec, dict) and isinstance(rec.get("registry_row"), dict) and isinstance(rec.get("before_row"), dict)
+                and all(isinstance(rec.get(s), dict) and type(rec[s].get("family_count")) is int
+                        and isinstance(rec[s].get("revision"), str) and isinstance(rec[s].get("sha256"), str)
+                        for s in ("registry_before", "registry_after"))):
+            pending.append(rec)
+    states = prior_states(doc, root, hashes)
     current = states[-1] if states else doc
     # The four FIX1 owner-role corrections follow S5b. Reconstruct that exact
     # prior registry first so earlier append proofs still work without Git.
     # Both complete registry hashes and every corrected row pair are pinned;
     # an unknown edit cannot disappear from a historical comparison.
     try:
-        corrections = json.loads((root / "scripts/pm_ea_reviewed_owner_corrections.json").read_text())
+        corrections = json.loads((root / OWNER_CORRECTIONS).read_text())
         after, before = corrections["registry_after"], corrections["registry_before"]
         if (len(current["families"]) >= after["family_count"]
-                and hashlib.sha256(_prefix(current, after["revision"], after["family_count"])).hexdigest() == after["sha256"]):
+                and hashes.sha256(_prefix(current, after["revision"], after["family_count"])) == after["sha256"]):
             earlier = copy.deepcopy(dict(current, families=current["families"][:after["family_count"]]))
             for event, pin in corrections["families"].items():
                 at = [i for i, row in enumerate(earlier["families"]) if row.get("event_type") == event]
@@ -700,7 +760,7 @@ def revision_states(doc: dict, root: Path = ROOT) -> list[dict]:
                 earlier["families"][at[0]] = copy.deepcopy(pin["predecessor_row"])
             earlier["registry_revision"] = before["revision"]
             if (len(earlier["families"]) != before["family_count"]
-                    or hashlib.sha256(rendered(earlier)).hexdigest() != before["sha256"]):
+                    or hashes.sha256(earlier) != before["sha256"]):
                 raise ValueError("owner correction registry predecessor not exact")
             states.append(earlier)
             current = earlier
@@ -711,43 +771,43 @@ def revision_states(doc: dict, root: Path = ROOT) -> list[dict]:
             after, before = rec["registry_after"], rec["registry_before"]
             if before["family_count"] != after["family_count"] or len(current["families"]) < after["family_count"]:
                 continue
-            if hashlib.sha256(_prefix(current, after["revision"], after["family_count"])).hexdigest() != after["sha256"]:
+            if hashes.sha256(_prefix(current, after["revision"], after["family_count"])) != after["sha256"]:
                 continue
             prefix = dict(current, families=current["families"][:after["family_count"]])
             earlier = _replaced(prefix, rec["registry_row"].get("event_type"), rec["before_row"], before["revision"])
-            if earlier is None or hashlib.sha256(earlier).hexdigest() != before["sha256"]:
+            if earlier is None or hashes.sha256(earlier) != before["sha256"]:
                 continue
-            current = json.loads(earlier.decode("utf-8"))
+            current = earlier
             states.append(current)
             pending.remove(rec)
             break
         else:
             break
-    _STATES[key] = states
     return states
 
 
 def revision_history_problem(record: dict, registry: dict, event_type: str, root: Path) -> tuple[str, dict] | None:
     """R10 and R11: (code, detail) when the record's pins are not this registry's own history of this revision."""
     before, after = record["registry_before"], record["registry_after"]
-    witnesses = [registry]
+    lineages = [registry_lineage(registry, root)]
     try:
         own = load_registry(root)
     except (OSError, ValueError):
         own = None
     if isinstance(own, dict) and own != registry and isinstance(own.get("families"), list):
-        witnesses.append(own)
-    witnesses += [state for doc in list(witnesses) for state in revision_states(doc, root)]
+        lineages.append(registry_lineage(own, root))
+    witnesses = [(lineage, lineage.registry) for lineage in lineages]
+    witnesses += [(lineage, state) for lineage in lineages for state in lineage.states]
     after_proved = False
-    for doc in witnesses:
+    for lineage, doc in witnesses:
         if len(doc.get("families", [])) < after["family_count"]:
             continue
         doc = dict(doc, families=doc["families"][:after["family_count"]])
         rebuilt_after = _replaced(doc, event_type, record["registry_row"], after["revision"])
         rebuilt_before = _replaced(doc, event_type, record["before_row"], before["revision"])
-        if rebuilt_after is None or rebuilt_before is None or hashlib.sha256(rebuilt_after).hexdigest() != after["sha256"]:
+        if rebuilt_after is None or rebuilt_before is None or lineage.hashes.sha256(rebuilt_after) != after["sha256"]:
             continue
-        if hashlib.sha256(rebuilt_before).hexdigest() == before["sha256"]:
+        if lineage.hashes.sha256(rebuilt_before) == before["sha256"]:
             return None
         after_proved = True
     history = _git_history(root)

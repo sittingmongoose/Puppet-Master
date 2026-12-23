@@ -54436,6 +54436,7 @@
         "await_request_id": "await-project",
         "request_id": "request-project",
         "operation_id": "operation-project",
+        "command_outcome_ref": "command-outcome:operation-project",
         "status": "answered",
         "receiver_scope": {
           "schema_id": "pm.workflow_scope.v2",
@@ -54482,6 +54483,7 @@
         "await_request_id": "await-project",
         "request_id": "other-request",
         "operation_id": "operation-project",
+        "command_outcome_ref": "command-outcome:operation-project",
         "status": "answered",
         "receiver_scope": {
           "schema_id": "pm.workflow_scope.v2",
@@ -54528,6 +54530,7 @@
         "await_request_id": "await-project",
         "request_id": "request-project",
         "operation_id": "operation-project",
+        "command_outcome_ref": "command-outcome:operation-project",
         "status": "answered",
         "receiver_scope": {
           "schema_id": "pm.workflow_scope.v2",
@@ -54574,6 +54577,7 @@
         "await_request_id": "await-project",
         "request_id": "request-project",
         "operation_id": "operation-project",
+        "command_outcome_ref": "command-outcome:operation-project",
         "status": "answered",
         "receiver_scope": {
           "schema_id": "pm.workflow_scope.v2",
@@ -54797,6 +54801,7 @@
         "await_request_id": "await-application",
         "request_id": "request-application",
         "operation_id": "operation-application",
+        "command_outcome_ref": "command-outcome:operation-application",
         "status": "answered",
         "receiver_scope": {
           "schema_id": "pm.workflow_scope.v2",
@@ -54843,6 +54848,7 @@
         "await_request_id": "await-application",
         "request_id": "other-request",
         "operation_id": "operation-application",
+        "command_outcome_ref": "command-outcome:operation-application",
         "status": "answered",
         "receiver_scope": {
           "schema_id": "pm.workflow_scope.v2",
@@ -54889,6 +54895,7 @@
         "await_request_id": "await-application",
         "request_id": "request-application",
         "operation_id": "operation-application",
+        "command_outcome_ref": "command-outcome:operation-application",
         "status": "answered",
         "receiver_scope": {
           "schema_id": "pm.workflow_scope.v2",
@@ -54935,6 +54942,7 @@
         "await_request_id": "await-application",
         "request_id": "request-application",
         "operation_id": "operation-application",
+        "command_outcome_ref": "command-outcome:operation-application",
         "status": "answered",
         "receiver_scope": {
           "schema_id": "pm.workflow_scope.v2",
@@ -57061,6 +57069,7 @@
         "await_request_id": "await-project",
         "request_id": "request-project",
         "operation_id": "operation-project",
+        "command_outcome_ref": "command-outcome:operation-project",
         "status": "answered",
         "receiver_scope": {
           "schema_id": "pm.workflow_scope.v2",
@@ -57162,6 +57171,7 @@
         "await_request_id": "await-application",
         "request_id": "request-application",
         "operation_id": "operation-application",
+        "command_outcome_ref": "command-outcome:operation-application",
         "status": "answered",
         "receiver_scope": {
           "schema_id": "pm.workflow_scope.v2",

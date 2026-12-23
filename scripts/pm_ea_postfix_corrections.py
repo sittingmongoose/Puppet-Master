@@ -37,6 +37,44 @@ def rendered(value):
     return (json.dumps(value, indent=2, ensure_ascii=False)+'\n').encode()
 
 
+class RegistryHashes:
+    def __init__(self):
+        self._rows = {}
+        self._known = {}
+
+    @staticmethod
+    def _indented(value, prefix):
+        return json.dumps(value, indent=2, ensure_ascii=False).replace('\n', '\n'+prefix)
+
+    def _row(self, row):
+        known = self._rows.get(id(row))
+        if known is None:
+            known = self._rows[id(row)] = row, self._indented(row, '    ').encode()
+        return known[1]
+
+    def sha256(self, doc):
+        rows = doc['families']
+        if not rows:
+            return sha(rendered(doc))
+        members = [(key, None if key == 'families' else self._indented(value, '  ')) for key, value in doc.items()]
+        identity = tuple(members), tuple(map(id, rows))
+        if identity not in self._known:
+            written = [('  '+json.dumps(key, ensure_ascii=False)+': ').encode()
+                       + (b'[\n    '+b',\n    '.join(map(self._row, rows))+b'\n  ]' if text is None else text.encode())
+                       for key, text in members]
+            self._known[identity] = sha(b'{\n'+b',\n'.join(written)+b'\n}\n')
+        return self._known[identity]
+
+    def pin(self, doc):
+        return dict(revision=doc['registry_revision'], sha256=self.sha256(doc), family_count=len(doc['families']))
+
+
+def with_row(doc, index, row, revision):
+    families = list(doc['families'])
+    families[index] = row
+    return dict(doc, families=families, registry_revision=revision)
+
+
 GIT_REFUSAL_MARKS = ('detected dubious ownership', 'safe.directory')
 GIT_MISSING_MARKS = ('invalid object name', 'bad revision', 'unknown revision', 'not a valid object name',
                      'does not exist in', 'exists on disk, but not in')
@@ -270,12 +308,13 @@ def problem(record, root):
     return None
 
 
-def prior_states(doc, root):
+def prior_states(doc, root, hashes=None):
     """Rebuild exact complete predecessor bytes with one hash per state.
 
     A larger later registry may use an exact, hash-matching prefix as its first
     witness. No row or revision is inferred without the complete pinned hash.
     """
+    hashes = hashes or RegistryHashes()
     pending = {}
     for path in sorted((Path(root)/DIRECTORY).glob('*.json')):
         try:
@@ -294,9 +333,8 @@ def prior_states(doc, root):
         except (OSError,ValueError,KeyError,TypeError):
             continue
     states, current = [], doc
-    raw = rendered(current)
     while pending:
-        matches = pending.get(sha(raw),[])
+        matches = pending.get(hashes.sha256(current),[])
         if not matches and not states:
             # Later admissions can append rows after this correction sequence.
             # Exact prefix comparison is the same proof used by S5b states.
@@ -309,23 +347,19 @@ def prior_states(doc, root):
                     after=rec['registry_after'];count=after['family_count']
                     if count>len(current['families']):continue
                     prefix=dict(current,families=current['families'][:count],registry_revision=after['revision'])
-                    candidate=rendered(prefix)
-                    if pin(candidate)==after:candidates.append((rec,prefix,candidate))
+                    if hashes.pin(prefix)==after:candidates.append((rec,prefix))
             if len(candidates)!=1:break
-            rec,current,raw=candidates[0]
+            rec,current=candidates[0]
         elif len(matches)==1:
             rec=matches[0]
         else:
             break
-        if pin(raw)!=rec['registry_after']:break
-        earlier=copy.deepcopy(current)
-        at=[i for i,row in enumerate(earlier['families']) if row['event_type']==rec['event_type']]
-        if len(at)!=1 or earlier['families'][at[0]]!=rec['registry_row']:break
-        earlier['families'][at[0]]=rec['before_row']
-        earlier['registry_revision']=rec['registry_before']['revision']
-        before_raw=rendered(earlier)
-        if pin(before_raw)!=rec['registry_before']:break
+        if hashes.pin(current)!=rec['registry_after']:break
+        at=[i for i,row in enumerate(current['families']) if row['event_type']==rec['event_type']]
+        if len(at)!=1 or current['families'][at[0]]!=rec['registry_row']:break
+        earlier=with_row(current,at[0],rec['before_row'],rec['registry_before']['revision'])
+        if hashes.pin(earlier)!=rec['registry_before']:break
         states.append(earlier)
         del pending[rec['registry_after']['sha256']]
-        current,raw=earlier,before_raw
+        current=earlier
     return states

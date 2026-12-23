@@ -17,6 +17,8 @@ from pm_emit_only_event_contract import (
     DENIAL, DISPOSITION, deny_admission, disposition_failures,
     input_shape_failures, invalid_input_report, preexisting_registry_unchanged,
 )
+from pm_registry_rows import registry_schema_errors
+from pm_schema_verdicts import SchemaVerdicts, content_validator
 
 ROOT = Path(__file__).resolve().parents[1]
 from pm_pnc019_currentness import event_authority_denominator_status  # noqa: E402 - the denominator state comes from the installed edition
@@ -72,6 +74,9 @@ def fixture_cases():
         yield {**bundle, "case_id": EVENTS[event_type][0], "event": event, "producer": EVENTS[event_type][2]}
 
 
+schema_verdicts = SchemaVerdicts(keep=4096)
+
+
 @lru_cache(maxsize=1)
 def payload_validator():
     doc = load(PAYLOAD)
@@ -91,9 +96,9 @@ def candidate_failures(case):
     if event["event_type"] not in EVENTS:
         return ["unknown_event"]
     event_type = event["event_type"]
-    if list(Draft202012Validator(load("Plans/event_record.schema.json"), format_checker=FormatChecker()).iter_errors(event)):
+    if not schema_verdicts.accepts(content_validator(load("Plans/event_record.schema.json")), event):
         return ["event_schema"]
-    if list(payload_validator().iter_errors(event["payload"])):
+    if not schema_verdicts.accepts(payload_validator(), event["payload"]):
         return ["payload_schema"]
     errors = forge.intake_failures(request, snapshot)
     if event_type == "project.github_repo_bound":
@@ -167,7 +172,7 @@ def validate():
     if admission.get("schema_id") != "pm.github_project_event_admission.v2":
         failures.append("manifest_schema_id")
     failures.extend(disposition_failures(admission, central, EVENTS))
-    if list(Draft202012Validator(load("Plans/event_family_registry.schema.json")).iter_errors(central)):
+    if list(registry_schema_errors(central, load("Plans/event_family_registry.schema.json"))):
         failures.append("registry_schema")
     if not preexisting_registry_unchanged(admission, central):
         failures.append("preexisting_registry_changed")
