@@ -1,9 +1,12 @@
 """Regression checks for the DT checkpoint length mutation."""
 
+import contextlib
 import copy
 import importlib.util
+import io
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -23,6 +26,34 @@ DEFINITION = "approval_requested_checkpoint"
 
 def anchor_schema(schema):
     return schema["properties"]["index_read_token"]["properties"]["generation_anchor_sha256"]
+
+
+class SharedChecksOfTheWholeRunTests(unittest.TestCase):
+    def test_the_last_share_and_the_whole_run_do_the_shared_checks_once(self):
+        for share, times in (((), 1), ((1, 3), 0), ((3, 3), 1)):
+            with self.subTest(share=share), mock.patch.object(standing.dt, "share_of", return_value=[]), \
+                 mock.patch.object(standing.dt, "shared_checks") as shared, contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(standing.dt.main(*share), 0)
+                self.assertEqual(shared.call_count, times)
+
+
+class SourceConstraintsOfTheLaneValidatorTests(unittest.TestCase):
+    def test_a_changed_constraints_file_changes_the_kept_validator(self):
+        dt = standing.dt
+        declaration = json.loads(dt.CHECKPOINT_CONSTRAINTS.read_text(encoding="utf-8"))
+        schema = {"properties": {"index_read_token": declaration["canonical_durable_selector_schema"]}}
+
+        def constraint():
+            return dt.lane_validator(schema).schema["properties"]["index_read_token"]
+
+        with tempfile.TemporaryDirectory() as folder:
+            constraints = Path(folder) / "constraints.json"
+            with mock.patch.object(dt, "CHECKPOINT_CONSTRAINTS", constraints):
+                for strict in (declaration["source_constraint_schema"], {"const": "changed"}):
+                    constraints.write_text(json.dumps(dict(declaration, source_constraint_schema=strict)), encoding="utf-8")
+                    self.assertEqual(constraint(), strict)
+                    self.assertIs(dt.lane_validator(schema), dt.lane_validator(copy.deepcopy(schema)))
+        self.assertEqual(constraint(), declaration["source_constraint_schema"])
 
 
 class DateTimeStandingChecksTests(unittest.TestCase):

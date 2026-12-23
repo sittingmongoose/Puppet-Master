@@ -14,6 +14,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from pm_mutation_tree import BROKEN_COPY, CAUGHT, own_folder, verdict
+
 ROOT = Path(__file__).resolve().parents[1]
 O = 'scripts/pm_w3c_event_oracles.py'
 
@@ -112,10 +114,11 @@ def main():
     parser.add_argument('--only', action='append')
     parser.add_argument('--json', type=Path)
     args = parser.parse_args()
-    work = args.scratch / 'w3c-mutation-tree'
-    if work.exists():
-        shutil.rmtree(work)
-    work.mkdir(parents=True)
+    with own_folder(args.scratch, 'w3c-mutation-tree') as work:
+        return prove(args, work)
+
+
+def prove(args, work):
     shutil.copytree(ROOT / 'scripts', work / 'scripts')
     # The Corpus registry refuses symlinked paths: copy Plans without its derived trees (shards, index, audits, migration, evidence).
     shutil.copytree(ROOT / 'Plans', work / 'Plans', ignore=shutil.ignore_patterns('_shards', '.plan_index', '.audits', '.plan_migration', '.evidence'))
@@ -151,19 +154,20 @@ def main():
             target.write_text(text.replace(old, new))
             code, tail = run(cmd, work)
             target.write_text(text)
-            entry.update(mutated_exit=code, mutated=summary(tail),
-                         result='KILLED' if code != 0 and baselines[key][0] == 0 else 'SURVIVED')
-            bad = bad or entry['result'] != 'KILLED'
+            refused = summary(tail)
+            entry.update(mutated_exit=code, mutated=refused,
+                         result=verdict(baselines[key][0], code, refused if refused.get('status') == 'fail' else None))
+            bad = bad or entry['result'] != CAUGHT
         results.append(entry)
         print(mid, guard, entry['result'], json.dumps(entry.get('mutated', {}))[:160], file=sys.stderr, flush=True)
     restored = all([(work / 'scripts' / p.name).read_bytes() == p.read_bytes() for p in (ROOT / 'scripts').glob('pm_w3c*.py')])
-    report = {'status': 'pass' if not bad and restored else 'fail', 'killed': sum(r['result'] == 'KILLED' for r in results),
+    report = {'status': 'pass' if not bad and restored else 'fail', 'killed': sum(r['result'] == CAUGHT for r in results),
+              'broken_copies': sum(r['result'] == BROKEN_COPY for r in results),
               'total': len(results), 'scratch_restored_identical': restored, 'mutations': results}
     text = json.dumps(report, indent=1)
     if args.json:
         args.json.write_text(text + '\n')
     print(json.dumps({k: report[k] for k in ('status', 'killed', 'total', 'scratch_restored_identical')}))
-    shutil.rmtree(work)
     return 0 if report['status'] == 'pass' else 1
 
 

@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
+from pm_tree_reads import UnchangedReads
 from pm_ea_postfix_corrections import DIRECTORY as CORRECTION_DIR, RegistryHashes, prior_states, with_row
 
 REGISTRY = "Plans/event_family_registry.json"
@@ -69,7 +70,7 @@ def load_registry(root: Path = ROOT) -> dict:
 class DecisionSections:
     def __init__(self, reader):
         self.reader = reader
-        self.documents = {}
+        self.document = UnchangedReads(self.read, keep=8)
 
     def __call__(self, path, number, required=()):
         if required or ":" in number or "\n" in number:
@@ -82,18 +83,13 @@ class DecisionSections:
         following = bisect.bisect_left(headings, body_start)
         return raw[starts[0]:headings[following] if following < len(headings) else len(raw)]
 
-    def document(self, path):
-        written = path.stat()
-        edition = (written.st_dev, written.st_ino, written.st_size, written.st_mtime_ns, written.st_ctime_ns)
-        known = self.documents.get(path)
-        if known is None or known[0] != edition:
-            raw = path.read_bytes()
-            markers = {}
-            for found in re.finditer(rb"(?=### ([^:\n]*):)", raw):
-                markers.setdefault(found.group(1), []).append(found.start())
-            headings = [found.start() for found in re.finditer(rb"(?m)^#{1,3} ", raw)]
-            known = self.documents[path] = (edition, (raw, markers, headings))
-        return known[1]
+    @staticmethod
+    def read(path):
+        raw = path.read_bytes()
+        markers = {}
+        for found in re.finditer(rb"(?=### ([^:\n]*):)", raw):
+            markers.setdefault(found.group(1), []).append(found.start())
+        return raw, markers, [found.start() for found in re.finditer(rb"(?m)^#{1,3} ", raw)]
 
 
 def frozen_module(root: Path = ROOT):
@@ -274,7 +270,7 @@ def registry_lineage(doc: dict, root: Path) -> RegistryLineage:
     root = Path(root).resolve()
     written = json.dumps(doc, ensure_ascii=False)
     key = (hashlib.sha256(written.encode("utf-8")).hexdigest(),
-           tuple(_content_sha256(path) for path in lineage_inputs(root)))
+           tuple((path.relative_to(root).as_posix(), _content_sha256(path)) for path in lineage_inputs(root)))
     if key not in _LINEAGES:
         while len(_LINEAGES) >= LINEAGES_KEPT:
             del _LINEAGES[next(iter(_LINEAGES))]

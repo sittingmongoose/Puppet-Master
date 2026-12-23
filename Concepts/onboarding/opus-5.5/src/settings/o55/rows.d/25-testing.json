@@ -202,7 +202,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "Finds values used in the wrong way before the program runs."
   },
   "planning.testing.cap-lint": {
    "label": "Fault finder in code",
@@ -214,7 +215,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "Finds common mistakes in the code, such as a save nobody waits for. Matters of taste stay out."
   },
   "planning.testing.cap-format": {
    "label": "One layout for code",
@@ -226,7 +228,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "Keeps the layout of changed files the same everywhere. Files no work touches stay as they are."
   },
   "planning.testing.cap-import-borders": {
    "label": "Borders between parts",
@@ -238,7 +241,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "Keeps each part of the project behind its own front door, and refuses circles."
   },
   "planning.testing.cap-locked-packages": {
    "label": "Exact package versions",
@@ -250,7 +254,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "Installs the same packages and the same compiler version every time."
   },
   "planning.testing.cap-fast-full-run": {
    "label": "Fast run and full run",
@@ -262,7 +267,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "A short check while work goes on, and a complete one in a clean copy before it counts as done."
   },
   "planning.testing.cap-check-setup": {
    "label": "Set up the checks first",
@@ -274,7 +280,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "Adds the basic checks with the first piece of work, before any feature."
   },
   "planning.testing.cap-structured-edits": {
    "label": "Rename by meaning",
@@ -286,7 +293,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "Changes a name everywhere it is used, and leaves the same word elsewhere alone."
   },
   "planning.testing.cap-version-compare": {
    "label": "Compare old and new results",
@@ -298,7 +306,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "Gives both versions the same inputs when code is replaced and its results must stay the same."
   },
   "planning.testing.cap-wrong-versions": {
    "label": "Test the tests",
@@ -310,7 +319,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "Breaks a risky rule on purpose to see whether a test notices."
   },
   "planning.testing.cap-solver": {
    "label": "Search for a counterexample",
@@ -322,7 +332,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "A solver looks for values that break a price, a limit or a permission."
   },
   "planning.testing.cap-machine-proof": {
    "label": "Proof checked by a computer",
@@ -334,7 +345,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "Takes hours to days. The plan shows the time before it starts."
   },
   "planning.testing.cap-runtime-rules": {
    "label": "Rules checked while the app runs",
@@ -346,7 +358,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "The finished app refuses a forbidden change and keeps the saved data as it was."
   },
   "planning.testing.cap-action-trace": {
    "label": "Follow one action through the app",
@@ -358,7 +371,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "Gives every log line of one action the same number, so a failure can be followed. Logs stay on your own systems."
   },
   "planning.testing.cap-step-release": {
    "label": "Release in steps",
@@ -370,7 +384,8 @@
    "when": {
     "id": "planning.testing.capability-policy",
     "not": "Off"
-   }
+   },
+   "help": "New behavior goes to a small group first, and goes back if that group has trouble."
   },
   "planning.testing.cap-online-research": {
    "label": "Look up testing tools online",

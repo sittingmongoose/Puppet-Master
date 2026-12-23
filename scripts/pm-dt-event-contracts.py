@@ -29,6 +29,7 @@ import pm_event_numbers
 from pm_event_datetime import EVENT_RECORD, STORAGE_UTC_Z, date_time, format_checker
 from pm_checker_parts import part_from_command_line, share_of
 from pm_schema_verdicts import OncePerContent, VerdictOncePerContent
+from pm_tree_reads import UnchangedReads
 from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT202012
@@ -221,6 +222,10 @@ DTValidator = validators.extend(
 
 
 
+CHECKPOINT_CONSTRAINTS = Path(__file__).resolve().parents[1] / 'Plans/dt_checkpoint_source_constraints.json'
+checkpoint_constraints = UnchangedReads(Path.read_text, keep=1)
+
+
 def checkpoint_source_constraints(schema):
     """Compose the existing private lexical profile with the canonical SP-278 selector.
 
@@ -228,7 +233,11 @@ def checkpoint_source_constraints(schema):
     additional source-boundary check preserves all pre-integration constraints;
     it does not redact, rename, normalize or rewrite a selector value.
     """
-    declaration = json.loads((Path(__file__).resolve().parents[1] / 'Plans/dt_checkpoint_source_constraints.json').read_text())
+    return with_source_constraints(schema, checkpoint_constraints(CHECKPOINT_CONSTRAINTS))
+
+
+def with_source_constraints(schema, written_declaration):
+    declaration = json.loads(written_declaration)
     canonical = declaration['canonical_durable_selector_schema']
     strict = declaration['source_constraint_schema']
     def compose(node):
@@ -245,12 +254,16 @@ def checkpoint_source_constraints(schema):
     return compose(schema)
 
 
-def build_lane_validator(schema):
+def build_lane_validator(inputs):
     """The lane validator: owner schema, shared integer slots and the registered CV-1101 predicate."""
-    return DTValidator(checkpoint_source_constraints(schema), format_checker=DATE_TIME_FORMAT)
+    return DTValidator(with_source_constraints(*inputs), format_checker=DATE_TIME_FORMAT)
 
 
-lane_validator = OncePerContent(build_lane_validator, keep=256)
+kept_lane_validator = OncePerContent(build_lane_validator, keep=256)
+
+
+def lane_validator(schema):
+    return kept_lane_validator([schema, checkpoint_constraints(CHECKPOINT_CONSTRAINTS)])
 
 
 STORAGE_TIME_FIELDS = ('observed_at_utc', 'persisted_at_utc')

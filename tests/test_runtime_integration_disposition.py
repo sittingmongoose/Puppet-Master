@@ -108,12 +108,20 @@ class RuntimeIntegrationDispositionTest(unittest.TestCase):
             rows["ONB-018"]["evidence"]["exact_live_plan_anchors"].append(
                 next(anchor for anchor in rows["MGR-003"]["evidence"]["exact_live_plan_anchors"] if anchor["path"] == known["path"]))
 
+        def give_an_excepted_item_the_hash_at_another_document(rows):
+            rows["MGR-003"]["evidence"]["exact_live_plan_anchors"].append(dict(
+                rows["ONB-018"]["evidence"]["exact_live_plan_anchors"][0], owner_file_sha256=known["owner_file_sha256"]))
+
+        self.assertIn("MGR-003", known["item_ids"])
+        self.assertEqual(self.new_failures(lambda rows: None), set())
         refused = ":owner_file_hash_not_of_its_commit:"
         for name, change, failure in (
             ("another wrong hash", set_hash("MGR-003", known["path"], "0" * 64), "MGR-003" + refused + known["path"]),
             ("another document", set_hash("ONB-018", "Plans/newtools.md", known["owner_file_sha256"]),
              "ONB-018" + refused + "Plans/newtools.md"),
             ("another item", move_to_another_item, "ONB-018" + refused + known["path"]),
+            ("excepted item at another document", give_an_excepted_item_the_hash_at_another_document,
+             "MGR-003" + refused + "Plans/newtools.md"),
         ):
             with self.subTest(name):
                 self.assertEqual(self.new_failures(change), {failure})

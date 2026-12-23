@@ -5,10 +5,10 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, NamedTuple
+from typing import Any, Callable, Iterable, NamedTuple
 
 MAIN_BLOCK = re.compile(r"^if __name__ == ['\"]__main__['\"]:", re.MULTILINE)
-NAME_PATTERNS = ("*mutation*.py", "*proof*.py")
+NAME_PATTERNS = ("*mutation*.py", "*proof*.py", "*guard-tables*.py", "*schema-check*.py")
 
 
 class ProofError(Exception):
@@ -77,6 +77,11 @@ def certification_mutations(scratch: Path) -> Tally:
     return Tally(report["killed"], len(report["mutations"]) - len(report["expected_invalid_diagnostics"]))
 
 
+def schema_mutations(scratch: Path) -> Tally:
+    report = report_in(scratch, "schema-mutations.json")
+    return Tally(report["killed"], len(report["mutations"]))
+
+
 def certification_isolation(scratch: Path) -> Tally:
     tables = report_in(scratch, "guard-summary.json")["tables"]
     proved = sum(len(table["proved"]) for table in tables)
@@ -129,6 +134,9 @@ PROOFS = (
           certification_mutations, at_least=107, memory_mb=800),
     Proof("pnc019-guards", "scripts/pm-pnc019-s4o3-proof.py", (("isolation", "--out", "{scratch}"),),
           certification_isolation, at_least=109, memory_mb=2800),
+    Proof("pnc019-schema", "scripts/pm-pnc019-s4o3-schema-check.py",
+          (("--out", "{scratch}"), ("--out", "{scratch}", "--action", "mutations")),
+          schema_mutations, at_least=492, memory_mb=400),
     Proof("orchestrator-guards", "scripts/pm-orchestrator-guard-proof.py",
           (("check",), ("run", "--out", "{scratch}")), orchestrator_suites, at_least=132, memory_mb=2800),
     Proof("duplicate-proof-keys", "scripts/pm_goal_dg5_proofs_dupkeys_selftest.py",
@@ -146,12 +154,40 @@ NOT_A_PROOF = {
 }
 
 
+NO_ROW_YET = (
+    "scripts/pm-card2-guard-tables.py",
+    "scripts/pm-collab-guard-tables.py",
+    "scripts/pm-dch-guard-tables.py",
+    "scripts/pm-dcw-guard-tables.py",
+    "scripts/pm-dg6a-guard-tables.py",
+    "scripts/pm-dg6b-guard-tables.py",
+    "scripts/pm-ds-guard-tables.py",
+    "scripts/pm-ds15-guard-tables.py",
+    "scripts/pm-dt-guard-tables.py",
+    "scripts/pm-executor-guard-tables.py",
+    "scripts/pm-filemanager-guard-tables.py",
+    "scripts/pm-filesafe-guard-tables.py",
+    "scripts/pm-goal-gc-guard-tables.py",
+    "scripts/pm-grr-guard-tables.py",
+    "scripts/pm-memory-guard-tables.py",
+    "scripts/pm-runtime-artifact-guard-tables.py",
+    "scripts/pm-s2-guard-tables.py",
+    "scripts/pm-small-owner-guard-tables.py",
+    "scripts/pm-w3a-guard-tables.py",
+    "scripts/pm-w3b-guard-tables.py",
+    "scripts/pm-w3c-guard-tables.py",
+    "scripts/pm-w3f-guard-tables.py",
+    "scripts/pm-w3g-guard-tables.py",
+    "scripts/pm-w3h-guard-tables.py",
+)
+
+
 def runs_by_itself(path: Path) -> bool:
     return MAIN_BLOCK.search(path.read_text(encoding="utf-8")) is not None
 
 
-def unlisted_scripts(root: Path, proofs: tuple[Proof, ...], not_a_proof: dict[str, str]) -> list[str]:
-    known = {proof.script for proof in proofs} | set(not_a_proof)
+def unlisted_scripts(root: Path, proofs: tuple[Proof, ...], accounted_for: Iterable[str]) -> list[str]:
+    known = {proof.script for proof in proofs} | set(accounted_for)
     found = {path for pattern in NAME_PATTERNS for path in (root / "scripts").glob(pattern)}
     return sorted(
         relative for path in found

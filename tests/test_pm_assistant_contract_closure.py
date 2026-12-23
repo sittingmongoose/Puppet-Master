@@ -749,6 +749,27 @@ class LiveEquivalentPayloadClosureTests(unittest.TestCase):
             self.assertNotIn(candidate, family_ids)
 
 
+class BrowserEventsOfTheAssistantCheckTests(unittest.TestCase):
+    CODE = "browser_registry_member_without_admission"
+
+    def reported(self, families):
+        read = checker.read
+        with mock.patch.object(checker, "read", side_effect=lambda root, path: (
+                {"families": families} if path == "Plans/event_family_registry.json" else read(root, path))), \
+             mock.patch.object(checker, "inspect_browser_admission", return_value={"status": "pass"}), \
+             mock.patch.object(checker, "whole_wiring_inventory",
+                               return_value={"errors": [], "reference_source_hashes": {}}):
+            return [error for error in checker.check(ROOT)["errors"] if error["code"] == self.CODE]
+
+    def test_a_registered_browser_event_without_admission_is_reported(self) -> None:
+        event = "browser.invented.happened"
+        self.assertEqual(self.reported([{"event_type": event}]),
+                         [{"code": self.CODE, "subject": "Browser events", "detail": [event]}])
+
+    def test_a_registry_without_such_an_event_is_not_reported(self) -> None:
+        self.assertEqual(self.reported([{"event_type": "crew.invented.happened"}]), [])
+
+
 class TruthBoundaryTests(unittest.TestCase):
     """ACC-TRUTH-01: future declarations stay future; gates stay closed."""
 
