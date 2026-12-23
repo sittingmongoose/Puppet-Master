@@ -1697,7 +1697,7 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
 
     def test_pm_instruction_visible_edition_and_page_seals(self):
         repo = Path(__file__).resolve().parents[1]
-        edition = "2026-12-12.1"
+        edition = "2026-12-23.1"
         for path in ("AGENTS.md", ".claude/CLAUDE.md", ".cursorrules"):
             raw = (repo / path).read_text(encoding="utf-8")
             lines = raw.splitlines()
@@ -1724,7 +1724,7 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         for guide, source in (("starter", "AGENTS.md"), ("landing", "scripts/pm-rules/landing.md")):
             expected = (repo / source).read_bytes().replace(b"\r\n", b"\n")
             if guide == "landing":
-                expected = expected[:20379]
+                expected = expected[:20521]
             data = subprocess.run([*command, guide], check=True, capture_output=True).stdout
             header, _, payload = data.partition(b"\n")
             pages = re.findall(rb"^START PM ([^\n]+?) \| ([0-9]+) bytes \| SHA-256 ([0-9a-f]{64})\n"
@@ -1746,16 +1746,16 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
             section = raw.split("### How to land on main\n", 1)[1].split("<!-- pm-instructions: ", 1)[0]
             body, ending = section.rsplit("PM ", 1)
             self.assertTrue(body.endswith("\n\n"))
-            self.assertEqual(ending, f"2026-12-12.1 {path} END\n")
+            self.assertEqual(ending, f"2026-12-23.1 {path} END\n")
             self.assertIn("“as the next bullet says” points to “On the shared-checkout route” on page 5", body)
             starters.append(body)
         self.assertEqual(starters[0], starters[1])
         self.assertEqual(starters[0].split("\n\n")[0], starters[2].split("\n\n")[0])
         document = (repo / "scripts/pm-rules/landing.md").read_bytes().replace(b"\r\n", b"\n")
-        landing, marker = document[:20379], document[20379:]
+        landing, marker = document[:20521], document[20521:]
         self.assertEqual(marker, b"<!-- pm-landing: end -->\n")
-        self.assertEqual(len(landing), 20379)
-        digest = "4b30485e1d1f57d54778dc09014430cd88b4e25c70707d871e746636fd1f15d4"
+        self.assertEqual(len(landing), 20521)
+        digest = "5c09b4e6ba66ec5c935280c7f09abe4303050870788cc6436bbc8a41965b3730"
         self.assertEqual(sha256(landing).hexdigest(), digest)
         for starter in starters:
             self.assertIn("python3 -B scripts/pm-rules.py landing", starter)
@@ -1769,7 +1769,7 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         sections = [landing.decode(), b"".join(pages).decode()]
         self.assertEqual(sections[0], sections[1])
         for phrase in ("check <branch> --on <host>", "PM_LAND_SCRIPT", "verify --receipt", "--no-overwrite-ignore",
-                       "default `nas1`", "verify` exiting 0 confirms only", "every 25 minutes",
+                       "default `nas1`", "verify` exiting 0 confirms only", "every 25 minutes", "import os; os.mkdir(",
                        "commit", "tree", "base", "ignored-input inventory", "report SHA-256", "exit",
                        "Land in batches", "check <branch> --on nas1 --base <batch-start>",
                        "verify --receipt <path> --commit <full SHA> --batch-start <batch-start>",

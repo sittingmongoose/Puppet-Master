@@ -6,18 +6,18 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2026-12-12.1"
+VERSION = "2026-12-23.1"
 START = f"<!-- pm-instructions: {VERSION} start -->"
 END = f"<!-- pm-instructions: {VERSION} end -->"
 ADAPTERS = {"claude": ".claude/CLAUDE.md", "cursor": ".cursorrules"}
-LANDING_BYTES = 20379
+LANDING_BYTES = 20521
 LANDING_END = b"<!-- pm-landing: end -->\n"
 PINS = {
-    "starter": "861bf16ca3b3e09f145746da46aeb72420aab2efc488e96a9d20d4f75f46fc92",
+    "starter": "cb91abe7e5447344f0f6763308afa8264f1aaa805ab4be4de9bdb04f08d9c27f",
     "author": "1881581b707ce12d38e978d926413f4454a8721726f61f32590b276aa694fb65",
     "browser": "b3e1b964b15b2360e67baebe386cf8feaf22ba39db9765f444721fe97f282869",
     "ledger": "3cc681e8649dd22a79a851a61a779fce58839024352f36118b344b2cf1303234",
-    "landing": "4b30485e1d1f57d54778dc09014430cd88b4e25c70707d871e746636fd1f15d4",
+    "landing": "5c09b4e6ba66ec5c935280c7f09abe4303050870788cc6436bbc8a41965b3730",
 }
 PAGE_BYTES = 4096
 

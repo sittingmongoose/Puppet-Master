@@ -1,5 +1,5 @@
-<!-- pm-instructions: 2026-12-12.1 start -->
-PM 2026-12-12.1 .cursorrules START
+<!-- pm-instructions: 2026-12-23.1 start -->
+PM 2026-12-23.1 .cursorrules START
 
 # Puppet Master
 
@@ -56,9 +56,9 @@ Ledger requests include `Use the PM Bootstrap Planning Ledger`, `Start a PM ledg
 
 ### How to land on main
 
-Before any landing action, including taking a lock or publishing, read `author` and every page of `python3 -B scripts/pm-rules.py landing`. Verify all guides and adapters. Check the payload before the end marker in `scripts/pm-rules/landing.md`, six pages, 20,379 LF bytes, SHA-256 `4b30485e1d1f57d54778dc09014430cd88b4e25c70707d871e746636fd1f15d4`. Stop on mismatch. Never push `main` without the lock. Preserve dirty files and hand off conflicts. On page 2, “as the next bullet says” points to “On the shared-checkout route” on page 5 after the batch rules.
+Before any landing action, including taking a lock or publishing, read `author` and every page of `python3 -B scripts/pm-rules.py landing`. Verify all guides and adapters. Check the payload before the end marker in `scripts/pm-rules/landing.md`, six pages, 20,521 LF bytes, SHA-256 `5c09b4e6ba66ec5c935280c7f09abe4303050870788cc6436bbc8a41965b3730`. Stop on mismatch. Never push `main` without the lock. Preserve dirty files and hand off conflicts. On page 2, “as the next bullet says” points to “On the shared-checkout route” on page 5 after the batch rules.
 
 On the shared route, run `scripts/pm-landing-check.py --base origin/main` after shard checks, before pushing. Remote checks precede locking. Verify twice under lock. Follow the recorded exit. Keep snapshots local. Finish follow-up and worktree removal under the lock.
 
-PM 2026-12-12.1 .cursorrules END
-<!-- pm-instructions: 2026-12-12.1 end -->
+PM 2026-12-23.1 .cursorrules END
+<!-- pm-instructions: 2026-12-23.1 end -->

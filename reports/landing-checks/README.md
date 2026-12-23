@@ -69,7 +69,7 @@ the landing judgment.
 `verify` refuses to run at all unless the landing lock is held: `held/holder.txt` must exist and
 read as a holder, in every mode (`--receipt`, `--batch-start`, `--batch-close` and
 `--rollback-check`), and `publish` asks the same question before it pushes `main`. A lock directory
-without `held/`, or a holder that is missing, empty or unreadable, is exit 3 naming the `mkdir`
+without `held/`, or a holder that is missing, empty or unreadable, is exit 3 naming the command
 that takes the lock, never a `PUBLISH_LEASE` that invites a push with no holder. Every route refuses a hold at entry
 when `holder.txt` is over 90 minutes old, because step 1 lets the next lander clear and retake it.
 `--batch-close` can still close a batch past the two-hour batch limit under a live hold. After entry,
@@ -872,10 +872,11 @@ Anyone who writes a checker input in the shared checkout, including readiness re
 ## Landing by hand
 
 1. Take the landing lock before the landing fetch: run
-   `mkdir /mnt/Cursor/PuppetMaster-Evidence/scratch/landing-lock/held`. Success means you hold
-   the lock; write `agent:`, `branch:` and a UTC time to `held/holder.txt`, because the keyed
-   `agent:` and `branch:` lines are what identify your hold. If `mkdir` fails,
-   read `holder.txt` and clear the directory only if its latest time is more than 90 minutes
+   `python3 -c 'import os; os.mkdir("/mnt/Cursor/PuppetMaster-Evidence/scratch/landing-lock/held")'`,
+   never the shell's `mkdir`, which on Ubuntu 26.04 can tell two callers at once that both made the
+   directory. Success means you hold the lock; write `agent:`, `branch:` and a UTC time to
+   `held/holder.txt`, because the keyed `agent:` and `branch:` lines are what identify your hold.
+   If the command fails, read `holder.txt` and clear the directory only if its latest time is more than 90 minutes
    old, otherwise wait five minutes and retry. While you hold it, rewrite the time in
    `holder.txt` at least every 25 minutes, including before each long-job wait; the 90 minutes
    count from the latest time written. Rewrite it atomically: write a temp file in `held/` and

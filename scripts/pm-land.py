@@ -4521,8 +4521,9 @@ def require_held_lock(lock_dir: Path, route: str) -> dict[str, Any]:
     holder = holder_verdict(lock_dir)
     if not holder["held"]:
         raise Refusal(f"{route} runs only while the landing lock is held: {lock_dir / 'held' / 'holder.txt'} "
-                      "cannot be read, so this would run with no holder. Take the lock first (mkdir "
-                      f"{lock_dir / 'held'}, then write your agent name, branch and UTC time to holder.txt), as "
+                      "cannot be read, so this would run with no holder. Take the lock first (python3 -c "
+                      f"'import os; os.mkdir(\"{lock_dir / 'held'}\")', "
+                      "then write your agent name, branch and UTC time to holder.txt), as "
                       "`batch-check` and `--batch-close` already require, and release it with `rm -r` after the "
                       "push")
     if holder["dead"]:
