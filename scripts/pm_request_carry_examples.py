@@ -1161,6 +1161,17 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         {"WR-2": ["new_file_outside_files: src/import/texts.ts"]},
     ),
     (
+        "own_test_listed_as_a_new_file_too",
+        [place_given(1, "src/import/", "tests/")],
+        [
+            *IMPORT_IN_ITS_FOLDER,
+            place_carried(1, "src/import/", "tests/"),
+            new_files(1, "src/import/", "src/import/page.ts"),
+            (1, ("new_files", 1), {"folder": "tests/", "paths": ["tests/import-page.test.ts"], "filled": {"by": "writer", "why": "It is made there."}}),
+        ],
+        {"WR-2": ["stated_twice: tests/import-page.test.ts in new_files and own_tests"]},
+    ),
+    (
         "folder_named_as_file_in_a_new_product",
         IMPORT_FOLDER,
         [place_carried(1, "src/import/"), (1, ("write_set_candidates", 0), "src/import"), new_files(1, "src/import/")],

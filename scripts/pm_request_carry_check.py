@@ -487,11 +487,13 @@ def new_file_findings(name: str, request: Record, pack: Record, requests: dict[s
     asked = {entry["file"] for unit in pack["plan_units"] for entry in unit["must_call"] if entry["made_by_plan_unit_id"] in request["source_plan_unit_ids"]}
     earlier = {path for ref in waits_for(name, requests) for path in requests[ref]["write_set_candidates"]}
     settled = {*pack["project_files"], *places, *asked, *earlier}
-    written = set(request["write_set_candidates"]) - own_test_paths(request)
+    own_tests = own_test_paths(request)
+    written = set(request["write_set_candidates"]) - own_tests
     findings = [f"hole_folder_without_its_new_files: {place}" for place in places if place.endswith("/") and place not in given]
     findings += [f"answer_without_hole: {folder}" for folder in given if folder not in places or not folder.endswith("/")]
     findings += [f"answer_without_hole: {path}" for path in sorted(chosen & settled)]
-    findings += [f"new_file_outside_files: {path}" for path in sorted(chosen - written)]
+    findings += [f"stated_twice: {path} in new_files and own_tests" for path in sorted(chosen & own_tests)]
+    findings += [f"new_file_outside_files: {path}" for path in sorted(chosen - written - own_tests)]
     findings += [f"answer_not_marked: {path}" for path in sorted(written - settled - chosen) if lies_in(path, places)]
     return findings + [found for folder, entry in given.items() for found in mark_findings(folder, entry, settled=False)]
 
