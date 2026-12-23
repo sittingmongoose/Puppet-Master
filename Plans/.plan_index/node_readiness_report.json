@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3414,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-23T12:20:57Z",
+  "generated_at_utc": "2026-12-23T14:43:51Z",
   "gui_related_units": {
     "count": 4004,
     "units": [
@@ -15213,8 +15213,8 @@
         "source_location": {
           "heading": "F2-003 - DRY Implementation Compliance",
           "heading_level": 3,
-          "heading_line": 3107,
-          "line": 3109,
+          "heading_line": 3108,
+          "line": 3110,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15224,8 +15224,8 @@
         "source_location": {
           "heading": "F2-008 - Projection Trust And Hostability Context",
           "heading_level": 3,
-          "heading_line": 3404,
-          "line": 3406,
+          "heading_line": 3405,
+          "line": 3407,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15235,8 +15235,8 @@
         "source_location": {
           "heading": "F2-016 - Effective Runtime Configuration Rendering",
           "heading_level": 3,
-          "heading_line": 3889,
-          "line": 3891,
+          "heading_line": 3890,
+          "line": 3892,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15246,8 +15246,8 @@
         "source_location": {
           "heading": "F2-020 - Account Instruction Runtime Override Policy",
           "heading_level": 3,
-          "heading_line": 4116,
-          "line": 4118,
+          "heading_line": 4117,
+          "line": 4119,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15257,8 +15257,8 @@
         "source_location": {
           "heading": "F2-035 - Backward Compatible FileSafe Config Keys And GUI Labels",
           "heading_level": 3,
-          "heading_line": 5007,
-          "line": 5009,
+          "heading_line": 5008,
+          "line": 5010,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15268,8 +15268,8 @@
         "source_location": {
           "heading": "F2-053 - Unified FileSafe YAML And GUI Toggle Surface",
           "heading_level": 3,
-          "heading_line": 6047,
-          "line": 6049,
+          "heading_line": 6048,
+          "line": 6050,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15279,8 +15279,8 @@
         "source_location": {
           "heading": "F2-065 - FileSafe Settings Configuration Checklist",
           "heading_level": 3,
-          "heading_line": 6757,
-          "line": 6759,
+          "heading_line": 6758,
+          "line": 6760,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15290,8 +15290,8 @@
         "source_location": {
           "heading": "F2-072 - YOLO FileSafe Visible State And Explicit Override Surface",
           "heading_level": 3,
-          "heading_line": 7204,
-          "line": 7206,
+          "heading_line": 7205,
+          "line": 7207,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15301,8 +15301,8 @@
         "source_location": {
           "heading": "F2-091 - Assistant Chat Context Display Consumer Boundary",
           "heading_level": 3,
-          "heading_line": 8356,
-          "line": 8358,
+          "heading_line": 8357,
+          "line": 8359,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15312,8 +15312,8 @@
         "source_location": {
           "heading": "F2-106 - Attachment Gate Persistence And Visible Recovery",
           "heading_level": 3,
-          "heading_line": 9276,
-          "line": 9278,
+          "heading_line": 9282,
+          "line": 9284,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15323,8 +15323,8 @@
         "source_location": {
           "heading": "F2-121 - FileSafe GUI Single Entry Toggle Surface",
           "heading_level": 3,
-          "heading_line": 10157,
-          "line": 10159,
+          "heading_line": 10163,
+          "line": 10165,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15334,8 +15334,8 @@
         "source_location": {
           "heading": "F2-122 - Assistant Approved Commands UX And Settings List",
           "heading_level": 3,
-          "heading_line": 10223,
-          "line": 10225,
+          "heading_line": 10229,
+          "line": 10231,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15345,8 +15345,8 @@
         "source_location": {
           "heading": "F2-132 - FinalGUISpec Authority And Advanced Card Placement",
           "heading_level": 3,
-          "heading_line": 10859,
-          "line": 10861,
+          "heading_line": 10865,
+          "line": 10867,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15356,8 +15356,8 @@
         "source_location": {
           "heading": "F2-133 - FileSafe Advanced Card Controls And Tooltip Keys",
           "heading_level": 3,
-          "heading_line": 10919,
-          "line": 10921,
+          "heading_line": 10925,
+          "line": 10927,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15367,8 +15367,8 @@
         "source_location": {
           "heading": "F2-135 - Assistant Chat YOLO Approval And Terminal Block Output",
           "heading_level": 3,
-          "heading_line": 11045,
-          "line": 11047,
+          "heading_line": 11051,
+          "line": 11053,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15378,8 +15378,8 @@
         "source_location": {
           "heading": "F2-136 - Dashboard Status And FileSafe Message Flow",
           "heading_level": 3,
-          "heading_line": 11116,
-          "line": 11118,
+          "heading_line": 11122,
+          "line": 11124,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15389,8 +15389,8 @@
         "source_location": {
           "heading": "F2-147 - Config Wiring Gap Closure",
           "heading_level": 3,
-          "heading_line": 11781,
-          "line": 11783,
+          "heading_line": 11787,
+          "line": 11789,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15400,8 +15400,8 @@
         "source_location": {
           "heading": "F2-158 - FileSafe Metrics Dashboard Projection",
           "heading_level": 3,
-          "heading_line": 12354,
-          "line": 12356,
+          "heading_line": 12360,
+          "line": 12362,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15411,8 +15411,8 @@
         "source_location": {
           "heading": "F2-165 - GUI Config And Derived Event Projection Checklist",
           "heading_level": 3,
-          "heading_line": 12741,
-          "line": 12743,
+          "heading_line": 12747,
+          "line": 12749,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15422,8 +15422,8 @@
         "source_location": {
           "heading": "F2-167 - Phase 2 Config Wiring And Advanced GUI Sequence",
           "heading_level": 3,
-          "heading_line": 12852,
-          "line": 12854,
+          "heading_line": 12858,
+          "line": 12860,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15433,8 +15433,8 @@
         "source_location": {
           "heading": "F2-168 - Phase 3 Assistant Chat YOLO Recovery Sequence",
           "heading_level": 3,
-          "heading_line": 12907,
-          "line": 12909,
+          "heading_line": 12913,
+          "line": 12915,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15444,8 +15444,8 @@
         "source_location": {
           "heading": "F2-173 - Recovery Command Normalization And UI Projection",
           "heading_level": 3,
-          "heading_line": 13180,
-          "line": 13182,
+          "heading_line": 13186,
+          "line": 13188,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15455,8 +15455,8 @@
         "source_location": {
           "heading": "F2-175 - Nonblocking Pressure And Bulk Recovery Preview Constraints",
           "heading_level": 3,
-          "heading_line": 13288,
-          "line": 13290,
+          "heading_line": 13294,
+          "line": 13296,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15466,8 +15466,8 @@
         "source_location": {
           "heading": "F2-192 - Vision Bridge Image Source Safety",
           "heading_level": 3,
-          "heading_line": 14355,
-          "line": 14357,
+          "heading_line": 14361,
+          "line": 14363,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15477,8 +15477,8 @@
         "source_location": {
           "heading": "F2-195 - P1-SECURITY-CREDENTIAL-LOGGING",
           "heading_level": 3,
-          "heading_line": 14623,
-          "line": 14625,
+          "heading_line": 14629,
+          "line": 14631,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15488,8 +15488,8 @@
         "source_location": {
           "heading": "F2-197 - P0-LOG-REDACTION-BEFORE-WRITE",
           "heading_level": 3,
-          "heading_line": 14795,
-          "line": 14797,
+          "heading_line": 14801,
+          "line": 14803,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15499,8 +15499,8 @@
         "source_location": {
           "heading": "F2-198 - filesystem_boundary_regressions",
           "heading_level": 3,
-          "heading_line": 14889,
-          "line": 14891,
+          "heading_line": 14895,
+          "line": 14897,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15510,8 +15510,8 @@
         "source_location": {
           "heading": "F2-205 - Trash-First File Manager Delete Decision",
           "heading_level": 3,
-          "heading_line": 15403,
-          "line": 15405,
+          "heading_line": 15409,
+          "line": 15411,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15521,8 +15521,8 @@
         "source_location": {
           "heading": "F2-206 - File Manager Rail Blocked-Episode Consumption",
           "heading_level": 3,
-          "heading_line": 15463,
-          "line": 15465,
+          "heading_line": 15469,
+          "line": 15471,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -48566,7 +48566,7 @@
       {
         "actual": "0f695282f412c5d4bddfde674b1b3c4dbd2320796572cf97ce79d0d18593a4cc",
         "error": "pnc019_source_hash_stale",
-        "expected": "d6a42378b898837a4e3db1959c73381d03188bd59612a175e31637cc08fdf43b",
+        "expected": "5d643d330c4612007a1f667a2993485e9aee35a149f038dc7ccd459335b0a479",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
@@ -48620,7 +48620,7 @@
       {
         "actual": "741f79ab57b2277bae7cc1138ead91fdcb65c9f9579b350e93d303bc35ed349f",
         "error": "pnc019_source_hash_stale",
-        "expected": "22349401562f303e67b45e66f1db466c06ba310a22676a68fe7498458fd4df20",
+        "expected": "5066c2722ca2977a570823a8555e1e23bd0ff5a57c6b6e3f705116ccbff622e2",
         "source_path": "Plans/Progression_Gates.md"
       },
       {
@@ -48630,18 +48630,16 @@
         "source_path": "scripts/pm_pnc019_currentness.py"
       },
       {
-        "actual": "2254de5f0c79aaa6db2bf2d0e52e915c4d618c6d03f7b2223a87fea77c7c784f",
-        "error": "pnc019_source_hash_stale",
-        "expected": "acd50d3a73bf52f190b75e792e3d12213938d14f4749227cbd2bc795dafe89d1",
-        "source_path": "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json"
-      },
-      {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/00-plans-index.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Architecture_Invariants.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Assistant_Plan_Runtime.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48765,6 +48763,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Plugins_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Progression_Gates.md"
       },
       {
@@ -48786,10 +48788,6 @@
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Runtime_Artifacts_Panel.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Scout_Competitive_Analysis.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48821,11 +48819,19 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/UI_Wiring_Rules.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Widget_System.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Wiring_Matrix.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Wiring_Matrix.production.exclusions.json"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48881,6 +48887,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/sharding_config.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/storage-plan.md"
       },
       {
@@ -48892,14 +48902,31 @@
         "source_path": "Plans/usage-feature.md"
       },
       {
-        "edition_sha256": "e44a02791164aba67a9f7a3186476fba7eab883a1bbb391e1b36a1d911cc186c",
+        "error": "event_authority_currentness_direct_plans_source_set_drift"
+      },
+      {
+        "duplicates": [],
+        "error": "event_authority_closure_source_set_mismatch",
+        "extra": [],
+        "omitted": [
+          "Plans/Scout_Competitive_Analysis.md"
+        ],
+        "reclassed": []
+      },
+      {
+        "edition_sha256": "8c3e428526bb798be725dbc08193599cc64f9ef27918ed3c4a0b9e66069a9714",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "7eb7cbe6e90e43ec46abb5433d9756108439e3549e7c4e6b60dce8f7b174807c"
+        "recomputed_sha256": "65a4df13b0c8f1f4442e580b1c3ebd9e1b701849433bc3c9442249f7c69dd6ee"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
         "path": "Plans/Decision_Log.md",
         "pin": "holding_authority_source_sha256"
+      },
+      {
+        "error": "event_authority_closure_frozen_pin_stale",
+        "path": "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+        "pin": "ledger_sha256"
       },
       {
         "error": "event_authority_closure_depth_incomplete",
@@ -51145,6 +51172,18 @@
           "compatibility_withdrawal",
           "positive_negative_oracles"
         ]
+      },
+      {
+        "error": "event_authority_closure_token_coverage_mismatch",
+        "extra_count": 4,
+        "extra_sample": [
+          "cmd.planning_wizard.decision_cards.accept_all_suggested",
+          "cmd.planning_wizard.decision_cards.open",
+          "cmd.questionnaire.submit",
+          "decisions.jsonl"
+        ],
+        "missing_count": 0,
+        "missing_sample": []
       },
       {
         "broken_pins": [],
@@ -55996,6 +56035,70 @@
             "widget.ledger_table"
           ]
         }
+      },
+      {
+        "added": [],
+        "changed": [
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.acknowledged.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.dismissed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.rule_muted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_alert.snoozed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.denied.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.granted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.requested.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_approval.timeout.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_attempt.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_attempt.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.authenticated.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.device_code.issued.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.disconnected.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_auth.github.token.polling.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.context_captured.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.context_share_revoked.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.context_shared.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.closed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.created.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.promoted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.state_changed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_browser.session.takeover_state_changed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_interrupted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_requested.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.revision_started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.selection_forward_blocked.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_bundle.selection_sent_to_chat.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.install.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.install.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.remove.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.remove.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.update.completed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_catalog.update.started.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.message.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.response_stop_requested.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_archived.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_created.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_deleted.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_bound.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_create_failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_merge_failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_merged.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pr_created.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pr_failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pre_merge_test_failed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pre_merge_test_passed.json",
+          "Plans/.audits/event-authority-2026-08-12/individual-disposition/rows/ROW_chat.thread_worktree_pre_merge_test_started.json"
+        ],
+        "error": "event_authority_closure_input_drift",
+        "removed": []
+      },
+      {
+        "error": "event_authority_closure_evidence_mismatch",
+        "sections": [
+          "depth",
+          "token_ledger"
+        ]
       },
       {
         "bulk_registration_allowed": false,

@@ -9930,7 +9930,7 @@
         "future image source resolver",
         "scripts/pm-plans-verify.py"
       ],
-      "line_count": 15990,
+      "line_count": 15996,
       "path": "Plans/FileSafe.md",
       "plan_unit_count": 213,
       "plan_unit_ids": [
@@ -10183,7 +10183,7 @@
         "unrecoverable_mutation",
         "unsafe_host_side_effect"
       ],
-      "sha256": "4e5681f814f2107aff13ff883b1192437cbdb8bf37bbb9cf21a17b7cb16e9b42",
+      "sha256": "876463b0abad39f3f5e8da5f29b18131d1a209893c0db704a351d16098a33aca",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 213
@@ -17237,7 +17237,7 @@
         "scripts/pm_request_carry_check.py",
         "scripts/pm_request_carry_examples.py"
       ],
-      "line_count": 3094,
+      "line_count": 3110,
       "path": "Plans/Plan_To_Node_Compilation.md",
       "plan_unit_count": 33,
       "plan_unit_ids": [
@@ -17307,7 +17307,7 @@
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "d6a42378b898837a4e3db1959c73381d03188bd59612a175e31637cc08fdf43b",
+      "sha256": "5d643d330c4612007a1f667a2993485e9aee35a149f038dc7ccd459335b0a479",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 33
@@ -18067,7 +18067,7 @@
         "scripts/pm-implementation-readiness.py",
         "scripts/pm-plans-verify.py"
       ],
-      "line_count": 3991,
+      "line_count": 3992,
       "path": "Plans/Progression_Gates.md",
       "plan_unit_count": 63,
       "plan_unit_ids": [
@@ -18147,7 +18147,7 @@
         "residual_bridge_overreach",
         "stale_or_forbidden_behavior"
       ],
-      "sha256": "22349401562f303e67b45e66f1db466c06ba310a22676a68fe7498458fd4df20",
+      "sha256": "5066c2722ca2977a570823a8555e1e23bd0ff5a57c6b6e3f705116ccbff622e2",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 62,
@@ -25720,7 +25720,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-23T12:20:13Z",
+  "generated_at_utc": "2026-12-23T14:42:56Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
