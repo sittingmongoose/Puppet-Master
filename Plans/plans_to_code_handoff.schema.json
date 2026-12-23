@@ -1733,7 +1733,7 @@
       }
     },
     "planned_unit": {
-      "description": "A PlanUnit of the pack. One without an acceptance item binds other units and is built by none, so it has no build rules (PDS-003).",
+      "description": "A PlanUnit of the pack. One without an acceptance item binds other units and is built by none, so it has no build rules (PDS-003). requirement_refs: requirements a sentence of the user ended in and that still hold. The setup unit has PWIZ-134 as its only one and the driver unit PWIZ-117, and by that a program knows them (PNC-013).",
       "type": "object",
       "additionalProperties": false,
       "required": ["plan_unit_id", "section", "requirement_refs", "acceptance_item_refs", "must_call"],
@@ -1761,7 +1761,7 @@
       "then": {"required": ["build_rules"]}
     },
     "approved_plan_index": {
-      "description": "What a program reads of the ApprovedPlanPack (PWIZ-010) to fill a WorkNodeRequest and to prove it complete with request_carry_check (PNC-042). plan_versions: the approved versions of the pack, the oldest first and this one last (PNC-015). user_sources: the sources that hold the user's own words, in the order they were said. questions: for each source that is an answer, the place of its question. amendments: for each sentence, PlanUnit or decision, its later texts, the oldest first. journeys: for each journey, the PlanUnits it crosses. names: the PlanUnits and requirements an entry binds; none means the whole product. Every PlanUnit, requirement, acceptance item and decision an entry names stands in the index, except what an exclusion leaves out; an index cut down to one feature keeps only the names that stand in it and leaves out an entry that has none left and a source of the user that has no sentence left. project_files: every file of the project, with its text where a must_call entry names it as there already, and null for each of the others.",
+      "description": "What a program reads of the ApprovedPlanPack (PWIZ-010) to fill a WorkNodeRequest and to prove it complete with request_carry_check (PNC-042). plan_versions: the approved versions of the pack, the oldest first and this one last (PNC-015). user_sources: the sources that hold the user's own words, in the order they were said; each of their sentences stands in sentences or is one of the questions, and every other source is named by a place in the index. questions: for each source that holds an answer, the places of all questions it answers. amendments: for each sentence, PlanUnit or decision, its later texts, the oldest first. journeys: for each journey, the PlanUnits it crosses. names: the PlanUnits and requirements an entry binds; none means the whole product. Every PlanUnit, requirement, acceptance item and decision an entry names stands in the index, except what an exclusion leaves out; an index cut down to one feature keeps only the names that stand in it and leaves out an entry that has none left. It keeps a source of the user whole or leaves it out, and a sentence that only another feature builds has the reason \"Another feature builds it.\" in binds_nothing_because. project_files: every file of the project, with its text where a must_call entry names it as there already, and null for each of the others.",
       "type": "object",
       "additionalProperties": false,
       "required": ["plan_versions", "sources", "user_sources", "sentences", "questions", "amendments", "journeys", "context_records", "plan_units", "acceptance_items", "decisions", "inputs", "exclusions", "has_test_layout", "project_files"],
