@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L58632-L58701
 
-Source SHA256: `d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9`
+Source SHA256: `85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6`
 
 ---
 
@@ -75,6 +75,6 @@ owner_hints:
 
 **Identity.** `owner_operation_id` is allocated from the resolution with the declared component `approval.chat_tool_resolved` and the exact `request_id`, so a second, different resolution of the same approval has the same scoped identity and a different producer digest and is refused as `identity_conflict`. Keys, `event_id`, partition, redaction, replay policy and migration follow CV-2301; the actor is the person for `approved` and `declined` and the approval host for `expired` and `cancelled`.
 
-**Replay, compatibility and withdrawal.** As CV-2301. A retry returns the original resolution; no retry re-dispatches the tool or re-answers the ask.
+**Replay, compatibility and withdrawal.** As CV-2301. A retry returns the original resolution; no retry re-dispatches the tool or re-answers the ask. Both records of the pair change edition together. The first writer writes 2.0.0. A waiting 1.0.0 request, if one is ever found, ends by expiry or cancellation and is asked again; it is never answered under 2.0.0, because its two missing details can't be made up.
 
 ContractRef: ContractName:Plans/Contracts_V0.md#CV-2301, ContractName:Plans/human-in-the-loop.md#HITL-038, ContractName:Plans/storage-plan.md#SP-2302, ContractName:Plans/storage-plan.md#SP-2303

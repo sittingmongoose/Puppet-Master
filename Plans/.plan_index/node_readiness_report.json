@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3404,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-23T07:44:55Z",
+  "generated_at_utc": "2026-12-23T16:02:26Z",
   "gui_related_units": {
     "count": 3972,
     "units": [
@@ -14267,8 +14267,8 @@
         "source_location": {
           "heading": "EP-129 - Collaboration Helper Message In Progress",
           "heading_level": 3,
-          "heading_line": 9097,
-          "line": 9099,
+          "heading_line": 9098,
+          "line": 9100,
           "path": "Plans/Executor_Protocol.md"
         }
       },
@@ -14278,8 +14278,8 @@
         "source_location": {
           "heading": "EP-236 - Runtime Recovery Command Payload Definitions (UCC-089..UCC-095)",
           "heading_level": 3,
-          "heading_line": 9372,
-          "line": 9374,
+          "heading_line": 9373,
+          "line": 9375,
           "path": "Plans/Executor_Protocol.md"
         }
       },
@@ -29249,8 +29249,8 @@
         "source_location": {
           "heading": "OP-037 - Explicit All Active, Current Project, Selected Plan Scopes",
           "heading_level": 3,
-          "heading_line": 2852,
-          "line": 2854,
+          "heading_line": 2853,
+          "line": 2855,
           "path": "Plans/Orchestrator_Page.md"
         }
       },
@@ -29260,8 +29260,8 @@
         "source_location": {
           "heading": "OP-038 - Application Work Projection Without Orchestrator Activation",
           "heading_level": 3,
-          "heading_line": 2921,
-          "line": 2923,
+          "heading_line": 2922,
+          "line": 2924,
           "path": "Plans/Orchestrator_Page.md"
         }
       },
@@ -29271,8 +29271,8 @@
         "source_location": {
           "heading": "OP-049 - History Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 2986,
-          "line": 2988,
+          "heading_line": 2987,
+          "line": 2989,
           "path": "Plans/Orchestrator_Page.md"
         }
       },
@@ -36872,8 +36872,8 @@
         "source_location": {
           "heading": "Slot migration-generation custody and activation",
           "heading_level": 3,
-          "heading_line": 27330,
-          "line": 27354,
+          "heading_line": 27333,
+          "line": 27357,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36883,8 +36883,8 @@
         "source_location": {
           "heading": "SP-279 — Storage integrity finding custody and checkpoint-free read",
           "heading_level": 3,
-          "heading_line": 29165,
-          "line": 29167,
+          "heading_line": 29168,
+          "line": 29170,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36894,8 +36894,8 @@
         "source_location": {
           "heading": "SP-330 - The v2 Home Layout Record, Its Transaction And The Migration From v1",
           "heading_level": 3,
-          "heading_line": 34701,
-          "line": 34703,
+          "heading_line": 34704,
+          "line": 34706,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36905,8 +36905,8 @@
         "source_location": {
           "heading": "SP-331 - Terminal Appearance Storage",
           "heading_level": 3,
-          "heading_line": 34866,
-          "line": 34868,
+          "heading_line": 34869,
+          "line": 34871,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36916,8 +36916,8 @@
         "source_location": {
           "heading": "SP-332 - Terminal Records Re-Scoped To One Session Per Tab, And Saved Scrollback",
           "heading_level": 3,
-          "heading_line": 34988,
-          "line": 34990,
+          "heading_line": 34991,
+          "line": 34993,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36927,8 +36927,8 @@
         "source_location": {
           "heading": "SP-333 - Editor Appearance And Wallpaper Settings Levels",
           "heading_level": 3,
-          "heading_line": 35087,
-          "line": 35089,
+          "heading_line": 35090,
+          "line": 35092,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36938,8 +36938,8 @@
         "source_location": {
           "heading": "SP-338 - Render-Ready Chat Pages And The Open-Path Gate",
           "heading_level": 3,
-          "heading_line": 35460,
-          "line": 35462,
+          "heading_line": 35463,
+          "line": 35465,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36949,8 +36949,8 @@
         "source_location": {
           "heading": "SP-339 - No Always-On JSON Copies; Dump, Inspect, Tail And Export",
           "heading_level": 3,
-          "heading_line": 35526,
-          "line": 35528,
+          "heading_line": 35529,
+          "line": 35531,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36960,8 +36960,8 @@
         "source_location": {
           "heading": "SP-340 - redb Value Limits, Two Files, Quick Repair And Scheduled Compaction",
           "heading_level": 3,
-          "heading_line": 35600,
-          "line": 35602,
+          "heading_line": 35603,
+          "line": 35605,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36971,8 +36971,8 @@
         "source_location": {
           "heading": "SP-341 - Parquet Archive, DuckDB On Demand And Kept Usage History",
           "heading_level": 3,
-          "heading_line": 35653,
-          "line": 35655,
+          "heading_line": 35656,
+          "line": 35658,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -36982,8 +36982,8 @@
         "source_location": {
           "heading": "SP-656 — Preview subject UI and runtime identity mapping",
           "heading_level": 3,
-          "heading_line": 51504,
-          "line": 51506,
+          "heading_line": 51507,
+          "line": 51509,
           "path": "Plans/storage-plan.md"
         }
       },
@@ -41778,8 +41778,8 @@
         "source_location": {
           "heading": "UF-104 - Pre-Start Run Estimate",
           "heading_level": 3,
-          "heading_line": 7327,
-          "line": 7329,
+          "heading_line": 7328,
+          "line": 7330,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41789,8 +41789,8 @@
         "source_location": {
           "heading": "UF-105 - Live Run Cost From The Run Group",
           "heading_level": 3,
-          "heading_line": 7370,
-          "line": 7372,
+          "heading_line": 7371,
+          "line": 7373,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41800,8 +41800,8 @@
         "source_location": {
           "heading": "UF-106 - Live Run Cost Against The Run's Effective Limit",
           "heading_level": 3,
-          "heading_line": 7408,
-          "line": 7410,
+          "heading_line": 7409,
+          "line": 7411,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41811,8 +41811,8 @@
         "source_location": {
           "heading": "UF-107 - Redesigned Usage Page: One Provider Catalog, Every Account, Accounts In Place, Honest Pace And Live Readings",
           "heading_level": 3,
-          "heading_line": 7454,
-          "line": 7456,
+          "heading_line": 7455,
+          "line": 7457,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41822,8 +41822,8 @@
         "source_location": {
           "heading": "UF-108 - Usage Loads From Rollups And Keeps Its Daily Totals",
           "heading_level": 3,
-          "heading_line": 7696,
-          "line": 7698,
+          "heading_line": 7697,
+          "line": 7699,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -48173,7 +48173,7 @@
       {
         "actual": "6ad71ecd5465cc3ef84e363a7c79ed23a630ae7a54383576aa7a4a7c7d9f55f8",
         "error": "pnc019_source_hash_stale",
-        "expected": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1",
+        "expected": "368636034c557a26b3e52868847e8e8718c4d0a61521b404bcc5ed5e3e41c1ab",
         "source_path": "Plans/storage_value_registry.json"
       },
       {
@@ -48191,19 +48191,25 @@
       {
         "actual": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1",
         "error": "pnc019_source_hash_stale",
-        "expected": "81926b1188bd6ea1f28f1bf6dd6e30eda3c9d0e05be9d54bbebaf10a0c7dfd05",
+        "expected": "427752ca0dee77eeef6e6e7cdb4dc4289332f06cc8c3889edf4d84e8bdef0838",
         "source_path": "Plans/Executor_Protocol.md"
       },
       {
         "actual": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126",
         "error": "pnc019_source_hash_stale",
-        "expected": "c4e25e394f6f1fb2b77589567f06bf0ef6ee438a930f2a5663921b3f13e6981d",
+        "expected": "c55d534d5657f56a61f7751b74e226b3526ae6283466eb1cf0c3c5857566723d",
         "source_path": "Plans/Goal_Runtime_System.md"
+      },
+      {
+        "actual": "9bbc6ad297982668ce30765cf29b459062d0293042c9d4a6f41014b92832f0bc",
+        "error": "pnc019_source_hash_stale",
+        "expected": "2eb718477ecf13499cc6fa3aad2152d47cbfa9117cd8216d579221db2a93383e",
+        "source_path": "Plans/Orchestrator_Page.md"
       },
       {
         "actual": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
         "error": "pnc019_source_hash_stale",
-        "expected": "32782b89a947a13f0f3129b5af2fa8ef9ae1c8a087ce6270d4abc7d0d63e75dd",
+        "expected": "742f9e2c4b92c08274c73094c4a1230ee45dc270f3e7d4e08c3795f33c93ec87",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
@@ -48258,7 +48264,15 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Orchestrator_Page.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Permissions_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Run_Graph_View.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48290,6 +48304,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/usage-feature.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/web_operation_contracts.schema.json"
       },
       {
@@ -48314,7 +48332,7 @@
       {
         "edition_sha256": "e44a02791164aba67a9f7a3186476fba7eab883a1bbb391e1b36a1d911cc186c",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "56de4b3752b9b7d389e678f9382a420f0631acdac69c7e409507c299a33082f3"
+        "recomputed_sha256": "d7f3792cbe8f86736f69703c01ecf1e55fe5b22b8feba2c4562673155a901ed9"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48335,12 +48353,7 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "approval.denied",
         "non_pass": [
-          "owner_doc",
-          "producer",
           "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
           "consumers_checkpoints"
         ]
       },
@@ -48348,12 +48361,7 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "approval.granted",
         "non_pass": [
-          "owner_doc",
-          "producer",
           "replay_idempotency",
-          "retention",
-          "redaction_custody",
-          "transitions",
           "consumers_checkpoints"
         ]
       },
@@ -48361,11 +48369,7 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "approval.requested",
         "non_pass": [
-          "owner_doc",
-          "producer",
           "replay_idempotency",
-          "retention",
-          "redaction_custody",
           "transitions",
           "consumers_checkpoints"
         ]
@@ -48558,9 +48562,7 @@
         "non_pass": [
           "owner_doc",
           "producer",
-          "redaction_custody",
-          "transitions",
-          "consumers_checkpoints"
+          "transitions"
         ]
       },
       {
@@ -49533,9 +49535,7 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "tool.denied",
         "non_pass": [
-          "owner_doc",
           "replay_idempotency",
-          "redaction_custody",
           "consumers_checkpoints"
         ]
       },
@@ -49543,17 +49543,14 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "tool.invoked",
         "non_pass": [
-          "owner_doc",
-          "producer",
           "replay_idempotency",
-          "redaction_custody",
           "transitions",
           "consumers_checkpoints"
         ]
       },
       {
         "broken_pins": [],
-        "count": 2288,
+        "count": 2293,
         "error": "event_authority_closure_token_ledger_stale",
         "ledger": "reports/event-authority-20261124/s6-ledger/TOKEN_DISPOSITIONS.jsonl",
         "sample": [
@@ -50569,6 +50566,13 @@
             "storage.w3h.goal_continuation_evaluated.append.v1",
             "storage.w3h.goal_continuation_evaluated.recovery_read.v1",
             "ui.goal.handoff.open_details"
+          ],
+          "Plans/Orchestrator_Page.md": [
+            "orchestrator.history_run_start.v1",
+            "orchestrator.history_run_start.v2"
+          ],
+          "Plans/Run_Graph_View.md": [
+            "run_graph.run_start_context.v2"
           ],
           "Plans/Tools.md": [
             "discovery.enabled",
@@ -51950,6 +51954,10 @@
             "reader.storage.restore_point_retention_summary",
             "rp.status",
             "writer.storage.restore_point_retention_summary"
+          ],
+          "Plans/usage-feature.md": [
+            "usage.run_start_attribution.v2",
+            "widget.ledger_table"
           ]
         }
       },

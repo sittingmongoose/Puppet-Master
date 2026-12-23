@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L58561-L58630
 
-Source SHA256: `d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9`
+Source SHA256: `85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6`
 
 ---
 
@@ -75,6 +75,6 @@ owner_hints:
 
 **Replay.** As CV-2300: the same scoped identity and producer digest returns the original receipt with no effect, a different digest is `identity_conflict`, a missing dedupe owner is `dedupe_unavailable`, and no retry opens a second ask or reprompts a person.
 
-**Compatibility and withdrawal.** 1.0.0 is the only edition in each scope, with no fallback between scope editions (`exact_scope_and_schema_id_no_fallback`), no alias and no extension. Withdrawal is as CV-2300; a withdrawn writer leaves pending asks to resolve through CV-2302.
+**Compatibility and withdrawal.** 2.0.0 is the only edition written in each scope (DL-2627, 2026-12-23) and 1.0.0 is a kept reader, with no fallback between scope editions (`exact_scope_and_schema_id_no_fallback`), no alias and no extension. Withdrawal is as CV-2300; a withdrawn writer leaves pending asks to resolve through CV-2302.
 
 ContractRef: ContractName:Plans/Permissions_System.md#PS-145, ContractName:Plans/human-in-the-loop.md#HITL-038, ContractName:Plans/storage-plan.md#SP-2301, ContractName:Plans/storage-plan.md#SP-2303

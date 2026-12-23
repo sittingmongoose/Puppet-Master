@@ -4,7 +4,7 @@ Source: `Plans/Executor_Protocol.md`
 
 Source lines: L1008-L6161
 
-Source SHA256: `81926b1188bd6ea1f28f1bf6dd6e30eda3c9d0e05be9d54bbebaf10a0c7dfd05`
+Source SHA256: `427752ca0dee77eeef6e6e7cdb4dc4289332f06cc8c3889edf4d84e8bdef0838`
 
 ---
 
@@ -4005,7 +4005,7 @@ acceptance_criteria:
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - "blocked_sequence is canonical per run_id/node_id blocked episode, so one episode of a node carries one blocked_sequence and no second one is minted for it."
-- "An unresolved blocked episode restores on restart without reminting, so its blocked_sequence after restart is the one it had before."
+- "An unresolved blocked episode restores on restart without reminting, so its blocked_sequence after restart is the one it had before. The count starts at 1, and no writer ever stored a 0. An anchor with 0 is damaged: it is shown as not recoverable and never resumed or renumbered."
 - "request_id is kept only as subordinate compatibility lookup metadata and does not identify the episode, which blocked_sequence does."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
