@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-23T08:18:18Z",
+  "generated_at_utc": "2026-12-23T09:49:46Z",
   "index_path": "Plans/_shards/automated_testing_system/00-index.md",
-  "index_sha256": "9ea23895c106ab9c9461e8f5c3ccb8875913aa2057bd3ba15144f93d63ce05c0",
+  "index_sha256": "68dc1a0c8ed44d7d4a16e0339dbb538e216a20c917e692e64e6b872812bf9ef4",
   "manifest_path": "Plans/_shards/automated_testing_system/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/automated_testing_system/001-preamble.md",
-      "sha256": "9b1323c08d316d786af0786841fd2f0a549eac274b2697cf9ce495bd9c54de0b",
+      "sha256": "5aa74e0cf4ebee809932e3ac3c93f71a99297ed21a297b8a7a36b2c0ea14eb9d",
       "shard_id": "001",
       "source_line_end": 5,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/automated_testing_system/002-0.-scope.md",
-      "sha256": "2cc2e4b75e0fd427601dc49f52a44bee94bec26d6e6d94eb8695e8b1ac547ced",
+      "sha256": "0ceb7c0f85a0bf5a1c7699c8c0923df4e8106e4139a8634c7a8f7c45319cb8ab",
       "shard_id": "002",
       "source_line_end": 11,
       "source_line_start": 7,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Ownership And Consumers",
       "path": "Plans/_shards/automated_testing_system/003-1.-ownership-and-consumers.md",
-      "sha256": "156e66df494ac4df7c92b794884d8ce26b676252591b7345d3de5be5a834ec9d",
+      "sha256": "30584243ce9eaf1e2e8dab78c2c5224bcc1d3d827c8c86f0a9f320a0a0ceb3eb",
       "shard_id": "003",
       "source_line_end": 26,
       "source_line_start": 13,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Canonical PlanUnits",
       "path": "Plans/_shards/automated_testing_system/004-2.-canonical-planunits.md",
-      "sha256": "9f1a9126edd3edbc01cbf81c6e0a1cae3cc41c01612bcc59f56c119fc526f328",
+      "sha256": "d1dfc4e09accd0af1e41e1d5589e0aa6977ff5cb36c5c61d379e9a0e4d5bc10f",
       "shard_id": "004",
       "source_line_end": 92,
       "source_line_start": 28,
@@ -44,7 +44,7 @@
     {
       "heading": "GUI visible testing repair addendum (2026-07-02)",
       "path": "Plans/_shards/automated_testing_system/005-gui-visible-testing-repair-addendum-2026-07-02.md",
-      "sha256": "7d4d71b94fb7f30f08bfcb68fdd102a059a8d411714ad5d09b6ee9660309651d",
+      "sha256": "de145c05cf61f1c58569fa406c2393966471cee465e628888a4aa3237f8cd0c1",
       "shard_id": "005",
       "source_line_end": 109,
       "source_line_start": 94,
@@ -53,7 +53,7 @@
     {
       "heading": "GUI web development and smoke-test workflow addendum (2026-07-07)",
       "path": "Plans/_shards/automated_testing_system/006-gui-web-development-and-smoke-test-workflow-addendum-2026-07-07.md",
-      "sha256": "bd27bb3689b28793afc712084312676107bfa5414f8bd22d3cfa235093ff9c66",
+      "sha256": "828765fa15231b524d956a3623958ea2be35d07ef917d8404872b3cfda8183e8",
       "shard_id": "006",
       "source_line_end": 336,
       "source_line_start": 111,
@@ -62,7 +62,7 @@
     {
       "heading": "3. Contracts, Schemas, Events, Or Data Shapes",
       "path": "Plans/_shards/automated_testing_system/007-3.-contracts-schemas-events-or-data-shapes.md",
-      "sha256": "94d6338fda4abd4011ab2d0bce98fe1bdd4360f82664f724c8e2d326ee88382c",
+      "sha256": "7d884406deb0b8f9ba416a514a0e439fef4ec9b43502b5ebe43ddacef8d57119",
       "shard_id": "007",
       "source_line_end": 344,
       "source_line_start": 338,
@@ -71,7 +71,7 @@
     {
       "heading": "4. Integration Surfaces",
       "path": "Plans/_shards/automated_testing_system/008-4.-integration-surfaces.md",
-      "sha256": "a7f965e1556e58e8f63abc86c4f19a569cb9886c7d70926c41a88f552e0563d4",
+      "sha256": "8ef7292b899b1d43a3e838917c834713ac049bd011ab17053c4e24033fc4783b",
       "shard_id": "008",
       "source_line_end": 353,
       "source_line_start": 346,
@@ -80,7 +80,7 @@
     {
       "heading": "5. Validation And Acceptance",
       "path": "Plans/_shards/automated_testing_system/009-5.-validation-and-acceptance.md",
-      "sha256": "7cc634b800e87d6b7d22a4cb1b0311156dabd5cf4092bd383deadc48f665c783",
+      "sha256": "25c8409d5cff6a10daf55ff41a5685cdf624edcd1c8644c7b848ead3cebae75a",
       "shard_id": "009",
       "source_line_end": 366,
       "source_line_start": 355,
@@ -89,7 +89,7 @@
     {
       "heading": "6. Plan-To-Node Readiness",
       "path": "Plans/_shards/automated_testing_system/010-6.-plan-to-node-readiness.md",
-      "sha256": "7acefc149b81b24af3221f9c7771d2eb713a0b6fd581701d6c56212ac22bab61",
+      "sha256": "bf6a5888f7eaebfd9f0ad50a91549f026ad2b376c59a120b232cfd0af2e0e322",
       "shard_id": "010",
       "source_line_end": 370,
       "source_line_start": 368,
@@ -98,7 +98,7 @@
     {
       "heading": "7. Deferred, Retired, Compatibility, And Non-Goals",
       "path": "Plans/_shards/automated_testing_system/011-7.-deferred-retired-compatibility-and-non-goals.md",
-      "sha256": "e34335dee39a55811f311010c920d76675271e6c290dd78f09ebefe7f987aec5",
+      "sha256": "6da229fe7b070b65f826b21df786a18bad179512d3a2ac84a3fb0d287db0a5ca",
       "shard_id": "011",
       "source_line_end": 381,
       "source_line_start": 372,
@@ -107,7 +107,7 @@
     {
       "heading": "8. Source Lineage And Governance",
       "path": "Plans/_shards/automated_testing_system/012-8.-source-lineage-and-governance.md",
-      "sha256": "d31fccae9555f4addf9249a55eb3011b04df12c006d838eb8f74e3bfbe12fcde",
+      "sha256": "04257fb65c4b134465a5367a7a59e72efcfbaedde41e671280f1a3ffe5c82ff3",
       "shard_id": "012",
       "source_line_end": 400,
       "source_line_start": 383,
@@ -116,7 +116,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/automated_testing_system/013-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "50383d61e4186e47bc676aacae358ace385eb1f3e32062e3e82f85c0261f35ee",
+      "sha256": "6dcf1c4276d0630704c3e3e2974b8eb5eb138ce78ba2fc862eeace91cb514490",
       "shard_id": "013",
       "source_line_end": 834,
       "source_line_start": 403,
@@ -125,7 +125,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/automated_testing_system/014-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "19424bebde447950cfeff2e15b26d7c54073f6b85f91d9c9fa04c4050948d11c",
+      "sha256": "0446e0bf28e52e5fa58be3e6721d4172b70e568e3156a8e22b7740c3dedea835",
       "shard_id": "014",
       "source_line_end": 908,
       "source_line_start": 836,
@@ -134,7 +134,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/automated_testing_system/015-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "b65a4329c4550696c28834d190b8d82feb354892073c01ea669dbaf2a38c3a64",
+      "sha256": "aa6be84edea3fd49f91033f18eb784568805100cc064839b23112db667849727",
       "shard_id": "015",
       "source_line_end": 1273,
       "source_line_start": 911,
@@ -143,7 +143,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260627-001-feature-intake",
       "path": "Plans/_shards/automated_testing_system/016-ledger-compile-addendum-pldg-20260627-001-feature-intake.md",
-      "sha256": "6777e6540d375d01925b95f34725e69397317ee5ffe4c77f6e4033c130d42a47",
+      "sha256": "9a469b201117334b4f01b04233832eb9cd6874aee036c684e77ce9f6f034a57d",
       "shard_id": "016",
       "source_line_end": 1582,
       "source_line_start": 1275,
@@ -152,7 +152,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/automated_testing_system/017-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "7705d4b759b548d7e7e509f4c70780e73003cfde3126d071c2cfd659beca433d",
+      "sha256": "0354c0136b21d91d9b433dffdc8e51ad81bbfe7b363d07ce9a265211f88e4a49",
       "shard_id": "017",
       "source_line_end": 1671,
       "source_line_start": 1584,
@@ -161,7 +161,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260701-001-feature-intake",
       "path": "Plans/_shards/automated_testing_system/018-ledger-compile-addendum-pldg-20260701-001-feature-intake.md",
-      "sha256": "48b1e186fe048ca284f6222f6bb47fa0a4cc8e4c39bdcd36c8656565b594697c",
+      "sha256": "3f8c1e1eba696b13218311056a35be812ed901827d2e6df924f431406eeb981d",
       "shard_id": "018",
       "source_line_end": 2070,
       "source_line_start": 1673,
@@ -170,7 +170,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/automated_testing_system/019-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "399f76f3be5ab352b8249013e9ba301b41010abaee09b7385b87a5c83fa16125",
+      "sha256": "8bb98a25bfebc17087e66c03f824f55a2a1117e726d31de8403942be369605ee",
       "shard_id": "019",
       "source_line_end": 2219,
       "source_line_start": 2072,
@@ -179,7 +179,7 @@
     {
       "heading": "Case L Durable-State Acceptance Fixture Contract - 2026-07-17",
       "path": "Plans/_shards/automated_testing_system/020-case-l-durable-state-acceptance-fixture-contract-2026-07-17.md",
-      "sha256": "761dad29957413dc66c2139c6edb4e7960845152ad9192048a7ae7b12b6dd43f",
+      "sha256": "c66754b86ea3593345024cc22f10f7f717ae38987885b839c7ba428ee2852e0b",
       "shard_id": "020",
       "source_line_end": 2596,
       "source_line_start": 2221,
@@ -188,7 +188,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/automated_testing_system/021-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "42a2840e448013495bd2d9ec19c15393dd2fa01d90a2892c7dd2afb108ee01f3",
+      "sha256": "00f14a6507a0c3be44038c84b2c8d9e9411b13651a1f6a2e6f7fcde875489ff9",
       "shard_id": "021",
       "source_line_end": 2626,
       "source_line_start": 2598,
@@ -197,7 +197,7 @@
     {
       "heading": "FABLE Remaining Action Plan Repair Notes (2026-07-08)",
       "path": "Plans/_shards/automated_testing_system/022-fable-remaining-action-plan-repair-notes-2026-07-08.md",
-      "sha256": "6d8d36d478deaad88a68fe6dbffbb51a69761ed5c0b5441c873d717a77dd40d6",
+      "sha256": "7b697b394442422e91e26caf6089b27a1d97da13268cca37f65414fdeb20096d",
       "shard_id": "022",
       "source_line_end": 2635,
       "source_line_start": 2627,
@@ -206,7 +206,7 @@
     {
       "heading": "Known-37 owner-oracle materialization and execution-status ledger - 2026-07-18",
       "path": "Plans/_shards/automated_testing_system/023-known-37-owner-oracle-materialization-and-execution-status-ledge.md",
-      "sha256": "9c7e1558d9c4a7a1e3c4cd6cf6e6484da22b815eaa02cf8c026981a000d95418",
+      "sha256": "a7b20fcd494c931bec4aa1bbbce53247670b943613422409a136a00b236fc4c6",
       "shard_id": "023",
       "source_line_end": 2909,
       "source_line_start": 2637,
@@ -215,7 +215,7 @@
     {
       "heading": "Cozy Shelves Panel Reconciliation Addendum - 2026-07-27",
       "path": "Plans/_shards/automated_testing_system/024-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md",
-      "sha256": "41158b300573c97855e9fc0eee9f5a1d738f00497fadde386c968dfe3eac203a",
+      "sha256": "c313b0593d2799a13ca3c86d4b826511c40da127d58e12ad51a825f993ff34cf",
       "shard_id": "024",
       "source_line_end": 3226,
       "source_line_start": 2911,
@@ -224,7 +224,7 @@
     {
       "heading": "PMConcept7 Home Workspace test contract \u2014 2026-08-04",
       "path": "Plans/_shards/automated_testing_system/025-pmconcept7-home-workspace-test-contract-2026-08-04.md",
-      "sha256": "330d01990ab38649466604325e7adab02ed66c8feaceba198e7ca8ca19165193",
+      "sha256": "3a52346ca644034f87d2108b800907f142b91594bfaf44ce15fd90acb5308f2f",
       "shard_id": "025",
       "source_line_end": 3340,
       "source_line_start": 3228,
@@ -233,7 +233,7 @@
     {
       "heading": "Runtime Integration Acceptance Matrices - 2026-08-13",
       "path": "Plans/_shards/automated_testing_system/026-runtime-integration-acceptance-matrices-2026-08-13.md",
-      "sha256": "72d9eb732929730a2ea2cf2cea588a171b11b69bec1d8ea8fb9a9cb74e6cfb05",
+      "sha256": "523046ef57c459ada7a4c06b7eb468f73038492d73ee7ccc7e43db6e8d5037b6",
       "shard_id": "026",
       "source_line_end": 3627,
       "source_line_start": 3342,
@@ -242,7 +242,7 @@
     {
       "heading": "PMConcept7 User-Polished Acceptance Addendum - 2026-08-27",
       "path": "Plans/_shards/automated_testing_system/027-pmconcept7-user-polished-acceptance-addendum-2026-08-27.md",
-      "sha256": "14ff2ed2b09ee2705d8e0da550fa09f68fa5cf8d45c92a8403ef56f8b168305f",
+      "sha256": "458630f4a3462ae14faaa4b5c6332d53d253aee3266e84eaa0ab082299652792",
       "shard_id": "027",
       "source_line_end": 4308,
       "source_line_start": 3629,
@@ -251,7 +251,7 @@
     {
       "heading": "Additive Correction v4 \u2014 Correction Test Obligations (2026-09-03)",
       "path": "Plans/_shards/automated_testing_system/028-additive-correction-v4-correction-test-obligations-2026-09-03.md",
-      "sha256": "05626061c0698738b0bb5aa72826d66c874807c50819696974137e27dcdaf143",
+      "sha256": "2bf1bbadc00d605082b159549156878b63bb8394aa65bd309552033083ccc11f",
       "shard_id": "028",
       "source_line_end": 4354,
       "source_line_start": 4310,
@@ -260,7 +260,7 @@
     {
       "heading": "Working Notebook Contract Validation Registration (2026-09-05)",
       "path": "Plans/_shards/automated_testing_system/029-working-notebook-contract-validation-registration-2026-09-05.md",
-      "sha256": "bb88351426609f6ef34c26f228059ce33a3b03ba4e5f2f1ce216890bac7cb1f9",
+      "sha256": "9affcc585926c35b2a4bb9668bca9607043e34f8207312f589c2942ef281c0c3",
       "shard_id": "029",
       "source_line_end": 4416,
       "source_line_start": 4356,
@@ -269,7 +269,7 @@
     {
       "heading": "DL-035 terminal research acceptance obligations - 2026-09-09",
       "path": "Plans/_shards/automated_testing_system/030-dl-035-terminal-research-acceptance-obligations-2026-09-09.md",
-      "sha256": "143560fea125572a6c90e8da27d4244f1c4b02746b1720365f128c9f84216176",
+      "sha256": "085f690bccfcf83ab7aa4ef027205c2bbb8204ff8e8a41e0cbba0252e9d2df02",
       "shard_id": "030",
       "source_line_end": 4548,
       "source_line_start": 4419,
@@ -278,7 +278,7 @@
     {
       "heading": "ATS-048 \u2014 Existing Session and Bundle Command Bindings",
       "path": "Plans/_shards/automated_testing_system/031-ats-048-existing-session-and-bundle-command-bindings.md",
-      "sha256": "4171de4fe23b5ea249eadbb97354619cf68f9e010762b9a8839f8db8a8cd98ab",
+      "sha256": "89a2ef20ad7cefe49ff84a9d428f17cb928a85ffed83348d31aced74f25e467d",
       "shard_id": "031",
       "source_line_end": 4635,
       "source_line_start": 4550,
@@ -287,7 +287,7 @@
     {
       "heading": "External Packet Custody and Completion Integrity \u2014 2026-09-10",
       "path": "Plans/_shards/automated_testing_system/032-external-packet-custody-and-completion-integrity-2026-09-10.md",
-      "sha256": "924e495f3ed4e4c47cf738fb6e6cfb1b66d4381f46cf9e3ec8fca7bd26f344d0",
+      "sha256": "b2943755c4101e5ce28cee5b0a598e2ab18ffdac39576289a48969dd65d22da3",
       "shard_id": "032",
       "source_line_end": 4667,
       "source_line_start": 4637,
@@ -296,7 +296,7 @@
     {
       "heading": "ATS-049 \u2014 Existing Session Event Obligations and Non-Admission",
       "path": "Plans/_shards/automated_testing_system/033-ats-049-existing-session-event-obligations-and-non-admission.md",
-      "sha256": "7613923b2ebecefc9c9d221d99a157c6dac7abda6c6be41171aea0cd0f7e5d34",
+      "sha256": "cba95b416206601a831c8bf764afd440f41a7ff2b37732fc23e33b599c58400c",
       "shard_id": "033",
       "source_line_end": 5090,
       "source_line_start": 4669,
@@ -305,7 +305,7 @@
     {
       "heading": "External Research Contract Validation Registration (2026-09-17)",
       "path": "Plans/_shards/automated_testing_system/034-external-research-contract-validation-registration-2026-09-17.md",
-      "sha256": "874f0cdb13f823fc3d119e1721038c18661487cd479f1396a4d25b403041c5b7",
+      "sha256": "94301c8c9273c38e75a7b57a4eb9ad42fe49cc8abb4c3cb36a41236353eeb5ec",
       "shard_id": "034",
       "source_line_end": 5186,
       "source_line_start": 5092,
@@ -314,7 +314,7 @@
     {
       "heading": "ATS-055 \u2014 Successful native source contract preservation and acceptance obligations (2026-09-20)",
       "path": "Plans/_shards/automated_testing_system/035-ats-055-successful-native-source-contract-preservation-and-accep.md",
-      "sha256": "1cde6f34956b0f3e7d2533d10b4162622c0f5c6f1a941b7fca8e0ccbc178ec23",
+      "sha256": "e438c20e853b22c2efdaf2c8a4a5c5b6fe4c65f1f6b3b2a81d360815e909ac3f",
       "shard_id": "035",
       "source_line_end": 5280,
       "source_line_start": 5189,
@@ -323,7 +323,7 @@
     {
       "heading": "ATS-056 \u2014 Certified producer source validation and native proof separation (2026-09-21)",
       "path": "Plans/_shards/automated_testing_system/036-ats-056-certified-producer-source-validation-and-native-proof-se.md",
-      "sha256": "9fb23284ba949a974f91cd93ee0b6238bb204dfca94e7e69c02408013144e629",
+      "sha256": "144253fc0bfc1c59b48a9f7781126996f3477e9f70296ef6f5b134d69ffc03ef",
       "shard_id": "036",
       "source_line_end": 5340,
       "source_line_start": 5283,
@@ -332,7 +332,7 @@
     {
       "heading": "ATS-057 \u2014 Twelve complete source-to-native acceptance facets with truthful NOT_RUN boundaries (2026-09-21)",
       "path": "Plans/_shards/automated_testing_system/037-ats-057-twelve-complete-source-to-native-acceptance-facets-with-.md",
-      "sha256": "3803dec4a42aed00db7aa81c8b6ea4a34307a4e9e089cd6c678eabebcf702932",
+      "sha256": "46183758170156d25c456b407e0b395672db9e51a5dd9fb55519325c465541de",
       "shard_id": "037",
       "source_line_end": 5475,
       "source_line_start": 5343,
@@ -341,7 +341,7 @@
     {
       "heading": "ATS-058 \u2014 Coordination event oracles for the seven agent families (DL-045, 2026-09-25)",
       "path": "Plans/_shards/automated_testing_system/038-ats-058-coordination-event-oracles-for-the-seven-agent-families-.md",
-      "sha256": "6cfb1960c0dd23931960a9adef73d52a091ff4c63ec34b29b8bd0c2dc9643b53",
+      "sha256": "1c458c1922d3bba373b66e457c313aa80f026729a49800582d4ca61a30840ccd",
       "shard_id": "038",
       "source_line_end": 5606,
       "source_line_start": 5478,
@@ -350,7 +350,7 @@
     {
       "heading": "Platform assurance and Apple-native proof \u2014 2026-09-27",
       "path": "Plans/_shards/automated_testing_system/039-platform-assurance-and-apple-native-proof-2026-09-27.md",
-      "sha256": "dcf7073ff43b29546295ed017357a42b87d5ec1030c18d198177a9edceea675c",
+      "sha256": "18a5261a3f870c7f06bfb9042e7de07aeb1f9edcbd1869c00a140f61077d03a1",
       "shard_id": "039",
       "source_line_end": 5648,
       "source_line_start": 5608,
@@ -359,7 +359,7 @@
     {
       "heading": "Chat presentation acceptance checks \u2014 2026-09-27",
       "path": "Plans/_shards/automated_testing_system/040-chat-presentation-acceptance-checks-2026-09-27.md",
-      "sha256": "7205619ed13d4c21c26b80d4a2368ecb3d7cf24e94a9bf0f8fd91d757a99a707",
+      "sha256": "a7f279ab812a2f6879da713bf8862d4d889c9858a73d2dcdb44b4392bc5aa716",
       "shard_id": "040",
       "source_line_end": 5710,
       "source_line_start": 5650,
@@ -368,7 +368,7 @@
     {
       "heading": "Collaborative Workflows static contract family \u2014 2026-09-27",
       "path": "Plans/_shards/automated_testing_system/041-collaborative-workflows-static-contract-family-2026-09-27.md",
-      "sha256": "6e3f18a2b9705b8a576c7c0d798c6550972c4b1ce59917945259f6e6ddd52091",
+      "sha256": "6f759bb4aaaeaad0232588edc9ce14aa7180b498d5c48ed52e968c9d23722372",
       "shard_id": "041",
       "source_line_end": 5813,
       "source_line_start": 5712,
@@ -377,7 +377,7 @@
     {
       "heading": "Live helper text acceptance checks \u2014 2026-09-27",
       "path": "Plans/_shards/automated_testing_system/042-live-helper-text-acceptance-checks-2026-09-27.md",
-      "sha256": "d01f14c8ea3d37583bab10eed6ce334baaa6000956e985e39c763ebf402f8fad",
+      "sha256": "a04830da603e2a78b1cd5aff30cdb6ac0efc4ab6885c9eebad1a04225bb56ae3",
       "shard_id": "042",
       "source_line_end": 5881,
       "source_line_start": 5815,
@@ -386,7 +386,7 @@
     {
       "heading": "Project-wide automation pause acceptance checks \u2014 2026-09-27",
       "path": "Plans/_shards/automated_testing_system/043-project-wide-automation-pause-acceptance-checks-2026-09-27.md",
-      "sha256": "3e10489fb7b5353d643580724178eb4f6c768e2b69a7f5413042ba3905f94594",
+      "sha256": "e0043fa8039c9ceef8d27b1e21fa7f2b8e0dd6aaa571a87bd7b78d71db845eef",
       "shard_id": "043",
       "source_line_end": 5965,
       "source_line_start": 5883,
@@ -395,7 +395,7 @@
     {
       "heading": "ELI5 in chat acceptance checks \u2014 2026-09-27",
       "path": "Plans/_shards/automated_testing_system/044-eli5-in-chat-acceptance-checks-2026-09-27.md",
-      "sha256": "1218f86b9440483b70b41e9a8981f427630ddf03871ecf9f01c74369db79206c",
+      "sha256": "36aa08aaecd19201935f8106864f492a262c03bd47c31d43699bbd89380ae181",
       "shard_id": "044",
       "source_line_end": 6030,
       "source_line_start": 5967,
@@ -404,7 +404,7 @@
     {
       "heading": "Wand module closure command checks \u2014 2026-09-27",
       "path": "Plans/_shards/automated_testing_system/045-wand-module-closure-command-checks-2026-09-27.md",
-      "sha256": "309f35850e0c723eb9bca02bd456dbd86bca736f3c506ab9f44f69764cb12975",
+      "sha256": "8b437740791dbf7dbb882b9944a9f30bdc4169642007b07640e504480baa77d0",
       "shard_id": "045",
       "source_line_end": 6101,
       "source_line_start": 6032,
@@ -413,7 +413,7 @@
     {
       "heading": "GUI test-build observability \u2014 2026-10-02 (DL-139)",
       "path": "Plans/_shards/automated_testing_system/046-gui-test-build-observability-2026-10-02-dl-139.md",
-      "sha256": "f26fc61a9274beb0f682d4a449b6e1e9bb6c3a959389b735bb1118da9fb733ae",
+      "sha256": "931a7c546773fbdf1ede4576109bcef6f48b4c8efe555dcddbb1469fbce51bc0",
       "shard_id": "046",
       "source_line_end": 6158,
       "source_line_start": 6103,
@@ -422,7 +422,7 @@
     {
       "heading": "DL-180 to DL-185 \u2014 Home Panels And Terminal Tab Certification (2026-10-09)",
       "path": "Plans/_shards/automated_testing_system/047-dl-180-to-dl-185-home-panels-and-terminal-tab-certification-2026.md",
-      "sha256": "1e37ebe4b737ac82fe79f634e60ec2f9197bace9b823b906bd24cffaa12fe446",
+      "sha256": "0f18551a2d273a5dfa231526f009720cdfe0fcd789f3c1a86eb9509ea583efb4",
       "shard_id": "047",
       "source_line_end": 6655,
       "source_line_start": 6160,
@@ -431,7 +431,7 @@
     {
       "heading": "DL-218 Wonderer and grilling test obligations",
       "path": "Plans/_shards/automated_testing_system/048-dl-218-wonderer-and-grilling-test-obligations.md",
-      "sha256": "8b376395eb177e7cba2bfcea004dac46bd5d3969518f4d31ba2e8f94faf90e78",
+      "sha256": "a832239d71ae95a50eaaf575bd4e22f6b5f95e82a6cc1e741359d0837fc966e3",
       "shard_id": "048",
       "source_line_end": 6774,
       "source_line_start": 6657,
@@ -440,7 +440,7 @@
     {
       "heading": "DL-231 Chat Room automatic round test obligations",
       "path": "Plans/_shards/automated_testing_system/049-dl-231-chat-room-automatic-round-test-obligations.md",
-      "sha256": "e187e2fd679846fa0e049880c57291c7a40ecd27ed2b3c98ba50dfe4ad215874",
+      "sha256": "a95f4c94be583a6cea82c518a8405734e6bbf642b07b0801aef11fe2a716c9ac",
       "shard_id": "049",
       "source_line_end": 7601,
       "source_line_start": 6776,
@@ -449,7 +449,7 @@
     {
       "heading": "Collaborative workflow event oracles (DL-090, DL-091, 2026-11-04)",
       "path": "Plans/_shards/automated_testing_system/050-collaborative-workflow-event-oracles-dl-090-dl-091-2026-11-04.md",
-      "sha256": "e681a001d2d8562477f24c68d383c0d3f6a3647055e33f35c49ab9e7dd276987",
+      "sha256": "6ee3bd4ace488c19d6c37adf3d0f77479f1c1cfcf3f3515e145f260da9f20c47",
       "shard_id": "050",
       "source_line_end": 9760,
       "source_line_start": 7602,
@@ -458,7 +458,7 @@
     {
       "heading": "ATS-250 \u2014 Executor family oracles: attempt.completed, attempt.started",
       "path": "Plans/_shards/automated_testing_system/051-ats-250-executor-family-oracles-attempt.completed-attempt.starte.md",
-      "sha256": "f1b2e7fe7b0d1697adbfaa4305f3627e9c18d5238d8773c1d2302bb35753542f",
+      "sha256": "e363d228c2ba99a5c0c1185c6dd1379a61dc07d88c404b3d91ce7cbf7a3a7d8f",
       "shard_id": "051",
       "source_line_end": 9807,
       "source_line_start": 9763,
@@ -467,7 +467,7 @@
     {
       "heading": "ATS-251 \u2014 Executor family oracles: node.blocked, node.completed",
       "path": "Plans/_shards/automated_testing_system/052-ats-251-executor-family-oracles-node.blocked-node.completed.md",
-      "sha256": "46a31707cced1cd25728b9e577e052e997ada7b952c8c6fdf0cbf521fe8ae06c",
+      "sha256": "88c10d8bf4dbe55a394c2b1d971267c6d3d16eb50458f3c7ad7da13e6585f748",
       "shard_id": "052",
       "source_line_end": 9854,
       "source_line_start": 9810,
@@ -476,7 +476,7 @@
     {
       "heading": "ATS-252 \u2014 Executor family oracles: node.started, node.unblocked",
       "path": "Plans/_shards/automated_testing_system/053-ats-252-executor-family-oracles-node.started-node.unblocked.md",
-      "sha256": "ec92a4e9ef54d364f25f2101d21686120e06da515d1ab335eed7361a384a4e08",
+      "sha256": "9df9044978c67271c4b73bdcd3a59d61c319207f8d898643d705092ac1ce99bd",
       "shard_id": "053",
       "source_line_end": 9901,
       "source_line_start": 9857,
@@ -485,7 +485,7 @@
     {
       "heading": "ATS-253 \u2014 Executor family oracles: plan.decomposition_degraded, remediation.resolved",
       "path": "Plans/_shards/automated_testing_system/054-ats-253-executor-family-oracles-plan.decomposition_degraded-reme.md",
-      "sha256": "a774ffee9f59dd8dccbb961a77dcafd0056f8aa6232ac1cc9b82dc03b87552b0",
+      "sha256": "fd4dff882d56db42efb45472d44af5256b20bdec819484ea2b7cc6fa90bec0bf",
       "shard_id": "054",
       "source_line_end": 9949,
       "source_line_start": 9904,
@@ -494,7 +494,7 @@
     {
       "heading": "ATS-254 \u2014 Executor family oracles: remediation.spawned, run.completed",
       "path": "Plans/_shards/automated_testing_system/055-ats-254-executor-family-oracles-remediation.spawned-run.complete.md",
-      "sha256": "ae78c3d942748eb5f7276bedfb2eb7363b8d1cd7777c1736a85ddbee0a89f19e",
+      "sha256": "7e191f4b535a8a4436643dd268d16206878dae5832a8ace13882b8951ee4d69d",
       "shard_id": "055",
       "source_line_end": 9996,
       "source_line_start": 9952,
@@ -503,7 +503,7 @@
     {
       "heading": "ATS-255 \u2014 Executor family oracles: run.graph_integrity_failed, run.node_backoff_expired",
       "path": "Plans/_shards/automated_testing_system/056-ats-255-executor-family-oracles-run.graph_integrity_failed-run.n.md",
-      "sha256": "05e6dcb07e4a744316caf6c517831508df3fbdce2273b647a19fad4469fa40fa",
+      "sha256": "44a7d17217e2cbad53e7d14249984729954eccd83a3a462703d2e3a6f72e9db2",
       "shard_id": "056",
       "source_line_end": 10044,
       "source_line_start": 9999,
@@ -512,7 +512,7 @@
     {
       "heading": "ATS-256 \u2014 Executor family oracles: run.node_backoff_started, run.node_ready",
       "path": "Plans/_shards/automated_testing_system/057-ats-256-executor-family-oracles-run.node_backoff_started-run.nod.md",
-      "sha256": "2faa3b8577f8f758c61f313ea92dc80a1b2d6f987e4c7d35a454fe2b9878e6aa",
+      "sha256": "f686b49237ebd541de9c92ddcb6132f60738bcefc6670ac1fa4ee4769ac67fc6",
       "shard_id": "057",
       "source_line_end": 10091,
       "source_line_start": 10047,
@@ -521,7 +521,7 @@
     {
       "heading": "ATS-257 \u2014 Executor family oracles: run.node_retry_scheduled, scheduler.pass",
       "path": "Plans/_shards/automated_testing_system/058-ats-257-executor-family-oracles-run.node_retry_scheduled-schedul.md",
-      "sha256": "b687e68cb7dd8cc5dc5e65ada144d36cbcf494c5600ac255843023e91d0a01f9",
+      "sha256": "7e1c66fa642a6d26bc2f41d891be8d8e27e3009f501f4dece508debe0592ff93",
       "shard_id": "058",
       "source_line_end": 12085,
       "source_line_start": 10094,
@@ -530,7 +530,7 @@
     {
       "heading": "Runtime artifact event contracts prepared without admission \u2014 2026-11-04",
       "path": "Plans/_shards/automated_testing_system/059-runtime-artifact-event-contracts-prepared-without-admission-2026.md",
-      "sha256": "77f87c82fc568a9386a0e10e6b39a265b5c250df5833bacca7445f2abc18d0f9",
+      "sha256": "cc41a39baf7c0fc23949c67b258beae40af29d7ab5a60d0b6420c7c654d1f303",
       "shard_id": "059",
       "source_line_end": 13157,
       "source_line_start": 12088,
@@ -539,7 +539,7 @@
     {
       "heading": "DG-OWN-D historical oracle completion (2026-11-05)",
       "path": "Plans/_shards/automated_testing_system/060-dg-own-d-historical-oracle-completion-2026-11-05.md",
-      "sha256": "09f7922c14345599ea7bae7eca171a956263a917b049d36df968205fe0808029",
+      "sha256": "f3d42ca85f0a16bebb3f8284977a3de6ac829fbbd4a926d267ede8253ebb23f8",
       "shard_id": "060",
       "source_line_end": 13226,
       "source_line_start": 13159,
@@ -548,7 +548,7 @@
     {
       "heading": "DG-OWN-C original source and boundary contracts (2026-11-05)",
       "path": "Plans/_shards/automated_testing_system/061-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md",
-      "sha256": "859c4ed63359f3bed92b093815ad43900e03bfa8d032e7535164f55d3e0a9900",
+      "sha256": "d8b59aec767bb982e7ad45a58e02ef62ea4c0ca812b5b1a4e31afb652be161fb",
       "shard_id": "061",
       "source_line_end": 13542,
       "source_line_start": 13228,
@@ -557,7 +557,7 @@
     {
       "heading": "W3A Forge event oracle planning, phase 1",
       "path": "Plans/_shards/automated_testing_system/062-w3a-forge-event-oracle-planning-phase-1.md",
-      "sha256": "eae377717ffaf145ad7f31e78befdf842144ca52b3336d2f58ca9d4876c24967",
+      "sha256": "e458fa1c64774dbe285c99a9f1d6f4be4989f3b25bbf7b458666093e9bb3c1af",
       "shard_id": "062",
       "source_line_end": 13612,
       "source_line_start": 13545,
@@ -566,7 +566,7 @@
     {
       "heading": "W3B phase-1 Source Control oracle plans \u2014 2026-11-05",
       "path": "Plans/_shards/automated_testing_system/063-w3b-phase-1-source-control-oracle-plans-2026-11-05.md",
-      "sha256": "2b76debfdf185c9d6a0a39d0ad26cc289cdc5d23feaafdfca09db0ae5765c838",
+      "sha256": "39997f4a5252023026176d3a9720376029c7166d1676fa45fc42bc5cb0f97a4f",
       "shard_id": "063",
       "source_line_end": 14223,
       "source_line_start": 13614,
@@ -575,7 +575,7 @@
     {
       "heading": "W3C Event Authority phase-1 prepared contracts - 2026-11-05",
       "path": "Plans/_shards/automated_testing_system/064-w3c-event-authority-phase-1-prepared-contracts-2026-11-05.md",
-      "sha256": "7b936bab8c91ee8c9ad22fe1b6076bc74096ed9d1e57a00fd7c38976bb728dae",
+      "sha256": "3541dc53953668f60aa7c5980fbc9d75a8e5a5923eabce54dd4e32e705832122",
       "shard_id": "064",
       "source_line_end": 14589,
       "source_line_start": 14226,
@@ -584,7 +584,7 @@
     {
       "heading": "W3E event authority drafts - phase 1 (2026-11-05)",
       "path": "Plans/_shards/automated_testing_system/065-w3e-event-authority-drafts-phase-1-2026-11-05.md",
-      "sha256": "f55a10637495bf2f0df09c1bc7886c3b84aa1a48e454fc7ce5e7225dda39a71b",
+      "sha256": "e0d982c1ac05a54c3eaedc10a5c3ad845c9e768d25e0a688051aa54e37e76fc3",
       "shard_id": "065",
       "source_line_end": 14712,
       "source_line_start": 14591,
@@ -593,7 +593,7 @@
     {
       "heading": "Event Authority W3F Phase 1 \u2014 Prepared Without Admission (2026-11-05)",
       "path": "Plans/_shards/automated_testing_system/066-event-authority-w3f-phase-1-prepared-without-admission-2026-11-0.md",
-      "sha256": "e0a1fe144b8387a56d40c94abf8bed383f0e7fc250fc17d87c72ca12886971ea",
+      "sha256": "3c3785a6cd7bdd8d2328691422b6eb2c520549d05f6d213c87f7561489655764",
       "shard_id": "066",
       "source_line_end": 14769,
       "source_line_start": 14715,
@@ -602,7 +602,7 @@
     {
       "heading": "W3G phase 1 per-family oracle plans (2026-11-05)",
       "path": "Plans/_shards/automated_testing_system/067-w3g-phase-1-per-family-oracle-plans-2026-11-05.md",
-      "sha256": "434ecd37ae00dc8c63abd426b0ed678b6de73e294889a9a18314d041948511b4",
+      "sha256": "e051fb1152c095895993320c483196fb51551f42206ebff072f3bf9e3c1d11d2",
       "shard_id": "067",
       "source_line_end": 15021,
       "source_line_start": 14772,
@@ -611,7 +611,7 @@
     {
       "heading": "ATS-1270 \u2014 W3H per-family oracle plans and phase-2 static results",
       "path": "Plans/_shards/automated_testing_system/068-ats-1270-w3h-per-family-oracle-plans-and-phase-2-static-results.md",
-      "sha256": "caa1779637f925a4c59653b1565c27cbf222bdbc300fbfadbd00e6fc6448418e",
+      "sha256": "4dd38d50b59120255a53d1937ea527bd4900a587f23aa44b95fffdd1c1c433e4",
       "shard_id": "068",
       "source_line_end": 15142,
       "source_line_start": 15023,
@@ -620,7 +620,7 @@
     {
       "heading": "W3I continuity oracle plans \u2014 phase 1 (2026-11-05)",
       "path": "Plans/_shards/automated_testing_system/069-w3i-continuity-oracle-plans-phase-1-2026-11-05.md",
-      "sha256": "7fefa7827425285d2873ebec2831162e4aa6e3a1ce9c3d1aa025308c19f1c60f",
+      "sha256": "4902fdc97843a9f642c734dc48445f92ebf9f72b6bd8230115d153a60b635482",
       "shard_id": "069",
       "source_line_end": 15422,
       "source_line_start": 15144,
@@ -629,7 +629,7 @@
     {
       "heading": "PNC-019 S2 post-August repair oracles (2026-11-14)",
       "path": "Plans/_shards/automated_testing_system/070-pnc-019-s2-post-august-repair-oracles-2026-11-14.md",
-      "sha256": "3c7d84a4025e72ffdc71e2088dbbaba9de4b758ca51bfdfcdc7e05d88ae523b0",
+      "sha256": "6a65792d44e3a3b106a2280ea834d8c593dde144d96a5bde131674adf35e0728",
       "shard_id": "070",
       "source_line_end": 15533,
       "source_line_start": 15424,
@@ -638,7 +638,7 @@
     {
       "heading": "Registered Storage, restore, platform and seglog family oracle plans (PNC-019 S3, 2026-11-14)",
       "path": "Plans/_shards/automated_testing_system/071-registered-storage-restore-platform-and-seglog-family-oracle-pla.md",
-      "sha256": "aed06c6fc669e0d7f2d8cf6ba0780d6aecc5f240575641fc154a747a948fa3c6",
+      "sha256": "72a9f854f0cf184fe9f99edb4f6351da0ff8251609c75edba8c4385b8cb1e86d",
       "shard_id": "071",
       "source_line_end": 15765,
       "source_line_start": 15536,
@@ -647,7 +647,7 @@
     {
       "heading": "Browser Program prepared event oracles \u2014 2026-11-14",
       "path": "Plans/_shards/automated_testing_system/072-browser-program-prepared-event-oracles-2026-11-14.md",
-      "sha256": "4fbf1d952d66050970fd33a55bd015db310815a2369b07a0722128e4bc0fa474",
+      "sha256": "aec9454e66f5e23febbf574e383bed3634f2e384a88e3377182bc5c1f733fe5f",
       "shard_id": "072",
       "source_line_end": 15825,
       "source_line_start": 15767,
@@ -656,7 +656,7 @@
     {
       "heading": "Prepared tier-start setup-check outcome histories (E8-6 B)",
       "path": "Plans/_shards/automated_testing_system/073-prepared-tier-start-setup-check-outcome-histories-e8-6-b.md",
-      "sha256": "d61f9fdc7f734c1042fa7935090e1be67fb27695ec20b647c31d9b037fa448b6",
+      "sha256": "daf1a69c8cedd7b53ebce3012005eb461c0d7f2e38ed9d7984e63f21aa9a9b38",
       "shard_id": "073",
       "source_line_end": 15921,
       "source_line_start": 15827,
@@ -665,7 +665,7 @@
     {
       "heading": "goal_run.replanned v3 executable oracles (PNC-019 lane rv8b, 2026-11-14)",
       "path": "Plans/_shards/automated_testing_system/074-goal_run.replanned-v3-executable-oracles-pnc-019-lane-rv8b-2026-.md",
-      "sha256": "2f3c25801a97821eb9097abadb7f85f3b663297d57d6d3c0b8eb6ff43c2b2809",
+      "sha256": "0ed2b0230655eba92774c3bff94d70421fbb5151e67e48e36ba7951bb1d08a53",
       "shard_id": "074",
       "source_line_end": 15994,
       "source_line_start": 15923,
@@ -674,7 +674,7 @@
     {
       "heading": "ATS-2206 - Executable s3bo contract checks and remaining criterion-12 boundaries",
       "path": "Plans/_shards/automated_testing_system/075-ats-2206-executable-s3bo-contract-checks-and-remaining-criterion.md",
-      "sha256": "7a5443ddafd5f3ac7d31aad11880dccd34d686263f72b093336146e0f015943c",
+      "sha256": "9c926e198eb31c5252944c05715130f0142a5607894f3032232685f6963f7817",
       "shard_id": "075",
       "source_line_end": 16070,
       "source_line_start": 15996,
@@ -683,7 +683,7 @@
     {
       "heading": "ATS-3880 - Executable s3bo family boundaries for the restore-point and recovery-unavailable families (C12-SR)",
       "path": "Plans/_shards/automated_testing_system/076-ats-3880-executable-s3bo-family-boundaries-for-the-restore-point.md",
-      "sha256": "522dcbba5e346d2599199a2bef50ca89845220486348a38ee774d15221d14afb",
+      "sha256": "19384c1ebc5c7aa1233ac003ad375f8a3b41c0e4ed61edcc80c0e390f7675d31",
       "shard_id": "076",
       "source_line_end": 16160,
       "source_line_start": 16072,
@@ -692,7 +692,7 @@
     {
       "heading": "ATS-3920 - Executable s3bo family boundaries for the Storage compaction, deletion, hold and quarantine families (C12-SL)",
       "path": "Plans/_shards/automated_testing_system/077-ats-3920-executable-s3bo-family-boundaries-for-the-storage-compa.md",
-      "sha256": "12dcabb349e38008bd996f6bc1c4023e3ce62bc9c54f6d560a0bd96ff267a439",
+      "sha256": "fade453f421b80b203a74ae57686c6e5e1cf4fda8e1bc320195b20ee6994c8b2",
       "shard_id": "077",
       "source_line_end": 16299,
       "source_line_start": 16162,
@@ -701,7 +701,7 @@
     {
       "heading": "ATS-3900 - Executable s3bo family boundaries for the platform, seglog and Storage recovery families (C12-SS)",
       "path": "Plans/_shards/automated_testing_system/078-ats-3900-executable-s3bo-family-boundaries-for-the-platform-segl.md",
-      "sha256": "be1ddf01de8e887694032979e443edfaab8bae8bad3a505658483012737ca0bd",
+      "sha256": "6d0b33aab670235cb0528bf97852bd15e9f16b990151543cd0efda7d43549ae1",
       "shard_id": "078",
       "source_line_end": 16391,
       "source_line_start": 16301,
@@ -710,7 +710,7 @@
     {
       "heading": "Markdown Pipeline, Preview, And Benchmark Calibration Oracles Addendum (2026-11-23, DL-2601)",
       "path": "Plans/_shards/automated_testing_system/079-markdown-pipeline-preview-and-benchmark-calibration-oracles-adde.md",
-      "sha256": "c5f791e48deeba115ab633a512ac9f5a044435fc9e30a384907d911418bc1af3",
+      "sha256": "49fade9b55d534d34fafd3bbf032ac862a7f83a6836184434df246dea2cc75f9",
       "shard_id": "079",
       "source_line_end": 16549,
       "source_line_start": 16393,
@@ -719,7 +719,7 @@
     {
       "heading": "Rule fixtures in the build addendum (DL-512, 2026-11-25)",
       "path": "Plans/_shards/automated_testing_system/080-rule-fixtures-in-the-build-addendum-dl-512-2026-11-25.md",
-      "sha256": "8a4dd9a34ce73d9801a6ef904c47dd837745be58ad1a7c5e58e7d393be0295d1",
+      "sha256": "ca35cec60117b3b1a92b92cf76efc9f2b48af0cf42d74aa04b7d84589b07cd24",
       "shard_id": "080",
       "source_line_end": 16657,
       "source_line_start": 16551,
@@ -728,7 +728,7 @@
     {
       "heading": "Build practices addendum (DL-2615, 2026-12-02)",
       "path": "Plans/_shards/automated_testing_system/081-build-practices-addendum-dl-2615-2026-12-02.md",
-      "sha256": "b95f79df43c32f50d07c4b7c1a34d669054edf13317a901503bdbbdeab70398e",
+      "sha256": "3b1d6f82d900f45052d96c047151bf426703fafea46b05c71f86e40f5c157d2f",
       "shard_id": "081",
       "source_line_end": 17110,
       "source_line_start": 16659,
@@ -737,16 +737,16 @@
     {
       "heading": "Rust workspace build and test tooling addendum (2026-12-22)",
       "path": "Plans/_shards/automated_testing_system/082-rust-workspace-build-and-test-tooling-addendum-2026-12-22.md",
-      "sha256": "a7d40e0faea9b874315fdfdf10696b38073449ed9fff8ccc66a8a96872f79cf8",
+      "sha256": "d78b148571fefed9033e370b14681c4b9ba043e9ba5abc7de08a1eeec72d0093",
       "shard_id": "082",
-      "source_line_end": 17431,
+      "source_line_end": 17464,
       "source_line_start": 17112,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 17431,
+    "line_count": 17464,
     "path": "Plans/Automated_Testing_System.md",
-    "sha256": "87e53ec6d386e2bb387a7f9d57e916b9483f43be6affefc6a6c4fa0d878dc482"
+    "sha256": "63dc61e1303147fe60ebddfeaff56446c302dbbb7a484c7dfac5b1da9b109d32"
   }
 }

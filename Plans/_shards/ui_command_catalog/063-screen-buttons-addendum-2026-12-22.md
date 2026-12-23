@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L22535-L22617
+Source lines: L22535-L22619
 
-Source SHA256: `5f60d49edde990664bf94463c5e738f33c9c7dd56fafc7a67b909c15c86b3434`
+Source SHA256: `32961b4c168ed1e394f30a55a2fe6a5e53a5d53eb2a569fd8351fe24e22d8f69`
 
 ---
 
@@ -21,10 +21,10 @@ canonical_text: >-
   The first table below this unit registers eight commands. Each has one owner unit, which says what the
   person sees, and one handler.
   The second table names three local actions. They change only this window or the clipboard and have no
-  command, no handler and no event.
+  command, no handler and no event. ui.mcp.look_for_servers also reads files of other programs and changes none.
   Each of the eight answers with a UICommandResponse (Plans/ui_command_response.schema.json). An answer that
   nothing changed names its reason, and a repeat with the same idempotency_key gives the first answer again
-  and changes nothing.
+  and changes nothing. cmd.docker.registry.browse only reads, so it has no idempotency_key and a repeat reads again.
   Each command is handler_unavailable until its handler exists. No command here writes a new kind of event
   record.
   Every other button of the list of 2026-12-22 uses a command that was there before. WM-126 names them.
@@ -36,6 +36,8 @@ unblocks: []
 acceptance_criteria:
   - "The first table holds exactly eight commands, and each has one row in Plans/Wiring_Matrix.production.json. Wrong: a command that only the page of its button names."
   - "cmd.chat.duplicate is sent twice with one idempotency_key: one copy exists and both answers name it. Wrong: two copies."
+  - "cmd.search.cancel_index_build is sent twice with one idempotency_key, and a new build started in between: both answers are the same and the new build goes on. Wrong: the repeat stops the new build."
+  - "cmd.docker.registry.browse is sent twice: the second answer shows an image that was pushed in between. Wrong: the first list again."
   - "ui.clipboard.copy_value has no wiring row. Wrong: a handler for the clipboard."
   - "Without a handler, Pull says that it is not available. Wrong: the button says that it has started."
   - "Two different buttons, Pin and Unpin, send one command with pinned true or false. Wrong: a second command for Unpin."
@@ -77,8 +79,8 @@ owner_hints:
 |---|---|---|---|---|---|---|---|---|
 | `cmd.skill.add` | Add Skill | Adds reviewed skills from the form, a folder, a file or the catalog | `{ source_kind, source_ref, home, project_id?, review_ref?, selected_skill_names[]?, enabled?, collision_answer?, idempotency_key }`; source_kind = written, folder, skill_file, archive or catalog_entry; home = everywhere or project; collision_answer = replace or keep_both | skill store writable | `permission_required`, `storage_read_only`, `unreachable` (catalog only) | `domain_action` | `Plans/Skills_System.md#SS-060` | `handlers::skills::add` |
 | `cmd.mcp.server.save` | Save MCP Server | Adds or changes one MCP server definition without connecting it | `{ server_id?, expected_revision?, project_id?, label, description?, transport_kind, endpoint_or_command, scope, secret_ref?, enabled, import_source_ref?, idempotency_key }`; transport_kind = stdio, sse or http; endpoint_or_command is a program with arguments for stdio and an address for sse and http; expected_revision is required with server_id | MCP registry writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/MCP_Integration.md#MI-065` | `handlers::mcp::save_server` |
-| `cmd.permissions.profile.change` | Change Permission Profile | Saves, deletes or puts into use one permission profile of the person's own | `{ operation, profile_id?, expected_revision?, name?, description?, tools?, rules[]?, scope_key?, idempotency_key }`; operation = save, delete or use; name, tools and rules for save; scope_key for use; expected_revision is required with profile_id | permission profiles writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Permissions_System.md#PS-169` | `handlers::permissions::profile_change` |
-| `cmd.search.cancel_index_build` | Cancel Index Build | Stops the running search index build and removes its half-made part | `{ project_id, build_id }`; build_id is the build the strip shows | an index build runs | `stale_projection`, `unreachable` | `domain_action` | `Plans/FinalGUISpec.md#F3-740` | `handlers::search::cancel_index_build` |
+| `cmd.permissions.profile.change` | Change Permission Profile | Saves, deletes or puts into use one permission profile of the person's own | `{ operation, profile_id?, expected_revision?, name?, description?, home?, tools?, rules[]?, scope_key?, idempotency_key }`; operation = save, delete or use; name, home, tools and rules for save; home = everywhere or project; scope_key for use; expected_revision is required with profile_id | permission profiles writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Permissions_System.md#PS-169` | `handlers::permissions::profile_change` |
+| `cmd.search.cancel_index_build` | Cancel Index Build | Stops the running search index build and removes its half-made part | `{ project_id, build_id, idempotency_key }`; build_id is the build the strip shows | an index build runs | `stale_projection`, `unreachable` | `domain_action` | `Plans/FinalGUISpec.md#F3-740` | `handlers::search::cancel_index_build` |
 | `cmd.docker.image.pull` | Pull Image | Fetches the newest version of an image from its registry | `{ capability_snapshot_ref, registry_id, account_ref?, repository_name, tag?, image_digest?, platform?, idempotency_key }`; exactly one of tag and image_digest | Docker reachable, registry connected | `permission_required`, `unreachable`, `not_configured` | `domain_action` | `Plans/Containers_Registry_and_Unraid.md#CRAU-139` | `handlers::docker::image_pull` |
 | `cmd.docker.registry.browse` | Browse Registry | Reads the images and versions of a registry, page by page | `{ capability_snapshot_ref, registry_id, account_ref?, repository_name?, page_cursor? }`; without repository_name the images are listed, with it the versions of that image | registry connected | `permission_required`, `unreachable`, `not_configured` | `navigation_wrapper` | `Plans/Containers_Registry_and_Unraid.md#CRAU-140` | `handlers::docker::registry_browse` |
 | `cmd.artifacts.pin` | Pin Artifact | Keeps an artifact past its retention, or lets it go again | `{ artifact_id, project_id?, pinned, expected_hold_sha256?, idempotency_key }`; pinned = true or false; expected_hold_sha256 is required to unpin | artifact has an expiry and storage is writable | `storage_read_only`, `stale_projection`, `permission_required` | `domain_action` | `Plans/Runtime_Artifacts_Panel.md#RAP-150` | `handlers::artifacts::pin` |

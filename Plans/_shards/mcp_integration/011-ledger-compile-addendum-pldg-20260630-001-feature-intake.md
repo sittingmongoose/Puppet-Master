@@ -4,7 +4,7 @@ Source: `Plans/MCP_Integration.md`
 
 Source lines: L283-L2073
 
-Source SHA256: `b647f843f489a6d7913c7a9bf42b1e1e17383cd9aa20ca9d607fb2464e0cfe9d`
+Source SHA256: `5cd109bcfd25a78e0972cd594e00b59ae46711837af144d107e72c46e9f1530d`
 
 ---
 

@@ -6331,6 +6331,7 @@
     "SP-235",
     "SP-241",
     "SP-3205",
+    "SP-3208",
     "SP-655",
     "CV-094",
     "CV-095",
@@ -15168,6 +15169,11 @@
       "edge_type": "depends_on",
       "from": "ACD-664",
       "to": "ACD-087"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ACD-664",
+      "to": "ACD-327"
     },
     {
       "edge_type": "depends_on",
@@ -128101,6 +128107,11 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "SP-3208",
+      "to": "SP-231"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "SP-321",
       "to": "SP-251"
     },
@@ -170145,7 +170156,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-23T08:19:26Z",
+  "generated_at_utc": "2026-12-23T09:59:43Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -180272,8 +180283,8 @@
       "source_location": {
         "heading": "ACD-665 - Go On With A Session Of Another AI Tool",
         "heading_level": 3,
-        "heading_line": 34067,
-        "line": 34069,
+        "heading_line": 34074,
+        "line": 34076,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -187548,8 +187559,8 @@
       "source_location": {
         "heading": "ATS-412 - Slint border check over the crate graph",
         "heading_level": 3,
-        "heading_line": 17182,
-        "line": 17184,
+        "heading_line": 17187,
+        "line": 17189,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187565,8 +187576,8 @@
       "source_location": {
         "heading": "ATS-413 - Core clock and the workspace clock scan",
         "heading_level": 3,
-        "heading_line": 17233,
-        "line": 17235,
+        "heading_line": 17238,
+        "line": 17240,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187582,8 +187593,8 @@
       "source_location": {
         "heading": "ATS-414 - One speed check for each speed budget",
         "heading_level": 3,
-        "heading_line": 17306,
-        "line": 17308,
+        "heading_line": 17314,
+        "line": 17316,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187599,8 +187610,8 @@
       "source_location": {
         "heading": "ATS-415 - One build route without host names",
         "heading_level": 3,
-        "heading_line": 17374,
-        "line": 17376,
+        "heading_line": 17396,
+        "line": 17398,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -295022,8 +295033,8 @@
       "source_location": {
         "heading": "PS-170 - What The Permissions Check Reports",
         "heading_level": 3,
-        "heading_line": 11695,
-        "line": 11697,
+        "heading_line": 11731,
+        "line": 11733,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -316416,6 +316427,23 @@
       "unit_type": "schema_contract"
     },
     {
+      "context_scope": "open_stored_records",
+      "gui_related": false,
+      "owner_doc": "Plans/storage-plan.md",
+      "plan_unit_id": "SP-3208",
+      "reasoning_tier": "high",
+      "risk_class": "button_waits_for_a_record_nobody_changes",
+      "source_location": {
+        "heading": "SP-3208 - Two Stored Records That Are Still Too Narrow (Open)",
+        "heading_level": 3,
+        "heading_line": 80656,
+        "line": 80658,
+        "path": "Plans/storage-plan.md"
+      },
+      "status": "draft",
+      "unit_type": "schema_contract"
+    },
+    {
       "context_scope": "project_creation_recovery_durable_custody",
       "gui_related": false,
       "owner_doc": "Plans/storage-plan.md",
@@ -336550,10 +336578,10 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28656,
+    "depends_on_edge_count": 28658,
     "downstream_blocked_node_count": 0,
-    "edge_count": 32070,
-    "node_count": 9788,
+    "edge_count": 32072,
+    "node_count": 9789,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3414,
     "unresolved_reference_count": 0

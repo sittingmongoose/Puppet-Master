@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L11614-L11753
+Source lines: L11614-L11789
 
-Source SHA256: `d6cc6a4204fdb2dffcca7f4144d5159de4260a0b5f676d27c9ecef534979643f`
+Source SHA256: `6d99fac713595862b444b2a49bb29d0763d3d2674a2a77943288620d76f667ee`
 
 ---
 
@@ -23,6 +23,29 @@ canonical_text: >-
   save writes the whole profile: its name, its description, its answer for each tool and its rules in order.
   Without a profile_id it makes a new profile. With one it changes that profile, and expected_revision must be
   the revision the person saw.
+  New profile starts from Careful, Balanced, Hands-off, a copy of a profile, or nothing. Then it asks for four
+  answers, the protection, more rules, where the profile lives, and its name.
+  The four answers are without asking, ask me first or never, for changing files in the project, running commands,
+  using the internet, and saving, pushing and publishing. Careful asks first for all four. Balanced changes files
+  without asking and asks first for the other three. Hands-off does the first three without asking and asks first
+  for the last. A start from nothing asks first for all four and has no protection.
+  The protection is up to four rules that the profile carries: never read secret files, never run dangerous
+  commands, ask before going outside the project, ask before installing anything. Careful carries all four,
+  Balanced the first three, Hands-off the first two.
+  The answers are saved as the profile's answer for each tool. Without asking is allow, ask me first is ask, never
+  is deny. Changing files sets edit, which covers write, patch and multiedit. Running commands sets bash. Using the
+  internet sets websearch, webfetch, webextract, webresearch, webcrawl and webmap. Saving, pushing and publishing
+  sets the guard external_publish_side_effect and the bash rules for git commit and git push. Every other tool keeps
+  safety.rules.default-tool-permission. Edit reads the four answers back from the tools. Where the tools of one
+  answer differ, it shows Mixed and changes none of them until the person chooses.
+  The profile lives Everywhere, in the person's library, or in This project (PS-144). A profile of one project is
+  offered only there.
+  A request of this command that makes rights wider needs a person's yes, also when an agent or another command
+  sends it, and in every mode. Wider is an answer that goes from deny to ask or allow or from ask to allow, a deny
+  or ask rule that goes, an allow rule that comes, and use of a profile that allows more than the one in use. A new
+  profile makes nothing wider before it is used. The person's own Save or Use after the form has named what gets
+  wider is that yes. Without it the answer is permission_required and nothing changes. A request that only makes
+  rights narrower needs no yes. The setting safety.rules.permission-preset keeps the rules of PS-144.
   Make a copy is a save without a profile_id whose content comes from the chosen profile. A built-in profile
   offers Make a copy and never Edit or Delete.
   Attach a rule from this project is a save that adds one copy of the chosen project rule at the end of the
@@ -46,6 +69,12 @@ split_recommended: false
 depends_on: [PS-070, PS-144, SSYS-061]
 unblocks: []
 acceptance_criteria:
+  - "New profile from Balanced, saved as it comes: edit is allow, bash and the six web tools are ask, external_publish_side_effect is ask, and three protection rules are in it. Wrong: the profile says Balanced and every tool still asks."
+  - "Never for using the internet, without asking for commands and ask me first for publishing: the six web tools are deny, bash is allow, and git commit and git push ask. Wrong: only websearch is deny, or git push runs because commands do."
+  - "New profile from nothing: four times ask, no rule. Wrong: rules of Careful are in it without a word."
+  - "A profile with websearch allow and webcrawl deny is opened and saved with a new name only: the internet shows Mixed and both tools are as before. Wrong: both are ask."
+  - "An agent sends a save that sets bash from ask to allow in the profile in use, also in YOLO: permission_required, and bash still asks. The same agent sets bash from ask to deny: it is saved. Wrong: the first goes through, or the second waits for a person."
+  - "A profile made for This project is not offered in another project, and one made Everywhere is. Wrong: both are offered everywhere."
   - "Make a copy of Regular with the name Night work gives a new profile with the same answers. Wrong: Regular itself is changed or renamed."
   - "Two windows edit one profile: the second save is refused, names the newer change and keeps the typed text. Wrong: the second save overwrites the first."
   - "Attaching the rule git push, ask adds it as the last rule of the profile and the project still has it. Wrong: the rule moved out of the project."
@@ -70,8 +99,15 @@ node_compile_hint:
 source_lineage:
   - "Screens lane 2026-12-22, list of buttons without a command, row 8 and 9"
   - "Concepts/PMConcept7.html, pm51-permissions-profile-new, pm51-permissions-profile-copy, pm51-permissions-attach (concept page)"
+  - "Plans/Settings_System.md, permission profiles: the five starts, the four answers, protection, rules and a name"
 preserved_exact_tokens:
   - "PS-169"
+  - "Careful"
+  - "Balanced"
+  - "Hands-off"
+  - "external_publish_side_effect"
+  - "safety.rules.default-tool-permission"
+  - "permission_required"
   - "cmd.permissions.profile.change"
   - "operation"
   - "save"

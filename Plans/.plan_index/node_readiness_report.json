@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28656,
+    "depends_on_edge_count": 28658,
     "downstream_blocked_node_count": 0,
-    "edge_count": 32070,
-    "node_count": 9788,
+    "edge_count": 32072,
+    "node_count": 9789,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3414,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-23T08:19:56Z",
+  "generated_at_utc": "2026-12-23T10:01:01Z",
   "gui_related_units": {
     "count": 4004,
     "units": [
@@ -4147,8 +4147,8 @@
         "source_location": {
           "heading": "ACD-665 - Go On With A Session Of Another AI Tool",
           "heading_level": 3,
-          "heading_line": 34067,
-          "line": 34069,
+          "heading_line": 34074,
+          "line": 34076,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -32516,8 +32516,8 @@
         "source_location": {
           "heading": "PS-170 - What The Permissions Check Reports",
           "heading_level": 3,
-          "heading_line": 11695,
-          "line": 11697,
+          "heading_line": 11731,
+          "line": 11733,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -44068,10 +44068,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9788,
+  "plan_unit_count": 9789,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 5049,
+      "high": 5050,
       "low": 13,
       "medium": 61,
       "standard": 4665
@@ -44492,6 +44492,7 @@
       "busy_send_semantics_drift": 3,
       "button_reaches_no_handler": 1,
       "button_state_removal_safety": 1,
+      "button_waits_for_a_record_nobody_changes": 1,
       "button_without_a_registered_command": 1,
       "cache_correctness": 1,
       "cancellation_cleanup": 1,
@@ -48418,7 +48419,7 @@
     "source_preserving_units": [],
     "status_counts": {
       "accepted": 9480,
-      "draft": 72,
+      "draft": 73,
       "retired": 208,
       "superseded": 28
     },
@@ -48496,7 +48497,7 @@
       "runtime_contract": 22,
       "runtime_disclosure": 2,
       "runtime_policy": 5,
-      "schema_contract": 195,
+      "schema_contract": 196,
       "schema_mirror": 1,
       "security_constraint": 3,
       "security_contract": 18,
@@ -48595,19 +48596,19 @@
       {
         "actual": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
         "error": "pnc019_source_hash_stale",
-        "expected": "87e53ec6d386e2bb387a7f9d57e916b9483f43be6affefc6a6c4fa0d878dc482",
+        "expected": "63dc61e1303147fe60ebddfeaff56446c302dbbb7a484c7dfac5b1da9b109d32",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
         "actual": "f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e",
         "error": "pnc019_source_hash_stale",
-        "expected": "5f60d49edde990664bf94463c5e738f33c9c7dd56fafc7a67b909c15c86b3434",
+        "expected": "32961b4c168ed1e394f30a55a2fe6a5e53a5d53eb2a569fd8351fe24e22d8f69",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
         "actual": "e43c2372f00a18639738f0222c0fce56b27782529f4a9ddf5ef1b46ebd38bf99",
         "error": "pnc019_source_hash_stale",
-        "expected": "beeb7085175b6bfeeea9d28588007c59e4f3e8791437f8bfd4e468240a724cec",
+        "expected": "990a085f023bba004ac2c82da5c612cb0b6e7678460cdd55f41074ed799a95e3",
         "source_path": "Plans/Wiring_Matrix.production.json"
       },
       {

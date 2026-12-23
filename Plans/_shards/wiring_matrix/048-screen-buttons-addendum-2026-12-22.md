@@ -2,9 +2,9 @@
 
 Source: `Plans/Wiring_Matrix.md`
 
-Source lines: L9195-L9281
+Source lines: L9195-L9288
 
-Source SHA256: `35a78c66e1d8cce0c1933c01682d8470c09e62b3728d5fcc48ae8bd1faf7df68`
+Source SHA256: `f5ad452d8f11e5152ccea44ce6f8fb0786ff297211461ca64860f41c9a3ff671`
 
 ---
 
@@ -33,7 +33,8 @@ unblocks: []
 acceptance_criteria:
   - "Each row that the table names is in the production list, carries the command the table names, and has the place of the table in ui_location. Wrong: a button in the table whose place the row does not name."
   - "cmd.tool.discover has one row, and Find tools in this project stands in it. Wrong: a second row settings.toolchain.find_tools."
-  - "Allow once on a usage alert reaches handlers::runtime::approve. Wrong: a handler of the usage page."
+  - "Allow once on a usage alert reaches handlers::runtime::approve. Wrong: a handler of the usage page, or a refusal because the alert is no workflow_card. The same request from run_dock is still refused."
+  - "Sign in again on Docker Hub reaches the handler of cmd.docker.browser_login, and on another registry that of cmd.auth_profile.retry. Wrong: Docker Hub's sign-in opens for a registry of the person's own."
   - "Pull has its row catalog.docker_image_pull with the place Docker Manager > Images > Pull. Wrong: it shares the row of push."
   - "No row names cmd.source_control.branch.rename or cmd.source_control.branch.merge. Wrong: a row before Jared's answer."
 validation_surfaces:
@@ -63,6 +64,9 @@ preserved_exact_tokens:
   - "catalog.chat_duplicate"
   - "catalog.integration_connection_add"
   - "catalog.integration_connection_test"
+  - "catalog.integration_connection_update"
+  - "catalog.docker_browser_login"
+  - "catalog.auth_profile_retry"
   - "catalog.tool_discover"
   - "catalog.settings_transaction_apply"
   - "catalog.runtime_approve"
@@ -87,6 +91,9 @@ owner_hints:
 | Settings > Providers & Accounts > Add a service | `cmd.integration.connection.add` | `catalog.integration_connection_add` | from before, place added | `Plans/Models_System.md#MS-221` |
 | Settings > Providers & Accounts > Check service | `cmd.integration.connection.test` | `catalog.integration_connection_test` | from before, place added | `Plans/Models_System.md#MS-221` |
 | Docker Manager > Registries > Reconnect | `cmd.integration.connection.test` | `catalog.integration_connection_test` | from before, place added | `Plans/Containers_Registry_and_Unraid.md#CRAU-141` |
+| Docker Manager > Registries > Sign in again, for Docker Hub | `cmd.docker.browser_login` | `catalog.docker_browser_login` | from before, place added | `Plans/Containers_Registry_and_Unraid.md#CRAU-141` |
+| Docker Manager > Registries > Sign in again, for the others | `cmd.auth_profile.retry` | `catalog.auth_profile_retry` | from before, place added | `Plans/Containers_Registry_and_Unraid.md#CRAU-141` |
+| Docker Manager > Registries > Change address | `cmd.integration.connection.update` | `catalog.integration_connection_update` | from before, place added | `Plans/Containers_Registry_and_Unraid.md#CRAU-141` |
 | Settings > Toolchain > Find tools in this project | `cmd.tool.discover` | `catalog.tool_discover` | from before, place added | `Plans/LSPSupport.md#LSPS-194` |
 | Settings > Toolchain > Add language server | `cmd.settings.transaction.apply` | `catalog.settings_transaction_apply` | from before, place added | `Plans/LSPSupport.md#LSPS-194` |
 | Settings > Permissions > Use this profile | `cmd.settings.transaction.apply` | `catalog.settings_transaction_apply` | from before, place added | `Plans/Permissions_System.md#PS-169` |
