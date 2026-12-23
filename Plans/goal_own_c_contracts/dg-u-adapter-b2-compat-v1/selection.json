@@ -56,7 +56,7 @@
     },
     {
       "path": "Plans/goal_own_c_contracts/whole-root-banks.json",
-      "sha256": "6935391c8c757e5be91f30874e87e0ff92bfce12282e35064f3f1cd01a8b6b18"
+      "sha256": "5003c5684a194f1dc28867d564fc7b7ba07edd9aed896ed8937427109eb64b42"
     },
     {
       "path": "Plans/goal_update_schema_resources.json",
@@ -82,7 +82,7 @@
   "compatibility_selection": "pm.goal.updated.dg_u.adapter_b2_compat.v1",
   "predecessor_selection": {
     "path": "Plans/goal_own_c_contracts/dg-u-successor-v4/selection.json",
-    "sha256": "fe6141886a06facb6300313b14c053b6b27bdbfdf7b7c95ae1f003e9e398215a",
+    "sha256": "19ae6273216b6f17df41bc2c0bec5df2efbf3c6670e6a9b46774c3182667bee7",
     "source_commit": "bc03430ed246c5f7b028a7af7b9cf6c79033e87d"
   },
   "compatibility_rule": "Fresh TEST_ONLY births select these exact support and oracle bytes; the v4 manifest and its original Git-pinned member bytes remain historical. No native admission or original restamping."

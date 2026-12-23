@@ -760,6 +760,8 @@ def recipe_tuple(family, scope_kind, edition, manifest):
 
 def binding_of(value):
     """The SP-1101 binding of one {event, custody} original (raises Refusal on a malformed one)."""
+    if not isinstance(value, dict) or set(value) != {'event', 'custody'}:
+        raise Refusal('original_missing')
     event, custody = value['event'], value['custody']
     return OriginalBinding(
         storage_instance_id=custody['storage_instance_id'], scope_kind=event['scope_kind'], server_id=DF_SERVER,
@@ -777,9 +779,9 @@ class DFOriginalOwner:
     def authenticated_original(self, original_ref):
         value = self.bank['issued'].get(original_ref)
         entry = (self.bank.get('original_custody') or {}).get(original_ref)
-        if not isinstance(value, dict) or set(value) != {'event', 'custody'} or not isinstance(entry, dict):
-            raise Refusal('original_missing')
         binding = binding_of(value)
+        if not isinstance(entry, dict):
+            raise Refusal('original_missing')
         recipe = recipe_tuple(self.family, binding.scope_kind, entry.get('write_time_edition', ''),
                               entry.get('resource_manifest_sha256', ''))
         return OriginalCustody(binding=binding, recipe=recipe,
@@ -837,6 +839,9 @@ def generation_refused(bank_value, oracle_value):
     return tables.refused('proto_reader_generation', {
         'bank_type': type(bank_value).__name__, 'oracle_type': type(oracle_value).__name__,
         'bank_generation': bank_value, 'oracle_generation': oracle_value})
+
+
+ISSUED_RECORD_PHASES=('appended','receipted','terminal')
 
 
 class ProtocolOracle:
@@ -928,17 +933,18 @@ class ProtocolOracle:
         if action=='recover':
             self.crashed=False;phase=self.durable['phase']
             original=self.durable['original'] or self.original
-            issued=self.resolve_issued()
-            if phase in ('receipted','terminal'):
-                refused=tables.first('proto_recover_issued', {'issued_resolved': issued is not None})
-            else:
+            issued=self.resolve_issued() if phase in ISSUED_RECORD_PHASES else None
+            refused=None
+            if phase not in ('receipted','terminal'):
                 refused=tables.first('proto_recover_source', {'failure_count': len(materialization_failures(self.family,original,self.bank))})
+            if not refused and phase in ISSUED_RECORD_PHASES:
+                refused=tables.first('proto_recover_issued', {'issued_resolved': issued is not None})
             if refused:
                 self.durable['recovery_refused']=True
                 return refused
             self.durable['recovery_refused']=False;self.phase=phase
             if phase in ('prepared','appended','receipted','terminal'):self.prepared=copy.deepcopy(original['event'])
-            if phase in ('appended','receipted','terminal'):self.issued=copy.deepcopy(issued['event'])
+            if phase in ISSUED_RECORD_PHASES:self.issued=copy.deepcopy(issued['event'])
             if phase in ('receipted','terminal'):self.receipt=copy.deepcopy(issued['custody'])
             return self.phase
         if action=='retry':
@@ -1014,12 +1020,19 @@ class ProtocolOracle:
             return 'original_history_no_effect'
         raise ValueError('unknown action '+action)
 
+class EditTargetMissing(LookupError):
+    pass
+
+
 def mutate(document,path,value,remove=False):
     parts=path.split('/')[1:];node=document
-    for part in parts[:-1]:node=node[int(part)] if isinstance(node,list) else node[part]
-    key=int(parts[-1]) if isinstance(node,list) else parts[-1]
-    if remove:del node[key]
-    else:node[key]=copy.deepcopy(value)
+    try:
+        for part in parts[:-1]:node=node[int(part)] if isinstance(node,list) else node[part]
+        key=int(parts[-1]) if isinstance(node,list) else parts[-1]
+        if remove:del node[key]
+        else:node[key]=copy.deepcopy(value)
+    except (LookupError,TypeError) as missing:
+        raise EditTargetMissing(path) from missing
 
 def check(families=FAMILIES, pack=None):
     pack=load('Plans/filesafe_event_authority_fixtures.json') if pack is None else pack
@@ -1032,11 +1045,10 @@ def check(families=FAMILIES, pack=None):
         family=row['event_type'];counts[family]={'positive':0,'negative':0,'protocol':0}
         graph_errors=graph_failures(family)
         failures += [family+':'+f for f in graph_errors]
-        stale_originals=[case['id']+':original_custody_manifest:'+ref for case in row['positive']
-                         for ref,entry in (case['bank'].get('original_custody') or {}).items()
-                         if entry.get('resource_manifest_sha256')!=resource_manifest(family)]
-        failures += stale_originals
-        if stale_originals or any(f.startswith('unresolved_schema_ref:') for f in graph_errors):
+        failures += [case['id']+':original_custody_manifest:'+ref for case in row['positive']
+                     for ref,entry in (case['bank'].get('original_custody') or {}).items()
+                     if not isinstance(entry,dict) or entry.get('resource_manifest_sha256')!=resource_manifest(family)]
+        if any(f.startswith('unresolved_schema_ref:') for f in graph_errors):
             continue
         graph,_=context(family)
         for policy in ('PENDING_RETENTION_DECISION','RP-AUTHORITY-INDEFINITE','RP-OPERATIONAL-2555D','RP-RUNTIME-365D'):
@@ -1062,8 +1074,11 @@ def check(families=FAMILIES, pack=None):
         for case in row['negative']:
             negative_base=row['positive'][case.get('positive_index',0)]
             candidate,bank=copy.deepcopy((negative_base['candidate'],negative_base['bank']))
-            for edit in case['edits']:
-                mutate(candidate if edit['target']=='candidate' else bank,edit['path'],edit.get('value'),edit.get('remove',False))
+            try:
+                for edit in case['edits']:
+                    mutate(candidate if edit['target']=='candidate' else bank,edit['path'],edit.get('value'),edit.get('remove',False))
+            except EditTargetMissing as missing:
+                failures.append(case['id']+':not_run:edit_target_missing:'+str(missing));continue
             if case.get('layer') == 'issued':
                 expected={k:candidate[k] for k in ('event','custody')}
                 found=issued_failures(family,bank['issued'].get(candidate['event']['event_id']),expected,bank)
@@ -1077,13 +1092,17 @@ def check(families=FAMILIES, pack=None):
             candidate,bank=copy.deepcopy((protocol_base['candidate'],protocol_base['bank']));oracle=ProtocolOracle(family,candidate,bank)
             for step in case['steps']:
                 if 'edit' in step:
-                    edit=step['edit'];mutate(candidate if edit['target']=='candidate' else bank,edit['path'],edit.get('value'),edit.get('remove',False));continue
+                    edit=step['edit']
+                    try:mutate(candidate if edit['target']=='candidate' else bank,edit['path'],edit.get('value'),edit.get('remove',False))
+                    except EditTargetMissing as missing:
+                        failures.append(case['id']+':not_run:edit_target_missing:'+str(missing));break
+                    continue
                 result=oracle.step(step['action'],candidate)
                 expected=step['expected']
                 if expected=='ORIGINAL_FULL_RESULT':expected={k:protocol_base['candidate'][k] for k in ('event','custody')}
                 if result!=expected:failures.append(case['id']+':'+step['action']+':'+str(result))
+            else:counts[family]['protocol']+=1
             if oracle.domain_effects!=0 or oracle.original_owner_actions>1:failures.append(case['id']+':replayed_effect')
-            counts[family]['protocol']+=1
     import pm_filesafe_p2a_cases as p2a
     if families:
         failures.extend(p2a.case_failures(set(families) | {'shared'}, boundary=(

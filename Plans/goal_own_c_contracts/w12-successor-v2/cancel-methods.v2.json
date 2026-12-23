@@ -1886,7 +1886,7 @@
       ]
     }
   ],
-  "whole_resource_locations_sha256": "88f4b4baaf3e3d0d1baa1a6cd64fc59e7b51d67820d8bf774568f8b695c1f69b",
+  "whole_resource_locations_sha256": "97ae68f9807166fafa9e9fe230dd4bf18a9d1dbea5712d98c1ceda5b47653fde",
   "scoped_imports": {
     "path": "Plans/goal_own_c_contracts/w12-successor-v2/cancel-scoped-imports.v2.json",
     "sha256": "2d755adb8247ad09e2c830de532fcf7009def50a1a0de67dde4e4972ce206511",

@@ -5,7 +5,7 @@
   "whole_root_closure": "NOT_COMPLETE",
   "native_execution": "NOT_RUN",
   "source_selection": "Plans/goal_own_c_contracts/w12-successor-v2/cancel-methods.v2.json",
-  "source_selection_sha256": "0d721fcd3d9cdb54ef77b260b3122e7808fe51ea8d58fbf9570b58590719e029",
+  "source_selection_sha256": "723d4c7c9087640c59b37dea45508671f201b16472daaa7ada17d14277331ae7",
   "qualifying_unfixable_blocker": null,
   "qualification": "All five selected successor realms; no original bank/resource/URI/hash restamped",
   "oracle": "python3 scripts/pm_goal_own_c3_w12b_oracles.py",

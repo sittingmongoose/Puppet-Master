@@ -11,7 +11,7 @@
     "C4": "COMPLETE"
   },
   "source_selection": "Plans/goal_own_c_contracts/w12-successor-v2/cancel-methods.v2.json",
-  "source_selection_sha256": "0d721fcd3d9cdb54ef77b260b3122e7808fe51ea8d58fbf9570b58590719e029",
+  "source_selection_sha256": "723d4c7c9087640c59b37dea45508671f201b16472daaa7ada17d14277331ae7",
   "adapters": "plans/ea-goal-adapter-20261111 at 62e61fe59a (scripts/pm_goal_test_*.py)",
   "oracle": "python3 scripts/pm_goal_dg_ca_oracles.py",
   "crash_matrix": "python3 scripts/pm_goal_dg_ca_crash.py matrix",

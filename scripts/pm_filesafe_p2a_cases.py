@@ -157,13 +157,18 @@ def first_refusal(case):
 
 def case_failures(families=None, boundary=None):
     """CLI check: every case is refused, at its target row, with its expected result."""
+    import pm_filesafe_event_authority as A
     failures = []
     for case in cases():
         if families is not None and case.get('family', 'shared') not in families and case.get('family') is not None:
             continue
         if boundary is not None and case['kind'] not in boundary:
             continue
-        outcome, first = first_refusal(case)
+        try:
+            outcome, first = first_refusal(case)
+        except A.EditTargetMissing as missing:
+            failures.append(f"{case['id']}:not_run:edit_target_missing:{missing}")
+            continue
         if first is None or first[1] != case['target_row']:
             failures.append(f"{case['id']}:p2a_target_row:{first}")
         if case['kind'] == 'protocol':
