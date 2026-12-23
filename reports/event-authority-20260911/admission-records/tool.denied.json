@@ -4,7 +4,7 @@
  "family_id": "event-family-tool-denied",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2627",
- "decision_section_sha256": "81322133ce61adc35852aebf08b477a2480a0d87cdbd43e79b10e27ae3b53bcd",
+ "decision_section_sha256": "411a5f37b2b58d9e440dfa331929297bbc75f9622db58295428e4e57245048bb",
  "registry_before": {
   "revision": "2026-11-16.288",
   "sha256": "2af0157daa2c66604012c1bc01dc4f9ce7402d6d731f17c7aaaaab7859577835",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "362730e24cdf1acd654cf327f81b4fe9c09d40231b269df048d25b889e1f42e6",
  "depth_assessment": {
   "path": "reports/event-authority-20261116/admission-merge-2/revisions/tool.denied.json",
-  "sha256": "3ee1561c4c5516d7100af0b1e6f4b8fa4bc8230a7f086cdd8195d4db4a97f7a1"
+  "sha256": "60c8b066137b0389c48e80e85cf2793b20de71672b19353830036a7f194548fa"
  },
  "admission_landing": {
   "branch": "plans/ea-merge2-apply-20261116",
@@ -48,6 +48,6 @@
  "postfix_correction": "reports/event-authority-20261116/admission-merge-3/corrections/tool.denied.json",
  "edition_manifest": {
   "path": "reports/event-authority-20261116/admission-merge-2/DL-2627-revision-input.json",
-  "sha256": "29ed364e6c6e9f375426966919fa4085eade110ab2432ac286334196a33ae6c6"
+  "sha256": "df8f9818c19c1943ccfb55c47105927da417dfe705ddd6a822edbafbb794d176"
  }
 }

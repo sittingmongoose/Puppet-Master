@@ -52,7 +52,7 @@
    },
    "grade_source": {
     "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.requested.json",
-    "sha256": "b5d277307f3e27b58b8cda70ccbca132288813dfc12166d357995016676a636a"
+    "sha256": "f273ddf083399de2893c78a28c34c0c329bbf183731afb12356e394a438cbbba"
    },
    "predecessor_admission": {
     "schema_id": "pm.assurance.event_authority.post_august_admission_record.v1",
@@ -74,7 +74,7 @@
     "registry_row_sha256": "8bb7728dfcb8172f2ff162a77a219e2429d47b0beea57e5e9a01511651c2fb45",
     "depth_assessment": {
      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.requested.json",
-     "sha256": "b5d277307f3e27b58b8cda70ccbca132288813dfc12166d357995016676a636a"
+     "sha256": "f273ddf083399de2893c78a28c34c0c329bbf183731afb12356e394a438cbbba"
     },
     "admission_landing": {
      "branch": "plans/ea-merge2-apply-20261116",
@@ -101,7 +101,7 @@
      "original_registry_checkpoints_preserved": true
     }
    },
-   "predecessor_admission_canonical_sha256": "2b5657c2f5101c9b46bebb0ef11122b03421cf3cfefd7316f9847de14b4d1a30"
+   "predecessor_admission_canonical_sha256": "f7b3875419b533518217823cd3df45c29dd691b8dcfd1d1c904f4ca8f02329c3"
   },
   {
    "event_type": "approval.granted",
@@ -155,7 +155,7 @@
    },
    "grade_source": {
     "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
-    "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e"
+    "sha256": "184695bdd9483970c246cfb21107f37f3d7abce90fb77a7f82ac16d8096ad1f8"
    },
    "predecessor_admission": {
     "schema_id": "pm.assurance.event_authority.post_august_admission_record.v1",
@@ -177,7 +177,7 @@
     "registry_row_sha256": "dc1b28e29a2e74a6ee2cdd929795f083f73b66d4b757876450a2e9182c80f1c3",
     "depth_assessment": {
      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
-     "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e"
+     "sha256": "184695bdd9483970c246cfb21107f37f3d7abce90fb77a7f82ac16d8096ad1f8"
     },
     "admission_landing": {
      "branch": "plans/ea-merge2-apply-20261116",
@@ -204,7 +204,7 @@
      "original_registry_checkpoints_preserved": true
     }
    },
-   "predecessor_admission_canonical_sha256": "021b30bb3b92d29470926b7fb611358fbd563a0a6b24f3904db0dbe54e406896"
+   "predecessor_admission_canonical_sha256": "c2e94421dbcfc34810d77150223295f4daa4208615f0d26f5a92397f52aa206b"
   },
   {
    "event_type": "approval.denied",
@@ -258,7 +258,7 @@
    },
    "grade_source": {
     "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
-    "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9"
+    "sha256": "20fff735f62e0a400f77108074e354d0326bf2d39cd5c797a57c4f120531ab85"
    },
    "predecessor_admission": {
     "schema_id": "pm.assurance.event_authority.post_august_admission_record.v1",
@@ -280,7 +280,7 @@
     "registry_row_sha256": "35a2da011f49c011efa5fdcbf90a42623d2092c7c35b816ec6e4a7e61dd6e23d",
     "depth_assessment": {
      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
-     "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9"
+     "sha256": "20fff735f62e0a400f77108074e354d0326bf2d39cd5c797a57c4f120531ab85"
     },
     "admission_landing": {
      "branch": "plans/ea-merge2-apply-20261116",
@@ -307,7 +307,7 @@
      "original_registry_checkpoints_preserved": true
     }
    },
-   "predecessor_admission_canonical_sha256": "0c556303ffac16e11d1268cfc185cfe316300e992bf9bbd2e4abe2b56c8be1f5"
+   "predecessor_admission_canonical_sha256": "75937a6903e2b9fd89e6dc51c6a56e7cd01f3db5b46fadfc7c38e89ed91a40be"
   },
   {
    "event_type": "approval.chat_tool_requested",
@@ -673,7 +673,7 @@
    },
    "grade_source": {
     "path": "reports/event-authority-20261116/admission-merge-2/depth/tool.denied.json",
-    "sha256": "8e6054abc7f412032ca70e6d3153fec23e126564047ede19c45c5f2d2e1672d1"
+    "sha256": "2e9c0b87b10c03fd11b5f3d54fc40a322550f89115586ab7a6daa63b67a05c0a"
    },
    "predecessor_admission": {
     "schema_id": "pm.assurance.event_authority.post_august_admission_record.v1",
@@ -695,7 +695,7 @@
     "registry_row_sha256": "89cba62d04987d23e2bf771d959863f9c273a01b36e75580f6a32d56dd34ed9c",
     "depth_assessment": {
      "path": "reports/event-authority-20261116/admission-merge-2/depth/tool.denied.json",
-     "sha256": "8e6054abc7f412032ca70e6d3153fec23e126564047ede19c45c5f2d2e1672d1"
+     "sha256": "2e9c0b87b10c03fd11b5f3d54fc40a322550f89115586ab7a6daa63b67a05c0a"
     },
     "admission_landing": {
      "branch": "plans/ea-merge2-apply-20261116",
@@ -724,7 +724,7 @@
     "original_admission_decision_ref": "Plans/Decision_Log.md#DL-2425",
     "postfix_correction": "reports/event-authority-20261116/admission-merge-3/corrections/tool.denied.json"
    },
-   "predecessor_admission_canonical_sha256": "d78dc27d5b9c1bb958df5362f3f693cbe279d2c9f8fcd1d6b7c25f3ac45536eb"
+   "predecessor_admission_canonical_sha256": "1e11be153abc8cadc3a88417184f0d71496e4b992bbdd57b9ab91af8b645f615"
   }
  ]
 }

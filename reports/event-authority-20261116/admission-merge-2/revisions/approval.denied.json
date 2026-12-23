@@ -137,12 +137,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-602",
-       "line_start": 35678,
-       "line_end": 35678,
+       "line_start": 35807,
+       "line_end": 35807,
        "quote": "Newly authored owner contract under DL-045 for approval.denied@2.0.0 only",
        "quote_check": "exact",
        "quote_scope": "unit CV-602, Plans/Contracts_V0.md:35572-35611",
-       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-602",
@@ -160,7 +160,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
-      "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9",
+      "sha256": "20fff735f62e0a400f77108074e354d0326bf2d39cd5c797a57c4f120531ab85",
       "field": "owner_doc",
       "status": "PASS"
      }
@@ -173,12 +173,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-582",
-       "line_start": 40548,
-       "line_end": 40548,
+       "line_start": 40579,
+       "line_end": 40579,
        "quote": "For approval.denied alone, the newly authored original-source custody",
        "quote_check": "exact",
        "quote_scope": "unit SP-582, Plans/storage-plan.md:40280-40321",
-       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-582",
@@ -191,7 +191,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
-      "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9",
+      "sha256": "20fff735f62e0a400f77108074e354d0326bf2d39cd5c797a57c4f120531ab85",
       "field": "producer",
       "status": "PASS"
      }
@@ -203,7 +203,7 @@
      "evidence": [
       {
        "path": "Plans/Permissions_System.md",
-       "sha256": "610d424f16babccbf79338e30dc41e12f14895c134b7390cbe367960aa950605",
+       "sha256": "24b944893028cf3140277aeebb0df89899e06e3d4e6c428660d8666ef50983f6",
        "line_start": 5751,
        "line_end": 5751,
        "quote": "Every operationally meaningful permission grant, deny, or prompt",
@@ -220,7 +220,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
-      "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9",
+      "sha256": "20fff735f62e0a400f77108074e354d0326bf2d39cd5c797a57c4f120531ab85",
       "field": "closed_payload_schema",
       "status": "PASS"
      }
@@ -232,7 +232,7 @@
      "evidence": [
       {
        "path": "Plans/Permissions_System.md",
-       "sha256": "610d424f16babccbf79338e30dc41e12f14895c134b7390cbe367960aa950605",
+       "sha256": "24b944893028cf3140277aeebb0df89899e06e3d4e6c428660d8666ef50983f6",
        "line_start": 5751,
        "line_end": 5751,
        "quote": "Every operationally meaningful permission grant, deny, or prompt",
@@ -241,12 +241,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-582",
-       "line_start": 40550,
-       "line_end": 40550,
+       "line_start": 40581,
+       "line_end": 40581,
        "quote": "For approval.denied alone, source codec",
        "quote_check": "exact",
        "quote_scope": "unit SP-582, Plans/storage-plan.md:40280-40321",
-       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-582",
@@ -295,12 +295,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-602",
-       "line_start": 35683,
-       "line_end": 35683,
+       "line_start": 35812,
+       "line_end": 35812,
        "quote": "For approval.denied alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-602, Plans/Contracts_V0.md:35572-35611",
-       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-602",
@@ -313,7 +313,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
-      "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9",
+      "sha256": "20fff735f62e0a400f77108074e354d0326bf2d39cd5c797a57c4f120531ab85",
       "field": "scope_identity",
       "status": "PASS"
      }
@@ -416,7 +416,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
-      "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9",
+      "sha256": "20fff735f62e0a400f77108074e354d0326bf2d39cd5c797a57c4f120531ab85",
       "field": "replay_idempotency",
       "status": "PASS"
      }
@@ -429,12 +429,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-582",
-       "line_start": 40556,
-       "line_end": 40556,
+       "line_start": 40587,
+       "line_end": 40587,
        "quote": "  Current selected assignment (2026-12-23): approval.denied@2.0.0 with Plans/permission_audit_payloads.schema.json#/$defs/approval_denied is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2627; its 1.0.0 edition of DL-2141 is a kept reader. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-582 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-582, Plans/storage-plan.md:40284-40325",
-       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-582",
@@ -482,7 +482,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
-      "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9",
+      "sha256": "20fff735f62e0a400f77108074e354d0326bf2d39cd5c797a57c4f120531ab85",
       "field": "retention",
       "status": "PASS"
      }
@@ -495,12 +495,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-582",
-       "line_start": 40548,
-       "line_end": 40548,
+       "line_start": 40579,
+       "line_end": 40579,
        "quote": "Source stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent backup closure.",
        "quote_check": "exact",
        "quote_scope": "unit SP-582, Plans/storage-plan.md:40280-40321",
-       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-582",
@@ -513,7 +513,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
-      "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9",
+      "sha256": "20fff735f62e0a400f77108074e354d0326bf2d39cd5c797a57c4f120531ab85",
       "field": "redaction_custody",
       "status": "PASS"
      }
@@ -526,12 +526,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-602",
-       "line_start": 35681,
-       "line_end": 35681,
+       "line_start": 35810,
+       "line_end": 35810,
        "quote": "For approval.denied alone, the explicit lifecycle transition is",
        "quote_check": "exact",
        "quote_scope": "unit CV-602, Plans/Contracts_V0.md:35572-35611",
-       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-602",
@@ -544,7 +544,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
-      "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9",
+      "sha256": "20fff735f62e0a400f77108074e354d0326bf2d39cd5c797a57c4f120531ab85",
       "field": "transitions",
       "status": "PASS"
      }
@@ -593,7 +593,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
-      "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9",
+      "sha256": "20fff735f62e0a400f77108074e354d0326bf2d39cd5c797a57c4f120531ab85",
       "field": "consumers_checkpoints",
       "status": "PASS"
      }
@@ -614,12 +614,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-582",
-       "line_start": 40547,
-       "line_end": 40547,
+       "line_start": 40578,
+       "line_end": 40578,
        "quote": "Withdrawal first cuts off this family's append admission",
        "quote_check": "exact",
        "quote_scope": "unit SP-582, Plans/storage-plan.md:40280-40321",
-       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-582",
@@ -650,12 +650,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-602",
-       "line_start": 35683,
-       "line_end": 35683,
+       "line_start": 35812,
+       "line_end": 35812,
        "quote": "For approval.denied alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-602, Plans/Contracts_V0.md:35572-35611",
-       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-602",
@@ -668,7 +668,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
-      "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9",
+      "sha256": "20fff735f62e0a400f77108074e354d0326bf2d39cd5c797a57c4f120531ab85",
       "field": "compatibility_withdrawal",
       "status": "PASS"
      }
@@ -724,14 +724,14 @@
        "json_pointer": "#/families/2"
       },
       {
-       "line_end": 40551,
-       "line_start": 40551,
+       "line_end": 40582,
+       "line_start": 40582,
        "path": "Plans/storage-plan.md",
        "quote": "For approval.denied, boolean authority/context flags are exact booleans",
        "unit": "SP-582",
        "quote_check": "exact",
        "quote_scope": "unit SP-582, Plans/storage-plan.md:40280-40321",
-       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0",
        "source_citation": {
         "line_end": 38519,
         "line_start": 38519,
@@ -852,7 +852,7 @@
      ],
      "carried_from": {
       "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
-      "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9",
+      "sha256": "20fff735f62e0a400f77108074e354d0326bf2d39cd5c797a57c4f120531ab85",
       "field": "positive_negative_oracles",
       "status": "PASS"
      }
@@ -862,6 +862,6 @@
  ],
  "manifest": {
   "path": "reports/event-authority-20261116/admission-merge-2/DL-2627-revision-input.json",
-  "sha256": "29ed364e6c6e9f375426966919fa4085eade110ab2432ac286334196a33ae6c6"
+  "sha256": "df8f9818c19c1943ccfb55c47105927da417dfe705ddd6a822edbafbb794d176"
  }
 }
