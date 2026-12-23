@@ -137,8 +137,11 @@ def state_transition(family, p, original):
                 and list(a['bindings'].values()).count(p['worktree_id']) == 1
                 and list(a['reverse'].values()).count(p['thread_id']) == 1)
     if action == 'unbound':
-        return (_binding(b, p) == (p['worktree_id'], p['thread_id']) and _binding(a, p) == (None, None)
-                and a['worktree'] == b['worktree'])
+        workspace = p['worktree_id']
+        chats = [thread for thread, bound in b['bindings'].items() if bound == workspace]
+        return (_binding(b, p) == (workspace, p['thread_id']) and _binding(a, p) == (None, None)
+                and a['worktree'] == b['worktree'] and b['worktree']['worktree_id'] == workspace
+                and (p['reason'] != 'cleanup_rule' or chats == [p['thread_id']]))
     if action == 'renamed':
         return (a['bindings'] == b['bindings'] and a['reverse'] == b['reverse']
                 and all(a['worktree'][k] == b['worktree'][k] for k in ('worktree_id', 'worktree_path', 'temp_branch_name')))
@@ -212,35 +215,73 @@ def checks(m):
         yield family + ': CH1 committed worktree source ' + original_ref, ok and data == before
         if family == 'chat.thread_worktree_unbound':
             yield from cleanup_checks(m, original_ref, o, rows[family])
+            yield from workspace_checks(m, original_ref, o, rows[family])
 
 
-def cleanup_checks(m, original_ref, original, row):
-    event = row['event_type']
-    scope = original['record']['scope_kind']
+def selected_version(row, scope):
     registry = json.loads((ROOT/'Plans/event_family_registry.json').read_text())
-    selected, = [entry for entry in registry['families'] if entry['event_type'] == event]
+    selected, = [entry for entry in registry['families'] if entry['event_type'] == row['event_type']]
     version, = [v for v in selected['payload_versions'] if v['scope_kind'] == scope]
-    path = version['payload_schema_ref']['path']
+    return version
+
+
+def selected_edition(row, scope):
+    version = selected_version(row, scope)
+    ref = version['payload_schema_ref']
     fixtures = json.loads((ROOT/'Plans/ea_payload_edition_fixtures.json').read_text())
-    edition, = [entry for entry in fixtures['editions']
-                if entry['event_type'] == event and entry['schema_path'] == path
-                and entry['json_pointer'] == version['payload_schema_ref']['json_pointer']]
-    payload = edition['bases']['valid']
+    edition, = [entry for entry in fixtures['editions'] if entry['event_type'] == row['event_type']
+                and entry['schema_path'] == ref['path'] and entry['json_pointer'] == ref['json_pointer']]
+    return dict(row, payload_schema_ref=ref['path']), version['payload_schema_id'], edition['bases']['valid']
+
+
+def recorded(original, payload_schema_id, payload, origin, path_exists):
     owner = copy.deepcopy(original)
     owner['intent']['reason'] = payload['reason']
     owner['result'] = copy.deepcopy(payload)
-    owner['record'].update(payload=payload, payload_schema_id=version['payload_schema_id'])
+    owner['record'].update(payload=copy.deepcopy(payload), payload_schema_id=payload_schema_id)
     owner['commitment']['sha256'] = full_value_commitment(owner['record'])
-    owner['operation']['outcome'].update(origin='cleanup_rule', path_exists=False)
-    current = dict(row, payload_schema_ref=path)
+    owner['operation']['outcome'].update(origin=origin, path_exists=path_exists)
+    return owner
+
+
+def cleanup_checks(m, original_ref, original, row):
+    current, payload_schema_id, payload = selected_edition(row, original['record']['scope_kind'])
+
+    def outcome(origin, path_exists):
+        owner = recorded(original, payload_schema_id, payload, origin, path_exists)
+        return m.worktree_event_outcome(owner['record'], current, original_ref, {original_ref: [owner]})
     expected = ('wt_unbound', 'WU01_origin', 'worktree_refused')
     for origin in ('cleanup_rule', 'explicit_cleanup', 'path_revalidation'):
-        owner['operation']['outcome']['origin'] = origin
-        refusal = m.worktree_event_outcome(owner['record'], current, original_ref, {original_ref: [owner]})
-        yield original_ref + ': cleanup origin ' + origin, refusal == (None if origin == 'cleanup_rule' else expected)
-    owner['operation']['outcome'].update(origin='cleanup_rule', path_exists=True)
-    refusal = m.worktree_event_outcome(owner['record'], current, original_ref, {original_ref: [owner]})
-    yield original_ref + ': cleanup rule with a path that still exists', refusal == ('wt_unbound', 'WU02_missing_path', 'worktree_refused')
+        yield original_ref + ': cleanup origin ' + origin, outcome(origin, False) == (None if origin == 'cleanup_rule' else expected)
+    yield (original_ref + ': cleanup rule with a path that still exists',
+           outcome('cleanup_rule', True) == ('wt_unbound', 'WU02_missing_path', 'worktree_refused'))
+
+
+def workspace_checks(m, original_ref, original, row):
+    scope = original['record']['scope_kind']
+    first = (row, original['record']['payload_schema_id'], original['record']['payload'])
+    for current, payload_schema_id, payload in (first, selected_edition(row, scope)):
+        form = json.loads((ROOT/current['payload_schema_ref'].partition('#')[0]).read_text())['$defs'][scope]
+        for reason in form['properties']['reason']['enum']:
+            origin = {'path_missing': 'path_revalidation', 'cleanup_rule': 'cleanup_rule'}.get(reason, 'explicit_cleanup')
+
+            def outcome(before, after):
+                owner = recorded(original, payload_schema_id, dict(payload, reason=reason), origin, origin == 'explicit_cleanup')
+                for state, change in ((owner['before'], before), (owner['after'], after)):
+                    for part, values in change.items():
+                        state[part].update(values)
+                return m.worktree_event_outcome(owner['record'], current, original_ref, {original_ref: [owner]})
+            label = f'{original_ref}: {payload_schema_id} {reason} '
+            refused = ('wt_state', 'WT14_state_transition', 'worktree_refused')
+            workspace, other = payload['worktree_id'], payload['worktree_id'] + '_other'
+            elsewhere = dict(bindings={'thr_other': other}, reverse={other: 'thr_other'})
+            named = dict(worktree=dict(worktree_id=other))
+            yield label + 'names the workspace of the state', outcome({}, {}) is None
+            yield label + 'names another workspace than the state', outcome(named, named) == refused
+            yield label + 'while another chat has another workspace', outcome(elsewhere, elsewhere) is None
+            shared = dict(bindings={'thr_other': workspace})
+            yield (label + 'while another chat is bound to this workspace',
+                   outcome(shared, shared) == (refused if reason == 'cleanup_rule' else None))
 
 
 def publication_checks(m):
