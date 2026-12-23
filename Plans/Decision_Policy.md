@@ -3779,13 +3779,18 @@ canonical_text: >-
   support the claim, it is accepted as canonical and may block. Without two of three it is not accepted, neither as
   blocking nor as canonical truth. An abstention is no support. The outcome follows from the answers alone, so the
   same answers always give the same outcome, and a dissenting answer stays in the record.
+  When neither side has two of three, the claim goes to the person as escalated and still blocks nothing. The
+  person's answer is a record of its own, with panel_size 1 and required_reviewer_count 1, and it supersedes the
+  escalated one. Only that answer can still accept the claim.
   The record is the corroboration record of CV-315 with panel_size 3, required_reviewer_count 2 and policy_ref
-  naming this unit. CV-315 alone says when its outcome is written.
+  naming this unit. CV-315 alone says when its outcome is written and works it out from the answers.
+  Nobody records it by hand.
   While the record is requested or collecting, the transition that the claim challenges is paused. This is the
   corroboration pause of Contracts_V0. The claim shows Corroboration Requested and is not accepted yet.
   A confirmed claim shows Challenge Accepted. A claim that ends as denied, downgraded or escalated shows Challenge
-  Not Accepted, and the pause ends.
-  A lesser concern that a reviewer finds credible stays visible although the claim is not accepted. It is recorded
+  Not Accepted, and the pause ends. An escalated claim also says that it waits for the person.
+  A lesser concern that a reviewer finds credible stays visible whatever the outcome is, and never changes it. It is
+  recorded
   as a concern (OP-004) with blocking_effect_ref null and stands on the Orchestrator page as a minor advisory with
   the label Advisory Concern Recorded. It does not block.
 gui_related: true
@@ -3800,6 +3805,8 @@ acceptance_criteria:
   - "A promotion is challenged and the record is collecting: the promotion is not approved before the outcome is there. Wrong: it slips through while the reviewers are still reading."
   - "Two answers support the claim and the third reviewer is still reading: the record stays collecting, and the third answer is in it when the outcome is written. Wrong: the third answer comes to a record that is already final."
   - "One supports, one dissents, one abstains: no two of three, so the claim is not accepted. Wrong: the abstention counts as support."
+  - "The same three answers: the claim is escalated, blocks nothing and waits for the person. The person accepts it: their record supersedes the escalated one and shows Challenge Accepted. Wrong: nobody is asked, or the claim stays escalated after the answer."
+  - "Two support the claim, one dissents and names a lesser concern: Challenge Accepted, and the concern stands beside it as an advisory. Wrong: the lesser concern turns a won challenge into Challenge Not Accepted."
   - "An advisory is saved with blocking_effect_ref null. Wrong: the field is missing, or it names something that is held up."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -3830,9 +3837,10 @@ preserved_exact_tokens:
   - "Corroboration Requested"
   - "Challenge Accepted"
   - "Challenge Not Accepted"
+  - "escalated"
   - "Advisory Concern Recorded"
 negative_constraints:
-  - "Do not let a high-impact claim block or change canonical truth without two of three."
+  - "Do not let a high-impact claim block or change canonical truth without two of three, or the person's own answer after the three left it escalated."
   - "Do not drop a credible lesser concern because the claim was not accepted."
 owner_hints:
   - Plans/Decision_Policy.md

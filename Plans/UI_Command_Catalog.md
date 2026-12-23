@@ -13040,12 +13040,12 @@ ContractRef: ContractName:Plans/GitHub_Integration.md, ContractName:Plans/Worktr
 
 ### Worktree and GitHub PR rows
 
-`cmd.git.worktree.merge` mints the project-scope worktree merge the UCC-054 family lacked; per UCC-122's negative constraint it never reuses the thread-bound `cmd.chat.worktree.merge`. Lock and unlock register the worktree lock flags from the worktree research and W-doc lineage. Under DL-044, `cmd.github.pr.create` and `cmd.source_control.pr.create` are compatibility aliases of `cmd.forge.review.create {provider: github}`. This supersedes the separate GitHub-domain create command and its independent guard; the selected adapter retains GitHub API behavior through the generic command's provider-owner route. The panel action and thread-bound `cmd.chat.worktree.pr` remain distinct scopes with explicit wiring.
+`cmd.git.worktree.merge` mints the project-scope worktree merge the UCC-054 family lacked; per UCC-122's negative constraint it never reuses the thread-bound `cmd.chat.worktree.merge`. Lock and unlock register the worktree lock flags from the worktree research and W-doc lineage. `worktree_user_locked` is true only for a lock with user provenance, so a person can lock a worktree that a run has locked (`Plans/WorktreeGitImprovement.md#W-077`). Under DL-044, `cmd.github.pr.create` and `cmd.source_control.pr.create` are compatibility aliases of `cmd.forge.review.create {provider: github}`. This supersedes the separate GitHub-domain create command and its independent guard; the selected adapter retains GitHub API behavior through the generic command's provider-owner route. The panel action and thread-bound `cmd.chat.worktree.pr` remain distinct scopes with explicit wiring.
 
 | Command ID | Label | command_kind | Availability | Confirmation | disabled_reasons | Owner |
 |---|---|---|---|---|---|---|
 | `cmd.git.worktree.merge` | Merge Worktree | `domain_action` | selection (`worktree_selected && merge_target_resolvable && !merge_locked`) | two_step | `blocked_state_required`, `stale_projection`, `permission_required` | source_control |
-| `cmd.git.worktree.lock` | Lock Worktree | `domain_action` | selection (`worktree_selected && !worktree_locked`) | none | `stale_projection` | source_control |
+| `cmd.git.worktree.lock` | Lock Worktree | `domain_action` | selection (`worktree_selected && !worktree_user_locked`) | none | `stale_projection` | source_control |
 | `cmd.git.worktree.unlock` | Unlock Worktree | `domain_action` | selection (`worktree_locked`) | none | `stale_projection`, `permission_required` | source_control |
 
 ContractRef: ContractName:Plans/GitHub_Integration.md, ContractName:Plans/WorktreeGitImprovement.md, ContractName:Plans/Wiring_Matrix.md
@@ -13421,6 +13421,7 @@ unblocks: []
 acceptance_criteria:
   - Worktree merge is project-scoped, two-step confirmed, and blocked with a reason on dirty, conflicted, or merge-locked worktrees.
   - Lock and unlock mutate only worktree lock state.
+  - Lock is available on a worktree that carries only a run-owned lock, and not on one that already carries a user lock.
   - cmd.github.pr.create and cmd.source_control.pr.create normalize to cmd.forge.review.create with provider github; cmd.chat.worktree.pr retains its distinct thread-bound scope, and git.create_pr retains its retirement lineage.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.
 validation_surfaces:

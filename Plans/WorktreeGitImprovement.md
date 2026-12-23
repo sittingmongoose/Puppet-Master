@@ -5618,9 +5618,13 @@ canonical_text: >-
   UI_Command_Catalog Cozy Shelves reconciliation). Lock requires a reason string, stored and displayed with the lock.
   Every lock records provenance as user or run-owned. While a run, lane, or package owns a worktree, the system
   auto-locks it with run-owned provenance referencing the owner; the cleanup reaper may release run-owned locks whose
-  owning run has terminally ended, and must never release user locks. That release
+  owning run has terminally ended, and must never release user locks. A user lock and a run-owned lock can stand on one
+  worktree at the same time, each with its own reason and provenance, so a person can add a lock while the run works.
+  Releasing or unlocking one leaves the other, and the worktree reads locked until the last one is gone.
+  The release of a run-owned lock
   says nothing about cleanup: W-097 decides how long the lane stays retained. Unlocking a user lock is an explicit user action
-  through cmd.git.worktree.unlock; unlock of a run-owned lock while the owner is live is refused with a blocked
+  through cmd.git.worktree.unlock and takes away only the user lock;
+  unlock of a run-owned lock while the owner is live is refused with a blocked
   explanation naming the owner. Locked worktrees refuse prune/remove/reuse with the lock reason and provenance in the
   disabled explanation, consistent with the existing rule that unsafe actions are disabled with explanation rather
   than hidden.
@@ -5632,6 +5636,8 @@ acceptance_criteria:
   - cmd.git.worktree.lock requires and persists a reason string; the lock records user or run-owned provenance.
   - Run ownership auto-locks the worktree with run-owned provenance referencing the owner.
   - The reaper releases only run-owned locks of terminally ended owners and never user locks.
+  - "A run owns the worktree and a person locks it: both locks stand. The run ends: the worktree stays locked with the reason of the person. Wrong: the lock is refused, or it is gone with the run."
+  - "The worktree already has a user lock: a second one is not offered. Wrong: two reasons of a person stand on it."
   - Locked worktrees surface lock reason and provenance in prune/remove/reuse disabled explanations.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.
 validation_surfaces:
@@ -8072,39 +8078,47 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/WorktreeGitImprovement.md
 canonical_text: >-
-  When the work in a lane ends, the lane and its worktree or Jujutsu workspace go to retained and are not cleaned up
+  When the work in a lane ends, the lane and its worktree or Jujutsu workspace are retained and are not cleaned up
   as long as one of these four reasons holds.
+  retained and cleanup_eligible are words of the cleanup, like archived and removed (M-077). The cleanup state is a
+  field of its own beside the lifecycle state, which keeps exactly the five values of W-076. A worktree that is
+  released can be retained.
   First: the work is finished and its review is open or its promotion is draft, eligible or paused_hitl (CV-315).
   Second: a weak_integration concern about the lane's package or seam is active or acknowledged.
   Third: another concern that is active or acknowledged, or a corroboration that is requested, collecting or
   escalated, names an output of this lane, such as a commit, a file or a receipt. An escalated corroboration has no
-  decision yet, so it still counts until another record supersedes it.
+  decision yet, so it still counts until another record supersedes it. That record is the person's answer (DP-067),
+  and the lane says that it waits for it.
   Fourth: a person keeps it. For a Git worktree that is the user lock of W-077 (cmd.git.worktree.lock), and it holds
-  until they unlock it. Jujutsu has no command for this yet, and whether it gets one is open for Jared. Until then a
+  until they unlock it. They can set it while the run still works, beside the lock of the run.
+  Jujutsu has no command for this yet, and whether it gets one is open for Jared. Until then a
   person keeps a Jujutsu workspace by not confirming its removal.
   The reasons of PS-054 and M-076 hold beside these four, such as an active run, a needed safe point or an open
   conflict.
-  A run-owned lock is none of these reasons. When the reaper of W-077 releases it at the end of the run, the lane
-  stays retained as long as one of the reasons holds.
+  A run-owned lock is none of these reasons. When the reaper of W-077 releases it at the end of the run, a user lock
+  stays, and the lane stays retained as long as one of the reasons holds.
   A retained lane shows every reason that holds, with a way to that review, promotion, concern or corroboration.
   When the last reason ends, the lane becomes cleanup_eligible. That deletes nothing: archiving and removing stay
   their own steps with their own preview (M-077, W-069).
   Age is no reason to clean up a retained lane (PS-054). When the projection a reason comes from is stale, degraded
   or unavailable, the reason counts as holding until the record itself is read again (CV-315, SP-233).
   A cleanup reads the reasons again from their records right before it removes something, and a reason that came up
-  since the preview stops it for that lane.
+  since the preview stops it for that lane. This unit only says what is kept. The Workspace Cleanup Manager of M-084
+  alone cleans up.
 gui_related: true
 gui_classification_reason: The reasons and the way to each of them are shown on the lane and in the cleanup preview.
 split_recommended: false
-depends_on: [DL-026, W-070, W-069, W-077, PS-054, M-076, M-077, SP-009, SP-233, OP-004, CV-315, DP-067, DP-068]
+depends_on: [DL-026, W-070, W-069, W-077, PS-054, M-076, M-077, SP-009, SP-233, OP-004, CV-315, DP-067, DP-068, W-076, M-084]
 unblocks: []
 acceptance_criteria:
   - "The lane is finished and its review is open: retained, with that review named. Wrong: cleanup_eligible because nothing runs."
   - "The promotion is approved and no other reason holds: cleanup_eligible, and the worktree is still there. Wrong: the approval deletes it."
   - "A weak integration concern of the seam is acknowledged and not resolved: retained. Wrong: acknowledged counts as done."
-  - "A corroboration about a commit of this lane is collecting: retained. It ends as escalated: still retained. It ends as confirmed or denied: this reason is over. Wrong: escalated counts as decided and the worktree is gone."
+  - "A corroboration about a commit of this lane is collecting: retained. It ends as escalated: still retained, and the lane says that it waits for the person. The person answers, or it ends as confirmed or denied: this reason is over. Wrong: escalated counts as decided and the worktree is gone."
   - "The run has ended and the reaper has released its run-owned lock while the review is open: retained. Wrong: the released lock makes the lane cleanup_eligible."
   - "A person has locked the Git worktree, and it is 90 days old: retained. Wrong: an age limit removes it."
+  - "A person locks the Git worktree while the run works, and the run ends: the lock of the run goes, the lock of the person stays and the lane is retained. Wrong: the lock command is refused because the run holds a lock, or the end of the run takes both."
+  - "The lifecycle state of a worktree is released and its promotion is still open: it reads released and retained, and no cleanup offers it. Wrong: retained stands as a sixth lifecycle state, or released counts as free to remove."
   - "A finished lane in a Jujutsu workspace with an open review: retained like one in a Git worktree. Wrong: only Git worktrees are kept."
   - "Two reasons hold and one ends: retained with the other one. Wrong: cleanup_eligible after the first."
   - "The list of concerns is unavailable: retained, and the lane says that this reason could not be read. Wrong: no concern found, so it is cleaned."
