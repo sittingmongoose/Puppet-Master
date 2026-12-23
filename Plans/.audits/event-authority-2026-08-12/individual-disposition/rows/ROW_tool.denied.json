@@ -3,16 +3,16 @@
   "bucket": "confirmed_persisted_unregistered",
   "july_classification": "confirmed_persisted_unregistered",
   "disposition": "KEEP_REGISTERED",
-  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to tool.denied. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-16.289 in admission merge 2 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-2425); DL-077 admission record reports/event-authority-20260911/admission-records/tool.denied.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261116/admission-merge-2/revisions/tool.denied.json (sha256 b9017863fbd98ec90d548a9434bbec509240315f20e3467d65363e40941d8063); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice. Evidence maintenance 2026-11-19 (MERGE2-FIX2): current assessment digest and locators are projected by the writer; original one-family append checkpoints remain in the DL-077 record and immutable Git history. No new admission or verdict change. Evidence maintenance (DL-2627): this row follows the assessment its admission record names. No new admission or verdict change.",
+  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to tool.denied. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-16.289 in admission merge 2 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-2425); DL-077 admission record reports/event-authority-20260911/admission-records/tool.denied.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261116/admission-merge-2/revisions/tool.denied.json (sha256 3ee1561c4c5516d7100af0b1e6f4b8fa4bc8230a7f086cdd8195d4db4a97f7a1); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice. Evidence maintenance 2026-11-19 (MERGE2-FIX2): current assessment digest and locators are projected by the writer; original one-family append checkpoints remain in the DL-077 record and immutable Git history. No new admission or verdict change. Evidence maintenance (DL-2627): this row follows the assessment its admission record names. No new admission or verdict change.",
   "evidence": {
     "owner_doc": {
       "status": "PASS",
-      "citation": "Plans/Contracts_V0.md:36207",
+      "citation": "Plans/Contracts_V0.md:36215",
       "note": "CV-610/SP-590 govern this exact family independently."
     },
     "producer": {
       "status": "PASS",
-      "citation": "Plans/Contracts_V0.md:36207; Plans/Tools.md:1512; Plans/FileSafe.md:2942",
+      "citation": "Plans/Contracts_V0.md:36215; Plans/Tools.md:1512; Plans/FileSafe.md:2942",
       "note": "DL-430 resolves F1: only policy/user refusal emits tool.denied before dispatch. FileSafe saves its dedicated refusal entry and emits no tool.denied; reason and allowed recovery actions stay visible, no execution failure or automatic retry."
     },
     "membership_version": {
@@ -37,17 +37,17 @@
     },
     "retention": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:41045-41055; Plans/Contracts_V0.md:36207; scripts/pm-dt-event-contracts.py:2576",
+      "citation": "Plans/storage-plan.md:41052-41062; Plans/Contracts_V0.md:36215; scripts/pm-dt-event-contracts.py:2576",
       "note": "Existing exact policy and SP-349 counterpart binding, original anchor and holds are preserved. Sweep part 2B (CV-1101): the retention age compares exact instants after the shared predicate (offsets, complete fractions; RT05/RT06 refuse a malformed time) instead of host datetime arithmetic."
     },
     "redaction_custody": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:41054",
+      "citation": "Plans/storage-plan.md:41061",
       "note": "Redacted metadata, permission-checked references and coherent original source/receipt backup closure remain explicit."
     },
     "transitions": {
       "status": "PASS",
-      "citation": "Plans/Contracts_V0.md:36207; Plans/Tools.md:1512; Plans/FileSafe.md:2942",
+      "citation": "Plans/Contracts_V0.md:36215; Plans/Tools.md:1512; Plans/FileSafe.md:2942",
       "note": "DL-430 resolves F1: only policy/user refusal emits tool.denied before dispatch. FileSafe saves its dedicated refusal entry and emits no tool.denied; reason and allowed recovery actions stay visible, no execution failure or automatic retry."
     },
     "consumers_checkpoints": {
@@ -57,12 +57,12 @@
     },
     "compatibility_withdrawal": {
       "status": "PASS",
-      "citation": "Plans/dt_event_contracts.schema.json:3180; Plans/storage-plan.md:41057; Plans/Contracts_V0.md:36223; scripts/pm-dt-event-contracts.py:1247",
+      "citation": "Plans/dt_event_contracts.schema.json:3180; Plans/storage-plan.md:41060; Plans/Contracts_V0.md:36223; scripts/pm-dt-event-contracts.py:1247",
       "note": "Retain 1.0.0 and its earlier readers at the pinned predecessor path. Apply the original withdrawal protocol to the new writer. Version/withdrawal/read gates and governed source rebuild remain; no zero reset or history rewrite. Sweep part 2B (SP-1101): the historical reader resolves the sealed original and its frozen recipe and resources through the shared RetainedDispatcher for the binding the record claims (HR13); no caller-supplied original, flag or schema selects or narrows the recipe, and owner-valid broad timestamps stay readable with their exact spelling."
     },
     "positive_negative_oracles": {
       "status": "PASS",
-      "citation": "Plans/ea_payload_edition_fixtures.json:1906; Plans/Automated_Testing_System.md:9303; Plans/dt_event_contract_fixtures.json:104080; Plans/storage-plan.md:41061; scripts/pm-dt-event-contracts.py:2595; scripts/pm-dt-event-contracts.py:1411; scripts/pm_dt_c12_schema.py:242; scripts/pm-dt-c12-closure.py:44; scripts/pm-dt-event-contracts.py:2283; scripts/pm-dt-event-contracts.py:2134",
+      "citation": "Plans/ea_payload_edition_fixtures.json:1906; Plans/Automated_Testing_System.md:9303; Plans/dt_event_contract_fixtures.json:104080; Plans/storage-plan.md:41064; scripts/pm-dt-event-contracts.py:2595; scripts/pm-dt-event-contracts.py:1411; scripts/pm_dt_c12_schema.py:242; scripts/pm-dt-c12-closure.py:44; scripts/pm-dt-event-contracts.py:2283; scripts/pm-dt-event-contracts.py:2134",
       "note": "Exact-family C12 PASS from reports/event-authority-20261114/C12-DT-self-grade.json The edition fixtures exercise the new boundary and unchanged neighbors."
     }
   },
