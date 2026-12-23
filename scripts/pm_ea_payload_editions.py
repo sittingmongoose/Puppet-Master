@@ -12,6 +12,7 @@ from referencing.jsonschema import DRAFT202012
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = 'Plans/ea_payload_edition_fixtures.json'
+NO_RULE = {'$schema', '$id', '$comment', '$defs', 'title', 'description'}
 
 
 def apply_change(value, change):
@@ -55,6 +56,12 @@ def edition_validator(edition):
     return Draft202012Validator({'$ref': edition['schema_id'] + pointer}, registry=registry)
 
 
+def root_repeats(document):
+    return [keyword for keyword, value in document.items()
+            if keyword not in NO_RULE and keyword != '$ref'
+            and not (keyword in ('allOf', 'anyOf', 'oneOf') and all(set(branch) == {'$ref'} for branch in value))]
+
+
 def leaf_errors(validator, instance):
     return [(error.validator, list(error.absolute_path)) for error in validator.iter_errors(instance)]
 
@@ -71,6 +78,11 @@ def check_edition(edition):
         if digest != reader['sha256']:
             failures.append(dict(edition=edition['edition_id'], reader=reader['path'], problem='reader bytes changed', sha256=digest))
     validator = edition_validator(edition)
+    if edition.get('json_pointer', '#') != '#':
+        repeated = root_repeats(json.loads((ROOT / edition['schema_path']).read_text()))
+        if repeated:
+            failures.append(dict(edition=edition['edition_id'], path=edition['schema_path'],
+                                 problem='the file root repeats a form beside the registered definition', keywords=repeated))
     for case in edition['cases']:
         instance = copy.deepcopy(edition['bases'][case['base']])
         for change in case['changes']:

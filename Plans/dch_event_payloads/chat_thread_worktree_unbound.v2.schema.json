@@ -391,19 +391,5 @@
         }
       }
     }
-  },
-  "type": "object",
-  "additionalProperties": false,
-  "properties": {
-    "schema_id": {},
-    "schema_version": {},
-    "thread_id": {},
-    "operation_id": {},
-    "actor_ref": {},
-    "ts": {},
-    "computer_id": {},
-    "scope": {},
-    "worktree_id": {},
-    "reason": {}
   }
 }
