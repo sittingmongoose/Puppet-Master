@@ -21,6 +21,7 @@ import pm_event_datetime_selfcheck as checks
 import pm_event_datetime as dt
 import pm_event_datetime_inventory as inventory
 import pm_event_datetime_value_probe as probe
+import pm_tree_reads
 
 class ReplayCoverage(unittest.TestCase):
     def test_history_replay_includes_profiled_cases(self):
@@ -129,6 +130,21 @@ class ReplayCoverage(unittest.TestCase):
                         inventory.resource_selections()
                     (root / path).write_bytes(committed)
                     self.assertEqual(inventory.resource_selections(), selected)
+
+    def test_a_repeated_selection_reads_no_unchanged_file_again(self):
+        context = checks.Context()
+        self.addCleanup(context.close)
+        row = context.row(*checks.REVIEWED)
+        root = checks._inventory_root(context, [row])
+        checks.write(root, inventory.INVENTORY, checks._inventory(context, [row]))
+        inventory.resource_selections.cache_clear()
+        self.addCleanup(inventory.resource_selections.cache_clear)
+        with patch.object(inventory, "ROOT", root), patch.object(pm_tree_reads, "SETTLED_AFTER_NS", 0):
+            selected = inventory.resource_selections()
+            inventory.resource_selections()
+            with patch.object(Path, "read_bytes", autospec=True, side_effect=Path.read_bytes) as reads:
+                self.assertEqual(inventory.resource_selections(), selected)
+            self.assertEqual([str(call.args[0].relative_to(root)) for call in reads.call_args_list], [])
 
     def test_a_check_leaves_none_of_its_scratch_trees(self):
         context = checks.Context()

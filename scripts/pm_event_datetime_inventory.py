@@ -20,6 +20,8 @@ import re
 import subprocess
 import sys
 
+from pm_tree_reads import UnchangedReads
+
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = "Plans/event_datetime_inventory.json"
 AUDITS = "Plans/.audits"
@@ -1106,9 +1108,12 @@ def _read_text(path):
     return _read_bytes(path).decode().replace("\r\n", "\n").replace("\r", "\n")
 
 
+_digest_of_unchanged = UnchangedReads(lambda path: hashlib.sha256(path.read_bytes()).hexdigest(), keep=65536)
+
+
 def _file_digest(path):
     try:
-        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        return _digest_of_unchanged(Path(path))
     except OSError:
         return None
 
