@@ -55259,6 +55259,9 @@ canonical_text: 'Newly authored owner contract for concern.updated 2.0.0 under D
   current saved revision, nonempty real patch, evidence and reason retained. Controller records; user/worker requests.
   An authority assessment names an already-authorized deciding role and grants no action permission. Owner, responsibility
   area, lifecycle, evidence set, lineage, creator and blocking effect cannot change through this assessment operation.
+  A record holds weak_integration_group only in the category weak_integration (OP-004). A change of the category away from
+  weak_integration therefore removes the group in the same revision, and the screen says which group goes before the person
+  confirms. Every other assessment change leaves the group as it is.
   A requested owner transfer must use F3-709/DL-438, wider area F3-711/DL-440, evidence addition F3-710/DL-439,
   reopening F3-712/DL-441 or resolution F3-713/DL-442, with their separate recorders/confirmers. Screen/projection
   edits do not mutate canonical records; update_kind/changed_fields from old editions are historical compatibility
@@ -55401,11 +55404,14 @@ depends_on:
 - SP-278
 - SP-286
 - CV-339
+- OP-004
 unblocks: []
 acceptance_criteria:
 - concern.updated has its own contract; membership is registered; existing exact retention bindings apply and native
   execution remains NOT_RUN.
 - Preserve exact Card 5.g A recording and confirmation roles without expansion.
+- "A concern with the group wiring gets another category: the screen says that the group goes, and after the confirmation the new revision has the new category and no group. Wrong: the change is refused, or the group disappears without a word."
+- "Only the severity of that concern changes: the group stays. Wrong: every assessment change drops it."
 validation_surfaces:
 - python3 scripts/pm-card5-event-contracts-check.py --family concern.updated
 risk_class: event_authority

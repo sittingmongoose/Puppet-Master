@@ -52801,8 +52801,8 @@ canonical_text: 'Newly authored owner contract for concern.created 1.0.0 under D
 
   Frozen operation schema Plans/concern_created_contracts/concern_created_operation.schema.json closes the original
   normalized owner command, complete candidate payload, prior_record=null and complete candidate_record. The normalized
-  original_command retains cmd.concern.create''s exact project/severity/category/source_refs/idempotency key and
-  a title_ref resolving its exact original title bytes, plus the authenticated creator/authority/permission/currentness
+  original_command retains cmd.concern.create''s exact project/severity/category/source_refs/idempotency key, the optional weak_integration_group
+  when it was sent, and a title_ref resolving its exact original title bytes, plus the authenticated creator/authority/permission/currentness
   and already resolved owner/classification context. This is private owner custody, not an expanded public command
   signature or a new authority policy. title_ref and record.summary resolve the same original bounded/ref-only summary
   source; no lossy title normalization or mutable source replacement. Every ref is authenticated and commits to
@@ -52986,6 +52986,9 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - concern.created is registered for project_only (DL-2268); no native writer, checkpoint advance or effect exists before the producer adoption, custody and permission checks this unit requires.
+- "A retry with the same key and the same weak_integration_group returns the original. A retry with another group, without
+  the group that was sent, or with a group where none was sent is idempotency_conflict. Wrong: the changed group is accepted
+  and the original comes back as if nothing was different."
 - 'No additional creator or sibling action authority; Historical preparation snapshot (2026-11-19, received 2bda6aeed0):
   «retention pending» and native execution NOT_RUN.'
 validation_surfaces:

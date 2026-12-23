@@ -3625,7 +3625,9 @@ canonical_text: >-
   concern whose record holds no group is counted under Not sorted yet, so that none is hidden.
   Opening a heading lists its concerns: what is wrong, which packages, who owns it, its lifecycle state and a way
   to the full record.
-  A seam without such a concern says that there is none.
+  A seam without such a concern says that there is
+  none when a seam review of it is on record (OP-010). A seam that nobody reviewed says not reviewed, and never that
+  there is no weak integration.
   A problem inside one package is shown at the seam only when it crosses the border from package to seam, a user
   can notice it, or it changes whether the seam is complete. Otherwise it stays with its package.
   Beside the summary stands the state of the seam, and of each package when the seam is opened, in the words of
@@ -3638,12 +3640,13 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Describes what a person sees in the Seams tab.
 split_recommended: false
-depends_on: [DL-020, DP-067, DP-068, CV-315, SP-666, OP-002, OP-004, F3-092, RGV-008]
+depends_on: [DL-020, DP-067, DP-068, CV-315, SP-666, OP-002, OP-004, F3-092, RGV-008, OP-010]
 unblocks: []
 acceptance_criteria:
   - "A seam with two wiring concerns and one design concern shows Wiring 2 and Design 1 before anybody opens it. Wrong: one badge Weak integration."
   - "One of the two wiring concerns is acknowledged: Wiring still shows 2. When it is resolved, Wiring shows 1. Wrong: acknowledged counts as done."
   - "A concern without weak_integration_group stands under Not sorted yet and is counted. Wrong: it is missing from the summary, or the projection guesses a group."
+  - "No concern stands on a seam and no seam review of it is on record: not reviewed. After a seam review without a finding it says that there is none. Wrong: a seam nobody looked at reads as free of weak integration."
   - "A slow build step inside one package that touches nobody else is not in the seam's summary. Wrong: every package problem is listed at the seam."
   - "A package shows Locally Complete, and beside it Package to Seam shows that its promotion is paused_hitl. Wrong: one label for both."
   - "A minor advisory does not change the state of the seam. Wrong: the seam reads blocked."
@@ -3670,6 +3673,7 @@ preserved_exact_tokens:
   - "weak_integration"
   - "weak_integration_group"
   - "concern_projection"
+  - "not reviewed"
   - "Advisory Concern Recorded"
   - "Wiring"
   - "Workflow"
