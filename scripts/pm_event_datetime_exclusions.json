@@ -226,7 +226,7 @@
   {
     "path": "Plans/run_started_consumer_contract_fixtures.json",
     "origin": "json",
-    "sha256": "39a48eedc6675a0b7b130bff486d9758c2348b99c4c2f9213a8e7abe3976784a",
+    "sha256": "36cf8ce588082d834fd2b93ac59d60bc4bbc23e18e9bd84d7cae64861b492c4f",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/run_started_consumer_contract_fixtures.json#json"
   },
