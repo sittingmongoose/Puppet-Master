@@ -5755,7 +5755,7 @@ canonical_text: >-
   the project.
 
   Each unit of work names the place it owns: its feature folder where the layout applies, and otherwise the
-  directories or files it changes or creates. A unit that changes no project file, such as one that proves an existing
+  directories or files it changes or creates. Units that can be built side by side own no file in common (PWIZ-156). A unit that changes no project file, such as one that proves an existing
   driver under PWIZ-117, names the part of the project it verifies. Where the layout does not apply, the plan adds no
   folder for the layout's sake. A unit that needs something across a wall says so and names its legal way: the shared
   place, or a request at run time. A crossing is never an import, and the plan grants no exception to a wall. A new
@@ -6727,7 +6727,7 @@ canonical_text: >-
   in the project for code that already does part of the work. It lists every piece the unit's new code must call
   and only those pieces. When a later unit of a feature needs a piece that an earlier unit of the same feature
   builds, the earlier unit names the piece and its file, and the later unit lists it, also when one builder makes both
-  units. A unit without the list is incomplete and goes back to the planning run before the plan freezes.
+  units. PWIZ-156 says which file such a piece gets. A unit without the list is incomplete and goes back to the planning run before the plan freezes.
 
   For each entry the gate must show that the code the change adds calls the named implementation from the listed
   file on the path that does the work. A direct call or an indirect call the gate can verify counts. The name must
@@ -7201,3 +7201,78 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-020, ContractName:Plans/UI_Command_Catalog.md#UCC-252
+
+## What waits for what in a build (2026-12-23)
+
+### PWIZ-156 - Strands Side By Side And A File Of Its Own For Shared Code
+
+In a rehearsal of December 23 eight pieces of work stood in one line, because each changed the same style sheet. Most of
+them needed nothing from the one before. This unit says when one piece may wait for another, and where code goes that
+two pieces need.
+
+```yaml
+plan_unit_id: PWIZ-156
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Planning_Wizard.md
+canonical_text: >-
+  The plan says which unit of work waits for which. Every wait makes the build longer, so each one needs a cause.
+
+  A unit waits for another one only when it calls code that the other makes, or changes a result that the other
+  promised, never only because both change the same file. A unit also waits for one that a standing rule puts before
+  it, such as the setup of the basic checks (Plans/Automated_Testing_System.md#ATS-407) or a driver (PWIZ-117). Beside
+  every WorkNode that waits, the plan names the function or the promise it waits for, or that rule. A wait without such
+  a name comes out before the plan freezes.
+
+  Where two groups of units need nothing from each other beyond what already stands, the plan makes them two strands,
+  gives each its own files and joins them in one later unit. A file that both strands would change, such as a style
+  sheet or a list of packages, is planned away: what both need in it is made in one unit before them, what one strand
+  needs goes into a file of that strand, and what fits only into the common file goes into the unit that joins them. An
+  existing project can have a file that two units must change and that cannot be divided without moving old code, which
+  PWIZ-118 allows only for a failing example. Only then the two are put in order without another cause, and the plan
+  names that file as the reason.
+
+  Code that two parts need gets a file of its own, and the plan names the file, the exact function and the unit that
+  makes it. That unit is built before both parts. They call the function and never change what it does, and each lists
+  it on its must-call list (PWIZ-130). The file of one part's own rules is no place for it, because then the other part
+  hangs on every change there. A later unit that needs the function to do something else changes a promise of the unit
+  that made it, so it waits for that unit and for every unit that calls the function, and the plan names the promise.
+  A wall of PWIZ-118 stays a wall: the file lies where both parts may call it, and the place that holds only types and
+  contracts holds no function. Where no such place exists, one side asks the other at run time.
+
+  The planning run settles all this without a question to the user (PWIZ-115). How a wait becomes an order between
+  requests is owned by Plans/Plan_To_Node_Compilation.md#PNC-016.
+gui_related: false
+gui_classification_reason: Order and files of the units are planning output shown in the existing plan review.
+split_recommended: false
+depends_on: [PWIZ-115, PWIZ-117, PWIZ-118, PWIZ-130]
+unblocks: []
+acceptance_criteria:
+  - "The list of goods stands. The rules for an order have one file and one page, the rules for the goods another file and page, and neither calls the other. The plan shows two strands that start together and one later unit that joins them. Wrong: a unit of the goods waits for a unit of the orders and calls nothing of it, because both change one style sheet."
+  - "A unit that calls another unit's function waits for it, and the plan names the function with its file beside it. A unit that changes a refusal another unit promised waits for that unit, and the plan names the promise. Wrong: the plan says only that the one comes after the other."
+  - "Orders and goods both refuse a text of more than 80 characters. The plan names one file for this, the function and the unit that makes it, before both. Wrong: the function lies in the file with the rules for the goods, so the orders read a file that is being changed beside them, or each part writes its own."
+  - "Orders and goods each need one more package in the project's list of packages. One unit before them adds both, and they start together. Wrong: the second waits for the first because of the list."
+  - "Two faults of an existing project sit in one old file. The two units are put in order and the plan names the file. Wrong: both change the file at the same time, or the file is divided for this without a failing example."
+  - "The first feature unit waits for the setup of the basic checks although it calls nothing of it, and the plan names that rule. Wrong: they start together."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: needless_chain_or_shared_file_race
+reasoning_tier: high
+context_scope: planning_build_practices
+implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilation.md]
+node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "Two rules for cutting work from the rehearsal of the second kit, 2026-12-23 (pm-mail 1223112839-406f, /mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/change-b/kit2-two-rules.txt). Both come from reading that plan. No build has yet shown how much time they save."
+preserved_exact_tokens:
+  - "never only because both change the same file"
+  - "strands"
+  - "a file of its own"
+negative_constraints:
+  - Do not let a unit wait for another one without the name of the function, the promise, the standing rule or the one old file.
+  - Do not let two units that may run at the same time change one file.
+  - Do not put code that two parts need into the file of one part's own rules.
+  - Do not ask the user about strands or files.
+owner_hints: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilation.md]
+```
+
+ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-130, ContractName:Plans/Automated_Testing_System.md#ATS-407, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-016, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-042
