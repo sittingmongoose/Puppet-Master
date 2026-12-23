@@ -2,9 +2,9 @@
 
 Source: `Plans/Commands_System.md`
 
-Source lines: L8169-L8230
+Source lines: L8186-L8249
 
-Source SHA256: `c5d3205925c85eefa87696b7a0572057056c5668f7e167bbadb689cb4aa03454`
+Source SHA256: `5730381ac4e73d2205fc801766276ed947a8d23554165f69d36db9cdc5078dd2`
 
 ---
 
@@ -65,6 +65,8 @@ preserved_exact_tokens:
 negative_constraints:
   - "Do not register cmd.chat.plan.open_version as an alias of cmd.chat.plan.open_details."
   - "Do not register the concept actions goal-open-plan-version or pd-open-version as command identities."
+owner_boundary_notes:
+  - "Registration of cmd.chat.plan.open_version: Plans/UI_Command_Catalog.md#UCC-176. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/Commands_System.md
 ```

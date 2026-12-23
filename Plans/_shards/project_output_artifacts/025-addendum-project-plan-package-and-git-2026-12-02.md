@@ -2,9 +2,9 @@
 
 Source: `Plans/Project_Output_Artifacts.md`
 
-Source lines: L3583-L3649
+Source lines: L3583-L3650
 
-Source SHA256: `a7999c6d9e7542828b97f449e8dba1b98fcb56302af7b470fa7ca175687e3886`
+Source SHA256: `bc12c58dccd06aa013d6d38232e755a17615b0e8b906b0990c4ffabed63fef7c`
 
 ---
 
@@ -40,6 +40,7 @@ acceptance_criteria:
   - Git bind and rebind leave one common exclude entry per managed rule across linked worktrees. Index actions stay in the selected worktree and require the W-096 consent route. Preserve the tracked .gitignore and sibling evidence by default.
   - An inspected Jujutsu binding uses its native exclusion or discloses unavailability before effect. No-source-control binding performs no source-control setup.
   - Each explicit selection resolves the requested approved revision at the chosen destination and reports its revision, time and outcome. A direct single-document export with no History operand reconstructs packaged source in manifest order and verifies its digest before delivery. An exact History selection can reuse the existing producer. A repo destination outside the managed paths follows the user's Git rules.
+  - "Approve revision 1 of a plan and then write revision 2. An export of revision 1 matches the digest of revision 1 and names its revision and time. Damage one stored part and export again. The export is refused with its reason, and nothing is written at the destination."
   - Project sync supplies plan contents to another authorized computer without tracking the staging tree in Git. Local and headless materialization still use seglog when Git or a remote connection is absent.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py validate-project-output-fixtures

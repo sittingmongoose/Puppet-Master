@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-10T07:46:26Z",
+  "generated_at_utc": "2026-12-23T07:00:13Z",
   "index_path": "Plans/_shards/orchestrator-subagent-integration/00-index.md",
-  "index_sha256": "7206bb045124ff57286643504b2ac5019c0d98e4beb5c1f888718c829db4b8a1",
+  "index_sha256": "f9f4af16b78265a12223c144c7dec22711a1feceba99ab315b813d3def6a7670",
   "manifest_path": "Plans/_shards/orchestrator-subagent-integration/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/orchestrator-subagent-integration/001-preamble.md",
-      "sha256": "2c3ab4c4a3ccb7193d010d67ff2425a7e9be1780be365292a990c3879f38ccb6",
+      "sha256": "08d4afa644e3d3cf24f0cbb6a9def541dcbf79bcd84610518797b95f211d140b",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/orchestrator-subagent-integration/002-canonical-owner-section-requirements.md",
-      "sha256": "d4e84bdcaa1310730eef665ee8475f246a1f976db64b7707c7b7a32838077d6d",
+      "sha256": "f253e4376f9ac17f553a47f2f4e88f717b495070259b20f89af423224a96aba4",
       "shard_id": "002",
       "source_line_end": 14,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "Plan Document Status",
       "path": "Plans/_shards/orchestrator-subagent-integration/003-plan-document-status.md",
-      "sha256": "53f70e28786dae03821256a3b0c660cf48eabb48b53d4449c2ac27b7c6248d82",
+      "sha256": "b5f8bf71ef93a38866fcc25c14e117de84f37740f75f164dca089ddd8bf4da13",
       "shard_id": "003",
       "source_line_end": 28,
       "source_line_start": 17,
@@ -35,7 +35,7 @@
     {
       "heading": "Executive Summary",
       "path": "Plans/_shards/orchestrator-subagent-integration/004-executive-summary.md",
-      "sha256": "52571a89e3b95f16d1e3a0e456ec1de1d56183981b555868fc535950fc64456b",
+      "sha256": "2971c775cf4febf12fbc92e51aec80da7736789448df35b8085c9de085e8c5e1",
       "shard_id": "004",
       "source_line_end": 79,
       "source_line_start": 30,
@@ -44,7 +44,7 @@
     {
       "heading": "Runtime scheduler, identity, and worktree reconciliation",
       "path": "Plans/_shards/orchestrator-subagent-integration/005-runtime-scheduler-identity-and-worktree-reconciliation.md",
-      "sha256": "8d27a8e353f508da21de123ce0851a534081ea493c10cf4bb37521b7ecc3d9a6",
+      "sha256": "fd772bb3c5531a8bf827e6973542d590ef8ccf1a3a4336bbb1ec553162247a28",
       "shard_id": "005",
       "source_line_end": 126,
       "source_line_start": 81,
@@ -53,7 +53,7 @@
     {
       "heading": "Rewrite alignment (2026-02-21)",
       "path": "Plans/_shards/orchestrator-subagent-integration/006-rewrite-alignment-2026-02-21.md",
-      "sha256": "94c7ba03575564e389e19057d0f9da9c5850d54f1e052aab337ff78aa923e768",
+      "sha256": "d4793ad5f523368ca820dca2658242ff6b448f424adcb7ac5eb4b7f58e829e33",
       "shard_id": "006",
       "source_line_end": 163,
       "source_line_start": 127,
@@ -62,7 +62,7 @@
     {
       "heading": "Relationship Between the Two Plans",
       "path": "Plans/_shards/orchestrator-subagent-integration/007-relationship-between-the-two-plans.md",
-      "sha256": "4c63b2ffc1388618022c5d6040a74f230ca3188cf9405105903d6591b2c342fb",
+      "sha256": "fba57dee6755425b0545780cfc5c05f1e7858fdef474fce21ca6c2cab4a7c58c",
       "shard_id": "007",
       "source_line_end": 181,
       "source_line_start": 165,
@@ -71,7 +71,7 @@
     {
       "heading": "Compatibility Tier-Level Subagent Strategy",
       "path": "Plans/_shards/orchestrator-subagent-integration/008-compatibility-tier-level-subagent-strategy.md",
-      "sha256": "cf63f55e10891f35375f6f24152b71338fda427d22de0b9a682e459c117ba17e",
+      "sha256": "6c55aabd587d4c02557d6938436878e0c84ba9457a19f8574559ebd3246b03a4",
       "shard_id": "008",
       "source_line_end": 204,
       "source_line_start": 182,
@@ -80,7 +80,7 @@
     {
       "heading": "Debug-capable investigation orchestration",
       "path": "Plans/_shards/orchestrator-subagent-integration/009-debug-capable-investigation-orchestration.md",
-      "sha256": "89c27301698a65313c2ac3b71ba87932bebf458eab5ad563a1e5d80244e0e92c",
+      "sha256": "5071b07ef9f1d59ab3af9f0fd81c932106df3d1bbc5d97b3b4e3e5f40ea757b4",
       "shard_id": "009",
       "source_line_end": 216,
       "source_line_start": 205,
@@ -89,7 +89,7 @@
     {
       "heading": "Dynamic Subagent Selection Architecture",
       "path": "Plans/_shards/orchestrator-subagent-integration/010-dynamic-subagent-selection-architecture.md",
-      "sha256": "09a48ae994ec69114a8b851e5e494ce2455a0388246d8eb7c7449cfc1fbc1325",
+      "sha256": "43b28f5ecfc97976363417e0c03ef2d8b156cc6831069658ca6377bdb9a0a6c4",
       "shard_id": "010",
       "source_line_end": 258,
       "source_line_start": 218,
@@ -98,7 +98,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/orchestrator-subagent-integration/011-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "086942464064b1bffface4b32de74b45df8ccecb285aa4d0c9a57eeb81b2ac87",
+      "sha256": "fb88dd084dc80f6210c9c2864db25f8321bf1e2002cc21a6bfba01c16478fe49",
       "shard_id": "011",
       "source_line_end": 349,
       "source_line_start": 260,
@@ -107,7 +107,7 @@
     {
       "heading": "Integration with Orchestrator",
       "path": "Plans/_shards/orchestrator-subagent-integration/012-integration-with-orchestrator.md",
-      "sha256": "f819544d55c464554de04ba7babcc0cf6c006c5710446989f9dc01a2e130b018",
+      "sha256": "a4d8d509d52c658ae844188b0bfc99c10e3f8f8354667d83514aad317f6eb470",
       "shard_id": "012",
       "source_line_end": 652,
       "source_line_start": 350,
@@ -116,7 +116,7 @@
     {
       "heading": "Configuration",
       "path": "Plans/_shards/orchestrator-subagent-integration/013-configuration.md",
-      "sha256": "9627c475baeb5627fb6ea19341d81a86686b5040a6da1ffe7bf552beee0e1d83",
+      "sha256": "a8c3f88a7c532a7d2d4df524a90550b55a069e16c18449c4cbbd362155831f3f",
       "shard_id": "013",
       "source_line_end": 758,
       "source_line_start": 654,
@@ -125,7 +125,7 @@
     {
       "heading": "Execution unit context and worktree allocation strategy",
       "path": "Plans/_shards/orchestrator-subagent-integration/014-execution-unit-context-and-worktree-allocation-strategy.md",
-      "sha256": "20673c9142ae1bb93f8a5e5cc2f7cea823145313725914da610586209b711b0f",
+      "sha256": "64929e7f8731b311d282e1b9395ae7812b89134850f1998816f42bcb7047a2cb",
       "shard_id": "014",
       "source_line_end": 794,
       "source_line_start": 760,
@@ -134,7 +134,7 @@
     {
       "heading": "Benefits",
       "path": "Plans/_shards/orchestrator-subagent-integration/015-benefits.md",
-      "sha256": "0d93135a4403756c975fb04b2784db7a3faab9ab3f846ca7db14a1aa8e245229",
+      "sha256": "00cbefdac86741f1bdb05baae5ebb7be593de834e414c6a91b207a65de7e0d6a",
       "shard_id": "015",
       "source_line_end": 803,
       "source_line_start": 796,
@@ -143,7 +143,7 @@
     {
       "heading": "Implementation Phases",
       "path": "Plans/_shards/orchestrator-subagent-integration/016-implementation-phases.md",
-      "sha256": "282819b04bc48a5572855f80f7b9305c26dfada64947b740f39c9f4e3cd05c92",
+      "sha256": "b70b71601bf23b7fadaba9f7199e6ab5ba6c8c374d9012ac99245e6ac56056bb",
       "shard_id": "016",
       "source_line_end": 836,
       "source_line_start": 805,
@@ -152,7 +152,7 @@
     {
       "heading": "Provider Connectivity Smoke Tests & Subagent Invocation Testing",
       "path": "Plans/_shards/orchestrator-subagent-integration/017-provider-connectivity-smoke-tests-subagent-invocation-testing.md",
-      "sha256": "4d6b12bd78095f0ca881ff815c413f4a7941e1d2721639bafe2d51fa47f03dd7",
+      "sha256": "ef35f8f8213174737b5ca57cc8e7e3ad409df2ed455b25536451140eb14e0120",
       "shard_id": "017",
       "source_line_end": 1047,
       "source_line_start": 838,
@@ -161,7 +161,7 @@
     {
       "heading": "Plan Mode Strategy & Defaults",
       "path": "Plans/_shards/orchestrator-subagent-integration/018-plan-mode-strategy-defaults.md",
-      "sha256": "4b2749bb9a0e689c324fa0280f01c32b4dadafac3f73b73fd4a9343d86281d94",
+      "sha256": "98266c1b23c34f6494c65cfdf18c7d981518bf0430f5135ea2a62ef54391226e",
       "shard_id": "018",
       "source_line_end": 1064,
       "source_line_start": 1049,
@@ -170,7 +170,7 @@
     {
       "heading": "GUI and Backend Scope (All In-Scope Now)",
       "path": "Plans/_shards/orchestrator-subagent-integration/019-gui-and-backend-scope-all-in-scope-now.md",
-      "sha256": "cc334fa8333ca90bfa7ecd19cb1798a9e8435adef96566428cda6307e21281ec",
+      "sha256": "7d6e18cbca70d6b18d89fb8be7714473b6f8babf531832322cc16d338ea830fb",
       "shard_id": "019",
       "source_line_end": 1129,
       "source_line_start": 1065,
@@ -179,7 +179,7 @@
     {
       "heading": "Gaps and Clarifications",
       "path": "Plans/_shards/orchestrator-subagent-integration/020-gaps-and-clarifications.md",
-      "sha256": "9f8c7f6b6ebb248f55a8b29342d06f889e3cf02ea519dd2dae22d9690a55c8f3",
+      "sha256": "cd5d004185e2e16a9dd23486b8ea1fc897cc29b92b52ae4698c73a75de13004f",
       "shard_id": "020",
       "source_line_end": 1240,
       "source_line_start": 1131,
@@ -188,7 +188,7 @@
     {
       "heading": "DRY Method Compliance",
       "path": "Plans/_shards/orchestrator-subagent-integration/021-dry-method-compliance.md",
-      "sha256": "5c6147a90f5794355d73b3c6288ede8e1eb749c480d365539df401677be0d3ad",
+      "sha256": "acbeedb96c7f85dee831b27bbc8d52487d9036af8def7605157b3dc611d3e6e1",
       "shard_id": "021",
       "source_line_end": 1313,
       "source_line_start": 1242,
@@ -197,7 +197,7 @@
     {
       "heading": "Potential Issues",
       "path": "Plans/_shards/orchestrator-subagent-integration/022-potential-issues.md",
-      "sha256": "60072930f5c4f7ebc26c4378fd8039a6c30aa72db96d27b282a4047677284f8d",
+      "sha256": "b566963d480668d3682f9254431127978aa2c6078bb7e0165c30c39feab7423f",
       "shard_id": "022",
       "source_line_end": 1404,
       "source_line_start": 1315,
@@ -206,7 +206,7 @@
     {
       "heading": "Interviewer Enhancements and Config Wiring",
       "path": "Plans/_shards/orchestrator-subagent-integration/023-interviewer-enhancements-and-config-wiring.md",
-      "sha256": "e700d5191e33415cf91957a51cd6d8c18ce69e3b35ec6572ac11a3a4236d83c7",
+      "sha256": "ca53074414dedee2bf9a2f33188810f88d645f5068ba35c1b4c3d8a74ab3e0a5",
       "shard_id": "023",
       "source_line_end": 1476,
       "source_line_start": 1406,
@@ -215,7 +215,7 @@
     {
       "heading": "Avoiding \"Built but Not Wired\"",
       "path": "Plans/_shards/orchestrator-subagent-integration/024-avoiding-built-but-not-wired.md",
-      "sha256": "3dbb00d99f24dd73e8101aa6518a1dc932bd2f47a141bd44020cc1d413a5c91b",
+      "sha256": "5b830a03f356a3669309418faea7ae8de2fa6ddb8427ec59456e77681e73186b",
       "shard_id": "024",
       "source_line_end": 1545,
       "source_line_start": 1478,
@@ -224,7 +224,7 @@
     {
       "heading": "Start and End Verification at Phase, Task, and Subtask",
       "path": "Plans/_shards/orchestrator-subagent-integration/025-start-and-end-verification-at-phase-task-and-subtask.md",
-      "sha256": "f1d6d2d362ff0a45b0c1db3fd9079740e5df2fa305255c4258b2f2ad615c60e7",
+      "sha256": "e529ccbcd96acbcef13399eaeae2a83769c187d9e25ae0c9725d93a7c4b24096",
       "shard_id": "025",
       "source_line_end": 3546,
       "source_line_start": 1547,
@@ -233,7 +233,7 @@
     {
       "heading": "Considerations",
       "path": "Plans/_shards/orchestrator-subagent-integration/026-considerations.md",
-      "sha256": "feea4a0f9ca215b21d4451b17f2b09ce729dbcd476c00572685c00b88dac5c6a",
+      "sha256": "1a0b44cf4fa7a67640363687da6e76e42be69aeb55731c98a6df54e6765ab10e",
       "shard_id": "026",
       "source_line_end": 3555,
       "source_line_start": 3548,
@@ -242,7 +242,7 @@
     {
       "heading": "Platform capability next steps",
       "path": "Plans/_shards/orchestrator-subagent-integration/027-platform-capability-next-steps.md",
-      "sha256": "7df41641c53f592588f21eece83be8e3e33566b830c22ed88f937d22ba8d304e",
+      "sha256": "9cc2b6ddc9e53e7ecb98a5128eca8c234a6878b019e9724e14a272a41ff6e025",
       "shard_id": "027",
       "source_line_end": 3573,
       "source_line_start": 3557,
@@ -251,7 +251,7 @@
     {
       "heading": "Considerations",
       "path": "Plans/_shards/orchestrator-subagent-integration/028-considerations.md",
-      "sha256": "5bcad3ca81d9d8bef29a42ec5447b0929116bbd42ee1c6595dfc26c6a57c03f3",
+      "sha256": "a35b7eb0e9080da179745c5533bf349c2263df2bccf5178345f21df64d099710",
       "shard_id": "028",
       "source_line_end": 3582,
       "source_line_start": 3575,
@@ -260,7 +260,7 @@
     {
       "heading": "Platform capability next steps",
       "path": "Plans/_shards/orchestrator-subagent-integration/029-platform-capability-next-steps.md",
-      "sha256": "08e8b87a094cb71b0cea24d10d8b45e13abec824c6cd2cbe0a5c2a1914f898bb",
+      "sha256": "883c3260f6b29d45adfb55735325af57092fcbcf49caeada0681209232ffe3ab",
       "shard_id": "029",
       "source_line_end": 3592,
       "source_line_start": 3584,
@@ -269,7 +269,7 @@
     {
       "heading": "Implementation Notes (Where Code Lives and What to Add)",
       "path": "Plans/_shards/orchestrator-subagent-integration/030-implementation-notes-where-code-lives-and-what-to-add.md",
-      "sha256": "05e76b10382a253fbdd7d4ea0694ec66504183a84625f6549e2c230ede29090d",
+      "sha256": "275b0a25cf22192cfbcc208aace03f994dfb3978aebd31c97a2796f3907a169f",
       "shard_id": "030",
       "source_line_end": 3651,
       "source_line_start": 3594,
@@ -278,7 +278,7 @@
     {
       "heading": "Parallel Execution & Subagent Integration",
       "path": "Plans/_shards/orchestrator-subagent-integration/031-parallel-execution-subagent-integration.md",
-      "sha256": "fbf06aaf6f6447d5a1d14bf7ccba8e8de945e5bdcdbf9084d89bc7b08e12b587",
+      "sha256": "c5b3e364b8c4f5fe1b2da8dcb4911a93d85e89d4b2d3c904c6d55b48942ca54f",
       "shard_id": "031",
       "source_line_end": 5731,
       "source_line_start": 3653,
@@ -287,7 +287,7 @@
     {
       "heading": "Platform-Specific Capabilities & Extensions",
       "path": "Plans/_shards/orchestrator-subagent-integration/032-platform-specific-capabilities-extensions.md",
-      "sha256": "0cb3441fc02fb4594af9c0cee8adc428d0628cf9fd9cfb2c796f450472337a44",
+      "sha256": "53ab4ff3d5fd30eac4cc9ec5dcf22250c66521e8062e5c6a860a9fd730463b3d",
       "shard_id": "032",
       "source_line_end": 5780,
       "source_line_start": 5734,
@@ -296,7 +296,7 @@
     {
       "heading": "Leveraging Platform Capabilities for Subagent Integration",
       "path": "Plans/_shards/orchestrator-subagent-integration/033-leveraging-platform-capabilities-for-subagent-integration.md",
-      "sha256": "9c5d6ecd027f29122c9331a95b19780998a55f6f62b39311f636d5adbd61b064",
+      "sha256": "8362cd2af8869500507c165d3f20eb14e3f1a7d96e1ed5acb0f6ec4408184481",
       "shard_id": "033",
       "source_line_end": 5797,
       "source_line_start": 5781,
@@ -305,7 +305,7 @@
     {
       "heading": "Updated Implementation Architecture",
       "path": "Plans/_shards/orchestrator-subagent-integration/034-updated-implementation-architecture.md",
-      "sha256": "324df11a452a3d53b02abc7258983c1123a297f4752351ed804a1fb36c3df0dd",
+      "sha256": "b6f71a7f64ca08f121ea6a19d8076ca70cc25e8405de9c5ca725947b4fd08612",
       "shard_id": "034",
       "source_line_end": 5857,
       "source_line_start": 5799,
@@ -314,7 +314,7 @@
     {
       "heading": "Benefits of Platform Capabilities",
       "path": "Plans/_shards/orchestrator-subagent-integration/035-benefits-of-platform-capabilities.md",
-      "sha256": "3440fc57f98f0c249df48ddc8c7650053a7a17e1c065a11d36729e3b63403207",
+      "sha256": "2f3e8c24cbfad2c70a8e68456d02ad12f17f097a201735ac1dfa22edd12d387f",
       "shard_id": "035",
       "source_line_end": 5866,
       "source_line_start": 5859,
@@ -323,7 +323,7 @@
     {
       "heading": "Implementation Considerations",
       "path": "Plans/_shards/orchestrator-subagent-integration/036-implementation-considerations.md",
-      "sha256": "07c941c0194db600f2b63ca5b237df3f2868610328b8ccd230b9466e4ccdd9be",
+      "sha256": "b64e099a194cc19821a6ec087fec3dacb76592b4bc1cbf2f5cb681b5d00a7ecb",
       "shard_id": "036",
       "source_line_end": 5875,
       "source_line_start": 5868,
@@ -332,7 +332,7 @@
     {
       "heading": "Next Steps",
       "path": "Plans/_shards/orchestrator-subagent-integration/037-next-steps.md",
-      "sha256": "d7bba7750e32a1269623d331323e2357ba610ad745546c4ee2d582acd9656d30",
+      "sha256": "5b93385bd13834770c3733e60169a6db46a5b0ef6abf4189bd0fde422befa4a9",
       "shard_id": "037",
       "source_line_end": 5883,
       "source_line_start": 5877,
@@ -341,7 +341,7 @@
     {
       "heading": "Autonomous QA Loop Pattern Integration",
       "path": "Plans/_shards/orchestrator-subagent-integration/038-autonomous-qa-loop-pattern-integration.md",
-      "sha256": "df501b0ad8be14ccef9faf0cdcb6f2db9f83baeb33277ea677970058034e3a90",
+      "sha256": "4cc27aad72b0af30e8c239b94d753c4944ec0178e5f58d129376540c4d5f07b0",
       "shard_id": "038",
       "source_line_end": 6276,
       "source_line_start": 5885,
@@ -350,7 +350,7 @@
     {
       "heading": "Change Summary",
       "path": "Plans/_shards/orchestrator-subagent-integration/039-change-summary.md",
-      "sha256": "f59835a347fae6f5fd95bf0174101cecde3fc4f1c58bd1145dcfcf8262544a4f",
+      "sha256": "1e35a54c1000d674c8ce2376ee71bba3d63ff22b32e7a7da443de5a82218c130",
       "shard_id": "039",
       "source_line_end": 6284,
       "source_line_start": 6278,
@@ -359,7 +359,7 @@
     {
       "heading": "Persona and Effective Runtime Resolution Addendum (2026-03-06)",
       "path": "Plans/_shards/orchestrator-subagent-integration/040-persona-and-effective-runtime-resolution-addendum-2026-03-06.md",
-      "sha256": "7137183db73d5d38ad9eff73ba6e8108356ffecef12c2b8a381618be2727fa93",
+      "sha256": "0bc5fad6165dbf47b58826f1236166485d6769e2db61ace2100d2787341b2a55",
       "shard_id": "040",
       "source_line_end": 6398,
       "source_line_start": 6285,
@@ -368,7 +368,7 @@
     {
       "heading": "Runtime Scheduler, Parallelism, and Remediation Addendum (2026-03-08)",
       "path": "Plans/_shards/orchestrator-subagent-integration/041-runtime-scheduler-parallelism-and-remediation-addendum-2026-03-0.md",
-      "sha256": "e4c68375d978ad563a08be1f72936746368a741a2810678e10850d006e3568e2",
+      "sha256": "b4dbc0d16ede795600ded0d18325eb38a858c092b8f1c564dbffdc38e9448d73",
       "shard_id": "041",
       "source_line_end": 6555,
       "source_line_start": 6400,
@@ -377,7 +377,7 @@
     {
       "heading": "Runtime Scheduler Consumer / Subagent Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/orchestrator-subagent-integration/042-runtime-scheduler-consumer-subagent-canonical-alignment-2026-03-.md",
-      "sha256": "f034489e407a9e4f61d16f122a53179d72eb4414aa1d1b3342a99297c896df41",
+      "sha256": "96301dfa2706eebe39f8a40037b92f8622b63750a3f2b66db0c6ec8ea20f0208",
       "shard_id": "042",
       "source_line_end": 6595,
       "source_line_start": 6556,
@@ -386,7 +386,7 @@
     {
       "heading": "Orchestrator Runtime Consumer and Remediation Execution Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/orchestrator-subagent-integration/043-orchestrator-runtime-consumer-and-remediation-execution-canonica.md",
-      "sha256": "fed998eb240f81751d4137f6b1b1daec849f5fd813306adee680358b8dafafe3",
+      "sha256": "22beebee8340f2ad3e6d22734d740e15ef4daa1288e346c2b8daf8f962d73e5d",
       "shard_id": "043",
       "source_line_end": 6619,
       "source_line_start": 6596,
@@ -395,7 +395,7 @@
     {
       "heading": "Runtime Enum and Counter Alignment Addendum",
       "path": "Plans/_shards/orchestrator-subagent-integration/044-runtime-enum-and-counter-alignment-addendum.md",
-      "sha256": "801faf51c23e5e0ca5d0a17e6fb6a7538ee9abc55fd698453ae188b0c3f04381",
+      "sha256": "9d711daf13ae1ecf89ac4b103281f6d7fdda3a470b2b0c6f76ad5a3a974d2899",
       "shard_id": "044",
       "source_line_end": 6633,
       "source_line_start": 6621,
@@ -404,7 +404,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/orchestrator-subagent-integration/045-owner-consumer-map.md",
-      "sha256": "2ef5778eb4e988b2c9779d177ee82a9ed4e31970e824395a6aa263e121209125",
+      "sha256": "4d90b554710215e392670f1fd993363d2fdca18660fe07109fd9cb133c198218",
       "shard_id": "045",
       "source_line_end": 6639,
       "source_line_start": 6635,
@@ -413,142 +413,142 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/orchestrator-subagent-integration/046-planunits.md",
-      "sha256": "26091d6c45495c1e72ee9b34fc4d773ac7eebeb9b31c88a0bf6ebbe2383f1531",
+      "sha256": "cf88a9db9e9699fe423a9141e57f3a72b3096ad4c3518e0bcdd2efd6e911a184",
       "shard_id": "046",
-      "source_line_end": 31797,
+      "source_line_end": 31796,
       "source_line_start": 6641,
       "split_rule": "heading-##"
     },
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/orchestrator-subagent-integration/047-migration-coverage.md",
-      "sha256": "673fc96956551139f5edb46b1215cde0fd60e85dc2c15c5163965f1821914028",
+      "sha256": "41771a8a40ef625ba575a716cb0f995184e5d54ea5166fce2d8e52b073bc5c37",
       "shard_id": "047",
-      "source_line_end": 31815,
-      "source_line_start": 31799,
+      "source_line_end": 31814,
+      "source_line_start": 31798,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-001",
       "path": "Plans/_shards/orchestrator-subagent-integration/048-ledger-compile-addendum-pldg-20260614-001.md",
-      "sha256": "f73772e46f5599743be03dada9b1bd4d03152b6d5996faaa2d77672bdc21e87e",
+      "sha256": "d63ebdb346f4183db13e803e4aeba763b02799a513ca70523bee0850d59fd6f4",
       "shard_id": "048",
-      "source_line_end": 31912,
-      "source_line_start": 31818,
+      "source_line_end": 31911,
+      "source_line_start": 31817,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-002",
       "path": "Plans/_shards/orchestrator-subagent-integration/049-ledger-compile-addendum-pldg-20260614-002.md",
-      "sha256": "7dc6f419fd51e3e5f5747d370367e59aaa895c3dea7332cc88fe6ef95c397fcb",
+      "sha256": "163e096d712d68b057c1ecd25e1aa5670452f1e20cb4db4887c14ca9bcd40302",
       "shard_id": "049",
-      "source_line_end": 31960,
-      "source_line_start": 31914,
+      "source_line_end": 31959,
+      "source_line_start": 31913,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-002",
       "path": "Plans/_shards/orchestrator-subagent-integration/050-ledger-compile-addendum-pldg-20260616-002.md",
-      "sha256": "f3b3264afa71bcdfc5ce164108b9793f2dd2643f13eb0046708dcf50e25286fb",
+      "sha256": "a672276590c4b964365365fd9fe1c7bb78fb0682530506a188e2608cd8ac0339",
       "shard_id": "050",
-      "source_line_end": 32066,
-      "source_line_start": 31962,
+      "source_line_end": 32065,
+      "source_line_start": 31961,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/orchestrator-subagent-integration/051-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "b7f902b1a5b4858da0d6f81c3977d1056e18182ee1b4d70a2e209ff33795ee44",
+      "sha256": "d2bdfe6a261effd7196a21109e86d9aef208b4830204ee7d96b1d41e8880d7b6",
       "shard_id": "051",
-      "source_line_end": 32116,
-      "source_line_start": 32068,
+      "source_line_end": 32115,
+      "source_line_start": 32067,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260627-001-feature-intake",
       "path": "Plans/_shards/orchestrator-subagent-integration/052-ledger-compile-addendum-pldg-20260627-001-feature-intake.md",
-      "sha256": "a01f1c57ddfc13215e73c817c00e1b1d64f70a0ff4e747b0d82fb44782431643",
+      "sha256": "2731edaa73235f2b84d43c997b60b3789fee9751e5dcf4ab277af3c0bf94bf9b",
       "shard_id": "052",
-      "source_line_end": 32177,
-      "source_line_start": 32118,
+      "source_line_end": 32176,
+      "source_line_start": 32117,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Repair Addendum - storage coordination canon",
       "path": "Plans/_shards/orchestrator-subagent-integration/053-fable-repair-addendum-storage-coordination-canon.md",
-      "sha256": "fd6ad206e96ea220db348b7ea6ac55d06954b75660a4df81b05c12d017000e14",
+      "sha256": "3c6c846e0112682e957f99078c8e88549569ff4e26eb4ec1348ac83f519c7501",
       "shard_id": "053",
-      "source_line_end": 32252,
-      "source_line_start": 32179,
+      "source_line_end": 32251,
+      "source_line_start": 32178,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/orchestrator-subagent-integration/054-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "3ce3fb64937733ef08f3dd8c4679ea458b110031ea59f8e3be36f19c4ec3f648",
+      "sha256": "27a7fc7a489ebdb47286550af945fddf101ac01d803c737c87d1af4d36fa9a17",
       "shard_id": "054",
-      "source_line_end": 32635,
-      "source_line_start": 32254,
+      "source_line_end": 32634,
+      "source_line_start": 32253,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)",
       "path": "Plans/_shards/orchestrator-subagent-integration/055-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md",
-      "sha256": "051fcd0516ff89c3953a024c8c34f21cd1cca74e75c0e1194d81e7f7c5a5cfe7",
+      "sha256": "e078c0798ad448f708618a7c98c1dc3e98b6e8b140e42ce1da585ee422c253a1",
       "shard_id": "055",
-      "source_line_end": 32645,
-      "source_line_start": 32636,
+      "source_line_end": 32644,
+      "source_line_start": 32635,
       "split_rule": "heading-##"
     },
     {
       "heading": "Platform Capability Manager - Known-37 owner materialization",
       "path": "Plans/_shards/orchestrator-subagent-integration/056-platform-capability-manager-known-37-owner-materialization.md",
-      "sha256": "ecb3e21b8c01cda079e34d49328850b70777b41d04a43a4185017b52353c12da",
+      "sha256": "20e3dd803ad4d0c6e55f453219be8abb29aa16610696bebd6733e146af3e50a5",
       "shard_id": "056",
-      "source_line_end": 32656,
-      "source_line_start": 32648,
+      "source_line_end": 32655,
+      "source_line_start": 32647,
       "split_rule": "heading-##"
     },
     {
       "heading": "Durable orchestration and sustainable-capacity addendum (2026-08-13)",
       "path": "Plans/_shards/orchestrator-subagent-integration/057-durable-orchestration-and-sustainable-capacity-addendum-2026-08-.md",
-      "sha256": "b2debc08f379ab1e9451e01eeb7c4749b93244087426c72b69bc77ac47f99506",
+      "sha256": "a6d2b611d09c15cf99f536c290609a5a1a6ff5094d618be548cfb9f6d0d57793",
       "shard_id": "057",
-      "source_line_end": 32790,
-      "source_line_start": 32658,
+      "source_line_end": 32789,
+      "source_line_start": 32657,
       "split_rule": "heading-##"
     },
     {
       "heading": "Working Notebook Scopes Addendum (2026-09-05)",
       "path": "Plans/_shards/orchestrator-subagent-integration/058-working-notebook-scopes-addendum-2026-09-05.md",
-      "sha256": "8b5dcaa1809baf45aa9570de29453ac1bb3b0e7db4ec12d013e4709fb3d83b18",
+      "sha256": "40bbdcffc09e772e2ac8cb9b6165d985e35ac009d33a4efeb9f8e9278f78f848",
       "shard_id": "058",
-      "source_line_end": 33052,
-      "source_line_start": 32792,
+      "source_line_end": 33051,
+      "source_line_start": 32791,
       "split_rule": "heading-##"
     },
     {
       "heading": "Event Authority DO contracts \u2014 2026-11-04",
       "path": "Plans/_shards/orchestrator-subagent-integration/059-event-authority-do-contracts-2026-11-04.md",
-      "sha256": "2edcf71915095cda963b17e14c14de3af9f485885ca436117870c2cbc7871f33",
+      "sha256": "23c2ae3088e184386c635faeadb265fe726a432f57006e37a07cbbf45cae3798",
       "shard_id": "059",
-      "source_line_end": 35697,
-      "source_line_start": 33054,
+      "source_line_end": 35696,
+      "source_line_start": 33053,
       "split_rule": "heading-##"
     },
     {
       "heading": "Closure Re-audit Repair Addendum - 2026-11-25",
       "path": "Plans/_shards/orchestrator-subagent-integration/060-closure-re-audit-repair-addendum-2026-11-25.md",
-      "sha256": "a5155d489b630d16424344ae9558637b0ad149851b78dca7ca2553fbd1604be1",
+      "sha256": "4a13651f5b14a2258716a13be4839519ba56bf4b61dec0a7db3df01fde66b6cc",
       "shard_id": "060",
-      "source_line_end": 35737,
-      "source_line_start": 35699,
+      "source_line_end": 35736,
+      "source_line_start": 35698,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 35737,
+    "line_count": 35736,
     "path": "Plans/orchestrator-subagent-integration.md",
-    "sha256": "13a03307f8c0d17a63defa1a66edba9f6afb314ca75b0bfbd89c2bf1599274ae"
+    "sha256": "45e590be2b1263e1374e3f3789097b68eaefa3bf1c30560dbae6e8594b43133d"
   }
 }

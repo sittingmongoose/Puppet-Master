@@ -2,9 +2,9 @@
 
 Source: `Plans/Commands_System.md`
 
-Source lines: L8577-L9205
+Source lines: L8596-L9227
 
-Source SHA256: `c5d3205925c85eefa87696b7a0572057056c5668f7e167bbadb689cb4aa03454`
+Source SHA256: `5730381ac4e73d2205fc801766276ed947a8d23554165f69d36db9cdc5078dd2`
 
 ---
 
@@ -86,6 +86,9 @@ preserved_exact_tokens:
 negative_constraints:
 - Do not create a second BrainStorm research handler or receipt.
 - Do not treat handler names as runtime proof.
+owner_boundary_notes:
+  - "Registration of cmd.brainstorm.research_lead: Plans/UI_Command_Catalog.md#UCC-171. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.collaboration.research_lead: Plans/UI_Command_Catalog.md#UCC-205. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/Commands_System.md
 ```

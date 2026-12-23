@@ -2,9 +2,9 @@
 
 Source: `Plans/DRY_Rules.md`
 
-Source lines: L5419-L5504
+Source lines: L5421-L5505
 
-Source SHA256: `29a0244914fae111b5b47e3c3458df2f298a32fa1d83cdefee633336caadc285`
+Source SHA256: `f6c0824617aaaf5d91f79f9fcaf7d59d7098f70398197b3c8ded8bae9e9eb780`
 
 ---
 
@@ -45,7 +45,6 @@ depends_on:
 - DL-139
 - DR-052
 - F3-582
-- F3-583
 - RTIM-029
 unblocks: []
 acceptance_criteria:

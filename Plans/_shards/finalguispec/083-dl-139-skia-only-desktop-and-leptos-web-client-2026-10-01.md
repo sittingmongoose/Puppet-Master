@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L42443-L42627
+Source lines: L42535-L42721
 
-Source SHA256: `f4005f442415af9ef9d0979f23c3e37e48f13a089e42620aba3f4eab5dfed897`
+Source SHA256: `1b2f28e990678ff52bcd8da351aea422f31cf23782092fcf4c5378d9004aa5ec`
 
 ---
 
@@ -131,14 +131,15 @@ canonical_text: >-
   or uncaught error. Syntax highlighting, Mermaid validation, and math SVG layout on web are lazily loaded chunks of
   the same standalone shared Rust Markdown crate (DR-093, never separate web-only implementations), respecting
   WebAssembly linear-memory limits (either executed on the trusted local daemon or bounded to a strict 4 MiB
-  aggregate client Wasm derived-cache cap per ACD-642). Error presentation is distinct by failure kind: a closed
+  aggregate client Wasm derived-cache cap per ACD-642). Every piece of chat or preview content the web client shows has passed the shared filter
+  of ACD-643 before it enters the page. Error presentation is distinct by failure kind: a closed
   invalid Mermaid fence ALWAYS renders the visible F3-304 malformed-diagram error card with raw source access, while
   a lazy-chunk renderer initialization or load failure isolates locally to a visible renderer-unavailable notice
   with raw source fallback without crashing the page.
 gui_related: true
 gui_classification_reason: Defines the technology, rendering, and parity rules of the web GUI.
 split_recommended: false
-depends_on: [DL-139, F3-030, F3-417, ATS-023]
+depends_on: [DL-139, F3-030, F3-417, ATS-023, ACD-643]
 unblocks: []
 acceptance_criteria:
   - "The web GUI is built from Rust Leptos components and CSS, pinned to the Leptos 0.8 line until 0.9 is stable, with no React, Tauri, or TypeScript product code."
@@ -150,6 +151,7 @@ acceptance_criteria:
   - "Web animations keep to transform and opacity where the design allows, long lists render only their visible rows, and long transcripts render from the derived render-page store as 50-item pages with mandatory load-older paging (SP-338)."
   - "No WorkNodes, NodeSeeds, executable queues, implementation files, runtime launches, or production build tasks are created by this unit."
   - "When WebAssembly is unavailable (harness-verified typeof WebAssembly === 'undefined'), rejected by CSP lacking 'wasm-unsafe-eval', or script is disabled (<noscript>), the static notice remains visible pointing to the native desktop app with zero uncaught startup errors; closed Mermaid syntax errors show the F3-304 error card while lazy-chunk init failures degrade locally to a renderer-unavailable notice with raw source and honor the 4 MiB Wasm cache or daemon-offload bound (ATS-023, DL-2601)."
+  - "A message and a file preview hold a script, an iframe, an onclick and an image from another website: in the web client none of them runs, loads or stands in the page, and the allowed text around them is there. The content went through the filter of ACD-643. Wrong: the web client puts the text into the page itself, or filters it with a list of its own."
 validation_surfaces:
   - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
   - python3 scripts/pm-plan-index.py validate

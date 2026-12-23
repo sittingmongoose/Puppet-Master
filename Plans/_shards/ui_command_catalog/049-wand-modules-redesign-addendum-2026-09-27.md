@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L17259-L18564
+Source lines: L17312-L18632
 
-Source SHA256: `d8c8a98779f6a9502d03157ff54860c004177e8b7ad9133386b93a896be22a17`
+Source SHA256: `ee7e05e6169ae56206af3ae4f8976c66d6553db875c805621149d550b540c084`
 
 ---
 
@@ -49,7 +49,7 @@ The redesigned Assistant wand popups and their in-chat presence (Crew, Chat Room
 - `cmd.chat.teach.open_memory` stays the one memory route: the wand's "Memory…", the chat-header Memory button and the successful-save View reach the same Memory page; the old proposal line is retired (DL-475).
 - DL-475 retires the user-facing capsule preview; its compatibility/support definition has no ordinary producer.
 - `cmd.questionnaire.resume`: BrainStorm "Answer now" on `run_dock` and on `brainstorm_card` opens the existing questionnaire. While the questionnaire family is `candidate_not_registered`, both render disabled with `command_not_registered`.
-- `cmd.runtime.approve` and `cmd.runtime.decline`: a needs-you decision is taken only on its `workflow_card`. The `run_dock` line points to the card and never takes a permission decision.
+- `cmd.runtime.approve` and `cmd.runtime.decline`: in the chat a needs-you decision is taken only on its `workflow_card`. The `run_dock` line points to the card and never takes a permission decision. Outside the chat the `usage_alert` answers the stop of a usage guard with the same two commands (UF-129, 2026-12-22).
 
 Every surface above takes the UCC-156 obligation: it reads the same owner availability and the same exact disabled reason as every other producer of the row, and renders the control disabled rather than optimistic when it cannot read them.
 
@@ -67,7 +67,8 @@ canonical_text: 'The controls this unit covers add source surfaces, not commands
   natural_language and plan_schedule produce cmd.collaboration.configure; wand produces cmd.chat.teach.open_memory
   and cmd.chat.teach.capture; brainstorm_card and run_dock produce cmd.questionnaire.resume for BrainStorm
   "Answer now", disabled with command_not_registered while the family is candidate_not_registered; workflow_card
-  alone produces cmd.runtime.approve, cmd.runtime.decline and cmd.permissions.review_request; review and
+  alone in the chat produces cmd.runtime.approve, cmd.runtime.decline and cmd.permissions.review_request,
+  and outside the chat the usage_alert of UF-129 produces the first two (2026-12-22); review and
   Chat Room cards and panels produce cmd.chat.todos.open. DL-475: memory_sheet is the shared Memory page
   and produces cmd.chat.memory.add, cmd.chat.memory.edit and cmd.chat.memory.delete. The chat_header Memory
   button, wand and successful-save memory_save_receipt View produce cmd.chat.teach.open_memory, the same
@@ -120,6 +121,7 @@ acceptance_criteria:
   - "The Plan card and schedule manager are admitted producers of cmd.execution_window.cancel, with unchanged cancellation custody."
   - "Every current producer in the current tables appears in the production wiring surface list of its owner row. Retired compatibility rows admit no ordinary producer, source preview, memory-use decoration or verification/pinning control."
   - "run_dock never produces cmd.runtime.approve, cmd.runtime.decline or cmd.permissions.review_request."
+  - "usage_alert produces cmd.runtime.approve and cmd.runtime.decline for the stop its alert names. Wrong: it answers another open question of the same run."
   - "Build With Crew mode dispatches cmd.chat.plan.build_with_crew and never cmd.collaboration.start."
   - "cmd.chat.revert has no kept outcome and is dispatched only from revert_confirm."
   - "BrainStorm Answer now renders disabled with command_not_registered while the questionnaire family is candidate_not_registered."
@@ -189,6 +191,10 @@ negative_constraints:
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
 - "Do not restore user-facing context source inspection or per-run inclusion receipts through a legacy title, preserved token, shared projection or saved view state."
+owner_boundary_notes:
+  - "Registration of cmd.chat.revert: Plans/UI_Command_Catalog.md#UCC-073. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.memory.preview_capsule: Plans/UI_Command_Catalog.md#UCC-084. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.runtime.approve, cmd.runtime.decline: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Wiring_Matrix.md
@@ -626,6 +632,10 @@ negative_constraints:
 - Do not treat the census's Surfaces column as adding producer surfaces beyond UCC-169, UCC-171, UCC-172, UCC-174, UCC-175,
   UCC-205, UCC-206 and UCC-207.
 - Do not give the wand's ELI5 row a command; it only opens the ELI5 sheet.
+owner_boundary_notes:
+  - "Registration of cmd.chat.eli5.set, cmd.chat_room.next_round: Plans/UI_Command_Catalog.md#UCC-156. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.brainstorm.research_lead, cmd.bsd.catch_up.release, cmd.bsd.finding.dismiss, cmd.chat.memory.export, cmd.chat.teach.revoke, cmd.chat.teach.set_lock, cmd.chat_room.end: Plans/UI_Command_Catalog.md#UCC-171. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.eli5.explain_reply, cmd.runtime.automation_pause.set: Plans/UI_Command_Catalog.md#UCC-174. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Commands_System.md
@@ -769,6 +779,8 @@ negative_constraints:
 - Do not fold End discussion into cmd.collaboration.cancel or Lock and Turn off into one update command.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.automation_pause.set: Plans/UI_Command_Catalog.md#UCC-174. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Commands_System.md
@@ -1308,6 +1320,9 @@ negative_constraints:
 - Do not give the wand's ELI5 row a command, or add Expert and ELI5 dual copy to every helper line.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.chat.eli5.set: Plans/UI_Command_Catalog.md#UCC-156. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.eli5.explain_reply: Plans/UI_Command_Catalog.md#UCC-174. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Wiring_Matrix.md

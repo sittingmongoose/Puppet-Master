@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-04T15:21:27Z",
+  "generated_at_utc": "2026-12-23T07:00:13Z",
   "index_path": "Plans/_shards/dry_rules/00-index.md",
-  "index_sha256": "5f4dab4cc45b119e7c7eaa6b4d17080e08152d149cca6e19d9bd65842faa5f37",
+  "index_sha256": "242a493c5f3899e7ac8ebbfe63185eb8a837fdfaab64ef5757dbd7405e5a27b4",
   "manifest_path": "Plans/_shards/dry_rules/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/dry_rules/001-preamble.md",
-      "sha256": "b88a4984c9d7d94b64ef298779cfcbfa2d7782848bf654d9c0b81782c09359cf",
+      "sha256": "517936ba672beb5916b26505c144bd9de2be972ba3194ba69f3580fbf18173cc",
       "shard_id": "001",
       "source_line_end": 13,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/dry_rules/002-0.-scope.md",
-      "sha256": "f34049de78f289c182f714ea53b19b90ccd7ddf1ee27768ecb75308ee124d67e",
+      "sha256": "254bbb50d6e851c56554b24b1b5b67a973b9efe5d13b67a9e892d466932f35b3",
       "shard_id": "002",
       "source_line_end": 22,
       "source_line_start": 15,
@@ -26,7 +26,7 @@
     {
       "heading": "1. SSOT precedence (global)",
       "path": "Plans/_shards/dry_rules/003-1.-ssot-precedence-global.md",
-      "sha256": "dae4f408ad607307595d782e7d1c18edc98eb7952e63eb0d5f8e4698dd7c09ea",
+      "sha256": "8420a7c2fc5c12b370447ce6f6fbc8cbd6ff18e9eddd7b90dc78470555e50e44",
       "shard_id": "003",
       "source_line_end": 34,
       "source_line_start": 24,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Don't duplicate canonical contracts",
       "path": "Plans/_shards/dry_rules/004-2.-don-t-duplicate-canonical-contracts.md",
-      "sha256": "59d92ec40903ac3d2a0f6e641cf65ea472f6fd6288e75d18588d9c408890b9e7",
+      "sha256": "6edf1e0b6b7f1b01bac946a45b8f884809e663b1037221d6b20af263f7b56b2c",
       "shard_id": "004",
       "source_line_end": 98,
       "source_line_start": 36,
@@ -44,7 +44,7 @@
     {
       "heading": "3. \"Index-only\" guidance",
       "path": "Plans/_shards/dry_rules/005-3.-index-only-guidance.md",
-      "sha256": "44c05c96ac67f62c6de58c643ba82be55804724ef8632c657e11d4e11dda2064",
+      "sha256": "6d489262ca132ad4137292e93a3c722156f9b3c2ab181ff22f2b94f80504864f",
       "shard_id": "005",
       "source_line_end": 133,
       "source_line_start": 100,
@@ -53,7 +53,7 @@
     {
       "heading": "4. Forbidden patterns (drift accelerators)",
       "path": "Plans/_shards/dry_rules/006-4.-forbidden-patterns-drift-accelerators.md",
-      "sha256": "6d8457f7484788189b2428997f1c2082cb37d084e326244da2b195bdc101410e",
+      "sha256": "88b28da7c152d45718a0a845a97109de456afc3bf0b344cfc320540e82579092",
       "shard_id": "006",
       "source_line_end": 142,
       "source_line_start": 135,
@@ -62,7 +62,7 @@
     {
       "heading": "5. MUST/SHALL/REQUIRED implies ContractRef",
       "path": "Plans/_shards/dry_rules/007-5.-must-shall-required-implies-contractref.md",
-      "sha256": "8bae0b605b81865479c444f531b25cf8effc4a942fc559606cb5d0b6c6c3274a",
+      "sha256": "d4f90327c99a525ea17321a3a61def4d2344fc5e6b57fa289d2862e262bbd174",
       "shard_id": "007",
       "source_line_end": 149,
       "source_line_start": 144,
@@ -71,7 +71,7 @@
     {
       "heading": "6. ContractRef taxonomy (allowed categories)",
       "path": "Plans/_shards/dry_rules/008-6.-contractref-taxonomy-allowed-categories.md",
-      "sha256": "e4e48e9bf228c3605c183bdec2f75505a3b89246d548080a4322a9f9e27ee507",
+      "sha256": "53eb72c9dff9e5246852170e05dfb2d9196410a8c4177a9a46546dc31bbccde9",
       "shard_id": "008",
       "source_line_end": 172,
       "source_line_start": 151,
@@ -80,7 +80,7 @@
     {
       "heading": "7. ContractRef annotation rule (canonical)",
       "path": "Plans/_shards/dry_rules/009-7.-contractref-annotation-rule-canonical.md",
-      "sha256": "0162a236a416e98fd9294aa39cbf92e1ab4817082cc803b1254f3232b3d6a539",
+      "sha256": "a1e5d417f95e3d1ca6b4ec6b66fcf2ff2904cbcf4f86001cac694eb511d38f1c",
       "shard_id": "009",
       "source_line_end": 191,
       "source_line_start": 173,
@@ -89,7 +89,7 @@
     {
       "heading": "7.1 Packet-fidelity semantic matching",
       "path": "Plans/_shards/dry_rules/010-7.1-packet-fidelity-semantic-matching.md",
-      "sha256": "fcbb4723ed298c1262b8567204ae986b7471d55838db91509218411814b90b14",
+      "sha256": "ad0b96b0195e6a11de46412a15acf49c96ce20eea4f7fee67b16c9586e9dd89f",
       "shard_id": "010",
       "source_line_end": 247,
       "source_line_start": 193,
@@ -98,7 +98,7 @@
     {
       "heading": "8. Reference style",
       "path": "Plans/_shards/dry_rules/011-8.-reference-style.md",
-      "sha256": "9327d5c1e8d5e53e1acd06d11d0f181a0ddd1d83db14f691a97fb52bf9c0a7f3",
+      "sha256": "5a726c868656671fe92316f1faf0a2ff96763373ef42d644a7a9a9f7e736b23c",
       "shard_id": "011",
       "source_line_end": 257,
       "source_line_start": 249,
@@ -107,7 +107,7 @@
     {
       "heading": "9. No unreferenced operational text",
       "path": "Plans/_shards/dry_rules/012-9.-no-unreferenced-operational-text.md",
-      "sha256": "6bac9561732dcbb013e716c7b498f5827b84c6a568ad574cf600cd2e8c4390ee",
+      "sha256": "c5802a1a24dc4c7514cfc92ffcccde5643752f3bddb4ce230b89957d100fa3e9",
       "shard_id": "012",
       "source_line_end": 267,
       "source_line_start": 258,
@@ -116,7 +116,7 @@
     {
       "heading": "10. Inline requirement tag convention (readability only)",
       "path": "Plans/_shards/dry_rules/013-10.-inline-requirement-tag-convention-readability-only.md",
-      "sha256": "ee3c520251692bbadcec1705d45d4012c440398cc7b485744b0b2073a77bd5b2",
+      "sha256": "4c301137609ae293534a9eff56dafb541197db7b34b33ada80c019bd3263336f",
       "shard_id": "013",
       "source_line_end": 289,
       "source_line_start": 268,
@@ -125,7 +125,7 @@
     {
       "heading": "References",
       "path": "Plans/_shards/dry_rules/014-references.md",
-      "sha256": "862a903950cf54de17ba8eda503845cfb5527f0f0325163f906bd7a0df1729fc",
+      "sha256": "e307532917683d70a34c0edd54017e4c2f2376e1d0938db4c569cc5ed24d8195",
       "shard_id": "014",
       "source_line_end": 296,
       "source_line_start": 291,
@@ -134,7 +134,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/dry_rules/015-owner-consumer-map.md",
-      "sha256": "d17660143bea99b32899691f7a11cfd34a40c9c927029a86bee97f2aab0590c5",
+      "sha256": "97d61179459074460c929248527d857d0181dc27b2c86ac6cc7d84c50dae3882",
       "shard_id": "015",
       "source_line_end": 302,
       "source_line_start": 298,
@@ -143,7 +143,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/dry_rules/016-planunits.md",
-      "sha256": "795a02c87f159065f8c39b40cb104d02ecb73bfc1409107b2645dfb47eee5bde",
+      "sha256": "9d5675acc25acaf7840323ec271298b8c28cc24d8cf0181bff2971865fd2caf6",
       "shard_id": "016",
       "source_line_end": 2144,
       "source_line_start": 304,
@@ -152,7 +152,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/dry_rules/017-migration-coverage.md",
-      "sha256": "951a8e0c5de152d1b18de496c7efebcefc34ab83533fb9a417fc82ac62d2647d",
+      "sha256": "4b0e2a306171aefa17b792ddc5ac7748be26f642e3a167a66e381d6fd365c5bd",
       "shard_id": "017",
       "source_line_end": 2157,
       "source_line_start": 2145,
@@ -161,7 +161,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260627-001-feature-intake",
       "path": "Plans/_shards/dry_rules/018-ledger-compile-addendum-pldg-20260627-001-feature-intake.md",
-      "sha256": "a7462d7ae3a728f9f22123edd1e43ea9caa1c8b363113c4a8b491d944dfa9b47",
+      "sha256": "59223423f391d7083a4949106c44240bf85a1dbd84f4fb8653ecc3a28f837ec2",
       "shard_id": "018",
       "source_line_end": 2220,
       "source_line_start": 2159,
@@ -170,7 +170,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/dry_rules/019-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "2c9f9bf9794c132037d15909e7972d1c6be82d4cab6441379f5b8419c62bea4d",
+      "sha256": "9f8823764bf428e52929802011e9464cf13236f4e9f28a418123ac33d4398fea",
       "shard_id": "019",
       "source_line_end": 2227,
       "source_line_start": 2222,
@@ -179,7 +179,7 @@
     {
       "heading": "PMConcept7 Home Workspace owner boundary \u2014 2026-08-04",
       "path": "Plans/_shards/dry_rules/020-pmconcept7-home-workspace-owner-boundary-2026-08-04.md",
-      "sha256": "67d3abf36eb6045f9ee78f1d8a3e24aaadecab2067b1e9f5b4caa88a17acc3f9",
+      "sha256": "031b387f8e7ec4fcdd37a8d8ffa7ea9c27882a06a566021b60664806b5e09b04",
       "shard_id": "020",
       "source_line_end": 2275,
       "source_line_start": 2229,
@@ -188,7 +188,7 @@
     {
       "heading": "Shared Integration Runtime DRY service registry \u2014 2026-08-13",
       "path": "Plans/_shards/dry_rules/021-shared-integration-runtime-dry-service-registry-2026-08-13.md",
-      "sha256": "683c0ce0778e77ae0091d1d202a9130e6d6ce24c41142dc8ebbe9f15035c2249",
+      "sha256": "1a0620257e3f27ca13dbc00ef1439c61af3084121448ca39be2e08f97101e54f",
       "shard_id": "021",
       "source_line_end": 2401,
       "source_line_start": 2276,
@@ -197,7 +197,7 @@
     {
       "heading": "u11 Prism II Usage candidate-role dispositions - 2026-08-18",
       "path": "Plans/_shards/dry_rules/022-u11-prism-ii-usage-candidate-role-dispositions-2026-08-18.md",
-      "sha256": "3508fcb433286ae593d672bdb3cae04960232b565ec36cd6c52a84319dca8787",
+      "sha256": "b54f42f5c246c90c715a70aa71974aaeb72e3ba68c75f5c87cb357d2316234af",
       "shard_id": "022",
       "source_line_end": 2518,
       "source_line_start": 2402,
@@ -206,7 +206,7 @@
     {
       "heading": "PMConcept7 Usage, command, and shared Assistant SSOT addendum - 2026-08-27",
       "path": "Plans/_shards/dry_rules/023-pmconcept7-usage-command-and-shared-assistant-ssot-addendum-2026.md",
-      "sha256": "33a34818dc8dce653c6176c9ec722ebd1c75976ce5fcdc602595e42f80caa771",
+      "sha256": "6d6363589adf2f3e0f5b6a95c600461520f1f7d5f5b12fee2e0fc3cf0a3cb215",
       "shard_id": "023",
       "source_line_end": 2628,
       "source_line_start": 2520,
@@ -215,7 +215,7 @@
     {
       "heading": "Universal touch-closure and projection-owner addendum - 2026-08-31",
       "path": "Plans/_shards/dry_rules/024-universal-touch-closure-and-projection-owner-addendum-2026-08-31.md",
-      "sha256": "bff2b2563f62f5f32d05f6346c361c71d639a3415aea1ffb9704fc3f704936e8",
+      "sha256": "8c702619318c158b8fdc70920ba5358ee9e1eb18ce0774bd7df38ad32d0587c6",
       "shard_id": "024",
       "source_line_end": 2692,
       "source_line_start": 2630,
@@ -224,7 +224,7 @@
     {
       "heading": "Touch Closure Exact-Key Addendum - 2026-09-01",
       "path": "Plans/_shards/dry_rules/025-touch-closure-exact-key-addendum-2026-09-01.md",
-      "sha256": "8a9ef87025af5524e235cb80346cb16c652448accf712ec523f70c47b97622a2",
+      "sha256": "833c46e7833efc38af2272a2f2d4515d518a5b7b883b7c825fbe99a0d4453aef",
       "shard_id": "025",
       "source_line_end": 2746,
       "source_line_start": 2694,
@@ -233,7 +233,7 @@
     {
       "heading": "Project recovery and Forge delete/CI central companion boundary \u2014 2026-09-26",
       "path": "Plans/_shards/dry_rules/026-project-recovery-and-forge-delete-ci-central-companion-boundary-.md",
-      "sha256": "3556d600f934068096338113b5d66a524d6c9e14d9b173f793ca3062f2adc91d",
+      "sha256": "27d8e2a5c2705e97a865f25e28d100b54e62c98d853c9e8a4e13fe4db2232624",
       "shard_id": "026",
       "source_line_end": 2754,
       "source_line_start": 2748,
@@ -242,7 +242,7 @@
     {
       "heading": "Commands Shortcuts local-action namespace ownership \u2014 2026-09-26",
       "path": "Plans/_shards/dry_rules/027-commands-shortcuts-local-action-namespace-ownership-2026-09-26.md",
-      "sha256": "6078900d2ddf66b1826647dbd5dc6b804606176ca28857718bcddfad9eae5b75",
+      "sha256": "e0454e7399dec445f0a5775af6a82c1d5ef4fcd675bc4c9c8c20d42c7f05e180",
       "shard_id": "027",
       "source_line_end": 2820,
       "source_line_start": 2756,
@@ -251,7 +251,7 @@
     {
       "heading": "Chat transcript presentation single owners \u2014 2026-09-27",
       "path": "Plans/_shards/dry_rules/028-chat-transcript-presentation-single-owners-2026-09-27.md",
-      "sha256": "568dcd3f28cd5413ad907e57a8c69403748c031b17cc96b1af7116f9e877afa1",
+      "sha256": "d25db5840873990b9cdadf5231e726030a6f8b366b2a7022a72720a45db1aaeb",
       "shard_id": "028",
       "source_line_end": 2887,
       "source_line_start": 2822,
@@ -260,7 +260,7 @@
     {
       "heading": "Wand module presentation grammar single owner \u2014 2026-09-27",
       "path": "Plans/_shards/dry_rules/029-wand-module-presentation-grammar-single-owner-2026-09-27.md",
-      "sha256": "6e0129982aa4356f4ec4841471624fc94fcf3d2067112c8652325e33ba41c240",
+      "sha256": "88c0add838f5f82b6c9257cce215608193466c7ea6f4cc691ea3fd1ecdf2f210",
       "shard_id": "029",
       "source_line_end": 2984,
       "source_line_start": 2889,
@@ -269,7 +269,7 @@
     {
       "heading": "Concept web fonts share one set of files \u2014 2026-10-09",
       "path": "Plans/_shards/dry_rules/030-concept-web-fonts-share-one-set-of-files-2026-10-09.md",
-      "sha256": "d4221aef8c7cc2e43f6c43ecd2fca8bd2384f395dd236093bdec6ddb2a82a0af",
+      "sha256": "05d1eb743cfe31a67c7ab744acde66bf422c11ad3d37a02a86a362133f9cf119",
       "shard_id": "030",
       "source_line_end": 3113,
       "source_line_start": 2986,
@@ -278,7 +278,7 @@
     {
       "heading": "Plan action row single shared row \u2014 2026-10-09",
       "path": "Plans/_shards/dry_rules/031-plan-action-row-single-shared-row-2026-10-09.md",
-      "sha256": "b80404abe8e914f2a17d80dbc94e54006d02a8c247ef37cd81b8694a522ff64d",
+      "sha256": "19bfb0fe164ced7f1c4ccbeb1789b3212492bc4210b2a289a3d57fdecec1a91b",
       "shard_id": "031",
       "source_line_end": 3172,
       "source_line_start": 3115,
@@ -287,7 +287,7 @@
     {
       "heading": "5.6 Pro chat round single owners \u2014 2026-10-09",
       "path": "Plans/_shards/dry_rules/032-5.6-pro-chat-round-single-owners-2026-10-09.md",
-      "sha256": "7820ce678b9f5867bd2cb4c1987da9dd64dbdb8fa22578f37fdaa5c992095bc1",
+      "sha256": "1cf4c45f6e657e43432e10ad773a402e7b18b21447d259af5675410997526a94",
       "shard_id": "032",
       "source_line_end": 3301,
       "source_line_start": 3174,
@@ -296,7 +296,7 @@
     {
       "heading": "NieR Mode editor, reboot plate, look store and onboarding hero moments single owners \u2014 2026-10-09",
       "path": "Plans/_shards/dry_rules/033-nier-mode-editor-reboot-plate-look-store-and-onboarding-hero-mom.md",
-      "sha256": "3461665404aae7701a6fa52d968ef1ede4ded89d254da21362cf3104c168f8b8",
+      "sha256": "493e67f628bc11c646a40b4069dec706b5bc4d15963240392cff4b2f5b0ab25f",
       "shard_id": "033",
       "source_line_end": 3365,
       "source_line_start": 3303,
@@ -305,7 +305,7 @@
     {
       "heading": "First paint single reader per page \u2014 2026-10-09",
       "path": "Plans/_shards/dry_rules/034-first-paint-single-reader-per-page-2026-10-09.md",
-      "sha256": "cf9a119db932a75a76d84c608ee9be49d934d96affca6cff6396e581a105aea5",
+      "sha256": "88ba968893738ecbed591bbfb961759257168385313b2c7fccfd4d2cf4c5644e",
       "shard_id": "034",
       "source_line_end": 3417,
       "source_line_start": 3367,
@@ -314,7 +314,7 @@
     {
       "heading": "Left rail presentation single owner \u2014 2026-10-09",
       "path": "Plans/_shards/dry_rules/035-left-rail-presentation-single-owner-2026-10-09.md",
-      "sha256": "5e6cd0dac9e911140d611ab0c3d26b78f30d8aeb2f4e4aa43a03e608c203e924",
+      "sha256": "f407e5393d19d65ddd640b87deb5ae8fc96f188c50f1a028e640ec3747cea058",
       "shard_id": "035",
       "source_line_end": 3476,
       "source_line_start": 3419,
@@ -323,7 +323,7 @@
     {
       "heading": "Usage presentation grammar single owner \u2014 2026-10-09",
       "path": "Plans/_shards/dry_rules/036-usage-presentation-grammar-single-owner-2026-10-09.md",
-      "sha256": "ede2c47c43d7d43fc2a2e08fa816273083d7eb6715c0899d79fdc52218a54e9a",
+      "sha256": "a1d26cc6913694a15d6ea11497295963858ad31418af4a7254d7412e4a1ff280",
       "shard_id": "036",
       "source_line_end": 3557,
       "source_line_start": 3478,
@@ -332,7 +332,7 @@
     {
       "heading": "PMConcept7 hover grammar single owner \u2014 2026-10-10",
       "path": "Plans/_shards/dry_rules/037-pmconcept7-hover-grammar-single-owner-2026-10-10.md",
-      "sha256": "17edcd5dd4480d23034f1f3fb14180cbc01fe28e689c3e03b348a6a749178b38",
+      "sha256": "de2eb9c880699981226fceaf0e99553998a9d1378961644d646d055bf6b59925",
       "shard_id": "037",
       "source_line_end": 3639,
       "source_line_start": 3559,
@@ -341,34 +341,34 @@
     {
       "heading": "DL-180 to DL-185 \u2014 One Panel System, One Gesture Kit, One Overlay Root, One Terminal Appearance Model, Shell-Wide Bans And One Opening Module (2026-10-09)",
       "path": "Plans/_shards/dry_rules/038-dl-180-to-dl-185-one-panel-system-one-gesture-kit-one-overlay-ro.md",
-      "sha256": "6d95d72fb9f3ab807cdf4ad8e34464f93359479140314ce06bafe6626f68ea5b",
+      "sha256": "c3a7988714e2427f086a735a87157cfa7f9a2dc82205576462ba1732e00a4c1e",
       "shard_id": "038",
-      "source_line_end": 4780,
+      "source_line_end": 4782,
       "source_line_start": 3642,
       "split_rule": "heading-##"
     },
     {
       "heading": "DL-270 storage profile single owners - 2026-10-31",
       "path": "Plans/_shards/dry_rules/039-dl-270-storage-profile-single-owners-2026-10-31.md",
-      "sha256": "2ba359191b28bbcba9ef4dcec28d716ae762d03665b708a5629a3bb220675889",
+      "sha256": "4466047598f7bca21d7c74aae377f6418b583e47388b98e1c7e9832610ce43a8",
       "shard_id": "039",
-      "source_line_end": 5417,
-      "source_line_start": 4782,
+      "source_line_end": 5419,
+      "source_line_start": 4784,
       "split_rule": "heading-##"
     },
     {
       "heading": "Shared Rust Markdown Pipeline Invariant Addendum (2026-11-23, DL-2601)",
       "path": "Plans/_shards/dry_rules/040-shared-rust-markdown-pipeline-invariant-addendum-2026-11-23-dl-2.md",
-      "sha256": "585c344725b70b7f853593672dc7128287e479683575551c3a76f750d94342ed",
+      "sha256": "5ae9d6a0b468b1f324c09d609ec419cc27c45db1dd10a2795ee6dfd5c77b1d78",
       "shard_id": "040",
-      "source_line_end": 5504,
-      "source_line_start": 5419,
+      "source_line_end": 5505,
+      "source_line_start": 5421,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 5504,
+    "line_count": 5505,
     "path": "Plans/DRY_Rules.md",
-    "sha256": "29a0244914fae111b5b47e3c3458df2f298a32fa1d83cdefee633336caadc285"
+    "sha256": "f6c0824617aaaf5d91f79f9fcaf7d59d7098f70398197b3c8ded8bae9e9eb780"
   }
 }

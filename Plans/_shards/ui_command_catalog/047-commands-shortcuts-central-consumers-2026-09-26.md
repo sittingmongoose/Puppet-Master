@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L17005-L17100
+Source lines: L17049-L17145
 
-Source SHA256: `d8c8a98779f6a9502d03157ff54860c004177e8b7ad9133386b93a896be22a17`
+Source SHA256: `ee7e05e6169ae56206af3ae4f8976c66d6553db875c805621149d550b540c084`
 
 ---
 
@@ -101,6 +101,7 @@ owner_hints:
 owner_boundary_notes:
 - Commands System owns the local-action census and file semantics; Settings owns transaction execution; this
   catalog owns the control-resolution reference only.
+- "Registration of cmd.settings.transaction.apply, cmd.settings.transaction.preview: Plans/UI_Command_Catalog.md#UCC-120. This unit refers to that registration and makes no second one."
 ```
 
 ContractRef: ContractName:Plans/Commands_System.md#CS-081, ContractName:Plans/DRY_Rules.md#DR-042, ContractName:Plans/touch_closure.json

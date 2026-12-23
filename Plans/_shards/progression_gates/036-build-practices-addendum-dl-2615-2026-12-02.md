@@ -2,9 +2,9 @@
 
 Source: `Plans/Progression_Gates.md`
 
-Source lines: L3766-L3920
+Source lines: L3766-L3985
 
-Source SHA256: `4719db0c825c725a64af52651e70e411a42cb6479416341e4dd3ff9039fd5bc0`
+Source SHA256: `065bd5a75e646b16fe5c3d28b7dc3d6d83addfabec1af660d5bee2bb15d2ee4c`
 
 ---
 
@@ -21,7 +21,7 @@ status: accepted
 owner_doc: Plans/Progression_Gates.md
 canonical_text: >-
   The Verifier runs this gate on work Puppet Master builds for a user, within PG-017's scope boundary. Checks 1, 3,
-  4 and 5 govern the applicable WorkNode's completion. The diff audit runs before the Verifier accepts TestRunReceipts
+  4, 5 and 6 govern the applicable WorkNode's completion. The diff audit runs before the Verifier accepts TestRunReceipts
   for the change. Check 2 applies when the feature's PWIZ-114 journey crosses more than one compiled WorkNode. It runs on the joined
   build before the feature is marked done. The WorkNode selected under Plans/Plan_To_Node_Compilation.md
   carries the journey binding and its evidence. Evaluate the replay's PASS or non-pass at feature completion only.
@@ -34,7 +34,7 @@ canonical_text: >-
   GATE-010 (PG-031) still owns wiring validation, and GATE-011 (PG-033) still owns traceability. A green repo-local
   run-gates result supplies no result for this gate.
 
-  The gate records a separate machine-readable state for each of its five checks, with the evidence or the reason
+  The gate records a separate machine-readable state for each of its six checks, with the evidence or the reason
   the plan makes that part inapplicable. The Verifier applies PG-018: only PASS allows normal progression. The
   wall check can pass as inapplicable when the Verifier confirms the plan declines the layout. At feature
   completion, check 2 can pass as inapplicable only when the accepted compile places the feature, or its journey,
@@ -118,9 +118,15 @@ canonical_text: >-
   MS-200's three evidence kinds. Exclude a claim without evidence from blocking and repair. This check passes when
   unsupported claims have been excluded from blocking and repair. The role that accepts findings into the repair loop
   decides whether the evidence shows the claimed consequence, as MS-200 specifies.
+
+  6. Reuse. Run PWIZ-130's two checks on the change. The must-call check takes each entry of the request's list
+  (Plans/Plan_To_Node_Compilation.md#PNC-042) and names each one the change does not call. The copy check names both
+  places of each near-copy with its mark. Its settings are protected like a harness under check 3. A copy that stays
+  is recorded here with its mark and the yes of the session that accepts checks. A file the copy check cannot read is
+  recorded as not checked and does not fail the check.
 gui_related: false
 gui_classification_reason: The gate produces machine-readable verification evidence and defines no visual surface.
-depends_on: ["DL-2615", "PG-017", "PG-018", "PG-021", "PG-022", "PG-023", "PG-028", "PG-031", "PG-033", "PWIZ-114", "PWIZ-117", "PWIZ-118", "PWIZ-119", "PWIZ-121", "PWIZ-123", "PWIZ-125", "PWIZ-126", "ATS-004", "ATS-005", "ATS-027", "ATS-401", "SSYS-078", "EP-1120", "PWIZ-124", "PWIZ-128"]
+depends_on: ["DL-2615", "PG-017", "PG-018", "PG-021", "PG-022", "PG-023", "PG-028", "PG-031", "PG-033", "PWIZ-114", "PWIZ-117", "PWIZ-118", "PWIZ-119", "PWIZ-121", "PWIZ-123", "PWIZ-125", "PWIZ-126", "ATS-004", "ATS-005", "ATS-027", "ATS-401", "SSYS-078", "EP-1120", "PWIZ-124", "PWIZ-128", "PWIZ-130", "PNC-042"]
 unblocks: []
 acceptance_criteria:
   - "Register a second app feature through the framework route, or through reserved names in a fixture with no framework route. The wall evidence passes an import from the shared place, fails direct and re-exported cross-wall imports of values and types and an import into the shared place from either side, and names the owner in each failure. Each wall check has a failing example and a legal neighbour."
@@ -132,7 +138,8 @@ acceptance_criteria:
   - "Run a normal build with a planted disallowed comment and a notes file its unit does not name. Check both failures, then check the clean build, a requested README or plan export its unit names and the named feature-map and driver files. Each allowed file passes. Confirm pre-existing comments are left alone and the stored plan remains available."
   - "On work bound to the default rule, add a constraint comment linking an outside RFC, one linking the project's own issue, a one-line copyright notice and an unnamed notes file. The gate keeps the RFC sentence and the copyright notice and rejects the own-issue comment and notes file. Set the project rule to off and repeat the same changes on work bound to that choice. Observe the Verifier skip comment inspection, reject the notes file in the document check and run the diff audit."
   - "Give the gate a blocking claim without evidence on an otherwise clean candidate. Check that no repair begins, check 5 records PASS and the candidate progresses. Give it a claim with an unrelated command result and verify that the presence check lets the judge examine it and the MS-200 judge rejects it. With a clean audited change, verify no blocking finding is produced."
-  - "Observe the five machine-readable states for a passing candidate and a candidate with an applicable non-PASS check. The Verifier progresses the first and blocks the second while preserving that check's state."
+  - "Run the gate on a change that leaves out a listed call, on one that adds a near-copy, and on a clean one. Check 6 fails the first with the entry and the second with both places and the mark, and passes the third. With an accepted copy recorded, the second passes."
+  - "Observe the six machine-readable states for a passing candidate and a candidate with an applicable non-PASS check. The Verifier progresses the first and blocks the second while preserving that check's state."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: progression_gate_drift
@@ -162,4 +169,62 @@ negative_constraints:
 owner_hints: ["Plans/Progression_Gates.md", "Plans/Executor_Protocol.md", "Plans/Automated_Testing_System.md", "Plans/Models_System.md", "Plans/Settings_System.md"]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Progression_Gates.md#PG-017, ContractName:Plans/Progression_Gates.md#PG-018, ContractName:Plans/Progression_Gates.md#PG-021, ContractName:Plans/Progression_Gates.md#PG-022, ContractName:Plans/Progression_Gates.md#PG-023, ContractName:Plans/Progression_Gates.md#PG-028, ContractName:Plans/Progression_Gates.md#PG-031, ContractName:Plans/Progression_Gates.md#PG-033, ContractName:Plans/Progression_Gates.md#GATE-005, ContractName:Plans/Progression_Gates.md#GATE-010, ContractName:Plans/Progression_Gates.md#GATE-011, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-114, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Planning_Wizard.md#PWIZ-123, ContractName:Plans/Planning_Wizard.md#PWIZ-125, ContractName:Plans/Planning_Wizard.md#PWIZ-126, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-401, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Models_System.md#MS-200, ContractName:Plans/Settings_System.md#SSYS-078, ContractName:Plans/Executor_Protocol.md#EP-1120, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-128
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Progression_Gates.md#PG-017, ContractName:Plans/Progression_Gates.md#PG-018, ContractName:Plans/Progression_Gates.md#PG-021, ContractName:Plans/Progression_Gates.md#PG-022, ContractName:Plans/Progression_Gates.md#PG-023, ContractName:Plans/Progression_Gates.md#PG-028, ContractName:Plans/Progression_Gates.md#PG-031, ContractName:Plans/Progression_Gates.md#PG-033, ContractName:Plans/Progression_Gates.md#GATE-005, ContractName:Plans/Progression_Gates.md#GATE-010, ContractName:Plans/Progression_Gates.md#GATE-011, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-114, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Planning_Wizard.md#PWIZ-123, ContractName:Plans/Planning_Wizard.md#PWIZ-125, ContractName:Plans/Planning_Wizard.md#PWIZ-126, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-401, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Models_System.md#MS-200, ContractName:Plans/Settings_System.md#SSYS-078, ContractName:Plans/Executor_Protocol.md#EP-1120, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Planning_Wizard.md#PWIZ-130, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-042
+
+### PG-063 - Thirteen pairs the user-project gate must tell apart
+
+```yaml
+plan_unit_id: PG-063
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Progression_Gates.md
+canonical_text: |-
+  The gate for user projects is trusted only after it tells these thirteen pairs apart. Each pair has one bad case it must refuse for the named reason and one good case it must let through. Both run through the same gate a real project uses, on a project of each kind the release claims to support. The gate runs all pairs again when its own code, a tool version or a rule it applies changes. A pair the gate cannot run yet is reported as not run and keeps the gate from being called ready for that kind of project.
+
+  PG-062 and the units named below own the rules. This unit adds the rules marked "New" because no other unit states them for a user's project.
+
+  1. No real test. Bad: a required run executed no test, compared nothing, or its tool answered "not checked". Good: a library without a screen shows its screen checks as not applicable while its own tests run and pass. New: a required test run counts only when it reports how many tests ran, that number is above zero, and each accepted check ran by its id. ATS-028 already keeps a run without tests from showing green.
+  2. Borrowed approval. Bad: an approval past its end date, or one given for another item. Good: a current approval lets its own item through, and that item still shows no pass. Rule: ATS-005.
+  3. Changed judge. Bad: a change edits a test helper, a lint setting, a saved list of old faults, an expected picture or output, a build-server input or the bound of a model without a yes. Good: the same edit with the yes PWIZ-119 requires, followed by a fresh run. New: PG-062's diff audit protects all of these files, not only harnesses and helpers. The gate reads every one of them from the base commit, never from the change. ATS-407's checks are judged this way too.
+  4. Impossible state. Bad: a finished job starts again, an operation has an effect the plan does not state, a model can never reach a named state or gets stuck, or a proof rests on conditions that cannot occur. Good: every legal path of the plan's state table runs on the real build with the stated result. Rules: PWIZ-111 and ATS-406.
+  5. Weak test. Bad: a wrong version survives, an input that once failed is gone from the tests, or a user journey runs against a stand-in. Good: the test fails the wrong version, the old failing input is still there, and a fresh session reads the saved result. New: generated-input checks print their seed, and each failing input is kept in its smallest form and runs in every later run. Rules: ATS-403, ATS-406 and PWIZ-124.
+  6. Crossed wall. Bad: an import passes a wall through another file, work runs on the drawing thread that may not, or code for an old format stays although nothing calls it. Good: both sides use the shared place, and data saved by the earlier version opens. New: a unit that replaces a path removes it, and an unused leftover fails unless the plan names who outside the project still uses it. Rules: PG-062 check 1 and PWIZ-118.
+  7. Hidden chance. Bad: two runs of the same recorded order give different results because code reads the real clock or an unseeded random number. Good: the recorded order shows the failure before the fix and exactly one saved effect after it. New: where ATS-403 calls for a replay, time and chance come in through one place the test controls, and the order is run twice.
+  8. Wrong build. Bad: the tested files had unsaved changes, or the result belongs to another commit, another platform or an older build of a part it uses. Good: matching evidence from a project in Git and from one outside Git. Rules: ATS-404 and PWIZ-128.
+  9. Swapped fault. Bad: a new fault is hidden by removing an old one from the list, so the count stays the same. Good: untouched old code passes while a new fault in changed code fails. New: each old fault in an existing project is listed by its check, rule, file and line text. It counts as old only while it is in the list and that line is still in the base commit.
+  10. Lost gate. Bad: after a change of provider, computer or session, or after a resume, a unit finishes without a gate result. Good: the same unit gets the same checks on the new one and says where they ran. New: the list of required checks belongs to the WorkNode, not to the session, and completion compares results with that list.
+  11. Broken switch. Bad: the product fails with a feature switch off, going back loses data, or a switch is past its end date. Good: both paths work, and owner, default, end date, return and removal are on record. Rule: ATS-406.
+  12. Words as proof. Bad: a contract exists only as text, or a note is handed in as evidence. Good: a declared check or proof file that ran, with charts made from the table the code uses. Rules: PWIZ-121 and PWIZ-124.
+  13. Repeated mistake. Bad: a changed prompt or rule makes results worse, or a mistake made twice is answered with another sentence. Good: a check that fails on the real earlier mistake and passes on its neighbour. New: when the product itself contains prompts or model rules, a change to them runs on a set of examples its author has not seen, before and after. Rule: PWIZ-127.
+gui_related: false
+gui_classification_reason: Qualifies the gate with planted cases and adds machine-readable results only.
+depends_on: ["DL-2640", "PG-062", "PWIZ-111", "PWIZ-118", "PWIZ-119", "PWIZ-121", "PWIZ-124", "PWIZ-127", "PWIZ-128", "ATS-005", "ATS-028", "ATS-403", "ATS-404", "ATS-406", "ATS-407"]
+unblocks: []
+acceptance_criteria:
+  - "Run all thirteen bad cases one at a time, each with that one fault only. Each is refused, and the result names the reason of its own pair. Run the thirteen good cases. Each passes or, for pair 2, goes on without a pass for the excused item."
+  - "Take out the rule behind one pair and run all pairs. That pair's bad case is let through and the other twelve keep their results, which shows the pair tests its own rule."
+  - "Run the pairs on a command-line tool, on a website with saved data and on a service with retries, in at least two languages. A case that does not exist for one of them is reported with its reason and not as passed."
+  - "Run a required test command that exits 0 after running no test. The gate refuses it. Run the same command with one real test and it passes."
+  - "In an existing project with three listed old faults, remove one from the list and add a new one elsewhere. The count is unchanged and the gate refuses the new fault by file and line. Fix an old fault and the gate passes with two left."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: progression_gate_drift
+reasoning_tier: high
+context_scope: progression_gates
+implementation_surfaces: ["Plans/Progression_Gates.md"]
+node_compile_hint: {mode: constraint, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "Plans/Decision_Log.md#DL-2640"
+  - "/mnt/Cursor/share/t3-code/2026-12-15-quality-defaults/README.md, 'Thirteen adversarial acceptance pairs from the independent review'; SHA-256 71f54d2a51b36406f4cb59d5e800781c699b604aa7274125a9fa8889f6aa9f91"
+preserved_exact_tokens:
+  - "not checked"
+  - "not run"
+  - "base commit"
+negative_constraints:
+  - "Do not call the gate ready for a kind of project on which a pair did not run."
+  - "Do not judge a change by settings the change itself brings."
+  - "Do not count an exit code of 0 without tests as a pass."
+owner_hints: ["Plans/Progression_Gates.md", "Plans/Automated_Testing_System.md", "Plans/Planning_Wizard.md", "Plans/Executor_Protocol.md"]
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2640, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-127, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-028, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404, ContractName:Plans/Automated_Testing_System.md#ATS-406, ContractName:Plans/Automated_Testing_System.md#ATS-407

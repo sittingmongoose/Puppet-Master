@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L32629-L32962
+Source lines: L32697-L33030
 
-Source SHA256: `3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380`
+Source SHA256: `426d726a50faad50ccb1f0eab977aee91da89623f5c4a64ff9ccd9aafa47d619`
 
 ---
 
@@ -283,7 +283,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: These fields drive the agent rows, marks and notices the user sees in a terminal tab.
 split_recommended: false
-depends_on: [DL-181, SMPFS-182, SMPFS-183, SMPFS-181, SMPFS-165, SMPFS-023, SMPFS-024, PS-041]
+depends_on: [DL-181, SMPFS-181, SMPFS-165, SMPFS-023, SMPFS-024, PS-041]
 unblocks: []
 acceptance_criteria:
   - "Every command record carries by as user or agent:<name> when a record with the terminal's secret attributed it, and null or nothing otherwise; a mark without the secret never sets by."

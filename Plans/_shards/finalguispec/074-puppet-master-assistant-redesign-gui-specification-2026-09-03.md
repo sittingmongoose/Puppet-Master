@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L38520-L38856
+Source lines: L38613-L38949
 
-Source SHA256: `f4005f442415af9ef9d0979f23c3e37e48f13a089e42620aba3f4eab5dfed897`
+Source SHA256: `1b2f28e990678ff52bcd8da351aea422f31cf23782092fcf4c5378d9004aa5ec`
 
 ---
 
@@ -125,7 +125,7 @@ canonical_text: >-
   The Assistant primary mode menu offers exactly Ask, Agent, Debug, Plan, Deep Plan, and Review, with sidecars Quick/Standard/Thorough for Plan, Thorough/Exhaustive/BrainStorm plus a persistent Grill Me check for Deep Plan, and Single Agent/Multi-Pass Review for Review, all using the existing fixed-width sprout behavior. The wand keeps its existing capability entries and adds Goal, a BSD sidecar of Off/Auto/On/Configure driven by the owner projection, ELI5, Schedule Message, Teach where discoverability helps, Revert Last Agent Edit when eligible, and a Multi-Agent sidecar of Crew, Chat Room, a checkable Crew Auto, and Manage Defaults. Review stays in the mode selector and BrainStorm stays under Deep Plan; neither is duplicated as a first-class wand entry. Context Lens remains a top-level header control and horizontal strip and is never moved into the wand, and header order remains Context Lens, Thread Search, Worktree, Context Ring with no Goal chip and no model or mode metadata.
 gui_related: true
 gui_classification_reason: This unit specifies the exact contents and placement of the mode menu, the wand, and the header.
-depends_on: [F3-530]
+depends_on: []
 unblocks: [F3-532, F3-533]
 acceptance_criteria:
   - The mode menu shows exactly six roots with the three specified sidecars.

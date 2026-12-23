@@ -2,9 +2,9 @@
 
 Source: `Plans/WorktreeGitImprovement.md`
 
-Source lines: L5998-L7983
+Source lines: L6020-L8066
 
-Source SHA256: `b87f7db12914d4ae80504f0d2244cd90a2904834093a6b680005e158e8e17fcb`
+Source SHA256: `e67a9969a2170fdc202016596ab15156f2dea637f542c9ec4b5e00260bf8fc46`
 
 ---
 
@@ -34,6 +34,7 @@ canonical_text: >-
   cmd.git.worktree.merge (UCC-132), cmd.git.worktree.open_topology and cmd.git.worktree.repair
   (UCC-231). Merge retains W-081/W-082/W-084 exact-result, lease and independent protection fences.
   The topology view is decided by DL-471 Q-ID6; DL-471 Q-ID7b decides to keep repair unavailable until its exact operation is defined. An undefined repair returns handler_unavailable without mutation, never an inferred destructive action.
+  cmd.git.worktree.lock and cmd.git.worktree.unlock take one of two forms (DL-2642): the Git form names a worktree_id and its worktree_lifecycle_state, the Jujutsu form says scm_backend: jujutsu and names a workspace_id, and a mixture is refused.
   Plans/Decision_Log.md#DL-471, Q-ID5d decided by the owner: [cmd.git.worktree.merge], owner_request = "none". the typed UI args cross the owner boundary directly.
   Plans/Decision_Log.md#DL-471, Q-ID6 decided by the owner: [cmd.git.worktree.open_topology], command_kind = "shell_view". reveal this repository's existing topology projection.
   Plans/Decision_Log.md#DL-471, Q-ID6 decided by the owner: [cmd.git.worktree.open_topology], response_kind = "local_projection". existing topology projection and dispatch receipt only.
@@ -44,12 +45,13 @@ canonical_text: >-
   Amended 2026-12-01 (DL-2612): manual cmd.git.worktree.remove admits explicit folder-specific confirmed-loss removal (dirty_loss_confirmed = true after the W-078 dirty-path preview for the exact target_worktree_id, expected_path, and expected_branch), so dirty_worktree and untracked_files are not unconditional disabled states for manual remove; unconfirmed dirty dispatch, automatic dirty removal, changed targets (stale_projection), detached-HEAD reachability failures, and unresolved ownership or activity remain refused. The same block defines cmd.git.worktree.cleanup_assistant (UCC-054, UCC-055; command_kind = domain_action, response_kind = owner_operation, owner_request = none, disabled_reason_codes = [not_configured, permission_required, blocked_state_required, stale_projection]) for Settings Clean up now (branching.worktrees.cleanup-now), sweeping eligible assistant worktrees after rechecking enabled rules, W.7 protections, W.8 archive/ancestry evidence, and detached-HEAD reachability, keeping branches and commits, and returning WorktreeCleanupAssistantResultV1 {removed, kept, unlinked, receipt_ref}.
 gui_related: true
 gui_classification_reason: Defines the arguments of user-visible project-scope worktree commands (Worktrees rows, Review mode, destructive confirmations, lock actions).
-depends_on: [UCC-230, UCC-054, UCC-055, UCC-058, GI-041, W-007, W-075, W-077, W-078, W-082, W-084, CV-160, CS-066, UCC-145, DL-333, DL-341]
+depends_on: [UCC-230, UCC-054, UCC-055, UCC-058, GI-041, W-007, W-075, W-077, W-078, W-082, W-084, CV-160, CS-066, UCC-145, DL-333, DL-341, DL-2642]
 unblocks: []
 acceptance_criteria:
   - Every command that UCC-230 routes to W-095 has exactly one definition in the block below.
   - Every field has a vocabulary type, required, default and provenance; every gap field says what was missing.
   - error_codes and disabled_reason_codes stay inside the overlay's closed sets; GitHub_Integration owner states are mapped, never added.
+  - "A lock or unlock of a Jujutsu workspace validates with repo_id, scm_backend: jujutsu and workspace_id. With a worktree_id beside it, it does not."
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
 validation_surfaces:
   - python3 scripts/pm-command-payload-defs-check.py
@@ -68,6 +70,9 @@ negative_constraints:
   - Do not define a payload for an alias, retired, non-alias or source-lineage token (cmd.git.worktree.open_files, cmd.git.worktree.switch, cmd.chat.worktree.open_files, cmd.worktree.provision, cmd.worktree.release, retired cmd.git.worktree.open_other).
   - Do not define the thread-scoped cmd.chat.worktree.* family here; UCC-230 routes it to ACD-637.
   - Do not expand the closed disabled-reason set with GitHub_Integration owner states; they map through the UCC-230 owner_state_code_map and stay display detail.
+owner_boundary_notes:
+  - "Registration of cmd.git.worktree.lock, cmd.git.worktree.merge, cmd.git.worktree.unlock: Plans/UI_Command_Catalog.md#UCC-132. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.git.worktree.open_topology, cmd.git.worktree.repair: Plans/UI_Command_Catalog.md#UCC-231. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md, Plans/GitHub_Integration.md]
 ```
 
@@ -1841,16 +1846,35 @@ command_payload_definitions:
           default: none
           provenance: canon
           source: "overlay UCC-054..UCC-055 required identity repo_id (always); UCC-230 envelope common optional repo_id restated required"
+        scm_backend:
+          type: enum
+          required: false
+          default: git
+          values: [git, jujutsu]
+          provenance: gap
+          gap_note: "which of the two forms this request takes. The two values are those of Plans/source_control_contracts.schema.json#/$defs/scm_backend, but canon names no such argument on a worktree command. Left out means git, so a Git request stays as it was (DL-2642)"
         worktree_id:
           type: id
-          required: true
+          required: false
           default: none
+          required_when: {field: scm_backend, in: [git]}
+          forbidden_when: {field: scm_backend, in: [jujutsu]}
           provenance: canon
           source: "overlay UCC-054..UCC-055 optional identity worktree_id; made required by the row precondition worktree_selected (UI_Command_Catalog.md:712; Cozy Shelves Worktree and GitHub PR row cmd.git.worktree.lock, :12628) per UCC-230 identity_typing"
+        workspace_id:
+          type: id
+          required: false
+          default: none
+          required_when: {field: scm_backend, in: [jujutsu]}
+          forbidden_when: {field: scm_backend, in: [git]}
+          provenance: canon
+          source: "W-077 canonical_text: 'its repo_id and workspace_id name it'; JJI-002 names the workspace_id of a Jujutsu workspace"
         worktree_lifecycle_state:
           type: enum
-          required: true
+          required: false
           default: none
+          required_when: {field: scm_backend, in: [git]}
+          forbidden_when: {field: scm_backend, in: [jujutsu]}
           values: [reserved, active, blocked_preserved, released, orphaned]
           provenance: canon
           source: "overlay UCC-054..UCC-055 required identity worktree_lifecycle_state when mutating; UCC-230 lists cmd.git.worktree.lock as mutating (DL-341). Values: WorktreeGitImprovement.md:299 spelled as W-075 spells them (:5304)"
@@ -1861,6 +1885,10 @@ command_payload_definitions:
           constraints: {min_length: 1}
           provenance: canon
           source: "W-077 canonical_text: 'Lock requires a reason string, stored and displayed with the lock' (WorktreeGitImprovement.md:5414); a required reason is non-empty"
+      identity_exemptions:
+        - field: worktree_lifecycle_state
+          decision: DL-2642
+          reason: "a Jujutsu workspace has no Git worktree lifecycle state (W-077)"
       owner_request: none
       result:
         response: Plans/ui_command_response.schema.json
@@ -1889,6 +1917,11 @@ command_payload_definitions:
             holder from mutating a worktree (:5666); a user lock is not made under a lease, so it does not reach
             this command. A run-owned lock is the system's auto-lock while
             a run, lane or package owns the worktree (W-077, :5415), not this user action.
+        - key: omitted:expected_operation_id
+          choice: omitted
+          gap_note: >-
+            JJI-003 has every Jujutsu mutation carry the expected operation. A lock of a Jujutsu workspace is Puppet
+            Master's own record and runs no Jujutsu command (W-077), so no operation can be stale and the payload names none.
       aliases: []
     - command_id: cmd.git.worktree.unlock
       ucc_units: [UCC-054]
@@ -1901,19 +1934,42 @@ command_payload_definitions:
           default: none
           provenance: canon
           source: "overlay UCC-054..UCC-055 required identity repo_id (always); UCC-230 envelope common optional repo_id restated required"
+        scm_backend:
+          type: enum
+          required: false
+          default: git
+          values: [git, jujutsu]
+          provenance: gap
+          gap_note: "which of the two forms this request takes. The two values are those of Plans/source_control_contracts.schema.json#/$defs/scm_backend, but canon names no such argument on a worktree command. Left out means git, so a Git request stays as it was (DL-2642)"
         worktree_id:
           type: id
-          required: true
+          required: false
           default: none
+          required_when: {field: scm_backend, in: [git]}
+          forbidden_when: {field: scm_backend, in: [jujutsu]}
           provenance: canon
           source: "overlay UCC-054..UCC-055 optional identity worktree_id; made required by the row precondition worktree_locked (UI_Command_Catalog.md:713; Cozy Shelves Worktree and GitHub PR row cmd.git.worktree.unlock, :12629): the locked worktree is the subject, per UCC-230 identity_typing"
+        workspace_id:
+          type: id
+          required: false
+          default: none
+          required_when: {field: scm_backend, in: [jujutsu]}
+          forbidden_when: {field: scm_backend, in: [git]}
+          provenance: canon
+          source: "W-077 canonical_text: 'its repo_id and workspace_id name it'; JJI-002 names the workspace_id of a Jujutsu workspace"
         worktree_lifecycle_state:
           type: enum
-          required: true
+          required: false
           default: none
+          required_when: {field: scm_backend, in: [git]}
+          forbidden_when: {field: scm_backend, in: [jujutsu]}
           values: [reserved, active, blocked_preserved, released, orphaned]
           provenance: canon
           source: "overlay UCC-054..UCC-055 required identity worktree_lifecycle_state when mutating; UCC-230 lists cmd.git.worktree.unlock as mutating (DL-341). Values: WorktreeGitImprovement.md:299 spelled as W-075 spells them (:5304)"
+      identity_exemptions:
+        - field: worktree_lifecycle_state
+          decision: DL-2642
+          reason: "a Jujutsu workspace has no Git worktree lifecycle state (W-077)"
       owner_request: none
       result:
         response: Plans/ui_command_response.schema.json
@@ -1943,6 +1999,11 @@ command_payload_definitions:
             holder from mutating a worktree (:5666); a user unlock is not made under a lease, so it does not
             reach this command. Unlocking a run-owned lock while its owner is live
             is refused from the owner's own lock record (W-077, :5418-5419), not from a caller-supplied fence.
+        - key: omitted:expected_operation_id
+          choice: omitted
+          gap_note: >-
+            JJI-003 has every Jujutsu mutation carry the expected operation. A lock of a Jujutsu workspace is Puppet
+            Master's own record and runs no Jujutsu command (W-077), so no operation can be stale and the payload names none.
       aliases: []
   results:
     WorktreeSelectResultV1:

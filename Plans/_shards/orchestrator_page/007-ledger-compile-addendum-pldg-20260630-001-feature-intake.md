@@ -2,9 +2,9 @@
 
 Source: `Plans/Orchestrator_Page.md`
 
-Source lines: L462-L1484
+Source lines: L462-L1489
 
-Source SHA256: `c52d7f15c63a182b348aae215697e4416c16525a1ab24c9211c00ccdfc1a80f9`
+Source SHA256: `b90f0ecc66934489f8a2feef559994286a106d8a17c8a8c77db72c099bc61630`
 
 ---
 
@@ -140,6 +140,7 @@ canonical_text: >-
   Its independent technical contract is SP-666/CV-686; closed original record/operation/checkpoint schemas
   and oracles do not grant another creator or settle any other concern-action authority question.
   Current membership (2026-11-18) — concern.created@1.0.0 is individually registered in Plans/event_family_registry.json. Missing-registration refusal applies only if the exact current family/version/scope registration is absent; this registered family is not refused as missing_event_registration or family_not_admitted merely because it was prepared without admission. Append and checkpoint advance still require every existing schema, scope, retention, original-source, receipt, permission and withdrawal check specified here. Registry membership supplies no native execution proof or additional action authority.
+  A weak_integration concern may name its group of the taxonomy in weak_integration_group of the durable record; concern_projection carries it over.
 
 gui_related: false
 gui_classification_reason: This unit defines runtime, governance, or ownership contract behavior rather than visual presentation.
@@ -152,6 +153,7 @@ acceptance_criteria:
   - Concern lifecycle states remain exactly active, acknowledged, resolved, and dismissed.
   - resolution_kind values remain explicit and do not collapse distinct outcomes.
   - Concern identity survives owner reassignment and projection changes.
+  - weak_integration_group holds one of wiring, workflow, state, gui and design, only on a weak_integration concern, and a projection never fills it in.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -191,6 +193,7 @@ preserved_exact_tokens:
   - "resolution_kind"
   - "weak_integration"
   - "wiring | workflow | state | gui | design"
+  - "weak_integration_group"
   - "concern_source_event_ref"
   - "concern_record"
   - "concern_projection"
@@ -654,9 +657,10 @@ split_recommended: false
 depends_on: []
 unblocks: []
 acceptance_criteria:
-  - Orchestrator may surface route-open commands into Source Control, GitHub Actions, Docker Manager, Kubernetes, and receipt views.
+  - Orchestrator may surface route-open commands into Source Control, Actions & Pipelines, Docker Manager, Kubernetes, and receipt views.
   - Route payloads carry run_id, node_id, blocked_sequence, receipt_ref, and target owner context where available.
   - Mutation recovery remains owned by runtime commands.
+  - The routes use cmd.orchestrator.open_in_source_control, cmd.orchestrator.open_github_actions, cmd.orchestrator.open_docker_manager, cmd.orchestrator.open_kubernetes and cmd.orchestrator.open_receipt; an older pivot name is only a compatibility alias of the catalog.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -672,14 +676,14 @@ source_lineage:
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Orchestrator_Page-S0043
 preserved_exact_tokens:
   - "cmd.orchestrator.open_in_source_control"
-  - "cmd.orchestrator.open_in_github_actions"
-  - "cmd.orchestrator.open_in_docker_manager"
+  - "cmd.orchestrator.open_github_actions"
+  - "cmd.orchestrator.open_docker_manager"
   - "cmd.orchestrator.open_kubernetes"
   - "cmd.orchestrator.open_receipt"
   - "allowed_action_ids[]"
   - "cmd.runtime.*"
 negative_constraints:
-  - "Orchestrator MUST NOT mint panel-local mutation semantics for Source Control, GitHub Actions, Docker Manager, Kubernetes, evidence, or artifact actions."
+  - "Orchestrator MUST NOT mint panel-local mutation semantics for Source Control, Actions & Pipelines, Docker Manager, Kubernetes, evidence, or artifact actions."
 owner_hints:
   - Plans/Orchestrator_Page.md
 ```
@@ -837,18 +841,19 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Orchestrator_Page.md
 canonical_text: >-
-  Glossary and help coverage use stable canonical terms, layered help, a single help-entry template, related-concept clusters, and asymmetric lane/worktree explanations across Orchestrator and Source Control.
-gui_related: false
-gui_classification_reason: This unit defines runtime, governance, or ownership contract behavior rather than visual presentation.
+  Glossary and help coverage use stable canonical terms, layered help, the single help-entry template and the related-concept clusters of G-015, and asymmetric lane/worktree explanations across Orchestrator and Source Control.
+gui_related: true
+gui_classification_reason: Inline help, context help, help pages and their links are what a person reads on the page.
 split_recommended: true
 split_recommendation_reason: >-
   S0032 includes lane/worktree help asymmetry while S0063-S0065 carry the help structure.
-depends_on: []
+depends_on: [G-015]
 unblocks: []
 acceptance_criteria:
   - Glossary covers rewrite-critical objects, states, and trust terms.
   - Help is layered as inline help, context help, and canonical help-entry pages.
   - Help entries preserve canonical term, trigger conditions, operator meaning, routes, related concepts, and recovery guidance.
+  - "The related concepts of a help entry are its siblings in the clusters of G-015. Wrong: Orchestrator keeps a list of its own."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate

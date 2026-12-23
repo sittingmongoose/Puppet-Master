@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-22T12:48:14Z",
+  "generated_at_utc": "2026-12-23T07:00:13Z",
   "index_path": "Plans/_shards/containers_registry_and_unraid/00-index.md",
-  "index_sha256": "f0170860f860eb2db6d78e41371d92179c0876ff533b3091a975581c28f46c1a",
+  "index_sha256": "6c3139b0c4a5b8319afb3600beade02326f59422aef3e5952053c8a0affb3410",
   "manifest_path": "Plans/_shards/containers_registry_and_unraid/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/containers_registry_and_unraid/001-preamble.md",
-      "sha256": "6db4f080ccc2d218a146988e79d300d60de8961e029385c5c6946b4c75737962",
+      "sha256": "6779d4a191c11095420f2db3ee15b9ad3202d618ee32fc6a6427b4fb74b063ab",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Purpose and scope",
       "path": "Plans/_shards/containers_registry_and_unraid/002-purpose-and-scope.md",
-      "sha256": "ca2c3754113745b066735443ebca682983fdda4b05d4c3cc92157f665324c79e",
+      "sha256": "292699b7f3e78539324a48b8958dff8658aacac445bf305ca8556337ae98a684",
       "shard_id": "002",
       "source_line_end": 16,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "Relationship to existing plans",
       "path": "Plans/_shards/containers_registry_and_unraid/003-relationship-to-existing-plans.md",
-      "sha256": "383074a0920527f9623c03ad484923d75dbca436984db30ff27c2f88b84f64b9",
+      "sha256": "9f203fee2ddebf3f10af8ff74c7d9f4932f9a0010a3940a7b346efe2473c9990",
       "shard_id": "003",
       "source_line_end": 24,
       "source_line_start": 18,
@@ -35,7 +35,7 @@
     {
       "heading": "Product goals",
       "path": "Plans/_shards/containers_registry_and_unraid/004-product-goals.md",
-      "sha256": "51f41e6a4e3879e8e8d2352318b28caef6aaddcddce4d199bb607b176c7b05d8",
+      "sha256": "d4ceb99f80b05a1d1993d8de3440341fa8aeecc1ca17b64618e5ca31ba6f95ed",
       "shard_id": "004",
       "source_line_end": 34,
       "source_line_start": 26,
@@ -44,7 +44,7 @@
     {
       "heading": "User-visible surfaces",
       "path": "Plans/_shards/containers_registry_and_unraid/005-user-visible-surfaces.md",
-      "sha256": "1aadeff6401c81366e0152888cba1fba7c211ebc9ae5d437d659027115b49167",
+      "sha256": "498dfa0d3ad51616f60777e02ccafddffba74776e16e569299e8a38a15c99f24",
       "shard_id": "005",
       "source_line_end": 244,
       "source_line_start": 36,
@@ -53,7 +53,7 @@
     {
       "heading": "Docker project detection and visibility rules",
       "path": "Plans/_shards/containers_registry_and_unraid/006-docker-project-detection-and-visibility-rules.md",
-      "sha256": "a0ebda971e172c6416784950b6436434f4d03ff1f9ac93de655e364390009bd4",
+      "sha256": "431f7ecb3c0a5d7572d89ea76216e5949cc4ca58b35315a2bc7b6c68689f994b",
       "shard_id": "006",
       "source_line_end": 261,
       "source_line_start": 246,
@@ -62,7 +62,7 @@
     {
       "heading": "Authentication model",
       "path": "Plans/_shards/containers_registry_and_unraid/007-authentication-model.md",
-      "sha256": "76d440b9b185588aca32a1cd983ff66c5c8f653620c9b0abef96f0cbc324d338",
+      "sha256": "b84cb4c180ec43942f007ee635f42631090f4268ffccf3d5446a4403bcad8d34",
       "shard_id": "007",
       "source_line_end": 352,
       "source_line_start": 263,
@@ -71,7 +71,7 @@
     {
       "heading": "DockerHub repository discovery, selection, and creation",
       "path": "Plans/_shards/containers_registry_and_unraid/008-dockerhub-repository-discovery-selection-and-creation.md",
-      "sha256": "e3f809ead72e0cee505090debe3571ca52b4cfefea9c38c206b79bfb895d94dd",
+      "sha256": "f5e3f69bba446d425e09db65af6a3a6ecef8a23064563476e9544a6814861a92",
       "shard_id": "008",
       "source_line_end": 384,
       "source_line_start": 354,
@@ -80,7 +80,7 @@
     {
       "heading": "Build, run, preview, and publish flow",
       "path": "Plans/_shards/containers_registry_and_unraid/009-build-run-preview-and-publish-flow.md",
-      "sha256": "366146be27f3081ee26b61c1ee8824ff765ebba8da450ae5011d0477e22a4c51",
+      "sha256": "dffdf2c895fe3d4cad2fc2f5552952faac5567685d964a36af82d80af9dba74e",
       "shard_id": "009",
       "source_line_end": 528,
       "source_line_start": 386,
@@ -89,7 +89,7 @@
     {
       "heading": "Unraid XML generation and distribution model",
       "path": "Plans/_shards/containers_registry_and_unraid/010-unraid-xml-generation-and-distribution-model.md",
-      "sha256": "8aec2c48e6f47cb3d6d0848ba673ff98e7a9de3324c971fd97244f18050e7164",
+      "sha256": "2bc55a06e2d8d6f0ff41ac6e2fafbff9a8dc0da536e39991ef0bb42bf92ba361",
       "shard_id": "010",
       "source_line_end": 722,
       "source_line_start": 530,
@@ -98,7 +98,7 @@
     {
       "heading": "Unraid template repository setup, layout, and publishing",
       "path": "Plans/_shards/containers_registry_and_unraid/011-unraid-template-repository-setup-layout-and-publishing.md",
-      "sha256": "f1fb38174a861b451ebd052500a49a42ebcee99e8e1f3747f602c20b43e43fcc",
+      "sha256": "a275751f05139d0877b32ed690e3eb92f187b533ba15845af9600b61690bc35c",
       "shard_id": "011",
       "source_line_end": 841,
       "source_line_start": 724,
@@ -107,7 +107,7 @@
     {
       "heading": "`ca_profile.xml` behavior",
       "path": "Plans/_shards/containers_registry_and_unraid/012-ca_profile.xml-behavior.md",
-      "sha256": "b85f080955056a24ce358f799d721836d1eac9f75ea129fbd6380b084584a8dc",
+      "sha256": "ecc62a4239d6fbb9714f88216d52d81a9c95ebd20637d7b8979f07ccce384675",
       "shard_id": "012",
       "source_line_end": 864,
       "source_line_start": 843,
@@ -116,7 +116,7 @@
     {
       "heading": "Data/state model to preserve in implementation docs",
       "path": "Plans/_shards/containers_registry_and_unraid/013-data-state-model-to-preserve-in-implementation-docs.md",
-      "sha256": "597cdbd7c3b69ee01dca724d76f8746a201ab675ecf17f77aa65e72fc5bbdc34",
+      "sha256": "b26d31f095cbe0f5edfe26d922a6d690f3212cc40177adb8c70eed05adc9581a",
       "shard_id": "013",
       "source_line_end": 916,
       "source_line_start": 866,
@@ -125,7 +125,7 @@
     {
       "heading": "Safety and constraints",
       "path": "Plans/_shards/containers_registry_and_unraid/014-safety-and-constraints.md",
-      "sha256": "ddcd91bd6ab7c35c57c0738740e591d7490c97724f20799f80d28a041e71100f",
+      "sha256": "9837f0ad81e687138043432bdc18a32ecb5193f9bf02e8804574d12ced423182",
       "shard_id": "014",
       "source_line_end": 924,
       "source_line_start": 918,
@@ -134,7 +134,7 @@
     {
       "heading": "Initial non-goals",
       "path": "Plans/_shards/containers_registry_and_unraid/015-initial-non-goals.md",
-      "sha256": "a7143ad5d08b668c2a38c1644a279674be09d784797317f524b29bc923997f35",
+      "sha256": "f11758d7b1a58a0306df680b34036473f394878529f7d395dc6727a8ac6d4b0f",
       "shard_id": "015",
       "source_line_end": 931,
       "source_line_start": 926,
@@ -143,7 +143,7 @@
     {
       "heading": "Acceptance criteria",
       "path": "Plans/_shards/containers_registry_and_unraid/016-acceptance-criteria.md",
-      "sha256": "f279baa788582719a39efbdc23015a5fc06edfe0576bc17d9e9dd037ff7a89bd",
+      "sha256": "e8ade38a9115834a37b57aa6f8538baba4f27d6f6f4e79b74cc6b4674001895f",
       "shard_id": "016",
       "source_line_end": 947,
       "source_line_start": 933,
@@ -152,7 +152,7 @@
     {
       "heading": "Remote Side-Effect Blocked Payload Normalization (2026-03-09)",
       "path": "Plans/_shards/containers_registry_and_unraid/017-remote-side-effect-blocked-payload-normalization-2026-03-09.md",
-      "sha256": "ed8e6ea49fef0e3a30318522d50e0ba973e73d2d14fdff76f2a4926a632dc079",
+      "sha256": "2a1a09592e9757313d62780b07da8c70024cf85c61a5279226dd8909d757b617",
       "shard_id": "017",
       "source_line_end": 969,
       "source_line_start": 949,
@@ -161,7 +161,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/containers_registry_and_unraid/018-owner-consumer-map.md",
-      "sha256": "55e3a89fc47a657d591cb06c2128ee01ea2b8a06ce2c464d24f92cac8147d666",
+      "sha256": "0c21ecd24980da27c6640d16149aca880ed5952b18855892483c4e62234d811f",
       "shard_id": "018",
       "source_line_end": 975,
       "source_line_start": 971,
@@ -170,7 +170,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/containers_registry_and_unraid/019-planunits.md",
-      "sha256": "e72c9f67ce061310daabef58d49293e11299c51b876db80bf4bc6074e9c45813",
+      "sha256": "61f145aa394c7f42021c4ddf25883e5f434caffbdd3acb7947a4b3424ee25fae",
       "shard_id": "019",
       "source_line_end": 5793,
       "source_line_start": 977,
@@ -179,7 +179,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/containers_registry_and_unraid/020-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "525ebe59960ab2dc95ce3b93418de4f3477321aa1ffeb7c857860ed28ef489cf",
+      "sha256": "4aad2b19def83ea4999feaf8314c0763e0601f75b4d0c9447dcac0f7bac36498",
       "shard_id": "020",
       "source_line_end": 6102,
       "source_line_start": 5795,
@@ -188,7 +188,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/containers_registry_and_unraid/021-migration-coverage.md",
-      "sha256": "ab4442a0d31b1de0ea06ad27196e769f653dc5cd9467ba20db3981d89db5ce6e",
+      "sha256": "449c9a879e9ed1eb695fc6b2706068c9fed23532490edde498c7e05b152097f0",
       "shard_id": "021",
       "source_line_end": 6114,
       "source_line_start": 6104,
@@ -197,7 +197,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/containers_registry_and_unraid/022-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "ddbe8968ef73a4c46e180183f2e36bdbb84663de1ea2c9ab039789268869c896",
+      "sha256": "9733b582097eef16ef5a1c6b78ef22413a07a954163a706ef98945840a0e697d",
       "shard_id": "022",
       "source_line_end": 6124,
       "source_line_start": 6116,
@@ -206,7 +206,7 @@
     {
       "heading": "FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)",
       "path": "Plans/_shards/containers_registry_and_unraid/023-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md",
-      "sha256": "c5136bdd62a6fca552b9a25e6872131737dd93941deddea32958a8a2acb0c170",
+      "sha256": "c189c95ecddd3320fd75ca25c36c06654332ffbe5be8a594f9b0ba8062e62b68",
       "shard_id": "023",
       "source_line_end": 6131,
       "source_line_start": 6125,
@@ -215,7 +215,7 @@
     {
       "heading": "Cozy Shelves Panel Reconciliation Addendum - 2026-07-27",
       "path": "Plans/_shards/containers_registry_and_unraid/024-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md",
-      "sha256": "f69d7ed99a0553e66d452a71f4774f47211cdff8daee0d488064a285c25e98d5",
+      "sha256": "e699f03fe538463352c2284bc528722773b7334c9daeb7ab744065efef7d7f42",
       "shard_id": "024",
       "source_line_end": 6559,
       "source_line_start": 6133,
@@ -224,7 +224,7 @@
     {
       "heading": "Server-First Platform Capability Consumer Addendum - 2026-08-13",
       "path": "Plans/_shards/containers_registry_and_unraid/025-server-first-platform-capability-consumer-addendum-2026-08-13.md",
-      "sha256": "6d8f61c70dbee1fe01be1eb5bd481d6176021029e7c612e961b8965a0a948d78",
+      "sha256": "610205c5b64bbf0419e9e3a4a666ddf4430cd1efa74aaa64c065e99cfba88371",
       "shard_id": "025",
       "source_line_end": 6998,
       "source_line_start": 6561,
@@ -233,7 +233,7 @@
     {
       "heading": "Command payload definitions (DL-333, 2026-11-05)",
       "path": "Plans/_shards/containers_registry_and_unraid/026-command-payload-definitions-dl-333-2026-11-05.md",
-      "sha256": "820ff4d12b3239368766ea8942ae2e1d53a13a3328b44590b062d989d41fe62d",
+      "sha256": "3dbd9e3e97c156f0b69fdb66732cebfa6b6a38dd6a54b39d2a4ad4b42c8b4bbe",
       "shard_id": "026",
       "source_line_end": 9897,
       "source_line_start": 7000,
@@ -242,7 +242,7 @@
     {
       "heading": "CRAU-1551 \u2014 `docker.compose.scenario.deleted`: newly authored owner contract, prepared without admission",
       "path": "Plans/_shards/containers_registry_and_unraid/027-crau-1551-docker.compose.scenario.deleted-newly-authored-owner-c.md",
-      "sha256": "b847d012827393103ebd820a22f9d0bd047af525eb9c1197aef6b16b18566ce6",
+      "sha256": "ab4c2dec84ded8bc763e96270f8dda2d6a9024948134649f680a9b36ceb852fb",
       "shard_id": "027",
       "source_line_end": 9966,
       "source_line_start": 9899,
@@ -251,7 +251,7 @@
     {
       "heading": "CRAU-1552 \u2014 `docker.compose.scenario.edited`: newly authored owner contract, prepared without admission",
       "path": "Plans/_shards/containers_registry_and_unraid/028-crau-1552-docker.compose.scenario.edited-newly-authored-owner-co.md",
-      "sha256": "cc89f0c10909f8072a79140537fd64bdf51b3e8f2e41b9395aff6668572d5aa9",
+      "sha256": "dc73b3ab2780bac46913ad70a44ae55827b13da762dd26baa96f648d0a7ff2f4",
       "shard_id": "028",
       "source_line_end": 10035,
       "source_line_start": 9968,
@@ -260,7 +260,7 @@
     {
       "heading": "CRAU-1553 \u2014 `docker.compose.scenario.run`: newly authored owner contract, prepared without admission",
       "path": "Plans/_shards/containers_registry_and_unraid/029-crau-1553-docker.compose.scenario.run-newly-authored-owner-contr.md",
-      "sha256": "a0974efa7668737e212905ce0e8333c12b8e3b88420fbee54cb6a48efc39e938",
+      "sha256": "828e8e38ae9592a6af522ce0bf59060024988929320a5a81a5ef52f248d6d9dd",
       "shard_id": "029",
       "source_line_end": 10105,
       "source_line_start": 10037,
@@ -269,7 +269,7 @@
     {
       "heading": "CRAU-1554 \u2014 `docker.compose.scenario.saved`: newly authored owner contract, prepared without admission",
       "path": "Plans/_shards/containers_registry_and_unraid/030-crau-1554-docker.compose.scenario.saved-newly-authored-owner-con.md",
-      "sha256": "40486afc538c910b96b117b42b612ffc72e2856ef0ac6a766a5cf672c67edad9",
+      "sha256": "43acdda963c97ee63701c4154017ff0172295084d4cd0217f68e1222bb8ce744",
       "shard_id": "030",
       "source_line_end": 10174,
       "source_line_start": 10107,
@@ -278,16 +278,25 @@
     {
       "heading": "Docker Desktop Engine Detection And Bind-Mount Preflight Addendum - 2026-12-02",
       "path": "Plans/_shards/containers_registry_and_unraid/031-docker-desktop-engine-detection-and-bind-mount-preflight-addendu.md",
-      "sha256": "7543940cd6e205e48b6e6e87f4d5734399c36a2154f828118482c3849d6ba0db",
+      "sha256": "fcadba865f2799c52de9f4106af8ca1e4bb7c264157a2012147969d61d7b1191",
       "shard_id": "031",
       "source_line_end": 10422,
       "source_line_start": 10175,
       "split_rule": "heading-##"
+    },
+    {
+      "heading": "Screen buttons addendum (2026-12-22)",
+      "path": "Plans/_shards/containers_registry_and_unraid/032-screen-buttons-addendum-2026-12-22.md",
+      "sha256": "a27b4d23e18999333c76e763c1166d352adee3e2bedfb23a0eac9da98156b7e5",
+      "shard_id": "032",
+      "source_line_end": 10601,
+      "source_line_start": 10424,
+      "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 10422,
+    "line_count": 10601,
     "path": "Plans/Containers_Registry_and_Unraid.md",
-    "sha256": "e2fe06b37751c462d707afe786c90a965b9961ecd51f10d87b2737099bd9221c"
+    "sha256": "57d3cb4fc2c08fae137a994b7c19de6e9268e0844047c8f025cbac06d4081296"
   }
 }

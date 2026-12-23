@@ -2,9 +2,9 @@
 
 Source: `Plans/Commands_System.md`
 
-Source lines: L5401-L5475
+Source lines: L5405-L5481
 
-Source SHA256: `c5d3205925c85eefa87696b7a0572057056c5668f7e167bbadb689cb4aa03454`
+Source SHA256: `5730381ac4e73d2205fc801766276ed947a8d23554165f69d36db9cdc5078dd2`
 
 ---
 
@@ -81,5 +81,7 @@ negative_constraints:
   - Do not interpret registration or a handler target string as native implementation, runtime success, security certification, or readiness.
   - Do not create a second plugin lifecycle owner, handler, schema family, command alias, or EventRecord family.
   - Do not enable a control or simulate success before native handler, production route, and fresh runtime receipt closure.
+owner_boundary_notes:
+  - "Registration of cmd.agent_plugin.disable, cmd.agent_plugin.enable, cmd.agent_plugin.install, cmd.agent_plugin.open_details, cmd.agent_plugin.open_logs, cmd.agent_plugin.reload, cmd.agent_plugin.remove, cmd.agent_plugin.review_changes, cmd.agent_plugin.rollback, cmd.agent_plugin.scan, cmd.agent_plugin.update, cmd.agent_plugin.validate: Plans/UI_Command_Catalog.md#UCC-149. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/Commands_System.md, Plans/Plugins_System.md, Plans/UI_Command_Catalog.md, Plans/Wiring_Matrix.md]
 ```

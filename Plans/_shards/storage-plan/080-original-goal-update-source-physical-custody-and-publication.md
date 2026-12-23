@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L30696-L33446
+Source lines: L30725-L33476
 
-Source SHA256: `2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917`
+Source SHA256: `cddf88fca281c505d30bb6035cb576fb052eb9ec8aff5d667e4ecf1c4526c1b9`
 
 ---
 
@@ -807,6 +807,7 @@ depends_on:
 - SP-286
 - SP-278
 - DL-047
+- CV-347
 unblocks: []
 acceptance_criteria:
 - Each C-stage commits its original permitted whole write set and exact next immutable progress/head; repeated

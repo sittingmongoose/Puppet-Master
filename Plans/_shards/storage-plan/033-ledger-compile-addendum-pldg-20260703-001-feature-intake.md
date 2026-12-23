@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L17504-L17983
+Source lines: L17517-L18009
 
-Source SHA256: `2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917`
+Source SHA256: `cddf88fca281c505d30bb6035cb576fb052eb9ec8aff5d667e4ecf1c4526c1b9`
 
 ---
 
@@ -350,32 +350,45 @@ canonical_text: >-
   storage-plan owns the Tier 0C-2 storage value-schema registry in
   Plans/storage_value_registry.json, with file shape governed by
   Plans/storage_value_registry.schema.json. The registry converts redb and
-  seglog key-template prose into versioned value contracts. Launch-critical
-  rows are fully materialized for ApprovedPlanPack, PlanApproved outbox,
-  PlanCompileRun, compiler wave contract, WorkGraph draft, WorkNodeRequest,
-  Executor intake report, attempt receipt, EventRecord index, blocked
-  projection, and goal receipt. Case L additionally requires materialized migration,
+  seglog key-template prose into versioned value contracts. Each launch-critical
+  or required-MVP row is fully materialized by the unit its owner_doc names, in
+  the form this unit sets, and SP-231 materializes every required row whose
+  owner_doc names no unit. The launch-critical rows are ApprovedPlanPack,
+  PlanApproved outbox, PlanCompileRun, compiler wave contract, WorkGraph draft,
+  WorkNodeRequest, Executor intake report, attempt receipt, EventRecord index,
+  blocked projection, and goal receipt. Case L additionally requires materialized migration,
   editor recovery/workspace, hotreload, onboarding, safe-point/restore transaction,
   restore-point, EventRecord dedupe, retention/anchor/maintenance/quarantine/deletion
-  families under the registry-owner repair. Permission snapshots and genuinely later
-  GUI/provider/feature projections remain independently deferred with owner, reason,
-  and reopen condition. Persisted values require schema_version,
+  families under the registry-owner repair. Projections in neither required list remain
+  independently deferred with owner, reason, and reopen condition. Persisted values require schema_version,
   name key shape and value owner, specify replay, migration, retention and
   compaction behavior, and reject raw secrets, tokens, passwords, credentials,
   API keys, OAuth values, local credential paths, or local machine secrets.
 gui_related: false
 gui_classification_reason: This unit defines backend storage value contracts and registry validation, not GUI presentation.
-depends_on: [SP-214, SP-216, SP-230, CV-287, CV-288, CV-290, CV-309, PWIZ-014, PNC-010, PNC-013, PNC-014, EP-099, EP-103]
+depends_on: [SP-230, CV-309]
 unblocks: []
 acceptance_criteria:
   - Plans/storage_value_registry.json parses and conforms to Plans/storage_value_registry.schema.json.
   - Every registered storage family has key_shape, value_schema_id/ref, owner_doc, producer, consumers, schema_version, encoding, replay, migration, retention/compaction, redaction/no-secret, and legacy/canonical crosswalk status.
   - Launch-critical rows include the original Tier 0C-2 set plus Case L migration receipt, safe-point record, and safe-point restore transaction; no mutation-capable path depends on a deferred bundled family.
-  - Required-MVP editor, hotreload, onboarding, restore-point, dedupe, retention/anchor/maintenance/quarantine/deletion rows are materialized with closed value schemas before implementation depends on them.
+  - Required-MVP editor, hotreload, onboarding, restore-point, dedupe, retention/anchor/maintenance/quarantine/deletion rows are materialized with closed value schemas, each by the unit that owes it, before implementation depends on them.
   - Every persisted value requires schema_version and materialized schemas carry matching schema_id and schema_version constants. Exact goal_receipt role routes preserve the generic v1 metadata/root and independently match each named branch; they do not change generic validator behavior.
   - Non-critical families are not prose-only authority; deferred rows include owner, reason, and reopen condition.
   - Coordination event, read-model, and debug mirror export families are registered as non-launch-critical storage families; mirrors remain compatibility/debug surfaces only.
   - scripts/pm-implementation-readiness.py validate rejects missing schema_version, missing owners, missing materialized launch-critical families, and unredacted secret-bearing fields.
+  - >-
+    The check takes the unit that owes a required row from owner_doc alone. Exactly the units named there carry the criterion
+    "The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row." and need SP-231 first; a unit without that criterion and a unit that carries it without such a row both fail,
+    and a row that joins critical_family_ids or mvp_required_family_ids asks for it on its owner unit in the same change.
+  - An owner_doc counts only when its anchor is a unit of that document that is neither retired nor superseded, or an existing heading of that document; any other owner_doc of a required row fails.
+  - The checks for a single row read that row alone. Whether every required row is there is asked by SP-3206 and holds no owner unit back.
+  - Every unit that owes a required row comes before SP-3206, directly or through others; the check takes both from owner_doc and depends_on and fails when one does not.
+  - >-
+    The required rows whose owner_doc names no unit stay with SP-231, and the report of the check names them as its open point.
+    event_record_index, event_id_dedupe_index, event_idempotency_dedupe_index, event_dedupe_checkpoint and blocked_projection
+    among them belong with the storage owner, not with a unit of the Shared Integration Runtime.
+  - In the app the check of the register lists every required row that is still missing with the unit that owes it; SP-3206 asks for an empty list.
   - This is partial storage-value progress only; IRB-002 remains open until all required persistence families and replay/migration behavior are executable and proven.
 validation_surfaces:
   - python3 scripts/pm-implementation-readiness.py validate

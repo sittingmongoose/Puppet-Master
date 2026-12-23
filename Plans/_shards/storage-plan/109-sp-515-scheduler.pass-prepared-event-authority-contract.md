@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L49056-L54878
+Source lines: L49087-L54918
 
-Source SHA256: `2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917`
+Source SHA256: `cddf88fca281c505d30bb6035cb576fb052eb9ec8aff5d667e4ecf1c4526c1b9`
 
 ---
 
@@ -1780,6 +1780,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-655
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -1881,6 +1882,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-655
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -1982,6 +1984,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-655
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -2083,6 +2086,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-655
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -2427,9 +2431,11 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-231
 unblocks: []
 acceptance_criteria:
 - Exact family closure is checked by scripts/pm-ds15-event-contracts.py; production admission remains absent.
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
 - python3 scripts/pm-ds15-event-contracts.py
 risk_class: event_authority_contract_drift
@@ -3729,8 +3735,8 @@ canonical_text: 'Newly authored owner contract for concern.created 1.0.0 under D
 
   Frozen operation schema Plans/concern_created_contracts/concern_created_operation.schema.json closes the original
   normalized owner command, complete candidate payload, prior_record=null and complete candidate_record. The normalized
-  original_command retains cmd.concern.create''s exact project/severity/category/source_refs/idempotency key and
-  a title_ref resolving its exact original title bytes, plus the authenticated creator/authority/permission/currentness
+  original_command retains cmd.concern.create''s exact project/severity/category/source_refs/idempotency key, the optional weak_integration_group
+  when it was sent, and a title_ref resolving its exact original title bytes, plus the authenticated creator/authority/permission/currentness
   and already resolved owner/classification context. This is private owner custody, not an expanded public command
   signature or a new authority policy. title_ref and record.summary resolve the same original bounded/ref-only summary
   source; no lossy title normalization or mutable source replacement. Every ref is authenticated and commits to
@@ -3772,10 +3778,10 @@ canonical_text: 'Newly authored owner contract for concern.created 1.0.0 under D
   The formerly deferred concern_record key keeps its existing identity. Its newly authored complete encoding is
   Plans/concern_created_contracts/concern_record.schema.json, pm.storage_value.concern_record.v1, 1.0.0. It carries
   the shared record envelope/minimum concern fields with a ref-valued summary, source/evidence/artifact/lineage
-  refs, subject/run/scope, severity/category/status, visibility/attention/chatworthy/blocking-effect context, and
+  refs, subject/run/scope, severity/category/status, the optional weak_integration_group of OP-004, visibility/attention/chatworthy/blocking-effect context, and
   separate creator/owner/resolver fields. The original command''s owner context supplies these values; this technical
   materialization assigns no new roles, severity consequences, confirmation policy or user-visible behavior. concern_category
-  joins payload category; creator_ref and created_by_ref join the original creator; source_event_refs join source_refs;
+  joins payload category; weak_integration_group joins the original command and is absent when that names none; creator_ref and created_by_ref join the original creator; source_event_refs join source_refs;
   created_at=updated_at=payload ts for birth. resolution_kind/resolver_ref/resolved_at are null at birth. OP-004''s
   four status values and eight resolution_kind values remain authoritative; no fifth lifecycle state is added from
   stale consumer prose. Later action schemas still need their own settled owner/authority contracts; this encoding
@@ -3914,6 +3920,9 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - concern.created is registered for project_only (DL-2268); no native writer, checkpoint advance or effect exists before the producer adoption, custody and permission checks this unit requires.
+- "A retry with the same key and the same weak_integration_group returns the original. A retry with another group, without
+  the group that was sent, or with a group where none was sent is idempotency_conflict. Wrong: the changed group is accepted
+  and the original comes back as if nothing was different."
 - 'No additional creator or sibling action authority; Historical preparation snapshot (2026-11-19, received 2bda6aeed0):
   «retention pending» and native execution NOT_RUN.'
 validation_surfaces:

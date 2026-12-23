@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L11486-L12867
+Source lines: L11507-L12899
 
-Source SHA256: `d8c8a98779f6a9502d03157ff54860c004177e8b7ad9133386b93a896be22a17`
+Source SHA256: `ee7e05e6169ae56206af3ae4f8976c66d6553db875c805621149d550b540c084`
 
 ---
 
@@ -962,6 +962,7 @@ acceptance_criteria:
   - Source Control and GitHub PR compatibility inputs normalize before availability, permission, telemetry, receipt, and dispatch and never receive a second handler or primary wiring row.
   - Panel review commands never impersonate or replace the thread-bound worktree PR commands.
   - Protected-branch merges are blocked without a domain.git_destructive_remote approval.
+  - "cmd.forge.review.create passes the W-096 managed-path admission of its own range against the proposed base before the provider is called, and cmd.forge.review.merge passes it as FGI-018 states. A blocked range names its plan files and offers the two W-096 choices."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py validate-wiring-matrix
@@ -997,6 +998,8 @@ owner_hints:
   - Plans/Source_Control_System.md
   - Plans/Permissions_System.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Forge_Integrations.md#FGI-018
 
 ### UCC-123 - Case L Storage Access Root And Navigation Commands
 
@@ -1190,6 +1193,9 @@ negative_constraints:
 - Do not collapse Remove project from list into Delete Puppet Master project data or add message-level delete.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.chat.delete: Plans/UI_Command_Catalog.md#UCC-056. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.project.remove: Plans/UI_Command_Catalog.md#UCC-118. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```
@@ -1267,6 +1273,9 @@ negative_constraints:
   - Do not accept current or restore_point as baseline_target values.
   - Do not resolve abbreviated, branch, tag, remote, reflog, symbolic, moving, focused, latest, or substitute refs.
   - Do not expose a worktree as runnable before the durable baseline receipt exists.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.restore_safe_point_then_retry: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.orchestrator.safe_point_retry: Plans/UI_Command_Catalog.md#UCC-111. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
 ```
@@ -1387,6 +1396,8 @@ negative_constraints:
   state.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.chat.revert: Plans/UI_Command_Catalog.md#UCC-073. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```

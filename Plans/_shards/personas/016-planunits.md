@@ -2,9 +2,9 @@
 
 Source: `Plans/Personas.md`
 
-Source lines: L694-L3232
+Source lines: L696-L3236
 
-Source SHA256: `81b81ddfe33cbf2e7d37374753cc8081761bfd07ccdd7fc19313c2b473f89a35`
+Source SHA256: `2bd55634a3209f1510ea2f26f3d91bb7edfa69dc170970edf298be0774f71694`
 
 ---
 
@@ -400,8 +400,8 @@ owner_doc: Plans/Personas.md
 canonical_text: >-
   PERSONA.md consists of YAML frontmatter followed by Markdown body; its frontmatter fields are id, name,
   description, default_mode, default_permissions_profile, temperature, top_p, talkativeness,
-  default_skill_refs, disabled_plugins, preferred_tools, discouraged_tools, tool_usage_guidance, tags and
-  aliases, and the field definitions own each one's required, recommended or optional status and its enum
+  default_skill_refs, disabled_plugins, preferred_tools, discouraged_tools, tool_usage_guidance, tags,
+  aliases and default_save_route (CV-3202), and the field definitions own each one's required, recommended or optional status and its enum
   and value meanings. The tags field is a free string list: phase, task, subtask, iteration, cross-phase,
   language, domain and framework are suggested kinds, not a closed enum. DL-474 confirms that Settings
   row personas.library.persona-tags uses the same free tag input and existing Persona-owned storage.
@@ -417,6 +417,7 @@ acceptance_criteria:
   - The PERSONA-SCHEMA anchor remains preserved.
   - The YAML frontmatter example remains normative for field names.
   - Field definitions preserve required, recommended, optional, and enum semantics.
+  - A Persona without default_save_route is valid and answers no unclear save; one with it is read by CV-3202 alone.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -442,6 +443,7 @@ preserved_exact_tokens:
   - "default_variant"
   - "talkativeness"
   - "aliases"
+  - "default_save_route"
 negative_constraints:
   - "No additional negative constraints beyond the canonical text."
 preserved_contractrefs:

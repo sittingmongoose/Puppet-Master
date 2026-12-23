@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L34645-L35135
+Source lines: L34675-L35165
 
-Source SHA256: `2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917`
+Source SHA256: `cddf88fca281c505d30bb6035cb576fb052eb9ec8aff5d667e4ecf1c4526c1b9`
 
 ---
 
@@ -72,7 +72,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: The persisted record decides the visible panels, tabs, chat column and what survives an upgrade.
 split_recommended: false
-depends_on: [DL-180, DL-181, DL-186, DL-187, DL-188, SP-245, SP-273, F3-630, F3-635, WS-030, SMPFS-180]
+depends_on: [DL-180, DL-181, DL-186, DL-187, DL-188, SP-245, SP-273, F3-630, F3-635, SMPFS-180, SP-3205]
 unblocks: [SP-332, CV-361]
 acceptance_criteria:
 - home_workspace_layout_v2 is the only family a Home layout write targets; the v1 family and layout:v1 are read only
@@ -237,7 +237,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: Decides where each terminal look choice is kept and what survives a move, a reopen and a restore.
 split_recommended: false
-depends_on: [DL-183, DR-068, SSYS-051, SSYS-028, SP-330, SP-222]
+depends_on: [DL-183, DR-068, SSYS-028, SP-330, SP-222]
 unblocks: []
 acceptance_criteria:
 - Sparse appearance levels resolve once with app omitting Project and All terminals targeting Everywhere.

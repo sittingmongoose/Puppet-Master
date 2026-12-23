@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28749-L65055
+Source lines: L28749-L65149
 
-Source SHA256: `a486693e7913d1d546c07cfe31e9da7f6bbd553da0fe271ef0270ebdddc289e4`
+Source SHA256: `86bd08325e9d9f450660200c02bf12130c81152243d0bcbf694cc6e0cf241b68`
 
 ---
 
@@ -161,7 +161,7 @@ canonical_text: 'DL-272 records the PM7 lead’s 2026-11-01 footage batch at int
   Final delta FO-16/FO-18/FO-19, lead 2026-11-01, integration 0cf2bf59e4: choosing another option ends the old refusal
   feedback without a cheer; no usable AI or Free Models means calm Almost ready in every look with no celebration;
   long values wrap in their pane with a fingerprint’s hash whole on its own line after its algorithm when needed.
-  PWIZ-022, MS-122, F3-520/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
+  PWIZ-022, MS-122, F3-520/741/742/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
   Settings rows or trust authority result. hosted Forgejo naming/admission and Forgejo restricted-token support remain
   Jared’s open questions.
 
@@ -190,7 +190,7 @@ acceptance_criteria:
 - 'Final delta FO-16/FO-18/FO-19, lead 2026-11-01, integration 0cf2bf59e4: choosing another option ends the old
   refusal feedback without a cheer; no usable AI or Free Models means calm Almost ready in every look with no celebration;
   long values wrap in their pane with a fingerprint’s hash whole on its own line after its algorithm when needed.
-  PWIZ-022, MS-122, F3-520/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
+  PWIZ-022, MS-122, F3-520/741/742/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
   Settings rows or trust authority result. hosted Forgejo naming/admission and Forgejo restricted-token support remain
   Jared’s open questions.'
 - 'Disposition amended by DL-273, Jared 2026-11-01: hosted Forgejo’s question is closed by removal of hosted Forgejo.
@@ -34683,7 +34683,6 @@ depends_on:
 - DL-270
 - RTIM-029
 - ACD-470
-- F3-583
 unblocks: []
 acceptance_criteria:
 - "@pierre/words and sibling JavaScript/WebAssembly (JS/Wasm) packages are excluded from shipped product dependencies; dev-only CI differential comparison ships zero bytes and copies no CC BY-SA 4.0 corpora."
@@ -36315,3 +36314,98 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-036, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Scout_Competitive_Analysis.md#SCA-014
+
+### DL-2640 - Every project Puppet Master builds starts with the engineering practices of 2026-12-15
+
+```yaml
+plan_unit_id: DL-2640
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  DL-2640 records what Jared asked on 2026-12-15 about 26 engineering practices: "This should also be a part of puppet master and users should have all these automatically. So a project built by puppet master starts with all this."
+
+  Seven of the 26 had no rule for user projects when this entry was written, and an eighth, breaking code on purpose, had only a narrow one. Plans/Automated_Testing_System.md#ATS-406 states all eight. Types, lint, format, import borders, locked packages, a fast and a full run, and their setup had rules for some projects only. Plans/Automated_Testing_System.md#ATS-407 gives them to every project with its first unit of work. Plans/Planning_Wizard.md#PWIZ-134 has the plan set up the basic checks first and record which of the eight apply. Plans/Progression_Gates.md#PG-063 carries the thirteen pairs of cases the packet of that day sets for the gate, with the rules no other unit stated.
+
+  "Automatically" means that the user picks no technique. The basic checks start with the project. Each of the eight starts by itself when its trigger is met. DL-2615's default for heavy practices stays: a formal proof, a run of wrong versions over a whole project and a release in steps wait until the user asks for them, and the plan names their cost first.
+gui_related: false
+gui_classification_reason: Records a product decision about practices a plan carries; no screen changes by itself.
+split_recommended: false
+depends_on: [DL-2615, DL-2623]
+unblocks: [ATS-406, ATS-407, PWIZ-134, PG-063]
+acceptance_criteria:
+  - "Plans/Automated_Testing_System.md#ATS-406, Plans/Automated_Testing_System.md#ATS-407, Plans/Planning_Wizard.md#PWIZ-134 and Plans/Progression_Gates.md#PG-063 exist and cite DL-2640."
+  - "DL-2640 rewrites no earlier Decision_Log entry, and the heavy practices of DL-2615 stay off by default."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: planning_build_practices
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/Automated_Testing_System.md
+  - Plans/Planning_Wizard.md
+  - Plans/Progression_Gates.md
+node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "/mnt/Cursor/share/t3-code/2026-12-15-quality-defaults/README.md (Jared's words, the 26 rows and the thirteen pairs); SHA-256 71f54d2a51b36406f4cb59d5e800781c699b604aa7274125a9fa8889f6aa9f91"
+preserved_exact_tokens:
+  - "DL-2640"
+negative_constraints:
+  - "Do not read this entry as turning a heavy practice on by default."
+  - "Do not rewrite any earlier Decision_Log entry."
+  - "Do not reseal governance artifacts or claim native execution proof from these Plan edits."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/Automated_Testing_System.md
+  - Plans/Planning_Wizard.md
+  - Plans/Progression_Gates.md
+```
+
+ContractRef: ContractName:Plans/Automated_Testing_System.md#ATS-406, ContractName:Plans/Automated_Testing_System.md#ATS-407, ContractName:Plans/Planning_Wizard.md#PWIZ-134, ContractName:Plans/Progression_Gates.md#PG-063
+
+### DL-2642 - Keep works for a Jujutsu workspace through the two lock commands that exist
+
+```yaml
+plan_unit_id: DL-2642
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  DL-2642 records Jared's choice 26 of 2026-12-22: Keep works for Jujutsu folders the same way as for Git folders.
+
+  No new command comes of it. cmd.git.worktree.lock and cmd.git.worktree.unlock take one of two forms. The Git form is the one they had: a worktree_id and the worktree_lifecycle_state seen at dispatch. The Jujutsu form says scm_backend: jujutsu and names the workspace_id, because a Jujutsu workspace has no Git worktree_id (JJI-001, JJI-002). It carries no worktree_lifecycle_state, which only a Git worktree has, and no operation ID, because no Jujutsu command runs. A request that mixes the two is refused.
+
+  The exemption of worktree_lifecycle_state on the Jujutsu form of these two commands in the map of UCC-230 stands on this entry. W-077 owns what a lock does.
+gui_related: false
+gui_classification_reason: Records a decision about command arguments; W-077 owns what a person sees.
+split_recommended: false
+depends_on: [DL-341]
+unblocks: [W-095]
+acceptance_criteria:
+  - "W-095 defines both forms for the two commands, and the map of UCC-230 records the exemption with this entry."
+  - "The Git form is accepted exactly as before. Wrong: a Git request has to name scm_backend."
+validation_surfaces:
+  - python3 scripts/pm-command-payload-defs-check.py
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: jujutsu_workspace_lock
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/WorktreeGitImprovement.md
+  - Plans/UI_Command_Catalog.md
+node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "Jared, 2026-12-22, choice 26: A, Keep works for Jujutsu folders the same way as for Git folders"
+preserved_exact_tokens:
+  - "DL-2642"
+  - "scm_backend"
+  - "workspace_id"
+negative_constraints:
+  - "Do not give a Jujutsu workspace a made-up worktree_id."
+  - "Do not rewrite any earlier Decision_Log entry."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/WorktreeGitImprovement.md
+```

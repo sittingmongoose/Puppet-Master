@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L27512-L27650
+Source lines: L27514-L27652
 
-Source SHA256: `f4005f442415af9ef9d0979f23c3e37e48f13a089e42620aba3f4eab5dfed897`
+Source SHA256: `1b2f28e990678ff52bcd8da351aea422f31cf23782092fcf4c5378d9004aa5ec`
 
 ---
 
@@ -25,7 +25,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: This unit governs GUI views, pages, anchors, layout, and user-visible navigation sections.
 depends_on: [PDS-003]
-unblocks: [F-067, OP-020]
+unblocks: [OP-020]
 acceptance_criteria:
   - References to Section 7.2 Dashboard and Sections 7.6 through 7.15 resolve to live view anchors or explicit compatibility dispositions.
   - Duplicate 7.4 and duplicate chapter 15 references no longer make cross-references such as Section 15.3 ambiguous.

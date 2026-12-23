@@ -2,9 +2,9 @@
 
 Source: `Plans/WorktreeGitImprovement.md`
 
-Source lines: L5493-L5756
+Source lines: L5495-L5778
 
-Source SHA256: `b87f7db12914d4ae80504f0d2244cd90a2904834093a6b680005e158e8e17fcb`
+Source SHA256: `e67a9969a2170fdc202016596ab15156f2dea637f542c9ec4b5e00260bf8fc46`
 
 ---
 
@@ -134,8 +134,22 @@ canonical_text: >-
   UI_Command_Catalog Cozy Shelves reconciliation). Lock requires a reason string, stored and displayed with the lock.
   Every lock records provenance as user or run-owned. While a run, lane, or package owns a worktree, the system
   auto-locks it with run-owned provenance referencing the owner; the cleanup reaper may release run-owned locks whose
-  owning run has terminally ended, and must never release user locks. Unlocking a user lock is an explicit user action
-  through cmd.git.worktree.unlock; unlock of a run-owned lock while the owner is live is refused with a blocked
+  owning run has terminally ended, and must never release user locks. A user lock and a run-owned lock can stand on one
+  worktree at the same time, each with its own reason and provenance, so a person can add a lock while the run works.
+  Releasing or unlocking one leaves the other, and the worktree reads locked until the last one is gone.
+  The same two commands lock and unlock a Jujutsu workspace (Jared, 2026-12-22). A Jujutsu workspace has no worktree_id;
+  its repo_id and workspace_id name it (JJI-001, JJI-002). The command then says scm_backend: jujutsu and carries the
+  workspace_id. It carries no worktree_id, no worktree_lifecycle_state and no operation ID, because no Jujutsu command
+  runs for it. The lock record of a Git worktree names its worktree_id, the lock record of a Jujutsu workspace names its
+  repo_id and workspace_id, and no request and no record names both. Jujutsu has no lock of its own, so there the lock is
+  Puppet Master's own record. Every way in Puppet Master to prune, remove or reuse the workspace reads that record before
+  any effect and refuses with workspace_locked, the lock reason and its provenance: cmd.jujutsu.workspace.remove
+  (JJI-003), cmd.source_control.workspace.remove, and cmd.jujutsu.operation.undo or cmd.jujutsu.operation.restore when
+  Jujutsu would no longer know the workspace afterwards.
+  The release of a run-owned lock
+  says nothing about cleanup: W-097 decides how long the lane stays retained. Unlocking a user lock is an explicit user action
+  through cmd.git.worktree.unlock and takes away only the user lock;
+  unlock of a run-owned lock while the owner is live is refused with a blocked
   explanation naming the owner. Locked worktrees refuse prune/remove/reuse with the lock reason and provenance in the
   disabled explanation, consistent with the existing rule that unsafe actions are disabled with explanation rather
   than hidden.
@@ -147,6 +161,11 @@ acceptance_criteria:
   - cmd.git.worktree.lock requires and persists a reason string; the lock records user or run-owned provenance.
   - Run ownership auto-locks the worktree with run-owned provenance referencing the owner.
   - The reaper releases only run-owned locks of terminally ended owners and never user locks.
+  - "A run owns the worktree and a person locks it: both locks stand. The run ends: the worktree stays locked with the reason of the person. Wrong: the lock is refused, or it is gone with the run."
+  - "A person locks a Jujutsu workspace with a reason: it reads locked with that reason, and no Jujutsu command ran for it. They unlock it: it no longer reads locked. Wrong: the lock is refused because Git does not know this folder."
+  - "A locked Jujutsu workspace is removed by cmd.jujutsu.workspace.remove, by cmd.source_control.workspace.remove, or by undoing the operation that added it: each one is refused before any effect with workspace_locked, and the screen shows the reason and who locked it. Wrong: one of them removes it, or says only that something went wrong."
+  - "A lock request names a workspace_id and a worktree_id, or scm_backend: jujutsu and a worktree_lifecycle_state: it is refused with invalid_args. A Git request without scm_backend is accepted as before."
+  - "The worktree already has a user lock: a second one is not offered. Wrong: two reasons of a person stand on it."
   - Locked worktrees surface lock reason and provenance in prune/remove/reuse disabled explanations.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.
 validation_surfaces:
@@ -158,12 +177,13 @@ context_scope: worktree_lock_lifecycle
 implementation_surfaces: [Plans/WorktreeGitImprovement.md, Plans/UI_Command_Catalog.md, future worktree lock manager]
 node_compile_hint: {mode: worktree_lock_surface, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
+  - "Jared, 2026-12-22, choice 26: A, Keep works for Jujutsu folders the same way as for Git folders"
   - Concepts/rail-concepts/QwenRailConcepts/c2-cozy-shelves.html (source-lineage-only)
   - Plans/WorktreeGitImprovement.md:439
   - Plans/UI_Command_Catalog.md Cozy Shelves Panel Reconciliation Addendum - 2026-07-27
   - user decision 2026-07-27
 source_atom_ids: []
-preserved_exact_tokens: ["cmd.git.worktree.lock", "cmd.git.worktree.unlock", "run-owned", "user lock", "reaper"]
+preserved_exact_tokens: ["cmd.git.worktree.lock", "cmd.git.worktree.unlock", "run-owned", "user lock", "reaper", "cmd.jujutsu.workspace.remove", "cmd.source_control.workspace.remove", "cmd.jujutsu.operation.undo", "cmd.jujutsu.operation.restore", "workspace_locked", "worktree_id", "workspace_id", "scm_backend"]
 negative_constraints:
   - Never allow any automated process to release a user lock.
   - Do not hide lock-blocked actions; disable them with the lock reason and provenance.

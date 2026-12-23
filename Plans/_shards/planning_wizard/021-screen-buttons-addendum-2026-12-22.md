@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L1811-L1867
+Source lines: L1823-L1879
 
-Source SHA256: `810fa93784caf9a346fcb2b18343ed8ccd3c47e9c45bae69599b6d3bd1ad6449`
+Source SHA256: `4f9437909f8694b26cb748bb8b9c3dd810e9290c0a93cccac97804a8a0656a68`
 
 ---
 

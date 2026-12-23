@@ -1,10 +1,10 @@
-# Shard 026: Notebook Topic Research Addendum (2026-09-05)
+# Shard 027: Notebook Topic Research Addendum (2026-09-05)
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L3357-L3390
+Source lines: L3426-L3459
 
-Source SHA256: `12ad560d40bd9e5aba9fc5e1b416a4fed898278825b01e700079efc9507e909c`
+Source SHA256: `4f9437909f8694b26cb748bb8b9c3dd810e9290c0a93cccac97804a8a0656a68`
 
 ---
 

@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-04T15:21:27Z",
+  "generated_at_utc": "2026-12-23T07:00:13Z",
   "index_path": "Plans/_shards/rewrite-tie-in-memo/00-index.md",
-  "index_sha256": "5415903274d2017342fcfddf9416df24e6a868887aacd71d1496026ecdbaec64",
+  "index_sha256": "0bc483fd6167c05eb5cd3c8ff14092b39991dffa5ad747fed1f99eb2ba1223ee",
   "manifest_path": "Plans/_shards/rewrite-tie-in-memo/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/rewrite-tie-in-memo/001-preamble.md",
-      "sha256": "5f7bd2283c84ff00a57ab1babca50a1c653d2801128f758e85fc9e74df26534c",
+      "sha256": "587e4d728a6af442cd9051354d64b848a068a21f6504c72d047552bb481ad4a9",
       "shard_id": "001",
       "source_line_end": 11,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Provided memo (verbatim)",
       "path": "Plans/_shards/rewrite-tie-in-memo/002-provided-memo-verbatim.md",
-      "sha256": "846947b029b679d8af28fb478c005fd9c45db95a679186c3b8532958ee3c76e4",
+      "sha256": "94b2f0e8c7718a75da29fc8fc1ab40bb0f122855e1e0396259e1e5fb76d5dca8",
       "shard_id": "002",
       "source_line_end": 87,
       "source_line_start": 13,
@@ -26,7 +26,7 @@
     {
       "heading": "Impacts on existing Plans (deltas to keep consistency)",
       "path": "Plans/_shards/rewrite-tie-in-memo/003-impacts-on-existing-plans-deltas-to-keep-consistency.md",
-      "sha256": "b3bdc377ad9e60dfd6c3182354e938d9b5b10c23021e41b11dceb781428e9ff9",
+      "sha256": "c7c76848fa47bc931a3d2ba5edabb2c14e1307bc8be84280cda0d9507797b804",
       "shard_id": "003",
       "source_line_end": 139,
       "source_line_start": 89,
@@ -35,7 +35,7 @@
     {
       "heading": "Suggested \"single source of truth\" rule for the rewrite",
       "path": "Plans/_shards/rewrite-tie-in-memo/004-suggested-single-source-of-truth-rule-for-the-rewrite.md",
-      "sha256": "06f2aa93508bd89fa946a4e3c3b800265973798d60af857bfd496f87cd2544c2",
+      "sha256": "7fa5cda22d9ef97e5f4d678e22dacd83d53bf8c47a6f7261c13c6b4ed8f7ac11",
       "shard_id": "004",
       "source_line_end": 150,
       "source_line_start": 141,
@@ -44,7 +44,7 @@
     {
       "heading": "Unified Document/Media Rendering Contract (2026-03-07)",
       "path": "Plans/_shards/rewrite-tie-in-memo/005-unified-document-media-rendering-contract-2026-03-07.md",
-      "sha256": "c03aa5e138d81cdebf5285fecaf6532f83a8d919e3e535ac102e3aeefc544f36",
+      "sha256": "cb03ff2cc208b4520e1ee736d2b86645714822516f62017e5c22cfc3c4a03eb2",
       "shard_id": "005",
       "source_line_end": 487,
       "source_line_start": 152,
@@ -53,7 +53,7 @@
     {
       "heading": "Runtime Scheduler Packet Tie-In Note (2026-03-08)",
       "path": "Plans/_shards/rewrite-tie-in-memo/006-runtime-scheduler-packet-tie-in-note-2026-03-08.md",
-      "sha256": "896ca394befaba4280956d1166abe7faf2e78544977d755509ec64b8f3d95278",
+      "sha256": "153ebca8d322ff21a35bda11134e31cd2fbe06eec5344b33bbdf4e2ad5bb9e8f",
       "shard_id": "006",
       "source_line_end": 497,
       "source_line_start": 489,
@@ -62,7 +62,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/rewrite-tie-in-memo/007-owner-consumer-map.md",
-      "sha256": "8fc820bd9d42b0eab85ce6b7782f9cc66e0843726d43ac54932263193012d268",
+      "sha256": "292ef974aad7255a678635cd67fab9aa9b04a850512a410b5b1742f88cef4960",
       "shard_id": "007",
       "source_line_end": 503,
       "source_line_start": 499,
@@ -71,7 +71,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/rewrite-tie-in-memo/008-planunits.md",
-      "sha256": "3fda2df69857fcc0ee178d5ae616a26e2b5b2fd952b717ed395e7892e58a05af",
+      "sha256": "b7f1a092a768294bce4ef5a6b7e6219f28a98d6ac59697bfbccc2d8d8bdea07b",
       "shard_id": "008",
       "source_line_end": 837,
       "source_line_start": 505,
@@ -80,7 +80,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/rewrite-tie-in-memo/009-migration-coverage.md",
-      "sha256": "e9fe8d84329844c1eb0fe70fd07413162ec2a78eab8bccc760e06eeea02046e0",
+      "sha256": "f3c97b5aac6162c6c777393a92b9c9a69e284305ced3447a73565e3f35c606cc",
       "shard_id": "009",
       "source_line_end": 849,
       "source_line_start": 839,
@@ -89,7 +89,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/rewrite-tie-in-memo/010-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "6a4b54cc580a7f41507763428ef741cfb0095d244dcf7adae699c56c5ddfc0f7",
+      "sha256": "cbddd91b65a07aee9aec04b5d8d5f2bacd4a922cdb25c87fda5c285fe71cfa33",
       "shard_id": "010",
       "source_line_end": 855,
       "source_line_start": 851,
@@ -99,6 +99,6 @@
   "source": {
     "line_count": 855,
     "path": "Plans/rewrite-tie-in-memo.md",
-    "sha256": "4f557099b9684d009784230a1bebe9c01f490604b431f690c51fd4a05670f570"
+    "sha256": "c425a67ea7e46f8072bb494bb304b482e97257fa443b3342dff060e4548f910b"
   }
 }

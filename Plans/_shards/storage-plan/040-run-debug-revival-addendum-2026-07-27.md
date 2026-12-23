@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L19766-L19813
+Source lines: L19792-L19839
 
-Source SHA256: `2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917`
+Source SHA256: `cddf88fca281c505d30bb6035cb576fb052eb9ec8aff5d667e4ecf1c4526c1b9`
 
 ---
 
@@ -24,7 +24,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: Launch profiles, breakpoints, and watch expressions persist the state of user-visible Debug & Run panel shelves and gutter renderers.
 split_recommended: false
-depends_on: [SP-243]
+depends_on: [SP-243, SP-655]
 unblocks: []
 acceptance_criteria:
   - All three key strings are project-scoped, survive restart, and carry forward-only migration rules; no session-ephemeral runtime state (paused data, console scrollback) is written to any persisted key.

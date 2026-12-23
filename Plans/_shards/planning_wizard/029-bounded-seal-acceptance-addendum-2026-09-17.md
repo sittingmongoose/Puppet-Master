@@ -1,10 +1,10 @@
-# Shard 028: Bounded Seal Acceptance Addendum - 2026-09-17
+# Shard 029: Bounded Seal Acceptance Addendum - 2026-09-17
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L3493-L3609
+Source lines: L3562-L3678
 
-Source SHA256: `12ad560d40bd9e5aba9fc5e1b416a4fed898278825b01e700079efc9507e909c`
+Source SHA256: `4f9437909f8694b26cb748bb8b9c3dd810e9290c0a93cccac97804a8a0656a68`
 
 ---
 

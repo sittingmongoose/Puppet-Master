@@ -1,23 +1,23 @@
-# Shard 082: Rust workspace build and test tooling addendum (2026-12-22)
+# Shard 083: Rust workspace build and test tooling addendum (2026-12-22)
 
 Source: `Plans/Automated_Testing_System.md`
 
-Source lines: L16917-L17223
+Source lines: L17115-L17434
 
-Source SHA256: `64545a77bbad7f1b0a02a69ed1adc9fd1774955b2637e8a5bdb8c17259e62b9e`
+Source SHA256: `cd602ce73eded41a4c789e5dbe66b799772a7995e1fbf7eb20ba83a5bd75ef98`
 
 ---
 
 ## Rust workspace build and test tooling addendum (2026-12-22)
 
-ATS-406 to ATS-410 are the build units for the rule in INV-028 and AI-070. The rule stays in `Plans/Architecture_Invariants.md`. These units say what is built for it, where it lives and how a wrong and a right example are told apart. The checks live in one workspace tool crate, `crates/workspace-checks`, which no shipped program depends on. Each check is one command, `cargo run -p workspace-checks -- <check>`, that exits non-zero on a finding and names the file and the item. DL-2622 keeps the outside owners: tools-lead for `fleet-build`, worknode-lead for the checks of the WorkNode format, and pm-build-coord for the workspace skeleton that these units fill.
+ATS-411 to ATS-415 are the build units for the rule in INV-028 and AI-070. The rule stays in `Plans/Architecture_Invariants.md`. These units say what is built for it, where it lives and how a wrong and a right example are told apart. The checks live in one workspace tool crate, `crates/workspace-checks`, which no shipped program depends on. Each check is one command, `cargo run -p workspace-checks -- <check>`, that exits non-zero on a finding and names the file and the item. DL-2622 keeps the outside owners: tools-lead for `fleet-build`, worknode-lead for the checks of the WorkNode format, and pm-build-coord for the workspace skeleton that these units fill.
 
 ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Architecture_Invariants.md#INV-028, ContractName:Plans/Decision_Log.md#DL-2622
 
-### ATS-406 - Workspace test profile, test program layout and their check
+### ATS-411 - Workspace test profile, test program layout and their check
 
 ```yaml
-plan_unit_id: ATS-406
+plan_unit_id: ATS-411
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Automated_Testing_System.md
@@ -28,20 +28,21 @@ canonical_text: >-
   In the workspace root Cargo.toml, set the dev and test profiles that ordinary tests and lints build with to the
   values AI-070 allows, apart from the release profile. Give each crate with integration tests one default test
   program at crates/<crate>/tests/<program>/main.rs. That root holds registration lines only, and the tests live in
-  its modules. Another program exists only for a test that needs a process of its own. It has its own [[test]] entry
-  and root, and the entry of crates/workspace-checks/test-programs.toml for it names that test and the WorkNode that
-  added it.
+  its modules. Another program exists only for a test that needs a process of its own. Its root is
+  crates/<crate>/tests/<target>.rs, with its own [[test]] entry where its harness needs one, and the entry of
+  crates/workspace-checks/test-programs.toml for it names that test, why it needs its own process and the WorkNode
+  that added it.
 
   The profiles check resolves the effective settings of every profile that an ordinary test or lint uses. It reads
   the manifests, the Cargo configuration files, the CI files and the repository's build and test scripts. It reports
   a release profile, or one that inherits from it, chosen by flag, by profile name or by a configuration or
-  environment override. It accepts a release command only when it is the exact command of a row in ATS-409's speed
+  environment override. It accepts a release command only when it is the exact command of a row in ATS-414's speed
   budget file or a release build of a shipped program. The test-programs check reads every crate's test targets and
   their roots. Both checks run in CI and in the landing run.
 gui_related: false
 gui_classification_reason: Defines workspace manifests and a command-line check without a visible surface.
 depends_on: [AI-070]
-unblocks: [ATS-407, ATS-408, ATS-409, ATS-410]
+unblocks: [ATS-412, ATS-413, ATS-414, ATS-415]
 acceptance_criteria:
   - "Run the profiles check on the workspace. It passes and prints each ordinary profile with its link-time optimization, codegen unit and debug values. In a copy, add --release to one ordinary test script. The check fails and names that script and line. In a second copy, set codegen-units = 1 on the test profile. The check fails and names the profile."
   - "In a copy, turn on fat link-time optimization for ordinary tests through an environment override in a CI file. The check fails and names that file. The release build of a shipped program and the exact release command of a listed speed check still pass."
@@ -75,12 +76,12 @@ negative_constraints:
 owner_hints: [Plans/Automated_Testing_System.md, Plans/Architecture_Invariants.md]
 ```
 
-ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Automated_Testing_System.md#ATS-409
+ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Automated_Testing_System.md#ATS-414
 
-### ATS-407 - Slint border check over the crate graph
+### ATS-412 - Slint border check over the crate graph
 
 ```yaml
-plan_unit_id: ATS-407
+plan_unit_id: ATS-412
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Automated_Testing_System.md
@@ -96,7 +97,7 @@ canonical_text: >-
   runs in CI and in the landing run.
 gui_related: false
 gui_classification_reason: Checks crate dependencies and file placement without changing a visible surface.
-depends_on: [AI-070, ATS-406, F3-582, F3-583]
+depends_on: [AI-070, ATS-411, F3-582, F3-583]
 unblocks: []
 acceptance_criteria:
   - "Run the slint-border check on the workspace. It passes and prints each crate with its side. In a copy, add slint as a dependency of a storage crate. The check fails and prints the path from that crate to slint. Repeat with slint-build as a build dependency and with slint under another name. Both fail."
@@ -128,10 +129,10 @@ owner_hints: [Plans/Automated_Testing_System.md, Plans/Architecture_Invariants.m
 
 ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/FinalGUISpec.md#F3-582, ContractName:Plans/FinalGUISpec.md#F3-583
 
-### ATS-408 - Core clock and the workspace clock scan
+### ATS-413 - Core clock and the workspace clock scan
 
 ```yaml
-plan_unit_id: ATS-408
+plan_unit_id: ATS-413
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Automated_Testing_System.md
@@ -144,19 +145,27 @@ canonical_text: >-
   off takes a Clock from its caller. SystemClock is created once, where a program starts. Slint's own animation and
   timer paths stay outside it, as AI-070 says.
 
+  The trait keeps the two methods AI-070 names and gets no third one for waiting. Code that waits works out its
+  deadline and the time left from the Clock it was given and hands the time left to the timer of the async runtime. When
+  the timer ends, it reads the Clock again and decides by that reading. It never sleeps a thread. A test pauses the
+  runtime's timer and moves it and FixedClock by the same step through one shared helper of the crate's default test
+  program.
+
   The clock-scan check reads the syntax tree of every workspace crate. It resolves imports, renames and glob imports.
-  In application code it reports a direct read of or sleep on the real clock outside clock.rs. In tests, benchmarks
+  In application code it reports a direct read of the real clock or a thread sleep outside clock.rs. An async timer is
+  allowed there. In tests, benchmarks
   and test-only modules it reports the same calls and an async timer that is not paused. The timed function of a check
-  listed in ATS-409's speed budget file is the only place in tests where it accepts them. For the build of a WorkNode,
+  listed in ATS-414's speed budget file is the only place in tests where it accepts them. For the build of a WorkNode,
   the clock scan of the WorkNode format stays the gate step and worknode-lead owns it. This check covers the whole
   workspace, code that no WorkNode wrote included. Both scans give the same verdict on the example files in
   crates/workspace-checks/tests.
 gui_related: false
 gui_classification_reason: Defines a core time interface and a source check without a visible surface.
-depends_on: [AI-070, ATS-406]
+depends_on: [AI-070, ATS-411]
 unblocks: []
 acceptance_criteria:
-  - "Test one timeout with FixedClock. Just before the limit the operation is still waiting. Move the clock to the limit. The operation reports its timeout. The test never sleeps. In a copy that ignores the given Clock and reads the real one, the same test fails."
+  - "Test one timeout with FixedClock. Just before the limit the operation is still waiting. Move the clock and the paused timer to the limit with the shared helper. The operation reports its timeout. The test never sleeps. In a copy that ignores the given Clock and reads the real one, the same test fails. In a second copy that trusts the timer and does not read the Clock again, a timer that ends one step early makes the test fail."
+  - "Set FixedClock to a known moment. now_utc_z returns that moment in UTC with nine fraction digits and an uppercase Z, also when the moment has no fraction. Move the clock forward. monotonic_millis grows by exactly that step. Set the UTC reading back by an hour. monotonic_millis does not go back. A copy that writes three fraction digits fails, and a copy that takes elapsed time from the UTC reading fails."
   - "Run the clock-scan check on the workspace. It passes. In a copy, call the real clock from an ordinary test through a renamed import. The check fails and names the file, line and call. Repeat with a real sleep in a test-only module and with an async timer that is not paused. Both fail. The same async timer in paused time passes."
   - "In a copy, mint a timestamp in application code from the system time directly. The check fails and names the line. The same timestamp from now_utc_z passes, and so do the real reads inside SystemClock."
   - "Read the real clock inside the timed function of a listed speed check. The scan passes. Move the same read to a helper test beside it. The scan fails."
@@ -187,16 +196,16 @@ preserved_exact_tokens:
 negative_constraints:
   - "Do not add a second clock interface to a crate."
   - "Do not let a file the scan cannot parse count as clean."
-  - "Do not lower or drop a speed budget because its test moved to FixedClock. ATS-409 keeps the budget."
+  - "Do not lower or drop a speed budget because its test moved to FixedClock. ATS-414 keeps the budget."
 owner_hints: [Plans/Automated_Testing_System.md, Plans/Architecture_Invariants.md]
 ```
 
-ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Automated_Testing_System.md#ATS-409
+ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Automated_Testing_System.md#ATS-414
 
-### ATS-409 - One speed check for each speed budget
+### ATS-414 - One speed check for each speed budget
 
 ```yaml
-plan_unit_id: ATS-409
+plan_unit_id: ATS-414
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Automated_Testing_System.md
@@ -205,8 +214,10 @@ canonical_text: >-
 
   crates/workspace-checks/speed-budgets.toml has one row for each speed or latency budget the plans set. A row names
   the plan unit, quotes its budget and gives the statistic, the unit, the direction, the number of runs and the exact
-  command. The gates of SP-338, SP-344, ATS-024 and ATS-086 are its first rows. A WorkNode whose check carries a speed
-  budget adds its row in the same change.
+  command. The gates of SP-338, SP-344, ATS-024 and ATS-086 are its first rows. While the timed work of a row does not
+  exist, the row says not built and names the crate that will hold it, in place of a command. The speed-budgets check
+  lists such a row as not built and never as passed, and the release gate that owns the budget stays blocked. A
+  WorkNode whose check carries a speed budget adds its row or completes the waiting row in the same change.
 
   A speed check's test is marked ignored with its reason, so that every ordinary run skips it, the full landing run
   included.
@@ -222,10 +233,11 @@ canonical_text: >-
   has no verdict and fails as a run.
 gui_related: false
 gui_classification_reason: Defines a budget list, a check and a receipt without a visible surface.
-depends_on: [AI-070, ATS-024, ATS-086, ATS-406]
+depends_on: [AI-070, ATS-024, ATS-086, ATS-411]
 unblocks: []
 acceptance_criteria:
   - "Run the speed-budgets check on the workspace. It passes and lists each budget with its plan unit and command. In a copy, delete the test of one row. The check fails and names the budget. In a second copy, add a WorkNode check with a speed budget and no row. The check fails and names that check. In a third copy, change the quoted number. The check fails because the plan unit does not hold that text."
+  - "Run the speed-budgets check before the storage crate exists. The rows of SP-338 are listed as not built, the check passes and the release gate of SP-344 stays blocked. In a copy, add the named crate and leave the row as it is. The check fails and names the budget. With the speed check and its command in the row, it passes."
   - "Run the ordinary tests of the whole workspace. Each speed check is shown as ignored and none runs. In a copy, remove the ignored mark from one. The speed-budgets check fails and names it."
   - "Run one speed check by its exact command. Its receipt shows the release profile, that exactly the named test ran, its samples and its verdict. Give the command a name that matches no test. The run fails with no test ran, although the test command itself exits with zero."
   - "Slow the timed work beyond its budget in a copy. The speed check fails on time. Replace the work with a stub that returns at once. It fails on the result. The unchanged work passes on the same quiet host."
@@ -258,10 +270,10 @@ owner_hints: [Plans/Automated_Testing_System.md, Plans/Architecture_Invariants.m
 
 ContractRef: ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Decision_Log.md#DL-2622, ContractName:Plans/Automated_Testing_System.md#ATS-024, ContractName:Plans/Automated_Testing_System.md#ATS-086, ContractName:Plans/storage-plan.md#SP-338, ContractName:Plans/storage-plan.md#SP-344, ContractName:Plans/Release_Supply_Chain.md#RSC-012
 
-### ATS-410 - One build route without host names
+### ATS-415 - One build route without host names
 
 ```yaml
-plan_unit_id: ATS-410
+plan_unit_id: ATS-415
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Automated_Testing_System.md
@@ -270,7 +282,8 @@ canonical_text: >-
   other route exists.
 
   scripts/pm-build is the one entry for build, test, lint, speed and release jobs of the workspace. It passes the
-  commit, the exact Cargo command and the kind of job to fleet-build and returns its exit code and job record. It
+  commit and the exact Cargo command to fleet-build, asks for an exclusive run when the job is a speed run and for a
+  platform when the job needs one, and returns fleet-build's exit code, output and the path of its job record. It
   never chooses or names a host. fleet-build chooses the host, applies the cap of that host and gives every running
   job its own Cargo target folder. tools-lead owns that part. CI files, gates and other scripts reach Cargo
   through this entry. The command in a WorkNode is the Cargo command the coordinator passes to it. A Cargo command that
@@ -284,12 +297,12 @@ canonical_text: >-
   This unit covers the build of Puppet Master itself. SIR-056 decides where the work of a person's Project runs.
 gui_related: false
 gui_classification_reason: Defines a build command and a source check without a visible surface.
-depends_on: [AI-070, ATS-406]
+depends_on: [AI-070, ATS-411]
 unblocks: []
 acceptance_criteria:
   - "Run the build-route check on the repository. It passes and lists the files it read. In a copy, call cargo test directly in one CI file. The check fails and names the file and line. In a second copy, put a build host's name in a build step, in other letter case. The check fails and names it. The same step through scripts/pm-build passes, and so does a WorkNode whose command is an exact host-neutral cargo test."
   - "Start two jobs at once through the entry. Their job records show two different Cargo target folders and both finish with the result of a job run alone. In a copy, set one fixed target folder for both. The check fails and names the setting."
-  - "Send a job whose test fails. The entry returns a failure and its record names the failed test. Send the same job with fleet-build absent. The entry fails with that reason and starts no local build in its place."
+  - "Send a job whose test fails. The entry returns the exit code of the test command, passes on its output with the name of the failed test and prints where fleet-build wrote the job record. In a copy that returns zero after a failed job, the same case fails. Send the same job with fleet-build absent. The entry fails with that reason and starts no local build in its place."
   - "Make the host table unreadable. The check fails and says so. Restore it. The check passes again."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"

@@ -2,9 +2,9 @@
 
 Source: `Plans/Skills_System.md`
 
-Source lines: L3003-L3128
+Source lines: L3003-L3074
 
-Source SHA256: `bcc42e0d050ea68dc5a2dd57f36458d1939dbcb14d3e17d2b868896a406b5970`
+Source SHA256: `996a40d10276cc16754e0a4b319cced657eed9c84090c1a88abc09cc4a1cb2a2`
 
 ---
 
@@ -80,57 +80,3 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Skills_System.md#SS-028, ContractName:Plans/Skills_System.md#SS-035, ContractName:Plans/Skills_System.md#SS-039, ContractName:Plans/UI_Command_Catalog.md#UCC-252
-
-### SS-061 - Add A Skill From A GitHub Address
-
-```yaml
-plan_unit_id: SS-061
-unit_type: requirement
-status: draft
-owner_doc: Plans/Skills_System.md
-canonical_text: >-
-  source: concept page, Add a skill, From GitHub. open for Jared: confirm.
-  The concept page lets the person paste a GitHub address and add the skill that is there. Section 9 keeps an
-  address of a repository out of version 1. Both cannot hold, so the answer is his. This unit stays out of
-  build work until he answers.
-  Recommendation: yes, with the same review as every other source. cmd.skill.add then takes one more
-  source_kind, github_address. It reads one commit, shows that commit in the review, and adds exactly that
-  commit after Add skill.
-  The other answer takes From GitHub off the page. Skills from GitHub then come through the catalog only.
-gui_related: true
-gui_classification_reason: Describes what a person sees and what their press does.
-split_recommended: false
-depends_on: [SS-028, SS-060]
-unblocks: []
-acceptance_criteria:
-  - "The unit has status draft and cmd.skill.add has no github_address. Wrong: the address is cloned because the page shows the choice."
-  - "With a yes, the repository moves on between review and Add skill: the reviewed commit is added. Wrong: the newer one is added unseen."
-  - "With a yes, offline: From GitHub is greyed out with that reason. Wrong: an empty review."
-validation_surfaces:
-  - python3 scripts/pm-plan-index.py validate
-  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
-  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
-risk_class: unreviewed_remote_skill_is_added
-reasoning_tier: standard
-context_scope: skill_add_github
-implementation_surfaces:
-  - Plans/Skills_System.md
-node_compile_hint:
-  mode: planning_contract
-  create_worknodes: false
-  create_nodeseeds: false
-source_lineage:
-  - "Screens lane 2026-12-22, list of buttons without a command, row 6"
-  - "Concepts/PMConcept7.html, pm51-skills-source github (concept page)"
-preserved_exact_tokens:
-  - "SS-061"
-  - "From GitHub"
-  - "github_address"
-  - "open for Jared: confirm"
-negative_constraints:
-  - "Do not build this before Jared's answer."
-owner_hints:
-  - Plans/Skills_System.md
-```
-
-ContractRef: ContractName:Plans/Skills_System.md#SS-028, ContractName:Plans/Skills_System.md#SS-060

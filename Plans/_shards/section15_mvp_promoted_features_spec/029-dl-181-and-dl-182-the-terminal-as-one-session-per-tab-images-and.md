@@ -2,9 +2,9 @@
 
 Source: `Plans/Section15_MVP_Promoted_Features_Spec.md`
 
-Source lines: L13595-L14321
+Source lines: L13598-L14324
 
-Source SHA256: `8706e3e9e43d6f941670d17915308f6edd598d40e303f66a28749b31cee3c2b4`
+Source SHA256: `fddd8d46c46cb5e83e3c8301febe82a7bea4d11c8f6f1e7b51fbe91bfb2b6869`
 
 ---
 
@@ -420,9 +420,9 @@ depends_on:
 - PS-041
 - PS-129
 - PS-130
+- CV-362
 unblocks:
 - F3-646
-- CV-362
 - ATS-076
 acceptance_criteria:
 - "A human keystroke while an agent drives takes over before the agent's next write, which is refused as preempted; the agent receives its notice; Hand back resumes it."
@@ -582,6 +582,7 @@ depends_on:
 - SMPFS-126
 - SMPFS-129
 - SMPFS-162
+- CV-362
 unblocks:
 - F3-641
 - ATS-076
@@ -687,7 +688,6 @@ depends_on:
 - DL-035
 - SMPFS-070
 - SMPFS-072
-- SMPFS-073
 unblocks: []
 acceptance_criteria:
 - "No third-party terminal emulator, terminal parser or PTY-abstraction library and no code from Ghostty, kitty, WezTerm, Rio, Alacritty or another reference terminal enters the engine or host."

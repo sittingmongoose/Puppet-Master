@@ -2,9 +2,9 @@
 
 Source: `Plans/usage-feature.md`
 
-Source lines: L6717-L7092
+Source lines: L6646-L7021
 
-Source SHA256: `68665a3ce89576320a7b8f0bdfe867c41f60a89c1818ab662f8e06f5aa63ff41`
+Source SHA256: `0b9fde75987f5b39190e2ee869791552bf3930e00525d2108a5ca233f2306252`
 
 ---
 
@@ -149,7 +149,7 @@ canonical_text: >-
   or reset disposition.
 gui_related: true
 gui_classification_reason: This unit defines the visible default composition and safe restoration of every Usage room.
-depends_on: [UF-056, UF-058, UF-059, WS-017, WS-018]
+depends_on: [UF-058, UF-059, WS-017, WS-018]
 unblocks: [UF-095, UF-096]
 acceptance_criteria:
   - Every room has an intentional non-empty default board and the default catalog is room-specific rather than one stress/demo layout copied everywhere.

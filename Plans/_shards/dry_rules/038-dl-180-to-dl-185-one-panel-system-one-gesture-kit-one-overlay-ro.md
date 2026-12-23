@@ -2,9 +2,9 @@
 
 Source: `Plans/DRY_Rules.md`
 
-Source lines: L3642-L4780
+Source lines: L3642-L4782
 
-Source SHA256: `29a0244914fae111b5b47e3c3458df2f298a32fa1d83cdefee633336caadc285`
+Source SHA256: `f6c0824617aaaf5d91f79f9fcaf7d59d7098f70398197b3c8ded8bae9e9eb780`
 
 ---
 
@@ -1029,6 +1029,8 @@ depends_on:
 - F3-520
 - F3-663
 - DL-258
+- F3-741
+- F3-742
 unblocks: []
 acceptance_criteria:
 - 'DL-260: all twelve joined-tray screens use the one shared joined-choice owner; parent edges join with no gap, lower

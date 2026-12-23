@@ -1,10 +1,10 @@
-# Shard 023: Product Onboarding and Guided Tour owner addendum (reconciled 2026-09-10)
+# Shard 024: Product Onboarding and Guided Tour owner addendum (reconciled 2026-09-10)
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L1824-L2621
+Source lines: L1891-L2690
 
-Source SHA256: `12ad560d40bd9e5aba9fc5e1b416a4fed898278825b01e700079efc9507e909c`
+Source SHA256: `4f9437909f8694b26cb748bb8b9c3dd810e9290c0a93cccac97804a8a0656a68`
 
 ---
 
@@ -277,6 +277,7 @@ depends_on:
 - PJCT-008
 - MACS-005
 - MS-122
+- SP-231
 unblocks: []
 acceptance_criteria:
 - The eleven exact ordered stage IDs consume product_onboarding_contracts.schema.json main_stage_order; Final GUI uses
@@ -425,6 +426,7 @@ acceptance_criteria:
   only; Cursor Origin source control and its native/mirror profiles and inspector are retired. Cursor AI is unchanged.
   generic_git and generic_host remain transport-only, never aliases that restore retired provider, review, CI, auth or
   mirror authority.'
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
 - Plans/product_onboarding_contracts.schema.json
 - Plans/product_onboarding_contract_fixtures.json
@@ -735,7 +737,7 @@ canonical_text: 'Guided Tour is an optional Onboarding handoff in exact Assistan
   setting or chat ELI5 command. The predecessor tour_narration_only tag is retired.'
 gui_related: true
 gui_classification_reason: Defines the three-chapter practice flow, real-application interactions, motion, controls, callouts, focus, and exit state.
-depends_on: [PWIZ-021, ACD-431, ACD-484]
+depends_on: [PWIZ-021, ACD-431, ACD-484, SP-251]
 unblocks: []
 acceptance_criteria:
 - The exact chapter order is `chat_teacher`, `workspace`, `planning_wizard`; neither the five-chapter controller nor

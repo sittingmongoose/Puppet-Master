@@ -2,9 +2,9 @@
 
 Source: `Plans/Wiring_Matrix.md`
 
-Source lines: L7600-L7988
+Source lines: L7604-L7992
 
-Source SHA256: `e8493536d6763cdee51527687d7c950feef1af4ecdfefaa1b2ddb6e002b324d1`
+Source SHA256: `35a78c66e1d8cce0c1933c01682d8470c09e62b3728d5fcc48ae8bd1faf7df68`
 
 ---
 

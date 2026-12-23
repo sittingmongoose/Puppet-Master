@@ -4,7 +4,7 @@ Source: `Plans/Multi-Account.md`
 
 Source lines: L5617-L5883
 
-Source SHA256: `6290c23e1796cf922a80cec483b58df75d39d3e08e95592384471d160121d248`
+Source SHA256: `c3cfe560216be6c6d0c923147e0430df58e2134d20c25d16006b9d12b379f49b`
 
 ---
 
@@ -78,7 +78,7 @@ canonical_text: >-
   numeric capacity rows, never as a new threshold-merge algorithm.
 gui_related: true
 gui_classification_reason: Settings shows and edits each provider's auto-switch, switch point, warning level and rest period; the Usage Accounts room edits the auto-switch, the provider's switch point and each account's own switch level, and shows the warning level and rest period read-only, with the notches, status and confirmations.
-depends_on: [MA-036, MA-049, MA-069, SSYS-009, SSYS-018, SSYS-044]
+depends_on: [MA-036, MA-049, MA-069, SSYS-009, SSYS-018]
 unblocks: []
 acceptance_criteria:
 - The four rows resolve, for every provider and account, through one ladder, Everywhere, Computer, optional Project,

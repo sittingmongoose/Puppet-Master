@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L6225-L23677
 
-Source SHA256: `a486693e7913d1d546c07cfe31e9da7f6bbd553da0fe271ef0270ebdddc289e4`
+Source SHA256: `86bd08325e9d9f450660200c02bf12130c81152243d0bcbf694cc6e0cf241b68`
 
 ---
 
@@ -15145,7 +15145,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Records an owner decision on the assistant chat's visual design.
 split_recommended: false
-depends_on: [DL-140, SSYS-043, F3-441, ACD-474]
+depends_on: [DL-140, F3-441, ACD-474]
 unblocks: [F3-589]
 acceptance_criteria:
   - "Every assistant chat surface renders under NieR Mode with its parts placed as F3-589 lists."
@@ -15614,7 +15614,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Records an owner decision on NieR Mode's entry points and on onboarding and Guided Tour presentation and sound.
 split_recommended: false
-depends_on: [DL-107, DL-144, SSYS-043, F3-082, F3-405, F3-520, F3-521]
+depends_on: [DL-107, DL-144, F3-405]
 unblocks: [F3-598, F3-599]
 acceptance_criteria:
   - "The title-bar selector, onboarding welcome and both Look menus offer family nier and its Light/Dark variants with the retained Adjust editor (F3-598, Q22)."

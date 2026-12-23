@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L5416-L27499
+Source lines: L5417-L27501
 
-Source SHA256: `f4005f442415af9ef9d0979f23c3e37e48f13a089e42620aba3f4eab5dfed897`
+Source SHA256: `1b2f28e990678ff52bcd8da351aea422f31cf23782092fcf4c5378d9004aa5ec`
 
 ---
 
@@ -7227,7 +7227,7 @@ acceptance_criteria:
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 - "For a critical concern with no blocking effect, severity remains critical and the serialized blocking_effect_ref is present with value null. The concern surface does not infer a block from severity."
-- "After an acknowledged, dismissed or resolved concern action, the v1 ConcernRecord has exactly its 33 required keys. The typed action response carries rationale, confirmation_ref and audit_refs, which reach the record only via evidence_refs[] or lineage_refs[]."
+- "After an acknowledged, dismissed or resolved concern action, the v1 ConcernRecord has exactly its 33 required keys, and weak_integration_group only when it had one before. The typed action response carries rationale, confirmation_ref and audit_refs, which reach the record only via evidence_refs[] or lineage_refs[]."
 - "With No project selected, opening the concern surface neither loads a concern from a previously focused Project nor creates one from that prior state. The surface supplies no substitute Project identity."
 - "When a compatibility project-card label is shown for a blocked concern, the Project card exposes the blocked owner and primary reason. A help-system entry resolves to its canonical term page."
 validation_surfaces:
@@ -9163,7 +9163,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: This unit defines GUI shell persistence, widget layout, and view-state storage behavior.
 split_recommended: true
-depends_on: [DL-180, DL-186]
+depends_on: [DL-180, DL-186, SP-3205]
 unblocks: []
 acceptance_criteria:
 - "The covered source span remains losslessly available for exact-text audit."
@@ -12190,7 +12190,7 @@ gui_classification_reason: >-
   This unit defines GUI shell, layout, editor, search, project, GitHub Actions, and artifact
   persistence keys.
 split_recommended: false
-depends_on: [DL-180, DL-186]
+depends_on: [DL-180, DL-186, SP-3205]
 unblocks: []
 acceptance_criteria:
 - "The covered source span remains losslessly available for exact-text audit."
@@ -12695,7 +12695,7 @@ gui_related: true
 gui_classification_reason: >-
   This unit defines startup restoration of visible shell state.
 split_recommended: false
-depends_on: [F3-458, DL-180, DL-186]
+depends_on: [F3-458, DL-180, DL-186, SP-3205]
 unblocks: []
 acceptance_criteria:
 - "The covered source span remains losslessly available for exact-text audit."
@@ -16175,7 +16175,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: 'The Persona editor supports temperature, top_p, talkativeness, preferred/discouraged tools,
-  tool usage guidance and aliases subject to provider capability and existing authority limits. It has no default
+  tool usage guidance, aliases and default_save_route (P-010) subject to provider capability and existing authority limits. It has no default
   platform, model, preset/variant or reasoning-effort/depth field. Persona/provider/model/preset/effort fields
   retired by MD2 are inert compatibility reads only: preserve old bytes and historical receipts, omit them
   from new writes and imports, never apply them as model defaults or recreate editable fields. Choose model/depth
@@ -16184,7 +16184,7 @@ gui_related: true
 gui_classification_reason: Defines visible non-model Persona authoring fields and inert old-data retirement
   disclosure.
 split_recommended: false
-depends_on: []
+depends_on: [P-010]
 unblocks: []
 acceptance_criteria:
 - The covered source span remains losslessly available for exact-text audit.
@@ -16192,7 +16192,7 @@ acceptance_criteria:
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired
   dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "The Persona editor offers temperature, top_p, talkativeness, preferred and discouraged tools, tool usage guidance and aliases, within provider capability and the existing authority limits."
+- "The Persona editor offers temperature, top_p, talkativeness, preferred and discouraged tools, tool usage guidance, aliases and default_save_route, within provider capability and the existing authority limits."
 - "The Persona editor has no default platform, model, preset/variant or reasoning-effort/depth field."
 - "A retired Persona, provider, model, preset or effort field keeps its old bytes and its historical receipts, while a new write or import leaves it out."
 - "Activating or importing a Persona does not preselect a model, provider, preset or depth."
@@ -16222,6 +16222,7 @@ preserved_exact_tokens:
 - discouraged_tools
 - tool_usage_guidance
 - aliases
+- default_save_route
 negative_constraints:
 - Do not preselect a model/provider/preset/depth by activating or importing a Persona.
 compatibility_only_notes:

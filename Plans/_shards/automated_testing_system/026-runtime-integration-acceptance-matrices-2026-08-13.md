@@ -4,7 +4,7 @@ Source: `Plans/Automated_Testing_System.md`
 
 Source lines: L3342-L3627
 
-Source SHA256: `e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1`
+Source SHA256: `cd602ce73eded41a4c789e5dbe66b799772a7995e1fbf7eb20ba83a5bd75ef98`
 
 ---
 
@@ -221,7 +221,7 @@ canonical_text: >-
   browsing, workspace previews, and protected AuthBrowserSessions are not agent test workspaces.
 gui_related: true
 gui_classification_reason: This unit validates concurrently visible/watchable browser pages and their interaction ownership.
-depends_on: [ATS-032, ATS-033]
+depends_on: [ATS-032, ATS-033, SMPFS-144]
 unblocks: []
 acceptance_criteria:
   - Concurrent-agent fixtures prove separate storage/profile, proxy, locale, device, extension, permission, download, artifact, log, and cleanup scope where policy requires isolation.

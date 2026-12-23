@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L28391-L28882
+Source lines: L28407-L28898
 
-Source SHA256: `ce453d7ca0acafc79622d7c6a86207b6573ad9950b0ce9f817374c9fd1ea0aec`
+Source SHA256: `92b9df06a95b83fb407632f8bd9a952594a0b841b74e3d6c89f4a375dc8b3665`
 
 ---
 
@@ -444,8 +444,8 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Defines which terminal tab each chat card action opens or reveals, how agent-started terminals appear, and which terminal canon leaves the chat document.
 split_recommended: false
-depends_on: [DL-181, DL-180, DL-185, SMPFS-180, SMPFS-182, SMPFS-183, F3-634, F3-640, F3-641, F3-646, UCC-200, UCC-201, UCC-203]
-unblocks: [ACD-077, ACD-108, ACD-127, ACD-128, ACD-131, ACD-132, ACD-134, ACD-135, ACD-136, ACD-137, ACD-138, ACD-139, ACD-140, ACD-141, ACD-142, ACD-145, ACD-207, ACD-210, ACD-211, ACD-214, ATS-076]
+depends_on: [DL-181, DL-180, DL-185, SMPFS-180, SMPFS-182, SMPFS-183, F3-634, F3-640, F3-641, F3-646, UCC-200, UCC-201, UCC-203, ACD-108]
+unblocks: [ACD-077, ACD-127, ACD-128, ACD-131, ACD-132, ACD-134, ACD-135, ACD-136, ACD-137, ACD-138, ACD-139, ACD-140, ACD-141, ACD-142, ACD-145, ACD-207, ACD-210, ACD-211, ACD-214, ATS-076]
 acceptance_criteria:
   - "Open in Terminal reveals the exact session's terminal tab wherever it is, or gives a tabless session its tab, and never starts a new shell."
   - "New terminal here opens a new terminal tab in its folder, and no action that opens a new terminal is labelled Open in Terminal."

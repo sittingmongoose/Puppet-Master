@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L38048-L38270
+Source lines: L38138-L38363
 
-Source SHA256: `f4005f442415af9ef9d0979f23c3e37e48f13a089e42620aba3f4eab5dfed897`
+Source SHA256: `1b2f28e990678ff52bcd8da351aea422f31cf23782092fcf4c5378d9004aa5ec`
 
 ---
 
@@ -75,6 +75,8 @@ depends_on:
 - BRS-015
 - BRS-016
 - RAS-015
+- F3-741
+- F3-742
 unblocks: []
 acceptance_criteria:
 - The left Activity Bar retains exactly ten canonical occupants and replaces `github_actions` one-for-one with `repository_automation`;
@@ -130,8 +132,9 @@ acceptance_criteria:
 - Browser copy states that PM-native connector egress does not enroll an ordinary browser; private browser access still
   needs user-managed reachability or an approved public/other route. Funnel remains hosted-only, public, off by default,
   consent/preflight gated, and separable from private/LAN/proxy/Remote Link operation.
-- F3-520 consumes PWIZ-021's eleven-stage main, six-stage connect-existing and explicit-deferred graphs, narrow precommit
-  read/source-auth admission, exact Project commit fence, then paid/free-provider phases. Bootstrap Full Server recovery
+- F3-520 consumes PWIZ-021's eleven-stage main, six-stage connect-existing and explicit-deferred graphs; F3-741 consumes its
+  narrow precommit read/source-auth admission, F3-742 the exact Project commit fence, then F3-741 the paid/free-provider
+  phases. Bootstrap Full Server recovery
   renders before Product Onboarding after safe local claim; the Product `Restore a backup` route stays Project-scoped,
   and post-first-Project destination/Recovery Kit setup uses owner projections only.
 - F3-522 consumes N2-156's independent Backup and connector findings. Optional-off or inapplicable targets do not paint

@@ -2,9 +2,9 @@
 
 Source: `Plans/usage-feature.md`
 
-Source lines: L927-L5135
+Source lines: L927-L5064
 
-Source SHA256: `68665a3ce89576320a7b8f0bdfe867c41f60a89c1818ab662f8e06f5aa63ff41`
+Source SHA256: `0b9fde75987f5b39190e2ee869791552bf3930e00525d2108a5ca233f2306252`
 
 ---
 
@@ -3040,6 +3040,8 @@ depends_on:
 - PDS-004
 - PDS-005
 - PNC-001
+- UF-058
+- UF-094
 unblocks: []
 acceptance_criteria:
 - UF-056 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
@@ -3141,7 +3143,6 @@ depends_on:
 - PDS-004
 - PDS-005
 - PNC-001
-- UF-056
 unblocks: []
 acceptance_criteria:
 - UF-058 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
@@ -4102,79 +4103,7 @@ canonical_text: 'UF-001 is retired to migration-lineage-only compatibility dispo
 gui_related: false
 gui_classification_reason: 'The retired bridge is generated migration lineage rather than implementation-facing GUI behavior, even though the retired source lineage preserved earlier GUI-related product tokens.'
 split_recommended: false
-depends_on:
-- UF-002
-- UF-003
-- UF-004
-- UF-005
-- UF-006
-- UF-007
-- UF-008
-- UF-009
-- UF-010
-- UF-011
-- UF-012
-- UF-013
-- UF-014
-- UF-015
-- UF-016
-- UF-017
-- UF-018
-- UF-019
-- UF-020
-- UF-021
-- UF-022
-- UF-023
-- UF-024
-- UF-025
-- UF-026
-- UF-027
-- UF-028
-- UF-029
-- UF-030
-- UF-031
-- UF-032
-- UF-033
-- UF-034
-- UF-035
-- UF-036
-- UF-037
-- UF-038
-- UF-039
-- UF-040
-- UF-041
-- UF-042
-- UF-043
-- UF-044
-- UF-045
-- UF-046
-- UF-047
-- UF-048
-- UF-049
-- UF-050
-- UF-051
-- UF-052
-- UF-053
-- UF-054
-- UF-055
-- UF-056
-- UF-057
-- UF-058
-- UF-059
-- UF-060
-- UF-061
-- UF-062
-- UF-063
-- UF-064
-- UF-065
-- UF-066
-- UF-067
-- UF-068
-- UF-069
-- UF-070
-- UF-071
-- UF-072
-- UF-073
+depends_on: []
 unblocks: []
 acceptance_criteria:
 - usage-feature-S0001 through S0103 remain mapped to fine-grained Usage Feature PlanUnits or structural dispositions rather than UF-001.

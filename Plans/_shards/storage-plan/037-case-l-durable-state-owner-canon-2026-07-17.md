@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L18188-L19588
+Source lines: L18214-L19614
 
-Source SHA256: `2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917`
+Source SHA256: `cddf88fca281c505d30bb6035cb576fb052eb9ec8aff5d667e4ecf1c4526c1b9`
 
 ---
 
@@ -1380,16 +1380,16 @@ unit_type: schema_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: >-
-  The machine storage registry must materialize migration receipt, editor buffer recovery, editor workspace state, hotreload state, onboarding state, safe-point record, safe-point restore transaction, restore-point record, dedupe indexes/checkpoint, retention/anchor/maintenance/quarantine/deletion records, and truthful recovery/retention dispositions before any build path depends on them; storage prose remains routing inventory rather than a peer value schema.
+  The machine storage registry must materialize migration receipt, editor buffer recovery, editor workspace state, hotreload state, onboarding state, safe-point record, safe-point restore transaction, restore-point record, dedupe indexes/checkpoint, retention/anchor/maintenance/quarantine/deletion records, and truthful recovery/retention dispositions before any build path depends on them, each row by the unit that owes it (SP-231); storage prose remains routing inventory rather than a peer value schema.
 gui_related: false
 gui_classification_reason: This unit routes backend machine registry authority and does not define GUI presentation.
 split_recommended: false
 depends_on: [SP-231, SP-235, SP-237, SP-241, SP-242]
 unblocks: []
 acceptance_criteria:
-  - Every required family has exactly one machine registry row, canonical key, closed materialized value schema, owner, producer/consumer, migration, recovery, retention, and redaction disposition.
+  - Every required family has a registry row that names its owner; the owner unit materializes it (SP-231).
   - Compatibility keys are read-only aliases and are never another row's canonical write key.
-  - Every critical family exists, is materialized, and is launch-critical; no mixed-owner bundled row remains.
+  - SP-3206 checks that every required and every critical family exists and is materialized, after all owner units.
   - Registry v2 structured retention and recovery metadata validates without changing storage behavior authority.
 validation_surfaces:
   - python3 scripts/pm-implementation-readiness.py validate

@@ -1,22 +1,22 @@
 # Shard Index: Plans/Decision_Log.md
 
-Generated: 2026-12-23T02:58:53Z
+Generated: 2026-12-23T07:00:13Z
 
-Source SHA256: `a486693e7913d1d546c07cfe31e9da7f6bbd553da0fe271ef0270ebdddc289e4`
+Source SHA256: `86bd08325e9d9f450660200c02bf12130c81152243d0bcbf694cc6e0cf241b68`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L4 `f73a938a688ac0bb2a965a0e0e485c893fb97faf997f3d94205826dadd200e3c`
-- [002 - Purpose](002-purpose.md) L6-L11 `10ffc5c51187efee5e4da8449fb9719be8d44ba1208cca4cba60c829fac1f56c`
-- [003 - Entries](003-entries.md) L13-L6217 `ca25629cd621c4525302d9a9c299e4086ed02076d37e2859ba99c9a1dd1f0b5f`
-- [004 - Owner / Consumer Map](004-owner-consumer-map.md) L6219-L6223 `70261e0c2c75823aa8bf20b561c2206452a546926d3f4f7d7fe4446bba1b12df`
-- [005 - PlanUnits](005-planunits.md) L6225-L23677 `88d27f38d125c897a468ff3a17ab9704e51148c572e4f61f36e05ddf30640933`
-- [006 - Migration Coverage](006-migration-coverage.md) L23679-L23689 `c23cb15103a925d558b13944ba48d0a583dbeb1246684efcbbe5ae035e577f4f`
-- [007 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](007-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L23691-L23698 `3835156efec506984ecdf1b9b0b24f16bfab43e2b4bd30af7ad03e939da94e84`
-- [008 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](008-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L23699-L27783 `377f517c58005ea2709a2b117dd316da342a148d0f0e34f3d31d0da6e8f2e095`
-- [009 - QA round 2 — NieR is the fifth theme family (Jared, 2026-10-30, Q22)](009-qa-round-2-nier-is-the-fifth-theme-family-jared-2026-10-30-q22.md) L27788-L28581 `46b28e376881cb3bd64180fcc85722d32c1a5c1bd74a9236d42cdf136b69e061`
-- [010 - DL-260 — Product canon excludes prototype mechanics (Jared, 2026-10-31, Q3 B)](010-dl-260-product-canon-excludes-prototype-mechanics-jared-2026-10-.md) L28583-L28747 `e30b7259e9dcb931ea0907437410c148550224e8e8fa074c9fb2bf23de695bce`
-- [011 - DL-271 — Onboarding credential, recovery and pairing feedback](011-dl-271-onboarding-credential-recovery-and-pairing-feedback.md) L28749-L65055 `d0ced61d358da7e39dba12fea08fa1dd1bab3eb92e4387fa21acd57b7eeda2df`
-- [012 - End of the decisions](012-end-of-the-decisions.md) L65057-L65059 `d465247e30f8363a0ff83d3a84609ac095097156be423b6229e156293dfe4b16`
+- [001 - Preamble](001-preamble.md) L1-L4 `00790a678e40bfc634cab88881fbd06382fc8e45bccf9f2e3dffa3bcf54186d9`
+- [002 - Purpose](002-purpose.md) L6-L11 `af63d325c1a7bc50bc9d5ebc459630c65b5be5a5e2e031aefe3b52400f329035`
+- [003 - Entries](003-entries.md) L13-L6217 `88dba72787adcb31682c909e1ddfcf64c51b946eb7ac5b7421915f2d0c0ed5a3`
+- [004 - Owner / Consumer Map](004-owner-consumer-map.md) L6219-L6223 `2ec1e89113bd45bfe9bfc4f935126dbced7b383980c10f3d33a3724be7937670`
+- [005 - PlanUnits](005-planunits.md) L6225-L23677 `f0d9f21120a27e5bbedf98086e535a8973c04e6a57ccd549ef689ed5f63927ad`
+- [006 - Migration Coverage](006-migration-coverage.md) L23679-L23689 `fb344bc2eea0fcfcd47a134db219560a86165ae6be34ba8d9ff16b5d3b227eb2`
+- [007 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](007-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L23691-L23698 `f8c2c5c425c642e9749f6f6665f57242c7e6b7118f84a5e6b7955b3d7053a2de`
+- [008 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](008-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L23699-L27783 `d5017465bf9c0953ee6664cb27e6cf03345da5ad048d122749ff81fef8ae37d9`
+- [009 - QA round 2 — NieR is the fifth theme family (Jared, 2026-10-30, Q22)](009-qa-round-2-nier-is-the-fifth-theme-family-jared-2026-10-30-q22.md) L27788-L28581 `b5790226dbec1360783a2df68babcfcd627c8fedfb639b91737ee94510e94551`
+- [010 - DL-260 — Product canon excludes prototype mechanics (Jared, 2026-10-31, Q3 B)](010-dl-260-product-canon-excludes-prototype-mechanics-jared-2026-10-.md) L28583-L28747 `3aa8c4d1274e817ce71f554150fe96dccc3b2cbcaacbb60e232d1e6190b13598`
+- [011 - DL-271 — Onboarding credential, recovery and pairing feedback](011-dl-271-onboarding-credential-recovery-and-pairing-feedback.md) L28749-L65149 `6f400c9fe25d48135f8f10ae91e9de2103811e77456c8e7542bdb838cf0fb63c`
+- [012 - End of the decisions](012-end-of-the-decisions.md) L65151-L65153 `5aa8a67eae600560f802e6148068ce460c06b6d9efd1e4ffd41be91bd678e4ff`
