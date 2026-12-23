@@ -2710,7 +2710,8 @@ canonical_text: >-
   with its reason in its answer. Both packets carry the unit whole, and each names the items the other one builds.
 
   A card nobody was asked about (PNC-041) goes along in context_records, as context only. No field of the request rests
-  on it: it is no decision, and a check may not look for a name that only the card has.
+  on it: it is no decision, and a check may not look for a name that only the card has. A card recorded as already
+  settled does not go along; the words that settle it do, among the decisions.
 
   Not held by a program: that a stated meaning is right, that the item a sentence names really shows it, that a
   sentence called context is no duty, that no used term lacks a definition, that two different fields agree, that no
@@ -2733,7 +2734,7 @@ acceptance_criteria:
   - "A PlanUnit says that a household that owes more than 60 pounds orders nothing more, and in its next paragraph that the refusal is friendly and says that a coordinator can help. A request that quotes only the rule is refused, and the paragraph is named. With the whole unit it is refused until the second paragraph has a check or a reason why it is only context."
   - "The plan's list of words says under Value that a tool for which nobody has entered a value has none, which is not the same as a value of nothing. A request that carries a text with the word value is refused without this entry of the list, and also with its first sentence alone. A word the plan defines in two places needs both, and a text the plan does not mark as its definition is refused."
   - "A PlanUnit in two requests is refused until both give the same reason, carry it whole and name the acceptance items the other one builds."
-  - "A card nobody was asked about stands as context in every request that builds a unit it cites, and in no other. A request that carries it as a decision is refused. So is one with a name marked as the plan's that stands only in such a card or in words that were taken back; it passes when a text that still holds has the name."
+  - "A card nobody was asked about, unless it is recorded as already settled, stands as context in every request that builds a unit it cites, and in no other. A request that carries it as a decision is refused. So is one with a name marked as the plan's that stands only in such a card or in words that were taken back; it passes when a text that still holds has the name."
   - "Every field is filled by the program with the place it came from, or is an answer of the writer to a hole the program listed, marked and with its reason; an answer to no listed hole is refused."
   - "A decision that names no unit and no requirement, such as no packages from outside, stands in every packet. One that names only other units stands in none."
   - "A wish of the user is not lost between two requests: one that says another builds it is refused unless that other one carries the wish's words and holds an item for its requirement."
@@ -2793,7 +2794,7 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | `carried.passages` | Every PlanUnit it draws on, whole, the whole paragraphs of the user's words behind its requirements, the question to each answer among them and every later amendment to these texts, each with place and SHA-256; for each sentence, its account, for one that was taken back the place of what replaced it | Program, from the pack (PWIZ-113); the writer for a sentence of a PlanUnit that no acceptance item shows | `request_carry_check`; a duty called context: the acceptor | New plan version; the writer's accounts: the acceptor |
 | `carried.terms` | For each defined term that stands in the packet: the source's own full definition | Program, from the sentences the plan marks as definitions (PWIZ-113) | `request_carry_check`; a used term nobody defined: the acceptor | New plan version |
 | `source_acceptance_unit_ids`, `acceptance_criteria` | The acceptance items it holds, all four parts unchanged | Program, from the PlanUnit's `acceptance_item_refs` (PDS-003) | `request_carry_check` | New plan version |
-| `carried.decisions` | Decisions, recorded assumptions (PWIZ-012) and contracts (PWIZ-110) that name its units or requirements, or name none and bind the whole product, and each PlanUnit without an acceptance item that names one of its requirements (PDS-003), whole and in their own words | Program, from the pack | `request_carry_check` | New plan version |
+| `carried.decisions` | Decisions, recorded assumptions (PWIZ-012) and contracts (PWIZ-110) that name its units or requirements, or name none and bind the whole product, the words that settle a card about one of its units (PNC-041), and each PlanUnit without an acceptance item that names one of its requirements (PDS-003), whole and in their own words | Program, from the pack | `request_carry_check` | New plan version |
 | `carried.input_meanings` | For each input at each way in (form, import, call, file): what an empty, a missing and a repeated value mean | Program, from the operation's contract (PWIZ-110); the writer where the contract is silent | A missing row: `request_carry_check`. A wrong one: the acceptor | The contract's rows: new plan version. The writer's: the acceptor |
 | `carried.must_call` | The code it must call, there already, made by an earlier request or made here: name, file, what it handles and what it leaves to the caller | Program: name and file, from the PlanUnit's `must_call` (PDS-003, PWIZ-130). Writer: what it handles, read from that file where it is there already | `request_carry_check` finds the name in the file, or in the packet of the request that makes it; after the build the must-call check of PG-062 | As PWIZ-130 says |
 | `carried.agreements` | What it shares with another request, or only with its own check: the exact name, data shape or order of events, the one request that owns it and those that use it, none when only the check does. Over a file that a later request changes too, `keeps_acceptance_item_ref` names the item that has to keep holding | Program, word for word from interface bindings (PWIZ-110) and later units' must-call lists; the writer for what the plan leaves open, such as field names and element ids | Two sides that differ, a file changed later without that item, and words marked as the plan's that stand in no text that still holds: `request_carry_check`. A shared name nobody listed: only the joined build | The plan's: new plan version. The writer's: the acceptor, in every request that names it at once |
@@ -2805,7 +2806,7 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | `carried.done_when` | Done conditions, each a command and its expected result: for what it makes for another request and none of its checks looks for, and for a sentence of a PlanUnit that no acceptance item shows | Writer | `request_carry_check` | The acceptor |
 | `carried.not_built_here` | The acceptance items of its PlanUnits and the journeys across them that another request holds, with that request's id, and each thing the plan excludes, with its reason, unless it names only other units or requirements | Program, from the WorkGraph | `request_carry_check` | Follows the WorkGraph |
 | `carried.unit_splits` | For each of its PlanUnits that another request builds too: the requests and why one builder cannot hold it | Program: the unit and the requests, from the WorkGraph. Writer: the reason | `request_carry_check`; a weak reason: the acceptor | The acceptor, in every request of the split at once |
-| `carried.context_records` | Each card nobody was asked about that cites one of its PlanUnits (PNC-041): decision id, card version, the cited units and the place of its question, options and suggested answer | Program, from the pack | `request_carry_check` | New plan version |
+| `carried.context_records` | Each card nobody was asked about that cites one of its PlanUnits, without the already settled ones (PNC-041): decision id, card version, the cited units and the place of its question, options and suggested answer | Program, from the pack | `request_carry_check` | New plan version |
 | `feature_folder`, `unit_stage_card` | The build rules of its unit: its place (PWIZ-118), which is its feature folder with the walls, or where no layout applies its files and its folders in `paths`, a folder with a slash at its end; driver and map entry (PWIZ-117), silencing switches (PWIZ-119), heavier tests (PWIZ-120), comment rule and documents (PWIZ-121) | Program, from the plan | A missing field: schema. An entry of the plan that is left out or changed, and a place, wall, document or heavier test the plan does not have: `request_carry_check`. A rule the plan forgot: the Auditor | New plan version; a switch added during the build: PWIZ-119 |
 
 ContractRef: ContractName:Plans/Plan_To_Node_Compilation.md#PNC-012, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-130
@@ -2937,7 +2938,8 @@ canonical_text: >-
   come the writer's answers, marked as such and as giving way to the source, the build rules of the unit and the checks
   of PG-062 its change has to pass. A sentence whose account says taken back is printed apart, with the words that
   replaced it. The cards nobody was asked about (PNC-041) stand last and apart from all that is to be built, under the
-  words "Context only. Nobody was asked, and nothing here is to be built." Nobody writes or edits a packet by hand, and
+  words "Context only. Nobody was asked, and nothing here is to be built." No already settled card is among them: its
+  answer stands with the decisions (PNC-041). Nobody writes or edits a packet by hand, and
   the same request always gives the same packet. InstructionLoad (PP-082) records the packet's SHA-256 and its size for the
   attempt.
 
@@ -2980,7 +2982,7 @@ depends_on: [PNC-015, PNC-016, PNC-042, PNC-043, PP-082, PWIZ-118, PWIZ-130, ATS
 unblocks: []
 acceptance_criteria:
   - "The same request gives the same packet byte for byte, every carried text stands in it unshortened, and InstructionLoad names its SHA-256 for the attempt."
-  - "A card nobody was asked about stands after everything that is to be built, under the words that say so, and no other part of the packet names it."
+  - "A card nobody was asked about stands after everything that is to be built, under the words that say so, and no other part of the packet names it. A card recorded as already settled is in no part of the packet, and the words that settle it stand among the decisions."
   - "A sentence the user took back stands apart with the words that replaced it, and those words stand among what is to be built. A sentence that a later one only adds to stays where it is."
   - "A builder's workspace holds none of the check files for its own open items, its packet names no command, first failure or broken copy of such a check, and a failed run still tells it the item, the action, the expected and the seen result."
   - "A change outside write_set_candidates never starts before the acceptor's recorded yes, and reading another file needs no yes."
@@ -3059,14 +3061,24 @@ canonical_text: >-
   approved plan carries reaches the compile as a PNC-038 recorded-gap record that keeps its PWIZ-012 gap class and is
   resolved under that class. The request lists its context records in carried.context_records (PNC-042): for each its
   decision id, its card version, the units it cites and the place of its words.
+
+  A card recorded as already settled is the one not-asked card that no WorkNodeRequest carries. The deck's preparation
+  records it with its reason and its exact binding source (Plans/Scout_Competitive_Analysis.md#SCA-015): nobody was
+  asked, because the answer was there. A builder who read such a card as an open question could build against that
+  answer. The card stays in the ApprovedPlanPack with its reason and its source, but the approved_plan_index does not
+  list it under context_records and has its words in none of its sources. The words that settle it, be they an answer
+  of the owner, a decision or a rule, stand there under decisions, whole and in force, and name every PlanUnit the card
+  cites. So each request that builds one of those units carries them in carried.decisions (PNC-042). Words that bind
+  the whole product name nothing and stand in every packet as before.
 gui_related: false
 gui_classification_reason: Defines how compile artifacts read decision records; no visual presentation.
 split_recommended: false
-depends_on: [PWIZ-133, PWIZ-010, PWIZ-012, PWIZ-027, PNC-013, PNC-015, PNC-038, SP-258, DP-032]
+depends_on: [PWIZ-133, PWIZ-010, PWIZ-012, PWIZ-027, PNC-013, PNC-015, PNC-038, SP-258, DP-032, SCA-015]
 unblocks: []
 acceptance_criteria:
   - "PlanCompile compiles the approved plan text and never applies a typed decision card record itself; a record with disposition approved, denied or denied_with_changes reached that text through PWIZ-027 before approval, and a pending record is never applied as a change."
-  - "A card that was not asked reaches each WorkNodeRequest whose source_plan_unit_ids include a unit it cites as a context record with its question, options and suggested answer, and never as a change, an acceptance criterion, a test, a recorded gap or a blocker; it is never re-asked or dispatched, supplies no default and creates no answer."
+  - "A card that was not asked, unless it is recorded as already settled, reaches each WorkNodeRequest whose source_plan_unit_ids include a unit it cites as a context record with its question, options and suggested answer, and never as a change, an acceptance criterion, a test, a recorded gap or a blocker; it is never re-asked or dispatched, supplies no default and creates no answer."
+  - "The owner has answered that orders close on Thursday. A later card asks when orders close, suggests Friday and is recorded as already settled by that answer. The packet of each unit the card cites has the answer among its decisions, and no packet has the card. Wrong: a packet prints the card under the words that nobody was asked, or a packet of a cited unit lacks the answer. A card that was not asked because the soft allowance was used up still stands in the packet as context."
   - "Neither PWIZ-012's zero-incomplete gate nor compile certification counts a context record as unresolved."
   - "A gap in the plan keeps its PWIZ-012 gap class whether or not a card points at it: genuinely missing owner intent never reaches PlanCompile unresolved, and any other gap reaches it as a PNC-038 recorded-gap record resolved under its class."
 validation_surfaces:
@@ -3080,15 +3092,18 @@ source_lineage:
   - Plans/Decision_Log.md#DL-2624
   - "worknode-lead, pm-mail 1219210700-d00d: not_asked cards travel in the ApprovedPlanPack and are context on each WorkNode their plan_unit_ids touch, never applied, re-asked or dispatched; Plan_To_Node_Compilation had no rule for these rows"
   - "codex-worknode-synthesis, D796, pm-mail 1219210810-1de9"
+  - "Program decision D2668, 2026-12-23: a card that repeats an answered question reached the builder under the words that nobody was asked (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/next-plan-change.md, point 2)"
 preserved_exact_tokens:
   - "context record"
   - "never applies a card itself"
+  - "already settled"
 negative_constraints:
   - Do not apply a typed decision card record as a change; only the approved plan text compiles.
   - Do not carry a not-asked card as a change, an acceptance criterion, a test, a recorded gap or a blocker, and do not count it as unresolved.
   - Do not turn a gap into a context record or a context record into a gap.
+  - Do not show a builder an already settled card as a question nobody was asked, and do not leave out the words that settle it.
   - Do not create WorkNodes, NodeSeeds or build tasks from this unit.
 owner_hints: [Plans/Plan_To_Node_Compilation.md, Plans/Planning_Wizard.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2624, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Planning_Wizard.md#PWIZ-010, ContractName:Plans/Planning_Wizard.md#PWIZ-012, ContractName:Plans/Planning_Wizard.md#PWIZ-027, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/Decision_Policy.md#DP-032, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038
+ContractRef: ContractName:Plans/Scout_Competitive_Analysis.md#SCA-015, ContractName:Plans/Scout_Competitive_Analysis.md#SCA-020, ContractName:Plans/Decision_Log.md#DL-2624, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Planning_Wizard.md#PWIZ-010, ContractName:Plans/Planning_Wizard.md#PWIZ-012, ContractName:Plans/Planning_Wizard.md#PWIZ-027, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/Decision_Policy.md#DP-032, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038

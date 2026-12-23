@@ -20962,7 +20962,8 @@ canonical_text: >-
   offered, the chosen option for approved or denied, the owner's exact text for denied_with_changes, the route card or
   accept_all, and the time. Each card keeps its asked flag; a card that was not asked has asked false and no
   disposition. Storage keeps no answer order, because the owner picks the detailed card. Questions preserve pending
-  state and answered cards are never re-asked.
+  state and answered cards are never re-asked. The decision record of a plan that Scout ran on is a pm export of these
+  dispositions; its rows belong to Plans/Scout_Competitive_Analysis.md#SCA-019.
 gui_related: false
 gui_classification_reason: Durable structured disposition, replay and clarification persistence are backend contracts.
 split_recommended: false
@@ -35688,7 +35689,8 @@ canonical_text: >-
   month, an analytics archive. DuckDB runs embedded, on demand and read-only over that archive for ad-hoc SQL over
   the user's own history, offline. The archive and anything DuckDB builds are derived from seglog and never
   authoritative. Scout's fetched pages go to the payload store, stored once across plans; passages and judgments
-  go to Parquet plus Tantivy, with no file per item. Usage, per Jared's note and his follow-up answer: the Usage
+  go to Parquet plus Tantivy, with no file per item. What a Scout page, passage or judgment is belongs to
+  Plans/Scout_Competitive_Analysis.md (SCA-001). Usage, per Jared's note and his follow-up answer: the Usage
   page and widgets read redb rollups updated as each usage.event lands, and their totals, windows and charts never
   scan raw history. Detailed usage records follow the existing Keep usage history for setting,
   ai.usage.usage-retention (90 days by default), in the event log and the Parquet archive alike, and daily usage
