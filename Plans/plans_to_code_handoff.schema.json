@@ -1182,9 +1182,7 @@
         "source_acceptance_unit_ids": {
           "$ref": "#/$defs/non_empty_ref_list"
         },
-        "objective": {
-          "type": "string"
-        },
+        "objective": {"type": "string", "pattern": "^\\S[^\\r\\n]*(?![\\s\\S])"},
         "implementation_surfaces": {
           "$ref": "#/$defs/ref_list"
         },
@@ -1340,10 +1338,18 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kind", "decision_ref"],
-          "properties": {"kind": {"enum": ["not_applicable"]}, "decision_ref": {"$ref": "#/$defs/binding_text"}}
+          "required": ["kind", "decision_ref", "paths"],
+          "properties": {
+            "kind": {"enum": ["not_applicable"]},
+            "decision_ref": {"$ref": "#/$defs/binding_text"},
+            "paths": {"type": "array", "items": {"$ref": "#/$defs/owned_place"}, "minItems": 1, "uniqueItems": true}
+          }
         }
       ]
+    },
+    "owned_place": {
+      "description": "A file, or a folder with a slash at its end, that a unit of work owns where no feature folder applies (PWIZ-118). A pattern is refused.",
+      "allOf": [{"$ref": "#/$defs/project_relative_path"}, {"pattern": "^[^*?]*(?![\\s\\S])"}]
     },
     "compiled_comment_rule": {
       "oneOf": [
@@ -1471,10 +1477,12 @@
         "built_by_request_ids": {"$ref": "#/$defs/non_empty_ref_list"},
         "defines": {"type": "string", "minLength": 1},
         "binds_nothing_because": {"type": "string", "minLength": 1},
+        "taken_back_by": {"$ref": "#/$defs/text_place"},
         "context_because": {"type": "string", "minLength": 1}
       },
       "oneOf": [
         {"required": ["binds_nothing_because"]},
+        {"required": ["taken_back_by"]},
         {"required": ["context_because"]},
         {"anyOf": [{"required": ["built_here"]}, {"required": ["built_by_request_ids"]}, {"required": ["defines"]}]}
       ]
@@ -1543,6 +1551,21 @@
         "value": {"type": "string", "minLength": 1},
         "owner_request_id": {"$ref": "#/$defs/ref"},
         "used_by_request_ids": {"$ref": "#/$defs/ref_list"},
+        "keeps_acceptance_item_ref": {
+          "description": "Over a file that a later request changes too: the acceptance item that has to keep holding (PNC-042).",
+          "$ref": "#/$defs/ref"
+        },
+        "filled": {"$ref": "#/$defs/filled_by"}
+      }
+    },
+    "new_files_in_a_folder": {
+      "description": "The files a request makes in one folder its unit owns, each by its exact path; none when it makes none there. The plan names only the folder, so the writer names them (PNC-042).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["folder", "paths", "filled"],
+      "properties": {
+        "folder": {"$ref": "#/$defs/owned_place"},
+        "paths": {"type": "array", "items": {"$ref": "#/$defs/exact_file_path"}, "uniqueItems": true},
         "filled": {"$ref": "#/$defs/filled_by"}
       }
     },
@@ -1608,7 +1631,7 @@
     "worknode_carried": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["passages", "terms", "decisions", "input_meanings", "must_call", "agreements", "own_tests", "check_looks_for", "done_when", "not_built_here", "context_records", "unit_splits"],
+      "required": ["passages", "terms", "decisions", "input_meanings", "must_call", "agreements", "new_files", "own_tests", "check_looks_for", "done_when", "not_built_here", "context_records", "unit_splits"],
       "properties": {
         "passages": {"type": "array", "items": {"$ref": "#/$defs/carried_passage"}, "minItems": 1},
         "terms": {"type": "array", "items": {"$ref": "#/$defs/carried_term"}},
@@ -1616,12 +1639,147 @@
         "input_meanings": {"type": "array", "items": {"$ref": "#/$defs/input_meaning"}},
         "must_call": {"type": "array", "items": {"$ref": "#/$defs/must_call_entry"}},
         "agreements": {"type": "array", "items": {"$ref": "#/$defs/request_agreement"}},
+        "new_files": {"type": "array", "items": {"$ref": "#/$defs/new_files_in_a_folder"}},
         "own_tests": {"type": "array", "items": {"$ref": "#/$defs/own_test_file"}},
         "check_looks_for": {"type": "array", "items": {"$ref": "#/$defs/check_looks_for"}},
         "done_when": {"type": "array", "items": {"$ref": "#/$defs/done_condition"}},
         "not_built_here": {"type": "array", "items": {"$ref": "#/$defs/not_built_here_entry"}},
         "context_records": {"type": "array", "items": {"$ref": "#/$defs/context_record"}},
         "unit_splits": {"type": "array", "items": {"$ref": "#/$defs/unit_split"}}
+      }
+    },
+    "planned_sentence": {
+      "description": "One numbered sentence with the account the plan gives it (PWIZ-113). A sentence of a PlanUnit that no acceptance item shows has none, and the writer of the request answers for it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sentence_id", "place"],
+      "properties": {
+        "sentence_id": {"$ref": "#/$defs/ref"},
+        "place": {"$ref": "#/$defs/text_place"},
+        "requirement_refs": {"$ref": "#/$defs/non_empty_ref_list"},
+        "acceptance_item_refs": {"$ref": "#/$defs/non_empty_ref_list"},
+        "defines": {"type": "string", "minLength": 1},
+        "binds_nothing_because": {"type": "string", "minLength": 1},
+        "taken_back_by": {"$ref": "#/$defs/text_place"}
+      },
+      "if": {"required": ["taken_back_by"]},
+      "then": {
+        "not": {
+          "anyOf": [
+            {"required": ["requirement_refs"]},
+            {"required": ["acceptance_item_refs"]},
+            {"required": ["defines"]},
+            {"required": ["binds_nothing_because"]}
+          ]
+        }
+      }
+    },
+    "planned_driver": {
+      "description": "The driver of a unit as the plan knows it (PWIZ-117). A unit that waits for a driver names the PlanUnit that makes it; the request names the request that builds that PlanUnit.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "command", "driver_plan_unit_id"],
+          "properties": {"kind": {"const": "prerequisite"}, "command": {"$ref": "#/$defs/binding_text"}, "driver_plan_unit_id": {"$ref": "#/$defs/ref"}}
+        },
+        {"allOf": [{"$ref": "#/$defs/unit_driver"}, {"properties": {"kind": {"not": {"const": "prerequisite"}}}}]}
+      ]
+    },
+    "planned_build_rules": {
+      "description": "What the plan settles for the unit_stage_card and the feature_folder of every request that builds the unit (PWIZ-117 to PWIZ-121).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feature_ref", "feature_folder", "feature_map_entry_ref", "driver", "comment_rule", "document_refs", "silencing_switch_refs", "heavier_testing_refs"],
+      "properties": {
+        "feature_ref": {"$ref": "#/$defs/binding_text"},
+        "feature_folder": {"$ref": "#/$defs/feature_layout"},
+        "feature_map_entry_ref": {"$ref": "#/$defs/binding_text"},
+        "driver": {"$ref": "#/$defs/planned_driver"},
+        "comment_rule": {"$ref": "#/$defs/compiled_comment_rule"},
+        "document_refs": {"$ref": "#/$defs/binding_refs"},
+        "silencing_switch_refs": {"$ref": "#/$defs/binding_refs"},
+        "heavier_testing_refs": {"$ref": "#/$defs/binding_refs"}
+      }
+    },
+    "planned_unit": {
+      "description": "A PlanUnit of the pack. One without an acceptance item binds other units and is built by none, so it has no build rules (PDS-003).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan_unit_id", "section", "requirement_refs", "acceptance_item_refs", "must_call"],
+      "properties": {
+        "plan_unit_id": {"$ref": "#/$defs/ref"},
+        "section": {"$ref": "#/$defs/text_place"},
+        "requirement_refs": {"$ref": "#/$defs/ref_list"},
+        "acceptance_item_refs": {"$ref": "#/$defs/ref_list"},
+        "must_call": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "file", "made_by_plan_unit_id"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "file": {"$ref": "#/$defs/exact_file_path"},
+              "made_by_plan_unit_id": {"type": ["string", "null"], "minLength": 1}
+            }
+          }
+        },
+        "build_rules": {"$ref": "#/$defs/planned_build_rules"}
+      },
+      "if": {"properties": {"acceptance_item_refs": {"type": "array", "minItems": 1}}},
+      "then": {"required": ["build_rules"]}
+    },
+    "approved_plan_index": {
+      "description": "What a program reads of the ApprovedPlanPack (PWIZ-010) to fill a WorkNodeRequest and to prove it complete with request_carry_check (PNC-042). questions: for each source that is an answer, the place of its question. amendments: for each sentence, PlanUnit or decision, its later texts. journeys: for each journey, the PlanUnits it crosses. names: the PlanUnits and requirements an entry binds; none means the whole product.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "sentences", "questions", "amendments", "journeys", "context_records", "plan_units", "acceptance_items", "decisions", "inputs", "exclusions", "has_test_layout", "project_files"],
+      "properties": {
+        "sources": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}},
+        "sentences": {"type": "array", "items": {"$ref": "#/$defs/planned_sentence"}},
+        "questions": {"type": "object", "additionalProperties": {"$ref": "#/$defs/text_place"}},
+        "amendments": {"type": "object", "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/text_place"}, "minItems": 1}},
+        "journeys": {"type": "object", "additionalProperties": {"$ref": "#/$defs/non_empty_ref_list"}},
+        "context_records": {"type": "array", "items": {"$ref": "#/$defs/context_record"}},
+        "plan_units": {"type": "array", "items": {"$ref": "#/$defs/planned_unit"}, "minItems": 1},
+        "acceptance_items": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["decision_ref", "place", "names"],
+            "properties": {"decision_ref": {"$ref": "#/$defs/ref"}, "place": {"$ref": "#/$defs/text_place"}, "names": {"$ref": "#/$defs/ref_list"}}
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["plan_unit_id", "way_in", "input"],
+            "properties": {
+              "plan_unit_id": {"$ref": "#/$defs/ref"},
+              "way_in": {"type": "string", "minLength": 1},
+              "input": {"type": "string", "minLength": 1},
+              "empty": {"type": "string", "minLength": 1},
+              "missing": {"type": "string", "minLength": 1},
+              "repeated": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["what_ref", "because", "names"],
+            "properties": {"what_ref": {"$ref": "#/$defs/ref"}, "because": {"type": "string", "minLength": 1}, "names": {"$ref": "#/$defs/ref_list"}}
+          }
+        },
+        "has_test_layout": {"type": "boolean"},
+        "project_files": {"type": "object", "additionalProperties": {"type": "string"}}
       }
     },
     "check_answer": {
@@ -1631,13 +1789,13 @@
       "properties": {"yes": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}}
     },
     "check_acceptance_receipt": {
+      "description": "The yes or no to one check. It names what the check is for: an acceptance item, a done condition of the request, or a rule fixture, whose one command it keeps (PNC-043).",
       "type": "object",
       "additionalProperties": false,
       "required": [
         "receipt_id",
         "request_id",
         "check_id",
-        "acceptance_item_ref",
         "check_sha256",
         "request_sha256",
         "answers",
@@ -1653,6 +1811,9 @@
         "request_id": {"$ref": "#/$defs/ref"},
         "check_id": {"$ref": "#/$defs/ref"},
         "acceptance_item_ref": {"$ref": "#/$defs/ref"},
+        "condition_id": {"$ref": "#/$defs/ref"},
+        "rule_fixture_ref": {"$ref": "#/$defs/ref"},
+        "command": {"type": "string", "minLength": 1},
         "check_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
         "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
         "answers": {
@@ -1660,7 +1821,6 @@
           "additionalProperties": false,
           "required": [
             "acts_through_the_real_surface",
-            "takes_the_second_look",
             "expects_only_what_the_item_says",
             "names_a_broken_build_it_fails_on",
             "agrees_with_everything_the_packet_says"
@@ -1707,6 +1867,14 @@
         "first_run_receipt_refs": {"$ref": "#/$defs/ref_list"},
         "created_at_utc": {"type": "string", "minLength": 1}
       },
+      "oneOf": [{"required": ["acceptance_item_ref"]}, {"required": ["condition_id"]}, {"required": ["rule_fixture_ref", "command"]}],
+      "dependentRequired": {"command": ["rule_fixture_ref"]},
+      "allOf": [
+        {
+          "if": {"required": ["acceptance_item_ref"]},
+          "then": {"properties": {"answers": {"required": ["takes_the_second_look"]}}}
+        }
+      ],
       "if": {"properties": {"accepted": {"const": true}}},
       "then": {
         "properties": {

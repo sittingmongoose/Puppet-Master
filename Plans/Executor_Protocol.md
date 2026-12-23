@@ -13372,9 +13372,9 @@ canonical_text: >-
   surface is unreachable, retain that result and follow
   PWIZ-117's capability blocker or exact approved verification exception. Before this loop uses the compiler's
   check-entry companion, that contract must carry the planned not-run disposition and reason under the same
-  acceptance-item identity. For each runnable item, write the
-  requirement-derived check through the real surface and have it accepted under PWIZ-124 before building the
-  change. A builder never edits, replaces or weakens an accepted check alone; such a change goes back through that
+  acceptance-item identity. For each runnable item, take the check accepted under
+  Plans/Plan_To_Node_Compilation.md#PNC-043 before building the change. A done condition of the request runs in this
+  loop like such a check. A builder never edits, replaces or weakens an accepted check alone; such a change goes back through that
   acceptance. The Executor runs the check for the builder from outside its workspace and returns the item, what was
   done, what was expected and what was seen (Plans/Plan_To_Node_Compilation.md#PNC-044). For behaviour that
   changes, run it on the unpatched build and show it failing for the reason the requirement names, subject to

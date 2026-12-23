@@ -24,6 +24,7 @@ IMPORT_STEPS = (
     'The desk opens /import, chooses a file and presses "Import". The page then says how many members were added.'
 )
 DESK_ONLY = "Only the desk can open /import. Everybody else reads there that the desk can help."
+REFUSAL_CHANGED = "Everybody else finds no /import at all."
 IMPORT_SECTION = f"{IMPORT_STEPS}\n\n{DESK_ONLY}"
 PHONE_DECISION = "DEC-1. The phone is kept exactly as it was typed."
 PACKAGES_RULE = "DEC-2. The site uses no package from outside."
@@ -41,6 +42,8 @@ SHOWS_THE_VALUE = "DEC-4. The import page shows the value of each tool."
 VALUE_MEANS = "- Value: what it would cost to buy the tool again, as entered by the tool keeper."
 NO_VALUE = "A tool for which nobody has entered a value has none, which is not the same as a value of nothing."
 QUIET_AT_THE_DESK = "- Quiet member: at the desk, also a member whose number no longer works."
+LATER_WISH = "The page also keeps a number that starts with a plus."
+TWO_WISHES = "1. The page also keeps a number that starts with a plus.\n2. It shows the number with its spaces."
 QUESTION = "Must a member have a phone number to save the page?"
 ANSWER = "No."
 JOURNEY = (
@@ -51,12 +54,15 @@ JOURNEY = (
 
 SOURCES = {
     "MSG-1": "\n\n".join([FIRST_PARAGRAPH, SECOND_PARAGRAPH, THIRD_PARAGRAPH]),
+    "MSG-2": LATER_WISH,
+    "MSG-3": TWO_WISHES,
     "ASKED-1": QUESTION,
     "ANSWER-1": ANSWER,
     "PLAN-members": "\n\n".join([PAGE_SECTION, IMPORT_SECTION, PHONE_DECISION, PACKAGES_RULE, PAGE_CHANGE]),
     "PLAN-money": f"{MONEY_RULE}\n\n{FRIENDLY_REFUSAL}",
     "PLAN-words": f"{SHOWS_THE_VALUE}\n\n- Volunteer: somebody who stands at the counter.\n{VALUE_MEANS} {NO_VALUE}\n- Offer: a tool kept for the first in line.\n{QUIET_AT_THE_DESK}",
     "PLAN-setup": "PU-0 - The basic checks\n\nThe full run passes in a fresh copy, and each planted fault is refused.",
+    "PLAN-refusal": f"Amendment to PU-2, made on the third day\n\n{REFUSAL_CHANGED}",
     "CARDS": CARD,
 }
 
@@ -93,9 +99,29 @@ NOT_ASKED: Record = {"decision_id": "CARD-4", "card_version": 1, "cited_plan_uni
 
 NEXT_YEAR = "a wish for next year, kept in the plan's list of later wishes"
 
-NO_FEATURE_FOLDER: Record = {"kind": "not_applicable", "decision_ref": "DEC-layout"}
 HEAVIER_TESTS = ["HT-1"]
-BUILD_RULES: Record = {"feature_folder": NO_FEATURE_FOLDER, "feature_map_entry_ref": "MAP-phone", "heavier_testing_refs": HEAVIER_TESTS}
+PROVEN_DRIVER: Record = {"kind": "proven", "command": "npm run driver", "proof_ref": "PROOF-1"}
+MAKES_THE_DRIVER: Record = {"kind": "driver_unit", "command": "npm run driver", "proof_item_refs": ["AI-0"]}
+COMMENT_RULE: Record = {"mode": "default", "decision_ref": "PWIZ-121"}
+
+
+def place_without_a_layout(*paths: str) -> Record:
+    return {"kind": "not_applicable", "decision_ref": "DEC-layout", "paths": list(paths)}
+
+
+def build_rules(*paths: str) -> Record:
+    return {
+        "feature_ref": "FEAT-phone",
+        "feature_folder": place_without_a_layout(*paths),
+        "feature_map_entry_ref": "MAP-phone",
+        "driver": PROVEN_DRIVER,
+        "comment_rule": COMMENT_RULE,
+        "document_refs": [],
+        "silencing_switch_refs": [],
+        "heavier_testing_refs": HEAVIER_TESTS,
+    }
+
+
 
 EXAMPLE_PACK: Record = {
     "sources": SOURCES,
@@ -125,7 +151,7 @@ EXAMPLE_PACK: Record = {
             "requirement_refs": ["REQ-1"],
             "acceptance_item_refs": ["AI-1", "AI-2"],
             "must_call": [],
-            "build_rules": BUILD_RULES,
+            "build_rules": build_rules("src/member-page.ts", "src/member-store.ts"),
         },
         {
             "plan_unit_id": "PU-2",
@@ -136,7 +162,7 @@ EXAMPLE_PACK: Record = {
                 {"name": "readRows", "file": "src/rows.ts", "made_by_plan_unit_id": None},
                 {"name": "saveMember", "file": "src/member-store.ts", "made_by_plan_unit_id": "PU-1"},
             ],
-            "build_rules": BUILD_RULES,
+            "build_rules": build_rules("src/import-page.ts"),
         },
     ],
     "acceptance_items": {
@@ -267,15 +293,15 @@ def example_request(
         },
         "status": "intake_pending",
         "capability_requirements": [],
-        "feature_folder": copy.deepcopy(NO_FEATURE_FOLDER),
+        "feature_folder": place_without_a_layout(*writes),
         "unit_stage_card": {
             "worknode_ref": request_id,
             "plan_snapshot_ref": "PACK-1",
             "feature_ref": "FEAT-phone",
             "feature_map_entry_ref": "MAP-phone",
             "document_rule_ref": "PWIZ-121",
-            "driver": {"kind": "proven", "command": "npm run driver", "proof_ref": "PROOF-1"},
-            "comment_rule": {"mode": "default", "decision_ref": "PWIZ-121"},
+            "driver": copy.deepcopy(PROVEN_DRIVER),
+            "comment_rule": copy.deepcopy(COMMENT_RULE),
             "document_refs": [],
             "silencing_switch_refs": [],
             "heavier_testing_refs": list(HEAVIER_TESTS),
@@ -349,6 +375,7 @@ def example_requests() -> list[Record]:
         ],
         "must_call": [],
         "agreements": [copy.deepcopy(PHONE_SHAPE), copy.deepcopy(SAVED_ELEMENT)],
+        "new_files": [],
         "own_tests": [{"path": "tests/member-page.test.ts", "filled": {"by": "program", "from": "test_repository_discovery"}}],
         "check_looks_for": [
             {"acceptance_item_ref": "AI-1", "looks_for": ["/me", "phone_number", "Save", "Saved", "#saved", "member find --phone"]},
@@ -419,6 +446,7 @@ def example_requests() -> list[Record]:
             },
         ],
         "agreements": [copy.deepcopy(PHONE_SHAPE)],
+        "new_files": [],
         "own_tests": [{"path": "tests/import-page.test.ts", "filled": {"by": "program", "from": "test_repository_discovery"}}],
         "check_looks_for": [
             {"acceptance_item_ref": "AI-3", "looks_for": ["/import", "Import", "3 members added"]},
@@ -446,7 +474,67 @@ ANSWER_FIRST = "The page says Saved only after the store has answered."
 
 PlanChange = tuple[tuple[Any, ...], Any]
 
+BY_THE_PROGRAM: Record = {"by": "program", "from": "PLAN-members"}
+
+NO_ORDER: list[Change] = [(1, ("ordering", "depends_on"), []), (1, ("ordering", "required_before_start"), [])]
+
 BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
+    (
+        "wish_given_to_a_request_that_does_not_carry_it",
+        [
+            (1, ("passages", 0, "sentences", 1), {"sentence_id": "S4", "built_by_request_ids": ["WR-1"]}),
+            (0, ("passages", 0, "sentences", 2), {"sentence_id": "S4", "built_here": ["AI-1"]}),
+        ],
+        {"WR-1": ["account_without_its_sentence: S4"], "workgraph": ["sentence_built_nowhere: S4"]},
+    ),
+    (
+        "wish_built_here_listed_as_not_built",
+        [(0, ("not_built_here", 2), {"what_ref": "S2", "built_by_request_id": None, "because": "It can wait."})],
+        {"WR-1": ["wrongly_not_built_here: S2"]},
+    ),
+    (
+        "item_held_here_listed_as_not_built",
+        [(0, ("not_built_here", 2), {"what_ref": "AI-2", "built_by_request_id": None, "because": "It can wait."})],
+        {"WR-1": ["wrongly_not_built_here: AI-2"]},
+    ),
+    (
+        "exclusion_with_another_reason",
+        [(0, ("not_built_here", 0, "because"), "The owner changed their mind.")],
+        {"WR-1": ["exclusion_differs_from_plan: S5"]},
+    ),
+    (
+        "journey_said_to_be_held_by_no_request",
+        [(0, ("not_built_here", 1), {**JOURNEY_ELSEWHERE, "built_by_request_id": None})],
+        {"WR-1": ["item_not_where_said: J-1 in no request"]},
+    ),
+    (
+        "check_of_an_item_another_request_holds",
+        [(1, ("check_looks_for", 2), {"acceptance_item_ref": "AI-1", "looks_for": ["Saved"]})],
+        {"WR-2": ["check_of_an_item_not_held: AI-1"]},
+    ),
+    ("plan_unit_nobody_planned", [(0, ("source_plan_unit_ids",), ["PU-1", "PU-9"])], {"WR-1": ["plan_unit_unknown: PU-9"]}),
+    ("words_of_the_user_labelled_as_plan_text", [(0, ("passages", 0, "kind"), "plan_unit_section")], {"WR-1": ["passage_of_another_kind: P1"]}),
+    ("one_passage_twice", [(0, ("passages", 5), {"passage_id": "P3", "kind": "question", "place": place_of("ASKED-1", QUESTION)})], {"WR-1": ["stated_twice: passages P3"]}),
+    ("decision_under_a_name_the_plan_does_not_have", [(0, ("decisions", 0, "decision_ref"), "DEC-9")], {"WR-1": ["decision_of_another_request: DEC-9"]}),
+    (
+        "sentence_built_by_an_empty_list",
+        [(0, ("passages", 0, "sentences", 0, "built_here"), [])],
+        {"WR-1": ["sentence_without_account: S1"], "workgraph": ["sentence_built_nowhere: S1"]},
+    ),
+    ("waits_for_a_request_nobody_wrote", [(1, ("ordering", "depends_on"), ["WR-1", "WR-9"])], {"workgraph": ["waits_for_no_request: WR-9 in WR-2"]}),
+    (
+        "two_requests_that_wait_for_each_other",
+        [(0, ("ordering", "depends_on"), ["WR-2"])],
+        {"workgraph": ["waits_for_itself: WR-1", "waits_for_itself: WR-2"]},
+    ),
+    ("meaning_of_the_writer_not_marked", [(0, ("input_meanings", 1, "filled"), BY_THE_PROGRAM)], {"WR-1": ["answer_not_marked: command member find / --phone"]}),
+    ("description_of_a_called_function_not_marked", [(1, ("must_call", 0, "filled"), BY_THE_PROGRAM)], {"WR-2": ["answer_not_marked: readRows"]}),
+    ("done_condition_not_marked", [(0, ("done_when", 0, "filled"), BY_THE_PROGRAM)], {"WR-1": ["answer_not_marked: DW-1"]}),
+    (
+        "agreement_of_the_writer_not_marked",
+        [(0, ("agreements", 0, "filled"), BY_THE_PROGRAM), (1, ("agreements", 0, "filled"), BY_THE_PROGRAM)],
+        {"WR-1": ["answer_not_marked: AG-1"], "WR-2": ["answer_not_marked: AG-1"]},
+    ),
     ("carried_text_changed", [(0, ("passages", 0, "place", "text_sha256"), sha256_text("retold"))], {"WR-1": ["changed_text: MSG-1"]}),
     (
         "plan_unit_section_left_out",
@@ -460,7 +548,11 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         "section_cut_to_the_obligation",
         [(0, ("passages", 1, "place"), place_of("PLAN-members", 'After a save the page says "Saved".'))],
         {
-            "WR-1": ["text_not_carried: PU-1", "hole_looked_for_not_in_packet: phone_number"],
+            "WR-1": [
+                "text_not_carried: PU-1",
+                *(f"account_without_its_sentence: PU-1.{number}" for number in (1, 2, 4, 5)),
+                "hole_looked_for_not_in_packet: phone_number",
+            ],
             "workgraph": ["name_in_no_packet: phone_number"],
         },
     ),
@@ -483,8 +575,12 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     (
         "item_dropped",
         [(0, ("source_acceptance_unit_ids",), ["AI-1"]), (0, ("acceptance_criteria", 1), None)],
-        {"WR-1": ["account_names_nothing: S2", "account_names_nothing: S6", "item_not_named: AI-2"], "workgraph": ["item_held_0_times: AI-2"]},
+        {
+            "WR-1": ["account_names_nothing: S2", "account_names_nothing: S6", "item_not_named: AI-2", "check_of_an_item_not_held: AI-2"],
+            "workgraph": ["item_held_0_times: AI-2"],
+        },
     ),
+    ("file_outside_the_place_of_its_unit", [(0, ("write_set_candidates", 3), "src/session.ts")], {"WR-1": ["file_outside_its_place: src/session.ts"]}),
     ("folder_named_as_file", [(1, ("write_set_candidates",), ["src", "tests/import-page.test.ts"])], {"WR-2": ["folder_instead_of_file: src"]}),
     (
         "item_held_twice",
@@ -595,8 +691,15 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
             (0, ("passages", 0, "sentences", 1), {"sentence_id": "S2", "built_here": ["AI-1"]}),
             (0, ("passages", 3, "sentences", 0), {"sentence_id": "S6", "built_here": ["AI-1"]}),
             (0, ("not_built_here", 2), {"what_ref": "AI-2", "built_by_request_id": "WR-2", "because": "It belongs to the import."}),
+            (0, ("check_looks_for", 1), None),
         ],
         {"WR-1": ["item_not_where_said: AI-2 in WR-2"], "workgraph": ["item_held_0_times: AI-2"]},
+    ),
+    ("place_wider_than_the_plan_gives", [(0, ("feature_folder", "paths", 2), "src/")], {"WR-1": ["place_the_plan_does_not_give: src/"]}),
+    (
+        "comment_rule_turned_off_without_the_plan",
+        [(1, ("unit_stage_card", "comment_rule"), {"mode": "off", "decision_ref": "PWIZ-121"})],
+        {"WR-2": ["build_rule_not_carried: comment_rule of PU-2"]},
     ),
     ("heavier_test_left_out", [(1, ("unit_stage_card", "heavier_testing_refs"), [])], {"WR-2": ["build_rule_not_carried: heavier_testing_refs of PU-2"]}),
     (
@@ -605,7 +708,11 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         {"WR-1": ["build_rule_not_carried: feature_folder of PU-1"]},
     ),
     ("card_with_a_second_id", [(0, ("unit_stage_card", "worknode_ref"), "WN-7")], {"WR-1": ["stated_twice: request_id and WN-7"]}),
-    ("no_file_for_own_tests", [(0, ("own_tests",), [])], {"WR-1": ["hole_no_file_for_own_tests"]}),
+    (
+        "no_file_for_own_tests",
+        [(0, ("own_tests",), []), (0, ("write_set_candidates",), ["src/member-page.ts", "src/member-store.ts"])],
+        {"WR-1": ["hole_no_file_for_own_tests"]},
+    ),
     (
         "own_test_not_among_the_files",
         [(0, ("write_set_candidates",), ["src/member-page.ts", "src/member-store.ts"])],
@@ -625,7 +732,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     ),
     (
         "called_function_not_made_yet",
-        [(1, ("ordering", "depends_on"), [])],
+        NO_ORDER,
         {
             "WR-2": ["file_to_read_not_found: src/member-store.ts", "must_call_not_found: saveMember"],
             "workgraph": ["journey_not_held_by_the_last: J-1 in WR-2"],
@@ -670,12 +777,12 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     (
         "same_file_side_by_side",
         [
-            (1, ("ordering", "depends_on"), []),
+            *NO_ORDER,
             (1, ("must_call", 1, "made_by_request_id"), "WR-1"),
             (1, ("write_set_candidates",), ["src/import-page.ts", "src/member-store.ts", "tests/import-page.test.ts"]),
         ],
         {
-            "WR-2": ["file_to_read_not_found: src/member-store.ts", "must_call_not_found: saveMember"],
+            "WR-2": ["file_outside_its_place: src/member-store.ts", "file_to_read_not_found: src/member-store.ts", "must_call_not_found: saveMember"],
             "workgraph": ["journey_not_held_by_the_last: J-1 in WR-2", "file_changed_side_by_side: src/member-store.ts"],
         },
     ),
@@ -741,6 +848,14 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
 SHARED_ELEMENT: Record = {**SAVED_ELEMENT, "used_by_request_ids": ["WR-2"]}
 
 SOUND_COPIES: list[tuple[str, list[Change]]] = [
+    (
+        "item_of_another_unit_named_with_its_request",
+        [(1, ("not_built_here", 1), {"what_ref": "AI-1", "built_by_request_id": "WR-1", "because": "The page is made there."})],
+    ),
+    (
+        "name_the_plan_states_filled_by_the_program",
+        [(0, ("agreements", 2), {**SAVED_ELEMENT, "agreement_id": "AG-3", "value": "phone_number", "filled": BY_THE_PROGRAM})],
+    ),
     ("shared_name_shown_by_a_check", [(0, ("agreements", 1), SHARED_ELEMENT), (1, ("agreements", 1), SHARED_ELEMENT)]),
     (
         "sentence_listed_as_context_with_its_reason",
@@ -771,6 +886,8 @@ CONTRACT_ACCOUNTS: list[Change] = [
     (0, ("decisions", 0, "sentences"), [{"sentence_id": "PU-3.1", "built_here": ["AI-1"]}]),
     (1, ("decisions", 0, "sentences"), [{"sentence_id": "PU-3.1", "built_by_request_ids": ["WR-1"]}]),
 ]
+
+UNDER_THE_NAME_OF_THE_CONTRACT: list[Change] = [(index, ("decisions", 0, "decision_ref"), "PU-3") for index in (0, 1)]
 
 MONEY_UNIT: list[PlanChange] = [
     (
@@ -836,15 +953,297 @@ SECOND_DEFINITION: Record = {"term": "quiet member", "place": place_of("PLAN-wor
 CONTRACT_IN_PLACE_OF_THE_DECISION: PlanChange = (("decisions", 0), None)
 SEARCH_BELONGS_TO_THE_CONTRACT: PlanChange = (("inputs", 1, "plan_unit_id"), "PU-3")
 
+WISH_OF_THE_SECOND_DAY: list[PlanChange] = [
+    (("amendments", "S1"), [place_of("MSG-2", LATER_WISH)]),
+    *listed([sentence("S7", LATER_WISH, "MSG-2", requirement_refs=["REQ-1"])]),
+]
+
+
+def second_day(**account: Any) -> Change:
+    said = {"passage_id": "P6", "kind": "amendment", "place": place_of("MSG-2", LATER_WISH), "sentences": [{"sentence_id": "S7", **account}]}
+    return 0, ("passages", 5), said
+
+
+WISH_WITH_TWO_REQUIREMENTS: PlanChange = (("sentences", 3, "requirement_refs"), ["REQ-1", "REQ-2"])
+
+
+def place_given(unit: int, *paths: str) -> PlanChange:
+    return ("plan_units", unit, "build_rules", "feature_folder", "paths"), list(paths)
+
+
+def place_carried(index: int, *paths: str) -> Change:
+    return index, ("feature_folder", "paths"), list(paths)
+
+
+def new_files(index: int, folder: str, *paths: str) -> Change:
+    why = "The plan gives the folder and names no file in it."
+    return index, ("new_files", 0), {"folder": folder, "paths": list(paths), "filled": {"by": "writer", "why": why}}
+
+
+def import_wish_on_the_page(**account: Any) -> Change:
+    said = [{"sentence_id": "S3", "defines": "quiet member"}, {"sentence_id": "S4", **account}]
+    return 0, ("passages", 5), {"passage_id": "P6", "kind": "user_words", "place": place_of("MSG-1", SECOND_PARAGRAPH), "sentences": said}
+
+
+def numbered_wishes(*texts: str) -> list[PlanChange]:
+    return listed([sentence(f"S{number}", text, "MSG-3", requirement_refs=["REQ-1"]) for number, text in enumerate(texts, start=8)])
+
+
+FIRST_WISH, SECOND_WISH = (line[3:] for line in TWO_WISHES.split("\n"))
+WISHES_BUILT: Change = (
+    0,
+    ("passages", 5),
+    {
+        "passage_id": "P6",
+        "kind": "user_words",
+        "place": place_of("MSG-3", TWO_WISHES),
+        "sentences": [{"sentence_id": "S8", "built_here": ["AI-1"]}, {"sentence_id": "S9", "built_here": ["AI-1"]}],
+    },
+)
+NO_LAYOUT: PlanChange = (("has_test_layout",), False)
+CHOSEN_BY_THE_WRITER: Record = {"by": "writer", "why": "The project has no tests yet."}
+
+NOTHING_OF_THE_PAGE_NEEDED: PlanChange = (("plan_units", 1, "must_call", 1), None)
+DESK_BUILT_BESIDE_THE_PAGE: list[Change] = [
+    (1, ("must_call", 1), None),
+    (1, ("read_set",), ["src/rows.ts"]),
+    (0, ("agreements", 0), None),
+    (1, ("agreements", 0), None),
+    (0, ("done_when", 0), None),
+]
+FINISHES_AFTER_THE_PAGE: list[Change] = [(1, ("ordering", "dependency_type"), "parallel_ok"), (1, ("ordering", "required_before_start"), []), (1, ("ordering", "required_before_completion"), ["WR-1"])]
+
+PAGE_TEXTS: Record = {
+    "agreement_id": "AG-1",
+    "kind": "name",
+    "value": "src/texts.ts keeps the words of each page under its address",
+    "owner_request_id": "WR-1",
+    "used_by_request_ids": ["WR-2"],
+    "keeps_acceptance_item_ref": "AI-1",
+    "filled": {"by": "writer", "why": "Both parts write into the file, and the plan does not say how."},
+}
+ONE_FILE_FOR_BOTH: list[PlanChange] = [
+    NOTHING_OF_THE_PAGE_NEEDED,
+    place_given(0, "src/member-page.ts", "src/member-store.ts", "src/texts.ts"),
+    place_given(1, "src/import-page.ts", "src/texts.ts"),
+]
+BOTH_WRITE_THE_FILE: list[Change] = [
+    (1, ("must_call", 1), None),
+    (1, ("read_set",), ["src/rows.ts"]),
+    place_carried(0, "src/member-page.ts", "src/member-store.ts", "src/texts.ts"),
+    place_carried(1, "src/import-page.ts", "src/texts.ts"),
+    (0, ("write_set_candidates", 3), "src/texts.ts"),
+    (1, ("write_set_candidates", 2), "src/texts.ts"),
+    (0, ("agreements", 0), PAGE_TEXTS),
+    (1, ("agreements", 0), PAGE_TEXTS),
+]
+
+
+def written_side_by_side(dependency_type: str) -> list[Change]:
+    return [*BOTH_WRITE_THE_FILE, *FINISHES_AFTER_THE_PAGE, (1, ("ordering", "dependency_type"), dependency_type)]
+
+
+IMPORT_FOLDER: list[PlanChange] = [place_given(1, "src/import/")]
+IMPORT_IN_ITS_FOLDER: list[Change] = [place_carried(1, "src/import/"), (1, ("write_set_candidates", 0), "src/import/page.ts")]
+IMPORT_FEATURE: Record = {"kind": "feature", "path": "src/import", "wall_refs": []}
+
+ANSWER_BINDS_EVERYBODY: list[PlanChange] = [(("decisions", 2), {"decision_ref": "DEC-5", "place": place_of("ANSWER-1", ANSWER), "names": []})]
+ANSWER_AS_A_DECISION: list[Change] = [
+    (0, ("decisions", 2), {"decision_ref": "DEC-5", "place": place_of("ANSWER-1", ANSWER)}),
+    (
+        1,
+        ("decisions", 2),
+        {"decision_ref": "DEC-5", "place": place_of("ANSWER-1", ANSWER), "sentences": [{"sentence_id": "S6", "built_by_request_ids": ["WR-1"]}]},
+    ),
+]
+QUESTION_BESIDE_IT: Change = (1, ("passages", 2), {"passage_id": "P3", "kind": "question", "place": place_of("ASKED-1", QUESTION)})
+
+NEW_WORDS_FOR_THE_REFUSAL = place_of("PLAN-refusal", REFUSAL_CHANGED)
+REFUSAL_REPLACED: list[PlanChange] = [
+    (("amendments", "PU-2"), [place_of("PLAN-refusal", SOURCES["PLAN-refusal"])]),
+    *(
+        (("sentences", len(EXAMPLE_PACK["sentences"]) - len(CHANGE_SENTENCES) - back), {**IMPORT_SENTENCES[-back], "taken_back_by": NEW_WORDS_FOR_THE_REFUSAL})
+        for back in (2, 1)
+    ),
+    *listed(plan_sentences("PU-2-change", SOURCES["PLAN-refusal"], {}, "PLAN-refusal")),
+]
+
+
+def refusal_replaced(shown: list[str], *accounts: Record) -> list[Change]:
+    said = [{"sentence_id": "PU-2-change.1", "binds_nothing_because": TITLE}]
+    changed = {"passage_id": "P3", "kind": "amendment", "place": place_of("PLAN-refusal", SOURCES["PLAN-refusal"]), "sentences": said}
+    return [
+        (1, ("passages", 2), changed),
+        (1, ("done_when", 0, "shows_sentence_ids"), shown),
+        *((1, ("passages", 1, "sentences", 3 + index), account) for index, account in enumerate(accounts)),
+    ]
+
+
+TAKEN_BACK = [{"sentence_id": name, "taken_back_by": NEW_WORDS_FOR_THE_REFUSAL} for name in ("PU-2.4", "PU-2.5")]
+
+WISH_REPLACED: list[PlanChange] = [
+    *WISH_OF_THE_SECOND_DAY,
+    (("sentences", 0), {"sentence_id": "S1", "place": EXAMPLE_PACK["sentences"][0]["place"], "taken_back_by": place_of("MSG-2", LATER_WISH)}),
+]
+
+DRIVER_MADE_BEFORE: Record = {"kind": "prerequisite", "command": "npm run driver", "driver_plan_unit_id": "PU-0"}
+
 CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[str]]]] = [
-    ("plan_unit_is_silent_on_calls", [(("plan_units", 0, "must_call"), None)], [], {"workgraph": ["plan_unit_without_must_call: PU-1"]}),
+    (
+        "file_in_the_folder_the_plan_gives_the_unit",
+        [place_given(0, "src/")],
+        [place_carried(0, "src/"), (0, ("write_set_candidates", 3), "src/session.ts"), new_files(0, "src/", "src/member-page.ts")],
+        {},
+    ),
+    ("plan_unit_without_build_rules", [(("plan_units", 0, "build_rules"), None)], [], {"workgraph": ["pack_does_not_say: build_rules of plan_units/PU-1"]}),
+    ("pack_silent_on_questions", [(("questions",), None)], [], {"workgraph": ["pack_does_not_say: questions"]}),
+    ("pack_silent_on_journeys", [(("journeys",), None)], [], {"workgraph": ["pack_does_not_say: journeys"]}),
+    (
+        "place_given_as_a_pattern",
+        [place_given(0, "src/**")],
+        [],
+        {
+            "workgraph": [
+                "pack_differs_from_its_form: plan_units/PU-1/build_rules/feature_folder: "
+                "{'kind': 'not_applicable', 'decision_ref': 'DEC-layout', 'paths': ['src/**']} is not valid under any"
+            ]
+        },
+    ),
+    ("one_file_written_side_by_side", ONE_FILE_FOR_BOTH, written_side_by_side("parallel_ok"), {"workgraph": ["file_changed_side_by_side: src/texts.ts"]}),
+    ("one_file_written_after_a_soft_reference", ONE_FILE_FOR_BOTH, written_side_by_side("soft"), {"workgraph": ["file_changed_side_by_side: src/texts.ts"]}),
+    ("one_file_written_before_the_other_is_done", ONE_FILE_FOR_BOTH, written_side_by_side("blocks_completion"), {"workgraph": ["file_changed_side_by_side: src/texts.ts"]}),
+    ("one_file_written_one_after_the_other", ONE_FILE_FOR_BOTH, BOTH_WRITE_THE_FILE, {}),
+    (
+        "file_changed_later_without_the_item_that_must_hold",
+        ONE_FILE_FOR_BOTH,
+        [*BOTH_WRITE_THE_FILE, *((index, ("agreements", 0, "keeps_acceptance_item_ref"), None) for index in (0, 1))],
+        {"WR-1": ["hole_changed_later_without_its_item: WR-2"], "WR-2": ["hole_changed_later_without_its_item: WR-1"]},
+    ),
+    ("journey_over_two_parts_built_side_by_side", [NOTHING_OF_THE_PAGE_NEEDED], [*DESK_BUILT_BESIDE_THE_PAGE, *FINISHES_AFTER_THE_PAGE], {}),
+    (
+        "journey_over_two_parts_without_any_order",
+        [NOTHING_OF_THE_PAGE_NEEDED],
+        [*DESK_BUILT_BESIDE_THE_PAGE, *NO_ORDER],
+        {"workgraph": ["journey_not_held_by_the_last: J-1 in WR-2"]},
+    ),
+    (
+        "feature_in_two_requests_without_a_journey",
+        [(("journeys",), {})],
+        [],
+        {"workgraph": ["feature_without_a_journey: FEAT-phone in WR-1, WR-2"]},
+    ),
+    ("answer_carried_as_a_decision_without_its_question", ANSWER_BINDS_EVERYBODY, ANSWER_AS_A_DECISION, {"WR-2": ["text_not_carried: question of ANSWER-1"]}),
+    ("answer_carried_as_a_decision_with_its_question", ANSWER_BINDS_EVERYBODY, [*ANSWER_AS_A_DECISION, QUESTION_BESIDE_IT], {}),
+    (
+        "folder_without_the_files_made_in_it",
+        IMPORT_FOLDER,
+        IMPORT_IN_ITS_FOLDER,
+        {"WR-2": ["hole_folder_without_its_new_files: src/import/", "answer_not_marked: src/import/page.ts"]},
+    ),
+    ("folder_with_the_files_made_in_it", IMPORT_FOLDER, [*IMPORT_IN_ITS_FOLDER, new_files(1, "src/import/", "src/import/page.ts")], {}),
+    (
+        "new_file_nobody_may_write",
+        IMPORT_FOLDER,
+        [*IMPORT_IN_ITS_FOLDER, new_files(1, "src/import/", "src/import/page.ts", "src/import/texts.ts")],
+        {"WR-2": ["new_file_outside_files: src/import/texts.ts"]},
+    ),
+    (
+        "folder_named_as_file_in_a_new_product",
+        IMPORT_FOLDER,
+        [place_carried(1, "src/import/"), (1, ("write_set_candidates", 0), "src/import"), new_files(1, "src/import/")],
+        {"WR-2": ["folder_instead_of_file: src/import"]},
+    ),
+    (
+        "file_outside_the_feature_folder",
+        [(("plan_units", 1, "build_rules", "feature_folder"), IMPORT_FEATURE)],
+        [(1, ("feature_folder",), IMPORT_FEATURE), new_files(1, "src/import/")],
+        {"WR-2": ["file_outside_its_place: src/import-page.ts"]},
+    ),
+    (
+        "file_inside_the_feature_folder",
+        [(("plan_units", 1, "build_rules", "feature_folder"), IMPORT_FEATURE)],
+        [(1, ("feature_folder",), IMPORT_FEATURE), IMPORT_IN_ITS_FOLDER[1], new_files(1, "src/import/", "src/import/page.ts")],
+        {},
+    ),
+    (
+        "words_of_a_unit_taken_back_and_still_built",
+        REFUSAL_REPLACED,
+        refusal_replaced(["PU-2-change.2", "PU-2.4", "PU-2.5"]),
+        {
+            "WR-2": [
+                "sentence_without_account: PU-2.4",
+                "sentence_without_account: PU-2.5",
+                "answer_without_hole: DW-1 for PU-2.4",
+                "answer_without_hole: DW-1 for PU-2.5",
+            ]
+        },
+    ),
+    ("words_of_a_unit_taken_back_and_marked", REFUSAL_REPLACED, refusal_replaced(["PU-2-change.2"], *TAKEN_BACK), {}),
+    (
+        "wish_taken_back_and_still_built",
+        WISH_REPLACED,
+        [second_day(built_here=["AI-1"])],
+        {"WR-1": ["account_differs_from_plan: S1"]},
+    ),
+    (
+        "wish_taken_back_and_marked",
+        WISH_REPLACED,
+        [second_day(built_here=["AI-1"]), (0, ("passages", 0, "sentences", 0), {"sentence_id": "S1", "taken_back_by": place_of("MSG-2", LATER_WISH)})],
+        {},
+    ),
+    (
+        "words_of_the_user_for_another_part",
+        [],
+        [import_wish_on_the_page(built_by_request_ids=["WR-2"])],
+        {"WR-1": ["passage_of_another_request: P6"]},
+    ),
+    ("later_wish_of_the_user_built_here", WISH_OF_THE_SECOND_DAY, [second_day(built_here=["AI-1"])], {}),
+    (
+        "later_wish_of_the_user_called_context",
+        WISH_OF_THE_SECOND_DAY,
+        [second_day(context_because="background")],
+        {"WR-1": ["account_differs_from_plan: S7"], "workgraph": ["sentence_built_nowhere: S7"]},
+    ),
+    (
+        "sentence_of_the_user_the_plan_never_listed",
+        [(("sentences", 1), None)],
+        [(0, ("passages", 0, "sentences", 1), None)],
+        {"workgraph": ["sentence_not_listed: MSG-1: A phone is optional, and an empty box removes the number."]},
+    ),
+    ("wishes_in_a_numbered_list", numbered_wishes(FIRST_WISH, SECOND_WISH), [WISHES_BUILT], {}),
+    (
+        "sentence_built_for_one_of_its_two_requirements",
+        [WISH_WITH_TWO_REQUIREMENTS],
+        [import_wish_on_the_page(built_by_request_ids=["WR-2"])],
+        {"workgraph": ["sentence_half_built: S4 for REQ-1"]},
+    ),
+    ("sentence_built_for_both_its_requirements", [WISH_WITH_TWO_REQUIREMENTS], [import_wish_on_the_page(built_here=["AI-1"])], {}),
+    (
+        "one_wish_of_a_numbered_list_never_listed",
+        numbered_wishes(FIRST_WISH),
+        [WISHES_BUILT, (0, ("passages", 5, "sentences", 1), None)],
+        {"workgraph": [f"sentence_not_listed: MSG-3: 2. {SECOND_WISH}"]},
+    ),
+    (
+        "file_for_own_tests_not_marked_as_chosen",
+        [NO_LAYOUT],
+        [(1, ("own_tests", 0, "filled"), CHOSEN_BY_THE_WRITER)],
+        {"WR-1": ["answer_not_marked: tests/member-page.test.ts"]},
+    ),
+    (
+        "files_for_own_tests_chosen_by_the_writer",
+        [NO_LAYOUT],
+        [(0, ("own_tests", 0, "filled"), CHOSEN_BY_THE_WRITER), (1, ("own_tests", 0, "filled"), CHOSEN_BY_THE_WRITER)],
+        {},
+    ),
+    ("plan_unit_is_silent_on_calls", [(("plan_units", 0, "must_call"), None)], [], {"workgraph": ["pack_does_not_say: must_call of plan_units/PU-1"]}),
     (
         "plan_unit_names_no_requirement",
         [(("plan_units", 1, "requirement_refs"), [])],
         [],
         {
-            "WR-2": ["decision_of_another_request: DEC-1", "account_names_nothing: S4"],
-            "workgraph": ["plan_unit_without_requirement_refs: PU-2"],
+            "WR-2": ["passage_of_another_request: P1", "decision_of_another_request: DEC-1", "account_names_nothing: S4"],
+            "workgraph": ["plan_unit_without_requirement_refs: PU-2", "sentence_built_nowhere: S4"],
         },
     ),
     (
@@ -853,14 +1252,20 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         [],
         {"WR-1": ["item_not_named: AI-3"], "workgraph": ["item_in_2_plan_units: AI-3"]},
     ),
-    ("contract_without_items_carried", [CONTRACT_IN_PLACE_OF_THE_DECISION, *phone_contract()], CONTRACT_ACCOUNTS, {}),
+    ("contract_without_items_carried", [CONTRACT_IN_PLACE_OF_THE_DECISION, *phone_contract()], [*CONTRACT_ACCOUNTS, *UNDER_THE_NAME_OF_THE_CONTRACT], {}),
     ("decision_that_names_another_unit_only", [(("decisions", 0, "names"), ["REQ-2"])], [], {"WR-1": ["decision_of_another_request: DEC-1"]}),
     ("exclusion_that_names_another_unit", [(("exclusions", 0, "names"), ["REQ-2"])], [(0, ("not_built_here", 0), None)], {}),
-    ("exclusion_that_names_this_unit", [(("exclusions", 0, "names"), ["REQ-1"])], [(0, ("not_built_here", 0), None)], {"WR-1": ["exclusion_left_out: S5"]}),
+    ("exclusion_of_another_unit_listed_here", [(("exclusions", 0, "names"), ["REQ-2"])], [], {"WR-1": ["exclusion_of_another_request: S5"]}),
+    (
+        "exclusion_that_names_this_unit",
+        [(("exclusions", 0, "names"), ["REQ-1"])],
+        [(0, ("not_built_here", 0), None), (1, ("not_built_here", 0), None)],
+        {"WR-1": ["exclusion_left_out: S5"]},
+    ),
     (
         "contract_without_items_left_out",
         [CONTRACT_IN_PLACE_OF_THE_DECISION, *phone_contract()],
-        [*CONTRACT_ACCOUNTS, (1, ("decisions", 0), None)],
+        [*CONTRACT_ACCOUNTS, *UNDER_THE_NAME_OF_THE_CONTRACT, (1, ("decisions", 0), None)],
         {"WR-2": ["decision_not_carried: PU-3"]},
     ),
     ("contract_that_no_item_shows", phone_contract(requirement_refs=["REQ-9"]), CONTRACT_ACCOUNTS, {"workgraph": ["plan_unit_shown_by_no_item: PU-3"]}),
@@ -989,6 +1394,7 @@ SETUP_UNIT: list[PlanChange] = [
             "requirement_refs": ["PWIZ-134"],
             "acceptance_item_refs": ["AI-0"],
             "must_call": [],
+            "build_rules": build_rules("package.json"),
         },
     ),
     (("acceptance_items", "AI-0"), SETUP_ITEM),
@@ -1012,6 +1418,7 @@ def setup_request() -> Record:
         "input_meanings": [],
         "must_call": [],
         "agreements": [],
+        "new_files": [],
         "own_tests": [{"path": "tests/setup.test.ts", "filled": {"by": "program", "from": "test_repository_discovery"}}],
         "check_looks_for": [{"acceptance_item_ref": "AI-0", "looks_for": ["npm run setup", "npm run check"]}],
         "done_when": [],
@@ -1031,8 +1438,14 @@ def driver_from(request_id: str) -> Record:
 
 def rule_unit_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
     plan = changed_plan(SETUP_UNIT)
-    driver_plan = changed_plan([*SETUP_UNIT, (("plan_units", 2, "requirement_refs"), ["PWIZ-117"])])
-    makes_the_driver: Change = (2, ("unit_stage_card", "driver"), {"kind": "driver_unit", "command": "npm run driver", "proof_item_refs": ["AI-0"]})
+    drivers: list[PlanChange] = [
+        *SETUP_UNIT,
+        (("plan_units", 2, "requirement_refs"), ["PWIZ-117"]),
+        (("plan_units", 2, "build_rules", "driver"), MAKES_THE_DRIVER),
+        (("plan_units", 0, "build_rules", "driver"), DRIVER_MADE_BEFORE),
+    ]
+    driver_plan = changed_plan(drivers)
+    makes_the_driver: Change = (2, ("unit_stage_card", "driver"), MAKES_THE_DRIVER)
     page_uses_it: Change = (0, ("unit_stage_card", "driver"), driver_from("WR-0"))
     late = {"workgraph": ["starts_before_the_setup_unit: WR-1", "starts_before_the_setup_unit: WR-2"]}
 
@@ -1061,14 +1474,34 @@ def rule_unit_cases() -> list[tuple[str, Record, list[Record], dict[str, list[st
             built(makes_the_driver, page_uses_it),
             {"workgraph": ["starts_before_the_driver_unit: WR-1"]},
         ),
-        ("driver_unit_names_no_rule", plan, built(AFTER_THE_SETUP, makes_the_driver), {"workgraph": ["driver_unit_and_its_rule_differ: WR-0"]}),
+        (
+            "driver_unit_names_no_rule",
+            changed_plan([*SETUP_UNIT, (("plan_units", 2, "build_rules", "driver"), MAKES_THE_DRIVER)]),
+            built(AFTER_THE_SETUP, makes_the_driver),
+            {"workgraph": ["driver_unit_and_its_rule_differ: WR-0"]},
+        ),
+        (
+            "part_that_does_not_wait_for_the_planned_driver",
+            driver_plan,
+            built(AFTER_THE_SETUP, makes_the_driver),
+            {"WR-1": ["build_rule_not_carried: driver of PU-1"]},
+        ),
+        (
+            "journey_across_the_driver_unit",
+            changed_plan([*drivers, (("journeys", "J-1"), ["PU-0", "PU-1", "PU-2"])]),
+            [
+                *with_changes(built(AFTER_THE_SETUP, makes_the_driver, page_uses_it)[:2], []),
+                *with_changes([built(makes_the_driver)[2]], [(0, ("not_built_here", 1), JOURNEY_ELSEWHERE)]),
+            ],
+            {"workgraph": ["journey_crosses_the_driver_unit: J-1"]},
+        ),
     ]
 
 
 def split_page(first_reason: str | None, second_reason: str | None) -> list[Record]:
     page, desk = example_requests()
     empty_box = copy.deepcopy(page)
-    shared = {**SAVED_ELEMENT, "used_by_request_ids": ["WR-3"]}
+    shared = {**SAVED_ELEMENT, "used_by_request_ids": ["WR-3"], "keeps_acceptance_item_ref": "AI-1"}
     title: Record = {"sentence_id": "PU-1.1", "binds_nothing_because": TITLE}
 
     def elsewhere(names: list[str], request_id: str) -> list[Record]:
@@ -1131,9 +1564,37 @@ def split_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]
             "split_with_the_unit_cut_in_one_packet",
             EXAMPLE_PACK,
             cut,
-            {"WR-3": [f"paragraph_left_out: PU-1: {PAGE_SECTION.partition(chr(10) * 2)[2][:60]}"]},
+            {
+                "WR-3": [
+                    f"paragraph_left_out: PU-1: {PAGE_SECTION.partition(chr(10) * 2)[2][:60]}",
+                    *(f"account_without_its_sentence: PU-1.{number}" for number in (2, 3, 4, 5)),
+                ]
+            },
         ),
     ]
+
+
+def namesake_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
+    without_a_test_file, desk = with_changes(
+        example_requests(), [(0, ("own_tests",), []), (0, ("write_set_candidates",), ["src/member-page.ts", "src/member-store.ts"])]
+    )
+    without_its_question = with_changes(example_requests(), [(0, ("passages", 2), None)])[0]
+    split = "hole_split_without_reason: PU-1 in WR-1, WR-1 (again)"
+    unknown_to_each_other = "hole_sharing_without_agreement: WR-1 (again)"
+    found = {
+        "WR-1": ["hole_no_file_for_own_tests", unknown_to_each_other, split],
+        "WR-2": [unknown_to_each_other],
+        "WR-1 (again)": ["text_not_carried: question of ANSWER-1", split],
+        "workgraph": [
+            "request_id_twice: WR-1",
+            "journey_not_held_by_the_last: J-1 in WR-2",
+            "item_held_2_times: AI-1",
+            "item_held_2_times: AI-2",
+            "file_changed_side_by_side: src/member-page.ts",
+            "file_changed_side_by_side: src/member-store.ts",
+        ],
+    }
+    return [("two_requests_with_one_id_and_a_fault_in_each", EXAMPLE_PACK, [without_a_test_file, desk, without_its_question], found)]
 
 
 def example_failures() -> list[Record]:
@@ -1148,6 +1609,7 @@ def example_failures() -> list[Record]:
         for case_id, plan_changes, changes, expected in CHANGED_PLANS
     ]
     cases += [*rule_unit_cases(), *split_cases()]
+    cases += namesake_cases()
     for case_id, pack, requests, expected in cases:
         found = request_carry_check(pack, requests)
         if found != expected:
