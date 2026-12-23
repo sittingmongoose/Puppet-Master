@@ -50,12 +50,20 @@ ASK_FOR_CONTENT = ("minLength", "minItems", "pattern")
 NOT_IN_FORCE = "\0"
 
 BLANK_LINES = re.compile(r"\n(?:[ \t]*\n)+")
-BEFORE_THE_WORDS = re.compile(r"([ \t]*)((?:[-*]|\d+\.)[ \t]|\|)?")
+LIST_MARK = r"(?:[-*+][ \t]|•|\d+[.)]|[a-z]\)|\|)"
+SET_OFF = rf"(?:{LIST_MARK}|>|```)"
+BLOCK_OF_CODE = r"```[^`\n]*\n.*?```"
+BLOCK = re.compile(
+    rf"(?P<apart>(?:[ \t]*\n)*)(?P<words>(?P<indented>[ \t]*)(?P<set_off>{BLOCK_OF_CODE}|{SET_OFF})?"
+    rf"[^\n]*(?:\n(?![ \t]*(?:{SET_OFF}|\n))[^\n]*)*)(?:\n|\Z)",
+    re.DOTALL,
+)
+BEHIND_A_COLON = " \t*_\"'”)"
 QUOTED_NAME = re.compile(r"`([^`\n]+)`|\"([^\"\n]+)\"|“([^”\n]+)”")
-ENTRY_BREAK = re.compile(r"\n(?:[ \t]*\n)*(?=[ \t]*(?:[-*|]|\d+\.))")
+ENTRY_BREAK = re.compile(rf"\n(?:[ \t]*\n)*(?=[ \t]*{LIST_MARK})")
 TITLE_OF_AN_AMENDMENT = re.compile(r"^#*[ \t]*Amendment to (.+)\n[ \t]*\n", re.MULTILINE)
-LIST_MARK = re.compile(r"(?:^|\n)[ \t]*(?:[-*|#]+|\d+\.)[ \t]*\Z")
-SENTENCE_BREAK = re.compile(r"(?<=[.!?])[\"'”)]*[ \t\n]+(?=[^a-z\s])|\n(?=[ \t]*(?:[-*|#]|\d+\.))")
+MARK_BEFORE_THE_WORDS = re.compile(rf"(?:^|\n)[ \t]*{LIST_MARK}[ \t]*\Z")
+SENTENCE_BREAK = re.compile(rf"(?<=[.!?])[\"'”)]*[ \t\n]+(?=[^a-z\s])|\n(?=[ \t]*(?:{LIST_MARK}|#))")
 
 SETTLED_BY_THE_PLAN = ("defines", "binds_nothing_because", "taken_back_by")
 ACCOUNTS = ("built_here", "built_by_request_ids", *SETTLED_BY_THE_PLAN, "context_because")
@@ -123,24 +131,20 @@ def text_at(place: Record, sources: dict[str, str]) -> str:
     return sources.get(place["source_ref"], "")[place["start_offset"] : place["end_offset"]]
 
 
-def depth_of(text: str, start: int) -> tuple[int, bool]:
-    indented, mark = BEFORE_THE_WORDS.match(text, start).groups()
-    return len(indented), mark is not None
-
-
 @functools.lru_cache(maxsize=64)
 def paragraphs_of(text: str) -> tuple[tuple[int, int], ...]:
-    gaps = [found.span() for found in BLANK_LINES.finditer(text)]
-    starts, ends = [0, *(end for _, end in gaps)], [*(start for start, _ in gaps), len(text.rstrip())]
     paragraphs: list[tuple[int, int]] = []
     introduction = None
-    for start, end in zip(starts, ends):
-        depth = depth_of(text, start)
-        if introduction is not None and depth > introduction:
-            paragraphs[-1] = paragraphs[-1][0], end
+    for block in BLOCK.finditer(text.rstrip()):
+        depth = len(block["indented"]), block["set_off"] is not None
+        if introduction is not None and depth <= introduction:
+            introduction = None
+        if introduction is None and (block["apart"] or not paragraphs):
+            paragraphs.append(block.span("words"))
         else:
-            paragraphs.append((start, end))
-            introduction = depth if text.endswith(":", start, end) else None
+            paragraphs[-1] = paragraphs[-1][0], block.end("words")
+        if introduction is None and block["words"].rstrip(BEHIND_A_COLON).endswith(":"):
+            introduction = depth
     return tuple(paragraphs)
 
 
@@ -179,10 +183,14 @@ def numbered_sentences(prefix: str, place: Record, sources: dict[str, str]) -> l
     return [{"sentence_id": f"{prefix}.{number}", "place": part} for number, part in enumerate(parts, start=1)]
 
 
-def stands_in(text: str, name: str) -> bool:
+def as_a_word(name: str) -> str:
     before = r"(?<![\w$])" if re.match(r"[\w$]", name) else ""
     after = r"(?![\w$])" if re.search(r"[\w$]\Z", name) else ""
-    return re.search(before + re.escape(name) + after, text) is not None
+    return before + re.escape(name) + after
+
+
+def stands_in(text: str, name: str) -> bool:
+    return re.search(as_a_word(name), text) is not None
 
 
 def covers(outer: Record, inner: Record) -> bool:
@@ -256,11 +264,16 @@ def said_beside_the_sources(pack: Record) -> str:
     return on_one_line(NOT_IN_FORCE.join([*pack["acceptance_items"].values(), *reasons, *words_in(pack["inputs"]), *files]))
 
 
+def said_by_the_plan(names: list[str], pack: Record) -> set[str]:
+    beside = said_beside_the_sources(pack) if names else ""
+    return {name for name in names if stands_in_the_plan(name, pack) or stands_in(beside, on_one_line(name))}
+
+
 def only_in_a_card(names: list[str], pack: Record) -> list[str]:
     cards = on_one_line(NOT_IN_FORCE.join(text_at(record["place"], pack["sources"]) for record in pack["context_records"]))
     found = [name for name in names if stands_in(cards, on_one_line(name))]
-    beside = said_beside_the_sources(pack) if found else ""
-    return [name for name in found if not stands_in_the_plan(name, pack) and not stands_in(beside, on_one_line(name))]
+    known = said_by_the_plan(found, pack)
+    return [name for name in found if name not in known]
 
 
 def requirements_of(request: Record, pack: Record) -> set[str]:
@@ -962,9 +975,11 @@ def looked_for_in(request: Record) -> list[str]:
 
 
 def names_from_a_card(request: Record, pack: Record) -> list[str]:
-    said = [*words_beside_the_texts(request, pack), *reasons_of_the_writer(request)]
+    said = on_one_line(NOT_IN_FORCE.join([*words_beside_the_texts(request, pack), *reasons_of_the_writer(request)]))
     in_a_card = quoted_names([text_at(record["place"], pack["sources"]) for record in pack["context_records"]])
-    repeated = {name for name in in_a_card if any(stands_in(on_one_line(words), on_one_line(name)) for words in said)}
+    spelled = {name: re.findall(as_a_word(on_one_line(name)), said, re.IGNORECASE) for name in in_a_card}
+    known = said_by_the_plan([way for ways in spelled.values() for way in ways], pack)
+    repeated = {name for name, ways in spelled.items() if not known.issuperset(ways)}
     agreed = [entry["value"] for entry in request["carried"]["agreements"]]
     return only_in_a_card([*dict.fromkeys([*looked_for_in(request), *agreed, *sorted(repeated | quoted_names(words_in(request)))])], pack)
 
@@ -1024,7 +1039,7 @@ def unlisted_text(place: Record, pack: Record) -> list[str]:
     at = place["start_offset"]
     rest = []
     for start, end in listed:
-        rest.append(LIST_MARK.sub("", text[at:start]))
+        rest.append(MARK_BEFORE_THE_WORDS.sub("", text[at:start]))
         at = max(at, end)
     rest.append(text[at : place["end_offset"]])
     return [part.strip() for part in rest if re.search(r"\w", part)]
@@ -1156,6 +1171,21 @@ def decisions_for_other_units(pack: Record) -> list[str]:
     ]
 
 
+def build_rules_that_differ(pack: Record) -> list[str]:
+    first: dict[tuple[str, str, str], Any] = {}
+    findings = []
+    for unit in (unit for unit in pack["plan_units"] if "build_rules" in unit):
+        rules, folder = unit["build_rules"], unit["build_rules"]["feature_folder"]
+        in_common = {
+            ("project", "", "document_rule_ref"): rules["document_rule_ref"],
+            ("project", "", "comment_rule"): rules["comment_rule"],
+            ("feature", rules["feature_ref"], "feature_map_entry_ref"): rules["feature_map_entry_ref"],
+            ("feature", rules["feature_ref"], "feature_folder"): (folder["kind"], folder.get("path")),
+        }
+        findings += [f"build_rule_differs_in_one_{of[0]}: {of[2]} of {unit['plan_unit_id']}" for of, rule in in_common.items() if first.setdefault(of, rule) != rule]
+    return findings
+
+
 def names_not_in_the_pack(pack: Record) -> list[str]:
     planned = pack["plan_units"]
     units = {unit["plan_unit_id"] for unit in planned}
@@ -1192,7 +1222,7 @@ def pack_findings(pack: Record) -> list[str]:
     findings = [f"stated_twice: {name} in the plan" for name, times in Counter(names).items() if times > 1]
     changed = [place["source_ref"] for place in places_of_the_pack(pack) if sha256_text(text_at(place, pack["sources"])) != place["text_sha256"]]
     findings += [f"changed_text: {name}" for name in dict.fromkeys(changed)]
-    findings += [*names_not_in_the_pack(pack), *decisions_for_other_units(pack)]
+    findings += [*names_not_in_the_pack(pack), *decisions_for_other_units(pack), *build_rules_that_differ(pack)]
     findings += [f"amendment_of_an_unknown_text: {name}" for name in sorted(set(pack["amendments"]) - {name for name, _ in texts_with_a_name(pack)})]
     findings += [
         f"amendment_left_out: {name} in {title['source_ref']}"

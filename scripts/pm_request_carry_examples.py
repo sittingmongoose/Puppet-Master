@@ -45,7 +45,7 @@ QUIET_AT_THE_DESK = "- Quiet member: at the desk, also a member whose number no 
 LATER_WISH = "The page also keeps a number that starts with a plus."
 TWO_WISHES = "1. The page also keeps a number that starts with a plus.\n2. It shows the number with its spaces."
 LIST_IS_COMING = "Each of them writes down three things:"
-THREE_THINGS = ("the day of the change,", "who changed it,", "the name of the file.")
+THREE_THINGS = ("the day of the change", "who changed it", "the name of the file")
 SAID_BEHIND_THE_LIST = "The desk also prints its list."
 DEFINITION_CHANGED = "From now on a member whose number no longer works is a quiet member too."
 NO_PLUS_AFTER_ALL = "No number with a plus after all."
@@ -66,10 +66,15 @@ JANUARY_MEANS = "- January: the month in which the desk opens again."
 OLD_NUMBER = "- Old number: the one before the last save."
 OLD_NUMBER_OVER_TWO_LINES = "DEC-7. The import page shows the old\nnumber beside the new one."
 ENTRIES_BY_DAY = "DEC-8. The import page keeps its entries for a year."
+WORDS_ARE_COMING = "These words have a meaning of their own:"
 ENTRY = "- Entry: one line of the chosen file."
 PLUS = "- Plus: the sign before the number of a country."
 WITHOUT_ITS_PLUS = "DEC-9. The import page shows each number without its plus."
 KEY = "- Key: a small piece of metal for the door."
+LIST_OF_THE_DESK = (
+    "Amendment to PU-2, made on the fourth day\n\n"
+    "- the number of new members\n- the rows without a name\n## On paper\nThe same list stands on paper."
+)
 PLUS_NUMBER = "A plus number starts with a plus."
 NO_PLUS_NUMBER_AT_THE_DESK = "The desk never types one."
 QUESTION = "Must a member have a phone number to save the page?"
@@ -102,8 +107,9 @@ SOURCES = {
     "PLAN-last-words": VALUE_CHANGED_AGAIN,
     "PLAN-setup": "PU-0 - The basic checks\n\nThe full run passes in a fresh copy, and each planted fault is refused.",
     "PLAN-refusal": f"Amendment to PU-2, made on the third day\n\n{REFUSAL_CHANGED}",
+    "PLAN-desk-list": LIST_OF_THE_DESK,
     "PLAN-dates": f"{NEXT_YEAR_MEANS}\n{JANUARY_MEANS}",
-    "PLAN-day-two": f"{OLD_NUMBER_OVER_TWO_LINES}\n\n{ENTRIES_BY_DAY}\n\n{WITHOUT_ITS_PLUS}\n\n{ENTRY}\n\n{PLUS}\n\n{KEY}",
+    "PLAN-day-two": f"{OLD_NUMBER_OVER_TWO_LINES}\n\n{ENTRIES_BY_DAY}\n\n{WITHOUT_ITS_PLUS}\n\n{WORDS_ARE_COMING}\n\n{ENTRY}\n\n{PLUS}\n\n{KEY}",
     "CARDS": CARD,
     "MORE-CARDS": f"{VOLUNTEER_ON_THE_PAGE}\n\n{SECOND_NUMBER_ON_THE_PAGE}\n\n{FILES_IN_A_CARD}",
 }
@@ -170,7 +176,7 @@ def build_rules(plan_unit_id: str, *paths: str) -> Record:
 
 
 LATER_MESSAGES = ("MSG-2", "MSG-3", "MSG-4", "ANSWER-2", "MSG-5", "MSG-6", "MSG-7")
-ADDED_BY_AN_EXAMPLE = (*LATER_MESSAGES, "MSG-8", "PLAN-refusal", "PLAN-dates", "PLAN-day-two", "MORE-CARDS")
+ADDED_BY_AN_EXAMPLE = (*LATER_MESSAGES, "MSG-8", "PLAN-refusal", "PLAN-desk-list", "PLAN-dates", "PLAN-day-two", "MORE-CARDS")
 
 EXAMPLE_PACK: Record = {
     "plan_versions": ["PACK-1"],
@@ -735,7 +741,14 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     ),
     *(
         (f"kind_{what}", [(0, ("implementation_surfaces", 2), surface), (1, ("implementation_surfaces", 1), "table: members")], {"WR-1": [no_surface(2, surface)]})
-        for what, surface in (("without_a_blank", "table:members"), ("in_capital_letters", "Table: members"), ("with_two_blanks", "table:  members"))
+        for what, surface in (
+            ("without_a_blank", "table:members"),
+            ("in_capital_letters", "Table: members"),
+            ("with_two_blanks", "table:  members"),
+            ("before_a_name_in_quotation_marks", 'table: "members"'),
+            ("before_a_file_in_code_marks", "module: `src/session.ts`"),
+            ("before_a_file_with_the_other_slash", "module: src\\session.ts"),
+        )
     ),
     (
         "item_held_twice",
@@ -1286,6 +1299,17 @@ IMPORT_FOLDER: list[PlanChange] = [place_given(1, "src/import/")]
 IMPORT_PAGE_IN_THE_FOLDER: list[Change] = [(1, ("write_set_candidates", 0), "src/import/page.ts"), works_in(1, "src/import/page.ts")]
 IMPORT_IN_ITS_FOLDER: list[Change] = [place_carried(1, "src/import/"), *IMPORT_PAGE_IN_THE_FOLDER]
 IMPORT_FEATURE: Record = {"kind": "feature", "path": "src/import", "wall_refs": []}
+IMPORT_IN_A_FEATURE_FOLDER: PlanChange = (("plan_units", 1, "build_rules", "feature_folder"), IMPORT_FEATURE)
+IMPORT_IS_A_FEATURE: list[PlanChange] = [
+    IMPORT_IN_A_FEATURE_FOLDER,
+    (("plan_units", 1, "build_rules", "feature_ref"), "FEAT-import"),
+    (("plan_units", 1, "build_rules", "feature_map_entry_ref"), "MAP-import"),
+]
+IMPORT_CARRIED_AS_A_FEATURE: list[Change] = [
+    (1, ("feature_folder",), IMPORT_FEATURE),
+    (1, ("unit_stage_card", "feature_ref"), "FEAT-import"),
+    (1, ("unit_stage_card", "feature_map_entry_ref"), "MAP-import"),
+]
 
 
 def import_works_in(surface: str) -> list[Change]:
@@ -1634,6 +1658,17 @@ def plus_explained(index: int) -> Change:
     return index, ("terms", 1), {"term": "Plus", "place": place_of("PLAN-day-two", PLUS)}
 
 
+NUMBERED_BY_THE_PROGRAM = plan_sentences("PU-2-list", LIST_OF_THE_DESK, {2: ["AI-3"], 3: ["AI-3"], 4: ["AI-3"]}, "PLAN-desk-list")
+LIST_FOR_THE_DESK: list[PlanChange] = [(("amendments", "PU-2"), [place_of("PLAN-desk-list", LIST_OF_THE_DESK)]), *listed(NUMBERED_BY_THE_PROGRAM)]
+LIST_BUILT_AT_THE_DESK: Change = printed_later(
+    1,
+    2,
+    "amendment",
+    place_of("PLAN-desk-list", LIST_OF_THE_DESK),
+    {"sentence_id": "PU-2-list.1", "binds_nothing_because": TITLE},
+    *({"sentence_id": f"PU-2-list.{number}", "built_here": ["AI-3"]} for number in (2, 3, 4)),
+)
+
 DECISION_FOR_THE_DESK: list[Change] = [(1, ("decisions", 2), NO_PLUS_AT_THE_DESK), plus_explained(1), *excluded_too("DEC-9")[1]]
 REQUIREMENT_FOR_THE_DESK: list[Change] = [later_wish_built_at_the_desk("user_words"), plus_explained(1), *excluded_too("REQ-2")[1]]
 
@@ -1642,7 +1677,15 @@ CARD_MARKS_ITS_NAME: PlanChange = (("context_records", 1), CARD_SIX)
 SAYS_THE_NAME_OF_THE_CARD: dict[str, Change] = {
     "the_meaning_of_an_input": (0, ("input_meanings", 0, "repeated"), "the last Second number counts"),
     "the_reason_of_the_writer": (0, ("agreements", 1, "filled", "why"), "It leaves room for a Second number."),
+    "the_reason_of_the_writer_in_small_letters": (0, ("agreements", 1, "filled", "why"), "It leaves room for a second number."),
 }
+A_SECOND_NUMBER_SOME_DAY = "The page may get a second number one day."
+SAID_OF_THE_SECOND_NUMBER: Record = {"source_ref": "MSG-8", "start_offset": 0, "end_offset": len(A_SECOND_NUMBER_SOME_DAY), "text_sha256": sha256_text(A_SECOND_NUMBER_SOME_DAY)}
+SECOND_NUMBER_OF_THE_USER: list[PlanChange] = [
+    (("sources", "MSG-8"), A_SECOND_NUMBER_SOME_DAY),
+    user_source("MSG-8"),
+    *listed([{"sentence_id": "S9", "place": SAID_OF_THE_SECOND_NUMBER, "binds_nothing_because": "it is for a later year"}]),
+]
 MEANINGS_OF_THE_OTHER_PHONE = {"empty": "removes it", "missing": "changes nothing", "repeated": "the last one counts"}
 INPUT_FOR_THE_OTHER_PHONE: Record = {"way_in": "command member set", "input": "Other phone", **MEANINGS_OF_THE_OTHER_PHONE}
 ITEM_WITHOUT_THE_OTHER_PHONE = f'{EXAMPLE_PACK["acceptance_items"]["AI-2"]} No box is called "Other phone".'
@@ -1672,6 +1715,17 @@ CARD_SEVEN: Record = {**CARD_FIVE, "decision_id": "CARD-7", "place": place_of("M
 
 DRIVER_MADE_BEFORE: Record = {"kind": "prerequisite", "command": "npm run driver", "driver_plan_unit_id": "PU-0"}
 
+OUT_OF_REACH: Record = {"kind": "unreachable", "decision_ref": "DEC-77"}
+
+
+def rule_of_both(field: str, rule: Any) -> tuple[list[PlanChange], list[Change]]:
+    return [(("plan_units", index, "build_rules", field), rule) for index in (0, 1)], [(index, ("unit_stage_card", field), rule) for index in (0, 1)]
+
+
+def rule_of_the_desk(field: str, rule: Any) -> tuple[list[PlanChange], list[Change]]:
+    return [(("plan_units", 1, "build_rules", field), rule)], [(1, ("unit_stage_card", field), rule)]
+
+
 NAMES_NOBODY_HAS: list[tuple[PlanChange, list[Change], str]] = [
     ((("decisions", 0, "names"), ["PU-1", "PU-9", "REQ-2"]), [], "PU-9 in decisions/DEC-1"),
     ((("exclusions", 0, "names"), ["REQ-9"]), [(0, ("not_built_here", 0), None), (1, ("not_built_here", 0), None)], "REQ-9 in exclusions/S5"),
@@ -1700,10 +1754,7 @@ NAMES_NOBODY_HAS: list[tuple[PlanChange, list[Change], str]] = [
     ((("plan_units", 0, "build_rules", "driver"), DRIVER_MADE_BEFORE), [], "PU-0 in plan_units/PU-1"),
     ((("plan_units", 1, "build_rules", "driver"), MAKES_THE_DRIVER), [], "AI-0 in plan_units/PU-2"),
     ((("plan_units", 0, "build_rules", "feature_folder", "decision_ref"), "DEC-77"), [(0, ("feature_folder", "decision_ref"), "DEC-77")], "DEC-77 in plan_units/PU-1"),
-    *(
-        ((("plan_units", 0, "build_rules", field), rule), [(0, ("unit_stage_card", field), rule)], "DEC-77 in plan_units/PU-1")
-        for field, rule in (("comment_rule", {"mode": "off", "decision_ref": "DEC-77"}), ("driver", {"kind": "unreachable", "decision_ref": "DEC-77"}))
-    ),
+    ((("plan_units", 0, "build_rules", "driver"), OUT_OF_REACH), [(0, ("unit_stage_card", "driver"), OUT_OF_REACH)], "DEC-77 in plan_units/PU-1"),
 ]
 
 CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[str]]]] = [
@@ -1848,14 +1899,15 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ("surface_that_is_a_pattern", IMPORT_FOLDER, import_works_in("src/import/*.ts"), {"WR-2": [no_surface(0, "src/import/*.ts")]}),
     (
         "file_outside_the_feature_folder",
-        [(("plan_units", 1, "build_rules", "feature_folder"), IMPORT_FEATURE)],
-        [(1, ("feature_folder",), IMPORT_FEATURE), new_files(1, "src/import/")],
+        IMPORT_IS_A_FEATURE,
+        [*IMPORT_CARRIED_AS_A_FEATURE, new_files(1, "src/import/")],
         {"WR-2": ["file_outside_its_place: src/import-page.ts"]},
     ),
     (
         "wall_nobody_planned",
-        [(("plan_units", 1, "build_rules", "feature_folder"), IMPORT_FEATURE)],
+        IMPORT_IS_A_FEATURE,
         [
+            *IMPORT_CARRIED_AS_A_FEATURE,
             (1, ("feature_folder",), {**IMPORT_FEATURE, "wall_refs": ["WALL-9"]}),
             *IMPORT_PAGE_IN_THE_FOLDER,
             new_files(1, "src/import/", "src/import/page.ts"),
@@ -1864,8 +1916,8 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ),
     (
         "file_inside_the_feature_folder",
-        [(("plan_units", 1, "build_rules", "feature_folder"), IMPORT_FEATURE)],
-        [(1, ("feature_folder",), IMPORT_FEATURE), *IMPORT_PAGE_IN_THE_FOLDER, new_files(1, "src/import/", "src/import/page.ts")],
+        IMPORT_IS_A_FEATURE,
+        [*IMPORT_CARRIED_AS_A_FEATURE, *IMPORT_PAGE_IN_THE_FOLDER, new_files(1, "src/import/", "src/import/page.ts")],
         {},
     ),
     (
@@ -2410,6 +2462,13 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ),
     ("word_behind_an_excluded_decision_without_its_definition", DECISION_NOT_FOR_THE_PAGE, DECISION_FOR_THE_DESK, {"WR-1": ["term_without_definition: Plus"]}),
     ("word_behind_an_excluded_decision_with_its_definition", DECISION_NOT_FOR_THE_PAGE, [*DECISION_FOR_THE_DESK, plus_explained(0)], {}),
+    ("entries_and_a_heading_of_a_unit_numbered_one_by_one", LIST_FOR_THE_DESK, [LIST_BUILT_AT_THE_DESK], {}),
+    (
+        "word_with_the_whole_list_that_defines_it",
+        DECISION_NOT_FOR_THE_PAGE,
+        [*DECISION_FOR_THE_DESK, (0, ("terms", 1), {"term": "Plus", "place": place_of("PLAN-day-two", SOURCES["PLAN-day-two"].partition(f"{WITHOUT_ITS_PLUS}\n\n")[2])})],
+        {"WR-1": [f"term_defined_by_another_text: Plus: {part}" for part in (WORDS_ARE_COMING, ENTRY, KEY)]},
+    ),
     ("word_behind_an_excluded_requirement_without_its_definition", REQUIREMENT_NOT_FOR_THE_PAGE, REQUIREMENT_FOR_THE_DESK, {"WR-1": ["term_without_definition: Plus"]}),
     ("word_behind_an_excluded_requirement_with_its_definition", REQUIREMENT_NOT_FOR_THE_PAGE, [*REQUIREMENT_FOR_THE_DESK, plus_explained(0)], {}),
     ("word_over_the_end_of_a_line_without_its_definition", OLD_NUMBER_SHOWN, [(1, ("decisions", 2), SHOWS_THE_OLD_NUMBER), old_number_explained(0)], {"WR-2": ["term_without_definition: old number"]}),
@@ -2511,6 +2570,12 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     *((f"name_of_a_card_that_{what}_has_too", plan, [*changes, WRITER_SAYS_THE_NAME], {}) for what, plan, changes in OTHER_PHONE_ELSEWHERE_IN_THE_PLAN),
     ("card_that_names_files_of_the_plan_and_of_the_project", [(("context_records", 1), CARD_SEVEN)], [(0, ("context_records", 1), CARD_SEVEN)], {}),
     ("name_of_a_card_that_the_user_says_too", LABEL_OF_THE_USER, [SECOND_BOX_BUILT, LOOKS_FOR_THE_LABEL, SHOWS_THE_LABEL], {}),
+    (
+        "name_of_a_card_that_the_user_says_in_small_letters",
+        [CARD_MARKS_ITS_NAME, *SECOND_NUMBER_OF_THE_USER],
+        [(0, ("context_records", 1), CARD_SIX), SAYS_THE_NAME_OF_THE_CARD["the_reason_of_the_writer_in_small_letters"]],
+        {},
+    ),
     ("unit_built_here_that_the_plan_excludes_too", *excluded_too("PU-1"), {"WR-1": ["wrongly_not_built_here: PU-1"]}),
     ("requirement_built_here_that_the_plan_excludes_too", *excluded_too("REQ-1"), {"WR-1": ["wrongly_not_built_here: REQ-1"]}),
     ("sentence_of_a_unit_shown_here_that_the_plan_excludes_too", *excluded_too("PU-1.2"), {"WR-1": ["wrongly_not_built_here: PU-1.2"]}),
@@ -2568,10 +2633,19 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ),
     ("decision_of_a_unit_and_of_a_requirement_behind_their_places", [(("decisions", 1, "names"), ["PU-1", "REQ-2"])], [], {}),
     (
-        "comment_rule_that_a_decision_of_the_plan_turns_off",
-        [(("plan_units", index, "build_rules", "comment_rule"), NO_COMMENT_RULE) for index in (0, 1)],
-        [(index, ("unit_stage_card", "comment_rule"), NO_COMMENT_RULE) for index in (0, 1)],
-        {},
+        "comment_rule_that_a_decision_nobody_has_turns_off",
+        *rule_of_both("comment_rule", {"mode": "off", "decision_ref": "DEC-77"}),
+        {"workgraph": ["name_not_in_the_pack: DEC-77 in plan_units/PU-1", "name_not_in_the_pack: DEC-77 in plan_units/PU-2"]},
+    ),
+    ("comment_rule_that_a_decision_of_the_plan_turns_off", *rule_of_both("comment_rule", NO_COMMENT_RULE), {}),
+    ("two_comment_rules_in_one_project", *rule_of_the_desk("comment_rule", NO_COMMENT_RULE), {"workgraph": ["build_rule_differs_in_one_project: comment_rule of PU-2"]}),
+    ("two_document_rules_in_one_project", *rule_of_the_desk("document_rule_ref", "DEC-2"), {"workgraph": ["build_rule_differs_in_one_project: document_rule_ref of PU-2"]}),
+    ("two_map_entries_in_one_feature", *rule_of_the_desk("feature_map_entry_ref", "MAP-import"), {"workgraph": ["build_rule_differs_in_one_feature: feature_map_entry_ref of PU-2"]}),
+    (
+        "two_places_in_one_feature",
+        [IMPORT_IN_A_FEATURE_FOLDER],
+        [(1, ("feature_folder",), IMPORT_FEATURE), *IMPORT_PAGE_IN_THE_FOLDER, new_files(1, "src/import/", "src/import/page.ts")],
+        {"workgraph": ["build_rule_differs_in_one_feature: feature_folder of PU-2"]},
     ),
 ]
 
@@ -2957,12 +3031,24 @@ def second_version_cases() -> list[tuple[str, Record, list[Record], dict[str, li
     ]
 
 
-LIST_MARKS = {
-    "points": ("- ", "- ", "- "),
-    "stars": ("* ", "* ", "* "),
-    "numbers": ("1. ", "2. ", "3. "),
-    "rows": ("| ", "| ", "| "),
-    "lines_that_belong_to_an_entry": ("- ", "  ", "- "),
+INTRODUCED_WITH_BLANK_LINES = {
+    "points": "{}\n\n- {}\n\n- {}\n\n- {}",
+    "stars": "{}\n\n* {}\n\n* {}\n\n* {}",
+    "plus_signs": "{}\n\n+ {}\n\n+ {}\n\n+ {}",
+    "round_points": "{}\n\n• {}\n\n• {}\n\n• {}",
+    "numbers": "{}\n\n1. {}\n\n2. {}\n\n3. {}",
+    "numbers_with_a_bracket": "{}\n\n1) {}\n\n2) {}\n\n3) {}",
+    "letters_with_a_bracket": "{}\n\na) {}\n\nb) {}\n\nc) {}",
+    "rows": "{}\n\n| {}\n\n| {}\n\n| {}",
+    "lines_that_belong_to_an_entry": "{}\n\n- {}\n\n  {}\n\n- {}",
+    "entries_with_an_entry_of_their_own": "{}\n\n- {}:\n\n  - {}\n\n- {}",
+    "quoted_lines": "{}\n\n> {}\n\n> {}\n\n> {}",
+    "quoted_lines_right_behind_the_introduction": "{}\n> {}\n\n> {}\n\n> {}",
+    "lines_of_code": "{}\n\n```\n{}\n\n{}\n\n{}\n```",
+    "lines_of_code_right_behind_the_introduction": "{}\n```\n{}\n\n{}\n\n{}\n```",
+    "lines_that_are_code_alone": "{}\n\n```{}```\n\n```{}```\n\n```{}```",
+    "points_right_behind_the_introduction": "{}\n- {}\n\n- {}\n\n- {}",
+    "points_behind_a_bold_introduction": "**{}**\n\n- {}\n\n- {}\n\n- {}",
 }
 
 
@@ -2971,23 +3057,31 @@ AT_THE_DESK = "- May the desk print it?\n  Yes."
 INTERVIEW = f"{ON_THE_PAGE}\n\n{AT_THE_DESK}"
 
 
+def heard(message: str, *said: tuple[str, Record]) -> Record:
+    sources = {**EXAMPLE_PACK["sources"], "MSG-9": message}
+    numbered = [{"sentence_id": f"L{number}", "place": place_of("MSG-9", words, sources), **tie} for number, (words, tie) in enumerate(said, start=1)]
+    return {**EXAMPLE_PACK, "sources": sources, "user_sources": [*EXAMPLE_PACK["user_sources"], "MSG-9"], "sentences": [*EXAMPLE_PACK["sentences"], *numbered]}
+
+
+def quoted_from(pack: Record, index: int, words: str, *accounts: Record) -> Change:
+    return printed_later(index, (5, 2)[index], "user_words", place_of("MSG-9", words, pack["sources"]), *accounts)
+
+
+FOR_THE_PAGE, FOR_THE_DESK = {"requirement_refs": ["REQ-1"]}, {"requirement_refs": ["REQ-2"]}
+
+
 def interview_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
-    sources = {**EXAMPLE_PACK["sources"], "MSG-9": f"The page keeps a day too.\n\n{INTERVIEW}"}
-
-    def said(name: str, text: str, **tie: Any) -> Record:
-        return {"sentence_id": name, "place": place_of("MSG-9", text, sources), **tie}
-
-    listed_sentences = [
-        said("L1", "The page keeps a day too.", binds_nothing_because="the answers say more"),
-        said("L2", ON_THE_PAGE[2:], requirement_refs=["REQ-1"]),
-        said("L3", AT_THE_DESK[2:], requirement_refs=["REQ-2"]),
-    ]
-    pack = {**EXAMPLE_PACK, "sources": sources, "user_sources": [*EXAMPLE_PACK["user_sources"], "MSG-9"], "sentences": [*EXAMPLE_PACK["sentences"], *listed_sentences]}
+    opening = "The page keeps a day too."
+    pack = heard(
+        f"{opening}\n\n{INTERVIEW}",
+        (opening, {"binds_nothing_because": "the answers say more"}),
+        (ON_THE_PAGE[2:], FOR_THE_PAGE),
+        (AT_THE_DESK[2:], FOR_THE_DESK),
+    )
+    desk = quoted_from(pack, 1, AT_THE_DESK, {"sentence_id": "L3", "built_here": ["AI-3"]})
 
     def with_words(on_the_page: str, *more: Record) -> list[Record]:
-        page = printed_later(0, 5, "user_words", place_of("MSG-9", on_the_page, sources), {"sentence_id": "L2", "built_here": ["AI-1"]}, *more)
-        desk = printed_later(1, 2, "user_words", place_of("MSG-9", AT_THE_DESK, sources), {"sentence_id": "L3", "built_here": ["AI-3"]})
-        return with_changes(example_requests(), [page, desk])
+        return with_changes(example_requests(), [quoted_from(pack, 0, on_the_page, {"sentence_id": "L2", "built_here": ["AI-1"]}, *more), desk])
 
     return [
         ("answers_in_a_list_that_no_line_introduces_each_by_itself", pack, with_words(ON_THE_PAGE), {}),
@@ -3000,44 +3094,59 @@ def interview_cases() -> list[tuple[str, Record, list[Record], dict[str, list[st
     ]
 
 
+def message_in_pieces_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
+    shown, as_well = "name = Ann", "phone ="
+    only_shows = {"binds_nothing_because": "it only shows a second line"}
+    built, beside_it = {"sentence_id": "L1", "built_here": ["AI-1"]}, {"sentence_id": "L2", **only_shows}
+    half, whole = f"```\n{shown}", f"```\n{shown}\n\n{as_well}\n```"
+    alone, entry = f"```{shown}```", f"- {shown}"
+    entries = f"{entry}\n- {as_well}"
+    cases = []
+    for name, message, words, accounts, findings in (
+        ("whole_block_of_code_with_blank_lines", whole, whole, [built, beside_it], {}),
+        ("half_a_block_of_code_with_blank_lines", whole, half, [built], {"WR-1": ["passage_cut_short: P8"]}),
+        ("half_a_block_of_code_that_nobody_closed", whole.removesuffix("\n```"), half, [built], {}),
+        ("line_of_code_before_words_and_another_line_of_code", f"{alone}\n\n{as_well}\n\n{alone}", alone, [built], {}),
+        ("whole_list_without_blank_lines", entries, entries, [built, beside_it], {}),
+        ("half_a_list_without_blank_lines", entries, entry, [built], {"WR-1": ["passage_cut_short: P8"]}),
+    ):
+        pack = heard(message, (shown, FOR_THE_PAGE), (as_well, only_shows))
+        cases.append((name, pack, with_changes(example_requests(), [quoted_from(pack, 0, words, *accounts)]), findings))
+    return cases
+
+
 def list_with_blank_lines_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
     cases = []
-    for kind, marks in LIST_MARKS.items():
-        entries = [f"{mark}{thing}" for mark, thing in zip(marks, THREE_THINGS)]
-        whole = "\n\n".join([LIST_IS_COMING, *entries])
-        sources = {**EXAMPLE_PACK["sources"], "MSG-9": f"{whole}\n\n\n{SAID_BEHIND_THE_LIST}"}
-        ties: list[Record] = [{"binds_nothing_because": "it introduces the list"}, *({"requirement_refs": [ref]} for ref in ("REQ-1", "REQ-1", "REQ-2", "REQ-2"))]
-        said = [
-            {"sentence_id": f"L{number}", "place": place_of("MSG-9", text, sources), **tie}
-            for number, (text, tie) in enumerate(zip([LIST_IS_COMING, *THREE_THINGS, SAID_BEHIND_THE_LIST], ties), start=1)
-        ]
-        pack = {**EXAMPLE_PACK, "sources": sources, "user_sources": [*EXAMPLE_PACK["user_sources"], "MSG-9"], "sentences": [*EXAMPLE_PACK["sentences"], *said]}
-
-        def carried(index: int, text: str, *accounts: Record) -> Change:
-            return printed_later(index, 5 if index == 0 else 2, "user_words", place_of("MSG-9", text, sources), *accounts)
-
-        introduced = {"sentence_id": "L1", **ties[0]}
+    for kind, shape in INTRODUCED_WITH_BLANK_LINES.items():
+        whole = shape.format(LIST_IS_COMING, *THREE_THINGS)
+        introduces = {"binds_nothing_because": "it introduces the list"}
+        ties = [introduces, FOR_THE_PAGE, FOR_THE_PAGE, FOR_THE_DESK, FOR_THE_DESK]
+        message = f"{whole}\n\n\n{SAID_BEHIND_THE_LIST}"
+        pack = heard(f"{message} \n", *zip([LIST_IS_COMING, *THREE_THINGS, SAID_BEHIND_THE_LIST], ties))
+        introduced = {"sentence_id": "L1", **introduces}
         of_the_page = [{"sentence_id": name, "built_here": ["AI-1"]} for name in ("L2", "L3")]
         of_the_desk = [{"sentence_id": name, "built_here": ["AI-3"]} for name in ("L4", "L5")]
         for_the_page = [{"sentence_id": name, "built_by_request_ids": ["WR-1"]} for name in ("L2", "L3")]
         for_the_desk = [{"sentence_id": name, "built_by_request_ids": ["WR-2"]} for name in ("L4", "L5")]
-        desk = carried(1, sources["MSG-9"], introduced, *for_the_page, *of_the_desk)
-        without_its_introduction = carried(0, "\n\n".join(entries), *of_the_page, for_the_desk[0])
-        with_the_paragraph_behind_it = carried(0, sources["MSG-9"], introduced, *of_the_page, *for_the_desk)
+        desk = quoted_from(pack, 1, message, introduced, *for_the_page, *of_the_desk)
+        entries = whole.partition(LIST_IS_COMING)[2].partition("\n")[2].lstrip("\n")
         cases += [
-            (f"{kind}_with_blank_lines_whole", pack, with_changes(example_requests(), [carried(0, whole, introduced, *of_the_page, for_the_desk[0]), desk]), {}),
             (
-                f"{kind}_with_blank_lines_without_their_introduction",
+                f"{kind}_with_blank_lines_{name}",
                 pack,
-                with_changes(example_requests(), [without_its_introduction, desk]),
-                {"WR-1": ["passage_cut_short: P8"]},
-            ),
-            (
-                f"{kind}_with_blank_lines_and_a_paragraph_of_another_part",
-                pack,
-                with_changes(example_requests(), [with_the_paragraph_behind_it, desk]),
-                {"WR-1": [f"paragraph_of_another_request: P8: {SAID_BEHIND_THE_LIST}"]},
-            ),
+                with_changes(example_requests(), [quoted_from(pack, 0, words, *accounts), desk]),
+                findings,
+            )
+            for name, words, accounts, findings in (
+                ("whole", whole, [introduced, *of_the_page, for_the_desk[0]], {}),
+                ("without_the_introduction", entries, [*of_the_page, for_the_desk[0]], {"WR-1": ["passage_cut_short: P8"]}),
+                (
+                    "and_a_paragraph_of_another_part",
+                    message,
+                    [introduced, *of_the_page, *for_the_desk],
+                    {"WR-1": [f"paragraph_of_another_request: P8: {SAID_BEHIND_THE_LIST}"]},
+                ),
+            )
         ]
     return cases
 
@@ -3076,7 +3185,7 @@ def example_failures() -> list[Record]:
         (case_id, changed_plan(plan_changes), with_changes(example_requests(), changes), expected)
         for case_id, plan_changes, changes, expected in CHANGED_PLANS
     ]
-    cases += [*rule_unit_cases(), *split_cases(), *one_request_cases(), *second_version_cases(), *list_with_blank_lines_cases(), *interview_cases(), *decisions_in_a_list_cases()]
+    cases += [*rule_unit_cases(), *split_cases(), *one_request_cases(), *second_version_cases(), *list_with_blank_lines_cases(), *message_in_pieces_cases(), *interview_cases(), *decisions_in_a_list_cases()]
     cases += namesake_cases()
     for case_id, pack, requests, expected in cases:
         found = request_carry_check(pack, requests)
