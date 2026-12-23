@@ -69,6 +69,20 @@
    "order": 33,
    "advanced": true
   },
+  "testing-basic-checks": {
+   "to": "testing",
+   "tab": "browser-native",
+   "title": "Basic checks for code",
+   "help": "Every project gets these with its first piece of work.",
+   "order": 34
+  },
+  "testing-extra-checks": {
+   "to": "testing",
+   "tab": "browser-native",
+   "title": "Extra checks for code",
+   "help": "Automatic runs one only where the work calls for it.",
+   "order": 35
+  },
   "testing-debug-setups": {
    "to": "testing",
    "tab": "debug",
@@ -156,6 +170,31 @@
     "planning.testing.cap-auto-install",
     "planning.testing.cap-visible-browser",
     "planning.testing.cap-headed-browser"
+   ]
+  },
+  {
+   "section": "testing-basic-checks",
+   "ids": [
+    "planning.testing.cap-types",
+    "planning.testing.cap-lint",
+    "planning.testing.cap-format",
+    "planning.testing.cap-import-borders",
+    "planning.testing.cap-locked-packages",
+    "planning.testing.cap-fast-full-run",
+    "planning.testing.cap-check-setup"
+   ]
+  },
+  {
+   "section": "testing-extra-checks",
+   "ids": [
+    "planning.testing.cap-structured-edits",
+    "planning.testing.cap-version-compare",
+    "planning.testing.cap-wrong-versions",
+    "planning.testing.cap-solver",
+    "planning.testing.cap-machine-proof",
+    "planning.testing.cap-runtime-rules",
+    "planning.testing.cap-action-trace",
+    "planning.testing.cap-step-release"
    ]
   },
   {

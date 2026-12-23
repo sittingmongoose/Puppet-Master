@@ -272,3 +272,5 @@ __pycache__/
 /r9_codex_goal_runs/
 /_writetest.tmp
 /goal_native_broker_v2/
+!/tests/test_pm_testing_capability_settings.py
+!/tests/test_pm_wiring_result_names.py

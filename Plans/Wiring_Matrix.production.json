@@ -11588,7 +11588,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -11671,7 +11671,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt"
         ]
       },
@@ -11751,7 +11751,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -11834,7 +11834,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -11917,7 +11917,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -12000,7 +12000,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -12083,7 +12083,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -12166,7 +12166,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -12250,7 +12250,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -12333,7 +12333,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -12416,7 +12416,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -12499,7 +12499,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -12582,7 +12582,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -12665,7 +12665,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -12748,7 +12748,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -12831,7 +12831,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -12914,7 +12914,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -12997,7 +12997,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -13080,7 +13080,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -13163,7 +13163,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -13246,7 +13246,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -13329,7 +13329,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -13412,7 +13412,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -13495,7 +13495,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -13578,7 +13578,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -13661,7 +13661,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -13744,7 +13744,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -13827,7 +13827,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -13910,7 +13910,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -13993,7 +13993,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -14076,7 +14076,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -14159,7 +14159,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -14244,7 +14244,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -34674,7 +34674,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -34753,7 +34753,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -34832,7 +34832,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -34911,7 +34911,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -34990,7 +34990,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -35069,7 +35069,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -35148,7 +35148,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -35227,7 +35227,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -35309,7 +35309,7 @@
         "description": "Owner typed result/receipt/projection only, carrying the exact official-page handoff for one destination kind; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only, carrying the exact official-page handoff for one destination kind; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -35390,7 +35390,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -35471,7 +35471,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -35552,7 +35552,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -35633,7 +35633,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -35714,7 +35714,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -35793,7 +35793,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -35872,7 +35872,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -35951,7 +35951,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -36030,7 +36030,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -36109,7 +36109,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -36188,7 +36188,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -36267,7 +36267,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -36346,7 +36346,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "missing_event_registration"
         ]
       },
@@ -36425,7 +36425,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -36506,7 +36506,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -36590,7 +36590,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -36671,7 +36671,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -36750,7 +36750,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -36829,7 +36829,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -36908,7 +36908,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -36987,7 +36987,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -37066,7 +37066,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -37145,7 +37145,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -37224,7 +37224,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -37303,7 +37303,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -37467,7 +37467,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -37631,7 +37631,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -37710,7 +37710,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -37789,7 +37789,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -37868,7 +37868,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -37947,7 +37947,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -38026,7 +38026,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -38105,7 +38105,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -38184,7 +38184,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -38263,7 +38263,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -38342,7 +38342,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -38421,7 +38421,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -38500,7 +38500,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -38579,7 +38579,7 @@
         "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -38658,7 +38658,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -38737,7 +38737,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -44707,7 +44707,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/jujutsu_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/jujutsu_integration_contracts.schema.json#/$defs/command_result_v2",
           "JJ operation receipt extension"
         ]
       },
@@ -53591,7 +53591,7 @@
           "project.github_repo_bound",
           "Plans/github_project_event_admission.json#/rows/0",
           "Plans/github_project_event_admission.json#/rows/1",
-          "Plans/project_system_contracts.schema.json#/$defs/project_action_result",
+          "Plans/project_system_contracts.schema.json#/$defs/project_action_result_v2",
           "Plans/Decision_Log.md#DL-039"
         ]
       },
@@ -53854,7 +53854,7 @@
         "description": "Resumed Project creation completing to listed/persisted with recovery plus terminal owner receipts; exact idempotent replay re-observes with replayed=true and no new effects. No new EventRecord is admitted. Projects refresh: Resumed Project creation completing to listed/persisted with recovery plus terminal owner receipts; exact idempotent replay re-observes with replayed=true and no new effects. No new EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/project_system_contracts.schema.json#/$defs/project_action_result",
+          "Plans/project_system_contracts.schema.json#/$defs/project_action_result_v2",
           "Plans/project_system_contracts.schema.json#/$defs/project_setup_commit_binding"
         ]
       },
@@ -57749,7 +57749,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -57832,7 +57832,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -57993,7 +57993,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -58076,7 +58076,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -58159,7 +58159,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -58242,7 +58242,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -58325,7 +58325,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -58409,7 +58409,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
           "BackupReceipt",
           "BackupVerificationReceipt",
           "RestorePreviewReceipt",
@@ -65934,7 +65934,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result",
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2",
           "missing_event_registration"
         ]
       },
@@ -66013,7 +66013,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result",
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2",
           "missing_event_registration"
         ]
       },
@@ -66259,7 +66259,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result",
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2",
           "missing_event_registration"
         ]
       },
@@ -66338,7 +66338,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result",
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2",
           "missing_event_registration"
         ]
       },
@@ -66417,7 +66417,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result",
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2",
           "missing_event_registration"
         ]
       },
@@ -66496,7 +66496,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result"
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2"
         ]
       },
       "event_test_requirements": [
@@ -67040,7 +67040,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result"
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2"
         ]
       },
       "event_test_requirements": [
@@ -67523,7 +67523,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result"
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2"
         ]
       },
       "event_test_requirements": [
@@ -67601,7 +67601,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result"
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2"
         ]
       },
       "event_test_requirements": [
@@ -67679,7 +67679,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Closed local_reconcile_only variant reconciles exact fetched original revision into fork native workspace using captured merge|rebase policy. push_targets=[] and publish_performed=false; publish remains separately admitted remote.publish. Legacy remote effect is an explicit tagged v1 target.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result"
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2"
         ]
       },
       "event_test_requirements": [
@@ -67757,7 +67757,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result",
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2",
           "missing_event_registration"
         ]
       },
@@ -67914,7 +67914,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result"
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2"
         ]
       },
       "event_test_requirements": [
@@ -68964,7 +68964,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result",
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2",
           "missing_event_registration"
         ]
       },
@@ -69277,7 +69277,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result",
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2",
           "missing_event_registration"
         ]
       },
@@ -69356,7 +69356,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result"
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2"
         ]
       },
       "event_test_requirements": [
@@ -69434,7 +69434,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result"
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2"
         ]
       },
       "event_test_requirements": [
@@ -69512,7 +69512,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result",
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2",
           "missing_event_registration"
         ]
       },
@@ -69591,7 +69591,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result",
+          "Plans/source_control_contracts.schema.json#/$defs/source_control_command_result_v2",
           "missing_event_registration"
         ]
       },
@@ -87383,7 +87383,7 @@
         "description": "Owner typed result/receipt/projection only; no EventRecord is admitted by this closure. Projects refresh: Owner typed result/receipt/projection only; no EventRecord is admitted by this closure.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/forge_integration_contracts.schema.json#/$defs/command_result",
+          "Plans/forge_integration_contracts.schema.json#/$defs/command_result_v2",
           "Plans/forge_integration_contracts.schema.json#/$defs/command_receipt"
         ]
       },
@@ -87627,7 +87627,7 @@
         "effect_kind": "receipt",
         "description": "View-local route/hiding only, no runtime or durable write. Projects refresh: View-local route/hiding only, no runtime or durable write.",
         "receipt_or_event_refs": [
-          "Plans/pm7_build_contracts.schema.json#/$defs/command_result"
+          "Plans/pm7_build_contracts.schema.json#/$defs/command_result_v2"
         ]
       },
       "accessibility_contract": {
@@ -87704,7 +87704,7 @@
         "effect_kind": "receipt",
         "description": "View-local route/hiding only, no runtime or durable write. Projects refresh: View-local route/hiding only, no runtime or durable write.",
         "receipt_or_event_refs": [
-          "Plans/pm7_build_contracts.schema.json#/$defs/command_result"
+          "Plans/pm7_build_contracts.schema.json#/$defs/command_result_v2"
         ]
       },
       "accessibility_contract": {

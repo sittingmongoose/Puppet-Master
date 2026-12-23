@@ -609,7 +609,7 @@ plan_unit_id: ATS-008
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Automated_Testing_System.md
-canonical_text: 'Testing capability policy is configurable globally and per project, with project settings inheriting or overriding global values and the effective policy snapshot carried into Planning Wizard, Plan Compile, Executor, and Orchestrator. Each testing capability family supports Auto, On, and Off: Auto discovers and selects or installs within authority; On is required and blocks or asks for authority when unavailable; Off prohibits use and installation for that capability without implying a pass. Settings cover online capability research, automated installation, built-in browser, headed browser, visible browser automation, hot reload, live preview, desktop GUI testing, simulator or emulator, physical device, screenshot or visual comparison, accessibility, API or contract, database, console or network, performance, and security testing.'
+canonical_text: 'Testing capability policy is configurable globally and per project, with project settings inheriting or overriding global values and the effective policy snapshot carried into Planning Wizard, Plan Compile, Executor, and Orchestrator. Each testing capability family supports Auto, On, and Off: Auto discovers and selects or installs within authority; On is required and blocks or asks for authority when unavailable; Off prohibits use and installation for that capability without implying a pass. Settings cover online capability research, automated installation, built-in browser, headed browser, visible browser automation, hot reload, live preview, desktop GUI testing, simulator or emulator, physical device, screenshot or visual comparison, accessibility, API or contract, database, console or network, performance, and security testing. The seven basic checks of ATS-407 and the eight practices of ATS-406 are families here too. Every family has its own row in Plans/settings_inventory.json.'
 gui_related: true
 gui_classification_reason: Includes user-visible GUI/workspace/command/projection behavior.
 depends_on: []
@@ -622,6 +622,7 @@ acceptance_criteria:
 - "A capability family set to Off is neither used nor installed, and switching it Off earns no verification pass."
 - "When a required capability is set to On and is unavailable for the run, the run blocks on it or asks for authority."
 - "In Auto, any capability selected or installed through discovery falls within the authority of that run."
+- "The settings page offers Auto, On and Off for each of the seven basic checks of ATS-407 and the eight practices of ATS-406, and each choice belongs to that one family alone."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -16777,8 +16778,18 @@ canonical_text: >-
   only when both builds completed equal work, and report a run that completed less as such, never as faster.
   Report a difference inside that variation as inconclusive and report the measures that stayed flat.
 
-  For one named costly concurrency or retry promise, pair a bounded model check or deterministic replay with
-  a real counterexample test on the code.
+  For a promise about order, concurrency or retries that the plan names as costly to get wrong, the kind of
+  promise decides the check. A promise about one known order, such as a retry after a lost answer, needs a
+  deterministic replay of that order. A promise about every order, or that something always gets finished, needs
+  a bounded model check: a model of the states and steps, checked by a tool such as TLA+, with its bounds, its
+  fairness and its assumptions written down. One replayed order never passes such a promise. Each counterexample
+  the model finds is replayed on the real code and stays there as a test. Pair the model or the replay with a
+  real counterexample test on the code. A project without such a promise plans neither.
+
+  Where a replay is planned, time, chance, the order of work and faults of the network and the disk come in
+  through places the test controls. That holds from the first version of that code on, and in an existing project
+  from the unit that plans the replay. A failing trace is kept in its smallest form and runs again in every later
+  run.
 
   For a bug fix, show the symptom on the unfixed build with its failing input. Repeat it only when
   intermittent or unclear. Add a regression check that fails for that input before fixing the bug. Show the
@@ -16791,7 +16802,9 @@ acceptance_criteria:
   - "Add a new parser or data format, change an existing one, and change which records an existing surface returns, such as making a date filter's end date exclusive. Inspect each run's evidence. It shows property-based and fuzz checks using generated inputs under each requirement's route."
   - "Run a promised unchanged restyle on the frozen viewport, theme, data, scale and fonts. The comparison receipt shows an exact image match and passing checks through the real style consumers. A pixel mismatch, a failed consumer or evidence TCME-009 rejects fails the claim."
   - "Compare a speed claim on both builds. The report records the workload and measure, baseline variation first, alternating runs with equal completed work, flat measures and an inconclusive result for a difference inside the variation."
-  - "Run the named retry case on a deliberately broken variant and on the fix. The evidence pairs a bounded model check or deterministic replay with the code counterexample check, which fails on the broken variant and shows one commit on the fix."
+  - "Run the named retry case on a deliberately broken variant and on the fix. The evidence pairs the deterministic replay of that order with the code counterexample check, which fails on the broken variant and shows one commit on the fix."
+  - "Promise that no order of two workers ever gives one job two owners. A single replayed order is refused as evidence. A bounded model check with written bounds, fairness and assumptions finds the bad order in a broken variant. That order fails on the real code, stays as a test and passes on the fix. A script without such a promise plans neither."
+  - "In a planned replay, drop the connection halfway and swap two steps. Two runs of the recorded trace give the same failure. Its smallest form runs again in the next run and passes on the fix."
   - "Fix a bug and inspect the paired receipts. They show the unfixed symptom and a failing regression check on its input, followed by the same path and input passing on the fix. Any repeat of the initial symptom has an intermittent or unclear result to explain it."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
@@ -16816,6 +16829,7 @@ negative_constraints:
   - "Do not run heavy testing on an item without a matching risk or claim under this strategy."
   - "Do not claim a speed win from a difference inside the unchanged build's variation or from unequal completed work."
   - "Do not substitute a model result for the real counterexample test."
+  - "Do not accept one replayed order for a promise about every order."
 owner_hints: [Plans/Automated_Testing_System.md, Plans/Test_Capture_and_Motion_Evidence.md, Plans/Executor_Protocol.md, Plans/Planning_Wizard.md]
 ```
 
@@ -16957,7 +16971,7 @@ canonical_text: |-
   - Tool. Use the project's own tool first and install one only under ATS-007, with its version pinned. When a language has no usable tool, the check reports not run with that reason and takes ATS-004's route.
   - Result. Each check reports through ATS-026 and ATS-027. Time or memory used up gives inconclusive. A tool that crashed, was missing or never started gives not run. Neither counts as passed. A triggered check that fails or could not run holds its unit under ATS-004, like any accepted check.
   - Time. The times below are defaults per unit of work. The plan may set another number with its reason.
-  - Switch. Each practice is a testing capability family under ATS-008 with Auto, On and Off, for all projects or for one. Auto follows the trigger. On also runs it wherever the project gives it something to check, trigger or not. Off keeps it from running and shows "turned off" in the plan review and in the feature's summary, never a pass. The two practices marked "off until asked" run only for work the user named, with the cost recorded under PWIZ-122.
+  - Switch. Each practice is a testing capability family under ATS-008 with Auto, On and Off, for all projects or for one. Auto follows the trigger. On also runs it wherever the project gives it something to check, trigger or not. Off keeps it from running and shows "turned off" in the plan review and in the feature's summary, never a pass. For the two practices marked "off until asked", Auto runs them only for work the user named, and On is the user's request for all work of that project they apply to. Either way the cost is recorded under PWIZ-122. The switches are the rows planning.testing.cap-structured-edits, planning.testing.cap-version-compare, planning.testing.cap-wrong-versions, planning.testing.cap-solver, planning.testing.cap-machine-proof, planning.testing.cap-runtime-rules, planning.testing.cap-action-trace and planning.testing.cap-step-release of Plans/settings_inventory.json, in the order of the list below.
   - What the user sees. One line per practice that applied, in the Testing topic of the plan review and in the feature's summary: what was checked, what came out, how long it took. Practices that did not apply add no line.
 
   1. Changing code by its structure.
@@ -16976,7 +16990,7 @@ canonical_text: |-
   Applies to: a contract that is risky under PWIZ-111, when a unit changes one of its rules.
   How: someone other than the builder picks up to 20 small wrong versions of the changed rule. The unit's accepted checks run on each.
   Holds it: every wrong version must fail a check for the reason that names the changed rule. One that survives means the check is too weak, and it goes back through PWIZ-124's acceptance. A version that behaves the same as the right one is listed with the reason and an example input that was tried. Versions that did not build or ran out of time are counted apart and prove nothing.
-  Time: up to 5 minutes. Default: Auto. A run over the whole project is off until asked.
+  Time: up to 5 minutes. Default: Auto. A run over the whole project starts only when the user asks for that run, whatever the switch says.
 
   4. Having a solver look for a counterexample.
   Applies to: a promise about every possible value, such as a price, a limit, a permission or a schedule, that the plan names as costly to get wrong.
@@ -16992,14 +17006,14 @@ canonical_text: |-
 
   6. Rules checked while the program runs.
   Applies to: a program with a contract that is risky under PWIZ-111 because of its states, its writers or its saved data.
-  How: the shipped program itself checks the rules the plan names, at the place that changes the state. A violation stops that one operation, keeps the saved data as it was, tells the user plainly that the action did not happen, and writes one log line without private content.
+  How: the shipped program itself checks the rules the plan names, at the place that changes the state. A violation stops that one operation, keeps the saved data as it was, tells the user plainly that the action did not happen, and writes one log line without private content. The rules stay on in every replay and generated-input run the plan has, and a violation there fails that run.
   Holds it: a check drives a forbidden change on the build made the way it ships and sees the refusal and the unchanged data after reopening. The same action done legally succeeds.
   Time: under 1 minute to check. While running, the plan states the most it may add to the action and the check measures it. Default: Auto.
 
   7. Following one action through the program.
   Applies to: a program where one user action crosses a network, a process or a background job. Not for a script, a library or a program that does everything in one process.
-  How: every log line of one action carries the same id across those borders. Lines name the step, its order, its outcome and its time. They hold no passwords, keys, message text or personal data. They stay on the user's own systems and are deleted after 7 days unless the plan records another choice.
-  Holds it: a check makes one action fail and finds each step by its id, in order, with exactly one effect. A second action at the same time stays apart. A planted secret does not appear anywhere in the log.
+  How: every log line of one action carries the same id across those borders. Lines name the step, its order, its outcome and its time. They hold no passwords, keys, message text or personal data. They stay on the user's own systems and are deleted after 7 days unless the plan records another choice. Beside the lines, the program counts for each step how often it ran, how often it failed and how long it took. The plan states the most that logging and counting may add to the action.
+  Holds it: a check makes one action fail and finds each step by its id, in order, with exactly one effect. A second action at the same time stays apart. A planted secret does not appear anywhere in the log. The counts match what happened, and the measured cost stays within the plan's number.
   Time: under 1 minute to check. Default: Auto.
 
   8. Releasing in steps.
@@ -17017,10 +17031,11 @@ acceptance_criteria:
   - "Weaken the tests of a risky rule so that one wrong version survives. The check fails and names that version. Strengthen the test and it fails that version for the named reason, while the unchanged build passes."
   - "Give the solver a wrong limit and receive values that then fail a real test. Give it a correct limit and it passes. Contradictory starting conditions, an unknown answer and a used-up time limit each give no pass."
   - "Submit a proof with an open step, one with an unlisted assumption and one older than the code it describes. Each fails. The complete current proof passes under its listed assumptions."
-  - "On the shipped build, drive a forbidden state change. The program refuses it, tells the user and keeps the saved data. The legal change succeeds within the time the plan allows."
-  - "Make one of two simultaneous requests fail in a background job. Its id finds every step in order with one effect, the other request stays apart, and a planted secret is absent."
+  - "On the shipped build, drive a forbidden state change. The program refuses it, tells the user and keeps the saved data. The legal change succeeds within the time the plan allows. Let a generated-input run reach the forbidden state: that run fails and names the rule."
+  - "Make one of two simultaneous requests fail in a background job. Its id finds every step in order with one effect, the other request stays apart, a planted secret is absent, and the counts show one failure. Logging that costs more than the plan's number fails the check."
   - "Release to an unhealthy first group. The release stops and the earlier version reads the data written meanwhile. A healthy group continues only after the named approval. A broken off path and an expired switch each fail."
   - "Plan a one-file script with no trigger. The plan and summary show no line for any of the eight and no tool is installed. Turn one practice off for one project: that project shows it as turned off and never as passed, and a second project keeps its own setting."
+  - "Set releasing in steps to On for a hosted service that people already use. Every release of that service plans it, with its cost. With Auto, only the release the user named plans it, and a command-line tool plans none under either."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
 risk_class: weak_test_oracle
@@ -17059,20 +17074,22 @@ canonical_text: |-
   Rules for all seven:
   - Where they apply. To every project with program code, a single script included. A check that has no meaning in a language, such as types in a shell script, shows as not applicable with that reason. A language or a job without a usable tool shows as a named gap. Neither counts as passed.
   - Tool. The tool that already does the job in the project stays, with its settings and its command. Only a missing job gets a tool, under ATS-007, with its version pinned. Which tool serves which language is a table the setup reads. No rule here depends on one language.
-  - Result. Each check reports through ATS-026 and ATS-027 with the commit it ran on, or the fixed identity PWIZ-128 gives a project not under Git, the tool and its version, what it found, and its time. The settings, excuses and old faults it is judged by come from the base commit, as Plans/Progression_Gates.md#PG-063 pair 3 says. A tool that is missing or crashed, and a check over its time, did not pass.
-  - Hold. A unit is complete only when every basic check it needs has passed on its final commit, or on the fixed identity PWIZ-128 gives a project not under Git. Otherwise ATS-004 holds it.
-  - Switch. Each check is a testing capability family under ATS-008 with Auto, On and Off, for all projects or for one. Auto runs it as described here. Off keeps it from running. A check that is off is named "turned off" in the plan review, in the project's settings and in every feature's summary, and never shows as passed.
+  - Result. Each check reports through ATS-026 and ATS-027 with the commit it ran on, or the fixed identity PWIZ-128 gives a project not under Git, the tool and its version, what it found, and its time. The settings, excuses and old faults it is judged by come from the base commit, with the two exceptions Plans/Progression_Gates.md#PG-063 pair 3 names: an approved edit, and what this setup adds. A tool that is missing or crashed, and a check over its time, did not pass.
+  - Hold. A unit is complete only when every basic check it needs has passed on its final commit, or on the fixed identity PWIZ-128 gives a project not under Git. Otherwise ATS-004 holds it. A check that is off or not applicable holds nothing. A check whose tool is missing holds its unit, and ATS-004 and ATS-005 say how such a hold ends.
+  - Switch. Each check is a testing capability family under ATS-008 with Auto, On and Off, for all projects or for one. Auto runs it as described here. Off keeps it from running. A check that is off is named "turned off" in the plan review, in the project's settings and in every feature's summary, and never shows as passed. The switches are the rows planning.testing.cap-types, planning.testing.cap-lint, planning.testing.cap-format, planning.testing.cap-import-borders, planning.testing.cap-locked-packages, planning.testing.cap-fast-full-run and planning.testing.cap-check-setup of Plans/settings_inventory.json, in the order of the list below.
   - What the user sees. One line in each feature's summary with how many checks ran, what failed and what is off. Details open on request. A failure names the check, the file with its line, and what to do.
 
-  1. Types. The language's own type check runs in its strict mode on new and changed code.
+  1. Types. The language's own type check runs in its strict mode on new and changed code. In that code, a closed set of states, such as open, paid and sent, is one closed type, and code that acts on it handles every case. A value with limits, such as a percentage, is made in one place that checks the limits. What comes in from outside, such as a form, a file or another program's answer, is checked before it becomes such a value. The exact limit is accepted, and the first value beyond it is refused. The unit's tests try both. A script without such a state or value owes none of this.
   2. Lint. Rules that find real faults, such as an unawaited save, an unused result or code nothing calls. A name used from outside, such as a command or a published function, is listed once and is not a fault. A rule that is only taste stays off.
   3. Format. One formatter with one setting. It changes the layout of files a unit touches and never reformats the rest of an existing project.
-  4. Import borders. A part of the project is reached only through its public entry, also when the import passes through another file. A package that is used but not declared, or declared but not used, fails. Where Plans/Planning_Wizard.md#PWIZ-118 gives the project walls, this check enforces those walls. A project with one part has only the package half.
-  5. Locked packages. Every package has an exact version in the lock file its own package manager writes. A fresh copy installs from that file alone and then needs no network for the other checks. A new package is named in the feature's summary.
-  6. Fast run and full run. The fast run holds the checks a change needs and takes up to 2 minutes. The full run holds all of them, builds from a fresh copy and takes up to 25 minutes. Work in progress uses the fast run. Completion needs the full run. The plan may set other times with its reason. A check left out of a fast run is not run, and the result says so.
-  7. Setup. The project's first unit of work adds the checks above. It is complete when the full run passes in a fresh copy, one fault planted for each check is refused by that check, and the project's own commands answer as before. Running it a second time changes nothing.
+  4. Import borders. A part is a folder the plan or the setup records as one, such as a feature or a shared library. A project nobody divided is one part. A part is reached only through its public entry, also when the import passes through another file. Two parts never import each other in a circle, also not through their public entries. Where the plan or the setup records who may use whom, an import the other way fails. In an existing project the circles and wrong-way imports already there are listed as old faults. A package that is used but not declared, or declared but not used, fails. Where Plans/Planning_Wizard.md#PWIZ-118 gives the project walls, this check enforces those walls. A project with one part has only the package half.
+  5. Locked packages. Every package has an exact version in the lock file its own package manager writes. A fresh copy installs from that file alone and then needs no network for the other checks. A new package is named in the feature's summary. The version of the compiler or runtime is pinned too, in the file the language's own tool reads. A run on another version fails and names both. A language whose tool reads no such file names the version it ran on in the result.
+  6. Fast run and full run. The fast run holds the checks a change needs and takes up to 2 minutes. The full run holds all of them, builds from a fresh copy and takes up to 25 minutes. Work in progress uses the fast run. Completion needs the full run. The plan may set other times with its reason. A check left out of a fast run is not run, and the result says so. A fast run reuses an earlier result only while everything that result depends on is unchanged, the settings, the lock file and the tool versions included. The full run reuses none. Both report their time and the most memory they used, and a limit the plan sets for either holds.
+  The full run works in a folder of its own that is deleted afterwards, with a clock, a language and a region the run sets. It uses test data and test accounts and never opens the user's real data or profile. Where the project builds something to hand out, such as a program or a package, the full run builds it twice in separate folders and compares. A difference fails unless the plan names it with its reason, such as a signature. A script that builds nothing compares nothing.
+  7. Setup. The project's first unit of work adds the checks above. It is complete when the full run passes in a fresh copy, one fault planted for each check is refused by that check, and the project's own commands answer as before. Running it a second time changes nothing. A language that comes into the project later gets its setup in the unit that brings it, and that unit is complete under the same rule.
+  A project with a build server also runs the same full-run command there, on the exact commit, and completion then needs that result too. A server job that already runs the command stays as it is. Otherwise the plan review offers one such job and asks nothing. Its file is written only when the person turns on planning.testing.github-actions-template. For a build server that switch does not cover, the offer shows the command to run there. Until the job exists, the summary shows the server run as turned off, which is no pass and holds nothing. A project without a build server shows it as not applicable.
 
-  A new project has no old faults, so its first full run is clean. In an existing project the setup lists the faults it finds and repairs none on its own. PG-063 pair 9 says when a fault counts as old. The summary says how many are left. A project without tests gets one test that starts the real program or loads its public part.
+  A new project has no old faults, so its first full run is clean. In an existing project the setup lists the faults it finds and repairs none on its own. PG-063 pair 9 says when a fault counts as old, and pair 13 how a project's own prompts and model rules are tried on examples nobody saw. The summary says how many are left. A project without tests gets one test that starts the real program or loads its public part.
 gui_related: true
 gui_classification_reason: Adds one line to the existing feature summary and seven families to the existing ATS-008 settings.
 depends_on: [DL-2640, ATS-002, ATS-004, ATS-007, ATS-008, ATS-026, ATS-027, PWIZ-118, PWIZ-128]
@@ -17085,6 +17102,12 @@ acceptance_criteria:
   - "Set up a project of shell scripts. Types shows as not applicable with its reason, the checks that exist for the language run, and the summary counts neither as passed without a run."
   - "Remove one tool, and let another run past its time. Neither check passes, and the unit stays open until both have run."
   - "Cut the network after the packages are installed from the lock file. All other checks still give the same answers."
+  - "Add an order status with three states and a percentage from 0 to 100. Leave one state unhandled and the type check fails with the place. 100 is accepted. 101 is refused, typed in a form or read from a file, before any other code uses it."
+  - "Let two parts import each other through their public entries. The check fails and names both imports. With one direction left it passes. Where the setup records that the screen may use the store, an import from the store to the screen fails."
+  - "Run on another compiler version than the pinned one. The run fails and names both versions. Put the time of day into the built program: the two builds differ and the full run fails. When a signature the plan names is the only difference, it passes. Afterwards the run's folders are gone and the user's profile is unchanged."
+  - "Change the lock file after a fast run. The next fast run reuses no result that depends on it."
+  - "Turn lint off and take the format tool away. Lint holds nothing and format holds the unit. Bring in a second language with a later unit. That unit sets up the checks for it and is not complete before they pass."
+  - "On a project with a build server and the workflow switch off, no server file is written and the summary shows the server run as turned off. Turn the switch on: one job runs the full-run command on the exact commit, and its failure holds the unit. A project without a build server shows not applicable."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
 risk_class: test_gap_escape
@@ -17104,6 +17127,8 @@ negative_constraints:
   - "Do not reformat or repair files of an existing project that no unit touches."
   - "Do not count turned off, not applicable, not run or a named gap as passed."
   - "Do not ask the user to choose a tool."
+  - "Do not write a build-server file the user did not switch on."
+  - "Do not run a check on the user's real data or profile."
 owner_hints: [Plans/Automated_Testing_System.md, Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 ```
 

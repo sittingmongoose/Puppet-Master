@@ -192,6 +192,186 @@
     "not": "Off"
    }
   },
+  "planning.testing.cap-types": {
+   "label": "Type check",
+   "options": {
+    "Auto": "Automatic",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-lint": {
+   "label": "Fault finder in code",
+   "options": {
+    "Auto": "Automatic",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-format": {
+   "label": "One layout for code",
+   "options": {
+    "Auto": "Automatic",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-import-borders": {
+   "label": "Borders between parts",
+   "options": {
+    "Auto": "Automatic",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-locked-packages": {
+   "label": "Exact package versions",
+   "options": {
+    "Auto": "Automatic",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-fast-full-run": {
+   "label": "Fast run and full run",
+   "options": {
+    "Auto": "Automatic",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-check-setup": {
+   "label": "Set up the checks first",
+   "options": {
+    "Auto": "Automatic",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-structured-edits": {
+   "label": "Rename by meaning",
+   "options": {
+    "Auto": "Automatic",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-version-compare": {
+   "label": "Compare old and new results",
+   "options": {
+    "Auto": "Automatic",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-wrong-versions": {
+   "label": "Test the tests",
+   "options": {
+    "Auto": "Automatic",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-solver": {
+   "label": "Search for a counterexample",
+   "options": {
+    "Auto": "Automatic",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-machine-proof": {
+   "label": "Proof checked by a computer",
+   "options": {
+    "Auto": "When I ask for it",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-runtime-rules": {
+   "label": "Rules checked while the app runs",
+   "options": {
+    "Auto": "Automatic",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-action-trace": {
+   "label": "Follow one action through the app",
+   "options": {
+    "Auto": "Automatic",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
+  "planning.testing.cap-step-release": {
+   "label": "Release in steps",
+   "options": {
+    "Auto": "When I ask for it",
+    "On": "Always",
+    "Off": "Never"
+   },
+   "when": {
+    "id": "planning.testing.capability-policy",
+    "not": "Off"
+   }
+  },
   "planning.testing.cap-online-research": {
    "label": "Look up testing tools online",
    "options": {
