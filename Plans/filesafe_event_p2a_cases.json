@@ -251457,6 +251457,43 @@
       "kind": "protocol",
       "family": "filesafe.command_denied",
       "positive_index": 0,
+      "target_row": "RV01_issued",
+      "edits": [],
+      "steps": [
+        {
+          "action": "owner_commit"
+        },
+        {
+          "action": "prepare"
+        },
+        {
+          "action": "append"
+        },
+        {
+          "edit": {
+            "target": "bank",
+            "path": "/original_custody/evt_df_83f4d47bdddfafce155578796f71fee8d6db5f881e515794601dfc012ff4c6a6",
+            "remove": true
+          }
+        },
+        {
+          "action": "recover"
+        }
+      ],
+      "expected_results": [
+        "owner_committed",
+        "prepared",
+        "appended",
+        "recovery_fenced"
+      ],
+      "target_step": 3,
+      "id": "filesafe_command_denied.p2a.RV01_issued.trace.project",
+      "defect": "decision-model trace"
+    },
+    {
+      "kind": "protocol",
+      "family": "filesafe.command_denied",
+      "positive_index": 0,
       "target_row": "RS01_storage",
       "edits": [],
       "steps": [
@@ -252052,6 +252089,43 @@
       ],
       "target_step": 3,
       "id": "filesafe_destructive_override_denied.p2a.PR04_issued.trace.project",
+      "defect": "decision-model trace"
+    },
+    {
+      "kind": "protocol",
+      "family": "filesafe.destructive_override_denied",
+      "positive_index": 0,
+      "target_row": "RV01_issued",
+      "edits": [],
+      "steps": [
+        {
+          "action": "owner_commit"
+        },
+        {
+          "action": "prepare"
+        },
+        {
+          "action": "append"
+        },
+        {
+          "edit": {
+            "target": "bank",
+            "path": "/original_custody/evt_df_3a2b61832146a03d4ba890feb6f6e3693453a7993748f0e65872b7bba6ac3bab",
+            "remove": true
+          }
+        },
+        {
+          "action": "recover"
+        }
+      ],
+      "expected_results": [
+        "owner_committed",
+        "prepared",
+        "appended",
+        "recovery_fenced"
+      ],
+      "target_step": 3,
+      "id": "filesafe_destructive_override_denied.p2a.RV01_issued.trace.project",
       "defect": "decision-model trace"
     },
     {
@@ -252659,6 +252733,43 @@
       "kind": "protocol",
       "family": "filesafe.destructive_override_granted",
       "positive_index": 0,
+      "target_row": "RV01_issued",
+      "edits": [],
+      "steps": [
+        {
+          "action": "owner_commit"
+        },
+        {
+          "action": "prepare"
+        },
+        {
+          "action": "append"
+        },
+        {
+          "edit": {
+            "target": "bank",
+            "path": "/original_custody/evt_df_a1f2a154e34c0e194d02619cd0c231811cfab34eab8a136914b20ffa158c792c",
+            "remove": true
+          }
+        },
+        {
+          "action": "recover"
+        }
+      ],
+      "expected_results": [
+        "owner_committed",
+        "prepared",
+        "appended",
+        "recovery_fenced"
+      ],
+      "target_step": 3,
+      "id": "filesafe_destructive_override_granted.p2a.RV01_issued.trace.project",
+      "defect": "decision-model trace"
+    },
+    {
+      "kind": "protocol",
+      "family": "filesafe.destructive_override_granted",
+      "positive_index": 0,
       "target_row": "RS01_storage",
       "edits": [],
       "steps": [
@@ -253254,6 +253365,43 @@
       ],
       "target_step": 3,
       "id": "filesafe_destructive_override_requested.p2a.PR04_issued.trace.project",
+      "defect": "decision-model trace"
+    },
+    {
+      "kind": "protocol",
+      "family": "filesafe.destructive_override_requested",
+      "positive_index": 0,
+      "target_row": "RV01_issued",
+      "edits": [],
+      "steps": [
+        {
+          "action": "owner_commit"
+        },
+        {
+          "action": "prepare"
+        },
+        {
+          "action": "append"
+        },
+        {
+          "edit": {
+            "target": "bank",
+            "path": "/original_custody/evt_df_24acd7c91329b90badbfb9f3050681e2ce5111254932faae1450963393d5985e",
+            "remove": true
+          }
+        },
+        {
+          "action": "recover"
+        }
+      ],
+      "expected_results": [
+        "owner_committed",
+        "prepared",
+        "appended",
+        "recovery_fenced"
+      ],
+      "target_step": 3,
+      "id": "filesafe_destructive_override_requested.p2a.RV01_issued.trace.project",
       "defect": "decision-model trace"
     },
     {
@@ -253861,6 +254009,43 @@
       "kind": "protocol",
       "family": "filesafe.guard_init_failed",
       "positive_index": 0,
+      "target_row": "RV01_issued",
+      "edits": [],
+      "steps": [
+        {
+          "action": "owner_commit"
+        },
+        {
+          "action": "prepare"
+        },
+        {
+          "action": "append"
+        },
+        {
+          "edit": {
+            "target": "bank",
+            "path": "/original_custody/evt_df_b242718c28e7163d3082983b092e736094123ca3ef4dc60502f7fa51fa62ee42",
+            "remove": true
+          }
+        },
+        {
+          "action": "recover"
+        }
+      ],
+      "expected_results": [
+        "owner_committed",
+        "prepared",
+        "appended",
+        "recovery_fenced"
+      ],
+      "target_step": 3,
+      "id": "filesafe_guard_init_failed.p2a.RV01_issued.trace.project",
+      "defect": "decision-model trace"
+    },
+    {
+      "kind": "protocol",
+      "family": "filesafe.guard_init_failed",
+      "positive_index": 0,
       "target_row": "RS01_storage",
       "edits": [],
       "steps": [
@@ -254456,6 +254641,43 @@
       ],
       "target_step": 3,
       "id": "filesafe_path_denied.p2a.PR04_issued.trace.project",
+      "defect": "decision-model trace"
+    },
+    {
+      "kind": "protocol",
+      "family": "filesafe.path_denied",
+      "positive_index": 0,
+      "target_row": "RV01_issued",
+      "edits": [],
+      "steps": [
+        {
+          "action": "owner_commit"
+        },
+        {
+          "action": "prepare"
+        },
+        {
+          "action": "append"
+        },
+        {
+          "edit": {
+            "target": "bank",
+            "path": "/original_custody/evt_df_968f8223652379e13f7810dbc52c6702b6f793cc129e7c91688913cab79d61df",
+            "remove": true
+          }
+        },
+        {
+          "action": "recover"
+        }
+      ],
+      "expected_results": [
+        "owner_committed",
+        "prepared",
+        "appended",
+        "recovery_fenced"
+      ],
+      "target_step": 3,
+      "id": "filesafe_path_denied.p2a.RV01_issued.trace.project",
       "defect": "decision-model trace"
     },
     {
@@ -255063,6 +255285,43 @@
       "kind": "protocol",
       "family": "filesafe.policy_degraded",
       "positive_index": 0,
+      "target_row": "RV01_issued",
+      "edits": [],
+      "steps": [
+        {
+          "action": "owner_commit"
+        },
+        {
+          "action": "prepare"
+        },
+        {
+          "action": "append"
+        },
+        {
+          "edit": {
+            "target": "bank",
+            "path": "/original_custody/evt_df_d01d67452284be202e95d721e76e6b34f62fe8b32a65c7e80b80c0de4eeb4217",
+            "remove": true
+          }
+        },
+        {
+          "action": "recover"
+        }
+      ],
+      "expected_results": [
+        "owner_committed",
+        "prepared",
+        "appended",
+        "recovery_fenced"
+      ],
+      "target_step": 3,
+      "id": "filesafe_policy_degraded.p2a.RV01_issued.trace.project",
+      "defect": "decision-model trace"
+    },
+    {
+      "kind": "protocol",
+      "family": "filesafe.policy_degraded",
+      "positive_index": 0,
       "target_row": "RS01_storage",
       "edits": [],
       "steps": [
@@ -255664,6 +255923,43 @@
       "kind": "protocol",
       "family": "safe_point.created",
       "positive_index": 0,
+      "target_row": "RV01_issued",
+      "edits": [],
+      "steps": [
+        {
+          "action": "owner_commit"
+        },
+        {
+          "action": "prepare"
+        },
+        {
+          "action": "append"
+        },
+        {
+          "edit": {
+            "target": "bank",
+            "path": "/original_custody/evt_df_9c5234653ce9491d029e6f5066aa14a03eb5c151bc3496292f9652b53aad968e",
+            "remove": true
+          }
+        },
+        {
+          "action": "recover"
+        }
+      ],
+      "expected_results": [
+        "owner_committed",
+        "prepared",
+        "appended",
+        "recovery_fenced"
+      ],
+      "target_step": 3,
+      "id": "safe_point_created.p2a.RV01_issued.trace.project",
+      "defect": "decision-model trace"
+    },
+    {
+      "kind": "protocol",
+      "family": "safe_point.created",
+      "positive_index": 0,
       "target_row": "RS01_storage",
       "edits": [],
       "steps": [
@@ -256259,6 +256555,43 @@
       ],
       "target_step": 3,
       "id": "safe_point_restored.p2a.PR04_issued.trace.project",
+      "defect": "decision-model trace"
+    },
+    {
+      "kind": "protocol",
+      "family": "safe_point.restored",
+      "positive_index": 0,
+      "target_row": "RV01_issued",
+      "edits": [],
+      "steps": [
+        {
+          "action": "owner_commit"
+        },
+        {
+          "action": "prepare"
+        },
+        {
+          "action": "append"
+        },
+        {
+          "edit": {
+            "target": "bank",
+            "path": "/original_custody/evt_df_28306ff7154f4c7bbd24cc45f6e9c8cb5e5cfa1b4a9f0088ef9371322672d68a",
+            "remove": true
+          }
+        },
+        {
+          "action": "recover"
+        }
+      ],
+      "expected_results": [
+        "owner_committed",
+        "prepared",
+        "appended",
+        "recovery_fenced"
+      ],
+      "target_step": 3,
+      "id": "safe_point_restored.p2a.RV01_issued.trace.project",
       "defect": "decision-model trace"
     },
     {
