@@ -44231,7 +44231,7 @@
     {
       "id": "planning.testing.cap-machine-proof",
       "label": "Proof checked by a computer",
-      "desc": "Takes hours to days. The plan shows the time before it starts.",
+      "desc": "Runs only for work you name, unless set to Always. Takes hours to days, and the plan shows the time before it starts.",
       "type": "radio",
       "options": [
         "Auto",
@@ -44379,7 +44379,7 @@
     {
       "id": "planning.testing.cap-step-release",
       "label": "Release in steps",
-      "desc": "New behavior goes to a small group first, and goes back if that group has trouble.",
+      "desc": "Runs only for work you name, unless set to Always. New behavior goes to a small group first, and goes back if that group has trouble.",
       "type": "radio",
       "options": [
         "Auto",

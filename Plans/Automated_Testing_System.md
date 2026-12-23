@@ -16971,7 +16971,7 @@ canonical_text: |-
   - Tool. Use the project's own tool first and install one only under ATS-007, with its version pinned. When a language has no usable tool, the check reports not run with that reason and takes ATS-004's route.
   - Result. Each check reports through ATS-026 and ATS-027. Time or memory used up gives inconclusive. A tool that crashed, was missing or never started gives not run. Neither counts as passed. A triggered check that fails or could not run holds its unit under ATS-004, like any accepted check.
   - Time. The times below are defaults per unit of work. The plan may set another number with its reason.
-  - Switch. Each practice is a testing capability family under ATS-008 with Auto, On and Off, for all projects or for one. Auto follows the trigger. On also runs it wherever the project gives it something to check, trigger or not. Off keeps it from running, holds nothing and shows "turned off" in the plan review and in the feature's summary, never a pass. For the two practices marked "off until asked", Auto runs them only for work the user named, and On is the user's request for all work of that project they apply to. Either way the cost is recorded under PWIZ-122. The switches are the rows planning.testing.cap-structured-edits, planning.testing.cap-version-compare, planning.testing.cap-wrong-versions, planning.testing.cap-solver, planning.testing.cap-machine-proof, planning.testing.cap-runtime-rules, planning.testing.cap-action-trace and planning.testing.cap-step-release of Plans/settings_inventory.json, in the order of the list below.
+  - Switch. Each practice is a testing capability family under ATS-008 with Auto, On and Off, for all projects or for one. Auto follows the trigger. On also runs it wherever the project gives it something to check, trigger or not. Off keeps it from running, holds nothing and shows "turned off" in the plan review and in the feature's summary, never a pass. For the two practices marked "off until asked", Auto runs them only for work the user named, and On is the user's request for all work of that project they apply to. The settings page says so: the help of these two rows begins with "Runs only for work you name", and a help text that stands for all eight never says that Automatic runs them where the work calls for it. Either way the cost is recorded under PWIZ-122. The switches are the rows planning.testing.cap-structured-edits, planning.testing.cap-version-compare, planning.testing.cap-wrong-versions, planning.testing.cap-solver, planning.testing.cap-machine-proof, planning.testing.cap-runtime-rules, planning.testing.cap-action-trace and planning.testing.cap-step-release of Plans/settings_inventory.json, in the order of the list below.
   - What the user sees. One line per practice that applied, in the Testing topic of the plan review and in the feature's summary: what was checked, what came out, how long it took. Practices that did not apply add no line.
 
   1. Changing code by its structure.
@@ -17035,6 +17035,7 @@ acceptance_criteria:
   - "Make one of two simultaneous requests fail in a background job. Its id finds every step in order with one effect, the other request stays apart, a planted secret is absent, and the counts show one failure. Logging that costs more than the plan's number fails the check."
   - "Release to an unhealthy first group. The release stops and the earlier version reads the data written meanwhile. A healthy group continues only after the named approval. A broken off path and an expired switch each fail."
   - "Plan a one-file script with no trigger. The plan and summary show no line for any of the eight and no tool is installed. Turn one practice off for one project: that project shows it as turned off and never as passed, and a second project keeps its own setting."
+  - "Open the settings page with the eight practices. The proof by a computer and releasing in steps say that they run only for work the user names, and the solver says nothing of the kind. Wrong: one help text for all eight says that Automatic runs a practice where the work calls for it, and a user waits for a proof nobody will start."
   - "Set releasing in steps to On for a hosted service that people already use. Every release of that service plans it, with its cost. With Auto, only the release the user named plans it, and a command-line tool plans none under either."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
@@ -17048,6 +17049,7 @@ source_lineage:
   - "/mnt/Cursor/share/t3-code/2026-12-15-quality-defaults/README.md, rows Q03, Q12, Q14, Q16, Q17, Q18, Q20 and Q21; SHA-256 71f54d2a51b36406f4cb59d5e800781c699b604aa7274125a9fa8889f6aa9f91"
 preserved_exact_tokens:
   - "off until asked"
+  - "Runs only for work you name"
   - "turned off"
   - "inconclusive"
   - "not run"
@@ -17088,6 +17090,7 @@ canonical_text: |-
   The full run works in a folder of its own that is deleted afterwards, with a clock, a language and a region the run sets. It uses test data and test accounts and never opens the user's real data or profile. Where the project builds something to hand out, such as a program or a package, the full run builds it twice in separate folders, the second time with another date and time, and compares. A difference fails unless the plan names it with its reason, such as a signature. A script that builds nothing compares nothing.
   7. Setup. The project's first unit of work adds the checks above. It is complete when the full run passes in a fresh copy, one fault planted for each check is refused by that check, and the project's own commands answer as before. Running it a second time changes nothing. A language that comes into the project later gets its setup in the unit that brings it, and that unit is complete under the same rule.
   A project with a build server also runs the same full-run command there, on the exact commit, and completion then needs that result too. A server job that already runs the command stays as it is. Otherwise the plan review offers one such job and asks nothing. Its file is written only when the person turns on planning.testing.github-actions-template. For a build server that switch does not cover, the offer shows the command to run there. Until the job exists, the summary shows the server run as turned off, which is no pass and holds nothing. A project without a build server shows it as not applicable.
+  The server can only run a commit it has, and no check sends one there by itself. Where commits never go online, because branching.worktrees.push-behavior is never or because pushing is forbidden for the project, the summary shows the server run as turned off, with that reason. It is no pass and holds nothing, and the full run on the user's own computer decides. When commits go online again, the server run counts again from the next unit on.
 
   A new project has no old faults, so its first full run is clean. In an existing project the setup lists the faults it finds and repairs none on its own. A difference between the two builds has no line, so it is listed by the built file it is in. PG-063 pair 9 says when a fault counts as old, and pair 13 how a project's own prompts and model rules are tried on examples nobody saw. The summary says how many are left. A project without tests gets one test that starts the real program or loads its public part.
 gui_related: true
@@ -17110,6 +17113,7 @@ acceptance_criteria:
   - "Turn setup off in a new project and leave lint on Auto: no tool is added, and lint shows as turned off and holds nothing. In a project with its own linter it still runs and holds the unit."
   - "An existing project has its own linter and three old lint faults. With setup off and lint on Auto the three are listed, the first unit passes, and a fourth fault of the same kind fails. Later format goes from Off to Auto: its old faults are listed before the next unit, and no unit is held by them. Wrong: the linter holds a unit for a fault that was there before."
   - "On a project with a build server and the workflow switch off, no server file is written and the summary shows the server run as turned off. Turn the switch on: one job runs the full-run command on the exact commit, and its failure holds the unit. A project without a build server shows not applicable."
+  - "A project has a build server with the job, and its commits never go online. The unit is complete after its own full run, and the summary shows the server run as turned off because commits are not sent online. Wrong: the unit waits forever for a result that cannot come, or a check pushes the commit to get one. With commits going online after each merge, a failed server run holds the unit as before."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
 risk_class: test_gap_escape
@@ -17130,6 +17134,7 @@ negative_constraints:
   - "Do not count turned off, not applicable, not run or a named gap as passed."
   - "Do not ask the user to choose a tool."
   - "Do not write a build-server file the user did not switch on."
+  - "Do not push a commit to get a result from the build server."
   - "Do not run a check on the user's real data or profile."
 owner_hints: [Plans/Automated_Testing_System.md, Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 ```

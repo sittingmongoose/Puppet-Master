@@ -5832,13 +5832,16 @@ canonical_text: >-
   planned check pass.
 
   Before test receipts are accepted, a deterministic check, not a model, audits every change a builder makes against
-  the frozen plan. A change fails the audit when it edits a protected test harness or test helper, weakens or skips an
-  assertion, turns off an error check, or adds a silencing switch, unless the session that accepts checks under
+  the frozen plan. A change fails the audit when it edits a protected test harness or test helper or any other file a
+  check is judged by, weakens or skips an assertion, turns off an error check, or adds a silencing switch, unless the
+  session that accepts checks under
   PWIZ-124, never its builder, approved it: before the build for a change the frozen plan named with the check it
   affects and its place, or during the build. A change the plan named but that session did not approve still fails. A
   change that alters what an accepted check proves goes through that acceptance again. The plan names the protected
-  test harnesses and helpers: the files that the accepted checks of PWIZ-124 run through. The gates for user projects
-  in Plans/Progression_Gates.md own this audit.
+  test harnesses and helpers: the files that the accepted checks of PWIZ-124 run through. The other files a check is
+  judged by, such as a lint setting, a list of old faults or an expected picture, stand in no list of the plan:
+  Plans/Progression_Gates.md#PG-063 pair 3 names them for every project. The gates for user projects
+  in Plans/Progression_Gates.md own this audit (PG-062).
 
   For an existing project, the planning run records switches found during project discovery as existing and shows them
   in plan review. It does not remove them on a guess or count them as switches the plan requires.
@@ -5849,7 +5852,8 @@ unblocks: [PWIZ-121, PWIZ-123]
 acceptance_criteria:
   - "Every silencing switch the plan requires is listed before Approve And Build with its line or setting, the check it silences, its unit, file or path and scope, and why the silenced rule is wrong at that place, and the list is frozen with the ApprovedPlanPack; a plan with none records an empty list."
   - "Each unit of work names the switches the list gives for its places; the plan states that naming a switch admits nothing by itself, that the session that accepts checks approves a listed switch before the build only when the silenced rule is faulty, pedantic or style-only at that place and refuses one that hides a real fault, that the gate fails a change carrying a switch its unit does not name or that was not approved, and that a switch asked for during the build is admitted only with that session's yes by the same test, never by its builder alone."
-  - "The plan names the protected test harnesses and helpers and states that every builder change is audited before test receipts are accepted, failing on an edit to them, a weakened or skipped assertion, a disabled error check or a silencing switch, unless the session that accepts checks approved it, before the build for a change the frozen plan named or during the build."
+  - "The plan names the protected test harnesses and helpers and states that every builder change is audited before test receipts are accepted, failing on an edit to them or to any other file a check is judged by (PG-063 pair 3), a weakened or skipped assertion, a disabled error check or a silencing switch, unless the session that accepts checks approved it, before the build for a change the frozen plan named or during the build."
+  - "A builder loosens a rule in the project's lint setting so that its own change passes. The plan names no such edit and the audit fails the change. Wrong: it passes because the setting is neither a test harness nor a test helper. The same edit passes with the yes of the session that accepts checks, and a change of ordinary code needs none."
   - "A formatter switch is not listed as a silencing switch, and switches already present in an existing project are recorded as existing and not counted as required by this plan."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate

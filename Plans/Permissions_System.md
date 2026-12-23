@@ -484,13 +484,17 @@ ContractRef: PolicyRule:Decision_Policy.md§2
 
 ### 4.3 `external_publish_side_effect`
 
-**Trigger:** A run attempts a remote side effect that changes DockerHub publication state or managed Unraid template-repo remote state.
+**Trigger:** A run attempts a remote side effect that changes DockerHub publication state or managed Unraid template-repo remote state, or that publishes a package or a release for others to download.
 
 Covered operations:
 - DockerHub repository creation
 - DockerHub image push when initiated by an agent/autonomous flow rather than a direct user click
 - creation of a managed remote template repository
 - remote push of the managed Unraid template repository
+- publishing a package to a package registry, such as `npm publish` or `cargo publish`
+- creating or changing a published release on a code host, such as `gh release create`
+
+An operation counts as covered by what it does, whether a Puppet Master command, a tool or a line in the terminal starts it. An allow for `bash` alone never publishes. A trial run that sends nothing, such as `npm publish --dry-run`, and installing a package are not covered.
 
 **Default action:** `ask`
 
@@ -1059,6 +1063,8 @@ Covered operations include:
 - DockerHub image push when initiated by an agent/autonomous flow rather than a direct user click
 - creation of a managed remote template repo
 - remote push of the managed Unraid template repo
+
+This addendum covers Docker Hub and Unraid. §4.3 holds the whole list, package registries and releases on a code host included.
 
 ### 12A.2 Behavior
 
@@ -3337,7 +3343,8 @@ unit_type: constraint
 status: accepted
 owner_doc: Plans/Permissions_System.md
 canonical_text: external_publish_side_effect remains the exact-target admission point for DockerHub repository
-  create/image push and managed template-repository create/push. Regular asks for each unapproved effect. Task-scoped
+  create/image push, managed template-repository create/push, publishing a package to a package registry and creating
+  or changing a published release on a code host. Section 4.3 holds the list. Regular asks for each unapproved effect. Task-scoped
   YOLO or an applicable PS-147 build grant records the PS-146 authority without an additional publication yes;
   capability, auth, target/privacy, FileSafe, trust, currentness and remote reconciliation still run.
 gui_related: false
@@ -3358,6 +3365,7 @@ acceptance_criteria:
   files, or source code are created by this PlanUnit.
 - "DockerHub repository creation, DockerHub image push and managed template-repository create or push each pass the external_publish_side_effect exact-target admission point."
 - "In Regular mode an unapproved publish effect asks."
+- "In Regular with bash on allow, an agent runs npm publish and gh release create: each asks before it sends anything, and npm publish --dry-run and npm ci run without asking for a publication. Wrong: both go out because the list named only Docker Hub and template repositories."
 - "Capability, auth, target and privacy, FileSafe, trust, currentness and remote reconciliation still run for an effect with task-scoped YOLO or build-grant authority."
 - "An ordinary tool allow is not target identity, capability or secret authority."
 - "An otherwise admitted publish effect under task-scoped YOLO or an applicable PS-147 build grant records its PS-146 authority, and no additional publication confirmation is asked for that effect."
@@ -3383,6 +3391,8 @@ preserved_exact_tokens:
 - DockerHub image push
 - managed remote template repository
 - managed Unraid template repository
+- npm publish
+- gh release create
 - 'Default action: ask'
 - non-bypassable
 - yolo
@@ -11642,7 +11652,9 @@ canonical_text: >-
   safety.rules.default-tool-permission. Edit reads the four answers back from the tools. Where the tools of one
   answer differ, it shows Mixed and changes none of them until the person chooses.
   The profile lives Everywhere, in the person's library, or in This project (PS-144). A profile of one project is
-  offered only there.
+  offered only there. A save into This project names that project with project_id: from the form the project it was
+  opened in, from an agent the project of its run. Without it, or with a project that is no longer there, nothing is
+  saved and the answer says so. A save Everywhere names none.
   A request of this command that makes rights wider needs a person's yes, also when an agent or another command
   sends it, and in every mode. Wider means that some call can get a freer answer than before: an answer that goes from deny to ask or allow or from ask to allow, a deny
   or ask rule that goes, an allow rule that comes, a freer rule that comes to stand behind a stricter rule or answer for the same call, and use of a profile that allows more than the one in use. A new
@@ -11680,6 +11692,7 @@ acceptance_criteria:
   - "An agent sends a save of a profile of This project with the same rules in another order, so that git * allow now comes after git push * ask: permission_required, and git push still asks. The other way round it is saved. Wrong: the order changes without a person and git push runs."
   - "New profile from Careful with saving, pushing and publishing set to without asking: git push runs without asking and git push --force is refused, .env and a .pem file cannot be read and .env.example can, a file outside the project asks, and npm install asks. With running commands set to without asking, sudo apt install jq, pip3 install x and cd web && npm ci still ask, and npm test runs. With running commands set to never, npm install is refused and does not ask, also in YOLO. Wrong: the profile lists four protections and one of these calls gets a freer answer."
   - "A profile made for This project is not offered in another project, and one made Everywhere is. Wrong: both are offered everywhere."
+  - "Two projects are open in two windows, and the form of the first saves a profile for This project: it is in the first project only. Wrong: the request names no project and the profile lands in the project that was opened last. A save Everywhere without a project goes through."
   - "Make a copy of Regular with the name Night work gives a new profile with the same answers. Wrong: Regular itself is changed or renamed."
   - "Two windows edit one profile: the second save is refused, names the newer change and keeps the typed text. Wrong: the second save overwrites the first."
   - "Attaching the rule git push, ask adds it as the last rule of the profile and the project still has it. Wrong: the rule moved out of the project."
@@ -11720,6 +11733,7 @@ preserved_exact_tokens:
   - "use"
   - "profile_id"
   - "expected_revision"
+  - "project_id"
   - "safety.rules.permission-preset"
 negative_constraints:
   - "Do not write a profile file from the page."

@@ -80667,10 +80667,10 @@ canonical_text: >-
   for each. Both records change in one plan change of its own, after the seven new editions of stored records (DL-2625
   to DL-2631), because the hashes of their files stand in other contracts and are renewed there in the same change. The
   change of the two records is Jared's to allow.
-  Until a row is done, its buttons are greyed out with handler_unavailable and save nothing. The two units that own the
+  Until a row is done, its buttons are greyed out with handler_unavailable and save nothing. The three units that own the
   buttons say what a person sees before and after.
 gui_related: false
-gui_classification_reason: Holds two open stored records; RAP-150 and MS-221 own what a person sees.
+gui_classification_reason: Holds two open stored records; RAP-150, MS-221 and CRAU-141 own what a person sees.
 split_recommended: false
 depends_on: [SP-231]
 unblocks: []
@@ -80698,6 +80698,7 @@ source_lineage:
   - Plans/Runtime_Artifacts_Panel.md#RAP-150
   - Plans/Shared_Integration_Runtime.md#SIR-077
   - Plans/Models_System.md#MS-221
+  - Plans/Containers_Registry_and_Unraid.md#CRAU-141
 preserved_exact_tokens:
   - "retention_hold_record"
   - "manual_keep"
@@ -80706,7 +80707,7 @@ preserved_exact_tokens:
   - "handler_unavailable"
 negative_constraints:
   - "Do not give SP-288 this work; only legal_hold belongs to its producer."
-  - "Do not mark a row done while RAP-150, SIR-077 or MS-221 still says that its record cannot hold it."
+  - "Do not mark a row done while RAP-150, SIR-077, MS-221 or CRAU-141 still says that its record cannot hold it."
 owner_hints:
   - Plans/storage-plan.md
   - Plans/Shared_Integration_Runtime.md
@@ -80715,6 +80716,6 @@ owner_hints:
 | Record | What is missing | Who is held up | What shows that it is done |
 |---|---|---|---|
 | `retention_hold_record` | A scope for one artifact with its artifact_id, and a unit that writes and clears `manual_keep` | Pin and Unpin, `Plans/Runtime_Artifacts_Panel.md#RAP-150` | A pinned artifact is there after its last day, and Unpin lets it go |
-| `ConnectionDraftRecord` | The kinds of `IntegrationConnectionCommandRequest` that it does not take yet, `provider_service` and `other_registered` among them | Add a service, `Plans/Models_System.md#MS-221`, and the first set-up of a container registry, `Plans/Shared_Integration_Runtime.md#SIR-077` | A draft of each kind is saved and read back with its kind |
+| `ConnectionDraftRecord` | The kinds of `IntegrationConnectionCommandRequest` that it does not take yet, `provider_service` and `other_registered` among them | Add a service, `Plans/Models_System.md#MS-221`, and Add registry, the first set-up of a container registry, `Plans/Containers_Registry_and_Unraid.md#CRAU-141`; both kinds stand in `Plans/Shared_Integration_Runtime.md#SIR-077` | A draft of each kind is saved and read back with its kind |
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/Shared_Integration_Runtime.md#SIR-077, ContractName:Plans/Models_System.md#MS-221
