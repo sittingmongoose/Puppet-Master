@@ -973,6 +973,140 @@
               "project_id"
             ]
           }
+        },
+        {
+          "case_id": "absent-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": "absent"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "empty-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": ""
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_application_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "capital-absent-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": "Absent"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_application_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "longer-absent-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": "absent-1"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_application_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "absent-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": "absent"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "empty-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": ""
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_project_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "capital-absent-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": "Absent"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_project_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "longer-absent-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": "absent-1"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_project_sha256"
+            ]
+          }
         }
       ]
     },

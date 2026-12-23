@@ -1234,11 +1234,11 @@
     },
     "rules_application_sha256": {
       "type": "string",
-      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+      "pattern": "^(?:[0-9a-f]{64}|absent)$(?![\\s\\S])"
     },
     "rules_project_sha256": {
       "type": "string",
-      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+      "pattern": "^(?:[0-9a-f]{64}|absent)$(?![\\s\\S])"
     },
     "dry_method_reason": {
       "type": "string",

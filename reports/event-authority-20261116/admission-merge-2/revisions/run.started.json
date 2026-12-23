@@ -304,7 +304,7 @@
     "closed_payload_schema": {
      "status": "PASS",
      "representation": "closed_successor",
-     "finding": "The Project-only `run.started` 3.0.0 payload records `instruction_bundle_ref`, `rules_application_sha256`, `rules_project_sha256`, `dry_method_effective_state` and `dry_method_reason` from the same frozen instruction bundle under ARC-003, CV-299 and PP-057. Both rule fingerprints are required lowercase SHA-256 values.",
+     "finding": "The Project-only `run.started` 3.0.0 payload records `instruction_bundle_ref`, `rules_application_sha256`, `rules_project_sha256`, `dry_method_effective_state` and `dry_method_reason` from the same frozen instruction bundle under ARC-003, CV-299 and PP-057. Both rule fingerprints are required. Each equals the `revision` of the same source in the frozen bundle's `source_revisions[]`: the application rules record and `.puppet-master/project-rules.md`. That is a lowercase SHA-256, or exactly `absent` when the source does not exist.",
      "evidence": [
       {
        "path": "Plans/Executor_Protocol.md",
