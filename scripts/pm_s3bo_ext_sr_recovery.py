@@ -43,6 +43,8 @@ ESTABLISH = ['filesafe_classify', 'durability_commit', 'barrier_append', 'first_
 RESUME = {'durability_commit': ['resume_obligation', 'barrier_append', 'first_receipt', 'offer_actions'],
           'barrier_append': ['resume_obligation', 'resolve_original_receipt', 'offer_actions']}
 CONFIRMATION = 'abandon_recovery_and_preserve_local_work'
+MANIFEST = 'last_verified_manifest_hash'
+RECEIPT_KEY = REGISTRY['recovery_unavailable_resolution_receipt']['key_shape']
 TRIGGERS = ('age', 'exit', 'archive', 'completion', 'worktree_unbinding', 'compaction', 'retention_pressure',
             'cleanup', 'withdrawal')
 SUCCESS = ('applied', 'replayed')
@@ -53,18 +55,18 @@ ROWS = [
     ('sr_sru_actions', 'sr_recovery', 'equal', 'The action array is the exact owner order, with start_fresh_attempt only when the isolated baseline predicate holds; the UI offers it unchanged.'),
     ('sr_sru_attempt', 'sr_recovery', 'equal', 'Pre-attempt surfaces omit or null attempt_id; post-attempt surfaces carry the exact prior attempt everywhere.'),
     ('sr_sru_anchor', 'sr_recovery', 'equal', 'The anchor joins the episode facts, names this event as set_event_ref and is recovery_unavailable until a release.'),
-    ('sr_sru_episode', 'sr_recovery', 'equal', 'The payload carries the Executor episode facts, the anchor key and preserved local work exactly.'),
+    ('sr_sru_episode', 'sr_recovery', 'equal', "The payload carries the Executor episode facts, the anchor key, preserved local work and FileSafe's last verified manifest hash exactly, that hash only when FileSafe has one."),
     ('sr_sru_events', 'sr_recovery', 'equal', 'One episode appends exactly one event, after the durability commit; no resolution appends any EventRecord.'),
-    ('sr_sru_identity', 'sr_recovery', 'equal', 'event_id and the EventRecord key follow the sru_ recipe of the anchor; re-detection mints nothing.'),
-    ('sr_sru_outcome', 'sr_recovery_release', 'equal', 'A command succeeds only with every owner admission and verification or confirmation satisfied; anything else is a nonsuccess.'),
-    ('sr_sru_receipt_reason', 'sr_recovery_release', 'equal', 'A nonsuccess carries the exact owner reason token where one is named, otherwise a non-null reason; success carries none.'),
+    ('sr_sru_identity', 'sr_recovery', 'equal', "event_id and the EventRecord key follow the sru_ recipe of the anchor and the payload receipt_ref is that event's own custody key; re-detection mints nothing."),
+    ('sr_sru_outcome', 'sr_recovery_release', 'equal', 'A command succeeds only with every owner admission and verification or confirmation satisfied; anything else is a nonsuccess; its receipt stores the outcome it returned.'),
+    ('sr_sru_receipt_reason', 'sr_recovery_release', 'equal', 'A nonsuccess carries the exact owner reason token where one is named, otherwise a non-null reason; success carries none; its receipt stores the reason it returned.'),
     ('sr_sru_release', 'sr_recovery_release', 'equal', 'The anchor releases only by its three closed reasons, each only after its own durable evidence.'),
     ('sr_sru_snapshots', 'sr_recovery_release', 'equal', 'Before refs equal the admitted anchor set; locate success records the verified set; abandonment and nonsuccess preserve it.'),
     ('sr_sru_replay', 'sr_recovery_release', 'equal', 'Replay of the same request and key returns the original receipt byte-for-byte with no second transition.'),
     ('sr_sru_conflict', 'sr_recovery_release', 'equal', 'A different request digest under one key is invalid_args and never overwrites the original receipt.'),
     ('sr_sru_no_release', 'sr_recovery_release', 'equal', 'Age, exit, archive, completion, unbinding, compaction, pressure, cleanup and withdrawal never release; restore and retry refuse.'),
     ('sr_sru_effects', 'sr_recovery_release', 'empty', 'No resolution performs cleanup, deletion, abort_run, worktree detachment or a higher-level terminal transition.'),
-    ('sr_sru_receipt_join', 'sr_recovery_custody', 'equal', 'Each receipt binds the episode, anchor, command, key, request digest, actor and source or confirmation refs.'),
+    ('sr_sru_receipt_join', 'sr_recovery_custody', 'equal', 'Each receipt is stored under its own key and binds the episode, anchor, command, idempotency key, request digest, actor and source or confirmation refs.'),
     ('sr_sru_receipt_schema', 'sr_recovery_custody', 'error', 'Every resolution receipt validates against the complete closed receipt schema, all allOf/oneOf branches intact.'),
     ('sr_sru_anchor_schema', 'sr_recovery_custody', 'error', 'Every anchor snapshot validates against the complete closed recovery_anchor_record schema.'),
     ('sr_sru_numbers', 'sr_recovery_custody', 'error', 'Anchor and receipt blocked_sequence use shared current_integer with their owner minimum.'),
@@ -116,6 +118,8 @@ def episode_event(case, sr):
              receipt_ref=s.custody_key(event_id))
     if ep['attempt_id'] is not None:
         p['attempt_id'] = ep['attempt_id']
+    if MANIFEST in sr['classification']:
+        p[MANIFEST] = sr['classification'][MANIFEST]
     return event
 
 
@@ -303,9 +307,11 @@ def operands(case, put, common):
     for e in appended:
         p = e.get('payload', {})
         left.append((p.get('project_id'), p.get('run_id'), p.get('node_id'), p.get('blocked_sequence'), p.get('safe_point_id'),
-                     p.get('snapshot_refs'), p.get('anchor_ref'), p.get('preserved_local_work'), e.get('run_id'), e.get('node_id')))
+                     p.get('snapshot_refs'), p.get('anchor_ref'), p.get('preserved_local_work'), p.get(MANIFEST, 'absent'),
+                     e.get('run_id'), e.get('node_id')))
         right.append((ep['project_id'], ep['run_id'], ep['node_id'], ep['blocked_sequence'], ep['safe_point_id'],
-                      ep['snapshot_refs'], ANCHOR_REF, sr['classification']['preserved_local_work'], ep['run_id'], ep['node_id']))
+                      ep['snapshot_refs'], ANCHOR_REF, sr['classification']['preserved_local_work'],
+                      sr['classification'].get(MANIFEST, 'absent'), ep['run_id'], ep['node_id']))
     put('sr_sru_episode', left, right)
     est_events = len(est.get('events_appended', []))
     left = [est_events, len((resume or {}).get('events_appended', [])) if crash else 0]
@@ -313,7 +319,8 @@ def operands(case, put, common):
              1 if crash == 'durability_commit' else 0]
     left += [len(r.get('events_appended', [])) for r in runs]; right += [0] * len(runs)
     put('sr_sru_events', left, right)
-    left = [(e.get('event_id'), e.get('idempotency_key')) for e in appended]; right = [(event_id, key)] * len(appended)
+    left = [(e.get('event_id'), e.get('idempotency_key'), e.get('payload', {}).get('receipt_ref')) for e in appended]
+    right = [(event_id, key, s.custody_key(event_id))] * len(appended)
     for r in runs:
         if r['kind'] == 'redetect':
             left.append(r.get('minted')); right.append([])
@@ -321,8 +328,11 @@ def operands(case, put, common):
     # Resolution runs.
     expected = [expect_run(sr, r) for r in runs]
     commands = [i for i, r in enumerate(runs) if r['kind'] in ('locate', 'abandon')]
-    put('sr_sru_outcome', [success_of(runs[i].get('result')) for i in commands], [expected[i]['outcome'] for i in commands])
-    left = []; right = []
+    receipted = [i for i in commands if isinstance(runs[i].get('receipt'), dict)]
+    put('sr_sru_outcome', [success_of(runs[i].get('result')) for i in commands] + [runs[i]['receipt'].get('outcome') for i in receipted],
+        [expected[i]['outcome'] for i in commands] + [(runs[i].get('result') or {}).get('outcome') for i in receipted])
+    left = [runs[i]['receipt'].get('reason_code') for i in receipted]
+    right = [(runs[i].get('result') or {}).get('reason_code') for i in receipted]
     for i in commands:
         res = runs[i].get('result') or {}
         if expected[i]['outcome'] == 'success':
@@ -376,14 +386,16 @@ def operands(case, put, common):
             continue
         req = runs[i]['request']; success = expected[i]['outcome'] == 'success'
         locate = req['command_id'] == 'cmd.runtime.locate_and_verify_recovery'
-        left.append(tuple(receipt.get(k) for k in ('project_id', 'anchor_id', 'anchor_ref', 'safe_point_id', 'run_id', 'node_id',
-                                                   'blocked_sequence', 'command_id', 'idempotency_key',
-                                                   'canonical_request_sha256', 'actor_ref', 'confirmation_ref',
-                                                   'recovery_source_ref', 'verified_manifest_sha256', 'verification_evidence_ref',
-                                                   'outcome', 'after_anchor_state', 'release_reason'))[:15]
+        own_key = RECEIPT_KEY.format(**{k: receipt.get(k) for k in ('project_id', 'anchor_id', 'receipt_id')})
+        left.append((own_key,)
+                    + tuple(receipt.get(k) for k in ('project_id', 'anchor_id', 'anchor_ref', 'safe_point_id', 'run_id', 'node_id',
+                                                     'blocked_sequence', 'command_id', 'idempotency_key',
+                                                     'canonical_request_sha256', 'actor_ref', 'confirmation_ref',
+                                                     'recovery_source_ref', 'verified_manifest_sha256', 'verification_evidence_ref'))
                     + ('success' if receipt.get('outcome') in SUCCESS else 'nonsuccess',
                        receipt.get('after_anchor_state'), receipt.get('release_reason')))
-        right.append((ep['project_id'], ep['anchor_id'], ANCHOR_REF, ep['safe_point_id'], ep['run_id'], ep['node_id'],
+        right.append((runs[i]['receipt_key'],
+                      ep['project_id'], ep['anchor_id'], ANCHOR_REF, ep['safe_point_id'], ep['run_id'], ep['node_id'],
                       ep['blocked_sequence'], req['command_id'], req['idempotency_key'], s.jcs_sha(req), req['actor_ref'],
                       req.get('confirmation_ref') if success and not locate else None,
                       req.get('recovery_source_ref') if success and locate else None,
@@ -482,8 +494,9 @@ def simulate_run(case, sr, run):
     return run
 
 
-def scenario(case, runs, attempt=None, reason='snapshot_missing', isolated=False, crash_at=None, main=False):
-    sr = {'family': SRU, 'episode': episode(attempt), 'classification': {'reason': reason, 'preserved_local_work': True},
+def scenario(case, runs, attempt=None, reason='snapshot_missing', isolated=False, crash_at=None, main=False, found=()):
+    sr = {'family': SRU, 'episode': episode(attempt),
+          'classification': dict(found, reason=reason, preserved_local_work=True),
           'successor': {'isolated_baseline': isolated}, 'main': main, 'runs': []}
     case['sr'] = sr
     ep = sr['episode']; event_id, _key = ids(ep['project_id'], ep['anchor_id'])
@@ -509,7 +522,7 @@ def scenario(case, runs, attempt=None, reason='snapshot_missing', isolated=False
         if run['kind'] in ('locate', 'abandon'):
             run['checks'] = dict(CHECKS, **run.get('checks', {}))
             run.setdefault('receipt_id', 'receipt-' + str(i))
-            run['receipt_key'] = 'recovery_unavailable_resolution_receipt.v1:' + w.PROJECT + ':' + ANCHOR + ':' + run['receipt_id']
+            run['receipt_key'] = RECEIPT_KEY.format(project_id=w.PROJECT, anchor_id=ANCHOR, receipt_id=run['receipt_id'])
         if run['kind'] in ('replay', 'conflict'):
             prior = sr['runs'][run['of']]
             run['request'] = copy.deepcopy(prior['request'])
@@ -618,11 +631,17 @@ def cases():
             ('sr_sru_receipt_join', 'canonical_request_sha256', 'c' * 64, 'receipt-digest'),
             ('sr_sru_receipt_join', 'recovery_source_ref', 'filesafe.recovery_source:other', 'receipt-source'),
             ('sr_sru_receipt_join', 'anchor_ref', 'recovery_anchor_record.v1:project-A:anchor-B', 'receipt-other-anchor'),
+            ('sr_sru_receipt_join', 'receipt_id', 'receipt-other', 'receipt-not-under-its-key'),
+            ('sr_sru_outcome', 'outcome', 'replayed', 'first-receipt-says-replayed'),
             ('sr_sru_receipt_schema', 'extra', 'snapshot-bytes', 'receipt-extra'),
             ('sr_sru_receipt_schema', 'cleanup_performed', True, 'receipt-cleanup'),
             ('sr_sru_time', 'completed_at_utc', '2026-11-14T12:00:00+00:00', 'receipt-time-offset'),
             ('sr_sru_snapshots', 'after_snapshot_refs', ['snapshot-A', 'snapshot-B'], 'locate-keeps-old-set')]:
         negatives.append(mutate_receipt(main, row, 'receipt-15', key, replacement, label))
+    for row, key, replacement, label in [
+            ('sr_sru_outcome', 'outcome', 'failed_recoverable', 'refused-receipt-says-failed'),
+            ('sr_sru_receipt_reason', 'reason_code', 'stale_projection', 'refused-receipt-other-reason')]:
+        negatives.append(mutate_receipt(main, row, 'receipt-12', key, replacement, label))
     for i, trigger in enumerate(TRIGGERS):
         negatives.append(c.mutate(main, 'sr_sru_no_release', R(i, 'anchor_after', 'anchor_state'), 'released', trigger + '-releases'))
     # Every reason (P03), post-attempt (P02/N02), isolated successor (P08/N05).
@@ -721,6 +740,12 @@ def cases():
         negatives.append(c.mutate(control, 'sr_sru_reason', ('sr', 'resume', 'events_appended', 0, 'payload', 'recovery_unavailable_reason_code'),
                                   'snapshot_corrupt', 'resume-changes-reason') if at == 'durability_commit' else
                          c.mutate(control, 'sr_sru_anchor', ('sr', 'establish', 'anchor_after', 'anchor_state'), 'released', 'crash-releases-anchor'))
+    value = w.build(SRU); scenario(value, [], reason='snapshot_corrupt', found={MANIFEST: 'd' * 64})
+    control = s.control(SRU, 'sr/last-verified-manifest', value); controls.append(control)
+    announced = E('events_appended', 0, 'payload', MANIFEST)
+    negatives.append(c.mutate(control, 'sr_sru_episode', announced, 'c' * 64, 'payload-other-manifest'))
+    silent = copy.deepcopy(value); del silent['sr']['establish']['events_appended'][0]['payload'][MANIFEST]
+    negatives.append(c.negative(control, 'sr_sru_episode', 'payload-without-the-manifest', silent, {'path': list(announced), 'removed': True}))
     # Episode facts (P01, Executor Known-37 admission): on an episode whose
     # establishing event is constructed here, so the stored-event join is not touched.
     control = next(x for x in controls if x['id'] == SRU + '/sr/reason/snapshot_missing')
@@ -730,8 +755,11 @@ def cases():
                                      (E('events_appended', 0, 'payload', 'snapshot_refs'), ['snapshot-A'], 'payload-partial-snapshot-set'),
                                      (E('events_appended', 0, 'payload', 'safe_point_id'), 'safe-point-other', 'payload-other-safe-point'),
                                      (E('events_appended', 0, 'payload', 'anchor_ref'), 'recovery_anchor_record.v1:project-A:anchor-B', 'payload-other-anchor'),
+                                     (announced, 'd' * 64, 'payload-manifest-never-verified'),
                                      (E('events_appended', 0, 'run_id'), 'run-other', 'envelope-other-run')]:
         negatives.append(c.mutate(control, 'sr_sru_episode', path, replacement, label))
+    negatives.append(c.mutate(control, 'sr_sru_identity', E('events_appended', 0, 'payload', 'receipt_ref'),
+                              s.custody_key('er_sru_' + 'f' * 64), 'payload-receipt-of-another-event'))
     return controls, negatives
 
 

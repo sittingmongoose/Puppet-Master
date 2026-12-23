@@ -60,7 +60,7 @@ def sr_sru_stored(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard('sr_sru_receipt_join', g.Invariant('/sr_sru_receipt_join', 'Each receipt binds the episode, anchor, command, key, request digest, actor and source or confirmation refs.'), 'sr_sru_receipt_join_refused', sr_sru_receipt_join),
+        g.Guard('sr_sru_receipt_join', g.Invariant('/sr_sru_receipt_join', 'Each receipt is stored under its own key and binds the episode, anchor, command, idempotency key, request digest, actor and source or confirmation refs.'), 'sr_sru_receipt_join_refused', sr_sru_receipt_join),
         g.Guard('sr_sru_receipt_schema', g.Invariant('/sr_sru_receipt_schema', 'Every resolution receipt validates against the complete closed receipt schema, all allOf/oneOf branches intact.'), 'sr_sru_receipt_schema_refused', sr_sru_receipt_schema),
         g.Guard('sr_sru_anchor_schema', g.Invariant('/sr_sru_anchor_schema', 'Every anchor snapshot validates against the complete closed recovery_anchor_record schema.'), 'sr_sru_anchor_schema_refused', sr_sru_anchor_schema),
         g.Guard('sr_sru_numbers', g.Invariant('/sr_sru_numbers', 'Anchor and receipt blocked_sequence use shared current_integer with their owner minimum.'), 'sr_sru_numbers_refused', sr_sru_numbers),

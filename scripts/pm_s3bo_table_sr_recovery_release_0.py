@@ -68,8 +68,8 @@ def sr_sru_effects(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard('sr_sru_outcome', g.Invariant('/sr_sru_outcome', 'A command succeeds only with every owner admission and verification or confirmation satisfied; anything else is a nonsuccess.'), 'sr_sru_outcome_refused', sr_sru_outcome),
-        g.Guard('sr_sru_receipt_reason', g.Invariant('/sr_sru_receipt_reason', 'A nonsuccess carries the exact owner reason token where one is named, otherwise a non-null reason; success carries none.'), 'sr_sru_receipt_reason_refused', sr_sru_receipt_reason),
+        g.Guard('sr_sru_outcome', g.Invariant('/sr_sru_outcome', 'A command succeeds only with every owner admission and verification or confirmation satisfied; anything else is a nonsuccess; its receipt stores the outcome it returned.'), 'sr_sru_outcome_refused', sr_sru_outcome),
+        g.Guard('sr_sru_receipt_reason', g.Invariant('/sr_sru_receipt_reason', 'A nonsuccess carries the exact owner reason token where one is named, otherwise a non-null reason; success carries none; its receipt stores the reason it returned.'), 'sr_sru_receipt_reason_refused', sr_sru_receipt_reason),
         g.Guard('sr_sru_release', g.Invariant('/sr_sru_release', 'The anchor releases only by its three closed reasons, each only after its own durable evidence.'), 'sr_sru_release_refused', sr_sru_release),
         g.Guard('sr_sru_snapshots', g.Invariant('/sr_sru_snapshots', 'Before refs equal the admitted anchor set; locate success records the verified set; abandonment and nonsuccess preserve it.'), 'sr_sru_snapshots_refused', sr_sru_snapshots),
         g.Guard('sr_sru_replay', g.Invariant('/sr_sru_replay', 'Replay of the same request and key returns the original receipt byte-for-byte with no second transition.'), 'sr_sru_replay_refused', sr_sru_replay),

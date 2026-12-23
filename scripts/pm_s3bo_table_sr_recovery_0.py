@@ -73,9 +73,9 @@ def case(value):
         g.Guard('sr_sru_actions', g.Invariant('/sr_sru_actions', 'The action array is the exact owner order, with start_fresh_attempt only when the isolated baseline predicate holds; the UI offers it unchanged.'), 'sr_sru_actions_refused', sr_sru_actions),
         g.Guard('sr_sru_attempt', g.Invariant('/sr_sru_attempt', 'Pre-attempt surfaces omit or null attempt_id; post-attempt surfaces carry the exact prior attempt everywhere.'), 'sr_sru_attempt_refused', sr_sru_attempt),
         g.Guard('sr_sru_anchor', g.Invariant('/sr_sru_anchor', 'The anchor joins the episode facts, names this event as set_event_ref and is recovery_unavailable until a release.'), 'sr_sru_anchor_refused', sr_sru_anchor),
-        g.Guard('sr_sru_episode', g.Invariant('/sr_sru_episode', 'The payload carries the Executor episode facts, the anchor key and preserved local work exactly.'), 'sr_sru_episode_refused', sr_sru_episode),
+        g.Guard('sr_sru_episode', g.Invariant('/sr_sru_episode', "The payload carries the Executor episode facts, the anchor key, preserved local work and FileSafe's last verified manifest hash exactly, that hash only when FileSafe has one."), 'sr_sru_episode_refused', sr_sru_episode),
         g.Guard('sr_sru_events', g.Invariant('/sr_sru_events', 'One episode appends exactly one event, after the durability commit; no resolution appends any EventRecord.'), 'sr_sru_events_refused', sr_sru_events),
-        g.Guard('sr_sru_identity', g.Invariant('/sr_sru_identity', 'event_id and the EventRecord key follow the sru_ recipe of the anchor; re-detection mints nothing.'), 'sr_sru_identity_refused', sr_sru_identity),
+        g.Guard('sr_sru_identity', g.Invariant('/sr_sru_identity', "event_id and the EventRecord key follow the sru_ recipe of the anchor and the payload receipt_ref is that event's own custody key; re-detection mints nothing."), 'sr_sru_identity_refused', sr_sru_identity),
     ])
 
     def check(value):
