@@ -16870,6 +16870,14 @@ canonical_text: >-
 
   Give the user one plain summary of the actions taken, their results, and which checks did not run and why,
   as PWIZ-128 requires.
+
+  The summary of a feature also lists what the plan left open and the writer of its requests settled
+  (Plans/Plan_To_Node_Compilation.md#PNC-042): each answer in plain words, with its reason, as the accepted request
+  holds it. The answers about what an input means and about a name, an address or a message come first, because a user
+  can notice them. The others open on request, so none is hidden. The list asks nothing and holds nothing up. A user
+  who wants one of them different says so, and that is a change of the plan like any other
+  (Plans/Planning_Wizard.md#PWIZ-005). A choice about the product never stands there, because the acceptor sends it
+  back to planning before a builder starts (Plans/Plan_To_Node_Compilation.md#PNC-043).
 gui_related: false
 gui_classification_reason: Defines reporting semantics across existing user-facing surfaces and adds no interface.
 depends_on: [ATS-001, ATS-004, ATS-026, ATS-027, ATS-402, PWIZ-128, EP-1120, ATS-005]
@@ -16880,6 +16888,7 @@ acceptance_criteria:
   - "Collect raw captures and logs and derive a frame sheet. The receipt resolves the raw and derived artifacts to the exact tested commit."
   - "Break only a harness selector and run the check. The result records harness drift and leaves the product outcome unverified. Repair the selector and show the check running again before reporting a product outcome."
   - "Run passing checks for two distinct acceptance-item IDs at the same build with the same observed value. Compare their receipts with the user's plain summary. Both items are shown working, and each resolves by its ID to its own action, result and proof at that build. Include an unchecked item alongside a passing gate. The summary lists that item and every other unrun check with its reason and attributes passing evidence only to the items whose checks passed."
+  - "The plan does not say what an empty phone number in the file of members means, and the writer settles that it adds a member without a phone. The summary of the feature says so in plain words with the writer's reason, asks nothing, and the feature is done without an answer. Which file holds the builder's own tests opens only on request. Wrong: the user meets the member without a phone first and finds no word about it, or gets a question. An answer the plan itself gives is not on the list."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
 risk_class: test_status_false_positive
@@ -16891,6 +16900,7 @@ source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A12, earlier edition SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df, evening edition SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
+  - "Second reading of plan change B, 2026-12-23, point 15 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/change-b/read-2/RULINGS-2.md)"
 preserved_exact_tokens:
   - "TestRunReceipt"
   - "failed"
@@ -16907,7 +16917,7 @@ negative_constraints:
 owner_hints: [Plans/Automated_Testing_System.md, Plans/Test_Capture_and_Motion_Evidence.md, Plans/Progression_Gates.md, Plans/Executor_Protocol.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-001, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-012, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-009, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Executor_Protocol.md#EP-1120, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/FileSafe.md#F2-190
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-001, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-012, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-009, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Planning_Wizard.md#PWIZ-005, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-042, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043, ContractName:Plans/Executor_Protocol.md#EP-1120, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/FileSafe.md#F2-190
 
 ### ATS-405 - Heavy practices stay off by default
 
