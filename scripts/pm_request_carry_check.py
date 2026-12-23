@@ -40,6 +40,7 @@ BLANK_LINES = re.compile(r"\n(?:[ \t]*\n)+")
 QUOTED_NAME = re.compile(r"`([^`\n]+)`|\"([^\"\n]+)\"|“([^”\n]+)”")
 ENTRY_BREAK = re.compile(r"\n(?=[ \t]*(?:[-*|]|\d+\.))")
 TITLE_OF_AN_AMENDMENT = re.compile(r"^#*[ \t]*Amendment to (.+)\n[ \t]*\n", re.MULTILINE)
+KIND_OF_A_SURFACE = re.compile(r"[A-Za-z][^/:]+:")
 LIST_MARK = re.compile(r"(?:^|\n)[ \t]*(?:[-*|#]+|\d+\.)[ \t]*\Z")
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])[\"'”)]*[ \t\n]+(?=[^a-z\s])|\n(?=[ \t]*(?:[-*|#]|\d+\.))")
 
@@ -600,12 +601,13 @@ def build_rule_findings(request: Record, pack: Record, requests: dict[str, Recor
 
 
 def file_findings(request: Record, pack: Record, folders: set[str]) -> list[str]:
-    places = owned_places(request, pack)
+    places, own_tests = owned_places(request, pack), own_test_paths(request)
+    worked_on = [surface for surface in request["implementation_surfaces"] if not KIND_OF_A_SURFACE.match(surface)]
     findings = []
-    for path in request["write_set_candidates"]:
+    for path in dict.fromkeys([*request["write_set_candidates"], *worked_on]):
         if path in folders:
             findings.append(f"folder_instead_of_file: {path}")
-        elif path not in own_test_paths(request) and not lies_in(path, places):
+        elif path not in own_tests and not lies_in(path, places):
             findings.append(f"file_outside_its_place: {path}")
     return findings
 

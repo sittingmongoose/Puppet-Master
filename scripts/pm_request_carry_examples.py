@@ -503,6 +503,12 @@ BY_THE_PROGRAM: Record = {"by": "program", "from": "PLAN-members"}
 
 NO_ORDER: list[Change] = [(1, ("ordering", "depends_on"), []), (1, ("ordering", "required_before_start"), [])]
 
+
+
+def no_surface(position: int, surface: str) -> str:
+    return f"request_differs_from_its_form: implementation_surfaces/{position}: {surface!r} is not valid under any of the given schemas"
+
+
 BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     (
         "wish_given_to_a_request_that_does_not_carry_it",
@@ -649,6 +655,10 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     ),
     ("file_outside_the_place_of_its_unit", [(0, ("write_set_candidates", 3), "src/session.ts")], {"WR-1": ["file_outside_its_place: src/session.ts"]}),
     ("folder_named_as_file", [(1, ("write_set_candidates", 2), "src")], {"WR-2": ["folder_instead_of_file: src"]}),
+    ("surface_in_a_file_of_the_project", [(0, ("implementation_surfaces", 2), "src/session.ts")], {"WR-1": ["file_outside_its_place: src/session.ts"]}),
+    ("surface_in_the_file_of_another_unit", [(0, ("implementation_surfaces", 2), "src/import-page.ts")], {"WR-1": ["file_outside_its_place: src/import-page.ts"]}),
+    ("surface_in_a_file_nobody_planned", [(0, ("implementation_surfaces", 2), "src/numbers.ts")], {"WR-1": ["file_outside_its_place: src/numbers.ts"]}),
+    ("surface_that_does_not_say_what_it_is", [(0, ("implementation_surfaces", 2), "/me")], {"WR-1": [no_surface(2, "/me")]}),
     (
         "item_held_twice",
         [(1, ("source_acceptance_unit_ids",), ["AI-3", "J-1", "AI-1"]), (1, ("acceptance_criteria", 2), EXAMPLE_PACK["acceptance_items"]["AI-1"])],
@@ -933,6 +943,8 @@ SOUND_COPIES: list[tuple[str, list[Change]]] = [
             (0, ("unit_stage_card", "reused_oracle_refs"), ["OLD-1"]),
         ],
     ),
+    ("own_test_among_the_surfaces", [(0, ("implementation_surfaces", 2), "tests/member-page.test.ts")]),
+    ("page_and_table_among_the_surfaces", [(0, ("implementation_surfaces", 2), "page: /me"), (0, ("implementation_surfaces", 3), "table:members")]),
     (
         "sentence_listed_as_context_with_its_reason",
         [
@@ -1055,6 +1067,10 @@ def place_carried(index: int, *paths: str) -> Change:
     return index, ("feature_folder", "paths"), list(paths)
 
 
+def works_in(index: int, *surfaces: str) -> Change:
+    return index, ("implementation_surfaces",), list(surfaces)
+
+
 def new_files(index: int, folder: str, *paths: str) -> Change:
     why = "The plan gives the folder and names no file in it."
     return index, ("new_files", 0), {"folder": folder, "paths": list(paths), "filled": {"by": "writer", "why": why}}
@@ -1125,8 +1141,15 @@ def written_side_by_side(dependency_type: str) -> list[Change]:
 
 
 IMPORT_FOLDER: list[PlanChange] = [place_given(1, "src/import/")]
-IMPORT_IN_ITS_FOLDER: list[Change] = [place_carried(1, "src/import/"), (1, ("write_set_candidates", 0), "src/import/page.ts")]
+IMPORT_PAGE_IN_THE_FOLDER: list[Change] = [(1, ("write_set_candidates", 0), "src/import/page.ts"), works_in(1, "src/import/page.ts")]
+IMPORT_IN_ITS_FOLDER: list[Change] = [place_carried(1, "src/import/"), *IMPORT_PAGE_IN_THE_FOLDER]
 IMPORT_FEATURE: Record = {"kind": "feature", "path": "src/import", "wall_refs": []}
+
+
+def import_works_in(surface: str) -> list[Change]:
+    return [*IMPORT_IN_ITS_FOLDER, new_files(1, "src/import/", "src/import/page.ts"), works_in(1, surface)]
+
+
 
 ANSWER_BINDS_EVERYBODY: list[PlanChange] = [(("decisions", 2), {"decision_ref": "DEC-5", "place": place_of("ANSWER-1", ANSWER), "names": []})]
 ANSWER_AS_A_DECISION: list[Change] = [
@@ -1455,7 +1478,7 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     (
         "unit_that_changes_no_file_of_the_project",
         [place_given(1, "src/rows.ts")],
-        [place_carried(1, "src/rows.ts"), (1, ("write_set_candidates",), []), (1, ("own_tests",), [])],
+        [place_carried(1, "src/rows.ts"), works_in(1, "src/rows.ts"), *DESK_CHANGES_NO_FILE],
         {},
     ),
     ("one_file_written_side_by_side", ONE_FILE_FOR_BOTH, written_side_by_side("parallel_ok"), {"workgraph": ["file_changed_side_by_side: src/texts.ts"]}),
@@ -1469,6 +1492,12 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         {"WR-1": ["hole_changed_later_without_its_item: WR-2"], "WR-2": ["hole_changed_later_without_its_item: WR-1"]},
     ),
     ("journey_over_two_parts_built_side_by_side", [NOTHING_OF_THE_PAGE_NEEDED], [*DESK_BUILT_BESIDE_THE_PAGE, *FINISHES_AFTER_THE_PAGE], {}),
+    (
+        "one_page_in_two_requests_without_an_agreement",
+        [NOTHING_OF_THE_PAGE_NEEDED],
+        [*DESK_BUILT_BESIDE_THE_PAGE, *FINISHES_AFTER_THE_PAGE, works_in(0, *PAGE_FILES, "page: /me"), works_in(1, "src/import-page.ts", "page: /me")],
+        {"WR-1": ["hole_sharing_without_agreement: WR-2"], "WR-2": ["hole_sharing_without_agreement: WR-1"]},
+    ),
     (
         "journey_over_two_parts_without_any_order",
         [NOTHING_OF_THE_PAGE_NEEDED],
@@ -1517,9 +1546,12 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     (
         "folder_named_as_file_in_a_new_product",
         IMPORT_FOLDER,
-        [place_carried(1, "src/import/"), (1, ("write_set_candidates", 0), "src/import"), new_files(1, "src/import/")],
+        [place_carried(1, "src/import/"), (1, ("write_set_candidates", 0), "src/import"), works_in(1, "src/import"), new_files(1, "src/import/")],
         {"WR-2": ["folder_instead_of_file: src/import"]},
     ),
+    ("surface_that_is_the_folder_itself", IMPORT_FOLDER, import_works_in("src/import"), {"WR-2": ["folder_instead_of_file: src/import"]}),
+    ("surface_that_is_the_folder_with_its_slash", IMPORT_FOLDER, import_works_in("src/import/"), {"WR-2": [no_surface(0, "src/import/")]}),
+    ("surface_that_is_a_pattern", IMPORT_FOLDER, import_works_in("src/import/*.ts"), {"WR-2": [no_surface(0, "src/import/*.ts")]}),
     (
         "file_outside_the_feature_folder",
         [(("plan_units", 1, "build_rules", "feature_folder"), IMPORT_FEATURE)],
@@ -1531,7 +1563,7 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         [(("plan_units", 1, "build_rules", "feature_folder"), IMPORT_FEATURE)],
         [
             (1, ("feature_folder",), {**IMPORT_FEATURE, "wall_refs": ["WALL-9"]}),
-            (1, ("write_set_candidates", 0), "src/import/page.ts"),
+            *IMPORT_PAGE_IN_THE_FOLDER,
             new_files(1, "src/import/", "src/import/page.ts"),
         ],
         {"WR-2": ["build_rule_the_plan_does_not_give: WALL-9 in wall_refs"]},
@@ -1539,7 +1571,7 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     (
         "file_inside_the_feature_folder",
         [(("plan_units", 1, "build_rules", "feature_folder"), IMPORT_FEATURE)],
-        [(1, ("feature_folder",), IMPORT_FEATURE), IMPORT_IN_ITS_FOLDER[1], new_files(1, "src/import/", "src/import/page.ts")],
+        [(1, ("feature_folder",), IMPORT_FEATURE), *IMPORT_PAGE_IN_THE_FOLDER, new_files(1, "src/import/", "src/import/page.ts")],
         {},
     ),
     (
@@ -1809,7 +1841,7 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     (
         "own_test_in_the_file_of_another_unit",
         [place_given(1, "src/session.ts")],
-        [place_carried(1, "src/session.ts"), *DESK_CHANGES_NO_FILE, *own_test_in(0, "src/session.ts", *PAGE_FILES)],
+        [place_carried(1, "src/session.ts"), works_in(1, "src/session.ts"), *DESK_CHANGES_NO_FILE, *own_test_in(0, "src/session.ts", *PAGE_FILES)],
         {"WR-1": ["own_test_in_a_product_file: src/session.ts"]},
     ),
     (

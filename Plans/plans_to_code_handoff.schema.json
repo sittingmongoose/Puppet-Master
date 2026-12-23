@@ -1184,7 +1184,8 @@
         },
         "objective": {"type": "string", "pattern": "^\\S[^\\r\\n]*(?![\\s\\S])"},
         "implementation_surfaces": {
-          "$ref": "#/$defs/ref_list"
+          "type": "array",
+          "items": {"$ref": "#/$defs/implementation_surface"}
         },
         "read_set": {
           "$ref": "#/$defs/ref_list"
@@ -1438,6 +1439,10 @@
     "exact_file_path": {
       "description": "One file by its exact path. A pattern or a folder is refused (PNC-042).",
       "allOf": [{"$ref": "#/$defs/project_relative_path"}, {"pattern": "^[^*?]*[^*?/](?![\\s\\S])"}]
+    },
+    "implementation_surface": {
+      "description": "What the work of a request touches: a file by its exact path, or a surface that is no file by its kind and its name, such as \"table: trips\" or \"page: /me\" (PNC-042).",
+      "anyOf": [{"$ref": "#/$defs/exact_file_path"}, {"type": "string", "pattern": "^[A-Za-z][^/:\\r\\n]+:[ ]*[^ \\r\\n][^\\r\\n]*(?![\\s\\S])"}]
     },
     "text_place": {
       "type": "object",
