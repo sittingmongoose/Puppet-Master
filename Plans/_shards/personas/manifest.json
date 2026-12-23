@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-04T15:21:27Z",
+  "generated_at_utc": "2026-12-22T15:19:32Z",
   "index_path": "Plans/_shards/personas/00-index.md",
-  "index_sha256": "a4e31d05382fcef406e16196accdb11c42551826685728af17b6bdf1fc8e171d",
+  "index_sha256": "a51a3b20c0cb03bb685509926d9e625fae26b12de61e61cbaa9a7447d3e5ef73",
   "manifest_path": "Plans/_shards/personas/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/personas/001-preamble.md",
-      "sha256": "90b3b9d193b3cbd65362a532c77582feb828a491f3eedba0a217454b7fd64fbf",
+      "sha256": "1ceef8bf4f0614c838b71a4f16aebdf6c9b2c3ecd8a445cfbcc4a6ae3d9ecf4d",
       "shard_id": "001",
       "source_line_end": 4,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope and SSOT status",
       "path": "Plans/_shards/personas/002-0.-scope-and-ssot-status.md",
-      "sha256": "5769a76fc44e3ec7c5f7edc4344d3a248e756ff6d7bf0fb987c34dbe88c194a3",
+      "sha256": "7d242d41c0ae90119ffc01ad4758800c56923ad1c26c178ea21734a63f0c04f2",
       "shard_id": "002",
       "source_line_end": 27,
       "source_line_start": 6,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Definitions",
       "path": "Plans/_shards/personas/003-1.-definitions.md",
-      "sha256": "b5382b699be54e7342279cf2fcca592dd85dd1cddc5fafbad08753a1bba14896",
+      "sha256": "1b1469c4b8819b28ebdd18455e956ab08d250b66516923fe1c3643faec3f6b44",
       "shard_id": "003",
       "source_line_end": 76,
       "source_line_start": 29,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Storage layout",
       "path": "Plans/_shards/personas/004-2.-storage-layout.md",
-      "sha256": "ef85a6b088a12619ef0a8f75e0ca222e84c452fa3fecc216b449b4f21797ba07",
+      "sha256": "b75b79075ed27b093077ccb6f469551a953f98a00cd4ee2e8ec9daec8ee735f8",
       "shard_id": "004",
       "source_line_end": 123,
       "source_line_start": 78,
@@ -44,7 +44,7 @@
     {
       "heading": "3. Persona format (schema)",
       "path": "Plans/_shards/personas/005-3.-persona-format-schema.md",
-      "sha256": "c9230cf60537e48fa91996cbd61a5c0ccc6aebb16d758df84cfd2df466025e09",
+      "sha256": "375e2ece227d6d800ff16627185503b991005b2d16680b30da4a5c1eb15c4176",
       "shard_id": "005",
       "source_line_end": 206,
       "source_line_start": 125,
@@ -53,7 +53,7 @@
     {
       "heading": "4. GUI requirements",
       "path": "Plans/_shards/personas/006-4.-gui-requirements.md",
-      "sha256": "62d03f07710c003db5bc55d701a4354223880ddacfbeb71dc4046567645ecf6c",
+      "sha256": "416cd4de7393c6779b2e5901abc0aaf0d9919dd30db82c9ac63f6c146abef120",
       "shard_id": "006",
       "source_line_end": 256,
       "source_line_start": 208,
@@ -62,7 +62,7 @@
     {
       "heading": "5. Integration: Persona application to a run",
       "path": "Plans/_shards/personas/007-5.-integration-persona-application-to-a-run.md",
-      "sha256": "a40e9255651d31e61495a214adab8acad3620a99d904bd4568d09ee893bfd531",
+      "sha256": "c62dccd8fecb787ab86c609cb25f75c0e825939a9761adb35b45800b63c06792",
       "shard_id": "007",
       "source_line_end": 324,
       "source_line_start": 258,
@@ -71,7 +71,7 @@
     {
       "heading": "6. Reserved Personas",
       "path": "Plans/_shards/personas/008-6.-reserved-personas.md",
-      "sha256": "fdc634fb0b215941ba8d1ab6029cf5918aae374cf025228fa67a679b52f8abdb",
+      "sha256": "3704070ed4d8dc8b330fc7327654c9b7404b97a80fd4796f35e0e46c1580205b",
       "shard_id": "008",
       "source_line_end": 352,
       "source_line_start": 326,
@@ -80,7 +80,7 @@
     {
       "heading": "7. Relationship to the Persona registry and delegated-subagent registry",
       "path": "Plans/_shards/personas/009-7.-relationship-to-the-persona-registry-and-delegated-subagent-r.md",
-      "sha256": "ca441b27a23474ad1516c1b8cdbb962f60e96058431a15204f3dfc41c06fbbb7",
+      "sha256": "ae8d398ba8fe0b8f4f81b67499d222416e381ba0aa9a9093f84b52a2040a298b",
       "shard_id": "009",
       "source_line_end": 375,
       "source_line_start": 354,
@@ -89,7 +89,7 @@
     {
       "heading": "8. OpenCode baseline and Puppet Master deltas",
       "path": "Plans/_shards/personas/010-8.-opencode-baseline-and-puppet-master-deltas.md",
-      "sha256": "920eafd4e0bc98afd2e45c3a30ea947b5c7378f4170a9fa8bb4b06f547f7e79b",
+      "sha256": "0c6ac1779e653364853412d2c02acf47dbc2f865c97d042a64d8cbb181d36a8a",
       "shard_id": "010",
       "source_line_end": 396,
       "source_line_start": 376,
@@ -98,7 +98,7 @@
     {
       "heading": "9. Acceptance criteria",
       "path": "Plans/_shards/personas/011-9.-acceptance-criteria.md",
-      "sha256": "60804fccadb2a5f9a9ffa6da4a98a9fd3ab8bae6863e0cf8882ba8ce6266532e",
+      "sha256": "e901188dc6c73d25bd0afcc1017fe0f107d28c5c869b004c733e285f427fb380",
       "shard_id": "011",
       "source_line_end": 425,
       "source_line_start": 398,
@@ -107,7 +107,7 @@
     {
       "heading": "10. Persona Runtime Contract Expansion (2026-03-06)",
       "path": "Plans/_shards/personas/012-10.-persona-runtime-contract-expansion-2026-03-06.md",
-      "sha256": "27ca27593966c2a259722cd6287a79a00a000a970f91bbbf1e5b366b6319e699",
+      "sha256": "aadea7376cc4ea227ae970980b8c3955d127683290ea0e1879e39711bc69dc66",
       "shard_id": "012",
       "source_line_end": 471,
       "source_line_start": 426,
@@ -116,7 +116,7 @@
     {
       "heading": "11. Core Persona catalog",
       "path": "Plans/_shards/personas/013-11.-core-persona-catalog.md",
-      "sha256": "232531e1b70cc810ecc33c7f798fd73dcad068b54b2048939b9112bd38f9567f",
+      "sha256": "b86e3176ab097f01c4f8d5480a94e697f82cb960dbc52bacc703310e3c79a9e9",
       "shard_id": "013",
       "source_line_end": 619,
       "source_line_start": 472,
@@ -125,7 +125,7 @@
     {
       "heading": "12. Specialty Persona catalog and curation",
       "path": "Plans/_shards/personas/014-12.-specialty-persona-catalog-and-curation.md",
-      "sha256": "a79afa6513f00dd1aab931db50b943c2629937a7f1cca3fcfb352a7e544cb1dd",
+      "sha256": "7ad3d2777f0eb3bdbef23b84531d565ef84408e61dc3131f391b513d3e3533ae",
       "shard_id": "014",
       "source_line_end": 686,
       "source_line_start": 620,
@@ -134,7 +134,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/personas/015-owner-consumer-map.md",
-      "sha256": "b2cd4892db2dec44313df177202a72bc1d5c796d4516942863ab8b6c303ca544",
+      "sha256": "e99a58f160de8234ddd4d80ff2d2b5abcf6861d68da69741cabe8c302ecc69a7",
       "shard_id": "015",
       "source_line_end": 692,
       "source_line_start": 688,
@@ -143,7 +143,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/personas/016-planunits.md",
-      "sha256": "15540201d8d538ad81c8bb80b0479ab66110a94a69094360cf9b969e7f604c46",
+      "sha256": "683cf370447fb6a8eb4ba0d6a7313f1ea724058f5ca06e654dc5e02c20289eeb",
       "shard_id": "016",
       "source_line_end": 3232,
       "source_line_start": 694,
@@ -152,7 +152,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/personas/017-migration-coverage.md",
-      "sha256": "431e7147dfc783cf984656b9a9f9f1376bab4aea2a132501295fac795f2c4deb",
+      "sha256": "e96c8a94e0aae4bccf8b04b0f7a9211b770621eb6a43fbaf5c8d88c664ecce52",
       "shard_id": "017",
       "source_line_end": 3244,
       "source_line_start": 3234,
@@ -161,7 +161,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-001",
       "path": "Plans/_shards/personas/018-ledger-compile-addendum-pldg-20260614-001.md",
-      "sha256": "6a21faecfa0a83fd6faf80a7fac3dda23e897b321ae77cf5a5946d92d9f7e428",
+      "sha256": "04a3dd06628668a28d53c97878b375cf43779a62f6e08f4b10c8439aae9f7b32",
       "shard_id": "018",
       "source_line_end": 3293,
       "source_line_start": 3246,
@@ -170,7 +170,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/personas/019-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "22fef28342930dbec271718e142882e14c48458cf29c27e7780e3786bdbaba42",
+      "sha256": "ac091d058ebde8fb3a356a86bbc79503a4142667f39dc56a3443cc009bdb1361",
       "shard_id": "019",
       "source_line_end": 3368,
       "source_line_start": 3296,
@@ -179,7 +179,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/personas/020-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "61e7e5e075fcc3c44d7766a434e31d147113ef649baf275770e1c42ced254618",
+      "sha256": "bd7448aa669810f6618b92a5e796c9f989fe7af007c25e70c22b878aa564db34",
       "shard_id": "020",
       "source_line_end": 3510,
       "source_line_start": 3371,
@@ -188,7 +188,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/personas/021-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "f37323a9f91e7bc1308c0eeecdf822fac802cfb0dab7bff21bc19bb4df461f7c",
+      "sha256": "b11f1b789168563c8f5618e3734159c56c3a4aed1a3f4f9705ea33c2345fbd51",
       "shard_id": "021",
       "source_line_end": 3522,
       "source_line_start": 3512,
@@ -197,7 +197,7 @@
     {
       "heading": "FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)",
       "path": "Plans/_shards/personas/022-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md",
-      "sha256": "c6273981b97f869a7caa8fe706671a1c5e7ce357d060d5063feb08b84e3568f3",
+      "sha256": "6d1a85486181c73278da9011393ca5d9bc9c64737f51aea5d874a9200f0abfa1",
       "shard_id": "022",
       "source_line_end": 3529,
       "source_line_start": 3523,
@@ -206,7 +206,7 @@
     {
       "heading": "`run.started` Persona owner join",
       "path": "Plans/_shards/personas/023-run.started-persona-owner-join.md",
-      "sha256": "f710dc70327435a011dbfcec55602de879f9aca085603e31631dd5b5145de448",
+      "sha256": "c7f2ab828687c3851685bab1480017063af24ea29bbf8d398c8bbeaa339c6b98",
       "shard_id": "023",
       "source_line_end": 3573,
       "source_line_start": 3532,
@@ -215,7 +215,7 @@
     {
       "heading": "Additive Correction v4 \u2014 Wonderer Convergence Boundary (2026-09-03)",
       "path": "Plans/_shards/personas/024-additive-correction-v4-wonderer-convergence-boundary-2026-09-03.md",
-      "sha256": "df65150243d033d44b704fd5991d21f6d0d2374f71092aba5cee1ef3e965bbfb",
+      "sha256": "92961c55034a6b8d3f969bbc4151fb5c4da9d45333a4ee1f687bad7b2c91abd4",
       "shard_id": "024",
       "source_line_end": 3613,
       "source_line_start": 3575,
@@ -224,7 +224,7 @@
     {
       "heading": "Wand Modules Redesign Addendum (2026-09-27)",
       "path": "Plans/_shards/personas/025-wand-modules-redesign-addendum-2026-09-27.md",
-      "sha256": "008d764d08c7e533c2e708d43d570a806033be26837282cc87941efcd0c0c244",
+      "sha256": "19e2a4dd760ea19b792865ad30d17c27da18610c00947fc78534c67d111b303b",
       "shard_id": "025",
       "source_line_end": 3703,
       "source_line_start": 3615,
@@ -233,16 +233,25 @@
     {
       "heading": "Wonderer Persona Stance Addendum (2026-10-16)",
       "path": "Plans/_shards/personas/026-wonderer-persona-stance-addendum-2026-10-16.md",
-      "sha256": "f0d530ff759c7f487e23e5a8228bdc167dbd00d04fa3bd48dfe7c9ff9935b46c",
+      "sha256": "8e81d345c5abcad931696bebfb78a5226d05359b31c0ec0c715961394106b282",
       "shard_id": "026",
       "source_line_end": 4086,
       "source_line_start": 3705,
       "split_rule": "heading-##"
+    },
+    {
+      "heading": "Screen buttons addendum (2026-12-22)",
+      "path": "Plans/_shards/personas/027-screen-buttons-addendum-2026-12-22.md",
+      "sha256": "9ee8e2b22e56514a80fc06898e43da79c8b9c32d2ed349e655d4e02be7ebed2f",
+      "shard_id": "027",
+      "source_line_end": 4140,
+      "source_line_start": 4088,
+      "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 4086,
+    "line_count": 4140,
     "path": "Plans/Personas.md",
-    "sha256": "5e741e4bedabe838ba7e87befbf4103fbac9f0e15220ee13909b44c723f517f7"
+    "sha256": "81b81ddfe33cbf2e7d37374753cc8081761bfd07ccdd7fc19313c2b473f89a35"
   }
 }

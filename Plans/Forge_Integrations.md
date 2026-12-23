@@ -8039,3 +8039,65 @@ stale_retired_dispositions:
 ```
 
 ContractRef: ContractName:Plans/Forge_Integrations.md#FGI-024, ContractName:Plans/Plan_Document_System.md#PDS-003
+
+## Screen buttons addendum (2026-12-22)
+
+### FGI-045 - Open The Service's Page For Secrets And Variables
+
+```yaml
+plan_unit_id: FGI-045
+unit_type: integration_contract
+status: accepted
+owner_doc: Plans/Forge_Integrations.md
+canonical_text: >-
+  Manage on the service, such as Manage on GitHub, on Actions & Pipelines, Settings opens the service's own
+  page for the secrets and variables of this repository. It sends cmd.forge.pipeline.open_in_browser with
+  official_destination_kind hosted_service_settings and the hosted_setting_scope_ref of the secrets or the
+  variables. The button carries the name of the service in use.
+  Puppet Master shows the names of secrets and variables and never a value, and takes nothing back from that
+  page. When the person returns, the names are read again.
+  Without a page for this on the service, the button is not offered and the line says: This service has no
+  page for this.
+  Without a linked repository, or without the right to see its settings, the button is greyed out with that
+  reason. Offline greys it out too.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [FGI-021, F3-529]
+unblocks: []
+acceptance_criteria:
+  - "On a GitHub repository the button opens the secrets page of that repository. Wrong: the front page of the repository."
+  - "On a GitLab project the button says Manage on GitLab. Wrong: it says GitHub."
+  - "The request without hosted_setting_scope_ref is refused and no page is opened. Wrong: a general page is opened instead."
+  - "The person adds a secret there and returns: its name is in the list. Wrong: the list still shows the names of before."
+  - "No repository is linked: greyed out with the reason. Wrong: the browser opens an error page."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: wrong_settings_page_is_opened
+reasoning_tier: standard
+context_scope: hosted_settings_page
+implementation_surfaces:
+  - Plans/Forge_Integrations.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Screens lane 2026-12-22, list of buttons without a command, row 20"
+  - "Concepts/PMConcept7.html, Opening repository secrets settings (concept page)"
+preserved_exact_tokens:
+  - "FGI-045"
+  - "cmd.forge.pipeline.open_in_browser"
+  - "official_destination_kind"
+  - "hosted_service_settings"
+  - "hosted_setting_scope_ref"
+negative_constraints:
+  - "Do not read or show the value of a secret."
+owner_hints:
+  - Plans/Forge_Integrations.md
+  - Plans/FinalGUISpec.md
+```
+
+ContractRef: ContractName:Plans/Forge_Integrations.md#FGI-021, ContractName:Plans/FinalGUISpec.md#F3-529, ContractName:Plans/UI_Command_Catalog.md#UCC-252

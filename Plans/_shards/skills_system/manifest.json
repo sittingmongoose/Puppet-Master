@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-04T15:21:27Z",
+  "generated_at_utc": "2026-12-22T15:19:32Z",
   "index_path": "Plans/_shards/skills_system/00-index.md",
-  "index_sha256": "1a2f23ac210f1e456aa1c5a67dc6c94ea4135f9dba5ca0e3c61fddf21fc0dfb4",
+  "index_sha256": "557e6ea387fa6de6a60c0cf090a3533773a2e5805492a6b5147ebac40f9e07fd",
   "manifest_path": "Plans/_shards/skills_system/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/skills_system/001-preamble.md",
-      "sha256": "e450415fd31a0c54baf8c52d201538e859693b767a5a8d1e3822e3a8e20bcd57",
+      "sha256": "e40079d52665ee5ab6bf1258ef74d965afe7102bc51ebe0149ff47b293e506ad",
       "shard_id": "001",
       "source_line_end": 4,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope and SSOT status",
       "path": "Plans/_shards/skills_system/002-0.-scope-and-ssot-status.md",
-      "sha256": "80f440692e59495401181f372bfc5900c7c9d037b59fe0ac0b79a0c170af0f8d",
+      "sha256": "b113bcc98c32c96807bed1ba01fed8ea4cc5a1e277812903df10cf5a2f29b9f4",
       "shard_id": "002",
       "source_line_end": 27,
       "source_line_start": 6,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Definitions",
       "path": "Plans/_shards/skills_system/003-1.-definitions.md",
-      "sha256": "987caa0719dfed72d1384e0cd2d8715089137f57d1d39d5b00a5a35c0b360c97",
+      "sha256": "51c4c499062f4088d32514d292066670951a5dc64fc3be02cc45a701be97c25a",
       "shard_id": "003",
       "source_line_end": 48,
       "source_line_start": 29,
@@ -35,7 +35,7 @@
     {
       "heading": "2. On-disk format (SKILL.md)",
       "path": "Plans/_shards/skills_system/004-2.-on-disk-format-skill.md.md",
-      "sha256": "560891044937b2df198c6ec0b99fbccc16ce811810bb25f28fbb472e96326892",
+      "sha256": "beaab338cbf7a1add8b37c7aeae8b9d0d3f3bfb93d186ec84115d5769e283b53",
       "shard_id": "004",
       "source_line_end": 88,
       "source_line_start": 50,
@@ -44,7 +44,7 @@
     {
       "heading": "3. Storage layout and discovery",
       "path": "Plans/_shards/skills_system/005-3.-storage-layout-and-discovery.md",
-      "sha256": "c945da5f52c8fdb8110fbf5c1b1df15c65ca7f9e16b85d36a472daf86588f374",
+      "sha256": "ac5fff00b3c802619932ee85ff3e2539b10c9e5ef5885f7c157888f1b17bedc5",
       "shard_id": "005",
       "source_line_end": 144,
       "source_line_start": 90,
@@ -53,7 +53,7 @@
     {
       "heading": "4. Runtime surface",
       "path": "Plans/_shards/skills_system/006-4.-runtime-surface.md",
-      "sha256": "b555a58c569a3c54dbf2b2137fc35476d21a2fccf6ef28dd802254b89e6f830d",
+      "sha256": "664ca129a3ea1a5e7fb873b9cddf3f49633f20f4a5e482d497a65a1dec37e864",
       "shard_id": "006",
       "source_line_end": 264,
       "source_line_start": 146,
@@ -62,7 +62,7 @@
     {
       "heading": "5. Permissions integration",
       "path": "Plans/_shards/skills_system/007-5.-permissions-integration.md",
-      "sha256": "a8e330d58e0af187e9df8a73447c2cc5c1915346af685f727c8bc21c62186602",
+      "sha256": "3bd30e5fb9349ff87e012287f13a5bed97427d9f5a7b0b308682d290600d5559",
       "shard_id": "007",
       "source_line_end": 300,
       "source_line_start": 265,
@@ -71,7 +71,7 @@
     {
       "heading": "6. GUI requirements",
       "path": "Plans/_shards/skills_system/008-6.-gui-requirements.md",
-      "sha256": "2ece6b649c23dcd7034ee12a4820153ee3045ef7cc497cee3ad73ed570107687",
+      "sha256": "57bab1286a9486c143c76f60e085526a7397bde7caa5a62db79ce68939b8e954",
       "shard_id": "008",
       "source_line_end": 401,
       "source_line_start": 302,
@@ -80,7 +80,7 @@
     {
       "heading": "7. Baseline alignment (OpenCode)",
       "path": "Plans/_shards/skills_system/009-7.-baseline-alignment-opencode.md",
-      "sha256": "d9a251bd6dfa020c0ff63e48dae92fb382cebc0648d3659f86f960b4cd0dbc6c",
+      "sha256": "600d8a291c31c7e7e4922f83e5f88a8545329a7808451460ea1addc76e58d176",
       "shard_id": "009",
       "source_line_end": 416,
       "source_line_start": 402,
@@ -89,7 +89,7 @@
     {
       "heading": "8. Acceptance criteria",
       "path": "Plans/_shards/skills_system/010-8.-acceptance-criteria.md",
-      "sha256": "56bf0cae2e03d0d9a952539989be185431da6cc41b8c76e38fa4a1f49ce20b59",
+      "sha256": "ed4435c4066fc895a1c04d31b8f48fe00a2ab9f54d6e197da0002570aaaa08e8",
       "shard_id": "010",
       "source_line_end": 435,
       "source_line_start": 418,
@@ -98,7 +98,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/skills_system/011-owner-consumer-map.md",
-      "sha256": "0cc97b5b1433ed4cc4524f607a28d991844ba9cf5640c4864d65c32a5341f1e4",
+      "sha256": "16ad2bce647699ecceaa2a3ef9fe5408d2a8260134b840f137792121aa2478f5",
       "shard_id": "011",
       "source_line_end": 441,
       "source_line_start": 437,
@@ -107,7 +107,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/skills_system/012-planunits.md",
-      "sha256": "0ae28b5bbdc53881cbae033556ddc5da4452243340569633b362d1f7cbd91a14",
+      "sha256": "03a233bfabd93933bfcee686a7be363d7948bf65a4c44cb7196345d8547b70ad",
       "shard_id": "012",
       "source_line_end": 2548,
       "source_line_start": 443,
@@ -116,7 +116,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/skills_system/013-migration-coverage.md",
-      "sha256": "c5a59d73260a92a5280488a26c5ff0db6756ea3783a4b47a636a09c83ce12024",
+      "sha256": "44b697e7c29be8ba4fab10532862a4b104b14d123f2d014369d766eaa896c210",
       "shard_id": "013",
       "source_line_end": 2560,
       "source_line_start": 2550,
@@ -125,7 +125,7 @@
     {
       "heading": "FABLE Residual Skills Invocation Cleanup Addendum - 2026-07-07",
       "path": "Plans/_shards/skills_system/014-fable-residual-skills-invocation-cleanup-addendum-2026-07-07.md",
-      "sha256": "60383f6cc51425be0a22837a9a7474f93b1210dcda3a6d660cf587ee63da7243",
+      "sha256": "7c3ed94852cd2fe7879d242d3731fcf6eec824503ce8e0d05599b243a8932478",
       "shard_id": "014",
       "source_line_end": 2628,
       "source_line_start": 2562,
@@ -134,7 +134,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/skills_system/015-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "2d378a0257ea334ff2e069c6693fb2addb736c039af11a3e98e39a40bc22c21e",
+      "sha256": "67cde8f22b90862765f4c91d13c5f0f4dafaf557ed90e0696f29836820d33912",
       "shard_id": "015",
       "source_line_end": 2634,
       "source_line_start": 2630,
@@ -143,7 +143,7 @@
     {
       "heading": "Remaining Runtime Integration Addendum - 2026-08-13",
       "path": "Plans/_shards/skills_system/016-remaining-runtime-integration-addendum-2026-08-13.md",
-      "sha256": "c54cc0e20bdd95003aa7a8d17549a5f66501ee48459ba4d559efb8d35604caee",
+      "sha256": "55ecfe52086a09044063603c69e991490ba7ba26d8d79d5dd11a2d047bc857bd",
       "shard_id": "016",
       "source_line_end": 2704,
       "source_line_start": 2636,
@@ -152,7 +152,7 @@
     {
       "heading": "Additive Correction v4 \u2014 Wonderer Methodology And The Grill Me Question Frontier (2026-09-03)",
       "path": "Plans/_shards/skills_system/017-additive-correction-v4-wonderer-methodology-and-the-grill-me-que.md",
-      "sha256": "827f98aa673f963b9a22422168ccc1528fab7409fbbae00016315c1bd90af580",
+      "sha256": "fc934f64b49b04a88f84f3663b29319587b8feedba91312306bf870085327613",
       "shard_id": "017",
       "source_line_end": 2743,
       "source_line_start": 2706,
@@ -161,16 +161,25 @@
     {
       "heading": "Wonderer And Grill Me Methodology Skills (2026-10-16)",
       "path": "Plans/_shards/skills_system/018-wonderer-and-grill-me-methodology-skills-2026-10-16.md",
-      "sha256": "f289f9f592d27d8560174133eeb7d86a4edd794f33b72be84fd6d5ce868c0c62",
+      "sha256": "82a0d3eeff5e2da97e9015594bf066a0733bf23a2db43caade58bd034e1e327f",
       "shard_id": "018",
       "source_line_end": 3001,
       "source_line_start": 2745,
       "split_rule": "heading-##"
+    },
+    {
+      "heading": "Screen buttons addendum (2026-12-22)",
+      "path": "Plans/_shards/skills_system/019-screen-buttons-addendum-2026-12-22.md",
+      "sha256": "f32b2560a905c24d66a700b5858244f162f33852651e2e577b9d618df080f798",
+      "shard_id": "019",
+      "source_line_end": 3128,
+      "source_line_start": 3003,
+      "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 3001,
+    "line_count": 3128,
     "path": "Plans/Skills_System.md",
-    "sha256": "9566f64fd562598c5632506c80dfae3a3e9f217762015137045916fa94f7eba6"
+    "sha256": "bcc42e0d050ea68dc5a2dd57f36458d1939dbcb14d3e17d2b868896a406b5970"
   }
 }

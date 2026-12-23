@@ -1,45 +1,46 @@
 # Shard Index: Plans/newtools.md
 
-Generated: 2026-12-10T07:42:41Z
+Generated: 2026-12-22T15:19:32Z
 
-Source SHA256: `0c819e1ea6eee9392c7d25037bf26dae497caff3515ec005cc06749cc485612b`
+Source SHA256: `f570b18434574318f719bb582c6d1701e16be7cd9e609d036757c13a3bdaaa6d`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L4 `c1c55f7fa72c5b8eebb980c99b0ba0de83d0ee38a3bccf8e4909a506c2c3c8db`
-- [002 - Plan Document Status](002-plan-document-status.md) L6-L14 `18c82481294dc14876f0497252e168730e18e62ef05ebac06a96e6d294535a18`
-- [003 - Rewrite alignment (2026-02-21)](003-rewrite-alignment-2026-02-21.md) L16-L34 `842df42fed4901eb879afd33e62321d3f70aa28ad040e3cd3886de8ecc4db55b`
-- [004 - DRY Method Compliance](004-dry-method-compliance.md) L35-L69 `61e27fb131a9b2c412ee9cbf18a6658bff196a876f5a17e6123a5992ece3eb7c`
-- [005 - Table of Contents](005-table-of-contents.md) L71-L95 `901062ee42bfc5b02d76a99451018a25b5dc72217b003591819cf7e13f5c76e1`
-- [006 - 1. Executive Summary](006-1.-executive-summary.md) L97-L114 `5672f43baed4111119b46d9d5525cfb80b3ae367a5c7f1db591924b25e56c370`
-- [007 - 2. Relationship to Other Plans](007-2.-relationship-to-other-plans.md) L116-L127 `11fc79aed216d71f1d6a7ab36ab3f5560b5199ce0ee34b478b685adde2f7b798`
-- [008 - 3. Problem Statement](008-3.-problem-statement.md) L129-L135 `e106e2d3f5163a5e1fe645cbf54555d39723f83d3c38e81badcba0396963ed5d`
-- [009 - 4. Goals](009-4.-goals.md) L137-L150 `d7ecb6da0825b4dfc5b3769030b63b8bba7f6c8f1b8ca86ff1c751b0eb0ee28a`
-- [010 - 5. Design Overview](010-5.-design-overview.md) L152-L166 `28f39ba83214d88ccc46994297e41ba56bd475b95fa0b8f1936cc9016cf1079e`
-- [011 - 6. Framework & Tool Discovery (DRY)](011-6.-framework-tool-discovery-dry.md) L168-L228 `204bf2a82f5c5fe4111dfc01b72841e81d9528ee5c4e8bbe556d3bcaa75c7a7d`
-- [012 - 7. Interviewer Flow Changes](012-7.-interviewer-flow-changes.md) L230-L257 `e64e44de768756146166bfa221ce3aa0639e5e13d09e3f2e13162f1ec51b8880`
-- [013 - 8. MCP Support and GUI Settings](013-8.-mcp-support-and-gui-settings.md) L259-L330 `7e69a4fa7ff9e4d22cd0ca0ba3933bf92ce207bc04cf06bfa1985ae2280a3e1d`
-- [014 - 9. Custom Headless GUI Tool](014-9.-custom-headless-gui-tool.md) L331-L359 `1ffe4507fb7230a834ac7a57fb2b90c62ed898527c64e88e972ca2fe0600d791`
-- [015 - 10. Integration with Test Strategy & Plans](015-10.-integration-with-test-strategy-plans.md) L361-L386 `17b1344b2648e2d747b7c132d6261d2a334205619ce371fdcddf22cd69159c29`
-- [016 - 11. Implementation Checklist](016-11.-implementation-checklist.md) L388-L409 `2d1fa22026eb02b177907eede1cf02198a099f3380d675fe2c6d37d83450afb1`
-- [017 - 12. Gaps, Risks, and DRY Notes](017-12.-gaps-risks-and-dry-notes.md) L411-L573 `75f7162c928dcf1f03e720818b060846a740ab1f7795c8f8a95f26c8c6264e9c`
-- [018 - 12.7 Crews and Subagent Communication Enhancements for Tool Discovery](018-12.7-crews-and-subagent-communication-enhancements-for-tool-disc.md) L575-L587 `59bad5502da4bfb3b1b1fbf7ec7925c55f1a5b287fb7f5c168d5f437d986bdc9`
-- [019 - 12.8 Lifecycle and Quality Enhancements for Tool Discovery](019-12.8-lifecycle-and-quality-enhancements-for-tool-discovery.md) L588-L600 `e67e26835423bc3df583d8d88a719f49ef7f45364c549dec68bf19c6f78588fa`
-- [020 - 13. Evidence-in-Chat Contract and Flow (research-evidence-media-chat)](020-13.-evidence-in-chat-contract-and-flow-research-evidence-media-c.md) L601-L703 `40a66307590c942654f70410e248f8707b95d7676538da9aa1896d30127d767f`
-- [021 - 14. Live Visualization Execution Architecture (research-live-visualization)](021-14.-live-visualization-execution-architecture-research-live-visu.md) L705-L870 `ac841b34cd141c244d5f737721256ab22d75f9463e5e3c9736c8240ec5e946f0`
-- [022 - 14.5 Mobile Testing Stacks (research-mobile-testing-stacks)](022-14.5-mobile-testing-stacks-research-mobile-testing-stacks.md) L872-L967 `cfdc564091cccc1a1f8b3ccafedfd3b994083a860486477a3f26983d0f998833`
-- [023 - 14.6 Preview, Build, Docker, and Actions Contracts](023-14.6-preview-build-docker-and-actions-contracts.md) L969-L1163 `c5cc3004c7eb112ebc1b196a777a92ac2d17ca508f6e1ffb39a27d8d1c077d54`
-- [024 - 15. References](024-15.-references.md) L1165-L1301 `c3921acf9bf59df1fa1410e293ea62374cd57c70fdb5c14112867737bb4186f2`
-- [025 - Owner / Consumer Map](025-owner-consumer-map.md) L1303-L1307 `301673b1f159af5d87241dceba8dca33284c2c5915037ce0c4ab4b52cb20640c`
-- [026 - PlanUnits](026-planunits.md) L1309-L8737 `89c06cb3c50aa3b90fb6d80d3e49962ac6a899c0bab49e354f08a7b1d1a47800`
-- [027 - Migration Coverage](027-migration-coverage.md) L8739-L8749 `c01f46e6e8d82c396318cad2cd922fc5894cd46867ac1dbe69a1b6cfed4c82cc`
-- [028 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](028-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L8751-L8878 `efa4abc7053b1a3e0498248c9cd61cfee0290dd9dd827c340970379da222849b`
-- [029 - Platform capability catalog and evaluation contract](029-platform-capability-catalog-and-evaluation-contract.md) L8881-L8887 `bf95b644b52dcddd5a937f962d484c701d78d5cb092af6140363af7993b49cd0`
-- [030 - Remaining Runtime Doctor Ownership Addendum (2026-08-14)](030-remaining-runtime-doctor-ownership-addendum-2026-08-14.md) L8889-L8926 `ccb8f039a67c373cab8b2728796ce932032c13659a0691a4bb647428050749cb`
-- [031 - Doctor registry, router, and projection contract addendum (2026-08-31)](031-doctor-registry-router-and-projection-contract-addendum-2026-08-.md) L8928-L9075 `ba053d8061fb2baf24727b5f75a724f63e910f1b1792fc82a7daeb53c554db6d`
-- [032 - Server command-gap Doctor action closure (2026-09-01)](032-server-command-gap-doctor-action-closure-2026-09-01.md) L9077-L9134 `9abd1ddf3ff0a4e134371c567fc72018a89375cf6f6bc067f34fe153192137f4`
-- [033 - Forge/Backup/tsnet Doctor consumer addendum - 2026-09-01](033-forge-backup-tsnet-doctor-consumer-addendum-2026-09-01.md) L9136-L9209 `9ff4332d51a5374bde500a744cddc8d8a06ed8021182e5173c82b0604f58c245`
-- [034 - Platform capability original decision authority](034-platform-capability-original-decision-authority.md) L9210-L9228 `e90d730e7404092b32e1948c8a9b2b35aaa03d80ba4f457ed56e2e90519cb182`
-- [035 - Platform capability consumer roles and frozen-context use](035-platform-capability-consumer-roles-and-frozen-context-use.md) L9231-L10487 `b8e8699835ada59f2f0061fcf40d0dd441c19736b7bee240b778c1196d20d0fe`
+- [001 - Preamble](001-preamble.md) L1-L4 `ed7ebe519d100403df6fb4b79514164b1018f9f5a0c6f52d8c3ace497c9534ca`
+- [002 - Plan Document Status](002-plan-document-status.md) L6-L14 `3df0b1a9e2a4d896c50ea94869565d0824d9e2ef056794d937e512a8963876ce`
+- [003 - Rewrite alignment (2026-02-21)](003-rewrite-alignment-2026-02-21.md) L16-L34 `3ec48de536a5d32fcffaca06a2b1d87b6439afc80b3e508778ff0ca1e9d56165`
+- [004 - DRY Method Compliance](004-dry-method-compliance.md) L35-L69 `2a0dc7da6aab262d5b16015f8f6f35f5e4aaffa0dd95f2d2517cddafb43c32fb`
+- [005 - Table of Contents](005-table-of-contents.md) L71-L95 `254ef1d245d4eb0033338a3f0180cd4bf748097ff18211dbaf1365771bbfba0b`
+- [006 - 1. Executive Summary](006-1.-executive-summary.md) L97-L114 `4dd49304afd861d22b1ccc60603a599b908050a7275421fdfe0cc6329b91ff2a`
+- [007 - 2. Relationship to Other Plans](007-2.-relationship-to-other-plans.md) L116-L127 `5ed0b8f2cea05820f681f5567e8d4c46ca238d126856125ac01f7876df0273f7`
+- [008 - 3. Problem Statement](008-3.-problem-statement.md) L129-L135 `c51fae4357058a51c10dcd7b7d623f48be6472de434637b2cd7c81d0faa33414`
+- [009 - 4. Goals](009-4.-goals.md) L137-L150 `d23b1f3450b62526d13da985ab48390ba5ac4b79392d489131c27755e2b88f1c`
+- [010 - 5. Design Overview](010-5.-design-overview.md) L152-L166 `33b6582a09e499f74ada5eb08671aef6368bb05325a4a9e69ceae2b4495bbcc6`
+- [011 - 6. Framework & Tool Discovery (DRY)](011-6.-framework-tool-discovery-dry.md) L168-L228 `274ddce222cd4d2cb023680ad15f4af6919e34b8036640387ca53bb9f08a79a6`
+- [012 - 7. Interviewer Flow Changes](012-7.-interviewer-flow-changes.md) L230-L257 `c42a4773c8a9c84342c877d30095de830f092f261b339a034741857496a68069`
+- [013 - 8. MCP Support and GUI Settings](013-8.-mcp-support-and-gui-settings.md) L259-L330 `88035fc8f73901b16a5666fa80cbd20b38ded990cd1c1f3d274635d8448d3e8d`
+- [014 - 9. Custom Headless GUI Tool](014-9.-custom-headless-gui-tool.md) L331-L359 `17723bf9c15a0d291d539a0eb9a8e40192f03a9cb2aca080d7fdeda6bab42b2c`
+- [015 - 10. Integration with Test Strategy & Plans](015-10.-integration-with-test-strategy-plans.md) L361-L386 `fe8cda43f0d59eb53bec396c49f49b188dc9dee04dbe954a4eca518d81d7d3c5`
+- [016 - 11. Implementation Checklist](016-11.-implementation-checklist.md) L388-L409 `5b1e72369c5ee81a9495a0c76f327166a51bc08734e8318fa779db0d9bb55050`
+- [017 - 12. Gaps, Risks, and DRY Notes](017-12.-gaps-risks-and-dry-notes.md) L411-L573 `c0be5e912cdbbdf574dbfeb2c92bba7f7a5c7f1048f39878ee47fa225a93d863`
+- [018 - 12.7 Crews and Subagent Communication Enhancements for Tool Discovery](018-12.7-crews-and-subagent-communication-enhancements-for-tool-disc.md) L575-L587 `f8ccf073ad4db59210ff3a6b27988fd27749a43924e75a502d506aff6935b99b`
+- [019 - 12.8 Lifecycle and Quality Enhancements for Tool Discovery](019-12.8-lifecycle-and-quality-enhancements-for-tool-discovery.md) L588-L600 `bfeb27532ee55e1d3b4c8847fba45a45806028c1e4d39c3938e07d8111e0969e`
+- [020 - 13. Evidence-in-Chat Contract and Flow (research-evidence-media-chat)](020-13.-evidence-in-chat-contract-and-flow-research-evidence-media-c.md) L601-L703 `280bff87319c823001ab7024a1d4bc3b646ad6add85a04f763aae22613af446e`
+- [021 - 14. Live Visualization Execution Architecture (research-live-visualization)](021-14.-live-visualization-execution-architecture-research-live-visu.md) L705-L870 `d8fc26d0824d0df21d50e394acd597a820589d8982b96f51e8a7b15646202bb8`
+- [022 - 14.5 Mobile Testing Stacks (research-mobile-testing-stacks)](022-14.5-mobile-testing-stacks-research-mobile-testing-stacks.md) L872-L967 `ae701c5a130db3567a60422a8534719fcdf60537db5599f73833ff8481d121f1`
+- [023 - 14.6 Preview, Build, Docker, and Actions Contracts](023-14.6-preview-build-docker-and-actions-contracts.md) L969-L1168 `4e827880b7d8b3a36891f3b810a7228968baf0a1d480c0032c5e5aa3d3b0e6c3`
+- [024 - 15. References](024-15.-references.md) L1170-L1306 `6324bc6ef0cea14f2b2a77d017957d8d24b199feb7256a3d325f74348caacb2a`
+- [025 - Owner / Consumer Map](025-owner-consumer-map.md) L1308-L1312 `0e8e9eeefb1ff269d4b99fd88d0edb9e0b5d4218f06346fc5f81f267d09bffd5`
+- [026 - PlanUnits](026-planunits.md) L1314-L8742 `101ec02191c0c7b6b46c25b301bdf3e230b45ede097c1cb06fd7f2cd3bdd7657`
+- [027 - Migration Coverage](027-migration-coverage.md) L8744-L8754 `fcf0b7b4f4d9de2fa78f53da1d99580a6720e31a7785a764c98b9f799470a4d6`
+- [028 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](028-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L8756-L8883 `f0d55b06855bf2a2e44642227eebd5381c4e25fdb9bf33143e500f9d7865be72`
+- [029 - Platform capability catalog and evaluation contract](029-platform-capability-catalog-and-evaluation-contract.md) L8886-L8892 `3fa470c3681718a6f5f0262a983f324ba56a9e7fa3e1d25f9f0d364a82c03e61`
+- [030 - Remaining Runtime Doctor Ownership Addendum (2026-08-14)](030-remaining-runtime-doctor-ownership-addendum-2026-08-14.md) L8894-L8931 `3a0be03103124830942b14811e7b4906f14279a4990daf63eac91c503134302b`
+- [031 - Doctor registry, router, and projection contract addendum (2026-08-31)](031-doctor-registry-router-and-projection-contract-addendum-2026-08-.md) L8933-L9080 `1623f5a9b157251f3c3a1a4fc5fbd21c7d1e9f4d321944dd3856b9296edaa12e`
+- [032 - Server command-gap Doctor action closure (2026-09-01)](032-server-command-gap-doctor-action-closure-2026-09-01.md) L9082-L9139 `fbc2ec53f9341883fd9c462a2cdf29ab6847df765f54817dbb03ed1fe749146c`
+- [033 - Forge/Backup/tsnet Doctor consumer addendum - 2026-09-01](033-forge-backup-tsnet-doctor-consumer-addendum-2026-09-01.md) L9141-L9214 `02a68a565bf1f2cbf04628adb683500ede008f371d38b8a5ab7cfb8b21b1502b`
+- [034 - Platform capability original decision authority](034-platform-capability-original-decision-authority.md) L9215-L9233 `e2874da2309b438f125317199e5f1d01f385fe4b807dc9259c113f2ea3493954`
+- [035 - Platform capability consumer roles and frozen-context use](035-platform-capability-consumer-roles-and-frozen-context-use.md) L9236-L10492 `1fc282f8160e8860a216e7ff5ed268aed69a2b687963b93f246bd612f4a1b676`
+- [036 - Screen buttons addendum (2026-12-22)](036-screen-buttons-addendum-2026-12-22.md) L10494-L10689 `d2592836fcdb2ddde653ee2fd7059149a25747df8b9cf36a7ddb15ae7242b0ca`

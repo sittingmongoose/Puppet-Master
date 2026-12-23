@@ -25474,6 +25474,8 @@ canonical_text: >-
   (Plans/FinalGUISpec.md#F3-637, Plans/UI_Command_Catalog.md#UCC-203). The popped-out chat's kebab menu lists Dock
   back (cmd.panel.redock), which returns the chat to its column, and Close chat. Cycle layout is retired, because the
   chat is never floated inside the window. Neither is a new command registration.
+  Amended 2026-12-22: Duplicate thread dispatches cmd.chat.duplicate, and ACD-664 owns what the copy holds. This
+  replaces the sentence above that left Duplicate without a command.
 gui_related: true
 gui_classification_reason: Defines the visible more-options kebab and its menu contents.
 split_recommended: false
@@ -25482,7 +25484,7 @@ unblocks: []
 acceptance_criteria:
   - "The docked chat header shows one vertical-ellipsis kebab instead of a row of standalone Duplicate/Archive/Pop out/Close icon buttons; its menu lists Duplicate thread, Archive thread, Pop out, and Close chat as full-width rows with icon plus label."
   - "The popped-out chat's header kebab menu lists Dock back and Close chat; Cycle layout is retired (DL-180)."
-  - "Archive dispatches `cmd.chat.archive`, Pop out dispatches cmd.panel.undock and Dock back cmd.panel.redock (UCC-203); Duplicate and Close remain surface affordances with no new command registrations."
+  - "Archive dispatches `cmd.chat.archive`, Pop out dispatches cmd.panel.undock and Dock back cmd.panel.redock (UCC-203), and Duplicate thread dispatches cmd.chat.duplicate (ACD-664); Close remains a surface affordance with no new command registration."
   - "The kebab menu opens and closes per the ACD-442 sprout and chrome contract with aria-expanded tracked."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
@@ -25507,7 +25509,7 @@ preserved_exact_tokens:
   - "Cycle layout"
   - "cmd.chat.archive"
 negative_constraints:
-  - "Do not register new commands for Duplicate, Pop out, Dock back, Cycle layout, or Close in this pass; Archive uses `cmd.chat.archive`, and Pop out and Dock back use UCC-203's existing cmd.panel.undock and cmd.panel.redock (DL-180). Cycle layout is retired (DL-180)."
+  - "Do not register new commands for Pop out, Dock back, Cycle layout, or Close; Duplicate thread uses cmd.chat.duplicate (ACD-664); Archive uses `cmd.chat.archive`, and Pop out and Dock back use UCC-203's existing cmd.panel.undock and cmd.panel.redock (DL-180). Cycle layout is retired (DL-180)."
   - "The kebab glyph is an inline SVG, not an emoji glyph."
 compatibility_only_notes:
   - "Slint portability: the kebab menu renders as an opaque precomputed popup surface with translate/opacity/height animations via Slint property animations; no arbitrary-content backdrop blur, no SVG filters, and color math is precomputed rather than runtime-mixed."
@@ -33991,3 +33993,69 @@ ContractRef: ContractName:Plans/Decision_Log.md#DL-2601, ContractName:Plans/DRY_
 W-096 governs every §W.8.3 merge strategy, including the direct path when testing is disabled or no command is detected. Rebase and --ff-only and non-squash merge inspect every newly reachable commit, including a later-reverted change. Squash inspects the prospective tree. The exact commit made by native Git is inspected after the normal hooks and before the target ref advances. Refuse when the writer cannot hold that order and preserve the person's files and index. §W.9.2 test flows and §W.9.3 pass and override flows require the same subsequent admission. A human Keep binds the exact candidate and paths both when making the commit and updating the target. The §W.8.6 auto-push binds to GitRemotePublicationResultV2 (operation_id) as a GI-031 push carried out through the Git adapter's remote publication (SCS-024), while ChatWorktreePrResultV1 keeps its exact shape and binds only the PR operation against the proposed PR base. Use one W-096 record per attempted boundary, bound to the exact result identity and its referenced dispatch receipt and outcome records. The existing ChatWorktreeMergeResultV1 / ACD-619 and ChatWorktreePrResultV1 / ACD-620 completion routes retain their own result, receipt and event custody.
 
 ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/GitHub_Integration.md#GI-031, ContractName:Plans/Source_Control_System.md#SCS-024
+
+## Screen buttons addendum (2026-12-22)
+
+### ACD-664 - Duplicate A Thread
+
+```yaml
+plan_unit_id: ACD-664
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/assistant-chat-design.md
+canonical_text: >-
+  Duplicate thread in the chat's more-options menu makes a second thread with the same messages. It sends
+  cmd.chat.duplicate with the thread_id and the revision of the thread the person saw.
+  The copy holds the finished messages up to that moment, with their attachments, citations and the chosen
+  model, Persona and working folder. A reply that is still being written is left out and the copy says so.
+  The copy starts paused. Nothing in it runs, and queued messages, open questions, permission answers, Goals,
+  plans in work and running commands stay with the first thread.
+  The copy is a thread of its own and not a branch: it has no link to a message of the first one, and restore
+  points are not copied. Its name is the old name with (copy).
+  The first thread does not change. The copy opens with the text field ready, and the first message sent there
+  starts it.
+  A thread without a finished message is greyed out and says: Nothing to copy yet. A thread that changed since
+  is refused and the menu shows the new state. When storage cannot be written the row is greyed out with that
+  reason. A failure in the middle leaves no half copy.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [ACD-443, ACD-087]
+unblocks: []
+acceptance_criteria:
+  - "A thread with 40 messages while the 41st is being written: the copy has 40 and says that the last reply is not in it. Wrong: half of the 41st is in it."
+  - "The first thread runs a command: it goes on there, and the copy leaves it out because its message is not finished. Wrong: the command runs twice."
+  - "A permission given for the first thread does not count in the copy. Wrong: the copy writes a file without asking."
+  - "Deleting the first thread leaves the copy whole, with its attachments. Wrong: the pictures of the copy are gone."
+  - "A new thread without a message: greyed out with the sentence. Wrong: an empty (copy)."
+  - "The disk is full in the middle: the list shows only the first thread. Wrong: a copy with 12 of 40 messages."
+  - "Two presses with one request identity give one copy. Wrong: two copies."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: copied_thread_acts_or_loses_content
+reasoning_tier: high
+context_scope: thread_duplicate
+implementation_surfaces:
+  - Plans/assistant-chat-design.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Screens lane 2026-12-22, list of buttons without a command, row 25"
+  - "Concepts/PMConcept7.html, duplicate-thread (concept page)"
+preserved_exact_tokens:
+  - "ACD-664"
+  - "cmd.chat.duplicate"
+  - "Duplicate thread"
+  - "thread_id"
+negative_constraints:
+  - "Do not build the copy from a restore point."
+  - "Do not copy permissions or running work."
+owner_hints:
+  - Plans/assistant-chat-design.md
+```
+
+ContractRef: ContractName:Plans/assistant-chat-design.md#ACD-443, ContractName:Plans/assistant-chat-design.md#ACD-087, ContractName:Plans/UI_Command_Catalog.md#UCC-252
