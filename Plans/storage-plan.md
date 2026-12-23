@@ -973,7 +973,7 @@ File/editor `/search/write-state` is host-aware and storage-backed. Local tree s
 
 SCM side-effect lineage persists restart-stable receipt context for Orchestrator and Source Control. Mutation-capable attempts record repo/worktree/branch/head refs, partial receipt availability, and whether lineage is complete or partial; cross-surface deep links from Orchestrator replay the saved destination, filter or focus mode, and receipt context after restart. Partial lineage is stored as an explicit state and must not be silently omitted or invented.
 
-SCM/worktree contract-resolution is storage-owned for identity and history. `project_id` remains the top-level project identity; `repo_id` is stable per project repo root and derived from canonical VCS root identity using a `vcs_root_fingerprint`, with candidate format `gitrepo::<project_id>::<vcs_root_fingerprint>`. `worktree_id` is stable per concrete worktree instance and derived from canonical realpath identity using `worktree_realpath_fingerprint`, with candidate format `worktree::<repo_id>::<worktree_realpath_fingerprint>`. `worktree_path` is display and `/navigation` state, not canonical identity. Cross-surface SCM links and receipts carry `project_id`, `repo_id`, `state_scope`, and when worktree-scoped also `worktree_id`; completed-run history stores `historical_snapshot` and `live_state` separately so `compare_historical_to_live` can show a CTA without overwriting historical truth.
+SCM/worktree contract-resolution is storage-owned for identity and history. `project_id` remains the top-level project identity; `repo_id` is stable per project repo root and derived from canonical VCS root identity using a `vcs_root_fingerprint`, with candidate format `gitrepo::<project_id>::<vcs_root_fingerprint>`. `worktree_id` is stable per concrete worktree instance. It is made once, when the worktree is created or when Puppet Master first records one that was made outside it, from the `repo_id`, the `worktree_realpath_fingerprint` of that moment and a `durable_instance_marker` that is new for every instance, with candidate format `worktree::<repo_id>::<worktree_realpath_fingerprint>::<durable_instance_marker>`. It is saved with the record of the worktree and is never worked out again from the path (SP-080). `worktree_path` is display and `/navigation` state, not canonical identity. Cross-surface SCM links and receipts carry `project_id`, `repo_id`, `state_scope`, and when worktree-scoped also `worktree_id`; completed-run history stores `historical_snapshot` and `live_state` separately so `compare_historical_to_live` can show a CTA without overwriting historical truth.
 
 SCM runtime-record growth is explicit. `attempt_record` stores `repo_id`, `worktree_id`, `worktree_path`, `branch_name`, `head_commit_oid`, `baseline_commit_oid`, `compare_target_ref`, `git_operation_ref`, and `pr_ref`; `tier_runtime_record` stores stable latest-SCM refs including `current_worktree_status`, `head_commit_oid`, `compare_target_ref`, and `latest_pr_ref`; `blocked_projection` stores `dirty_file_paths`, `dirty_file_paths[]`, `conflict_file_paths[]`, `ownership_state`, `clean_baseline`, `dirty_baseline`, `post_restore`, and the recovery target; `evidence_record` stores `evidence_scm_state` so receipts, blocked cards, and history can replay the exact SCM state instead of reconstructing it from UI text.
 
@@ -7660,7 +7660,7 @@ plan_unit_id: SP-080
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: 'SCM/worktree contract-resolution is storage-owned: project_id remains top-level, repo_id derives from vcs_root_fingerprint, worktree_id derives from worktree_realpath_fingerprint, worktree_path is display/navigation state, and historical snapshots stay separate from live_state. A worktree that is created again at a path used before is another concrete instance and gets a new worktree_id (SP-082); the fingerprint of the path alone never makes two instances one.'
+canonical_text: 'SCM/worktree contract-resolution is storage-owned: project_id remains top-level, repo_id derives from vcs_root_fingerprint, worktree_path is display/navigation state, and historical snapshots stay separate from live_state. A worktree_id is made once, when the worktree is created or when Puppet Master first records one that was made outside it. It is put together from the repo_id, the worktree_realpath_fingerprint of that moment and a durable_instance_marker that is new for every instance, in the form worktree::<repo_id>::<worktree_realpath_fingerprint>::<durable_instance_marker>. It is saved with the record of the worktree and is never worked out again: after a restart and after git worktree move the record is found through the entry Git keeps for the worktree, and only worktree_path changes. A worktree that is created again at a path used before is another concrete instance and gets a new worktree_id, while the first keeps its own in its tombstone (SP-082).'
 gui_related: false
 gui_classification_reason: This unit preserves backend SCM and worktree identity rules.
 split_recommended: false
@@ -7669,12 +7669,15 @@ depends_on:
 - PDS-004
 - PDS-005
 - PNC-001
+- SP-082
 unblocks: []
 acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
 - "A worktree is removed and another one is made at the same path: the new one gets a new worktree_id, and the history of the first stays with the first. The same worktree after a restart keeps its worktree_id. Wrong: the new one answers to the old worktree_id."
+- "The folder of a worktree is moved with git worktree move: it keeps its worktree_id and its history, and worktree_path shows the new place. Wrong: it gets a new worktree_id, or one is worked out from the new path."
+- "An older record holds a worktree_id in the form worktree::<repo_id>::<worktree_realpath_fingerprint>: it still opens the same history, and its worktree keeps it. Wrong: it is written anew in the new form, or a new worktree gets an id in the old form."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7687,6 +7690,7 @@ node_compile_hint:
   mode: scm_worktree_canonical_identity
   create_worknodes: false
 source_lineage:
+- "Plans/WorktreeGitImprovement.md, Live SCM truth: a recreated path gets a new durable instance marker rather than inheriting stale identity"
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:storage-plan-S0077
 preserved_exact_tokens:
 - project_id
@@ -7695,7 +7699,8 @@ preserved_exact_tokens:
 - gitrepo::<project_id>::<vcs_root_fingerprint>
 - worktree_id
 - worktree_realpath_fingerprint
-- worktree::<repo_id>::<worktree_realpath_fingerprint>
+- worktree::<repo_id>::<worktree_realpath_fingerprint>::<durable_instance_marker>
+- durable_instance_marker
 - worktree_path
 - /navigation
 - historical_snapshot
@@ -7703,7 +7708,8 @@ preserved_exact_tokens:
 - compare_historical_to_live
 negative_constraints: []
 preserved_contractrefs: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "Older records can hold a worktree_id in the form worktree::<repo_id>::<worktree_realpath_fingerprint>. Such an id stays readable and valid for the worktree that has it. It is never made any more, because two worktrees at one path would share it."
 stale_retired_dispositions: []
 owner_hints:
 - Plans/storage-plan.md
