@@ -7608,6 +7608,7 @@ acceptance_criteria:
     it.
   - A provider with no equivalent for a neutral value does not offer that value, and no value is silently mapped to a different one.
   - No command is added, no handler or event is registered, and no WorkNode or NodeSeed is created by this unit.
+  - "Before the merge request is sent, the exact range from the current target to the reviewed head passes the W-096 managed-path admission. The request is conditioned on that head through confirmation.expected_revision_ref. When the range carries a managed plan change, the head moved, or the provider cannot condition the merge on it, the merge is refused and the provider is not called. A clean range on an unchanged head merges."
 validation_surfaces:
   - >-
     no validator surface in this landing; recorded as `q-020`. The shapes this unit describes are not in any schema or fixture pack, because the addendum admits no typed schema variant, so the unit is stated and not yet falsifiable. No merge-strategy field exists in the forge schema or its fixture pack, at base or after
@@ -7623,6 +7624,8 @@ preserved_exact_tokens: [merge strategy, no-fast-forward, the provider's own def
 negative_constraints: [Do not hide the strategy when it is the default., Do not default the strategy to a Puppet Master preference., Do not offer a strategy the effective policy forbids., Do not silently map a neutral value to a different provider parameter.]
 owner_hints: [Plans/Forge_Integrations.md, Plans/Azure_DevOps_Integration.md]
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### FGI-019 - Policy Evaluation Requeue That Degrades Truthfully
 

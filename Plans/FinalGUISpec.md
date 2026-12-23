@@ -52891,6 +52891,7 @@ unblocks: []
 acceptance_criteria:
   - "F3-704 binds only its explicitly named exact family, prepared without admission; native execution NOT_RUN."
   - "Historical preparation snapshot (2026-11-19, stale wording in received dfea17a6c4): «Exact event admission precedes effects; retention remains PENDING_RETENTION_DECISION.»"
+  - "On the desktop, pop a chat out and dock it back. One panel.redocked exists for that chat. Make its admission fail in a second case. The window stays popped out. Kill the program while a chat is popped out and start it again. The chat is in the main window and no panel.redocked was added. The web client offers neither action."
 validation_surfaces:
 - python3 scripts/pm-panel-event-contracts-check.py
 risk_class: event_authority
@@ -52939,6 +52940,7 @@ unblocks: []
 acceptance_criteria:
   - "F3-705 binds only its explicitly named exact family, prepared without admission; native execution NOT_RUN."
   - "Historical preparation snapshot (2026-11-19, stale wording in received dfea17a6c4): «Exact event admission precedes effects; retention remains PENDING_RETENTION_DECISION.»"
+  - "On the desktop, pop a chat out. A second window shows that chat and one panel.undocked exists. Make its admission fail in a second case. No second window opens. Trigger the action with no chat selected. Nothing is stored. After a restart the record is still readable and no window opens by itself."
 validation_surfaces:
 - python3 scripts/pm-panel-event-contracts-check.py
 risk_class: event_authority

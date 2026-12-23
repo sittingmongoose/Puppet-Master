@@ -6625,6 +6625,7 @@ acceptance_criteria:
   - Code completion is certified from receipts, tests, source-control state, Auditor result, blockers, and final evidence, not worker prose.
   - A run with unresolved validator failure, verifier unavailability, or exhausted repair budget cannot be certified complete.
   - An exhausted repair budget stops the run blocked with budget_exhausted. ask_exception adds an owner approval request only when the installed DL-081 route is available for this run. Any approved exception remains distinct from clean certification.
+  - "A run finalizes only through the W-096 managed-path admission. Its source_control_finalization_receipt, or its merge_or_promotion_receipt, names the record in evidence_refs as pm.w096.admission/<record_id>, and the committed head equals the admitted or rebuilt commit. A finalization that carries a managed plan change is blocked, and a run without one completes."
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
@@ -6672,7 +6673,7 @@ owner_hints:
   - Plans/Runtime_Artifacts_Panel.md
 ```
 
-ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md, ContractName:Plans/Models_System.md, ContractName:Plans/WorktreeGitImprovement.md, ContractName:Plans/FileSafe.md, ContractName:Plans/Project_Output_Artifacts.md, ContractName:Plans/Runtime_Artifacts_Panel.md
+ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md, ContractName:Plans/Models_System.md, ContractName:Plans/WorktreeGitImprovement.md, ContractName:Plans/FileSafe.md, ContractName:Plans/Project_Output_Artifacts.md, ContractName:Plans/Runtime_Artifacts_Panel.md, ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 
 ## Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard

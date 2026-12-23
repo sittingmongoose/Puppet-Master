@@ -5,7 +5,7 @@ Validates Plans/git_adapter_command_contract_fixtures.json positive fixtures
 against Plans/git_adapter_command_contracts.schema.json, proves every encoded
 negative fixture is rejected at its declared layer (schema or semantic),
 enforces relational currentness/substitution invariants JSON Schema cannot
-express, and pins per-command positive/negative coverage for the seven
+express, and pins per-command positive/negative coverage for the eight
 SCS-024 commands.
 
 Static schema/fixture evidence only: this validator never executes runtime

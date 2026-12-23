@@ -192,6 +192,7 @@ acceptance_criteria:
     Host/Environment, catalog, lease, Permissions, FileSafe, idempotency or caller-context fence. Outside that phase the
     native preconditions stay exactly as they are.
   - A typed import/export command remains rejected before effect when its effective capability is false; it does not fall through to Git mutation or implicit reconciliation.
+  - "Before a Puppet Master snapshot or publication, the adapter keeps the W-096 managed paths out through a native Jujutsu route and verifies that for files already tracked and for every change in the outgoing range. When the native route cannot do that, the command says so and is refused before the snapshot or publication. It never falls back to Git. A publication whose managed files are unchanged from the target goes through."
 validation_surfaces: [Plans/jujutsu_integration_contracts.schema.json, Plans/jujutsu_integration_contract_fixtures.json, alias normalization tests, future ObservableWork terminal tests]
 risk_class: duplicate_dispatch_or_unfenced_jj_mutation
 reasoning_tier: high
@@ -216,6 +217,8 @@ preserved_exact_tokens: [cmd.jujutsu.*, cmd.jj.*, ObservableWork, before operati
 negative_constraints: [Do not register cmd.jj.* as a primary command., Do not scrape terminal prose for state., Do not retry an unknown effect.]
 owner_hints: [Plans/Jujutsu_Integration.md, Plans/Source_Control_System.md, Plans/Shared_Integration_Runtime.md]
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Project_Output_Artifacts.md#POA-052
 
 ### JJI-004 - Colocated Repository Mutation Authority And Git Fencing
 
