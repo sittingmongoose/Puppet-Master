@@ -961,7 +961,6 @@ def ledger_cell(cell: dict, event_type: str | None = None) -> dict:
 
 
 ASSESSMENT_PIN = re.compile(r"(reports/[^\s()]+\.json) \(sha256 ([0-9a-f]{64})\)")
-DECISION_ID = re.compile(r"DL-[0-9]+")
 
 
 def admission_record(event_type: str) -> dict:
@@ -991,8 +990,8 @@ def project_disposition(row: dict, assessment: dict, assessment_path: str, diges
     result["evidence"] = {field: ledger_cell(cells[field], event_type) for field in row["evidence"]}
     old_path, old_digest = cited_assessment(row)
     moves = old_path != assessment_path
-    if moves != (moved_by is not None) or (moves and not DECISION_ID.fullmatch(moved_by)):
-        raise Gap("disposition may change its assessment only with the decision (DL-<number>) that moved it: " + event_type)
+    if moves != (moved_by is not None):
+        raise Gap("disposition may change its assessment only with the decision that moved it: " + event_type)
     rationale = ASSESSMENT_PIN.sub(lambda _: assessment_path + " (sha256 " + digest + ")", row["disposition_rationale"])
     if moves:
         result["disposition_rationale"] = rationale + (
@@ -1077,6 +1076,8 @@ def report_result(args, result: dict) -> int:
 
 def follow_moved_assessments(args) -> int:
     lines = read_raw(LEDGER).splitlines(keepends=True)
+    frozen = load_module("pm_ea_frozen_check_for_follow", FROZEN)
+    families = {family["event_type"]: family for family in load(REGISTRY)["families"]}
     updates, moved, errors = [], [], []
     for index, mirror, row, record in merge2_dispositions(args.report_dir, lines):
         event_type, path = row["event_type"], record["depth_assessment"]["path"]
@@ -1086,7 +1087,7 @@ def follow_moved_assessments(args) -> int:
         projected = project_disposition(row, load(path), path, sha256_file(REPO / path),
                                         moved_by=record["decision_ref"].split("#")[-1])
         moved.append({"line": index + 1, "event_type": event_type, "from": old_path, "to": path})
-        problems = disposition_problems(projected, path)
+        problems = frozen.admission_record_problems(record, families[event_type]) + disposition_problems(projected, path)
         if args.check:
             problems.append("disposition_cites_a_former_assessment")
         if problems:
