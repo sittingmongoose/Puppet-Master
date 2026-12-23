@@ -6995,3 +6995,63 @@ owner_hints: [Plans/Planning_Wizard.md, Plans/assistant-chat-design.md, Plans/De
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-2624, ContractName:Plans/Decision_Log.md#DL-036, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/External_Research.md#ERS-001, ContractName:Plans/usage-feature.md#UF-090, ContractName:Plans/Scout_Competitive_Analysis.md#SCA-014, ContractName:Plans/Scout_Competitive_Analysis.md#SCA-015, ContractName:Plans/Decision_Policy.md#DP-032, ContractName:Plans/Planning_Wizard.md#PWIZ-012, ContractName:Plans/Planning_Wizard.md#PWIZ-112, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-041
+
+### PWIZ-134 - The Plan Sets Up The Basic Checks First And Records Which Further Practices Apply
+
+```yaml
+plan_unit_id: PWIZ-134
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Planning_Wizard.md
+canonical_text: >-
+  Plans/Automated_Testing_System.md#ATS-407 owns the seven basic checks. The planning run makes their setup the first
+  unit of the plan, and every unit that adds a feature depends on it. For a new product PWIZ-118 gives a layout, that
+  same unit also sets up the layout. A plan for a project whose checks are already set up records them and plans no
+  second setup. Plan review names each check that is turned off, and each old fault stays listed as ATS-407 says.
+
+  Plans/Automated_Testing_System.md#ATS-406 owns eight practices with their triggers, checks, times and switches. The
+  planning run compares each requirement with those triggers and records every match beside the PWIZ-120 record of the
+  same requirement: the practice, the fact that triggered it, its check, its time and its effective setting. Stage 5 of
+  PWIZ-123 covers these records too. A requirement that matches nothing records nothing.
+
+  The planning run compares again when a Planning Amendment or a successor plan adds a parser, saved data, a second
+  writer, a background job, a network call, a hosted release or a language. New matches join the record before the
+  affected unit is built.
+
+  The planning run asks the user nothing about technique. It asks one plain question, and only when the project is
+  already used by people other than the user, a change cannot be undone by putting the earlier version back, and the
+  product can serve two versions at once: whether to release to everyone at once or to a small group first. The card
+  says what each answer costs in time. The card is a hard typed decision card under PWIZ-133: without an answer Approve
+  And Build waits.
+gui_related: false
+gui_classification_reason: The records appear in the existing Testing topic and plan review, and the one question uses the typed decision card of PWIZ-133.
+depends_on: [DL-2640, PWIZ-004, PWIZ-118, PWIZ-120, PWIZ-122, PWIZ-123, PWIZ-133, ATS-406, ATS-407]
+unblocks: []
+acceptance_criteria:
+  - "The first unit of a plan for a new project sets up the seven basic checks, and every feature unit depends on it. The next plan for the same project plans no second setup."
+  - "A plan for a script with no trigger still sets up the basic checks, records none of the eight practices and asks no question about them."
+  - "A plan that rewrites a price calculation behind an unchanged promise records the comparison of both versions with the requirement, the triggering fact, its check and its time."
+  - "Adding a background job through a successor plan adds the matching record before the affected unit is built."
+  - "A first release with no users brings no release question. A change to saved data of a hosted service that people already use, which cannot be undone, brings exactly one, in plain words with the time each answer costs."
+  - "While that release question is unanswered, Approve And Build is refused and names this card. Once it is answered, with either answer, the same approval goes on."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: test_gap_escape
+reasoning_tier: high
+context_scope: planning_build_practices
+implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md]
+node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - Plans/Decision_Log.md#DL-2640
+  - "/mnt/Cursor/share/t3-code/2026-12-15-quality-defaults/README.md, 'When checks activate'; SHA-256 71f54d2a51b36406f4cb59d5e800781c699b604aa7274125a9fa8889f6aa9f91"
+preserved_exact_tokens:
+  - "ATS-406"
+  - "ATS-407"
+negative_constraints:
+  - Do not plan a feature unit that can start before the basic checks are set up.
+  - Do not repeat ATS-406's triggers or times in a plan rule; record the match.
+  - Do not ask the user which testing technique to use.
+owner_hints: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md]
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2640, ContractName:Plans/Planning_Wizard.md#PWIZ-004, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-120, ContractName:Plans/Planning_Wizard.md#PWIZ-122, ContractName:Plans/Planning_Wizard.md#PWIZ-123, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Automated_Testing_System.md#ATS-406, ContractName:Plans/Automated_Testing_System.md#ATS-407

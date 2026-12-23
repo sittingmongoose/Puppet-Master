@@ -8,15 +8,16 @@ different row. Y1..Y16 are recheck 2's (reviews/W3I-p2-recheck2/evidence/r2-muta
 copies of the lane's table generator; the shared modules and Plans/ are linked read-only. The suite is: regenerate the
 tables from the mutated spec, then run the complete checker. A mutation is killed when the suite exits non-zero.
 
-Usage: python3 scripts/pm-w3i-mutations.py --scratch DIR [--json OUT]
+Usage: python3 scripts/pm-w3i-mutations.py --scratch DIR [--json OUT] [--jobs N]
 """
 import argparse
 import json
-import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+from pm_mutation_tree import linked_tree, map_in_trees
 
 ROOT = Path(__file__).resolve().parents[1]
 ORACLE = 'scripts/pm_w3i_continuity_oracles.py'
@@ -158,19 +159,7 @@ MUTATIONS = [
 
 LANE_COPIES = ('scripts/pm_w3i_continuity_oracles.py', 'scripts/pm-w3i-table-generate.py')
 
-
-def scratch_tree(scratch):
-    """A tree whose lane files are real copies and whose shared files are links (never written)."""
-    if scratch.exists():
-        shutil.rmtree(scratch)
-    (scratch / 'scripts').mkdir(parents=True)
-    os.symlink(ROOT / 'Plans', scratch / 'Plans')
-    for path in sorted((ROOT / 'scripts').iterdir()):
-        if path.name.startswith(('pm_w3i_', 'pm-w3i-')) or path.is_dir():
-            continue
-        os.symlink(path, scratch / 'scripts' / path.name)
-    for rel in LANE_COPIES:
-        shutil.copyfile(ROOT / rel, scratch / rel)
+OWN = ('pm_w3i_', 'pm-w3i-')
 
 
 def run_suite(scratch):
@@ -190,24 +179,38 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--scratch', type=Path, required=True)
     parser.add_argument('--json', type=Path)
+    parser.add_argument('--jobs', type=int, default=3)
     args = parser.parse_args()
     original = (ROOT / ORACLE).read_text()
     scratch = args.scratch.resolve()
     assert ROOT not in scratch.parents and scratch != ROOT, 'scratch must be outside the repository'
-    scratch_tree(scratch)
-    baseline = run_suite(scratch)
+    trees = [scratch / f'tree-{n}' for n in range(max(1, args.jobs))]
+
+    def run_edited(tree, source):
+        linked_tree(tree, ROOT, OWN, LANE_COPIES)
+        (tree / ORACLE).write_text(source)
+        return run_suite(tree)
+
+    baseline = run_edited(trees[0], original)
     results = [{'id': 'baseline', 'generator_exit': baseline[0], 'checker_exit': baseline[1], 'detail': baseline[2]}]
     print('baseline generator=%d checker=%d' % baseline[:2], flush=True)
+    if baseline[0] != 0 or baseline[1] != 0:
+        shutil.rmtree(scratch)
+        summary = {'baseline_clean': False, 'mutations': len(MUTATIONS), 'mutations_run': 0, 'results': results}
+        if args.json:
+            args.json.write_text(json.dumps(summary, indent=1) + '\n')
+        print(json.dumps(summary))
+        return 1
     killed = 0
+    runnable = [m for m in MUTATIONS if original.count(m[3]) == 1]
+    runs = map_in_trees(trees, [original.replace(m[3], m[4]) for m in runnable], run_edited)
     for mid, words, row, old, new in MUTATIONS:
         count = original.count(old)
         if count != 1:
             results.append({'id': mid, 'row': row, 'words': words, 'error': 'anchor occurs %d times' % count})
             print('%-4s ANCHOR %d' % (mid, count), flush=True)
             continue
-        scratch_tree(scratch)
-        (scratch / ORACLE).write_text(original.replace(old, new))
-        gen, chk, detail = run_suite(scratch)
+        gen, chk, detail = next(runs)
         dead = gen != 0 or chk != 0
         killed += dead
         results.append({'id': mid, 'row': row, 'words': words, 'generator_exit': gen, 'checker_exit': chk,
@@ -215,13 +218,13 @@ def main():
         print('%-4s %-38s generator=%d checker=%d %s' % (mid, row, gen, chk, 'KILLED' if dead else 'SURVIVED'),
               flush=True)
     shutil.rmtree(scratch)
-    summary = {'baseline_clean': baseline[0] == 0 and baseline[1] == 0, 'mutations': len(MUTATIONS), 'killed': killed,
+    summary = {'baseline_clean': True, 'mutations': len(MUTATIONS), 'killed': killed,
                'own_rows': sorted({m[2] for m in MUTATIONS if m[0].startswith('X')}),
                'recheck2_rows': sorted({m[2] for m in MUTATIONS if m[0].startswith('Y')}), 'results': results}
     if args.json:
         args.json.write_text(json.dumps(summary, indent=1) + '\n')
     print(json.dumps({k: v for k, v in summary.items() if k != 'results'}))
-    return 0 if summary['baseline_clean'] and killed == len(MUTATIONS) else 1
+    return 0 if killed == len(MUTATIONS) else 1
 
 
 if __name__ == '__main__':
