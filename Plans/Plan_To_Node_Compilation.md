@@ -2656,9 +2656,9 @@ canonical_text: >-
   worknode_request_construction and of check_writing (PNC-043), in final_compile_audit_repair and at Executor intake
   (H-006). It reads the plan's side from the ApprovedPlanPack itself, never from the request or its sender, in the form
   of approved_plan_index (Plans/plans_to_code_handoff.schema.json). It refuses a pack that leaves out a part of that
-  form, such as the build rules of a unit, the questions or the journeys. A finding keeps the request in request_draft
-  and goes to the writer, or to planning when the plan itself lacks the answer. A request passes only when all of this
-  holds:
+  form, such as the build rules of a unit, the questions or the journeys. In the same way it first holds each request to
+  its own form, worknode_request in the same file. A finding keeps the request in request_draft and goes to the writer,
+  or to planning when the plan itself lacks the answer. A request passes only when all of this holds:
   1. The text at every carried place still has its SHA-256.
   2. Every PlanUnit the request draws on stands in it whole: title, reasons and every paragraph. It draws on each unit
      it builds, each unit it quotes from, and the unit that an "Amendment to" title names. From the user's words it is
@@ -2738,7 +2738,7 @@ acceptance_criteria:
   - "A file the plan names in a unit's place that is not in the project and in no request is refused by its path. A unit that only proves something the project has passes with no file to change."
   - "The answer \"Yes.\" carried as a decision is refused without its question and passes with it."
   - "A sentence that a later one replaced is refused while the request still builds it, and passes once its account says taken back and names the place of the new words. An amendment that only adds takes no sentence back."
-  - "A pack without the build rules of a unit, the questions or the journeys is refused by the name of what it leaves out. Of two requests with one id both are read, and the double id is a finding of its own."
+  - "A pack without the build rules of a unit, the questions or the journeys is refused by the name of what it leaves out. A request that leaves out a field of its form, leaves one empty that needs content, or has one the form does not know is refused by the name of that field. Of two requests with one id both are read, and the double id is a finding of its own."
   - "A request is refused when not_built_here lists a wish it builds itself, an unknown item, or an exclusion of the plan with another reason, and when it changes a file outside its unit's place, names a PlanUnit nobody planned, or passes an answer of the writer off as the program's."
   - "Every name, data shape and order of events two requests share has one owner and the same value in both, every file in write_set_candidates is an exact path, and the builder's own tests have a file there."
   - "A plan that is silent on member find --phone \"\" gives a hole, and the request passes once the writer has answered it. A second row that gives a missing phone another meaning is refused."

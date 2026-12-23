@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError
 
 Record = dict[str, Any]
 
@@ -25,7 +25,8 @@ DRIVER_RULE = "PWIZ-117"
 STARTS_AFTER = ("hard", "blocks_start")
 ENDS_AFTER = ("ordering_only", "blocks_completion")
 
-NAMED_BY = ("plan_unit_id", "sentence_id", "decision_ref", "what_ref")
+NAMED_BY = ("plan_unit_id", "sentence_id", "decision_ref", "what_ref", "passage_id", "name")
+ASK_FOR_CONTENT = ("minLength", "minItems", "pattern")
 
 BLANK_LINES = re.compile(r"\n(?:[ \t]*\n)+")
 QUOTED_NAME = re.compile(r"`([^`\n]+)`|\"([^\"\n]+)\"|“([^”\n]+)”")
@@ -57,13 +58,13 @@ ONLY_AS_PLANNED = ("paths", "wall_refs", "document_refs", "heavier_testing_refs"
 
 
 @functools.cache
-def pack_form() -> Draft202012Validator:
+def form_of(name: str) -> Draft202012Validator:
     schema = json.loads(HANDOFF_SCHEMA.read_text(encoding="utf-8"))
-    return Draft202012Validator({"$ref": "#/$defs/approved_plan_index", "$defs": schema["$defs"]})
+    return Draft202012Validator({"$ref": f"#/$defs/{name}", "$defs": schema["$defs"]})
 
 
-def where_in(pack: Record, path: list[Any]) -> str:
-    names, value = [], pack
+def where_in(record: Record, path: list[Any]) -> str:
+    names, value = [], record
     for key in path:
         value = value[key]
         own = [value[name] for name in NAMED_BY if name in value] if isinstance(key, int) and isinstance(value, dict) else []
@@ -71,15 +72,21 @@ def where_in(pack: Record, path: list[Any]) -> str:
     return "/".join(names)
 
 
-def form_findings(pack: Record) -> list[str]:
+def left_empty(error: ValidationError) -> bool:
+    return error.validator in ASK_FOR_CONTENT and not error.instance
+
+
+def form_findings(owner: str, record: Record, errors: list[ValidationError]) -> list[str]:
     findings = []
-    for error in pack_form().iter_errors(pack):
-        where = where_in(pack, list(error.absolute_path))
+    for error in errors:
+        where = where_in(record, list(error.absolute_path))
         if error.validator == "required":
             missing = [key for key in error.validator_value if key not in error.instance]
-            findings += [f"pack_does_not_say: {f'{key} of {where}' if where else key}" for key in missing]
+            findings += [f"{owner}_does_not_say: {f'{key} of {where}' if where else key}" for key in missing]
+        elif left_empty(error):
+            findings.append(f"{owner}_leaves_empty: {where}")
         else:
-            findings.append(f"pack_differs_from_its_form: {where}: {error.message[:100]}")
+            findings.append(": ".join(part for part in (f"{owner}_differs_from_its_form", where, error.message[:100]) if part))
     return list(dict.fromkeys(findings))
 
 
@@ -922,7 +929,7 @@ def graph_findings(pack: Record, requests: dict[str, Record]) -> list[str]:
 def under_a_name_each(request_list: list[Record]) -> dict[str, Record]:
     requests: dict[str, Record] = {}
     for request in request_list:
-        name = request["request_id"]
+        name = request.get("request_id", "a request without an id")
         while name in requests:
             name += " (again)"
         requests[name] = request
@@ -930,13 +937,18 @@ def under_a_name_each(request_list: list[Record]) -> dict[str, Record]:
 
 
 def request_carry_check(pack: Record, request_list: list[Record], checks_written: bool = True) -> dict[str, list[str]]:
-    unusable = form_findings(pack)
-    if unusable:
-        return {"workgraph": unusable}
+    pack_errors = list(form_of("approved_plan_index").iter_errors(pack))
+    if pack_errors:
+        return {"workgraph": form_findings("pack", pack, pack_errors)}
     requests = under_a_name_each(request_list)
+    errors = {name: list(form_of("worknode_request").iter_errors(request)) for name, request in requests.items()}
+    of_the_form = {name: form_findings("request", request, errors[name]) for name, request in requests.items()}
+    if not all(left_empty(error) for found in errors.values() for error in found):
+        return {name: found for name, found in of_the_form.items() if found}
     folders = named_folders(pack, requests)
     findings = {
         name: [
+            *of_the_form[name],
             *repeated_entries(request),
             *changed_texts(request, pack),
             *missing_passages(request, pack),
