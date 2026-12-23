@@ -1,58 +1,58 @@
 # Shard Index: Plans/Goal_Runtime_System.md
 
-Generated: 2026-12-20T00:43:50Z
+Generated: 2026-12-23T07:42:43Z
 
-Source SHA256: `04c654ccc485581d954680e95a2a63933dd0da301ad09898f26ade4710db80e0`
+Source SHA256: `c4e25e394f6f1fb2b77589567f06bf0ef6ee438a930f2a5663921b3f13e6981d`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L5 `62131215be5c80f7686bcbc3449e728cc11bca736fea8d7b4f99a0d15543d372`
-- [002 - 0. Scope](002-0.-scope.md) L7-L17 `6af517133191b25123351770524e259ad295d3160797505bb74605ae90b40578`
-- [003 - 1. Ownership And Consumers](003-1.-ownership-and-consumers.md) L19-L56 `12ef5a765c65901a892b0ee222b107a8ff55a11378a99b7a2746401674fbdbb1`
-- [004 - Goal V2 record and retired fields](004-goal-v2-record-and-retired-fields.md) L58-L121 `c42989fb7aff7468d02ee84bb98debedf9f5540750f4ae8f31c3b0f5f2b77893`
-- [005 - Durable host continuation](005-durable-host-continuation.md) L123-L159 `3a316c8b3d2132825694dbd99bd1d33da711e19172c19cf205b0d6a319543972`
-- [006 - Goal change authority](006-goal-change-authority.md) L161-L175 `8e4d7d248dffc1f567c452fe0ed9a483e194b0bceafe7fe55ab50b7cdac739f5`
-- [007 - Goal Activity domain surface](007-goal-activity-domain-surface.md) L177-L207 `e18b5ddf92f669984636a9982ae62a72998c61ccf173e650e0c376a56f14fff1`
-- [008 - Internal workflow use of Goal V2](008-internal-workflow-use-of-goal-v2.md) L209-L232 `ff3155fcb6418c62e8ab1fda0aaa45c4b8e282d2b3b7ab501cc6a40a18d8fc51`
-- [009 - Retired Goal structure and negative ownership](009-retired-goal-structure-and-negative-ownership.md) L234-L248 `ce1f2add7a2cd7f84ea24abfabcccd7222d2455b07b7c3333f6377545be9b622`
-- [010 - Goal V2 exact commands and required result boundaries](010-goal-v2-exact-commands-and-required-result-boundaries.md) L250-L268 `83026ca0324357c11e89054ceee16ae8d07f2f203b2fa01eb4a6fc1398f01181`
-- [011 - Goal V2 events](011-goal-v2-events.md) L270-L408 `a9da2c7c5e8f630cb8e7f163e797a299c0d85c2e30dc86a12fe00ef2f67b4750`
-- [012 - Goal V1 to V2 migration](012-goal-v1-to-v2-migration.md) L410-L423 `2b584536e1ed4cf695b012ac4dba694ee96101ae826e6089b4fcdf0b22143db1`
-- [013 - Goal V2 verification](013-goal-v2-verification.md) L425-L435 `518245cb937483becebbb4f749616814f16cd69d847c16048b594fe1c4a50bb5`
-- [014 - 2. Canonical PlanUnits](014-2.-canonical-planunits.md) L437-L998 `d390dd0e8511656fc4306a9532adafea7cc3ee6d4dc0d199e64369f5a7956ff6`
-- [015 - Server command-gap owner closure - Goal handoff family (2026-09-01)](015-server-command-gap-owner-closure-goal-handoff-family-2026-09-01.md) L1000-L1088 `cb6a38cf00fb38949183f2f6e1aeed4cc80faa23d1630b675f1a8ca474ab7394`
-- [016 - Remaining runtime integration addendum (2026-08-13)](016-remaining-runtime-integration-addendum-2026-08-13.md) L1090-L1172 `7a6c5d378c1b31e5e8e934ba61bc31513910bc2ece8abae0eebfd56cbd7fd614`
-- [017 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](017-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L1174-L2873 `5259f0a82eef9538b3c8b388c517aa4cba902295e9f0a56ee0213fffadce6dfd`
-- [018 - 3. Contracts, Schemas, Events, Or Data Shapes](018-3.-contracts-schemas-events-or-data-shapes.md) L2875-L4093 `3791623bb0f97aedeb4027c56e0d0de6b069e371c2b651d5939771d311428b6f`
-- [019 - 4. Integration Surfaces](019-4.-integration-surfaces.md) L4095-L4103 `4d0bab743cb5743ccd14bcbaeff78126b8947bcfb72dd40deafbfb323183f763`
-- [020 - 5. Validation And Acceptance](020-5.-validation-and-acceptance.md) L4105-L4114 `aa38ae572c889e4d68b8d7205ee4e88743192f7cd41420dc4172401aac745e2a`
-- [021 - 6. Plan-To-Node Readiness](021-6.-plan-to-node-readiness.md) L4116-L4120 `fc58eff2ff1097df595850a152966f2391f2824ab3f4e1be81bc00caca55df5c`
-- [022 - 7. Deferred, Retired, Compatibility, And Non-Goals](022-7.-deferred-retired-compatibility-and-non-goals.md) L4122-L4141 `3c344fa9264190d6827694f66b7cb536b012d13d83ecede8bf85d607d0b39c7f`
-- [023 - 8. Source Lineage And Governance](023-8.-source-lineage-and-governance.md) L4143-L4161 `906956a85443df80731e18406265fdf74ac31b0449d0926f56f55677e247bd79`
-- [024 - Ledger Compile Addendum - pldg-20260616-002](024-ledger-compile-addendum-pldg-20260616-002.md) L4163-L4354 `b10a73fc7e600d73a8bc6483f3a3a30a1d80e5b7c08213999330946845be63ad`
-- [025 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](025-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L4356-L4526 `e29ed5fb768f332d8c8d4e2590864e7e21c317b9b035e1f3790d674689926e40`
-- [026 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](026-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L4529-L4664 `cd8ba8c17c0deeb8bdcc26a50897d392a0d910df2acd647ebd56e3a3eb90c3d5`
-- [027 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](027-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L4666-L5496 `cc55057cb88cb2a4bc67353b5fd1d8297594ac3d4724aec544ab76dc4da435d3`
-- [028 - Case L Durable Goal Recovery Consumer Addendum - 2026-07-17](028-case-l-durable-goal-recovery-consumer-addendum-2026-07-17.md) L5498-L5641 `bf313efeb1f7c443c289256619cdb75324542141d5cabe7c6eadb4b165cd698a`
-- [029 - Additive Correction v4 — Goal Replay Lineage, Completion Guards, And Bound Plan Runs (2026-09-03)](029-additive-correction-v4-goal-replay-lineage-completion-guards-and.md) L5643-L5740 `0f1b183626198f920c820b55bddc15f43a6d2389eabba3e952d24f9b90aa137e`
-- [030 - Working Notebook Authority Boundary Addendum (2026-09-05)](030-working-notebook-authority-boundary-addendum-2026-09-05.md) L5742-L5779 `c4a01fc12d8c7617fc8fab0741dcdac73e356d5dc5e9ba283d73a1352fba3517`
-- [031 - Cumulative v3 Goal Activity Detail and Plan Binding Specification (2026-09-07)](031-cumulative-v3-goal-activity-detail-and-plan-binding-specificatio.md) L5781-L6188 `e14ba42b5a7d2efab59e5f39bdf47a793e405fc3134f7f762d11b5772f1407ca`
-- [032 - Goal body currentness and history](032-goal-body-currentness-and-history.md) L6191-L6281 `450734d9a3449753ad4897600267194e61d1738c2f36878f04af7ec3fc2fd69d`
-- [033 - Current creation consumers and canonical Goal state](033-current-creation-consumers-and-canonical-goal-state.md) L6283-L6293 `db08aa78923e2a86a7c2522cc6c48bb9144640ca8bf3ff65007cc91fe4ddbc9b`
-- [034 - Current update consumers and accepted Goal state](034-current-update-consumers-and-accepted-goal-state.md) L6295-L6413 `fd7ffdcfbdf0ae3fa5cb77d4da3d3b712b2877a7d676a21bcb2ff90b63d16f9f`
-- [035 - Original Standard certification receipt](035-original-standard-certification-receipt.md) L6415-L6513 `80c8632c3cf8f8b402faf1cb0a60efc3bd158e25362a15454bfd067e83eba105`
-- [036 - Original Goal creation command settlement](036-original-goal-creation-command-settlement.md) L6515-L6527 `d65dfe0b4e90ce5282c020d79dfeccfc8f0028bb13e457d385e25f3634fda45c`
-- [037 - GRS-066 - Original Goal creation command settlement](037-grs-066-original-goal-creation-command-settlement.md) L6529-L6600 `cb8b4d40e3c49d4b79fbc251e07387d586852a24a8498217120c3da4f6db6a07`
-- [038 - Passive original Goal creation observation](038-passive-original-goal-creation-observation.md) L6601-L6674 `741641a2c8aabc6df35b82369fc7f542b07329e5091f49f6cbd1bc2fb4b9ae9b`
-- [039 - Original Goal objective update acceptance and settlement](039-original-goal-objective-update-acceptance-and-settlement.md) L6675-L7388 `6e72776bb72f919b2e1a05a131ca86f1e74e86058bf21aa8c5ff30a63626a806`
-- [040 - Current Workflow activation and certification child scope](040-current-workflow-activation-and-certification-child-scope.md) L7391-L8125 `83d84de239928ab4bed9ac59925e2c81b719ecb589bc4b77fba87d729e746aec`
-- [041 - GRS-082 — Fresh Standard Workflow certification original source (2026-09-20)](041-grs-082-fresh-standard-workflow-certification-original-source-20.md) L8128-L8222 `a14eabdbfe6aa0aba859d39bd4d0a6472a4d954358c65002c88341935514720e`
-- [042 - GRS-083 — Original certified producer composition and source-only authority (2026-09-21)](042-grs-083-original-certified-producer-composition-and-source-only-.md) L8225-L8282 `c9da0c3dae062ef659b922c86cda5d23ef25ac67be8601c38556cee83388cfc3`
-- [043 - GRS-084 — Whole certified v3 Event identity, released custody, native/event/history distinction and passive current consumers (2026-09-21)](043-grs-084-whole-certified-v3-event-identity-released-custody-nativ.md) L8285-L8369 `6c3c89bc57b2369d368aadffdc1aa2e38d775a41e81572f8f71ba2b681eabd19`
-- [044 - GRS-085 — Mandatory started/cancelled/certified prefix projection, scope validation, halt rules and source lifetime (2026-09-21)](044-grs-085-mandatory-started-cancelled-certified-prefix-projection-.md) L8372-L8809 `6a326a3562eb8bc24809b13fa3600f7c9fcbce3e5cbf3fafbada055b48900ad2`
-- [045 - Command payload definitions (DL-333, 2026-11-05)](045-command-payload-definitions-dl-333-2026-11-05.md) L8811-L9804 `87f5c2be1c9932706890c5e4d93cf26e52b0626603e009a2e16322f3781d465e`
-- [046 - DG-OWN-C original source and boundary contracts (2026-11-05)](046-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md) L9806-L10236 `1fa6c2c6997596c9cc4b55ba7094c542775986a9e8271db27cdf3a6b6ffa2c1c`
-- [047 - GRS-1558 — `goal.continuation_evaluated`: newly authored owner contract](047-grs-1558-goal.continuation_evaluated-newly-authored-owner-contra.md) L10238-L10308 `aa60bec32c6ab16a98f60659201fb11e7329b1f2123837c992e55b858f13a4ef`
-- [048 - Goal Workflow Replan v8 current contract (PNC-019 lane rv8b, 2026-11-14)](048-goal-workflow-replan-v8-current-contract-pnc-019-lane-rv8b-2026-.md) L10310-L10450 `85f2100443e5b7fa9c48a5a606477769dbae1b3cfc7d7963d39017e9954053e1`
+- [001 - Preamble](001-preamble.md) L1-L5 `41a86ac971b2eb6a1463579d9d9512adb7c3e6784742bc35d870429798680dd8`
+- [002 - 0. Scope](002-0.-scope.md) L7-L17 `dad6ee14a3a61973eb6136e4b6bc835f58a18c58e61810b4a7eb5093a496c99e`
+- [003 - 1. Ownership And Consumers](003-1.-ownership-and-consumers.md) L19-L56 `b95e28388e5d6cf3689d6c8af0b1934b792f95b157114ee811d15787508f13f3`
+- [004 - Goal V2 record and retired fields](004-goal-v2-record-and-retired-fields.md) L58-L121 `0f2011fd75ec231a90fc95e78c50b17daa06b46179ea991040c7137b15fb11ea`
+- [005 - Durable host continuation](005-durable-host-continuation.md) L123-L159 `4578035281abe88bbf29879e040b599f92877d723a670ee96055ddcab1486e53`
+- [006 - Goal change authority](006-goal-change-authority.md) L161-L175 `6485998e042b1a71ab6149583208eb14ac1c9aa8e1f1580c44c2c25938fb97bf`
+- [007 - Goal Activity domain surface](007-goal-activity-domain-surface.md) L177-L207 `079048c2da370531bc4921095c621cb8c6f04f1757f3b54cc99eb99c3a633e03`
+- [008 - Internal workflow use of Goal V2](008-internal-workflow-use-of-goal-v2.md) L209-L232 `cdd9efee685779132d7428032df4dd383d7592a7711d0c77f6bf31368d5fab2d`
+- [009 - Retired Goal structure and negative ownership](009-retired-goal-structure-and-negative-ownership.md) L234-L248 `27ab7cdcc777a3b6642898e8700cd64cab110d90932ed039e1a9d64a0c5c6338`
+- [010 - Goal V2 exact commands and required result boundaries](010-goal-v2-exact-commands-and-required-result-boundaries.md) L250-L268 `2c713a8f2adefd85b6d63329e1a2b808f3436e5e56cff44012a5b0d7b18fe980`
+- [011 - Goal V2 events](011-goal-v2-events.md) L270-L408 `cdb77b7f7e4096bbdbccbff0a2c4381193d3dd24ac7372f8d4cd8a3596d67d44`
+- [012 - Goal V1 to V2 migration](012-goal-v1-to-v2-migration.md) L410-L423 `add4971de4e28c60e96c67036d7e670785e72b643d6b1765dc512350caaf7d60`
+- [013 - Goal V2 verification](013-goal-v2-verification.md) L425-L435 `c3b3388e86b757110d7f7f698ee54570694ebe0aaa05b4f70fd4c5285d77ae4d`
+- [014 - 2. Canonical PlanUnits](014-2.-canonical-planunits.md) L437-L998 `1ba8b5242bb300e8c9de37c258648bd36a6c00a91eaf256eb0ec377ceddbb693`
+- [015 - Server command-gap owner closure - Goal handoff family (2026-09-01)](015-server-command-gap-owner-closure-goal-handoff-family-2026-09-01.md) L1000-L1088 `1b6e7d1e3a2d55d1cc2540691a12286e9ed9cdc5b05622622991395f8c494c19`
+- [016 - Remaining runtime integration addendum (2026-08-13)](016-remaining-runtime-integration-addendum-2026-08-13.md) L1090-L1172 `555102a1ade80de737c16058e09b20ba48aea278dd704d73d92c3d487c636600`
+- [017 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](017-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L1174-L2873 `ac3799ee190be6e6109474dcbc3189a70a767118bbdb675f689f90b8ad0bf430`
+- [018 - 3. Contracts, Schemas, Events, Or Data Shapes](018-3.-contracts-schemas-events-or-data-shapes.md) L2875-L4093 `41f4365c77103ab9e2f2a84f8f04d38f65076f021689c4588100d6ff470292fc`
+- [019 - 4. Integration Surfaces](019-4.-integration-surfaces.md) L4095-L4103 `0f34921a8320db85eb7ab8472add61a64a49bc34d9dc62110b919938586c3983`
+- [020 - 5. Validation And Acceptance](020-5.-validation-and-acceptance.md) L4105-L4114 `afacce10fbb173b427afbf40fa990139ad41b4d0fa063882150b917c4986e72d`
+- [021 - 6. Plan-To-Node Readiness](021-6.-plan-to-node-readiness.md) L4116-L4120 `bf69362d2e581d5ecba151392b651a5139eae1593f4dbf082b04311df084a75f`
+- [022 - 7. Deferred, Retired, Compatibility, And Non-Goals](022-7.-deferred-retired-compatibility-and-non-goals.md) L4122-L4141 `1f8c77021c9841b032ec4bc3243b9ed32799889466a5d8928938a7a8c77f7173`
+- [023 - 8. Source Lineage And Governance](023-8.-source-lineage-and-governance.md) L4143-L4161 `f461aa81c6a09fa285e6c28bd9d16f2ef5815b7802d29b7b2a799d4942a985cf`
+- [024 - Ledger Compile Addendum - pldg-20260616-002](024-ledger-compile-addendum-pldg-20260616-002.md) L4163-L4354 `7b184695fa41dba10a7f48341e12e8129bd80a9b97818796a1660b61c97a367c`
+- [025 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](025-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L4356-L4526 `4bae718095bfa8455d1142490cf0286363e575c487755bda9b4d5139758a13ca`
+- [026 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](026-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L4529-L4664 `dc9e417399fb0744a168639e4cf8d35eee60832b85343c3d5502ff8930234fff`
+- [027 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](027-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L4666-L5496 `0cdbfe7b13a038f5514565a9b057aa399419cb992f4a12f91678eb2f982691fb`
+- [028 - Case L Durable Goal Recovery Consumer Addendum - 2026-07-17](028-case-l-durable-goal-recovery-consumer-addendum-2026-07-17.md) L5498-L5641 `f877def5b658e8315d83644835296f8c95d65895f15eaf1d4b2524eb2012a61f`
+- [029 - Additive Correction v4 — Goal Replay Lineage, Completion Guards, And Bound Plan Runs (2026-09-03)](029-additive-correction-v4-goal-replay-lineage-completion-guards-and.md) L5643-L5740 `4f348a19e8342ad02013ef25a7d563c190825748bdea1d0bfda952d6b1c18ac3`
+- [030 - Working Notebook Authority Boundary Addendum (2026-09-05)](030-working-notebook-authority-boundary-addendum-2026-09-05.md) L5742-L5779 `4b8fd134e54d906c2507e82a6902526f75fa20ea470aa615c7a5074e682e1ed5`
+- [031 - Cumulative v3 Goal Activity Detail and Plan Binding Specification (2026-09-07)](031-cumulative-v3-goal-activity-detail-and-plan-binding-specificatio.md) L5781-L6188 `e1d2b9b1c6eb36c55f96c9389707f31134a3c4f196ddc10c99bf9b155474300c`
+- [032 - Goal body currentness and history](032-goal-body-currentness-and-history.md) L6191-L6281 `94cd535f7ba477799e5d9c7fd70d2605b940f26597652384bbcc59ad71dfb2a4`
+- [033 - Current creation consumers and canonical Goal state](033-current-creation-consumers-and-canonical-goal-state.md) L6283-L6293 `764c8db55a329381a6595a995c0da8a47c02dd646b9c1b9e5caf0de783195d9e`
+- [034 - Current update consumers and accepted Goal state](034-current-update-consumers-and-accepted-goal-state.md) L6295-L6413 `9e69438d00c2de0669b0c1bf2a2dbb1fcc4c50f07789b3345a6cbaafdebfc14e`
+- [035 - Original Standard certification receipt](035-original-standard-certification-receipt.md) L6415-L6513 `fb7fb5a41e8af3d2195d1febb030f3ba4e4b23fbbf2cf50ebc859ad3912fd092`
+- [036 - Original Goal creation command settlement](036-original-goal-creation-command-settlement.md) L6515-L6527 `25f79a2e444b470c6f771d46dd0dd4a2a227f1d03593025efe74f54fa1b3ba7b`
+- [037 - GRS-066 - Original Goal creation command settlement](037-grs-066-original-goal-creation-command-settlement.md) L6529-L6600 `20b0e4041cea3788dc6ef595fb97a25b9565de7fd59dae25f87dc6b9830fe10b`
+- [038 - Passive original Goal creation observation](038-passive-original-goal-creation-observation.md) L6601-L6674 `d74ae4cd72930e15dba7f160c1d3712130a3b8a7625eadf7e94327bd454762b1`
+- [039 - Original Goal objective update acceptance and settlement](039-original-goal-objective-update-acceptance-and-settlement.md) L6675-L7388 `49cd455e85a786ca87c12c0afd374b85efeb81e96a188db03e6ec6332c9dbc96`
+- [040 - Current Workflow activation and certification child scope](040-current-workflow-activation-and-certification-child-scope.md) L7391-L8125 `84f3ec2befe87bfeb9aa8860db6ed64efeb6ebfbffea66dd55b574c7bf7ebbd3`
+- [041 - GRS-082 — Fresh Standard Workflow certification original source (2026-09-20)](041-grs-082-fresh-standard-workflow-certification-original-source-20.md) L8128-L8222 `7804c71416feed425c995bc61fba95543ae4256c926b704cee8f3e2d1382d570`
+- [042 - GRS-083 — Original certified producer composition and source-only authority (2026-09-21)](042-grs-083-original-certified-producer-composition-and-source-only-.md) L8225-L8282 `6ce4e29d8380c6320a540dae1ea8d5ec52797b698d9d44784e21a54bded154ec`
+- [043 - GRS-084 — Whole certified v3 Event identity, released custody, native/event/history distinction and passive current consumers (2026-09-21)](043-grs-084-whole-certified-v3-event-identity-released-custody-nativ.md) L8285-L8369 `e7b615dac2dc11cafb2e2d67e658d3082dc4fa226cb8d0f0006187b472941dd3`
+- [044 - GRS-085 — Mandatory started/cancelled/certified prefix projection, scope validation, halt rules and source lifetime (2026-09-21)](044-grs-085-mandatory-started-cancelled-certified-prefix-projection-.md) L8372-L8809 `7a62620de0a866c52736c738cbc1b22e678b04d5419fad3fc2d3f4f33e74bb92`
+- [045 - Command payload definitions (DL-333, 2026-11-05)](045-command-payload-definitions-dl-333-2026-11-05.md) L8811-L9804 `466cc3cf3c45c47b2c7c3ef9f4fc7f6e4ca5c054e87a42ae5a8fb656c020371f`
+- [046 - DG-OWN-C original source and boundary contracts (2026-11-05)](046-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md) L9806-L10236 `db732ec3a9cae4dcc5614020c03ad7569edc4cf55a4f0154d1513f6c9ddc6d53`
+- [047 - GRS-1558 — `goal.continuation_evaluated`: newly authored owner contract](047-grs-1558-goal.continuation_evaluated-newly-authored-owner-contra.md) L10238-L10308 `9e054d2593c68727b454f4e40376ade00ae3c86767c34402c005ac2c2e7c43aa`
+- [048 - Goal Workflow Replan v8 current contract (PNC-019 lane rv8b, 2026-11-14)](048-goal-workflow-replan-v8-current-contract-pnc-019-lane-rv8b-2026-.md) L10310-L10450 `4b6f1724f63bdf60b204deebc20b244278751f1df0038981338a45c1c41864f8`

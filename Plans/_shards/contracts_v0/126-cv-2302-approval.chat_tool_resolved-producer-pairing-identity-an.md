@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L58632-L58701
 
-Source SHA256: `ecbc8a226e4b2d20d4cd2f31b7ebd9ca6914bd5ba1c626acf4f7cc71a7898c7f`
+Source SHA256: `d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9`
 
 ---
 
@@ -17,10 +17,10 @@ plan_unit_id: CV-2302
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Exactly approval.chat_tool_resolved@1.0.0, registered by DL-300 with application and project editions
-  of pm.chat_tool_approval_result.v1, takes its producer, request pairing, ordering, identity, replay and withdrawal
-  from this unit and its storage custody from SP-2302. request_sha256 is newly defined here. Payload schema and
-  registry row are unchanged; the native producer must adopt this contract first (requires_owner_adoption).
+canonical_text: Exactly approval.chat_tool_resolved@2.0.0 of DL-2627, with application and project editions
+  of pm.chat_tool_approval_result.v2 (its 1.0.0 edition of DL-300, pm.chat_tool_approval_result.v1, is a kept reader), takes its producer, request pairing, ordering, identity, replay and withdrawal
+  from this unit and its storage custody from SP-2302. request_sha256 is defined here. DL-2627 selects payload schema and
+  registry row; the native producer must adopt this contract first (requires_owner_adoption).
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; the approval host owns presentation.
 depends_on:

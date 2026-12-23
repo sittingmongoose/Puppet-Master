@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L79838-L79907
 
-Source SHA256: `2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3`
+Source SHA256: `60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7`
 
 ---
 
@@ -43,7 +43,7 @@ context_scope: event_authority_pnc019_s2
 implementation_surfaces:
 - Plans/storage-plan.md
 - Plans/storage_value_registry.json
-- Plans/event_payloads/s2/approval_chat_tool_requested.schema.json
+- Plans/event_payloads/s2/approval_chat_tool_requested.v2.schema.json
 node_compile_hint:
   mode: owner_contract_only
   create_worknodes: false
@@ -65,7 +65,7 @@ owner_hints:
 
 | Stored value for `approval.chat_tool_requested` | Key | Schema | Producer | Consumers | Retention |
 |---|---|---|---|---|---|
-| `ea_s2_approval_chat_tool_requested_publication` | `ea_s2_approval_chat_tool_requested.v1:{hex(storage_instance_id)}:{hex(scope_partition)}:{hex(owner_operation_id)}` | `Plans/event_payloads/s2/approval_chat_tool_requested.schema.json#/$defs/publication` | `storage.s2.approval_chat_tool_requested.append.v1@1.0.0` via `ApprovalHost::open_chat_tool_request` | `storage.s2.approval_chat_tool_requested.recovery_read.v1@1.0.0` and the original Storage backup/restore owner | `RP-AUTHORITY-INDEFINITE@1.0.0` (DL-300 registry assignment), canonical original custody |
+| `ea_s2_approval_chat_tool_requested_publication` | `ea_s2_approval_chat_tool_requested.v1:{hex(storage_instance_id)}:{hex(scope_partition)}:{hex(owner_operation_id)}` | `Plans/event_payloads/s2/approval_chat_tool_requested.v2.schema.json#/$defs/publication` (2.0.0). Read 1.0.0 only with `Plans/event_payloads/s2/approval_chat_tool_requested.schema.json#/$defs/publication` | `storage.s2.approval_chat_tool_requested.append.v1@1.0.0` via `ApprovalHost::open_chat_tool_request` | `storage.s2.approval_chat_tool_requested.recovery_read.v1@1.0.0` and the original Storage backup/restore owner | `RP-AUTHORITY-INDEFINITE@1.0.0` (DL-300 registry assignment), canonical original custody |
 
 **Journal.** This is a new canonical non-rebuildable publication journal, not another domain record or event registry row. The owner's body transaction commits the pending approval record (chat_tool_approval_application under SP-353, or chat_tool_approval_project under SP-2303) and the prepared journal together, or neither. The prepared journal holds the complete frozen original event with null receipt and null commitment. SP-286's durable append returns the exact first receipt and the CV-339 v2 full-value commitment; the journal advances prepared to appended to settled under exact whole-prior-value CAS without changing the prepared event or any copied field. Legal writes are absent to prepared, prepared to appended, appended to settled, and settled to absent only through an accepted cleanup; skips, regressions and same-key rewrites are refused, and a same-state write is a read-only resolution of the identical original. A lost response, stale CAS or restart resolves the same complete original and never repeats the owner effect. Missing dedupe, a contradictory receipt or value, missing pack bytes or an unresolved restore fence refuse instead of accepting a new event. The Storage key equals the table formula over the authentic instance, partition and original operation; the journal's `physical_key`, `storage_instance_id`, `owner_operation_id`, `source_record_ref` and `source_receipt_ref` each join their original custody, and Storage's issued `sequence_id`, `observed_at_utc` and `persisted_at_utc` (CV-253 `storage_utc_z`) are never caller copies.
 

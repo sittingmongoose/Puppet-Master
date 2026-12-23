@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L318-L356
 
-Source SHA256: `ecbc8a226e4b2d20d4cd2f31b7ebd9ca6914bd5ba1c626acf4f7cc71a7898c7f`
+Source SHA256: `d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9`
 
 ---
 
@@ -28,7 +28,7 @@ The only new action IDs are `locate_and_verify_recovery` and `abandon_recovery`,
 
 `LocateAndVerifyRecoveryResult` and `AbandonRecoveryResult` are closed `1.0.0` domain results with `outcome = applied | replayed | refused | failed_recoverable` and `receipt_state = committed | not_committed`. Successful locate requires owner-verified refs, manifest hash and evidence, `anchor_state = released`, `release_reason = resolved`, and a committed `recovery_unavailable_resolution_receipt`. Successful abandonment requires `anchor_state = released`, `release_reason = abandoned_by_user`, and the same committed receipt family. Every nonsuccess leaves `anchor_state = recovery_unavailable`, has no release claim, and preserves work. `cleanup_performed` is always `false`. Replay returns the original result and receipt without a second transition. The shared `UICommandResponse` wraps the typed result; a generic acknowledgement is never domain success.
 
-The receipt is `pm.storage_value.recovery_unavailable_resolution_receipt.v1`, not an EventRecord. No `runtime.command_applied`, `safe_point.recovery_resolved`, alias event, generic repair command, or second handler is created. Admission order is current identity and ordered-membership revalidation, command-specific owner verification or explicit confirmation, durable typed result and receipt, atomic anchor release, then projection refresh. Any identity drift, storage failure, receipt failure, or owner disagreement preserves the anchor, refs, holds, local work, worktree ownership, and no-cleanup invariant.
+The receipt is `pm.storage_value.recovery_unavailable_resolution_receipt.v2`, not an EventRecord; `pm.storage_value.recovery_unavailable_resolution_receipt.v1` is the kept 1.0.0 reader. No `runtime.command_applied`, `safe_point.recovery_resolved`, alias event, generic repair command, or second handler is created. Admission order is current identity and ordered-membership revalidation, command-specific owner verification or explicit confirmation, durable typed result and receipt, atomic anchor release, then projection refresh. Any identity drift, storage failure, receipt failure, or owner disagreement preserves the anchor, refs, holds, local work, worktree ownership, and no-cleanup invariant.
 
 ### Concern ownership / authority direction
 

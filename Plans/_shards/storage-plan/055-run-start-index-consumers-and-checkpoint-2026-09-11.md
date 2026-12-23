@@ -4,13 +4,13 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L25054-L25200
 
-Source SHA256: `2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3`
+Source SHA256: `60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7`
 
 ---
 
 ## Run-start index consumers and checkpoint - 2026-09-11
 
-This addendum newly defines the missing `run.started` consumer/projector/checkpoint binding under DL-045. It preserves `event-family-run-started@2.0.0`, the current closed payload root `Plans/event_payload_run_started.schema.json#`, and the source event's exact `RP-RUNTIME-365D@1.0.0` assignment. A registered event is not runtime proof. This definition does not admit another event or turn an index into execution authority.
+This addendum newly defines the missing `run.started` consumer/projector/checkpoint binding under DL-045. It preserves `event-family-run-started@2.0.0`, the current closed payload root `Plans/event_payload_run_started.schema.json#`, and the source event's exact `RP-RUNTIME-365D@1.0.0` assignment. A registered event is not runtime proof. This definition does not admit another event or turn an index into execution authority. DL-2626 selects `event-family-run-started@3.0.0` with `Plans/event_payload_run_started.v3.schema.json#`; the 2.0.0 root named here is a kept reader.
 
 ### Exact owned projection and read consumers
 

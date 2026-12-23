@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L19591-L19678
 
-Source SHA256: `2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3`
+Source SHA256: `60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7`
 
 ---
 
@@ -49,7 +49,7 @@ All v2 rows use `replay_policy=dedupe_by_idempotency_key`, reject unhandled secr
 
 ### Event-specific v1 reader to v2 writer bindings
 
-Each old object remains exact, immutable, reader/upgrader-only inside its event-specific artifact. New append admission accepts only root `#`.
+Each old object remains exact, immutable, reader/upgrader-only inside its event-specific artifact. New append admission accepts only root `#`. For `run.started` (DL-2626) and `safe_point.recovery_unavailable` (DL-2630) the registry selects 3.0.0; their 2.0.0 writers below are kept readers.
 
 | event | old reader pointer | v2 writer ID | upgrader | quarantine reason |
 |---|---|---|---|---|

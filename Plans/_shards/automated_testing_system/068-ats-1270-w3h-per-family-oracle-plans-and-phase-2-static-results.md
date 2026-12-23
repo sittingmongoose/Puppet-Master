@@ -4,7 +4,7 @@ Source: `Plans/Automated_Testing_System.md`
 
 Source lines: L15024-L15143
 
-Source SHA256: `e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1`
+Source SHA256: `32782b89a947a13f0f3129b5af2fa8ef9ae1c8a087ce6270d4abc7d0d63e75dd`
 
 ---
 
@@ -98,7 +98,7 @@ owner_hints:
 | `execution_window.created` | `SQR-1555` / `CV-1555` / `SP-1555` | `Plans/event_payloads/w3h/execution_window_created.schema.json#/$defs/payload` | Read one genuine created schedule result with the exact target and original source edition, preserving grace and occurrence identity. | 602 field/predicate plans; 16 publication-state pairs; execute/prove in phase 2 |
 | `execution_window.invalidated` | `SQR-1556` / `CV-1556` / `SP-1556` | `Plans/event_payloads/w3h/execution_window_invalidated.schema.json#/$defs/payload` | Read one genuine invalidated schedule result with the exact target and original source edition, preserving grace and occurrence identity. | 610 field/predicate plans; 16 publication-state pairs; execute/prove in phase 2 |
 | `execution_window.updated` | `SQR-1557` / `CV-1557` / `SP-1557` | `Plans/event_payloads/w3h/execution_window_updated.schema.json#/$defs/payload` | Read one genuine updated schedule result with the exact target and original source edition, preserving grace and occurrence identity. | 602 field/predicate plans; 16 publication-state pairs; execute/prove in phase 2 |
-| `goal.continuation_evaluated` | `GRS-1558` / `CV-1558` / `SP-1558` | `Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json#/$defs/payload` | A host evaluates an unfinished Goal with a genuine next attempt and unchanged epoch; also plan an independently valid complete case backed by caller evidence. | 637 field/predicate plans; 16 publication-state pairs; execute/prove in phase 2 |
+| `goal.continuation_evaluated` | `GRS-1558` / `CV-1558` / `SP-1558` | `Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json#/$defs/payload` | A host evaluates an unfinished Goal with a genuine next attempt and unchanged epoch; also plan an independently valid complete case backed by caller evidence. | 637 field/predicate plans; 16 publication-state pairs; execute/prove in phase 2 |
 | `named_plan.archived` | `NPLAN-1559` / `CV-1559` / `SP-1559` | `Plans/event_payloads/w3h/named_plan_archived.schema.json#/$defs/payload` | One exact Project+NamedPlan original archived result with unchanged child runtime; duplicate display names in the Project are independently valid. | 605 field/predicate plans; 16 publication-state pairs; execute/prove in phase 2 |
 | `named_plan.child_refs_changed` | `NPLAN-1560` / `CV-1560` / `SP-1560` | `Plans/event_payloads/w3h/named_plan_child_refs_changed.schema.json#/$defs/payload` | One exact Project+NamedPlan original child_refs_changed result with unchanged child runtime; duplicate display names in the Project are independently valid. | 614 field/predicate plans; 16 publication-state pairs; execute/prove in phase 2 |
 | `named_plan.created` | `NPLAN-1561` / `CV-1561` / `SP-1561` | `Plans/event_payloads/w3h/named_plan_created.schema.json#/$defs/payload` | One exact Project+NamedPlan original created result with unchanged child runtime; duplicate display names in the Project are independently valid. | 607 field/predicate plans; 16 publication-state pairs; execute/prove in phase 2 |
