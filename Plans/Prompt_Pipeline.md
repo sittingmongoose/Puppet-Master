@@ -5781,7 +5781,7 @@ plan_unit_id: PP-082
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Prompt_Pipeline.md
-canonical_text: Durable Project, Goal, Plan, thread, agent, artifact, and evidence breadth remains addressable by stable typed refs while each provider request receives only a bounded dependency-current slice. Native Goal compilation emits typed task capsules and lineage refs rather than a giant staged prompt chain, and InstructionLoad records exact loaded instruction identities, byte/token cost, omission reasons, and cache/currentness without becoming billing or authority.
+canonical_text: Durable Project, Goal, Plan, thread, agent, artifact, and evidence breadth remains addressable by stable typed refs while each provider request receives only a bounded dependency-current slice. Native Goal compilation emits typed task capsules and lineage refs rather than a giant staged prompt chain, and InstructionLoad records exact loaded instruction identities, byte/token cost, omission reasons, and cache/currentness without becoming billing or authority. For a WorkNode the task capsule is the builder packet of Plans/Plan_To_Node_Compilation.md#PNC-044.
 gui_related: false
 depends_on: [PP-074, PP-075, GRS-044]
 unblocks: []

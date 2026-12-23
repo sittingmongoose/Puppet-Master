@@ -446,7 +446,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: 'At topic closure, a separate Overseer conversion agent transforms accepted topic ledger records into a versioned Topic Plan Draft or PlanUnit candidates with exact source lineage, assumptions, open non-blocking items, and cross-topic impacts. Per-topic conversion provides readable, audited planning outputs for subsequent agents and user progress, while a later global integration pass remains mandatory. A new Auditor agent checks ledger-to-plan fidelity, unsupported claims, exact tokens, negative constraints, acceptance, dependencies, images, and open items; a separate repair agent fixes findings and a new Auditor rechecks until pass or a typed blocker. A topic becomes Ready after successful conversion and audit; users may review or reopen any topic, but ordinary flow does not require a user confirmation after every topic. Security, data destruction, billing, migration, legal/compliance, irreversible external effects,
-  or similarly high-risk decisions may require explicit user confirmation under HITL policy.'
+  or similarly high-risk decisions need the user to confirm each one by itself, as PWIZ-012 says.'
 gui_related: true
 gui_classification_reason: Includes user-visible GUI/workspace/command/projection behavior.
 depends_on: []
@@ -703,7 +703,7 @@ plan_unit_id: PWIZ-009
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
-canonical_text: 'The Planning Wizard Testing topic asks about existing commands, frameworks, required environments, credentials or services, evidence expectations, exclusions, risk areas, accessibility, performance, security, and manual validation needs, then passes them to the automated testing system.'
+canonical_text: 'The Planning Wizard Testing topic covers existing commands, frameworks, required environments, credentials or services, evidence expectations, exclusions, risk areas, accessibility, performance, security, and manual validation needs, then passes them to the automated testing system. It finds them as PWIZ-115 says and asks the user only what PWIZ-115 leaves to the user.'
 gui_related: false
 gui_classification_reason: Backend, planning, contract, governance, or workflow behavior rather than visual presentation.
 depends_on: []
@@ -712,6 +712,9 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "In a project that has a test command and a test framework, the topic's record names both and the file each was found in, and the user is asked nothing about them."
+- "In a project whose checks need an account only the user has, the topic asks for it in one plain question, and without an answer it records a typed blocker."
+- "A part the user excludes from testing, and a check the user wants to make by hand, reach the automated testing system in the user's own words."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -1012,7 +1015,7 @@ status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: 'Before Approve And Build, active first-party Plans and the ApprovedPlanPack contain zero unresolved stubs, TODOs, TBDs, FIXMEs used as deferred work, placeholders, empty required sections, fake acceptance criteria, mock production behavior, or deferred implementation details. A context-aware incomplete-content validator runs at Planning Wizard approval, Plan Compile certification, and WorkNode completion (Goal completion carries no check, DL-478) across active Plans, compile artifacts, first-party code, tests, generated outputs, and delivery artifacts. Historical quotations, compatibility notes, vendor or third-party sources, generated lockfiles, and rules that mention TODO or stub terminology are not false positives, while empty functions, panic or unimplemented paths, placeholder returns, fake tests, and implement-later prose are blockers. The only permitted incomplete item is a user_approved_incomplete_item naming the exact artifact and span, reason,
   risk, approver, downstream disposition, expiration or reopen condition, and evidence; broad permission to leave TODOs is invalid. A requirement whose acceptance criteria the user deferred to WorkNode creation is such an item only as PWIZ-112 states, and a WorkNodeRequest drafted from it stays blocked until its criteria are written and checked (Plans/Plan_To_Node_Compilation.md#PNC-039). Planning is compile-ready only when all required topics are Ready or explicitly excluded, ledgers are synchronized, topic plans compiled and audited, invalidations resolved, final integration and final audit completed, testing requirements captured, project context current, source lineage complete, zero-incomplete gate passed, and immutable ApprovedPlanPack can be created. Implementation readiness requires behavior, actors and identity, data and state transitions, edge and failure cases, permissions, currentness and idempotency, UI commands and states where applicable, adapters and side effects, validation surfaces, acceptance evidence, dependencies, and handoff contracts. Every material plan and compile claim must trace to an Approved PRD Pack, user planning answer, accepted Planning Amendment, repository fact, reference artifact,
-  explicit system policy, or recorded assumption; unsupported invented claims are audit defects. Classify gaps as auto_resolvable, safe_default_with_assumption, defer_to_plan_compile, defer_to_worknode_system, requires_user_policy_decision, requires_user_risk_acceptance, requires_external_credential, or true infrastructure/runtime blocker. Only product policy with no safe inference, material risk acceptance, destructive or irreversible operations, credentials or permissions, legal/compliance authority, or irreconcilable user preference conflicts may block for user decision.'
+  explicit system policy, or recorded assumption; unsupported invented claims are audit defects. Classify gaps as auto_resolvable, safe_default_with_assumption, defer_to_plan_compile, defer_to_worknode_system, requires_user_policy_decision, requires_user_risk_acceptance, requires_external_credential, or true infrastructure/runtime blocker. Only product policy with no safe inference, material risk acceptance, destructive or irreversible operations, credentials or permissions, legal/compliance authority, or irreconcilable user preference conflicts may block for user decision. A choice that touches personal data, security, money or deletion, or that cannot be undone, is put to the user as a question of its own and needs a yes to that question. A yes to the PRD, to the plan or to another question never counts for it. The plan lists each such choice with the words of its answer, and the Auditor of PWIZ-006 looks for one that was not named.'
 gui_related: false
 gui_classification_reason: Backend, planning, contract, governance, or workflow behavior rather than visual presentation.
 depends_on: []
@@ -1025,6 +1028,7 @@ acceptance_criteria:
 - "The only permitted incomplete item is a user_approved_incomplete_item naming the exact artifact and span, the reason, the risk, the approver, the downstream disposition, the expiration or reopen condition and the evidence."
 - "A broad permission to leave incomplete items in place is not valid."
 - "Only product policy with no safe inference, material risk acceptance, a destructive or irreversible operation, credentials or permissions, legal or compliance authority, or an irreconcilable user preference conflict may block for a user decision."
+- "A choice that touches personal data, security, money or deletion, or that cannot be undone, has its own question and its own yes before Approve And Build. A yes to the whole plan does not stand in for it. A program sees a listed choice without its answer; only the Auditor can find a choice nobody named."
 - "A user-approved deferral of placeholder-only acceptance criteria is valid only for a named non-risky requirement under PWIZ-112. A WorkNodeRequest drafted from that unit stays blocked until its real criteria are written and checked."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
@@ -1628,6 +1632,10 @@ canonical_text: >-
   projection, testing evidence, cancellation/restart, and negative-case rejection. PNC-019 bootstrap authority for
   the compiler/harness/certifier path is not ordinary Approve And Build enablement and must remain disabled for
   product work unless the buildability gate passes.
+
+  That report is about Puppet Master's own plans. It decides whether a build of Puppet Master may offer Approve And
+  Build at all. In a build that may, the plan of a user's project is buildable when PWIZ-012 calls it compile-ready,
+  and the final review lists that project's own open conditions as the disabled reasons.
 gui_related: true
 gui_classification_reason: Defines final-review button enablement and disabled reason behavior in the Planning Wizard GUI.
 depends_on: [PWIZ-010, PWIZ-012, PWIZ-014, PNC-019, PNC-022]
@@ -1639,6 +1647,7 @@ acceptance_criteria:
   - The production final-review control projects availability and disabled reason through the wiring matrix and cannot emit PlanApproved while buildability_gate_passed is false.
   - PNC-019 appears as a hard disabled reason while node readiness remains blocked_runtime_certification_incomplete.
   - PNC-019 bootstrap authority does not enable ordinary product Approve And Build or suppress open blocker-family disabled reasons.
+  - With buildability_gate_passed true, a user's project is held back only by its own open PWIZ-012 conditions, and the disabled reason names them. No report about Puppet Master's plans is written or read for that project.
   - Closed or accepted_risk readiness-blocker rows may remain as historical evidence without keeping Approve And Build disabled.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks are created by this gate.
 validation_surfaces:
@@ -3551,6 +3560,14 @@ canonical_text: >-
   sends the plan round again. Acceptance never requires a review that returns no findings, never
   proceeds on a review whose blocking findings were not repaired and re-reviewed, and never omits a
   remaining finding from the plan.
+
+  A small plan goes this way once. One planning agent writes all its topics in one conversation and
+  converts them itself. The deterministic checks run over the whole plan, one Auditor that wrote none
+  of it reads it, one repair round answers its blocking findings, and one re-review covers the affected
+  rows. That pass is the topic audit of PWIZ-006, the integration of PWIZ-007 and the final audit of
+  PWIZ-011 in one. The user gets the same questions and gives the same approvals. A plan is small while
+  it has at most ten PlanUnits and no contract whose PWIZ-111 referee has to be written as code; a program
+  counts both. A plan that grows past that goes on along the ordinary path with everything written so far.
 gui_related: false
 gui_classification_reason: Seal acceptance and review bounding are planning governance timing, not visual presentation.
 split_recommended: false
@@ -3563,6 +3580,7 @@ acceptance_criteria:
   - The affected-rows re-review covers the rows the repair changed and the rows it was supposed to change, and raises no new subject.
   - Every finding remaining after the affected-rows re-review appears on the plan as an open question carrying its severity and its citations.
   - A recorded open question does not block acceptance, and a later review may raise it to blocking, which returns the plan to the loop.
+  - A plan with ten PlanUnits and no referee written as code is written by one planning agent, read once by an Auditor that wrote none of it, repaired once and re-reviewed once. The eleventh PlanUnit, or a contract whose referee has to be code, puts it on the ordinary path and keeps what was written.
   - No acceptance waits for a review that returns no findings, and no acceptance proceeds on a review whose blocking findings were not repaired and re-reviewed.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks are created by this PlanUnit.
 validation_surfaces:
@@ -5024,7 +5042,7 @@ owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
   Before a topic becomes Ready, as part of the PWIZ-006 audit, a completeness check runs over the topic's contracts;
   at final integration (PWIZ-007) it runs over every contract in the plan as part of PWIZ-011's Final Plan Pack audit. Contracts are the data shapes, events,
-  commands, operations, stateful entities and requirements the plan defines. The check looks for six kinds of
+  commands, operations, stateful entities and requirements the plan defines. The check looks for seven kinds of
   finding: a named field without a type; an operation or command without its failure results, each with a declared
   failure code, or a declared failure of an operation, command or event for which, on any of its callable surfaces the
   contract does not declare refusal-only, the approved contract establishes none of the cases Plans/Plan_To_Node_Compilation.md#PNC-038 defines for its passing
@@ -5034,10 +5052,17 @@ canonical_text: >-
   or artifact that does not resolve, including an operation or event without an interface binding (the callable
   surface it maps to: a route, command, function or storage port, and the observation surfaces through which its
   state and effects are read, written by the planning agent), or without an observation surface for a state or
-  effect assertion its owner text states; and the same identifier declared with incompatible types or enumeration members for overlapping cases, or
+  effect assertion its owner text states; an edge the plan leaves open, which is an input whose empty, missing or
+  repeated value has no stated meaning at one of its ways in, or, for anything people can take, book, order, send or
+  store, no statement of how many there can be or of what happens when there are no more; and the same identifier
+  declared with incompatible types or enumeration members for overlapping cases, or
   two statements that contradict each other. A declared failure on a surface the contract declares refusal-only, or whose surface's
   evidenced limit is established, is therefore not that finding: PNC-038 binds its refusal with its stated effect
-  assertions or with that limit and records no gap. Code finds, without a model call, what structured declarations show:
+  assertions or with that limit and records no gap. A missing meaning of an input is settled as
+  safe_default_with_assumption, and one still open after the audit reaches Plans/Plan_To_Node_Compilation.md#PNC-042
+  as a hole. A missing limit is a product-policy choice and reaches the user as a plain decision. Code finds a missing
+  meaning wherever a contract lists its inputs; the Auditor looks for a missing limit. Code finds, without a model
+  call, what structured declarations show:
   fields without types in tables and schemas, unresolved pointers, and one identifier declared with incompatible types
   or enumeration members for overlapping cases, where one identifier is one named contract, type, enumeration, event, command or state, or one
   field path of one contract, including a field the plan declares to be the same as another by reference or explicit
@@ -5072,6 +5097,7 @@ unblocks: [PWIZ-111, PWIZ-112, PNC-038, PNC-039]
 acceptance_criteria:
   - "The check runs over the topic's contracts before the topic becomes Ready and over every contract at final integration, and records each finding with its contract, kind, PWIZ-012 gap class, finding_level and outcome."
   - "Fields without types in structured declarations, unresolved pointers, and one identifier (one named contract, type, enumeration, event, command or state, or one field path of one contract, including a field declared the same as another by reference or pointer) declared with incompatible types or enumeration members for overlapping cases are found by code without a model call, and must pass as PWIZ-028 deterministic checks; same-named fields of distinct contracts are left to the Auditor as possible drift; a lawful conditional pair, such as a terminal route's null target beside a continuing route's stage name, passes, a genuine same-scope conflict fails, and uncertain overlap, or established overlap with unresolved type or enumeration-member compatibility, goes to the Auditor."
+  - "A plan with a search field and no word on an empty search gives one finding, and so does a plan with bookings and no word on how many fit or what a full one says. The first is settled without the user, the second reaches the user as a plain decision."
   - "Auditor-found findings go through PWIZ-028's bounded round; non-blocking ones left are recorded as open questions and as recorded gaps for PNC-038 and do not hold the topic out of Ready, and a blocking one left is a PWIZ-006 typed blocker."
   - "Every operation or event has an interface binding that resolves, including an observation surface for every owner-stated state or effect assertion, or a completeness finding of the pointer kind when the binding or surface is confirmed missing; a lookup blocked at an existing access or authority gate keeps that gate's class or blocker and is retried once access returns."
   - "No completeness finding becomes a technical question to the user; only a product-policy gap reaches the user, as a plain decision; a lookup stopped at an access or authority gate keeps that gate's PWIZ-012 class or typed blocker and is retried once access returns, never recorded as an unresolved pointer."
@@ -5122,7 +5148,13 @@ canonical_text: >-
   contract the topic's planning agent
   writes a referee from the owner's behaviour text, meaning its operations, states, transitions and declared failure
   results; at final integration the PWIZ-007 Overseer writes it the same way for a contract first found risky there,
-  and updates one whose owner behaviour text changed. The referee is a small executable owner model whose input is a prior owner state plus one operation or
+  and updates one whose owner behaviour text changed. Where a contract is risky only because it has a lifecycle or
+  because its rules differ by caller, its referee is two tables: a row for each state and operation, and a row for each
+  caller and operation, each with its outcome and what stays unchanged. The planning agent writes the rows. A program
+  checks that no pair is missing and that no two rows contradict each other, runs the tables as the owner model, and
+  makes the cases from the rows. Nobody writes code or a case by hand for it. Ordering, recovery and more than one
+  writer need a referee written as code. The referee is a small executable owner model whose input is a prior owner
+  state plus one operation or
   event, or a short sequence of them, and whose output is the resulting state, any returned result and the observable effects, or a refusal with one of the
   contract's declared failure codes together with the state and effects that remain after it. The referee's state marks which parts survive a cut or restart. A rule whose refusal has no
   declared failure code is a PWIZ-110 finding; a declared validation code shared by several rules is enough when the validator's error path, together with the
@@ -5186,6 +5218,7 @@ unblocks: [PNC-038]
 acceptance_criteria:
   - "Each risky contract is recorded with the property that made it risky; plain create, read, update and delete persistence, or plain authentication, alone does not make a contract risky."
   - "The check runs before a topic becomes Ready and again at final integration, judging risk on the integrated plan: a contract first found risky there gets its first referee, changed risk properties get their cases, and a change to the contract's own declaration or a resolved dependency its referee or cases use reruns it, a referenced owner change behind a byte-identical consumer declaration included; matching earlier referees and cases are reused."
+  - "A booking that can be cancelled and shows its names only to the owner is risky by lifecycle and by caller alone. Its referee is the two tables in its plan, the program reports a missing pair, and nobody writes code or a case for it by hand."
   - "Referee inputs are a prior state plus an operation or event, or a short sequence, and the cases cover every state-machine transition with an illegal transition from each state wherever a declared operation or sequence can produce one, a total transition table recording its covered pairs instead, a write-cut-reopen case, and for writers and permissions the cases the owner's own mechanism defines (a stale fenced writer or the writer orders the owner's concurrency guarantee requires, with one bounded gap record for an untested larger family; a denied caller or each caller's exact visible result) wherever the matching property applies."
   - "Refusal codes are the contract's declared failure codes; a generated input earns refusal credit for a rule only when the whole contract refuses it because of that rule, by the companion's attribution, while multi-rule inputs remain admissible as named-gap evidence."
   - "A named gap rests on code-established coverage of the rule by its catching rules, with the recorded inputs and codes; a search that ends with neither an attributable refusal, recorded impossibility evidence nor a recorded deletion witness is a test gap, and a witness earns deletion-detection credit, never refusal credit; each member of a required list or other per-member constraint that stays per-member after the companion's attribution (not one inside a not, which is one assertion) is its own rule under the same polarity rule: its own refusal wherever that polarity is possible, otherwise its recorded evidence (recorded code evidence of a kind the companion defines (such as a named gap, a selector that guarantees the assertion, or a deletion that changes no approved outcome), or, where the bounded search records code evidence that no attributable refusal demonstrates the deletion, a recorded deletion witness whose whole-contract outcome changes when just that assertion is deleted, bound with its original approved outcome, which is then its required test); a refusal is credited to a rule only when the whole contract refuses the input because of that rule, by the companion's attribution."
@@ -5335,6 +5368,13 @@ canonical_text: >-
   preserved text. The same text supplied by chat and by import has the same preserved text and hash. Only the source
   identity differs.
 
+  Each sentence of the user's words has a number and one account: the requirements it ended in, the term it defines, or
+  why it binds nothing. A program numbers the sentences; a list item or a table row counts as one. This covers
+  everything the user says until Approve And Build, in a request, an answer, a correction or beside an approval. An
+  answer is kept with the question it answers. Words said after the PRD is approved enter the plan as a planning answer
+  or an amendment under PWIZ-005. The program lists each sentence without an account, and such a sentence keeps the
+  plan from Approve And Build. Plan review shows the user the sentences that bind nothing, each with its reason.
+
   The plan opens with the user's words. Just below them, one or two plain lines state what the PlanningRun takes the
   goal to be and how the user will know it is done. These lines are visible from the plan's first topic onward. They
   ask the user nothing and require no acknowledgment. A user correction to these lines counts as a user planning
@@ -5371,6 +5411,7 @@ depends_on: [DL-2615, PWIZ-001, PWIZ-004, PWIZ-005, PWIZ-006, PWIZ-110, PWIZ-111
 unblocks: [PWIZ-114, PWIZ-117, PWIZ-120, PWIZ-124]
 acceptance_criteria:
   - "Each request message, imported document and handoff seed is stored unchanged with its source identity and SHA-256, and the same text given by chat and by import has equal preserved text and hash, differing only in source identity."
+  - "A wish said in the chat, in an answer or beside an approval has one account: the requirements it ended in, the term it defines, or the reason why it binds nothing, which plan review shows. A program lists a sentence without an account, and the plan does not reach Approve And Build with one."
   - "The plan opens with the user's words followed by one or two lines restating the goal and how the user will know it is done; the lines ask nothing, and a user correction to them is recorded as a planning answer."
   - "Every acceptance item in a plan the Planning Wizard writes has an id and its Action, Result and Second look parts; a missing part is a PWIZ-110 finding that the planning agent repairs, reaching the user only when the expected result is a product-policy choice, and a missing Still works line is a non-blocking note."
   - "A bug item's Action is the report's steps and its Result names the symptom shown on the unfixed build; an item with no user-visible behaviour says so and names the behaviour that must stay the same."
@@ -5419,8 +5460,10 @@ canonical_text: >-
   and requirement it names exists in the plan.
 
   The journey's check is accepted with the feature's other checks before any unit it crosses is built. When the
-  surface needs a driver unit under PWIZ-117, that unit comes first and proves the driver, and the journey is accepted
-  after it. The journey follows PWIZ-124's sequence for its kind. A journey through new behaviour fails on the
+  surface needs a driver unit under PWIZ-117, that unit comes first and proves the driver. It holds only the driver's
+  items, so no journey crosses it, and the journey's acceptance is complete after it
+  (Plans/Plan_To_Node_Compilation.md#PNC-043). The journey follows PWIZ-124's sequence for its kind. A journey through
+  new behaviour fails on the
   unchanged build. A journey through behaviour that must stay the same, as when existing work is split into units for
   a refactor, passes on the unchanged build and fails on a copy broken on purpose. While the journey crosses more than
   one compiled unit, it counts for the feature only on a run against the build that joins all of the units it crosses,
@@ -5429,8 +5472,10 @@ canonical_text: >-
   feature that the plan put in one unit across more than one compiled unit, that feature needs a journey under this
   rule, written and accepted before those units are built. If compilation merges a feature's units into one compiled
   unit, its journey stays an accepted check of that unit, with its assertions unchanged, and is part of that unit's
-  completion like any other check of it; it needs no separate replay under PWIZ-125. Plans/Plan_To_Node_Compilation.md
-  owns adding that journey and how every journey is bound to compiled units of work.
+  completion like any other check of it; it needs no separate replay under PWIZ-125. The session that
+  drafts the requests writes a journey the split makes necessary, only from steps the feature's accepted items already
+  hold, so the user is not asked again (Plans/Plan_To_Node_Compilation.md#PNC-015).
+  Plans/Plan_To_Node_Compilation.md owns how every journey is bound to compiled units of work.
 gui_related: false
 gui_classification_reason: The journey is one more acceptance item in the existing plan preview and plan review.
 depends_on: [DL-2615, PWIZ-007, PWIZ-011, PWIZ-110, PWIZ-113]
@@ -5457,7 +5502,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilation.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-125
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Planning_Wizard.md#PWIZ-125, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043
 
 ### PWIZ-115 - Technical Questions Stay Off The User's Cards, And A Small Trial Settles A Plan-Shaping Unknown
 
@@ -5541,7 +5586,8 @@ owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
   The output of an exploratory pass is planning evidence. It cannot by itself become an accepted requirement. This
   includes Wonderer's leads, Grill Me's widened questions, Back Seat Driver's advisory notes, excerpts from research
-  and scouts, and anything a trial under PWIZ-115 notices beyond the question it answered.
+  and scouts, and anything a trial under PWIZ-115 notices beyond the question it answered. SCA-001 to SCA-025 own when
+  Scout starts, what it may read and what it returns.
 
   A requirement, acceptance item or scope item can enter the plan only from a source named by PWIZ-012. The allowed
   sources are the Approved PRD Pack, a user planning answer, an accepted Planning Amendment, a repository fact, a
@@ -5607,7 +5653,9 @@ canonical_text: >-
 
   Not yet available. The project has no build or no driver for the surface yet, as in a new product, or the only way
   to prove its existing driver would change the user's project. The feature's first unit of work makes the driver, or
-  proves the existing one, and has its own acceptance items. The driver must start the exact build on a throwaway
+  proves the existing one, and has its own acceptance items. It holds nothing else. In a new product it also makes the
+  smallest build the driver can start, which shows nothing the user asked for, so no journey crosses it. The driver
+  must start the exact build on a throwaway
   profile with its own port and data. It must refuse a wrong build, instance or account and say which is wrong. It
   must perform one real user action. It offers the operations the project needs, such as doing an action, capturing
   what is seen and reading state, and it reuses the project's own tools, adding only what is missing. It keeps what
@@ -5615,8 +5663,9 @@ canonical_text: >-
   prove the driver once, end to end: a fresh session given only one map entry does that flow through the driver; the
   evidence is still there after cleanup; a deliberately wrong target is refused; and, where the project can run two
   copies at once, two runs share no port, profile or data, and tearing one down leaves the other able to finish its
-  action. Every other check on that surface depends on this unit and is accepted only after this unit has proved the
-  driver.
+  action. Every other check on that surface depends on this unit and counts as accepted only after this unit has proved
+  the driver. Plans/Plan_To_Node_Compilation.md#PNC-043 says which part of that acceptance comes before any unit is
+  built.
 
   Unreachable. The plan records the reason, such as a missing simulator, display or configured back end, or a required
   tool the user declined to install, under Plans/Automated_Testing_System.md#ATS-007. The plan records each acceptance
@@ -5667,7 +5716,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-002, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-002, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043
 
 ### PWIZ-118 - Feature Folders And Walls, Only Where The Layout Applies
 
@@ -5678,7 +5727,9 @@ status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
   The layout applies only to a product with more than one feature and a part that must stay fast, such as a screen
-  that draws or a worker that must answer quickly. The layout does not apply to a handful of scripts or a simple
+  that draws or a worker that must answer quickly. A part must stay fast when the user's words or an acceptance item
+  promise it, or when it goes on drawing or answering while other work runs. A page that only shows content and sends
+  forms is no such part. The layout does not apply to a handful of scripts or a simple
   command-line tool. In those cases the plan records why it does not apply and plans no feature folders or walls. The
   planning run determines whether the layout applies from the project-context snapshot in PWIZ-008 and the plan's
   requirements. If the evidence cannot tell whether a named part must stay fast, the planning run asks only that plain
@@ -5838,7 +5889,9 @@ canonical_text: >-
   A requirement that adds or changes a parser, or changes in any way the data the product saves or exchanges, gets
   property-based and fuzz checks with generated inputs. Such a change includes, for example, a new format, changed
   saved values, as in a migration, a change to how values are translated on the way in or out, and a change to which
-  records an existing surface returns or accepts, such as a date filter whose end date becomes exclusive. An item that
+  records an existing surface returns or accepts, such as a date filter whose end date becomes exclusive. The generated
+  inputs run inside the item's one check, after its Action, from a recorded start value and within PWIZ-111's budget.
+  The session that accepts checks refuses a check that needs them and has none. An item that
   promises a restyle or move "looks the same" gets an exact picture match. Freeze the viewport, theme, data, scale and
   fonts, and check the real consumers of the changed styles too.
 
@@ -6146,12 +6199,16 @@ canonical_text: >-
   the behaviour is wrong. Having no check is better than having one that cannot fail. The plan gives these rules with
   the acceptance items, so whoever writes a check writes it to pass them. Each check is accepted before the unit it
   proves is built. This includes the driver unit's own checks under PWIZ-117, which prove the driver inside that unit.
-  On a surface that needs a driver unit, the checks of other units that use the driver, including a journey, are
-  accepted after the driver unit has proved it. The recording recipe for screen work and any journey checks are
+  On a surface that needs a driver unit, the acceptance of the other units' checks that use the driver, including a
+  journey, is complete after the driver unit has proved it. The recording recipe for screen work and any journey
+  checks are
   accepted with the other checks. Before the build, the same session also approves or refuses each silencing switch
   the plan lists, under PWIZ-119. Once a check is accepted, a builder cannot edit, replace or weaken it alone. A
   replacement, or any change that alters what an accepted check proves, including a change to a harness or helper it
-  runs through, goes through the same acceptance.
+  runs through, goes through the same acceptance. Plans/Plan_To_Node_Compilation.md#PNC-043 says who writes the checks,
+  when each part of the acceptance happens and how a refusal travels back. Plans/Plan_To_Node_Compilation.md#PNC-044
+  says what a
+  builder sees of a check: what it looks for and how it ended, never its source.
 
   Use the real surface for the product. For a screen, use its real controls. For a back end, use its public API. Where
   the item promises saved state, cause that state through the product's real surface, such as a write through the API
@@ -6219,7 +6276,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md, Plans/Test_Capture_and_Motion_Evidence.md, Plans/Executor_Protocol.md, Plans/Progression_Gates.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-114, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-114, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-044
 
 ### PWIZ-125 - Someone Else Replays The Journey Before The Feature Is Done
 
@@ -6518,7 +6575,10 @@ canonical_text: >-
   or memory, the better-way reader also looks for speed and memory gains there and gives each one as numbers measured
   before and after on the same workload and the same computer. A speed or memory number that an acceptance item states
   is held by that item's own check, not by this read. When a fix from round one waits for confirmation, the confirmer
-  sits in the same panel. Neither the wide read nor the better-way read ever runs again.
+  sits in the same panel. The plan declares that seat before the build, so the confirmer may answer for a fixed unit as
+  soon as that unit's accepted checks pass, and the units that wait for it are built on a confirmed fix. It answers once
+  for each fix, on that unit as it then stands, and its answers count in round two. Neither the wide read nor the
+  better-way read ever runs again.
 
   The confirmer is given only the findings whose fixes are due and the fixes made for them. For each finding it
   answers fixed or not fixed with PWIZ-126 evidence, or marks it not shown, and it raises nothing else; anything else
@@ -6594,6 +6654,7 @@ acceptance_criteria:
   - "A fix, a successor plan version, a rebuilt approach, a new name or a new build of the same feature keeps the feature's round count. No stand-in, fresh session or shortage of models adds a round."
   - "An accepted suggestion from the better-way reader becomes work of its own. A big suggestion reaches the user as a choice before the fixes and the final review. For an item that claims speed or memory, the reader looks for gains and gives before and after numbers for each gain on the same workload and computer. The item's own check still holds its target."
   - "The confirmer answers only on the findings whose fixes are due and their fixes, with fixed, not fixed or not shown, in the round after the fix: round two for fixes from round one, round three for fixes from round two. No read repeats."
+  - "A unit whose fix from round one passes its accepted checks is confirmed before a unit that waits for it starts, and that answer counts in round two: the feature still has at most three rounds, and no fix is confirmed twice."
   - "The model that did the wide read makes none of the fixes for its findings. The confirmer must show PWIZ-126 evidence for both fixed and not fixed. Fixed closes the finding, not fixed sends it back for a fix, and not shown closes nothing and starts no fix."
   - "In round three both verdict reviewers read the whole feature, including every fix made since round two, and settle every finding the confirmer marked not shown. The feature passes when neither has an open finding that matters and every finding due for confirmation is closed as fixed with evidence."
   - "The plan names the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each, and names no model; the models come from the one Default models list of SSYS-077, a blank role uses the model of the Checking finished work job of MS-109, which follows MS-109's own rule when it is blank too, and the wizard asks the user nothing about them. No role requires any particular model."
@@ -6670,7 +6731,9 @@ canonical_text: >-
   For each entry the gate must show that the code the change adds calls the named implementation from the listed
   file on the path that does the work. A direct call or an indirect call the gate can verify counts. The name must
   resolve to a real identifier in that file. Text in a string, a reference without a call or a call only on an
-  unrelated path fails the check.
+  unrelated path fails the check. A call is on the path that does the work when its line runs during one of the unit's
+  accepted checks. Where the project keeps no record of the lines that ran, the gate lists the entry as not shown, and
+  the session that accepts checks settles it from the lines of the change.
 
   After the plan freezes, a unit's list changes only with the yes of the session that accepts checks under PWIZ-124,
   recorded with the unit, never by the builder. A builder that finds a listed piece missing or unfit stops and
@@ -6687,7 +6750,9 @@ canonical_text: >-
   PWIZ-128. It fails a change that adds a near-copy of code already there or of other code in the same change.
   Copies already in the tree never fail it. It reports both places of each copy with a mark that stays the
   same when lines move, and the fix gets that report. What counts as a near-copy is set in the project's own settings
-  for the check, found by running it on the project's real tree; the plan sets no values. Those settings are
+  for the check, found by running it on the project's real tree; the plan sets no values. A project that has no tree yet
+  starts with the setting the check ships with and gets its own on the first joined build. Markup is not compared and is
+  listed as not checked. Those settings are
   protected: a builder change that edits them fails the gate. A file in a language the check cannot read is listed as
   not checked; it neither fails the change nor counts as clean.
 

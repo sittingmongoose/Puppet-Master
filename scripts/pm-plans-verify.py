@@ -2345,6 +2345,8 @@ def cmd_validate_plans_to_code_handoff_schema(args: argparse.Namespace) -> dict[
         "model_resolution_receipt",
         "executor_intake_report",
         "goal_completion_receipt",
+        "check_acceptance_receipt",
+        "builder_request",
     }
     for kind in sorted(expected_kinds - set(kinds)):
         failures.append({"path": rel(schema_path), "error": "missing_expected_artifact_kind", "artifact_kind": kind})
@@ -2614,6 +2616,8 @@ def cmd_validate_plans_to_code_handoff_schema(args: argparse.Namespace) -> dict[
         "candidate_review",
         "workgraph_construction",
         "worknode_request_construction",
+        "check_writing",
+        "check_acceptance",
         "final_compile_audit_repair",
         "executor_handoff_certification",
         "activation_transaction",

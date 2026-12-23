@@ -198,7 +198,11 @@ canonical_text: >-
   risks, assumptions, and uncertainty. Ask questions in digestible batches, use existing ledger answers
   before asking, avoid repetition, and prefer questions whose answers materially change the PRD. PRD
   Builder captures what, why, who, scope, constraints, acceptance expectations, risks, assumptions,
-  dependencies, and open questions without pretending to produce implementation-ready plans. With No
+  dependencies, and open questions without pretending to produce implementation-ready plans.
+  Two subjects are asked by name unless the user's words already settle them. One is where the product will run, on
+  the user's own computer, on a server they have or somewhere new, with its address, its backups and who looks after
+  it. The other is limits. For anything people can take, book, order, send or store, ask how many there can be and
+  what happens when there are no more. With No
   project selected, preserve intent as a chat draft and offer the two explicit conversion/Project choices
   before PRD intake; declining leaves the chat intact and starts no PRD run.
 gui_related: true
@@ -210,6 +214,7 @@ acceptance_criteria:
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
 - "Questions are asked in digestible batches rather than as one giant questionnaire, and an answer already in the ledger is not asked again."
+- "A request for a site where people book a place in a class leads to a question about how many fit and what a full class says, and to a question about where the site will run. Neither is asked when the user's words already settle it, and both are asked in product terms."
 - "With No project selected, the intent is kept as a chat draft and the two explicit conversion or Project choices are offered before PRD intake begins."
 - "Declining that choice leaves the chat intact and starts no PRD run."
 - "PRD Builder does not create WorkNodes, implementation sequences, file-edit plans, final architecture contracts or execution graphs."
@@ -349,7 +354,10 @@ canonical_text: >-
   create a new draft based on the approved version and require a new approval event; previous Approved PRD
   Packs remain immutable and addressable. PRD Builder exposes Ready, Ready with Warnings, and Blocked
   based on source extraction, required sections, blocking conflicts, annotations, quality findings, and
-  approval-snapshot ability; accepted warnings carry into Planning Wizard. Its approval pack and handoff
+  approval-snapshot ability; accepted warnings carry into Planning Wizard. A PRD is also Blocked while a sentence of
+  the user has no account (Plans/Planning_Wizard.md#PWIZ-113), a subject PRDB-003 asks by name is open, or a choice
+  Plans/Planning_Wizard.md#PWIZ-012 wants asked by itself has no answer. Approving the PRD answers none of these. Its
+  approval pack and handoff
   require real Project/Named Plan owner identity; conversion and an app Plan approval are not an Approved
   PRD Pack or authority to start this workflow.
 gui_related: true
@@ -363,6 +371,7 @@ acceptance_criteria:
 - "Approval creates an immutable, versioned Approved PRD Pack holding the primary PRD, the accepted ledger snapshot, the source manifest, traceability, assumptions and constraints, open questions, the quality report, an approval receipt, hashes and version identity."
 - "An edit after approval creates a new draft based on the approved version and requires a new approval event, while the previous Approved PRD Pack stays immutable and addressable."
 - "PRD Builder shows Ready, Ready with Warnings or Blocked from source extraction, required sections, blocking conflicts, annotations, quality findings and approval-snapshot ability."
+- "A PRD with a sentence nobody accounted for, or with a choice about personal data that was only mentioned in the text, shows Blocked and names it, and Approve PRD for Planning Wizard stays disabled until it is settled."
 - "An app Plan approval or a conversion is not an Approved PRD Pack and carries no authority to start this workflow."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
@@ -1486,7 +1495,8 @@ canonical_text: >-
   and order as competing_values[], entry i being the confidence the extraction result of claim i recorded, a number
   from 0 to 1 inclusive where higher means more confident (the shared scale CV-315 fixes for corroboration
   confidence in Plans/Contracts_V0.md, which the collaboration vote confidence also uses), or null
-  for a claim no extraction produced (a user answer, a user correction or a decision); detected_at_ms integer
+  for a decision and for every claim that comes from the user's own words in a message, an answer or a correction, so
+  that a number never settles a contradiction between two things the user said; detected_at_ms integer
   (milliseconds since the Unix epoch); resolution_state enum resolved_by_user, resolved_by_source_authority,
   resolved_by_user_correction, resolved_by_confidence or blocked_requires_user_decision; selected_claim_refs[] list of
   ref, each a claim_ref of competing_values[]; selected_value? nullable JSON value, the value every selected claim
@@ -1533,6 +1543,11 @@ canonical_text: >-
   earlier accepted resolve returns its original result and receipt without another write, even after the conflict is
   reopened. The resolve audit follows the receipt's CV-333 outcome join to the exact request containing the required
   resolution_reason (PRDB-024).
+  Each axis of the readiness score is a share that a program counts, so the same PRD always gets the same score.
+  Completeness is the share of required sections with an accepted statement. Evidence is the share of requirements that
+  name a source PWIZ-012 allows. Conflicts is the share of ConflictRecords that are resolved. Dependencies is the share
+  of listed dependencies with an owner or an answer. Resources is the share of the five resource defaults that are
+  neither unknown nor unset. An axis with nothing to count is 1.
   Approval checks the readiness score of the pack version bound to its current quality report
   (PRDB-005 and Plans/prd_planning_runtime_contracts.json ui_command_contracts). A score below 0.85 prevents pack approval
   even when the report has source coverage and zero blocking findings.
@@ -1561,6 +1576,7 @@ acceptance_criteria:
   - User resolution command is cmd.prd_builder.resolve_conflict with prd_id, conflict_id, selected_value, optional rationale, and actor_ref.
   - "Amended 2026-11-07 (DL-333): the user resolution command is cmd.prd_builder.conflict.resolve with the runtime contract row's fields conflict_id, selected_claim_refs and resolution_reason (Plans/prd_planning_runtime_contracts.json ui_command_contracts; PRDB-024); cmd.prd_builder.resolve_conflict is its compatibility alias; actor_ref travels in the UICommand envelope."
   - Readiness score defaults are completeness 0.35, evidence 0.25, conflicts 0.20, dependencies 0.10, resources 0.10, with approve threshold >= 0.85 and conflicts axis requiring no blocking conflicts.
+  - "Two sentences of one chat that contradict each other, both extracted, have null confidence and leave the conflict in blocked_requires_user_decision, so the user is asked."
   - Approving a bound pack version and current quality report with source coverage, zero blocking findings and a computed readiness score of 0.84 fails the existing threshold. It creates neither an ApprovedPRDPack nor an approval_receipt (PRDB-005 and Plans/prd_planning_runtime_contracts.json ui_command_contracts).
   - Resource defaults include estimated_tokens = unknown, estimated_cost_microusd = unknown, max_review_minutes = 30, provider_preference = unset, and required_human_review = true when estimates are unknown.
   - The canonical approval command is cmd.prd_builder.approve_for_planning_wizard; compatibility alias cmd.prd_builder.approve_for_planning must project to the canonical command and emit the same approval receipt.
@@ -1661,7 +1677,7 @@ PRD content, approval, versioning, and readiness stay owned here; the join prove
 Approval and Planning Wizard handoff are mutate intent and require a current-edge accept; a
 historical edge authorizes read inspection only.
 
-ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-006, ContractName:Plans/PRD_Builder.md#PRDB-005
+ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-006, ContractName:Plans/PRD_Builder.md#PRDB-005, ContractName:Plans/Planning_Wizard.md#PWIZ-012
 
 ### PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope
 
@@ -2216,7 +2232,8 @@ status: accepted
 owner_doc: Plans/PRD_Builder.md
 canonical_text: >-
   PRD Builder keeps the user's request in the user's exact words. It stores the text of each chat message and imported
-  source unchanged in the PRD ledger, with its source identity and SHA-256. PRD atoms point to the preserved text. The
+  source unchanged in the PRD ledger, with its source identity and SHA-256. PRD atoms point to the preserved text. Each
+  sentence gets its account under Plans/Planning_Wizard.md#PWIZ-113 while the PRD is written. The
   same text supplied by chat and by import has the same preserved text and hash. The Approved PRD Pack carries the
   preserved text to the Planning Wizard under Plans/Planning_Wizard.md#PWIZ-113.
 

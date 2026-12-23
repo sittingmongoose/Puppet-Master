@@ -11,6 +11,10 @@ from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from pm_request_carry_examples import example_failures, example_requests, with_changes
+
 PLANS = ROOT / "Plans"
 CONTRACT_PATH = PLANS / "prd_planning_runtime_contracts.json"
 CONTRACT_SCHEMA_PATH = PLANS / "prd_planning_runtime_contracts.schema.json"
@@ -111,6 +115,8 @@ def validate_stage_cards(contract: dict[str, Any]) -> list[dict[str, Any]]:
         "candidate_review",
         "workgraph_construction",
         "worknode_request_construction",
+        "check_writing",
+        "check_acceptance",
         "final_compile_audit_repair",
         "executor_handoff_certification",
         "activation_transaction",
@@ -291,6 +297,8 @@ def validate_handoff_schema_semantics() -> list[dict[str, Any]]:
     request = defs.get("worknode_request", {})
     required = set(request.get("required", []))
     for field in [
+        "request_id",
+        "carried",
         "source_plan_unit_ids",
         "source_acceptance_unit_ids",
         "objective",
@@ -464,8 +472,50 @@ def sample_compile_worklist() -> dict[str, Any]:
     }
 
 
+def sample_check_acceptance_receipt() -> dict[str, Any]:
+    return {
+        "receipt_id": "acceptance-receipt-001",
+        "request_id": "WR-1",
+        "check_id": "check-AI-1",
+        "acceptance_item_ref": "AI-1",
+        "check_sha256": "a" * 64,
+        "request_sha256": "b" * 64,
+        "answers": {
+            "acts_through_the_real_surface": {"yes": True, "reason": "It types into Phone on /me and presses Save."},
+            "takes_the_second_look": {"yes": True, "reason": "It runs member find --phone 5550100 after the save."},
+            "expects_only_what_the_item_says": {"yes": True, "reason": "Saved and the printed member both stand in AI-1."},
+            "names_a_broken_build_it_fails_on": {"yes": True, "reason": "A build that keeps the old number prints nobody."},
+            "agrees_with_everything_the_packet_says": {"yes": True, "reason": "The rows for Phone and --phone say the same as AI-1."},
+        },
+        "accepted": True,
+        "refusal": None,
+        "written_by_session_ref": "session-check-writer",
+        "accepted_by_session_ref": "session-acceptor",
+        "first_run_receipt_refs": [],
+        "created_at_utc": "2026-12-22T00:00:00Z",
+    }
+
+
+def sample_builder_request() -> dict[str, Any]:
+    return {
+        "builder_request_id": "builder-request-001",
+        "request_id": "WR-2",
+        "attempt_id": "attempt-001",
+        "kind": "change_file",
+        "about_ref": "src/rows.ts",
+        "acceptance_item_ref": "AI-3",
+        "why": "readRows drops a row without a phone, so AI-3 cannot reach three members.",
+        "would_do": "Keep a row whose phone column is empty.",
+        "decision": None,
+    }
+
+
 def validate_handoff_payload_semantics(artifact_kind: str, payload: dict[str, Any]) -> list[str]:
     errors: list[str] = []
+    if artifact_kind == "check_acceptance_receipt":
+        if payload.get("written_by_session_ref") == payload.get("accepted_by_session_ref"):
+            errors.append("check_acceptance_receipt requires an acceptor that did not write the check")
+
     if artifact_kind == "plan_compile_run":
         if payload.get("status") == "complete":
             if payload.get("current_state") != "complete":
@@ -546,6 +596,41 @@ def validate_handoff_fixture(schema: dict[str, Any], artifact_kind: str, payload
     return VERIFY.validate_schema(instance, schema, schema) + validate_handoff_payload_semantics(artifact_kind, payload)
 
 
+def broken_request_shapes() -> list[tuple[str, tuple[Any, ...], Any]]:
+    return [
+        ("request_without_its_own_id", ("request_id",), None),
+        ("request_without_carried_fields", ("carried",), None),
+        ("request_without_unit_stage_card", ("unit_stage_card",), None),
+        ("request_risk_class_is_a_failure_name", ("risk_class",), "source_words_lost_before_the_builder"),
+        ("request_changes_a_pattern", ("write_set_candidates",), ["src/**"]),
+        ("request_changes_a_folder", ("write_set_candidates",), ["src/"]),
+        ("request_changes_a_path_outside_the_project", ("write_set_candidates",), ["../other/src/a.ts"]),
+        ("request_without_a_carried_passage", ("passages",), []),
+        ("user_words_without_sentence_accounts", ("passages", 0, "sentences"), None),
+        ("sentence_built_and_binding_nothing", ("passages", 0, "sentences", 0, "binds_nothing_because"), "background"),
+        ("input_without_an_empty_meaning", ("input_meanings", 1, "empty"), None),
+        ("writer_answer_without_a_reason", ("input_meanings", 1, "filled"), {"by": "writer"}),
+        ("program_entry_without_its_source", ("own_tests", 0, "filled"), {"by": "program"}),
+        ("agreement_without_an_owner", ("agreements", 0, "owner_request_id"), None),
+    ]
+
+
+def broken_record_shapes() -> list[tuple[str, str, dict[str, Any], dict[str, Any]]]:
+    receipt = sample_check_acceptance_receipt()
+    refused_answers = {**receipt["answers"], "takes_the_second_look": {"yes": False, "reason": "It stops at the word Saved."}}
+    return [
+        ("accepted_check_with_a_no", "check_acceptance_receipt", receipt, {"answers": refused_answers}),
+        ("refused_check_without_a_way_back", "check_acceptance_receipt", receipt, {"accepted": False}),
+        ("check_accepted_by_its_writer", "check_acceptance_receipt", receipt, {"accepted_by_session_ref": receipt["written_by_session_ref"]}),
+        ("builder_asks_for_a_folder", "builder_request", sample_builder_request(), {"about_ref": "src/"}),
+        ("builder_asks_without_a_reason", "builder_request", sample_builder_request(), {"why": ""}),
+    ]
+
+
+def validate_request_carry_examples() -> list[dict[str, Any]]:
+    return [{"path": "scripts/pm_request_carry_examples.py", **failure} for failure in example_failures()]
+
+
 def validate_executable_handoff_fixtures() -> list[dict[str, Any]]:
     failures: list[dict[str, Any]] = []
     schema = load_json(HANDOFF_SCHEMA_PATH)
@@ -565,6 +650,22 @@ def validate_executable_handoff_fixtures() -> list[dict[str, Any]]:
             },
         ),
         ("complete_parallel_compile_worklist", "compile_worklist", sample_compile_worklist()),
+        *((f"complete_request_{request['request_id']}", "worknode_request", request) for request in example_requests()),
+        ("accepted_check", "check_acceptance_receipt", sample_check_acceptance_receipt()),
+        (
+            "refused_check",
+            "check_acceptance_receipt",
+            {
+                **sample_check_acceptance_receipt(),
+                "accepted": False,
+                "refusal": {
+                    "failed_questions": ["takes_the_second_look"],
+                    "do_instead": "Run member find --phone 5550100 after the save.",
+                    "goes_to": "check_writing",
+                },
+            },
+        ),
+        ("builder_asks_for_a_file", "builder_request", sample_builder_request()),
     ]
     for case_id, artifact_kind, payload in positive_cases:
         errors = validate_handoff_fixture(schema, artifact_kind, payload)
@@ -666,6 +767,8 @@ def validate_executable_handoff_fixtures() -> list[dict[str, Any]]:
         ("parallel_worklist_rejects_unreferenced_nested_receipt", "compile_worklist", unreferenced_nested_receipt),
         ("complete_wave_requires_completion_receipt", "compile_worklist", wave_without_completion),
         ("complete_plan_compile_run_rejects_incomplete_wave", "plan_compile_run", complete_run_incomplete_wave),
+        *((case_id, "worknode_request", with_changes(example_requests(), [(0, path, value)])[0]) for case_id, path, value in broken_request_shapes()),
+        *((case_id, kind, {**payload, **change}) for case_id, kind, payload, change in broken_record_shapes()),
     ]
     for case_id, artifact_kind, payload in negative_cases:
         errors = validate_handoff_fixture(schema, artifact_kind, payload)
@@ -737,6 +840,7 @@ def main() -> int:
     failures.extend(validate_runtime_contracts(contract))
     failures.extend(validate_handoff_schema_semantics())
     failures.extend(validate_executable_handoff_fixtures())
+    failures.extend(validate_request_carry_examples())
     failures.extend(validate_adversarial_suite(contract))
 
     report = {

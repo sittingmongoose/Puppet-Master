@@ -2,9 +2,9 @@
 
 Source: `Plans/PRD_Builder.md`
 
-Source lines: L1455-L1605
+Source lines: L1464-L1621
 
-Source SHA256: `4ebcf869d25f420eeeb81244c52f567b4db209af8473c0b2864b197e0e423981`
+Source SHA256: `8d0ffd5efb3ea7f6b0de6a1ccabc9d9b5aca6a304f8b0fe84ec35d6d609889ba`
 
 ---
 
@@ -42,7 +42,8 @@ canonical_text: >-
   and order as competing_values[], entry i being the confidence the extraction result of claim i recorded, a number
   from 0 to 1 inclusive where higher means more confident (the shared scale CV-315 fixes for corroboration
   confidence in Plans/Contracts_V0.md, which the collaboration vote confidence also uses), or null
-  for a claim no extraction produced (a user answer, a user correction or a decision); detected_at_ms integer
+  for a decision and for every claim that comes from the user's own words in a message, an answer or a correction, so
+  that a number never settles a contradiction between two things the user said; detected_at_ms integer
   (milliseconds since the Unix epoch); resolution_state enum resolved_by_user, resolved_by_source_authority,
   resolved_by_user_correction, resolved_by_confidence or blocked_requires_user_decision; selected_claim_refs[] list of
   ref, each a claim_ref of competing_values[]; selected_value? nullable JSON value, the value every selected claim
@@ -89,6 +90,11 @@ canonical_text: >-
   earlier accepted resolve returns its original result and receipt without another write, even after the conflict is
   reopened. The resolve audit follows the receipt's CV-333 outcome join to the exact request containing the required
   resolution_reason (PRDB-024).
+  Each axis of the readiness score is a share that a program counts, so the same PRD always gets the same score.
+  Completeness is the share of required sections with an accepted statement. Evidence is the share of requirements that
+  name a source PWIZ-012 allows. Conflicts is the share of ConflictRecords that are resolved. Dependencies is the share
+  of listed dependencies with an owner or an answer. Resources is the share of the five resource defaults that are
+  neither unknown nor unset. An axis with nothing to count is 1.
   Approval checks the readiness score of the pack version bound to its current quality report
   (PRDB-005 and Plans/prd_planning_runtime_contracts.json ui_command_contracts). A score below 0.85 prevents pack approval
   even when the report has source coverage and zero blocking findings.
@@ -117,6 +123,7 @@ acceptance_criteria:
   - User resolution command is cmd.prd_builder.resolve_conflict with prd_id, conflict_id, selected_value, optional rationale, and actor_ref.
   - "Amended 2026-11-07 (DL-333): the user resolution command is cmd.prd_builder.conflict.resolve with the runtime contract row's fields conflict_id, selected_claim_refs and resolution_reason (Plans/prd_planning_runtime_contracts.json ui_command_contracts; PRDB-024); cmd.prd_builder.resolve_conflict is its compatibility alias; actor_ref travels in the UICommand envelope."
   - Readiness score defaults are completeness 0.35, evidence 0.25, conflicts 0.20, dependencies 0.10, resources 0.10, with approve threshold >= 0.85 and conflicts axis requiring no blocking conflicts.
+  - "Two sentences of one chat that contradict each other, both extracted, have null confidence and leave the conflict in blocked_requires_user_decision, so the user is asked."
   - Approving a bound pack version and current quality report with source coverage, zero blocking findings and a computed readiness score of 0.84 fails the existing threshold. It creates neither an ApprovedPRDPack nor an approval_receipt (PRDB-005 and Plans/prd_planning_runtime_contracts.json ui_command_contracts).
   - Resource defaults include estimated_tokens = unknown, estimated_cost_microusd = unknown, max_review_minutes = 30, provider_preference = unset, and required_human_review = true when estimates are unknown.
   - The canonical approval command is cmd.prd_builder.approve_for_planning_wizard; compatibility alias cmd.prd_builder.approve_for_planning must project to the canonical command and emit the same approval receipt.
