@@ -6604,7 +6604,17 @@ canonical_text: >-
   or memory, the better-way reader also looks for speed and memory gains there and gives each one as numbers measured
   before and after on the same workload and the same computer. A speed or memory number that an acceptance item states
   is held by that item's own check, not by this read. When a fix from round one waits for confirmation, the confirmer
-  sits in the same panel. Neither the wide read nor the better-way read ever runs again.
+  sits in the same panel. The plan declares that seat before the build, so the confirmer may answer for a fixed unit as
+  soon as that unit's accepted checks pass, and the units that wait for it are built on a confirmed fix. It answers once
+  for each fix, on that unit as it then stands, and its answers count in round two. Neither the wide read nor the
+  better-way read ever runs again.
+
+  A unit that waits for the repaired one starts once the confirmer has answered fixed. When it answers not fixed while
+  the feature is still being built, the next fix is confirmed the same way by round three's confirmer, whose seat the
+  plan declares before the build too, and that answer counts in round three. Such an early answer runs no part out of
+  order. When the answer is not shown, the waiting unit starts as well, because the final review that settles the
+  finding reads the whole feature and comes only after that unit is built. When round three's confirmer also answers
+  not fixed, the feature is held as a failed last round.
 
   The confirmer is given only the findings whose fixes are due and the fixes made for them. For each finding it
   answers fixed or not fixed with PWIZ-126 evidence, or marks it not shown, and it raises nothing else; anything else
@@ -6680,6 +6690,8 @@ acceptance_criteria:
   - "A fix, a successor plan version, a rebuilt approach, a new name or a new build of the same feature keeps the feature's round count. No stand-in, fresh session or shortage of models adds a round."
   - "An accepted suggestion from the better-way reader becomes work of its own. A big suggestion reaches the user as a choice before the fixes and the final review. For an item that claims speed or memory, the reader looks for gains and gives before and after numbers for each gain on the same workload and computer. The item's own check still holds its target."
   - "The confirmer answers only on the findings whose fixes are due and their fixes, with fixed, not fixed or not shown, in the round after the fix: round two for fixes from round one, round three for fixes from round two. No read repeats."
+  - "A unit whose fix from round one passes its accepted checks is confirmed before a unit that waits for it starts, and that answer counts in round two: the feature still has at most three rounds, and no fix is confirmed twice. Wrong: three pages are built on the repaired address check, and the confirmer then finds that it still lets a wrong address through."
+  - "The confirmer cannot show either way whether the fix of the address check holds. The page that waits for it starts, and the final review settles the finding. Wrong: the page waits for the final review, and the final review waits for the page."
   - "The model that did the wide read makes none of the fixes for its findings. The confirmer must show PWIZ-126 evidence for both fixed and not fixed. Fixed closes the finding, not fixed sends it back for a fix, and not shown closes nothing and starts no fix."
   - "In round three both verdict reviewers read the whole feature, including every fix made since round two, and settle every finding the confirmer marked not shown. The feature passes when neither has an open finding that matters and every finding due for confirmation is closed as fixed with evidence."
   - "The plan names the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each, and names no model; the models come from the one Default models list of SSYS-077, a blank role uses the model of the Checking finished work job of MS-109, which follows MS-109's own rule when it is blank too, and the wizard asks the user nothing about them. No role requires any particular model."
@@ -6709,6 +6721,7 @@ source_lineage:
   - "pm-mail 1219231201-67fb (codex-worknode-synthesis, 2026-12-19, D863): users' plans follow the three-round limit and the fresh start of the final review is withdrawn"
   - "pm-mail 1220063031-091c (codex-worknode-synthesis, 2026-12-20, D1070): every feature of a user's build shares the ceiling under one owner; small work starts with one lower-cost independent read; a failed final goes to diagnosis, never an extra reader"
   - "T3 message from codex-worknode-synthesis (2026-12-20, D1071): the Overseer leads that diagnosis and records the evidence, the repair and a measurable stop; the first read uses existing selection and configured effort; heading Review limits and the order of a feature review"
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card plan-rules (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--plan-rules.json), rule 4: a repair is confirmed before anyone builds on it.'
 preserved_exact_tokens:
   - "wide reader"
   - "better-way reader"
