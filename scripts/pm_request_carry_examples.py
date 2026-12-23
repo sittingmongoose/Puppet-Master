@@ -49,6 +49,7 @@ NO_PLUS_AFTER_ALL = "No number with a plus after all."
 NO_TEXT_MESSAGES = "No text messages at all, the desk calls people."
 OWN_TITLE = "Amendment to my first message"
 WITH_ITS_SPACES = "The page shows the number with its spaces."
+SECOND_BOX = "Call the second box Other phone."
 NEW_VALUE = "- Value: what the same tool costs new today."
 VALUE_CHANGED = f"Amendment to the words of this plan\n\n{NEW_VALUE}"
 VALUE_CHANGED_AGAIN = "Second amendment to the words of this plan\n\n- Value: what the tool cost when it was bought."
@@ -887,7 +888,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     (
         "check_looks_for_a_name_only_the_card_has",
         [(0, ("check_looks_for", 1, "looks_for", 4), "Other phone")],
-        {"WR-1": ["hole_looked_for_not_in_packet: Other phone"]},
+        {"WR-1": ["looked_for_only_in_a_card: Other phone"]},
     ),
     (
         "split_of_a_unit_with_one_builder",
@@ -1334,6 +1335,18 @@ OLD_WISH_BESIDE_IT: Change = (
         "sentences": [{"sentence_id": "S7", "taken_back_by": place_of("MSG-5", NO_PLUS_AFTER_ALL)}],
     },
 )
+
+LABEL_OF_THE_CARD: Record = {**SAVED_ELEMENT, "agreement_id": "AG-9", "value": "a second box labelled Other phone"}
+LOOKS_FOR_THE_LABEL: Change = (0, ("check_looks_for", 1, "looks_for", 4), "Other phone")
+SHOWS_THE_LABEL: Change = (0, ("done_when", 0, "expected_result"), 'saveMember with phone null leaves a quiet member without an "Other phone"')
+WITH_THE_OTHER_PHONE = "Stores one member with its Other phone. The caller passes null for no phone."
+SAID_OF_THE_BOX: Record = {"source_ref": "MSG-8", "start_offset": 0, "end_offset": len(SECOND_BOX), "text_sha256": sha256_text(SECOND_BOX)}
+LABEL_OF_THE_USER: list[PlanChange] = [
+    (("sources", "MSG-8"), SECOND_BOX),
+    user_source("MSG-8"),
+    *listed([{"sentence_id": "S9", "place": SAID_OF_THE_BOX, "requirement_refs": ["REQ-1"]}]),
+]
+SECOND_BOX_BUILT: Change = printed_later(0, 5, "user_words", SAID_OF_THE_BOX, {"sentence_id": "S9", "built_here": ["AI-1"]})
 
 DRIVER_MADE_BEFORE: Record = {"kind": "prerequisite", "command": "npm run driver", "driver_plan_unit_id": "PU-0"}
 
@@ -1919,6 +1932,26 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         {"workgraph": ["amendment_left_out: DEC-2 in PLAN-later"]},
     ),
     ("amendment_of_a_unit_nobody_plans_here", [(("sources", "PLAN-later"), "Amendment to PU-9\n\nThe list is printed on both sides.")], [], {}),
+    (
+        "name_of_a_card_agreed_by_the_writer",
+        [],
+        [(0, ("agreements", 2), LABEL_OF_THE_CARD), LOOKS_FOR_THE_LABEL],
+        {"WR-1": ["agreed_only_in_a_card: AG-9", "looked_for_only_in_a_card: Other phone"]},
+    ),
+    (
+        "name_of_a_card_in_what_a_called_function_handles",
+        [],
+        [(1, ("must_call", 1, "handles"), WITH_THE_OTHER_PHONE), (1, ("check_looks_for", 0, "looks_for", 3), "Other phone")],
+        {"WR-2": ["looked_for_only_in_a_card: Other phone"]},
+    ),
+    (
+        "name_of_a_card_in_a_done_condition",
+        [],
+        [(0, ("done_when", 0, "expected_result"), "saveMember with phone null leaves a quiet member without an Other phone"), LOOKS_FOR_THE_LABEL],
+        {"WR-1": ["looked_for_only_in_a_card: Other phone"]},
+    ),
+    ("name_of_a_card_only_in_a_done_condition", [], [SHOWS_THE_LABEL], {"WR-1": ["looked_for_only_in_a_card: Other phone"]}),
+    ("name_of_a_card_that_the_user_says_too", LABEL_OF_THE_USER, [SECOND_BOX_BUILT, LOOKS_FOR_THE_LABEL, SHOWS_THE_LABEL], {}),
 ]
 
 BEFORE_THE_CHECKS: list[Change] = [(0, ("agreements", 1), None), (0, ("check_looks_for",), []), (1, ("check_looks_for",), [])]

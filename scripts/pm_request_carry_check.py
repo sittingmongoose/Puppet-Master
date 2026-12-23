@@ -173,6 +173,10 @@ def by_writer(entry: Record) -> bool:
     return entry["filled"]["by"] == "writer"
 
 
+def on_one_line(text: str) -> str:
+    return " ".join(text.split())
+
+
 def texts_in_force(pack: Record) -> list[str]:
     texts = dict(pack["sources"])
     void = [record["place"] for record in pack["context_records"]]
@@ -185,8 +189,15 @@ def texts_in_force(pack: Record) -> list[str]:
 
 def stands_in_the_plan(words: str, pack: Record) -> bool:
     called = {entry["name"] for unit in pack["plan_units"] for entry in unit["must_call"]}
-    plain = " ".join(words.split())
-    return plain in called or any(stands_in(" ".join(text.split()), plain) for text in texts_in_force(pack))
+    name = on_one_line(words)
+    return name in called or any(stands_in(on_one_line(text), name) for text in texts_in_force(pack))
+
+
+def only_in_a_card(names: list[str], pack: Record) -> list[str]:
+    cards = on_one_line(NOT_IN_FORCE.join(text_at(record["place"], pack["sources"]) for record in pack["context_records"]))
+    found = [name for name in names if stands_in(cards, on_one_line(name))]
+    items = [on_one_line(item) for item in pack["acceptance_items"].values()] if found else []
+    return [name for name in found if not stands_in_the_plan(name, pack) and not any(stands_in(item, on_one_line(name)) for item in items)]
 
 
 def requirements_of(request: Record, pack: Record) -> set[str]:
@@ -794,6 +805,8 @@ def agreement_findings(own_name: str, request: Record, pack: Record, requests: d
             findings.append(f"answer_without_hole: {name}")
         if not by_writer(agreement) and not stands_in_the_plan(agreement["value"], pack):
             findings.append(f"answer_not_marked: {name}")
+        if by_writer(agreement) and only_in_a_card([agreement["value"]], pack):
+            findings.append(f"agreed_only_in_a_card: {name}")
         made_for_others = partners and agreement["owner_request_id"] == own_id
         if made_for_others and name not in shown and not shown_by_a_check(agreement, looked_for):
             findings.append(f"hole_made_for_others_unshown: {name}")
@@ -815,16 +828,15 @@ def agreement_findings(own_name: str, request: Record, pack: Record, requests: d
 
 def check_findings(request: Record, pack: Record, checks_written: bool) -> list[str]:
     packet = packet_text(request, pack)
+    texts = [text for entry in request["carried"]["check_looks_for"] for text in entry["looks_for"]]
+    in_done_conditions = quoted_names([entry["expected_result"] for entry in request["carried"]["done_when"]]) - set(texts)
+    of_a_card = only_in_a_card([*texts, *sorted(in_done_conditions)], pack)
     held = request["source_acceptance_unit_ids"] if checks_written else []
     listed = {entry["acceptance_item_ref"] for entry in request["carried"]["check_looks_for"]}
     findings = [f"check_looks_for_missing: {ref}" for ref in held if ref not in listed]
     findings += [f"check_of_an_item_not_held: {ref}" for ref in sorted(listed - set(request["source_acceptance_unit_ids"]))]
-    findings += [
-        f"hole_looked_for_not_in_packet: {text}"
-        for entry in request["carried"]["check_looks_for"]
-        for text in entry["looks_for"]
-        if not stands_in(packet, text)
-    ]
+    findings += [f"looked_for_only_in_a_card: {text}" for text in of_a_card]
+    findings += [f"hole_looked_for_not_in_packet: {text}" for text in texts if text not in of_a_card and not stands_in(packet, text)]
     context = [text_at(record["place"], pack["sources"]) for record in request["carried"]["context_records"]]
     too_long = len(packet) + sum(map(len, context)) > LONGEST_PACKET
     return findings + ([f"packet_too_long: more than {LONGEST_PACKET} characters"] if too_long else [])
@@ -1019,11 +1031,14 @@ def plan_findings(pack: Record, requests: dict[str, Record]) -> list[str]:
     return findings + [f"item_in_{listed.count(ref)}_plan_units: {ref}" for ref in pack["acceptance_items"] if listed.count(ref) != 1]
 
 
+def quoted_names(texts: list[str]) -> set[str]:
+    return {name for text in texts for found in QUOTED_NAME.findall(text) for name in found if name}
+
+
 def names_around_obligations(pack: Record) -> set[str]:
     places = [unit["section"] for unit in pack["plan_units"]]
     places += [sentence["place"] for sentence in pack["sentences"] if sentence.get("requirement_refs")]
-    texts = [text_at(whole_paragraphs(place, pack["sources"]), pack["sources"]) for place in places]
-    return {name for text in texts for found in QUOTED_NAME.findall(text) for name in found if name}
+    return quoted_names([text_at(whole_paragraphs(place, pack["sources"]), pack["sources"]) for place in places])
 
 
 def meanings_that_differ(requests: dict[str, Record]) -> list[str]:
