@@ -2659,52 +2659,64 @@ canonical_text: >-
   of approved_plan_index (Plans/plans_to_code_handoff.schema.json). It refuses a pack that leaves out a part of that
   form, such as the build rules of a unit, the questions, the journeys or user_sources, an amendment that a source of
   the plan holds under an "Amendment to" title, or the text of a project file that a must-call list names as there
-  already. Of every other project file it needs only the name. Every PlanUnit, requirement and acceptance item that an
-  entry of the pack names stands in the pack, except what an exclusion leaves out. A program that cuts a pack down to
-  one feature keeps only the names that stand in the cut pack and leaves out an entry that has none left, because an
-  empty list binds the whole product. The field user_sources names the sources that hold the user's own words, in the
-  order they were said, and no other. It is refused with a source that holds a PlanUnit or a card. A message it names is
-  the user's, also when it begins with an "Amendment to" title. In the same way it first holds each request to its own
-  form, worknode_request in the same file. A finding keeps the request in request_draft and goes to the writer, or to
-  planning when the plan itself lacks the answer. A request passes only when all of this holds, and each point is asked
-  of everything the packet prints and of everything the request builds, never of one kind of entry alone:
+  already. Of every other project file it needs only the name. Every PlanUnit, requirement, acceptance item and decision
+  that an entry of the pack names stands in the pack, except what an exclusion leaves out. The decision behind the place
+  of a unit, behind the driver it goes without and behind a comment rule that was changed names that unit, one of its
+  requirements or nobody. A program that cuts a pack down to one feature keeps only the names that stand in the cut
+  pack. It leaves out an entry that has none left, because an empty list binds the whole product, and a message of
+  which no sentence is left. The field user_sources names the sources that hold the user's own words, in the order they
+  were said, and no other. It is refused with a source that holds a PlanUnit or a card. A message it names is the
+  user's, also when it begins with an "Amendment to" title. The plan lists at least one of its sentences, and under the
+  title of a PlanUnit or a decision of the pack each of them, so that no wish is lost because nobody listed it. In the
+  same way the program first holds each request to its own form, worknode_request in the same file. A finding keeps the
+  request in request_draft and goes to the writer, or to planning when the plan itself lacks the answer. A request
+  passes only when all of this holds, and each point is asked of everything the packet prints and of everything the
+  request builds, never of one kind of entry alone:
   1. The text at every place that the pack or the request names still has its SHA-256, and the request was drafted from
      a version of the plan that the pack lists as approved. After a change of the plan (PNC-015) a request that the new
-     version leaves as it was keeps its version and its accepted checks.
+     version leaves as it was keeps its version and its accepted checks. A new version leaves each earlier text at its
+     place and adds its own behind it or in a source of its own.
   2. Every PlanUnit the request draws on stands in it whole: title, reasons and every paragraph. It draws on each unit
      it builds, each unit it quotes from, and each unit that an amendment in it changes. From the user's words it is the
      whole paragraph, list or table around a sentence the plan ties to one of the request's requirements (PWIZ-113), and
-     no other paragraph. An answer comes with its question wherever it is quoted, because "No." alone tells a builder
-     nothing, and every text comes with its later amendments and with what replaced it, also where only a part of it
-     stands in the packet to explain a term, or where it is listed as not built here. What the request neither builds
-     nor needs for one of its own texts stands in no packet, be it a PlanUnit, an amendment, a question or a paragraph
-     beside one that it needs.
+     no other paragraph. A line that ends in a colon is one paragraph with all that stands deeper behind it, be it list
+     entries, table rows or indented lines, also when blank lines part them. Where no such line introduces them, entries
+     that stand apart are paragraphs of their own, like the answers of an interview. An answer comes with its question
+     wherever it is quoted, because "No." alone tells a builder nothing, and every text comes with its later amendments
+     and with what replaced it, also where only a part of it stands in the packet to explain a term, or where it is
+     listed as not built here. What the request neither builds nor needs for one of its own texts stands in no packet,
+     be it a PlanUnit, an amendment, a question or a paragraph beside one that it needs.
      Each sentence of the user and of a PlanUnit that stands in the packet has one account, and no other sentence has
-     one here. A sentence the plan never listed goes back to planning. A sentence of the user has the account the plan
-     gives it: built here, with the acceptance item it ended in; built by another request, with that request's id; the
-     definition of a term; taken back, with the place of the words that replaced it, which stand in the packet too; or
-     binding nothing, with the reason the plan recorded. Only what the user said later, in numbered sentences, changes
-     or replaces words of the user: a later place in the same source, or a source further down in user_sources. A
-     sentence of the plan gives way to any text of the plan or the user, wherever that stands, as long as the
-     replacements do not lead back to it. A program numbers the sentences of a carried PlanUnit in the same way. Each
-     of them is shown by an acceptance item, is built by another request, is taken back, has a check of its own in
-     done_when, or is listed as context with a reason.
+     one here. What stands there only behind an id in not_built_here has the reason of that entry as its account. A
+     sentence the plan never listed goes back to planning. A sentence of the user has the account the plan gives it:
+     built here, with the acceptance item it ended in; built by another request, with that request's id; the definition
+     of a term; taken back, with the place of the words that replaced it, which stand in the packet too; or binding
+     nothing, with the reason the plan recorded. Only what the user said later, in numbered sentences, changes or
+     replaces words of the user: a later place in the same source, or a source further down in user_sources. A sentence
+     of the plan gives way to any text of the plan or the user, wherever that stands, as long as the replacements do not
+     lead back to it. A program numbers the sentences of a carried PlanUnit in the same way. Each of them is shown by an
+     acceptance item, is built by another request, is taken back, has a check of its own in done_when, or is listed as
+     context with a reason.
   3. Every acceptance item held here belongs to one of its PlanUnits. Every other item of those PlanUnits, and every
      journey that crosses them (PWIZ-114), stands in not_built_here with the request that holds it.
      Across the WorkGraph three lists are empty: the items held by no request or by two, the sentences that no request
      builds for each requirement they are tied to, and the names in quotation or code marks in those sections and
      paragraphs that stand in no packet.
   4. Every defined term that stands anywhere in the packet comes with its full definition: the whole paragraph, list
-     entry or table row that defines it, from every place where the plan defines it. A term is explained by nothing
-     else, and only where a text of the packet uses it.
+     entry or table row that defines it, from every place where the plan defines it. That is so in a card nobody was
+     asked about, behind an id in not_built_here and in a reason of the writer too. A term is explained by nothing else,
+     and only where the packet uses it. A word in another form allows its definition and does not demand it, such as
+     "deliveries" for Delivery.
   5. What requests share stands in each of them, and in no other, with the same value and one owner, and an input two
      of them read has the same meaning in both. When a later one changes a file of an earlier one, what they share also
      names the acceptance item of the earlier one that has to keep holding. The item it names is held by one of them,
      and its words stand in the packet of each. A PlanUnit in two requests stands in both with one reason.
   6. Every file, also each one in implementation_surfaces, is an exact path, never a folder or a pattern. A surface
-     there that is no file says its kind, as in "table: trips". A file lies in its unit's own place (PWIZ-118) or holds
-     the builder's own tests. A file the plan names in that place is in the project already or in the list of a request.
-     Requests that may run at the same time change no file in common. PNC-016 says what sets an order.
+     there that is no file has one spelling, so that two requests write it alike: its kind in small letters, a colon,
+     one blank and its name, as in "table: trips". A file, a pattern or a place in a folder of the project behind a kind
+     is refused, because a file has its path alone as its spelling. A file lies in its unit's own place (PWIZ-118) or
+     holds the builder's own tests. A file the plan names in that place is in the project already or in the list of a
+     request. Requests that may run at the same time change no file in common. PNC-016 says what sets an order.
   7. Every must-call name exists in its file, or an earlier request or this one makes it, may change that file and has
      the name in its own packet. Where the plan names the PlanUnit that makes it, the entry names the request that
      builds that unit.
@@ -2713,11 +2725,13 @@ canonical_text: >-
      check has one entry. So one request cannot say two things about one input.
   9. The request adds nothing to the plan. Every answer of the writer fits a listed hole and is marked as the writer's,
      and no hole is left. A request builds nothing that the plan excludes for it, be it an item, a journey, a sentence,
-     a PlanUnit, a requirement, a file, a folder or a document. not_built_here lists it with the plan's reason, and
-     what another request holds with that request, and nothing else. Each check belongs to an item held here. Every
-     place, wall, document, heavier test and recording recipe among its build rules is one of the plan's, and every
-     rule fixture and reused test among them is one its test_binding lists, because the compile binds those (PNC-038).
-     Every PlanUnit, decision, acceptance item and earlier request it names exists, and no request waits for itself.
+     a PlanUnit, a requirement, a file, a folder or a document. not_built_here lists it with the plan's reason, and what
+     another request holds with that request, and nothing else. Each check belongs to an item held here. Every place,
+     wall, document, silencing switch, heavier test, recording recipe, driver and decision among its build rules is one
+     the plan gives one of its units, and none that the plan gives them is missing. Its owner_refs name its units, its
+     contracts and the sources that hold these. Every rule fixture and reused test among the build rules is one its
+     test_binding lists, because the compile binds those (PNC-038). Every PlanUnit, decision, acceptance item and
+     earlier request it names exists, and no request waits for itself.
 
   A packet never gets a whole list of the plan. It gets the entries that name its own units or requirements, and those
   that name none because they bind the whole product, such as "no packages from outside". The carried text of one
@@ -2728,9 +2742,16 @@ canonical_text: >-
   and each item keeps one holder. The writer gives the reason in unit_splits, and request_carry_check prints every split
   with its reason in its answer. Both packets carry the unit whole, and each names the items the other one builds.
 
+  One WorkNode builds units of one feature. So its units have the feature, the feature folder and the map entry in
+  common, and with the whole project the document rule and the comment rule. Three build rules can differ between two of
+  its units: the decision behind a place without a layout, the recording recipe and the driver. Where they differ, that
+  field lists the value of each unit. Places, walls, documents, silencing switches and heavier tests are lists anyway
+  and hold those of all its units.
+
   A card nobody was asked about (PNC-041) goes along in context_records, as context only. No field of the request rests
-  on it: it is no decision, and no check and no done condition may look for a name that only the card has, not even
-  when an answer of the writer repeats it.
+  on it: it is no decision, no check looks for a name that only the card has, and no answer of the writer repeats one,
+  in whichever field, its reason included. The program knows such a name by its quotation or code marks, be they in the
+  card or in the request.
 
   Not held by a program: that a stated meaning is right, that the item a sentence names really shows it, that a
   sentence called context is no duty, that no used term lacks a definition, that two different fields agree, that no
@@ -2752,28 +2773,31 @@ acceptance_criteria:
   - "A plan section says in one sentence what a save does and in the next that the form sends the field \"phone_number\". A request that carries only the first sentence is refused and the lost name is listed; with the whole section it passes. An obligation that no request holds is listed by its id."
   - "A PlanUnit says that a household that owes more than 60 pounds orders nothing more, and in its next paragraph that the refusal is friendly and says that a coordinator can help. A request that quotes only the rule is refused, and the paragraph is named. With the whole unit it is refused until the second paragraph has a check or a reason why it is only context."
   - "The plan's list of words says under Value that a tool for which nobody has entered a value has none, which is not the same as a value of nothing. A request that carries a text with the word value is refused without this entry of the list, and also with its first sentence alone. A word the plan defines in two places needs both, and a text the plan does not mark as its definition is refused. A word in the reason why a sentence is only context or binds nothing needs its definition too."
+  - "A defined word that stands only in a card nobody was asked about, behind a decision or a requirement listed as not built here, or in a reason of the writer is refused without its definition and passes with it. So does one that a line break parts in the text. The definition of Entry passes beside a text that says entries. The definition of a word the packet does not use is refused."
+  - "The user writes \"Each of them writes down three things:\" and a list with a blank line between its entries. A request that carries only the entries is refused, and passes with the whole list. A paragraph of another request behind that list is refused. In an interview without such a line each answer passes by itself, and the answer another request builds is refused beside it."
   - "A packet with a PlanUnit another request builds is refused by that passage, also when it stands in one passage with a unit of its own, has its later amendment beside it, or defines a word nothing else in the packet uses. Without it the packet passes. Where a text of the packet uses a word that unit defines and the unit was amended later, the whole unit and its amendment stand in the packet, and it passes."
   - "A PlanUnit in two requests is refused until both give the same reason, carry it whole and name the acceptance items the other one builds."
   - "A card nobody was asked about stands as context in every request that builds a unit it cites, and in no other. A request that carries it as a decision is refused. So is one with a name marked as the plan's that stands only in such a card or in words that were taken back; it passes when a text that still holds has the name."
-  - "A check that looks for a label only such a card has is refused, also when a must-call entry, a done condition or an agreement of the writer has the label too. So is a done condition whose expected result has the label in quotation or code marks. Both pass when the user's words, the plan or an acceptance item has it."
+  - "A check that looks for a label only such a card has is refused, also when an answer of the writer has the label too. So is every answer of the writer with such a label in quotation or code marks, be it an agreement, the meaning of an input, what a function handles, an expected result or a reason, and so is one that repeats a label the card has in such marks. All of them pass when the user's words, the plan, an acceptance item or a file of the project has the label."
   - "Every field is filled by the program with the place it came from, or is an answer of the writer to a hole the program listed, marked and with its reason; an answer to no listed hole is refused."
   - "A decision that names no unit and no requirement, such as no packages from outside, stands in every packet. One that names only other units stands in none."
   - "A wish of the user is not lost between two requests: one that says another builds it is refused unless that other one carries the wish's words and holds an item for its requirement."
   - "Two requests that change one file are refused while their order is soft, parallel_ok or only one to complete. They pass when the later one starts only after the earlier one is complete and their agreement names the item that has to keep holding, where that file cannot be divided or another cause of PWIZ-156 sets the order. Without such a cause a file that can be divided goes back to planning (PNC-016). An agreement that names an item nobody has, or one that only a third request holds, is refused in both. A defined word that stands only in the item it names needs its definition in both packets."
   - "A unit whose place is a folder gives a hole until the writer names each new file there by its exact path. A request that lists the folder itself, or a file outside the place, is refused, in a new product too."
-  - "A request is refused when its implementation_surfaces name a file outside its unit's place, be it one of the project, of another unit or one nobody planned, or a folder or a pattern. A file of that place, its own test file and a surface that says its kind, such as page: /me, pass."
+  - "A request is refused when its implementation_surfaces name a file outside its unit's place, be it one of the project, of another unit or one nobody planned, or a folder or a pattern. The same file, folder or pattern behind a kind, as in module: src/session.ts, is refused too, and so is a kind in another spelling, as in table:trips. A file of that place, its own test file and a surface that says its kind, such as page: /me, pass."
   - "A file the plan names in a unit's place that is not in the project and in no request is refused by its path. A unit that only proves something the project has passes with no file to change."
   - "The answer \"Yes.\" carried as a decision is refused without its question and passes with it."
   - "A sentence that a later one replaced is refused while the request still builds it, and passes once its account says taken back and names the place of the new words. An amendment that only adds takes no sentence back."
   - "A sentence of a PlanUnit that a decision higher up in the same document replaced passes. Two sentences of the plan that replace each other are refused."
   - "A wish of the user whose account names itself, an earlier sentence, an older message, a PlanUnit, a decision or a list of words of the planner, a card or the question as the words that replaced it is refused, and so are two wishes that replace each other. One that names a later sentence, a later message or an answer of the user passes."
   - "A pack is refused by the name of the source when user_sources leaves out one that holds a wish or an answer, or names one that nobody has or that holds a PlanUnit or a card. With the user's own sources in it, and no others, it passes."
-  - "A pack whose decision names a PlanUnit the pack does not have is refused by that name, and passes once the decision names only what stands there. The same holds for the names in an exclusion, a journey, an input, a card, a must-call entry and a sentence."
-  - "A request is refused when its card names a recording recipe the plan does not give the unit, leaves out the one the plan gives, or names a rule fixture or a reused test that its test_binding does not list. With the plan's recipe and the tests of its test_binding it passes. A pack that does not say whether a unit has a recording recipe is refused."
-  - "A request drafted from a plan version the pack does not list is refused, also when every request of the WorkGraph names that version. After a change of the plan a request it leaves as it was passes under the earlier version, beside one drafted from the new version. One whose PlanUnit was amended is refused until it carries the amendment."
+  - "A pack whose decision names a PlanUnit the pack does not have is refused by that name, and passes once the decision names only what stands there. The same holds for the names in an exclusion, a journey, an input, a card, a must-call entry and a sentence, and for the decision behind a unit's place, behind the driver it goes without and behind a changed comment rule. Such a decision that names only another unit is refused. One that names the unit, a requirement of it or nobody passes."
+  - "A request is refused when its card names a recording recipe the plan does not give the unit, leaves out the one the plan gives, or names a rule fixture or a reused test that its test_binding does not list. With the plan's recipe and the tests of its test_binding it passes. A silencing switch the plan does not give and an owner that is none of its units, contracts and their sources are refused in the same way. A pack that does not say whether a unit has a recording recipe is refused."
+  - "One request that builds two screen units passes when its card lists the recipe of each, and is refused by the name of the unit whose recipe is missing. The same holds for two drivers and for two decisions behind their places. A third value that no unit has is refused."
+  - "A request drafted from a plan version the pack does not list is refused, also when every request of the WorkGraph names that version. After a change of the plan a request it leaves as it was passes under the earlier version, beside one drafted from the new version. One whose PlanUnit was amended is refused until it carries the amendment. A new version that puts its own text in front of an earlier one is refused by the name of that source, and passes with its text behind it."
   - "A pack that has only the names of the project's files passes while no must-call list names one of them as there already. With such an entry it is refused by the name of that file until it holds the file's text."
   - "A request that explains a term with a definition the user amended later is refused without that amendment and passes with it. The same holds for a definition that is a part of an amended PlanUnit or decision, and for a wish that a later message changes or takes back, whether it is listed as not built here or stands in one paragraph with a definition."
-  - "A pack is refused when a source that user_sources does not name holds an amendment of a PlanUnit under the title Amendment to PU-1 and its amendments leave it out. With the entry it passes. So does a message of the user under the same title once user_sources names it and each of its sentences has an account."
+  - "A pack is refused when a source that user_sources does not name holds an amendment of a PlanUnit under the title Amendment to PU-1 and its amendments leave it out. With the entry it passes. So does a message of the user under the same title once user_sources names it and each of its sentences has an account. While one of them has none, the pack is refused by the words nobody listed, and so is a pack with a message of the user of which the plan lists no sentence. A cut pack without that message passes."
   - "A pack without the build rules of a unit, the questions or the journeys is refused by the name of what it leaves out. A request that leaves out a field of its form, leaves one empty that needs content, or has one the form does not know is refused by the name of that field. Of two requests with one id both are read, and the double id is a finding of its own."
   - "One request that builds two units passes when one unit calls what the other makes: its must-call entry names the request itself, the file stands in its list and the name in its packet. A request that builds only the calling unit and names itself as the maker is refused."
   - "A request is refused when its own test is a file the plan names as the place of another unit or in a must-call list, and in a project without tests when it is any file that is there already. A new test file beside the code of another unit passes."
@@ -2806,6 +2830,8 @@ source_lineage:
   - "Third reading of the plan stack, 2026-12-23, points P1 to P5 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-3/RULINGS.md)"
   - "Order for the next plan change, 2026-12-23: every name in the pack is in the pack, and what the second reading left for later (pm-mail 1223151122-da96, /mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/next-plan-change.md, part B, point 4)"
   - "Order for the program that prints the packet, 2026-12-23: what a check of every value of a request let pass while that order was written (pm-mail 1223170814-1a9f and 1223172112-d0f6)"
+  - "First reading of plan change B, 2026-12-23, points H1 to H5, M1 to M4 and the low ones (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/change-b/read-1/RULINGS-programs.md)"
+  - "Jam plan, 2026-12-23: the user's thirteen answers stand in one list with blank lines, and each binds other parts, so a list is one paragraph only behind a line that introduces it (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/lanes2022/chain)"
 preserved_exact_tokens:
   - "request_carry_check"
   - "not_built_here"
@@ -2822,7 +2848,7 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 
 | Field | What it holds | Who fills it, from what | What notices when it is missing or wrong | Who may change it after approval |
 |---|---|---|---|---|
-| `user_sources` of the approved_plan_index | The sources that hold the user's own words, in the order they were said | Program, from the messages, answers and approvals of the plan pack | One that is left out, unknown or no words of the user: `request_carry_check`. A wrong order: plan review (PWIZ-113) | New plan version |
+| `user_sources` of the approved_plan_index | The sources that hold the user's own words, in the order they were said, none without a sentence in the plan's list | Program, from the messages, answers and approvals of the plan pack | One that is left out, unknown, not listed or no words of the user: `request_carry_check`. A wrong order: plan review (PWIZ-113) | New plan version |
 | `request_id` | The request's own id. A redraft keeps it, and `worknode_ref` in its `unit_stage_card` repeats it. | Program | Schema; a second id: `request_carry_check` | Nobody |
 | `carried.passages` | Every PlanUnit it draws on, whole, the whole paragraphs of the user's words behind its requirements, the question to each answer among them and every later amendment to a text the packet prints, each with place and SHA-256; for each sentence, its account, for one that was taken back the place of what replaced it | Program, from the pack (PWIZ-113); the writer for a sentence of a PlanUnit that no acceptance item shows | `request_carry_check`; a duty called context: the acceptor | New plan version; the writer's accounts: the acceptor |
 | `carried.terms` | For each defined term that stands in the packet: the source's own full definition | Program, from the sentences the plan marks as definitions (PWIZ-113) | `request_carry_check`; a used term nobody defined: the acceptor | New plan version |
@@ -2832,7 +2858,7 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | `carried.must_call` | The code it must call, there already, made by an earlier request or made here: name, file, what it handles and what it leaves to the caller | Program: name and file, from the PlanUnit's `must_call` (PDS-003, PWIZ-130). Writer: what it handles, read from that file where it is there already | `request_carry_check` finds the name in the file, or in the packet of the request that makes it; after the build the must-call check of PG-062 | As PWIZ-130 says |
 | `carried.agreements` | What it shares with another request, or only with its own check: the exact name, data shape or order of events, the one request that owns it and those that use it, none when only the check does. Over a file that a later request changes too, `keeps_acceptance_item_ref` names the item that has to keep holding | Program, word for word from interface bindings (PWIZ-110) and later units' must-call lists; the writer for what the plan leaves open, such as field names and element ids | Two sides that differ, an entry that only other requests share, a file changed later without that item, an item none of them holds, and words marked as the plan's that stand in no text that still holds: `request_carry_check`. A shared name nobody listed: only the joined build | The plan's: new plan version. The writer's: the acceptor, in every request that names it at once |
 | `write_set_candidates` | The files it may create or change, each by its exact path; no directory and no pattern | Program, from implementation_surface_mapping and the place in `feature_folder`; the writer for new files in a folder | A pattern: schema. A folder, a file outside the place, and one that two requests change side by side: `request_carry_check`. After the build H-010 | The acceptor (PNC-044); outside that place also a new plan version |
-| `implementation_surfaces` | What its work touches: each file it changes or proves, by its exact path, and any other surface it shares with another request, by its kind and its name, such as `table: trips` | Program, from implementation_surface_mapping | A folder or a pattern: schema and `request_carry_check`. A file outside the place: `request_carry_check`. A shared page or table nobody listed, or one of another part: only the joined build | As `write_set_candidates` |
+| `implementation_surfaces` | What its work touches: each file it changes or proves, by its exact path, and any other surface it shares with another request, by its kind and its name, such as `table: trips` | Program, from implementation_surface_mapping | A folder, a pattern or a kind in another spelling: schema and `request_carry_check`. A file outside the place or behind a kind: `request_carry_check`. A shared page or table nobody listed, or one of another part: only the joined build | As `write_set_candidates` |
 | `carried.new_files` | For each folder of its place: the exact path of each file it makes there that neither that place nor a must-call list names, besides its own tests; each also stands in `write_set_candidates`. None where it makes none. | Writer | `request_carry_check` | The acceptor |
 | `read_set` | The files to read first: those of its must-call list that it does not make itself, and the ones it changes that exist already | Program | `request_carry_check` | Free: a builder may read more, and the run records it (PNC-044) |
 | `carried.own_tests` | The files for the builder's own tests, which also stand in `write_set_candidates`. A test never goes into a product file. | Program, from the project's test layout (test_repository_discovery); the writer when the project has none | `request_carry_check`, also for a file the plan names as the place of another unit or in a must-call list, and in a project without tests for every file that is there already. A test inside another product file: only a reviewer | The acceptor |
@@ -2841,8 +2867,8 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | `carried.not_built_here` | The acceptance items of its PlanUnits and the journeys across them that another request holds, with that request's id, and each thing the plan excludes, with its reason, unless it names only other units or requirements | Program, from the WorkGraph | `request_carry_check` | Follows the WorkGraph |
 | `carried.unit_splits` | For each of its PlanUnits that another request builds too: the requests and why one builder cannot hold it | Program: the unit and the requests, from the WorkGraph. Writer: the reason | `request_carry_check`; a weak reason: the acceptor | The acceptor, in every request of the split at once |
 | `carried.context_records` | Each card nobody was asked about that cites one of its PlanUnits (PNC-041): decision id, card version, the cited units and the place of its question, options and suggested answer | Program, from the pack | `request_carry_check` | New plan version |
-| `feature_folder`, `unit_stage_card` | The build rules of its unit: its place (PWIZ-118), which is its feature folder with the walls, or where no layout applies its files and its folders in `paths`, a folder with a slash at its end; driver and map entry (PWIZ-117), silencing switches (PWIZ-119), heavier tests (PWIZ-120), comment rule and documents (PWIZ-121) | Program, from the plan | A missing field: schema. An entry of the plan that is left out or changed, and a place, wall, document or heavier test the plan does not have: `request_carry_check`. A rule the plan forgot: the Auditor | New plan version; a switch added during the build: PWIZ-119 |
-| `document_rule_ref`, `recording_recipe_ref`, `rule_fixture_refs` and `reused_oracle_refs` in `unit_stage_card` | The document rule (PWIZ-121), the recording recipe of a unit with screen work (PWIZ-124), and the rule fixtures and the project's own tests that its `test_binding` lists (PNC-038) | Program, from the plan and from the test binding | A rule or a recipe that differs from the plan, and a fixture or test that the test binding does not list: `request_carry_check`. Whether the test binding lists the right ones: PNC-038 | New plan version; what the compile binds: PNC-038 |
+| `feature_folder`, `unit_stage_card` | The build rules of its units: their place (PWIZ-118), which is the feature folder with the walls, or where no layout applies the files and the folders in `paths`, a folder with a slash at its end, with the decision behind it in `decision_ref`; driver and map entry (PWIZ-117), the silencing switches of the plan (PWIZ-119), heavier tests (PWIZ-120), comment rule and documents (PWIZ-121). Where its units have different decisions or drivers, `decision_ref` and `driver` list each of them | Program, from the plan | A missing field: schema. An entry of the plan that is left out or changed, and a place, wall, document, silencing switch, heavier test, driver or decision the plan does not have: `request_carry_check`. A rule the plan forgot: the Auditor | New plan version; a switch approved during the build stands in its approval (PWIZ-119), never here |
+| `document_rule_ref`, `recording_recipe_ref`, `rule_fixture_refs` and `reused_oracle_refs` in `unit_stage_card` | The document rule of the project (PWIZ-121), the recording recipe of a unit with screen work, of several such units each one as a list (PWIZ-124), and the rule fixtures and the project's own tests that its `test_binding` lists (PNC-038) | Program, from the plan and from the test binding | A rule or a recipe that differs from the plan, and a fixture or test that the test binding does not list: `request_carry_check`. Whether the test binding lists the right ones: PNC-038 | New plan version; what the compile binds: PNC-038 |
 | `plan_versions` of the approved_plan_index, `plan_snapshot_ref` in `unit_stage_card` | The approved versions of the plan pack, the oldest first and the present one last (PNC-015), and the one of them the request was drafted from | Program, from the pack and the approval_cas_receipt of each version | A version the pack does not list: `request_carry_check`. A request that no longer says what the present version says: `request_carry_check`, by the text, item, decision or rule that differs | New plan version |
 
 ContractRef: ContractName:Plans/Plan_To_Node_Compilation.md#PNC-012, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-130
@@ -2970,14 +2996,16 @@ owner_doc: Plans/Plan_To_Node_Compilation.md
 canonical_text: >-
   The builder packet is the task capsule of PP-082 for one WorkNode. A program makes it from the request (PNC-042). It
   prints each carried text in full under its field, a PlanUnit from its title to its last paragraph, and the words
-  behind each id it names. A later amendment stands directly under the text it amends. A sentence that another request
-  builds is marked "not built here" where it stands, and one that is only context or binds nothing is marked so with its
-  reason. Then come the writer's answers, marked as such and as giving way to the source, the build rules of the unit
-  and the checks of PG-062 its change has to pass. A sentence whose account says taken back is printed apart, with the
-  words that replaced it. The cards nobody was asked about (PNC-041) stand last and apart from all that is to be built,
-  under the words "Context only. Nobody was asked, and nothing here is to be built." Nobody writes or edits a packet by
-  hand, and the same request always gives the same packet. InstructionLoad (PP-082) records the packet's SHA-256 and its
-  size for the attempt.
+  behind each id it names, also those of a decision, a PlanUnit or a requirement that is not built here. What a packet
+  prints is decided in one place, by request_carry_check, which asks its questions of the same list. A later amendment
+  stands directly under the text it amends. A sentence that another request builds is marked "not built here" where it
+  stands, and one that is only context or binds nothing is marked so with its reason. Then come the writer's answers
+  with their reasons, marked as such and as giving way to the source, the build rules of the unit and the checks of
+  PG-062 its change has to pass. A sentence whose account says taken back is printed apart, with the words that replaced
+  it. The cards nobody was asked about (PNC-041) stand last and apart from all that is to be built, under the words
+  "Context only. Nobody was asked, and nothing here is to be built." Nobody writes or edits a packet by hand, and the
+  same request always gives the same packet. InstructionLoad (PP-082) records the packet's SHA-256 and its size for the
+  attempt.
 
   A builder gets the packet and the project at its base commit. It reads the files of read_set first and may open any
   other file of the project; the run records what it opened. It does not get the plan, the request itself, the packets of

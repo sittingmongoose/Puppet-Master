@@ -1704,7 +1704,7 @@
       ]
     },
     "planned_build_rules": {
-      "description": "What the plan settles for the unit_stage_card and the feature_folder of every request that builds the unit (PWIZ-117 to PWIZ-121, PWIZ-124). recording_recipe_ref: the recipe of a unit with screen work, null for any other (PWIZ-124). The compile binds rule fixtures and reused tests later, so the plan names none (PNC-038).",
+      "description": "What the plan settles for the unit_stage_card and the feature_folder of every request that builds the unit (PWIZ-117 to PWIZ-121, PWIZ-124). recording_recipe_ref: the recipe of a unit with screen work, null for any other (PWIZ-124). decision_ref in the place, the driver and a comment rule that is not the default: a decision of the index that names the unit, one of its requirements or nobody (PNC-042). The compile binds rule fixtures and reused tests later, so the plan names none (PNC-038).",
       "type": "object",
       "additionalProperties": false,
       "required": [

@@ -281,8 +281,8 @@ def named_elsewhere(request: Record) -> set[str]:
 
 
 def texts_behind(names: set[str], pack: Record) -> list[Record]:
-    of_requirements = [entry["place"] for entry in pack["sentences"] if names & set(entry.get("requirement_refs", []))]
-    return [*(place for name, place in texts_with_a_name(pack) if name in names), *of_requirements]
+    listed = [entry for entry in pack["sentences"] if entry["sentence_id"] in names or not names.isdisjoint(entry.get("requirement_refs", []))]
+    return [*(entry["place"] for entry in listed), *(place for name, place in units_and_decisions(pack) if name in names)]
 
 
 def printed_places(request: Record, pack: Record, fields: tuple[str, ...] = PRINTED) -> list[Record]:
