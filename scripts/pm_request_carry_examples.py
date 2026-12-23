@@ -1213,6 +1213,7 @@ def user_source(name: str) -> PlanChange:
 
 
 STORE_IS_THERE: list[PlanChange] = [(("project_files", "src/member-store.ts"), "export function saveMember() {}")]
+FILES_WITHOUT_A_TEXT = {**EXAMPLE_PACK["project_files"], "src/session.ts": None, "docs/readme.txt": None}
 PAGE_READS_ITS_STORE: Change = (0, ("read_set",), ["src/session.ts", "src/member-store.ts"])
 
 
@@ -1769,6 +1770,16 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         {"WR-2": ["must_call_not_found: saveMember"]},
     ),
     ("function_made_anew_called_from_the_request_that_makes_it", STORE_IS_THERE, [PAGE_READS_ITS_STORE], {}),
+    ("files_nobody_calls_without_their_texts", [(("project_files",), FILES_WITHOUT_A_TEXT)], [], {}),
+    ("called_file_without_its_text", [(("project_files",), {**FILES_WITHOUT_A_TEXT, "src/rows.ts": None})], [], {"workgraph": ["pack_does_not_say: text of src/rows.ts"]}),
+    ("called_file_the_project_does_not_have", [(("project_files", "src/rows.ts"), None)], [], {"WR-2": ["file_to_read_not_found: src/rows.ts", "must_call_not_found: readRows"]}),
+    ("file_another_unit_adds_to_without_its_text", [(("project_files",), {**EXAMPLE_PACK["project_files"], "src/member-store.ts": None})], [PAGE_READS_ITS_STORE], {}),
+    (
+        "call_the_plan_does_not_have_into_a_file_without_its_text",
+        [(("project_files",), FILES_WITHOUT_A_TEXT)],
+        [(1, ("must_call", 2), {**example_requests()[1]["carried"]["must_call"][0], "name": "signedInMember", "file": "src/session.ts"})],
+        {"WR-2": ["file_to_read_left_out: src/session.ts", "answer_without_hole: signedInMember", "must_call_not_found: signedInMember"]},
+    ),
     ("own_test_in_a_file_the_plan_calls", [], own_test_in(1, "src/rows.ts", "src/import-page.ts"), {"WR-2": ["own_test_in_a_product_file: src/rows.ts"]}),
     (
         "own_test_in_the_file_of_another_unit",

@@ -722,7 +722,7 @@ def must_call_findings(name: str, request: Record, pack: Record, requests: dict[
         maker = entry["made_by_request_id"]
         planned = makers.get((entry["name"], entry["file"]))
         if maker is None:
-            known = planned is None and stands_in(pack["project_files"].get(entry["file"], ""), entry["name"])
+            known = planned is None and stands_in(pack["project_files"].get(entry["file"]) or "", entry["name"])
         else:
             known = maker in {name, *earlier} and planned in requests[maker]["source_plan_unit_ids"]
         if not known:
@@ -1029,6 +1029,11 @@ def names_not_in_the_pack(pack: Record) -> list[str]:
     return [f"name_not_in_the_pack: {name} in {owner}" for owner, names, known in named for name in names if name is not None and name not in known]
 
 
+def called_files_without_a_text(pack: Record) -> list[str]:
+    there_already = {entry["file"] for unit in pack["plan_units"] for entry in unit["must_call"] if entry["made_by_plan_unit_id"] is None}
+    return [path for path in sorted(there_already) if path in pack["project_files"] and pack["project_files"][path] is None]
+
+
 def pack_findings(pack: Record) -> list[str]:
     names = [*(entry["sentence_id"] for entry in pack["sentences"]), *(unit["plan_unit_id"] for unit in pack["plan_units"])]
     findings = [f"stated_twice: {name} in the plan" for name, times in Counter(names).items() if times > 1]
@@ -1041,6 +1046,7 @@ def pack_findings(pack: Record) -> list[str]:
         for name, title in titled_amendments(pack)
         if not any(overlaps(title, text) for text in pack["amendments"].get(name, []))
     ]
+    findings += [f"pack_does_not_say: text of {path}" for path in called_files_without_a_text(pack)]
     return findings + user_source_findings(pack)
 
 

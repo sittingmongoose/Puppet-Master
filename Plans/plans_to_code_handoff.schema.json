@@ -1731,7 +1731,7 @@
       "then": {"required": ["build_rules"]}
     },
     "approved_plan_index": {
-      "description": "What a program reads of the ApprovedPlanPack (PWIZ-010) to fill a WorkNodeRequest and to prove it complete with request_carry_check (PNC-042). user_sources: the sources that hold the user's own words, in the order they were said. questions: for each source that is an answer, the place of its question. amendments: for each sentence, PlanUnit or decision, its later texts, the oldest first. journeys: for each journey, the PlanUnits it crosses. names: the PlanUnits and requirements an entry binds; none means the whole product. Every PlanUnit, requirement and acceptance item an entry names stands in the index, except what an exclusion leaves out; an index cut down to one feature keeps only the names that stand in it and leaves out an entry that has none left.",
+      "description": "What a program reads of the ApprovedPlanPack (PWIZ-010) to fill a WorkNodeRequest and to prove it complete with request_carry_check (PNC-042). user_sources: the sources that hold the user's own words, in the order they were said. questions: for each source that is an answer, the place of its question. amendments: for each sentence, PlanUnit or decision, its later texts, the oldest first. journeys: for each journey, the PlanUnits it crosses. names: the PlanUnits and requirements an entry binds; none means the whole product. Every PlanUnit, requirement and acceptance item an entry names stands in the index, except what an exclusion leaves out; an index cut down to one feature keeps only the names that stand in it and leaves out an entry that has none left. project_files: every file of the project, with its text where a must_call entry names it as there already, and null for each of the others.",
       "type": "object",
       "additionalProperties": false,
       "required": ["sources", "user_sources", "sentences", "questions", "amendments", "journeys", "context_records", "plan_units", "acceptance_items", "decisions", "inputs", "exclusions", "has_test_layout", "project_files"],
@@ -1780,7 +1780,7 @@
           }
         },
         "has_test_layout": {"type": "boolean"},
-        "project_files": {"type": "object", "additionalProperties": {"type": "string"}}
+        "project_files": {"type": "object", "additionalProperties": {"type": ["string", "null"]}}
       }
     },
     "check_answer": {
