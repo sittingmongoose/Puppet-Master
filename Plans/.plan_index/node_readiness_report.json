@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3414,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-23T19:01:17Z",
+  "generated_at_utc": "2026-12-23T21:20:10Z",
   "gui_related_units": {
     "count": 4004,
     "units": [
@@ -48717,7 +48717,7 @@
       {
         "edition_sha256": "306187b1a420362a4d7c3f4a6c7dc42c7185fc963da784958f18b81bbc6e7aaa",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "f367a2bcd0e3ffad01303d5d0c9d8ea35c323f10564c9bc458cf3788cdee2af8"
+        "recomputed_sha256": "8a4e1746d1e9397edeb048f628b15582d5fdd816a181086be3bb53fb2c137705"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48736,9 +48736,26 @@
       },
       {
         "error": "event_authority_closure_depth_incomplete",
+        "event_type": "approval.chat_tool_requested",
+        "non_pass": [
+          "consumers_checkpoints"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
+        "event_type": "approval.chat_tool_resolved",
+        "non_pass": [
+          "consumers_checkpoints"
+        ]
+      },
+      {
+        "error": "event_authority_closure_depth_incomplete",
         "event_type": "approval.denied",
         "non_pass": [
+          "producer",
           "replay_idempotency",
+          "retention",
+          "redaction_custody",
           "consumers_checkpoints"
         ]
       },
@@ -48746,7 +48763,10 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "approval.granted",
         "non_pass": [
+          "producer",
           "replay_idempotency",
+          "retention",
+          "redaction_custody",
           "consumers_checkpoints"
         ]
       },
@@ -48754,7 +48774,10 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "approval.requested",
         "non_pass": [
+          "producer",
           "replay_idempotency",
+          "retention",
+          "redaction_custody",
           "transitions",
           "consumers_checkpoints"
         ]
@@ -48947,7 +48970,9 @@
         "non_pass": [
           "owner_doc",
           "producer",
-          "transitions"
+          "redaction_custody",
+          "transitions",
+          "consumers_checkpoints"
         ]
       },
       {
@@ -49909,6 +49934,7 @@
         "event_type": "tool.denied",
         "non_pass": [
           "replay_idempotency",
+          "redaction_custody",
           "consumers_checkpoints"
         ]
       },
@@ -49916,7 +49942,10 @@
         "error": "event_authority_closure_depth_incomplete",
         "event_type": "tool.invoked",
         "non_pass": [
+          "producer",
+          "scope_identity",
           "replay_idempotency",
+          "redaction_custody",
           "transitions",
           "consumers_checkpoints"
         ]
