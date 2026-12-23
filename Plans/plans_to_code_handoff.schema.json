@@ -1327,6 +1327,10 @@
     },
     "binding_text": {"type": "string", "pattern": "^\\S(?:[\\s\\S]*\\S)?(?![\\s\\S])"},
     "binding_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "minItems": 0, "uniqueItems": true},
+    "one_or_several_refs": {
+      "description": "One name as a text. Where the units of one request differ, the name of each of them as a list (PNC-042).",
+      "anyOf": [{"$ref": "#/$defs/binding_text"}, {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "minItems": 2, "uniqueItems": true}]
+    },
     "project_relative_path": {"type": "string", "pattern": "^(?!/|[A-Za-z]:)(?!.*(?:\\\\|//|[\\r\\n]))(?!.*(?:^|/)\\.{1,2}(?:/|$))\\S(?:.*\\S)?(?![\\s\\S])"},
     "feature_layout": {
       "oneOf": [
@@ -1342,7 +1346,7 @@
           "required": ["kind", "decision_ref", "paths"],
           "properties": {
             "kind": {"enum": ["not_applicable"]},
-            "decision_ref": {"$ref": "#/$defs/binding_text"},
+            "decision_ref": {"$ref": "#/$defs/one_or_several_refs"},
             "paths": {"type": "array", "items": {"$ref": "#/$defs/owned_place"}, "minItems": 1, "uniqueItems": true}
           }
         }
@@ -1426,8 +1430,11 @@
         "feature_ref": {"$ref": "#/$defs/binding_text"},
         "feature_map_entry_ref": {"$ref": "#/$defs/binding_text"},
         "document_rule_ref": {"$ref": "#/$defs/binding_text"},
-        "recording_recipe_ref": {"$ref": "#/$defs/binding_text"},
-        "driver": {"$ref": "#/$defs/unit_driver"},
+        "recording_recipe_ref": {"$ref": "#/$defs/one_or_several_refs"},
+        "driver": {
+          "description": "The driver of its units. Where they have different ones, each of them as a list (PNC-042).",
+          "anyOf": [{"$ref": "#/$defs/unit_driver"}, {"type": "array", "items": {"$ref": "#/$defs/unit_driver"}, "minItems": 2, "uniqueItems": true}]
+        },
         "comment_rule": {"$ref": "#/$defs/compiled_comment_rule"},
         "document_refs": {"$ref": "#/$defs/binding_refs"},
         "silencing_switch_refs": {"$ref": "#/$defs/binding_refs"},
@@ -1441,8 +1448,13 @@
       "allOf": [{"$ref": "#/$defs/project_relative_path"}, {"pattern": "^[^*?]*[^*?/](?![\\s\\S])"}]
     },
     "implementation_surface": {
-      "description": "What the work of a request touches: a file by its exact path, or a surface that is no file by its kind and its name, such as \"table: trips\" or \"page: /me\" (PNC-042).",
-      "anyOf": [{"$ref": "#/$defs/exact_file_path"}, {"type": "string", "pattern": "^[A-Za-z][^/:\\r\\n]+:[ ]*[^ \\r\\n][^\\r\\n]*(?![\\s\\S])"}]
+      "description": "What the work of a request touches: a file by its exact path alone, or a surface that is no file by its kind and its name (PNC-042).",
+      "anyOf": [{"allOf": [{"$ref": "#/$defs/exact_file_path"}, {"pattern": "^(?![^/]*:)"}]}, {"$ref": "#/$defs/named_surface"}]
+    },
+    "named_surface": {
+      "description": "A surface that is no file, such as \"table: trips\" or \"page: /me\": its kind in small letters, a colon, one blank and its name without quotation or code marks. This is its only spelling, so that two requests that share it name it alike (PNC-042).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]+(?:[ -][a-z0-9]+)*: [^\\s\"`“”\\\\]+(?: [^\\s\"`“”\\\\]+)*(?![\\s\\S])"
     },
     "text_place": {
       "type": "object",
@@ -1692,7 +1704,7 @@
       ]
     },
     "planned_build_rules": {
-      "description": "What the plan settles for the unit_stage_card and the feature_folder of every request that builds the unit (PWIZ-117 to PWIZ-121, PWIZ-124). recording_recipe_ref: the recipe of a unit with screen work, null for any other (PWIZ-124). The compile binds rule fixtures and reused tests later, so the plan names none (PNC-038).",
+      "description": "What the plan settles for the unit_stage_card and the feature_folder of every request that builds the unit (PWIZ-117 to PWIZ-121, PWIZ-124). recording_recipe_ref: the recipe of a unit with screen work, null for any other (PWIZ-124). decision_ref in the place, the driver and a comment rule that is not the default: a decision of the index that names the unit, one of its requirements or nobody (PNC-042). The compile binds rule fixtures and reused tests later, so the plan names none (PNC-038).",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -1749,7 +1761,7 @@
       "then": {"required": ["build_rules"]}
     },
     "approved_plan_index": {
-      "description": "What a program reads of the ApprovedPlanPack (PWIZ-010) to fill a WorkNodeRequest and to prove it complete with request_carry_check (PNC-042). plan_versions: the approved versions of the pack, the oldest first and this one last (PNC-015). user_sources: the sources that hold the user's own words, in the order they were said. questions: for each source that is an answer, the place of its question. amendments: for each sentence, PlanUnit or decision, its later texts, the oldest first. journeys: for each journey, the PlanUnits it crosses. names: the PlanUnits and requirements an entry binds; none means the whole product. Every PlanUnit, requirement and acceptance item an entry names stands in the index, except what an exclusion leaves out; an index cut down to one feature keeps only the names that stand in it and leaves out an entry that has none left. project_files: every file of the project, with its text where a must_call entry names it as there already, and null for each of the others.",
+      "description": "What a program reads of the ApprovedPlanPack (PWIZ-010) to fill a WorkNodeRequest and to prove it complete with request_carry_check (PNC-042). plan_versions: the approved versions of the pack, the oldest first and this one last (PNC-015). user_sources: the sources that hold the user's own words, in the order they were said. questions: for each source that is an answer, the place of its question. amendments: for each sentence, PlanUnit or decision, its later texts, the oldest first. journeys: for each journey, the PlanUnits it crosses. names: the PlanUnits and requirements an entry binds; none means the whole product. Every PlanUnit, requirement, acceptance item and decision an entry names stands in the index, except what an exclusion leaves out; an index cut down to one feature keeps only the names that stand in it and leaves out an entry that has none left and a source of the user that has no sentence left. project_files: every file of the project, with its text where a must_call entry names it as there already, and null for each of the others.",
       "type": "object",
       "additionalProperties": false,
       "required": ["plan_versions", "sources", "user_sources", "sentences", "questions", "amendments", "journeys", "context_records", "plan_units", "acceptance_items", "decisions", "inputs", "exclusions", "has_test_layout", "project_files"],

@@ -5,6 +5,7 @@ import argparse
 import functools
 import hashlib
 import json
+import posixpath
 import re
 from collections import Counter
 from collections.abc import Callable, Iterable
@@ -28,8 +29,20 @@ STARTS_AFTER = ("hard", "blocks_start")
 ENDS_AFTER = ("ordering_only", "blocks_completion")
 
 QUOTED = ("passages", "decisions")
-BESIDE_THE_PASSAGES = ("terms", "decisions", "not_built_here")
-PRINTED = ("passages", *BESIDE_THE_PASSAGES)
+DUTIES = ("passages", "terms", "decisions", "not_built_here")
+PRINTED = (*DUTIES, "context_records")
+WORDS_OF_AN_ENTRY = {
+    "not_built_here": ("because",),
+    "unit_splits": ("because",),
+    "input_meanings": ("way_in", "input", *MEANINGS),
+    "must_call": ("name", "file", "handles"),
+    "agreements": ("value",),
+    "new_files": ("folder",),
+    "own_tests": ("path",),
+    "done_when": ("expected_result",),
+}
+REASONS_OF_AN_ACCOUNT = ("context_because", "binds_nothing_because")
+WORDS_OF_THE_FORM = ("kind", "mode")
 
 NAMED_BY = ("plan_unit_id", "sentence_id", "decision_ref", "what_ref", "passage_id", "name")
 ASK_FOR_CONTENT = ("minLength", "minItems", "pattern")
@@ -37,12 +50,20 @@ ASK_FOR_CONTENT = ("minLength", "minItems", "pattern")
 NOT_IN_FORCE = "\0"
 
 BLANK_LINES = re.compile(r"\n(?:[ \t]*\n)+")
+LIST_MARK = r"(?:[-*+][ \t]|•|\d+[.)]|[a-z]\)|\|)"
+SET_OFF = rf"(?:{LIST_MARK}|>|```)"
+BLOCK_OF_CODE = r"```[^`\n]*\n.*?```"
+BLOCK = re.compile(
+    rf"(?P<apart>(?:[ \t]*\n)*)(?P<words>(?P<indented>[ \t]*)(?P<set_off>{BLOCK_OF_CODE}|{SET_OFF})?"
+    rf"[^\n]*(?:\n(?![ \t]*(?:{SET_OFF}|\n))[^\n]*)*)(?:\n|\Z)",
+    re.DOTALL,
+)
+BEHIND_A_COLON = " \t*_\"'”)"
 QUOTED_NAME = re.compile(r"`([^`\n]+)`|\"([^\"\n]+)\"|“([^”\n]+)”")
-ENTRY_BREAK = re.compile(r"\n(?=[ \t]*(?:[-*|]|\d+\.))")
+ENTRY_BREAK = re.compile(rf"\n(?:[ \t]*\n)*(?=[ \t]*{LIST_MARK})")
 TITLE_OF_AN_AMENDMENT = re.compile(r"^#*[ \t]*Amendment to (.+)\n[ \t]*\n", re.MULTILINE)
-KIND_OF_A_SURFACE = re.compile(r"[A-Za-z][^/:]+:")
-LIST_MARK = re.compile(r"(?:^|\n)[ \t]*(?:[-*|#]+|\d+\.)[ \t]*\Z")
-SENTENCE_BREAK = re.compile(r"(?<=[.!?])[\"'”)]*[ \t\n]+(?=[^a-z\s])|\n(?=[ \t]*(?:[-*|#]|\d+\.))")
+MARK_BEFORE_THE_WORDS = re.compile(rf"(?:^|\n)[ \t]*{LIST_MARK}[ \t]*\Z")
+SENTENCE_BREAK = re.compile(rf"(?<=[.!?])[\"'”)]*[ \t\n]+(?=[^a-z\s])|\n(?=[ \t]*(?:{LIST_MARK}|#))")
 
 SETTLED_BY_THE_PLAN = ("defines", "binds_nothing_because", "taken_back_by")
 ACCOUNTS = ("built_here", "built_by_request_ids", *SETTLED_BY_THE_PLAN, "context_because")
@@ -65,7 +86,7 @@ STATED_ONCE = (
     ("unit_splits", ("plan_unit_id",)),
 )
 
-ONLY_AS_PLANNED = ("paths", "wall_refs", "document_refs", "heavier_testing_refs", "recording_recipe_ref")
+ONLY_AS_PLANNED = ("paths", "decision_ref", "wall_refs", "document_refs", "silencing_switch_refs", "heavier_testing_refs", "recording_recipe_ref")
 ONLY_AS_BOUND = {"rule_fixture_refs": "generated_test_ids", "reused_oracle_refs": "reused_test_ids"}
 
 
@@ -110,11 +131,28 @@ def text_at(place: Record, sources: dict[str, str]) -> str:
     return sources.get(place["source_ref"], "")[place["start_offset"] : place["end_offset"]]
 
 
+@functools.lru_cache(maxsize=64)
+def paragraphs_of(text: str) -> tuple[tuple[int, int], ...]:
+    paragraphs: list[tuple[int, int]] = []
+    introduction = None
+    for block in BLOCK.finditer(text.rstrip()):
+        depth = len(block["indented"]), block["set_off"] is not None
+        if introduction is not None and depth <= introduction:
+            introduction = None
+        if introduction is None and (block["apart"] or not paragraphs):
+            paragraphs.append(block.span("words"))
+        else:
+            paragraphs[-1] = paragraphs[-1][0], block.end("words")
+        if introduction is None and block["words"].rstrip(BEHIND_A_COLON).endswith(":"):
+            introduction = depth
+    return tuple(paragraphs)
+
+
 def whole_paragraphs(place: Record, sources: dict[str, str]) -> Record:
     text = sources.get(place["source_ref"], "")
-    earlier = [found.end() for found in BLANK_LINES.finditer(text, 0, place["start_offset"])]
-    later = BLANK_LINES.search(text, place["end_offset"])
-    return {**place, "start_offset": max(earlier, default=0), "end_offset": later.start() if later else len(text.rstrip())}
+    starts = [start for start, _ in paragraphs_of(text) if start <= place["start_offset"]]
+    ends = [end for _, end in paragraphs_of(text) if end >= place["end_offset"]]
+    return {**place, "start_offset": max(starts, default=0), "end_offset": min(ends, default=len(text.rstrip()))}
 
 
 def parts_of(place: Record, sources: dict[str, str], breaks: re.Pattern[str]) -> list[Record]:
@@ -145,10 +183,14 @@ def numbered_sentences(prefix: str, place: Record, sources: dict[str, str]) -> l
     return [{"sentence_id": f"{prefix}.{number}", "place": part} for number, part in enumerate(parts, start=1)]
 
 
-def stands_in(text: str, name: str) -> bool:
+def as_a_word(name: str) -> str:
     before = r"(?<![\w$])" if re.match(r"[\w$]", name) else ""
     after = r"(?![\w$])" if re.search(r"[\w$]\Z", name) else ""
-    return re.search(before + re.escape(name) + after, text) is not None
+    return before + re.escape(name) + after
+
+
+def stands_in(text: str, name: str) -> bool:
+    return re.search(as_a_word(name), text) is not None
 
 
 def covers(outer: Record, inner: Record) -> bool:
@@ -180,6 +222,25 @@ def on_one_line(text: str) -> str:
     return " ".join(text.split())
 
 
+def each(value: Any) -> list[Any]:
+    return value if isinstance(value, list) else [] if value is None else [value]
+
+
+def words_in(value: Any) -> list[str]:
+    if isinstance(value, dict):
+        return [text for key, part in value.items() if key not in WORDS_OF_THE_FORM for text in words_in(part)]
+    return [value] if isinstance(value, str) else [text for part in value for text in words_in(part)] if isinstance(value, list) else []
+
+
+def must_be_explained(term: str, packet: str) -> bool:
+    return on_one_line(term).casefold() in packet
+
+
+def may_be_explained(term: str, packet: str) -> bool:
+    words = re.findall(r"\w+", term.casefold())
+    return all((word[:-1] if len(word) > 3 else word) in packet for word in words)
+
+
 def texts_in_force(pack: Record) -> list[str]:
     texts = dict(pack["sources"])
     void = [record["place"] for record in pack["context_records"]]
@@ -196,11 +257,23 @@ def stands_in_the_plan(words: str, pack: Record) -> bool:
     return name in called or any(stands_in(on_one_line(text), name) for text in texts_in_force(pack))
 
 
+def said_beside_the_sources(pack: Record) -> str:
+    reasons = [entry["binds_nothing_because"] for entry in pack["sentences"] if "binds_nothing_because" in entry]
+    reasons += [entry["because"] for entry in pack["exclusions"]]
+    files = [*pack["project_files"], *filter(None, pack["project_files"].values()), *planned_places(pack)]
+    return on_one_line(NOT_IN_FORCE.join([*pack["acceptance_items"].values(), *reasons, *words_in(pack["inputs"]), *files]))
+
+
+def said_by_the_plan(names: list[str], pack: Record) -> set[str]:
+    beside = said_beside_the_sources(pack) if names else ""
+    return {name for name in names if stands_in_the_plan(name, pack) or stands_in(beside, on_one_line(name))}
+
+
 def only_in_a_card(names: list[str], pack: Record) -> list[str]:
     cards = on_one_line(NOT_IN_FORCE.join(text_at(record["place"], pack["sources"]) for record in pack["context_records"]))
     found = [name for name in names if stands_in(cards, on_one_line(name))]
-    items = [on_one_line(item) for item in pack["acceptance_items"].values()] if found else []
-    return [name for name in found if not stands_in_the_plan(name, pack) and not any(stands_in(item, on_one_line(name)) for item in items)]
+    known = said_by_the_plan(found, pack)
+    return [name for name in found if name not in known]
 
 
 def requirements_of(request: Record, pack: Record) -> set[str]:
@@ -220,10 +293,14 @@ def named_elsewhere(request: Record) -> set[str]:
     return {entry["what_ref"] for entry in request["carried"]["not_built_here"]}
 
 
+def texts_behind(names: set[str], pack: Record) -> list[Record]:
+    listed = [entry for entry in pack["sentences"] if entry["sentence_id"] in names or not names.isdisjoint(entry.get("requirement_refs", []))]
+    return [*(entry["place"] for entry in listed), *(place for name, place in units_and_decisions(pack) if name in names)]
+
+
 def printed_places(request: Record, pack: Record, fields: tuple[str, ...] = PRINTED) -> list[Record]:
-    elsewhere = named_elsewhere(request) if "not_built_here" in fields else set()
-    places = [entry["place"] for field in fields if field != "not_built_here" for entry in request["carried"][field]]
-    return places + [sentence["place"] for sentence in pack["sentences"] if sentence["sentence_id"] in elsewhere]
+    listed = [entry["place"] for field in fields if field != "not_built_here" for entry in request["carried"][field]]
+    return listed + (texts_behind(named_elsewhere(request), pack) if "not_built_here" in fields else [])
 
 
 def accounts_in(request: Record) -> list[Record]:
@@ -337,25 +414,33 @@ def shares(one: Record, other: Record) -> bool:
     )
 
 
+def reasons_of_the_writer(request: Record) -> list[str]:
+    entries = [entry for field in WORDS_OF_AN_ENTRY for entry in request["carried"][field]]
+    return [entry["filled"]["why"] for entry in entries if "filled" in entry and by_writer(entry)]
+
+
 def words_beside_the_texts(request: Record, pack: Record) -> list[str]:
     carried = request["carried"]
-    items = [*request["source_acceptance_unit_ids"], *(entry["what_ref"] for entry in carried["not_built_here"])]
+    kept = [entry["keeps_acceptance_item_ref"] for entry in carried["agreements"] if "keeps_acceptance_item_ref" in entry]
+    items = [*request["source_acceptance_unit_ids"], *(entry["what_ref"] for entry in carried["not_built_here"]), *kept]
     return [
         *(pack["acceptance_items"].get(ref, "") for ref in items),
-        *(entry["because"] for field in ("not_built_here", "unit_splits") for entry in carried[field]),
-        *(account[reason] for account in accounts_in(request) for reason in ("context_because", "binds_nothing_because") if reason in account),
-        *(entry[name] for entry in carried["input_meanings"] for name in ("way_in", "input", *MEANINGS)),
-        *(entry[name] for entry in carried["must_call"] for name in ("name", "file", "handles")),
-        *(entry["value"] for entry in carried["agreements"]),
-        *(entry["expected_result"] for entry in carried["done_when"]),
+        *(account[reason] for account in accounts_in(request) for reason in REASONS_OF_AN_ACCOUNT if reason in account),
+        *(entry[name] for field, names in WORDS_OF_AN_ENTRY.items() for entry in carried[field] for name in names),
         *request["write_set_candidates"],
         *request["read_set"],
+        *words_in([request["unit_stage_card"], request["feature_folder"]]),
     ]
+
+
+def text_of_the_duties(request: Record, pack: Record) -> str:
+    texts = [text_at(place, pack["sources"]) for place in printed_places(request, pack, DUTIES)]
+    return "\n".join([*texts, *words_beside_the_texts(request, pack)])
 
 
 def packet_text(request: Record, pack: Record) -> str:
     texts = [text_at(place, pack["sources"]) for place in printed_places(request, pack)]
-    return "\n".join([*texts, *words_beside_the_texts(request, pack)])
+    return "\n".join([*texts, *words_beside_the_texts(request, pack), *reasons_of_the_writer(request)])
 
 
 def label(value: str | Record) -> str:
@@ -391,14 +476,8 @@ def with_amendments(wanted: list[tuple[str, Record]], pack: Record) -> list[tupl
 
 
 def sentences_in(request: Record, pack: Record) -> list[Record]:
-    quoted, explained, elsewhere = printed_places(request, pack, QUOTED), printed_places(request, pack, ("terms",)), named_elsewhere(request)
-    return [
-        entry
-        for entry in sentences_near(printed_places(request, pack), pack)
-        if entry["sentence_id"] in elsewhere
-        or any(covers(place, entry["place"]) for place in quoted)
-        or ("defines" in entry and any(overlaps(place, entry["place"]) for place in explained))
-    ]
+    printed = printed_places(request, pack)
+    return [entry for entry in sentences_near(printed, pack) if any(overlaps(place, entry["place"]) for place in printed)]
 
 
 def units_and_decisions(pack: Record) -> list[tuple[str, Record]]:
@@ -411,14 +490,12 @@ def texts_with_a_name(pack: Record) -> list[tuple[str, Record]]:
 
 
 def later_texts(request: Record, pack: Record) -> list[tuple[str, Record]]:
-    printed, standing = printed_places(request, pack), sentences_in(request, pack)
-    told = [*printed_places(request, pack, QUOTED), *(entry["place"] for entry in standing)]
-    found = [(f"what replaced {entry['sentence_id']}", entry["taken_back_by"]) for entry in standing if "taken_back_by" in entry]
-    sentences = [(entry["sentence_id"], entry["place"], told) for entry in pack["sentences"]]
-    for name, first, read in [*sentences, *((name, place, printed) for name, place in units_and_decisions(pack))]:
+    printed = printed_places(request, pack)
+    found = [(f"what replaced {entry['sentence_id']}", entry["taken_back_by"]) for entry in sentences_in(request, pack) if "taken_back_by" in entry]
+    for name, first in texts_with_a_name(pack):
         if name in pack["amendments"]:
             texts = [first, *pack["amendments"][name]]
-            oldest = next((index for index, text in enumerate(texts) if any(overlaps(text, place) for place in read)), len(texts))
+            oldest = next((index for index, text in enumerate(texts) if any(overlaps(text, place) for place in printed)), len(texts))
             found += [(f"amendment of {name}", text) for text in texts[oldest + 1 :]]
     return found
 
@@ -448,13 +525,13 @@ def needed_texts(request: Record, pack: Record) -> tuple[list[Record], list[Reco
     own = [unit["section"] for unit in [*units_of(request, pack), *binding_units(request, pack)]]
     own += [entry["place"] for entry in pack["decisions"] if binds(entry, request, pack)]
     own += [whole_paragraphs(entry["place"], sources) for entry in pack["sentences"] if built & set(entry.get("requirement_refs", []))]
-    beside = printed_places(request, pack, ("not_built_here",))
-    words = [*words_beside_the_texts(request, pack), *(text_at(record["place"], sources) for record in carried["context_records"])]
+    beside = printed_places(request, pack, ("not_built_here", "context_records"))
+    words = [*words_beside_the_texts(request, pack), *reasons_of_the_writer(request)]
     terms: list[Record] = []
     while True:
         needed = with_what_belongs_to_them(own, beside, pack)
         said = "\n".join([*words, *(text_at(place, sources) for place in [*needed, *beside])]).casefold()
-        used = [entry for entry in carried["terms"] if entry not in terms and entry["term"].casefold() in said]
+        used = [entry for entry in carried["terms"] if entry not in terms and may_be_explained(entry["term"], said)]
         if not used:
             return needed, terms
         terms += used
@@ -592,11 +669,9 @@ def built_by(request: Record, pack: Record) -> set[str]:
 
 
 def is_carried(planned: Any, given: Any) -> bool:
-    if isinstance(planned, list):
-        return set(planned) <= set(given)
     if isinstance(planned, dict):
         return planned.keys() == given.keys() and all(is_carried(value, given[key]) for key, value in planned.items())
-    return planned is None or planned == given
+    return all(one in each(given) for one in each(planned))
 
 
 def driver_is_carried(planned: Record, given: Record, requests: dict[str, Record]) -> bool:
@@ -609,22 +684,33 @@ def driver_is_carried(planned: Record, given: Record, requests: dict[str, Record
 
 def refs_of(rules: Record) -> dict[str, list[str]]:
     given = {**rules, **rules["feature_folder"]}
-    named = {field: given.get(field) or [] for field in ONLY_AS_PLANNED}
-    return {field: [refs] if isinstance(refs, str) else refs for field, refs in named.items()}
+    return {field: each(given.get(field)) for field in ONLY_AS_PLANNED}
+
+
+def owners_in_the_plan(request: Record, pack: Record) -> list[str]:
+    units = [*units_of(request, pack), *binding_units(request, pack)]
+    return [name for unit in units for name in (unit["plan_unit_id"], unit["section"]["source_ref"])]
 
 
 def build_rule_findings(request: Record, pack: Record, requests: dict[str, Record]) -> list[str]:
     given = {**request["unit_stage_card"], "feature_folder": request["feature_folder"]}
+    planned = {unit["plan_unit_id"]: unit["build_rules"] for unit in units_of(request, pack) if "build_rules" in unit}
     findings = [
-        f"build_rule_not_carried: {field} of {unit['plan_unit_id']}"
-        for unit in units_of(request, pack)
-        for field, planned in unit.get("build_rules", {}).items()
-        if not (driver_is_carried(planned, given[field], requests) if field == "driver" else is_carried(planned, given.get(field)))
+        f"build_rule_not_carried: {field} of {name}"
+        for name, rules in planned.items()
+        for field, rule in rules.items()
+        if not (any(driver_is_carried(rule, one, requests) for one in each(given[field])) if field == "driver" else is_carried(rule, given.get(field)))
     ]
-    planned_refs = [refs_of(unit["build_rules"]) for unit in units_of(request, pack) if "build_rules" in unit]
-    for field, refs in refs_of(given).items():
-        known = {ref for planned in planned_refs for ref in planned[field]}
+    planned_refs = [*map(refs_of, planned.values()), {"owner_refs": owners_in_the_plan(request, pack)}]
+    for field, refs in {**refs_of(given), "owner_refs": request["authority"]["owner_refs"]}.items():
+        known = {ref for named in planned_refs for ref in named.get(field, [])}
         findings += [f"build_rule_the_plan_does_not_give: {ref} in {field}" for ref in refs if ref not in known]
+    if isinstance(given["driver"], list):
+        findings += [
+            f"build_rule_the_plan_does_not_give: {driver.get('command') or driver['decision_ref']} in driver"
+            for driver in given["driver"]
+            if not any(driver_is_carried(rules["driver"], driver, requests) for rules in planned.values())
+        ]
     return findings + [
         f"test_nobody_bound: {ref} in {field}"
         for field, bound in ONLY_AS_BOUND.items()
@@ -633,10 +719,16 @@ def build_rule_findings(request: Record, pack: Record, requests: dict[str, Recor
     ]
 
 
+def is_a_place_of_files(name: str, pack: Record, folders: set[str]) -> bool:
+    path = posixpath.normpath(name) + ("/" if name.endswith("/") else "")
+    return path in pack["project_files"] or path in planned_places(pack) or bool(folders_of([path]) & folders)
+
+
 def file_findings(request: Record, pack: Record, folders: set[str]) -> list[str]:
     places, own_tests = owned_places(request, pack), own_test_paths(request)
-    worked_on = [surface for surface in request["implementation_surfaces"] if not KIND_OF_A_SURFACE.match(surface)]
-    findings = []
+    of_a_kind = [surface for surface in request["implementation_surfaces"] if form_of("named_surface").is_valid(surface)]
+    worked_on = [surface for surface in request["implementation_surfaces"] if surface not in of_a_kind]
+    findings = [f"file_behind_a_kind: {surface}" for surface in of_a_kind if is_a_place_of_files(surface.partition(": ")[2], pack, folders)]
     for path in dict.fromkeys([*request["write_set_candidates"], *worked_on]):
         if path in folders:
             findings.append(f"folder_instead_of_file: {path}")
@@ -730,11 +822,11 @@ def item_findings(request: Record, pack: Record, requests: dict[str, Record]) ->
 def term_findings(request: Record, pack: Record, used: list[Record]) -> list[str]:
     terms = request["carried"]["terms"]
     printed = printed_places(request, pack)
-    packet = packet_text(request, pack).casefold()
+    packet = on_one_line(packet_text(request, pack)).casefold()
     explained = {entry["term"] for entry in terms}
     defined: dict[str, list[Record]] = {}
     for sentence in pack["sentences"]:
-        if "defines" in sentence and (sentence["defines"] in explained or sentence["defines"].casefold() in packet):
+        if "defines" in sentence and (sentence["defines"] in explained or must_be_explained(sentence["defines"], packet)):
             defined.setdefault(sentence["defines"], []).append(whole_definition(sentence["place"], pack["sources"]))
     findings = [f"term_of_another_request: {entry['term']}" for entry in terms if entry not in used]
     for entry in terms:
@@ -775,7 +867,7 @@ def must_call_findings(name: str, request: Record, pack: Record, requests: dict[
 
 
 def made_for_others_findings(request: Record, pack: Record, requests: dict[str, Record]) -> list[str]:
-    packet = packet_text(request, pack)
+    packet = text_of_the_duties(request, pack)
     asked = [
         (entry, other_id)
         for other_id, other in requests.items()
@@ -820,7 +912,7 @@ def shown_by_a_check(agreement: Record, looked_for: set[str]) -> bool:
 def names_for_a_check(agreement: Record, request: Record, pack: Record) -> bool:
     carried = request["carried"]
     others = [entry for entry in carried["agreements"] if entry is not agreement]
-    packet = packet_text({**request, "carried": {**carried, "agreements": others}}, pack)
+    packet = text_of_the_duties({**request, "carried": {**carried, "agreements": others}}, pack)
     looked_for = {text for entry in carried["check_looks_for"] for text in entry["looks_for"]}
     return any(stands_in(agreement["value"], text) and not stands_in(packet, text) for text in looked_for)
 
@@ -841,20 +933,24 @@ def agreement_findings(own_name: str, request: Record, pack: Record, requests: d
     shown = {entry["shows_agreement_id"] for entry in for_agreements}
     looked_for = {text for entry in carried["check_looks_for"] for text in entry["looks_for"]}
     for agreement in carried["agreements"]:
-        name = agreement["agreement_id"]
-        partners = sorted({agreement["owner_request_id"], *agreement["used_by_request_ids"]} - {own_id})
+        name, shared_by = agreement["agreement_id"], {agreement["owner_request_id"], *agreement["used_by_request_ids"]}
+        partners = sorted(shared_by - {own_id})
         findings += [
             f"agreement_differs: {name} with {partner}"
             for partner in partners
             if partner not in requests or agreement not in requests[partner]["carried"]["agreements"]
         ]
-        shared = any(shares(request, requests[partner]) for partner in partners if partner in requests)
+        others = [requests[partner] for partner in partners if partner in requests]
+        shared = any(shares(request, other) for other in others)
+        kept = agreement.get("keeps_acceptance_item_ref")
+        if own_id not in shared_by:
+            findings.append(f"agreement_of_others: {name}")
+        if kept is not None and not any(kept in side["source_acceptance_unit_ids"] for side in [request, *others]):
+            findings.append(f"kept_item_not_held: {kept} in {name}")
         if by_writer(agreement) and not shared and not names_for_a_check(agreement, request, pack):
             findings.append(f"answer_without_hole: {name}")
         if not by_writer(agreement) and not stands_in_the_plan(agreement["value"], pack):
             findings.append(f"answer_not_marked: {name}")
-        if by_writer(agreement) and only_in_a_card([agreement["value"]], pack):
-            findings.append(f"agreed_only_in_a_card: {name}")
         made_for_others = partners and agreement["owner_request_id"] == own_id
         if made_for_others and name not in shown and not shown_by_a_check(agreement, looked_for):
             findings.append(f"hole_made_for_others_unshown: {name}")
@@ -874,25 +970,37 @@ def agreement_findings(own_name: str, request: Record, pack: Record, requests: d
     return findings
 
 
+def looked_for_in(request: Record) -> list[str]:
+    return [text for entry in request["carried"]["check_looks_for"] for text in entry["looks_for"]]
+
+
+def names_from_a_card(request: Record, pack: Record) -> list[str]:
+    said = on_one_line(NOT_IN_FORCE.join([*words_beside_the_texts(request, pack), *reasons_of_the_writer(request)]))
+    in_a_card = quoted_names([text_at(record["place"], pack["sources"]) for record in pack["context_records"]])
+    spelled = {name: re.findall(as_a_word(on_one_line(name)), said, re.IGNORECASE) for name in in_a_card}
+    known = said_by_the_plan([way for ways in spelled.values() for way in ways], pack)
+    repeated = {name for name, ways in spelled.items() if not known.issuperset(ways)}
+    agreed = [entry["value"] for entry in request["carried"]["agreements"]]
+    return only_in_a_card([*dict.fromkeys([*looked_for_in(request), *agreed, *sorted(repeated | quoted_names(words_in(request)))])], pack)
+
+
 def check_findings(request: Record, pack: Record, checks_written: bool) -> list[str]:
-    packet = packet_text(request, pack)
-    texts = [text for entry in request["carried"]["check_looks_for"] for text in entry["looks_for"]]
-    in_done_conditions = quoted_names([entry["expected_result"] for entry in request["carried"]["done_when"]]) - set(texts)
-    of_a_card = only_in_a_card([*texts, *sorted(in_done_conditions)], pack)
+    packet = text_of_the_duties(request, pack)
+    texts = looked_for_in(request)
+    of_a_card = names_from_a_card(request, pack)
     held = request["source_acceptance_unit_ids"] if checks_written else []
     listed = {entry["acceptance_item_ref"] for entry in request["carried"]["check_looks_for"]}
     findings = [f"check_looks_for_missing: {ref}" for ref in held if ref not in listed]
     findings += [f"check_of_an_item_not_held: {ref}" for ref in sorted(listed - set(request["source_acceptance_unit_ids"]))]
-    findings += [f"looked_for_only_in_a_card: {text}" for text in of_a_card]
+    findings += [f"name_only_in_a_card: {text}" for text in of_a_card]
     findings += [f"hole_looked_for_not_in_packet: {text}" for text in texts if text not in of_a_card and not stands_in(packet, text)]
-    context = [text_at(record["place"], pack["sources"]) for record in request["carried"]["context_records"]]
-    too_long = len(packet) + sum(map(len, context)) > LONGEST_PACKET
+    too_long = len(packet_text(request, pack)) > LONGEST_PACKET
     return findings + ([f"packet_too_long: more than {LONGEST_PACKET} characters"] if too_long else [])
 
 
 def context_record_findings(request: Record, pack: Record) -> list[str]:
     given = request["carried"]["context_records"]
-    duties = printed_places(request, pack)
+    duties = printed_places(request, pack, DUTIES)
     wanted = [record for record in pack["context_records"] if set(record["cited_plan_unit_ids"]) & set(request["source_plan_unit_ids"])]
     findings = [f"context_record_left_out: {record['decision_id']}" for record in wanted if record not in given]
     findings += [f"context_record_of_another_request: {record['decision_id']}" for record in given if record not in wanted]
@@ -931,7 +1039,7 @@ def unlisted_text(place: Record, pack: Record) -> list[str]:
     at = place["start_offset"]
     rest = []
     for start, end in listed:
-        rest.append(LIST_MARK.sub("", text[at:start]))
+        rest.append(MARK_BEFORE_THE_WORDS.sub("", text[at:start]))
         at = max(at, end)
     rest.append(text[at : place["end_offset"]])
     return [part.strip() for part in rest if re.search(r"\w", part)]
@@ -952,11 +1060,11 @@ def standing_rule_findings(pack: Record, requests: dict[str, Record]) -> list[st
     setup = {name for name, units in builds.items() if units & demanded[SETUP_RULE]}
     findings += [f"starts_before_the_setup_unit: {name}" for name in requests if name not in setup and not setup <= waits_for(name, requests)]
     for name, request in requests.items():
-        driver = request["unit_stage_card"]["driver"]
-        if (driver["kind"] == "driver_unit") != bool(builds[name] & demanded[DRIVER_RULE]):
+        drivers = each(request["unit_stage_card"]["driver"])
+        if any(driver["kind"] == "driver_unit" for driver in drivers) != bool(builds[name] & demanded[DRIVER_RULE]):
             findings.append(f"driver_unit_and_its_rule_differ: {name}")
-        maker = driver.get("driver_request_ref")
-        if maker and (maker not in waits_for(name, requests) or not builds[maker] & demanded[DRIVER_RULE]):
+        makers = [driver["driver_request_ref"] for driver in drivers if "driver_request_ref" in driver]
+        if any(maker not in waits_for(name, requests) or not builds[maker] & demanded[DRIVER_RULE] for maker in makers):
             findings.append(f"starts_before_the_driver_unit: {name}")
     return findings
 
@@ -994,14 +1102,21 @@ def rightly_replaced(sentence: Record, pack: Record) -> bool:
 
 def titled_amendments(pack: Record) -> list[tuple[str, Record]]:
     names = [name for name, _ in units_and_decisions(pack)]
-    of_the_plan = [(source, text) for source, text in pack["sources"].items() if source not in pack["user_sources"]]
-    titles = [(source, found) for source, text in of_the_plan for found in TITLE_OF_AN_AMENDMENT.finditer(text)]
+    titles = [(source, found) for source, text in pack["sources"].items() for found in TITLE_OF_AN_AMENDMENT.finditer(text)]
     return [
         (name, {"source_ref": source, "start_offset": found.start(), "end_offset": found.end()})
         for source, found in titles
         for name in names
         if stands_in(found[1], name)
     ]
+
+
+def words_of_the_user_nobody_listed(pack: Record) -> list[str]:
+    titled = {title["source_ref"] for _, title in titled_amendments(pack)}
+    heard = {entry["place"]["source_ref"] for entry in pack["sentences"]}
+    messages = [name for name in pack["user_sources"] if name in titled or name not in heard]
+    whole = [{"source_ref": name, "start_offset": 0, "end_offset": len(pack["sources"].get(name, ""))} for name in messages]
+    return [f"sentence_not_listed: {place['source_ref']}: {rest[:60]}" for place in whole for rest in unlisted_text(place, pack)]
 
 
 def user_source_findings(pack: Record) -> list[str]:
@@ -1011,6 +1126,7 @@ def user_source_findings(pack: Record) -> list[str]:
     said = {*pack["questions"], *(entry["place"]["source_ref"] for entry in pack["sentences"] if "requirement_refs" in entry)}
     findings = [f"user_source_unknown: {name}" for name in named if name not in pack["sources"]]
     findings += [f"plan_text_named_as_the_users: {name}" for name in named if name in of_the_plan]
+    findings += words_of_the_user_nobody_listed(pack)
     return findings + [f"user_source_left_out: {name}" for name in sorted(said - set(named))]
 
 
@@ -1040,12 +1156,44 @@ def places_of_the_pack(pack: Record) -> list[Record]:
     return places + [text for texts in pack["amendments"].values() for text in texts]
 
 
+def decisions_behind(rules: Record) -> list[str]:
+    changed = [rules["feature_folder"], rules["driver"], *([] if rules["comment_rule"]["mode"] == "default" else [rules["comment_rule"]])]
+    return [ref for rule in changed for ref in each(rule.get("decision_ref"))]
+
+
+def decisions_for_other_units(pack: Record) -> list[str]:
+    names = {entry["decision_ref"]: set(entry["names"]) for entry in pack["decisions"]}
+    return [
+        f"decision_for_other_units: {ref} behind a build rule of {unit['plan_unit_id']}"
+        for unit in pack["plan_units"]
+        for ref in (decisions_behind(unit["build_rules"]) if "build_rules" in unit else [])
+        if names.get(ref) and not names[ref] & {unit["plan_unit_id"], *unit["requirement_refs"]}
+    ]
+
+
+def build_rules_that_differ(pack: Record) -> list[str]:
+    first: dict[tuple[str, str, str], Any] = {}
+    findings = []
+    for unit in (unit for unit in pack["plan_units"] if "build_rules" in unit):
+        rules, folder = unit["build_rules"], unit["build_rules"]["feature_folder"]
+        in_common = {
+            ("project", "", "document_rule_ref"): rules["document_rule_ref"],
+            ("project", "", "comment_rule"): rules["comment_rule"],
+            ("feature", rules["feature_ref"], "feature_map_entry_ref"): rules["feature_map_entry_ref"],
+            ("feature", rules["feature_ref"], "feature_folder"): (folder["kind"], folder.get("path")),
+        }
+        findings += [f"build_rule_differs_in_one_{of[0]}: {of[2]} of {unit['plan_unit_id']}" for of, rule in in_common.items() if first.setdefault(of, rule) != rule]
+    return findings
+
+
 def names_not_in_the_pack(pack: Record) -> list[str]:
     planned = pack["plan_units"]
     units = {unit["plan_unit_id"] for unit in planned}
     requirements = {ref for unit in planned for ref in unit["requirement_refs"]}
     items = set(pack["acceptance_items"])
-    drivers = {unit["plan_unit_id"]: unit["build_rules"]["driver"] for unit in planned if "build_rules" in unit}
+    decisions = {entry["decision_ref"] for entry in pack["decisions"]}
+    rules = {unit["plan_unit_id"]: unit["build_rules"] for unit in planned if "build_rules" in unit}
+    drivers = {name: given["driver"] for name, given in rules.items()}
     named: list[tuple[str, list[str | None], set[str]]] = [
         *((f"decisions/{entry['decision_ref']}", entry["names"], units | requirements) for entry in pack["decisions"]),
         *((f"exclusions/{entry['what_ref']}", entry["names"], units | requirements) for entry in pack["exclusions"]),
@@ -1058,6 +1206,7 @@ def names_not_in_the_pack(pack: Record) -> list[str]:
         *((f"plan_units/{unit['plan_unit_id']}", [entry["made_by_plan_unit_id"] for entry in unit["must_call"]], units) for unit in planned),
         *((f"plan_units/{name}", [driver.get("driver_plan_unit_id")], units) for name, driver in drivers.items()),
         *((f"plan_units/{name}", driver.get("proof_item_refs", []), items) for name, driver in drivers.items()),
+        *((f"plan_units/{name}", decisions_behind(given), decisions) for name, given in rules.items()),
         *((f"journeys/{ref}", [ref], items) for ref in pack["journeys"]),
     ]
     return [f"name_not_in_the_pack: {name} in {owner}" for owner, names, known in named for name in names if name is not None and name not in known]
@@ -1073,12 +1222,12 @@ def pack_findings(pack: Record) -> list[str]:
     findings = [f"stated_twice: {name} in the plan" for name, times in Counter(names).items() if times > 1]
     changed = [place["source_ref"] for place in places_of_the_pack(pack) if sha256_text(text_at(place, pack["sources"])) != place["text_sha256"]]
     findings += [f"changed_text: {name}" for name in dict.fromkeys(changed)]
-    findings += names_not_in_the_pack(pack)
+    findings += [*names_not_in_the_pack(pack), *decisions_for_other_units(pack), *build_rules_that_differ(pack)]
     findings += [f"amendment_of_an_unknown_text: {name}" for name in sorted(set(pack["amendments"]) - {name for name, _ in texts_with_a_name(pack)})]
     findings += [
         f"amendment_left_out: {name} in {title['source_ref']}"
         for name, title in titled_amendments(pack)
-        if not any(overlaps(title, text) for text in pack["amendments"].get(name, []))
+        if title["source_ref"] not in pack["user_sources"] and not any(overlaps(title, text) for text in pack["amendments"].get(name, []))
     ]
     findings += [f"pack_does_not_say: text of {path}" for path in called_files_without_a_text(pack)]
     return findings + user_source_findings(pack)
@@ -1189,7 +1338,7 @@ def graph_findings(pack: Record, requests: dict[str, Record]) -> list[str]:
     holders = [ref for request in requests.values() for ref in request["source_acceptance_unit_ids"]]
     findings += [f"item_held_{holders.count(ref)}_times: {ref}" for ref in pack["acceptance_items"] if holders.count(ref) != 1]
     findings += wishes_not_built(pack, requests)
-    every_packet = "\n".join(packet_text(request, pack) for request in requests.values())
+    every_packet = "\n".join(text_of_the_duties(request, pack) for request in requests.values())
     findings += [f"name_in_no_packet: {name}" for name in sorted(names_around_obligations(pack)) if not stands_in(every_packet, name)]
     ids = sorted(requests)
     for index, one in enumerate(ids):
