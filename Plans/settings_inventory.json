@@ -43688,6 +43688,742 @@
           "device": "about_this_project"
         }
       }
+    },
+    {
+      "id": "planning.testing.cap-types",
+      "label": "Type check",
+      "desc": "Finds values used in the wrong way before the program runs.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "Automatic",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-407",
+        "types",
+        "type checker",
+        "strict mode"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-lint",
+      "label": "Fault finder in code",
+      "desc": "Finds common mistakes in the code, such as a save nobody waits for. Matters of taste stay out.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "Automatic",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-407",
+        "lint",
+        "linter",
+        "static analysis"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-format",
+      "label": "One layout for code",
+      "desc": "Keeps the layout of changed files the same everywhere. Files no work touches stay as they are.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "Automatic",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-407",
+        "formatter",
+        "code style",
+        "layout"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-import-borders",
+      "label": "Borders between parts",
+      "desc": "Keeps each part of the project behind its own front door, and refuses circles.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "Automatic",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-407",
+        "imports",
+        "architecture",
+        "cycles",
+        "dependencies"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-locked-packages",
+      "label": "Exact package versions",
+      "desc": "Installs the same packages and the same compiler version every time.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "Automatic",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-407",
+        "lock file",
+        "dependencies",
+        "toolchain",
+        "pinned versions"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-fast-full-run",
+      "label": "Fast run and full run",
+      "desc": "A short check while work goes on, and a complete one in a clean copy before it counts as done.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "Automatic",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-407",
+        "full run",
+        "clean build",
+        "reproducible build"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-check-setup",
+      "label": "Set up the checks first",
+      "desc": "Adds the basic checks with the first piece of work, before any feature.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "Automatic",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-407",
+        "setup",
+        "baseline checks"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-structured-edits",
+      "label": "Rename by meaning",
+      "desc": "Changes a name everywhere it is used, and leaves the same word elsewhere alone.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "Automatic",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-406",
+        "refactor",
+        "rename",
+        "syntax tree"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-version-compare",
+      "label": "Compare old and new results",
+      "desc": "Gives both versions the same inputs when code is replaced and its results must stay the same.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "Automatic",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-406",
+        "differential testing",
+        "rewrite",
+        "port"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-wrong-versions",
+      "label": "Test the tests",
+      "desc": "Breaks a risky rule on purpose to see whether a test notices.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "Automatic",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-406",
+        "mutation testing",
+        "weak tests"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-solver",
+      "label": "Search for a counterexample",
+      "desc": "A solver looks for values that break a price, a limit or a permission.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "Automatic",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-406",
+        "solver",
+        "smt",
+        "z3"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-machine-proof",
+      "label": "Proof checked by a computer",
+      "desc": "Takes hours to days. The plan shows the time before it starts.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "When I ask for it",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-406",
+        "formal proof",
+        "lean",
+        "coq"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-runtime-rules",
+      "label": "Rules checked while the app runs",
+      "desc": "The finished app refuses a forbidden change and keeps the saved data as it was.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "Automatic",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-406",
+        "runtime checks",
+        "invariants",
+        "monitors"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-action-trace",
+      "label": "Follow one action through the app",
+      "desc": "Gives every log line of one action the same number, so a failure can be followed. Logs stay on your own systems.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "Automatic",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-406",
+        "tracing",
+        "logs",
+        "metrics",
+        "observability"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "planning.testing.cap-step-release",
+      "label": "Release in steps",
+      "desc": "New behavior goes to a small group first, and goes back if that group has trouble.",
+      "type": "radio",
+      "options": [
+        "Auto",
+        "On",
+        "Off"
+      ],
+      "option_labels": {
+        "Auto": "When I ask for it",
+        "On": "Always",
+        "Off": "Never"
+      },
+      "default": "Auto",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Auto",
+      "search": [
+        "testing capability axes",
+        "ATS-008",
+        "ATS-406",
+        "canary",
+        "feature flag",
+        "rollout"
+      ],
+      "related_features": [
+        "planning_wizard",
+        "prd_builder"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
     }
   ],
   "compatibility_reads": {

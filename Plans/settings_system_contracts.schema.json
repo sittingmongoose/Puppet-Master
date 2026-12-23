@@ -5042,7 +5042,22 @@
               "media.capabilities.music-model",
               "branching.worktrees.run-lineage-detail",
               "branching.worktrees.run-lineage-kinds",
-              "branching.worktrees.run-lineage-keep-after-cleanup"
+              "branching.worktrees.run-lineage-keep-after-cleanup",
+              "planning.testing.cap-types",
+              "planning.testing.cap-lint",
+              "planning.testing.cap-format",
+              "planning.testing.cap-import-borders",
+              "planning.testing.cap-locked-packages",
+              "planning.testing.cap-fast-full-run",
+              "planning.testing.cap-check-setup",
+              "planning.testing.cap-structured-edits",
+              "planning.testing.cap-version-compare",
+              "planning.testing.cap-wrong-versions",
+              "planning.testing.cap-solver",
+              "planning.testing.cap-machine-proof",
+              "planning.testing.cap-runtime-rules",
+              "planning.testing.cap-action-trace",
+              "planning.testing.cap-step-release"
             ]
           },
           "additionalProperties": {
@@ -5877,7 +5892,22 @@
               "media.capabilities.music-model",
               "branching.worktrees.run-lineage-detail",
               "branching.worktrees.run-lineage-kinds",
-              "branching.worktrees.run-lineage-keep-after-cleanup"
+              "branching.worktrees.run-lineage-keep-after-cleanup",
+              "planning.testing.cap-types",
+              "planning.testing.cap-lint",
+              "planning.testing.cap-format",
+              "planning.testing.cap-import-borders",
+              "planning.testing.cap-locked-packages",
+              "planning.testing.cap-fast-full-run",
+              "planning.testing.cap-check-setup",
+              "planning.testing.cap-structured-edits",
+              "planning.testing.cap-version-compare",
+              "planning.testing.cap-wrong-versions",
+              "planning.testing.cap-solver",
+              "planning.testing.cap-machine-proof",
+              "planning.testing.cap-runtime-rules",
+              "planning.testing.cap-action-trace",
+              "planning.testing.cap-step-release"
             ]
           }
         },
@@ -6700,7 +6730,22 @@
               "media.capabilities.music-model",
               "branching.worktrees.run-lineage-detail",
               "branching.worktrees.run-lineage-kinds",
-              "branching.worktrees.run-lineage-keep-after-cleanup"
+              "branching.worktrees.run-lineage-keep-after-cleanup",
+              "planning.testing.cap-types",
+              "planning.testing.cap-lint",
+              "planning.testing.cap-format",
+              "planning.testing.cap-import-borders",
+              "planning.testing.cap-locked-packages",
+              "planning.testing.cap-fast-full-run",
+              "planning.testing.cap-check-setup",
+              "planning.testing.cap-structured-edits",
+              "planning.testing.cap-version-compare",
+              "planning.testing.cap-wrong-versions",
+              "planning.testing.cap-solver",
+              "planning.testing.cap-machine-proof",
+              "planning.testing.cap-runtime-rules",
+              "planning.testing.cap-action-trace",
+              "planning.testing.cap-step-release"
             ]
           },
           "additionalProperties": {
@@ -7597,7 +7642,22 @@
               "media.capabilities.music-model",
               "branching.worktrees.run-lineage-detail",
               "branching.worktrees.run-lineage-kinds",
-              "branching.worktrees.run-lineage-keep-after-cleanup"
+              "branching.worktrees.run-lineage-keep-after-cleanup",
+              "planning.testing.cap-types",
+              "planning.testing.cap-lint",
+              "planning.testing.cap-format",
+              "planning.testing.cap-import-borders",
+              "planning.testing.cap-locked-packages",
+              "planning.testing.cap-fast-full-run",
+              "planning.testing.cap-check-setup",
+              "planning.testing.cap-structured-edits",
+              "planning.testing.cap-version-compare",
+              "planning.testing.cap-wrong-versions",
+              "planning.testing.cap-solver",
+              "planning.testing.cap-machine-proof",
+              "planning.testing.cap-runtime-rules",
+              "planning.testing.cap-action-trace",
+              "planning.testing.cap-step-release"
             ]
           },
           "additionalProperties": {
@@ -8432,7 +8492,22 @@
               "media.capabilities.music-model",
               "branching.worktrees.run-lineage-detail",
               "branching.worktrees.run-lineage-kinds",
-              "branching.worktrees.run-lineage-keep-after-cleanup"
+              "branching.worktrees.run-lineage-keep-after-cleanup",
+              "planning.testing.cap-types",
+              "planning.testing.cap-lint",
+              "planning.testing.cap-format",
+              "planning.testing.cap-import-borders",
+              "planning.testing.cap-locked-packages",
+              "planning.testing.cap-fast-full-run",
+              "planning.testing.cap-check-setup",
+              "planning.testing.cap-structured-edits",
+              "planning.testing.cap-version-compare",
+              "planning.testing.cap-wrong-versions",
+              "planning.testing.cap-solver",
+              "planning.testing.cap-machine-proof",
+              "planning.testing.cap-runtime-rules",
+              "planning.testing.cap-action-trace",
+              "planning.testing.cap-step-release"
             ]
           }
         },
@@ -9255,7 +9330,22 @@
               "media.capabilities.music-model",
               "branching.worktrees.run-lineage-detail",
               "branching.worktrees.run-lineage-kinds",
-              "branching.worktrees.run-lineage-keep-after-cleanup"
+              "branching.worktrees.run-lineage-keep-after-cleanup",
+              "planning.testing.cap-types",
+              "planning.testing.cap-lint",
+              "planning.testing.cap-format",
+              "planning.testing.cap-import-borders",
+              "planning.testing.cap-locked-packages",
+              "planning.testing.cap-fast-full-run",
+              "planning.testing.cap-check-setup",
+              "planning.testing.cap-structured-edits",
+              "planning.testing.cap-version-compare",
+              "planning.testing.cap-wrong-versions",
+              "planning.testing.cap-solver",
+              "planning.testing.cap-machine-proof",
+              "planning.testing.cap-runtime-rules",
+              "planning.testing.cap-action-trace",
+              "planning.testing.cap-step-release"
             ]
           },
           "additionalProperties": {

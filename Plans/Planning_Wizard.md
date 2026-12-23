@@ -5894,10 +5894,12 @@ canonical_text: >-
   a comparison only when both builds completed equal work; a run that completed less is reported as such, never as
   faster. Report the measures that stayed the same too.
 
-  Use a bounded model check or a deterministic replay for a promise about concurrency or retries that the plan names
-  as costly to get wrong, such as a retry that must never give two owners. Pair the model check or replay with a real
-  counterexample test on the code. Show a retry check failing on a variant broken on purpose and committing once on
-  the fix.
+  A promise about order, concurrency or retries that the plan names as costly to get wrong, such as a retry that
+  must never give two owners, gets the check that Plans/Automated_Testing_System.md#ATS-403 gives its kind: a
+  deterministic replay for one known order, and a bounded model check for every order or for something that must
+  always get finished. The plan records which kind the promise is and, for a model, its bounds, fairness and
+  assumptions. Pair the model check or replay with a real counterexample test on the code. Show a retry check
+  failing on a variant broken on purpose and committing once on the fix.
 
   A bug item needs proof on the same path before and after the fix. Show the symptom on the unfixed build with the
   failing input. Repeat that only if the symptom comes and goes or the first look was unclear. Add a failing
@@ -5922,7 +5924,7 @@ acceptance_criteria:
   - "Each requirement records the heavier testing kinds that apply, each with its trigger, and a requirement with no trigger records none."
   - "Generated inputs are planned for a requirement that adds or changes a parser or changes in any way the data the product saves or exchanges, including which records an existing surface returns or accepts, not only its format, its saved values or its translation."
   - "A speed claim's plan measures the unchanged build's own variation first, alternates the builds with completed work counted on both, accepts a comparison only when both completed equal work, and reports unchanged measures; a bug item's plan shows the symptom with its failing input before the fix, adds a failing regression test first and reruns the same input after."
-  - "A bounded model check or deterministic replay is planned only for a concurrency or retry promise the plan names as costly to get wrong."
+  - "A bounded model check or deterministic replay is planned only for a promise about order, concurrency or retries the plan names as costly to get wrong. A promise about every order gets a model with its bounds, fairness and assumptions, never one replay."
   - "Visual and motion proof names TestCaptureService with a producer ATS-035 allows for the surface."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -7079,10 +7081,11 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  Plans/Automated_Testing_System.md#ATS-407 owns the seven basic checks. The planning run makes their setup the first
-  unit of the plan, and every unit that adds a feature depends on it. For a new product PWIZ-118 gives a layout, that
-  same unit also sets up the layout. A plan for a project whose checks are already set up records them and plans no
-  second setup. Plan review names each check that is turned off, and each old fault stays listed as ATS-407 says.
+  Plans/Automated_Testing_System.md#ATS-407 owns the seven basic checks. The planning run makes their setup the
+  first unit of the plan, and every unit that adds a feature depends on it. For a new product PWIZ-118 gives a
+  layout, that same unit also sets up the layout. A plan for a project whose checks are already set up records
+  them and plans no second setup. A language the plan brings in gets its setup in the unit that brings it. Plan
+  review names each check that is turned off, and each old fault stays listed as ATS-407 says.
 
   Plans/Automated_Testing_System.md#ATS-406 owns eight practices with their triggers, checks, times and switches. The
   planning run compares each requirement with those triggers and records every match beside the PWIZ-120 record of the
@@ -7103,7 +7106,7 @@ gui_classification_reason: The records appear in the existing Testing topic and 
 depends_on: [DL-2640, PWIZ-004, PWIZ-118, PWIZ-120, PWIZ-122, PWIZ-123, PWIZ-133, ATS-406, ATS-407]
 unblocks: []
 acceptance_criteria:
-  - "The first unit of a plan for a new project sets up the seven basic checks, and every feature unit depends on it. The next plan for the same project plans no second setup."
+  - "The first unit of a plan for a new project sets up the seven basic checks, and every feature unit depends on it. The next plan for the same project plans no second setup. When that plan adds a second language, the unit that brings it sets up the checks for it."
   - "A plan for a script with no trigger still sets up the basic checks, records none of the eight practices and asks no question about them."
   - "A plan that rewrites a price calculation behind an unchanged promise records the comparison of both versions with the requirement, the triggering fact, its check and its time."
   - "Adding a background job through a successor plan adds the matching record before the affected unit is built."
