@@ -518,7 +518,28 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     ),
     ("plan_unit_nobody_planned", [(0, ("source_plan_unit_ids",), ["PU-1", "PU-9"])], {"WR-1": ["plan_unit_unknown: PU-9"]}),
     ("words_of_the_user_labelled_as_plan_text", [(0, ("passages", 0, "kind"), "plan_unit_section")], {"WR-1": ["passage_of_another_kind: P1"]}),
-    ("one_passage_twice", [(0, ("passages", 5), {"passage_id": "P3", "kind": "question", "place": place_of("ASKED-1", QUESTION)})], {"WR-1": ["stated_twice: passages P3"]}),
+    ("two_passages_under_one_id", [(0, ("passages", 1, "passage_id"), "P1")], {"WR-1": ["stated_twice: passages P1"]}),
+    (
+        "one_passage_twice_under_two_ids",
+        [(0, ("passages", 5), {"passage_id": "P6", "kind": "question", "place": place_of("ASKED-1", QUESTION)})],
+        {"WR-1": ["stated_twice: passages ASKED-1:0"]},
+    ),
+    (
+        "routing_for_a_plan_unit_nobody_planned",
+        [(0, ("model_routing", "source_plan_unit_ids"), ["PU-1", "PU-9"])],
+        {"WR-1": ["plan_unit_unknown: PU-9"]},
+    ),
+    (
+        "document_nobody_planned",
+        [(0, ("unit_stage_card", "document_refs"), ["DOC-9"])],
+        {"WR-1": ["build_rule_the_plan_does_not_give: DOC-9 in document_refs"]},
+    ),
+    (
+        "heavier_test_nobody_planned",
+        [(1, ("unit_stage_card", "heavier_testing_refs"), ["HT-1", "HT-9"])],
+        {"WR-2": ["build_rule_the_plan_does_not_give: HT-9 in heavier_testing_refs"]},
+    ),
+    ("depends_on_a_request_nobody_wrote", [(1, ("dependency_refs",), ["WR-1", "WR-9"])], {"workgraph": ["waits_for_no_request: WR-9 in WR-2"]}),
     ("decision_under_a_name_the_plan_does_not_have", [(0, ("decisions", 0, "decision_ref"), "DEC-9")], {"WR-1": ["decision_of_another_request: DEC-9"]}),
     (
         "sentence_built_by_an_empty_list",
@@ -699,7 +720,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         ],
         {"WR-1": ["item_not_where_said: AI-2 in WR-2"], "workgraph": ["item_held_0_times: AI-2"]},
     ),
-    ("place_wider_than_the_plan_gives", [(0, ("feature_folder", "paths", 2), "src/")], {"WR-1": ["place_the_plan_does_not_give: src/"]}),
+    ("place_wider_than_the_plan_gives", [(0, ("feature_folder", "paths", 2), "src/")], {"WR-1": ["build_rule_the_plan_does_not_give: src/ in paths"]}),
     (
         "comment_rule_turned_off_without_the_plan",
         [(1, ("unit_stage_card", "comment_rule"), {"mode": "off", "decision_ref": "PWIZ-121"})],
@@ -1103,6 +1124,12 @@ DRIVER_MADE_BEFORE: Record = {"kind": "prerequisite", "command": "npm run driver
 
 CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[str]]]] = [
     (
+        "document_the_plan_asks_for",
+        [(("plan_units", 0, "build_rules", "document_refs"), ["DOC-9"])],
+        [(0, ("unit_stage_card", "document_refs"), ["DOC-9"])],
+        {},
+    ),
+    (
         "file_in_the_folder_the_plan_gives_the_unit",
         [place_given(0, "src/")],
         [place_carried(0, "src/"), (0, ("write_set_candidates", 3), "src/session.ts"), new_files(0, "src/", "src/member-page.ts")],
@@ -1201,6 +1228,16 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         [(("plan_units", 1, "build_rules", "feature_folder"), IMPORT_FEATURE)],
         [(1, ("feature_folder",), IMPORT_FEATURE), new_files(1, "src/import/")],
         {"WR-2": ["file_outside_its_place: src/import-page.ts"]},
+    ),
+    (
+        "wall_nobody_planned",
+        [(("plan_units", 1, "build_rules", "feature_folder"), IMPORT_FEATURE)],
+        [
+            (1, ("feature_folder",), {**IMPORT_FEATURE, "wall_refs": ["WALL-9"]}),
+            (1, ("write_set_candidates", 0), "src/import/page.ts"),
+            new_files(1, "src/import/", "src/import/page.ts"),
+        ],
+        {"WR-2": ["build_rule_the_plan_does_not_give: WALL-9 in wall_refs"]},
     ),
     (
         "file_inside_the_feature_folder",

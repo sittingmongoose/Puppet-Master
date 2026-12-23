@@ -2689,13 +2689,14 @@ canonical_text: >-
      Requests that may run at the same time change no file in common. PNC-016 says what sets an order.
   7. Every must-call name exists in its file, or an earlier request makes it, may change that file and has the name in
      its own packet.
-  8. Nothing is stated twice: the request has one id that no other request has, each input has one row for each way in,
-     each term has one entry for each place that defines it, and each agreement, function and check has one entry. So
-     one request cannot say two things about one input.
+  8. Nothing is stated twice: the request has one id that no other request has, each text has one passage, each input has
+     one row for each way in, each term has one entry for each place that defines it, and each agreement, function and
+     check has one entry. So one request cannot say two things about one input.
   9. The request adds nothing to the plan. Every answer of the writer fits a listed hole and is marked as the writer's,
      and no hole is left. not_built_here lists only what the plan excludes, with its reason, or what another request
-     holds. Each check belongs to an item held here. Every PlanUnit, decision and earlier request it names exists, and
-     no request waits for itself.
+     holds. Each check belongs to an item held here. Every place, wall, document and heavier test among its build rules
+     is one of the plan's. Every PlanUnit, decision and earlier request it names exists, and no request waits for
+     itself.
 
   A packet never gets a whole list of the plan. It gets the entries that name its own units or requirements, and those
   that name none because they bind the whole product, such as "no packages from outside". The carried text of one
@@ -2796,7 +2797,7 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | `carried.not_built_here` | The acceptance items of its PlanUnits and the journeys across them that another request holds, with that request's id, and each thing the plan excludes, with its reason, unless it names only other units or requirements | Program, from the WorkGraph | `request_carry_check` | Follows the WorkGraph |
 | `carried.unit_splits` | For each of its PlanUnits that another request builds too: the requests and why one builder cannot hold it | Program: the unit and the requests, from the WorkGraph. Writer: the reason | `request_carry_check`; a weak reason: the acceptor | The acceptor, in every request of the split at once |
 | `carried.context_records` | Each card nobody was asked about that cites one of its PlanUnits (PNC-041): decision id, card version, the cited units and the place of its question, options and suggested answer | Program, from the pack | `request_carry_check` | New plan version |
-| `feature_folder`, `unit_stage_card` | The build rules of its unit: its place (PWIZ-118), which is its feature folder with the walls, or where no layout applies its files and its folders in `paths`, a folder with a slash at its end; driver and map entry (PWIZ-117), silencing switches (PWIZ-119), heavier tests (PWIZ-120), comment rule and documents (PWIZ-121) | Program, from the plan | A missing field: schema. An entry of the plan that is left out or changed: `request_carry_check`. A rule the plan forgot: the Auditor | New plan version; a switch added during the build: PWIZ-119 |
+| `feature_folder`, `unit_stage_card` | The build rules of its unit: its place (PWIZ-118), which is its feature folder with the walls, or where no layout applies its files and its folders in `paths`, a folder with a slash at its end; driver and map entry (PWIZ-117), silencing switches (PWIZ-119), heavier tests (PWIZ-120), comment rule and documents (PWIZ-121) | Program, from the plan | A missing field: schema. An entry of the plan that is left out or changed, and a place, wall, document or heavier test the plan does not have: `request_carry_check`. A rule the plan forgot: the Auditor | New plan version; a switch added during the build: PWIZ-119 |
 
 ContractRef: ContractName:Plans/Plan_To_Node_Compilation.md#PNC-012, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-130
 

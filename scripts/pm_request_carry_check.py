@@ -36,21 +36,24 @@ SENTENCE_BREAK = re.compile(r"(?<=[.!?])[\"'”)]*[ \t\n]+(?=[^a-z\s])|\n(?=[ \t
 SETTLED_BY_THE_PLAN = ("defines", "binds_nothing_because", "taken_back_by")
 ACCOUNTS = ("built_here", "built_by_request_ids", *SETTLED_BY_THE_PLAN, "context_because")
 
-STATED_ONCE = {
-    "passages": ("passage_id",),
-    "terms": ("term", "place"),
-    "decisions": ("decision_ref",),
-    "input_meanings": ("way_in", "input"),
-    "must_call": ("name", "file"),
-    "agreements": ("agreement_id",),
-    "new_files": ("folder",),
-    "own_tests": ("path",),
-    "check_looks_for": ("acceptance_item_ref",),
-    "done_when": ("condition_id",),
-    "not_built_here": ("what_ref",),
-    "context_records": ("decision_id",),
-    "unit_splits": ("plan_unit_id",),
-}
+STATED_ONCE = (
+    ("passages", ("passage_id",)),
+    ("passages", ("place",)),
+    ("terms", ("term", "place")),
+    ("decisions", ("decision_ref",)),
+    ("input_meanings", ("way_in", "input")),
+    ("must_call", ("name", "file")),
+    ("agreements", ("agreement_id",)),
+    ("new_files", ("folder",)),
+    ("own_tests", ("path",)),
+    ("check_looks_for", ("acceptance_item_ref",)),
+    ("done_when", ("condition_id",)),
+    ("not_built_here", ("what_ref",)),
+    ("context_records", ("decision_id",)),
+    ("unit_splits", ("plan_unit_id",)),
+)
+
+ONLY_AS_PLANNED = ("paths", "wall_refs", "document_refs", "heavier_testing_refs")
 
 
 @functools.cache
@@ -309,7 +312,7 @@ def label(value: str | Record) -> str:
 def repeated_entries(request: Record) -> list[str]:
     on_the_card = request["unit_stage_card"]["worknode_ref"]
     findings = [f"stated_twice: request_id and {on_the_card}"] if on_the_card != request["request_id"] else []
-    for field, keys in STATED_ONCE.items():
+    for field, keys in STATED_ONCE:
         named = [" / ".join(label(entry[key]) for key in keys) for entry in request["carried"][field]]
         findings += [f"stated_twice: {field} {name}" for name in sorted(set(named)) if named.count(name) > 1]
     return findings
@@ -458,9 +461,14 @@ def is_carried(planned: Any, given: Any) -> bool:
 def driver_is_carried(planned: Record, given: Record, requests: dict[str, Record]) -> bool:
     maker = planned.get("driver_plan_unit_id")
     if maker is None:
-        return is_carried(planned, given)
+        return planned == given
     built = requests.get(given.get("driver_request_ref", ""), {}).get("source_plan_unit_ids", [])
     return given["command"] == planned["command"] and maker in built
+
+
+def lists_of(rules: Record) -> dict[str, list[str]]:
+    both = {**rules, **rules["feature_folder"]}
+    return {field: both.get(field, []) for field in ONLY_AS_PLANNED}
 
 
 def build_rule_findings(request: Record, pack: Record, requests: dict[str, Record]) -> list[str]:
@@ -471,7 +479,11 @@ def build_rule_findings(request: Record, pack: Record, requests: dict[str, Recor
         for field, planned in unit.get("build_rules", {}).items()
         if not (driver_is_carried(planned, given[field], requests) if field == "driver" else is_carried(planned, given[field]))
     ]
-    return findings + [f"place_the_plan_does_not_give: {path}" for path in given["feature_folder"].get("paths", []) if path not in owned_places(request, pack)]
+    planned_lists = [lists_of(unit["build_rules"]) for unit in units_of(request, pack) if "build_rules" in unit]
+    for field, refs in lists_of(given).items():
+        known = {ref for planned in planned_lists for ref in planned[field]}
+        findings += [f"build_rule_the_plan_does_not_give: {ref} in {field}" for ref in refs if ref not in known]
+    return findings
 
 
 def file_findings(request: Record, pack: Record, folders: set[str]) -> list[str]:
@@ -547,7 +559,8 @@ def item_findings(request: Record, pack: Record, requests: dict[str, Record]) ->
     planned = [ref for unit in units_of(request, pack) for ref in unit["acceptance_item_refs"]]
     planned += [ref for ref, crossed in pack["journeys"].items() if ref not in planned and set(crossed) & set(request["source_plan_unit_ids"])]
     others = [ref for ref in planned if ref not in held]
-    findings = [f"plan_unit_unknown: {ref}" for ref in request["source_plan_unit_ids"] if ref not in known]
+    named = dict.fromkeys([*request["source_plan_unit_ids"], *request["model_routing"]["source_plan_unit_ids"]])
+    findings = [f"plan_unit_unknown: {ref}" for ref in named if ref not in known]
     findings += [f"item_not_named: {ref}" for ref in others if ref not in elsewhere]
     findings += [f"item_without_its_plan_unit: {ref}" for ref in held if ref not in planned]
     findings += [f"item_retold: {ref}" for ref, text in texts.items() if text not in said]
@@ -857,8 +870,8 @@ def planned_files_nobody_makes(pack: Record, requests: dict[str, Record]) -> lis
 
 
 def order_findings(requests: dict[str, Record]) -> list[str]:
-    waits = [(name, ref) for name, request in requests.items() for ref in dict.fromkeys([*request["ordering"]["depends_on"], *needed_to_finish(request)])]
-    findings = [f"waits_for_no_request: {ref} in {name}" for name, ref in waits if ref not in requests]
+    waits = {name: dict.fromkeys([*request["dependency_refs"], *request["ordering"]["depends_on"], *needed_to_finish(request)]) for name, request in requests.items()}
+    findings = [f"waits_for_no_request: {ref} in {name}" for name, named in waits.items() for ref in named if ref not in requests]
     return findings + [f"waits_for_itself: {name}" for name in requests if name in finishes_after(name, requests)]
 
 
