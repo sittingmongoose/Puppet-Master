@@ -138,10 +138,10 @@ def state_transition(family, p, original):
                 and list(a['reverse'].values()).count(p['thread_id']) == 1)
     if action == 'unbound':
         workspace = p['worktree_id']
-        chats = [thread for thread, bound in b['bindings'].items() if bound == workspace]
+        chats = {thread for state in (b, a) for thread, bound in state['bindings'].items() if bound == workspace}
         return (_binding(b, p) == (workspace, p['thread_id']) and _binding(a, p) == (None, None)
                 and a['worktree'] == b['worktree'] and b['worktree']['worktree_id'] == workspace
-                and (p['reason'] != 'cleanup_rule' or chats == [p['thread_id']]))
+                and (p['reason'] != 'cleanup_rule' or chats == {p['thread_id']}))
     if action == 'renamed':
         return (a['bindings'] == b['bindings'] and a['reverse'] == b['reverse']
                 and all(a['worktree'][k] == b['worktree'][k] for k in ('worktree_id', 'worktree_path', 'temp_branch_name')))
@@ -280,8 +280,9 @@ def workspace_checks(m, original_ref, original, row):
             yield label + 'names another workspace than the state', outcome(named, named) == refused
             yield label + 'while another chat has another workspace', outcome(elsewhere, elsewhere) is None
             shared = dict(bindings={'thr_other': workspace})
-            yield (label + 'while another chat is bound to this workspace',
-                   outcome(shared, shared) == (refused if reason == 'cleanup_rule' else None))
+            for when, before, after in (('before', shared, {}), ('after', {}, shared), ('before and after', shared, shared)):
+                yield (label + 'while another chat is bound to this workspace ' + when,
+                       outcome(before, after) == (refused if reason == 'cleanup_rule' else None))
 
 
 def publication_checks(m):
