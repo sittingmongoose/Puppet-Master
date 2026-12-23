@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import copy
+import importlib.util
 import json
 import unittest
 
@@ -8,6 +10,13 @@ import pm_event_index
 
 SAMPLES = ('Plans/dt_event_contract_fixtures.json', 'Plans/dch_event_contract_fixtures.json',
            'Plans/event_index_consumer_adoption_fixtures.json')
+
+
+def readiness():
+    spec = importlib.util.spec_from_file_location('pm_implementation_readiness', editions.ROOT / 'scripts/pm-implementation-readiness.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def events_in(value):
@@ -52,7 +61,7 @@ class OneFormInOneFile(unittest.TestCase):
         self.assertEqual(editions.root_repeats({**document, 'properties': names}), ['properties'])
 
 
-class KeptEditionsInTheIndexReader(unittest.TestCase):
+class KeptEditionsInTheReaders(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         load = index_reader.m.load
@@ -65,6 +74,12 @@ class KeptEditionsInTheIndexReader(unittest.TestCase):
                 cls.selected[event_type, scope] = version['payload_schema_id'], cls.identity(form['path'], form['json_pointer'])
                 for path in pm_event_index.kept_payload_files(load, event_type):
                     cls.kept[event_type, scope, path] = form['json_pointer'], cls.identity(path, form['json_pointer'])
+        cls.originals = {}
+        for path in SAMPLES:
+            for event in events_in(load(path)):
+                key = event['event_type'], event['scope_kind'], event['payload_schema_id']
+                if key[0] in cls.owners and key[2] != cls.selected[key[:2]][0]:
+                    cls.originals.setdefault(key, event)
 
     @staticmethod
     def identity(path, place):
@@ -94,17 +109,26 @@ class KeptEditionsInTheIndexReader(unittest.TestCase):
                     with self.subTest(event_type, scope=scope, identity=identity):
                         self.assertIsNone(self.edition(event_type, scope, identity))
 
-    def test_stored_originals_of_the_kept_editions_are_read(self):
-        originals = {}
-        for path in SAMPLES:
-            for event in events_in(index_reader.m.load(path)):
-                key = event['event_type'], event['scope_kind'], event['payload_schema_id']
-                if key[0] in self.owners and key[2] != self.selected[key[:2]][0]:
-                    originals.setdefault(key, event)
-        self.assertGreater(len(originals), 1)
-        for (event_type, _, identity), event in originals.items():
+    def test_the_index_reader_reads_stored_originals_of_the_kept_editions(self):
+        self.assertGreater(len(self.originals), 1)
+        for (event_type, _, identity), event in self.originals.items():
             with self.subTest(event_type, identity=identity):
                 index_reader.validate_registered(self.owners[event_type], event)
+
+    def test_an_old_envelope_gets_the_kept_edition_its_payload_has(self):
+        program = readiness()
+        named = {event_type: set(program.event_family_kept_payload_schemas(owner)) for event_type, owner in self.owners.items()}
+        for event_type, identities in named.items():
+            self.assertEqual(len(identities), 1, event_type)
+        found = {key: event for key, event in self.originals.items() if key[2] in named[key[0]]}
+        self.assertGreater(len(found), 1)
+        for (event_type, _, identity), event in found.items():
+            with self.subTest(event_type, identity=identity):
+                _, got, error = program.event_family_legacy_payload_schema(self.owners[event_type], event['payload'])
+                self.assertEqual((got, error), (identity, None))
+                changed = dict(copy.deepcopy(event['payload']), unknown_field=True)
+                self.assertEqual(program.event_family_legacy_payload_schema(self.owners[event_type], changed),
+                                 (None, None, 'legacy_payload_schema_invalid'))
 
 
 if __name__ == '__main__':

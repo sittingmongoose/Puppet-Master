@@ -3108,6 +3108,20 @@ def event_family_active_schema_ids_match(
     return True
 
 
+def event_family_kept_payload_schemas(family: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    from pm_event_index import kept_payload_files
+
+    kept: dict[str, dict[str, Any]] = {}
+    ref = family.get("payload_schema_ref")
+    if not isinstance(ref, dict):
+        return kept
+    for path in kept_payload_files(lambda name: read_json(ROOT / name), family.get("event_type")):
+        schema, schema_id = event_family_payload_schema(dict(family, payload_schema_ref=dict(ref, path=path)))
+        if schema is not None and schema_id is not None:
+            kept[schema_id] = schema
+    return kept
+
+
 def event_family_legacy_payload_schema(
     family: dict[str, Any],
     payload: Any,
@@ -3128,7 +3142,7 @@ def event_family_legacy_payload_schema(
     defs = active_schema.get("$defs", {})
     if not isinstance(defs, dict):
         return None, None, "legacy_payload_schema_invalid"
-    matches: list[tuple[dict[str, Any], str]] = []
+    readers: list[tuple[dict[str, Any], str]] = []
     for name in sorted(defs):
         reader = defs[name]
         if (
@@ -3140,13 +3154,19 @@ def event_family_legacy_payload_schema(
         reader_id = reader.get("$id")
         if not isinstance(reader_id, str) or not reader_id:
             continue
-        reader_schema = {"$defs": defs, **reader}
+        readers.append(({"$defs": defs, **reader}, reader_id))
+    carried = {reader_id for _, reader_id in readers}
+    kept = event_family_kept_payload_schemas(family)
+    readers += [(kept[reader_id], reader_id) for reader_id in kept if reader_id not in carried]
+    matches = [
+        (reader_schema, reader_id)
+        for reader_schema, reader_id in readers
         if not (payload_validator or draft202012_schema_failures)(
             payload,
             reader_schema,
-            path_label=f"legacy-payload:$defs/{name}",
-        ):
-            matches.append((reader_schema, reader_id))
+            path_label=f"legacy-payload:{reader_id}",
+        )
+    ]
     if len(matches) == 1:
         return matches[0][0], matches[0][1], None
     if len(matches) > 1:

@@ -98,7 +98,7 @@ def kept_edition(owner, event):
     selected = [v for v in owner.get('payload_versions') or [owner] if v.get('scope_kind', scope) == scope]
     if all(v['payload_schema_id'] != wanted for v in selected):
         for path in pm_event_index.kept_payload_files(m.load, owner['event_type']):
-            for place in {v['payload_schema_ref']['json_pointer'] for v in selected}:
+            for place in {v['payload_schema_ref']['json_pointer'] for v in selected if v.get('payload_schema_ref')}:
                 if schema_identity(pointer(document_at(path), place)) == wanted:
                     return dict(payload_schema_id=wanted, payload_schema_ref=dict(path=path, json_pointer=place, schema_id=wanted))
     return None
