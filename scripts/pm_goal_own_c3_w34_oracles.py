@@ -23,6 +23,7 @@ from pm_goal_own_c_roots import OriginalBank
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = ROOT / "Plans/workflow_standard_source_contracts/inputs/Plans"
 LOCATIONS = {
+    "Plans/shared_integration_runtime_expansion_contracts.schema.json@5da19b80dc3ec29fc83e0bd03a450d8b195d83e321edfd8d7e7a471a22aa4d60": str(INPUTS / "shared_integration_runtime_expansion_contracts.schema.json"),
     "Plans/plans_to_code_handoff.schema.json@6a3465b358483aef9d020fcf64e7c16276b8aa11b3c73a8a36aae9455dbf02c2": str(INPUTS / "plans_to_code_handoff.schema.json"),
     "Plans/requested_effective_runtime.schema.json@bcd467b368c2bbdc751d3e841e3a070bfbf40e03669ba6bc82f2bacfc2eeeaa6": str(INPUTS / "requested_effective_runtime.schema.json"),
     "Plans/execution_unit_context.schema.json@95f1b6cfe5d5df747c972f8544acfeb131fca5d404b38844c3c32adaea498b25": str(INPUTS / "execution_unit_context.schema.json"),
