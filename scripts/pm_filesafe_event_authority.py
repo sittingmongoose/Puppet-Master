@@ -1032,7 +1032,11 @@ def check(families=FAMILIES, pack=None):
         family=row['event_type'];counts[family]={'positive':0,'negative':0,'protocol':0}
         graph_errors=graph_failures(family)
         failures += [family+':'+f for f in graph_errors]
-        if any(f.startswith('unresolved_schema_ref:') for f in graph_errors):
+        stale_originals=[case['id']+':original_custody_manifest:'+ref for case in row['positive']
+                         for ref,entry in (case['bank'].get('original_custody') or {}).items()
+                         if entry.get('resource_manifest_sha256')!=resource_manifest(family)]
+        failures += stale_originals
+        if stale_originals or any(f.startswith('unresolved_schema_ref:') for f in graph_errors):
             continue
         graph,_=context(family)
         for policy in ('PENDING_RETENTION_DECISION','RP-AUTHORITY-INDEFINITE','RP-OPERATIONAL-2555D','RP-RUNTIME-365D'):

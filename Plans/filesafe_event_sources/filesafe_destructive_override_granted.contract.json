@@ -38,7 +38,7 @@
     {
       "path": "Plans/shared_integration_runtime_expansion_contracts.schema.json",
       "uri": "https://puppetmaster.local/schemas/shared_integration_runtime/expansion/1.0.0/shared_integration_runtime_expansion_contracts.schema.json",
-      "sha256": "5da19b80dc3ec29fc83e0bd03a450d8b195d83e321edfd8d7e7a471a22aa4d60"
+      "sha256": "863fc0ed9e928604cba4b6b777cba381463a2a4d5c66bc680992ab2b84ecfbc8"
     },
     {
       "path": "Plans/work_placement_policy.schema.json",
@@ -142,5 +142,5 @@
   "retention_policy_ref": "RP-AUTHORITY-INDEFINITE",
   "native_admission": "unavailable_until_complete_owner_adoption",
   "preserved_project_resources": [],
-  "graph_sha256": "1942217efb578ead957c1dfe13ffbdbe4d7aa39cbed55b8836304b578125e3cc"
+  "graph_sha256": "e30abbe46f8c742b1ce1e1487369d4ed458e6bf1cd6e46bfe7c97c90b0049eb7"
 }

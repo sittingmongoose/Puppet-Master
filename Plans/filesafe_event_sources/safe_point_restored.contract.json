@@ -43,7 +43,7 @@
     {
       "path": "Plans/shared_integration_runtime_expansion_contracts.schema.json",
       "uri": "https://puppetmaster.local/schemas/shared_integration_runtime/expansion/1.0.0/shared_integration_runtime_expansion_contracts.schema.json",
-      "sha256": "5da19b80dc3ec29fc83e0bd03a450d8b195d83e321edfd8d7e7a471a22aa4d60"
+      "sha256": "863fc0ed9e928604cba4b6b777cba381463a2a4d5c66bc680992ab2b84ecfbc8"
     },
     {
       "path": "Plans/work_placement_policy.schema.json",
@@ -183,7 +183,7 @@
     "recovered_after_restart",
     "conflict_reason_code"
   ],
-  "graph_sha256": "4978d800c277147e7bda5b977ae5eec9920e1379d5e368f8ff27bdd9d75da40a",
+  "graph_sha256": "ebcf6c1c8abde8f467c3fee9e968eda1ced4293731aacec0f524b5c29e2f2889",
   "application_body_roots": {
     "restore_request": "#/$defs/application_request",
     "safe_point_record": "#/$defs/application_records/properties/safe_point_record",
