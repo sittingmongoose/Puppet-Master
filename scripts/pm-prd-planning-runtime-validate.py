@@ -496,6 +496,19 @@ def sample_check_acceptance_receipt() -> dict[str, Any]:
     }
 
 
+def sample_condition_receipt() -> dict[str, Any]:
+    receipt = {**sample_check_acceptance_receipt(), "receipt_id": "acceptance-receipt-002", "check_id": "check-DW-1", "condition_id": "DW-1"}
+    del receipt["acceptance_item_ref"]
+    receipt["answers"] = {question: answer for question, answer in receipt["answers"].items() if question != "takes_the_second_look"}
+    return receipt
+
+
+def sample_rule_test_receipt() -> dict[str, Any]:
+    receipt = {**sample_condition_receipt(), "receipt_id": "acceptance-receipt-003", "check_id": "rule-phone-max-length"}
+    del receipt["condition_id"]
+    return {**receipt, "rule_fixture_ref": "FIX-phone-max-length", "command": "npm run rules -- phone-max-length"}
+
+
 def sample_builder_request() -> dict[str, Any]:
     return {
         "builder_request_id": "builder-request-001",
@@ -600,6 +613,9 @@ def broken_request_shapes() -> list[tuple[str, tuple[Any, ...], Any]]:
     return [
         ("request_without_its_own_id", ("request_id",), None),
         ("request_without_carried_fields", ("carried",), None),
+        ("request_with_an_objective_of_two_lines", ("objective",), "Build PU-1.\nKeep the old page."),
+        ("request_without_the_place_its_unit_owns", ("feature_folder", "paths"), None),
+        ("request_that_owns_a_pattern", ("feature_folder", "paths"), ["src/**"]),
         ("request_without_unit_stage_card", ("unit_stage_card",), None),
         ("request_risk_class_is_a_failure_name", ("risk_class",), "source_words_lost_before_the_builder"),
         ("request_changes_a_pattern", ("write_set_candidates",), ["src/**"]),
@@ -608,6 +624,7 @@ def broken_request_shapes() -> list[tuple[str, tuple[Any, ...], Any]]:
         ("request_without_a_carried_passage", ("passages",), []),
         ("user_words_without_sentence_accounts", ("passages", 0, "sentences"), None),
         ("sentence_built_and_binding_nothing", ("passages", 0, "sentences", 0, "binds_nothing_because"), "background"),
+        ("sentence_built_and_taken_back", ("passages", 0, "sentences", 0, "taken_back_by"), example_requests()[0]["carried"]["passages"][2]["place"]),
         ("input_without_an_empty_meaning", ("input_meanings", 1, "empty"), None),
         ("writer_answer_without_a_reason", ("input_meanings", 1, "filled"), {"by": "writer"}),
         ("program_entry_without_its_source", ("own_tests", 0, "filled"), {"by": "program"}),
@@ -620,12 +637,20 @@ def broken_request_shapes() -> list[tuple[str, tuple[Any, ...], Any]]:
     ]
 
 
+def without(record: dict[str, Any], field: str) -> dict[str, Any]:
+    return {name: value for name, value in record.items() if name != field}
+
+
 def broken_record_shapes() -> list[tuple[str, str, dict[str, Any], dict[str, Any]]]:
     receipt = sample_check_acceptance_receipt()
     refused_answers = {**receipt["answers"], "takes_the_second_look": {"yes": False, "reason": "It stops at the word Saved."}}
     return [
         ("accepted_check_with_a_no", "check_acceptance_receipt", receipt, {"answers": refused_answers}),
         ("refused_check_without_a_way_back", "check_acceptance_receipt", receipt, {"accepted": False}),
+        ("yes_that_names_nothing_it_is_for", "check_acceptance_receipt", without(sample_condition_receipt(), "condition_id"), {}),
+        ("yes_for_an_item_and_a_condition", "check_acceptance_receipt", receipt, {"condition_id": "DW-1"}),
+        ("yes_for_an_item_without_its_second_look", "check_acceptance_receipt", receipt, {"answers": sample_condition_receipt()["answers"]}),
+        ("yes_for_a_rule_test_without_its_command", "check_acceptance_receipt", without(sample_rule_test_receipt(), "command"), {}),
         ("check_accepted_by_its_writer", "check_acceptance_receipt", receipt, {"accepted_by_session_ref": receipt["written_by_session_ref"]}),
         ("builder_asks_for_a_folder", "builder_request", sample_builder_request(), {"about_ref": "src/"}),
         ("builder_asks_without_a_reason", "builder_request", sample_builder_request(), {"why": ""}),
@@ -658,6 +683,8 @@ def validate_executable_handoff_fixtures() -> list[dict[str, Any]]:
         *((f"complete_request_{request['request_id']}", "worknode_request", request) for request in [*example_requests(), setup_request()]),
         *((f"split_request_{request['request_id']}", "worknode_request", request) for request in split_page(SPLIT_REASON, SPLIT_REASON)),
         ("accepted_check", "check_acceptance_receipt", sample_check_acceptance_receipt()),
+        ("accepted_done_condition", "check_acceptance_receipt", sample_condition_receipt()),
+        ("accepted_rule_test", "check_acceptance_receipt", sample_rule_test_receipt()),
         (
             "refused_check",
             "check_acceptance_receipt",
