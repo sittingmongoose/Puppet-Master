@@ -7220,12 +7220,13 @@ canonical_text: >-
   The plan says which unit of work waits for which, and whether it waits to start or only to complete. Every wait makes
   the build longer, so each one needs a cause.
 
-  A unit waits to start for another one only when it calls code that the other makes, or changes a result that the
-  other promised, never only because both change the same file. It also waits to start for one that a standing rule
-  puts before it, such as the setup of the basic checks (Plans/Automated_Testing_System.md#ATS-407) or a driver
-  (PWIZ-117). A unit that can be built beside another one, but has a check or a journey that needs the result of that
-  one, waits only to complete. Beside every WorkNode that waits, the plan names the cause: the function, the promise or
-  the rule for a wait to start, the check or the journey for a wait to complete. A wait without such a name comes out
+  A unit waits to start for another one for four causes and no other. It calls code that the other makes. It changes a
+  result that the other promised. A standing rule puts the other before it, such as the setup of the basic checks
+  (Plans/Automated_Testing_System.md#ATS-407) or a driver (PWIZ-117). Or both change one file that cannot be divided;
+  where a file can be divided, a unit waits for one of the other causes, never only because both change the same file.
+  A unit that can be built beside another one, but has a check or a journey that needs the result of that one, waits
+  only to complete. Beside every WorkNode that waits, the plan names the cause: the function, the promise, the rule or
+  the file for a wait to start, the check or the journey for a wait to complete. A wait without such a name comes out
   before the plan freezes.
 
   Where two groups of units need nothing from each other beyond what already stands, the plan makes them two strands,
@@ -7240,9 +7241,11 @@ canonical_text: >-
   file the product only happens to have, such as the style sheet of a website, is neither.
 
   Code that two parts need gets a file of its own, and the plan names the file, the exact function and the unit that
-  makes it. That unit is built before both parts. They call the function and never change what it does, and each lists
-  it on its must-call list (PWIZ-130). The file of one part's own rules is no place for it, because then the other part
-  hangs on every change there. A later unit that needs the function to do something else changes a promise of the unit
+  makes it. It is made once, before every unit that uses it. The first unit that needs it makes it when each of the
+  others waits to start for that unit for another cause too. Otherwise a unit of its own makes it before all of them,
+  so that no strand waits for another one because of it. The units that use it never change what it does, and each
+  lists it on its must-call list (PWIZ-130). The file of one part's own rules is no place for it, because then the
+  other part hangs on every change there. A later unit that needs the function to do something else changes a promise of the unit
   that made it, so it waits to start for that unit and for every other unit that calls the function as it was, and
   the plan names the promise.
   A wall of PWIZ-118 stays a wall: the file lies where both parts may call it, and the place that holds only types and
@@ -7260,6 +7263,7 @@ acceptance_criteria:
   - "The member page is built beside the list and the form, each in files of its own. Its journey goes through all three, so it completes after both, and the plan names that journey. Wrong: the page starts only after both, or its wait is struck because it calls none of their code."
   - "A unit that calls another unit's function waits to start for it, and the plan names the function with its file beside it. A unit that changes a refusal another unit promised waits to start for that unit, and the plan names the promise. Wrong: the plan says only that the one comes after the other."
   - "Orders and goods both refuse a text of more than 80 characters. The plan names one file for this, the function and the unit that makes it, before both. Wrong: the function lies in the file with the rules for the goods, so the orders read a file that is being changed beside them, or each part writes its own."
+  - "The page that changes an order opens it with a function of the page that takes orders, so its unit waits for that one anyway. Both also write a price in the same way. The unit of the page that takes orders makes the file with that function, and no unit is added for it. When the page of the goods, which waits for neither, writes prices too, a unit of its own makes the file before all three. Wrong: the page of the goods waits for the orders only because the price is written there."
   - "Orders and goods each need one more package in the project's list of packages. One unit before them adds both, and they start together. Wrong: the second waits to start for the first because of the list."
   - "Two faults of an existing project sit in one old file. The two units are put in order and the plan names the file. Wrong: both change the file at the same time, or the file is divided for this without a failing example."
   - "The user asks for one script in one file, with two subcommands that need nothing from each other. The script stays one file, its two units stand in order, and the plan names the file and the user's words. Wrong: the plan makes more files that nobody asked for, or names a function as the reason that neither of them calls. The style sheet of a website is no such file, and each strand gets its own."
@@ -7274,6 +7278,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilati
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Two rules for cutting work from the rehearsal of the second kit, 2026-12-23 (pm-mail 1223112839-406f, /mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/change-b/kit2-two-rules.txt). Both come from reading that plan. No build has yet shown how much time they save."
+  - "Second reading of plan change B, 2026-12-23, points 11 and 16 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/change-b/read-2/RULINGS-2.md)"
 preserved_exact_tokens:
   - "never only because both change the same file"
   - "strands"
