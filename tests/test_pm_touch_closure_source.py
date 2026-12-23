@@ -97,7 +97,7 @@ class OwnerActionSourceTests(unittest.TestCase):
             expected, failures = validator.expected_inventory()
         self.assertEqual(failures, [])
         # TS-Q6: the minted cmd.backup.history.complete route adds one more expected entry.
-        self.assertEqual(len(expected), 900)
+        self.assertEqual(len(expected), 902)
         self.assertNotIn("ui.guided_tour.keep_layout", expected)
         self.assertNotIn("ui.guided_tour.restore_layout", expected)
 
@@ -431,7 +431,7 @@ class BoundedGapRepairInventoryTests(unittest.TestCase):
         self.assertEqual(sum(c.startswith("cmd.chat.context_lens.") for c in admitted), 7)
         self.assertNotIn("cmd.bsd.set", admitted)
         # TS-Q6: cmd.backup.history.complete adds TOUCH-BRS-042 and its TCP-BACKUP profile.
-        self.assertEqual(len(rows), 1047)
+        self.assertEqual(len(rows), 1049)
         self.assertEqual(len(profiles), 659)
         refresh = {r['command_id']: r for r in json.loads((ROOT / 'Plans/projects_refresh_command_bindings.json').read_text())['commands']}
         for command, (profile_id, owner, unit) in admitted.items():
@@ -507,6 +507,8 @@ class PacketCommandTouchCoverageTests(unittest.TestCase):
         "cmd.source_control.stash.apply": "handlers::source_control::stash_apply",
         "cmd.source_control.branch.create": "handlers::source_control::branch_create",
         "cmd.source_control.branch.delete": "handlers::source_control::branch_delete",
+        "cmd.source_control.branch.rename": "handlers::source_control::branch_rename",
+        "cmd.source_control.branch.merge": "handlers::source_control::branch_merge",
         "cmd.source_control.stop_tracking_managed_plans": "handlers::source_control::stop_tracking_managed_plans",
     }
 
@@ -661,7 +663,7 @@ class ForgeReviewAliasConsumerTests(unittest.TestCase):
                          ["TOUCH-GHPR-001", "TCP-GITHUB-PR", "command_alias", self.ALIAS, "partial"])
         self.assertEqual(sum(row[3] == self.ALIAS for row in self.registry["rows"]), 1)
         # TS-Q6: cmd.backup.history.complete raises both pinned counts by one.
-        self.assertEqual((len(self.registry["rows"]), len(self.registry["profiles"])), (1047, 659))
+        self.assertEqual((len(self.registry["rows"]), len(self.registry["profiles"])), (1049, 659))
         binding = self.registry["alias_bindings"][self.ALIAS]
         for field in ("exact_target", "availability_source", "handler_dispatch_token"):
             self.assertEqual(binding[field], self.TARGET)
@@ -971,7 +973,7 @@ class CommandsShortcutsCensusTests(unittest.TestCase):
         # TS-Q6: cmd.backup.history.complete moves rows and profiles; exclusions and aliases are unchanged.
         self.assertEqual((len(registry["rows"]), len(registry["profiles"]),
                           len(registry["excluded_tokens"]), len(registry["alias_bindings"])),
-                         (1047, 659, 59, 65))
+                         (1049, 659, 59, 65))
 
     def test_unknown_commands_ids_are_rejected(self) -> None:
         for unknown in self.UNKNOWN:
@@ -996,7 +998,7 @@ class CommandsShortcutsCensusTests(unittest.TestCase):
         production_actions = {entry["ui_command_id"] for entry in matrix["entries"].values()}
         registry = json.loads((ROOT / "Plans/touch_closure.json").read_text(encoding="utf-8"))
         kinds = {row[3]: row[2] for row in registry["rows"]}
-        self.assertEqual(len(matrix["entries"]), 1349)
+        self.assertEqual(len(matrix["entries"]), 1352)
         for action in self.ALL:
             with self.subTest(action=action):
                 self.assertEqual(kinds[action], "ui_action")

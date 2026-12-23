@@ -7454,7 +7454,7 @@ ContractRef: ContractName:Plans/Project_System.md#PJCT-007, ContractName:Plans/F
 
 ## Packet Git adapter command consumption — 2026-09-27
 
-These eight Source Control and Git adapter primaries consume one closed request/result family from `Plans/git_adapter_command_contracts.schema.json`; this addendum does not change the nineteen backend-neutral Source Control primaries or their request schema. The existing stash/create and branch/create catalog IDs acquire explicit typed effect contracts. Every row is a sole future target with `handler_unavailable`, `expected_event_types=[]`, an owner-typed result/receipt and exact caller return. The central UICommand response cannot substitute for owner effect truth.
+These ten Source Control and Git adapter primaries consume one closed request/result family from `Plans/git_adapter_command_contracts.schema.json`; this addendum does not change the nineteen backend-neutral Source Control primaries or their request schema. The existing stash/create and branch/create catalog IDs acquire explicit typed effect contracts. Every row is a sole future target with `handler_unavailable`, `expected_event_types=[]`, an owner-typed result/receipt and exact caller return. The central UICommand response cannot substitute for owner effect truth.
 
 | Primary | Semantic owner | Sole future handler | Request → result |
 |---|---|---|---|
@@ -7465,6 +7465,8 @@ These eight Source Control and Git adapter primaries consume one closed request/
 | `cmd.source_control.stash.apply` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::stash_apply` | `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result` |
 | `cmd.source_control.branch.create` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::branch_create` | `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result` |
 | `cmd.source_control.branch.delete` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::branch_delete` | `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result` |
+| `cmd.source_control.branch.rename` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::branch_rename` | `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result` |
+| `cmd.source_control.branch.merge` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::branch_merge` | `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result` |
 | `cmd.source_control.stop_tracking_managed_plans` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::stop_tracking_managed_plans` | `Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_result` |
 
 The Git adapter revalidates the selected repository/workspace, expected Git HEAD and index/configuration, writer lease, FileSafe and permission before effects. Whole-file stage/unstage accepts explicit safe `paths[]` including untracked and binary files; hunk commands remain separate. Stash apply and branch delete resolve current target-bound previews before mutation; branch delete also requires dangerous-action authority. A remote configuration update changes no hosted ref and cannot stand in for fetch or publish. Replayed idempotency observes the prior result; an uncertain local effect is reconciled against the exact repository object/configuration before retry. No row here admits an EventRecord or native handler.
@@ -7476,9 +7478,9 @@ plan_unit_id: CS-083
 unit_type: integration_contract
 status: accepted
 owner_doc: Plans/Commands_System.md
-canonical_text: 'Commands System consumes the eight Git-only Source Control primaries of SCS-024 through its typed
+canonical_text: 'Commands System consumes the ten Git-only Source Control primaries of SCS-024 through its typed
   adapter request/result and one sole future handler each. Whole-file stage/unstage, local remote update, stash
-  create/apply, branch create/delete and stop tracking of managed plan files retain exact currentness, permission, FileSafe, preview, confirmation,
+  create/apply, branch create/delete/rename/merge and stop tracking of managed plan files retain exact currentness, permission, FileSafe, preview, confirmation,
   idempotency and target guards. Existing canonical stash and branch-create identities remain. Each row stays
   handler_unavailable with expected_event_types=[] until native proof.
 
@@ -7527,6 +7529,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 18 and 19 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a branch can be renamed on this computer, and merged into the current one after a preview.'
 - source_report:packet-sweep-20260927/cross-contracts/report.md
 - source_report:packet-sweep-20260927/egolite/command_followup.json
 - source_ref:chat:2026-11-03-projects-pass2-approved
@@ -7539,6 +7542,8 @@ preserved_exact_tokens:
 - cmd.source_control.stash.apply
 - cmd.source_control.branch.create
 - cmd.source_control.branch.delete
+- cmd.source_control.branch.rename
+- cmd.source_control.branch.merge
 - handler_unavailable
 - expected_event_types=[]
 - "cmd.source_control.stop_tracking_managed_plans"

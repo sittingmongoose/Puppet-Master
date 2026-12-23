@@ -1984,7 +1984,7 @@ def verify() -> tuple[list[str], dict[str, Any]]:
     # (1338 -> 1339). So row_count 1044 -> 1045 and profile_count 656 -> 657.
     # No alias, exclusion, native handler or proof is added.
     exact_resolved_denominators = {
-        "row_count": 1047,
+        "row_count": 1049,
         # ATS-048 / RAP-056 split seven existing consumers out of capture's
         # ten-ID schema. No row, command, handler or evidence promotion added.
         "profile_count": 659,
@@ -2017,7 +2017,7 @@ def verify() -> tuple[list[str], dict[str, Any]]:
         # (1337 -> 1338) for the exact Settings generated-media route Verify action.
         # 2026-11-30 thin-spec TS-Q6: +1 production-intent row (1338 -> 1339),
         # catalog.backup_history_complete for the minted cmd.backup.history.complete.
-        "production_wiring_entry_count": 1349,
+        "production_wiring_entry_count": 1352,
     }
     observed_resolved_denominators = {
         "row_count": len(rows),

@@ -5,8 +5,8 @@ Validates Plans/git_adapter_command_contract_fixtures.json positive fixtures
 against Plans/git_adapter_command_contracts.schema.json, proves every encoded
 negative fixture is rejected at its declared layer (schema or semantic),
 enforces relational currentness/substitution invariants JSON Schema cannot
-express, and pins per-command positive/negative coverage for the eight
-SCS-024 commands.
+express, and pins per-command positive/negative coverage for the SCS-024
+commands.
 
 Static schema/fixture evidence only: this validator never executes runtime
 behavior and never certifies native handlers, central catalog rows,
@@ -31,6 +31,9 @@ NEUTRAL_SCHEMA_PATH = ROOT / "Plans" / "source_control_contracts.schema.json"
 EXPECTED_FIXTURE_SCHEMA_ID = "pm.git_adapter.contract_fixtures.v1"
 EXPECTED_OWNER_SCHEMA = "Plans/git_adapter_command_contracts.schema.json"
 EXPECTED_OWNER_UNIT = "SCS-024"
+RENAME_COMMAND = "cmd.source_control.branch.rename"
+MERGE_COMMAND = "cmd.source_control.branch.merge"
+MERGE_PREVIEW = "branch_merge_preview"
 STOP_TRACKING_COMMAND = "cmd.source_control.stop_tracking_managed_plans"
 STOP_TRACKING_REQUEST = "stop_tracking_managed_plans_request"
 STOP_TRACKING_PREVIEW = "stop_tracking_managed_plans_preview"
@@ -50,7 +53,8 @@ EXPECTED_ADMISSION_BOUNDARIES = {
     "assistant_pr_create", "forge_review_create", "forge_review_merge_admitted",
     "forge_review_merge_blocked", "forge_review_merge_refused_unpinned_head",
     "standalone_commit", "reviewed_removal_commit", "reviewed_removal_push",
-    "existing_branch_interview_shard",
+    "existing_branch_interview_shard", "source_control_merge_commit",
+    "source_control_merge_forward", "source_control_merge_conflicts_open", "source_control_merge_blocked",
 }
 EXPECTED_ADMISSION_NEGATIVES = {
     "missing_admission_record": "admission_ref_unresolved",
@@ -92,6 +96,12 @@ EXPECTED_ADMISSION_NEGATIVES = {
     "assistant_auto_push_and_pr_same_record": "shared_admission_record_across_boundaries",
     "assistant_pr_bound_as_push_rejected": "invalid_admission_shape",
     "forge_merge_wrong_expected_head": "forge_merge_expected_head_mismatch",
+    "source_control_merge_other_commit": "result_commit_does_not_match_admission",
+    "source_control_merge_despite_block": "result_status_conflicts_with_admission",
+    "source_control_merge_other_target": "result_target_does_not_match_admission",
+    "source_control_merge_bound_as_commit": "invalid_admission_shape",
+    "rename_receipt_bound_as_merge": "invalid_boundary_result_shape",
+    "source_control_merge_prospective_tree": "invalid_admission_shape",
 }
 COMMAND_BOUNDARY_KINDS = {
     "cmd.forge.review.create": {"pr_create_or_update"},
@@ -109,6 +119,7 @@ KNOWN_BOUNDARY_RESULT_KINDS = {
     "source_control_command_result_v2",
     "GitRemotePublicationResultV2",
     "forge_command_result",
+    "git_command_receipt",
 }
 ASSISTANT_MERGE_STRATEGIES = {
     "assistant_squash": "squash",
@@ -127,6 +138,8 @@ COMMANDS = (
     "cmd.source_control.stash.apply",
     "cmd.source_control.branch.create",
     "cmd.source_control.branch.delete",
+    RENAME_COMMAND,
+    MERGE_COMMAND,
     STOP_TRACKING_COMMAND,
 )
 
@@ -138,6 +151,8 @@ PERMISSION_CLASS_FOR_COMMAND = {
     "cmd.source_control.stash.apply": "source_control.stash.apply",
     "cmd.source_control.branch.create": "source_control.branch.create",
     "cmd.source_control.branch.delete": "source_control.branch.delete",
+    RENAME_COMMAND: "source_control.branch.rename",
+    MERGE_COMMAND: "source_control.branch.merge",
     STOP_TRACKING_COMMAND: "source_control.stop_tracking_managed_plans",
 }
 
@@ -182,6 +197,26 @@ EXPECTED_NEGATIVE_IDS = {
     "neg_stop_tracking_available_untracked",
     "neg_stop_tracking_path_refusal_without_path",
     "neg_stop_tracking_repo_refusal_with_path",
+    "neg_branch_rename_missing_new_name",
+    "neg_branch_rename_invalid_new_name",
+    "neg_branch_rename_same_name",
+    "neg_branch_rename_carries_merge_target",
+    "neg_branch_merge_missing_preview",
+    "neg_branch_merge_into_itself",
+    "neg_branch_merge_call_off_without_confirmation",
+    "neg_branch_merge_call_off_without_its_merge",
+    "neg_branch_merge_receipt_conflicts_without_paths",
+    "neg_branch_merge_receipt_conflicts_moved_head",
+    "neg_branch_merge_receipt_head_unmoved",
+    "neg_branch_merge_called_off_moved_head",
+    "neg_branch_rename_receipt_moved_head",
+    "neg_branch_merge_preview_forward_with_conflict",
+    "neg_branch_merge_preview_forward_from_elsewhere",
+    "neg_branch_merge_preview_more_conflicts_than_files",
+    "neg_branch_merge_carries_new_name",
+    "neg_branch_merge_missing_step",
+    "neg_branch_rename_receipt_without_remotes",
+    "neg_branch_merge_receipt_without_branches",
 }
 
 EXPECTED_JOIN_VERDICTS = {
@@ -197,6 +232,17 @@ EXPECTED_JOIN_VERDICTS = {
     "join_stop_tracking_moved_index": "stale",
     "join_stop_tracking_diverged_path": "guarded",
     "join_stop_tracking_cross_preview": "substitution",
+    "join_branch_merge_with_conflicts_admitted": "admitted",
+    "join_branch_merge_into_protected_admitted": "admitted",
+    "join_branch_merge_protected_without_approval": "guarded",
+    "join_branch_merge_current_branch_moved": "stale",
+    "join_branch_merge_source_branch_moved": "substitution",
+    "join_branch_merge_other_target": "substitution",
+    "join_branch_merge_uncommitted_work": "guarded",
+    "join_branch_merge_nothing_new": "guarded",
+    "join_branch_merge_unrelated_history": "guarded",
+    "join_branch_merge_already_running": "guarded",
+    "join_branch_merge_call_off_is_no_start": "substitution",
 }
 
 EXPECTED_STOP_TRACKING_REFUSALS = {
@@ -219,6 +265,7 @@ EXPECTED_STOP_TRACKING_PREVIEWS = {
 PREVIEW_DEFINITION_FOR_COMMAND = {
     "cmd.source_control.stash.apply": "stash_apply_preview",
     "cmd.source_control.branch.delete": "branch_delete_preview",
+    MERGE_COMMAND: MERGE_PREVIEW,
     STOP_TRACKING_COMMAND: STOP_TRACKING_PREVIEW,
 }
 
@@ -231,6 +278,15 @@ EXPECTED_SEMANTIC_NEGATIVES = {
     "neg_remote_update_stale_config_generation",
     "neg_permission_class_command_mismatch",
     "neg_receipt_index_generation_regresses",
+    "neg_branch_rename_same_name",
+    "neg_branch_merge_into_itself",
+    "neg_branch_merge_receipt_conflicts_moved_head",
+    "neg_branch_merge_receipt_head_unmoved",
+    "neg_branch_merge_called_off_moved_head",
+    "neg_branch_rename_receipt_moved_head",
+    "neg_branch_merge_preview_forward_with_conflict",
+    "neg_branch_merge_preview_forward_from_elsewhere",
+    "neg_branch_merge_preview_more_conflicts_than_files",
 }
 
 
@@ -311,6 +367,10 @@ def iter_scopes(definition: str, value: dict[str, Any]) -> list[tuple[str, dict[
 
 def _is_oid(value: Any) -> bool:
     return isinstance(value, str) and bool(HEX40_RE.match(value) or HEX64_RE.match(value))
+
+
+def short_branch(branch: Any) -> Any:
+    return branch.removeprefix("refs/heads/") if isinstance(branch, str) else branch
 
 
 def strict_branch_problems(branch: Any) -> list[str]:
@@ -422,6 +482,9 @@ def scope_semantic_problems(label: str, scope: dict[str, Any]) -> list[str]:
             problems.append(f"{label}: branch.delete requires irreversibility_disclosed=true")
         if not scope.get("preview_ref"):
             problems.append(f"{label}: branch.delete requires an immutable branch/head preview_ref")
+    second_branch = {RENAME_COMMAND: "new_branch", MERGE_COMMAND: "into_branch"}.get(command)
+    if second_branch is not None and short_branch(scope.get(second_branch)) == short_branch(scope.get("branch")):
+        problems.append(f"{label}: {second_branch} must differ from branch")
     if command == "cmd.source_control.stash.apply" and not scope.get("preview_ref"):
         problems.append(f"{label}: stash.apply requires a current preview_ref")
     return problems
@@ -472,6 +535,15 @@ def preview_semantic_problems(label: str, definition: str, preview: dict[str, An
         )
         if not _is_oid(preview.get("expected_branch_head")):
             problems.append(f"{label}: expected_branch_head is not a git OID")
+    if definition == MERGE_PREVIEW:
+        conflicts = preview["conflicting_paths"]
+        if len(conflicts) > preview["changed_file_count"]:
+            problems.append(f"{label}: more conflicting paths than changed files")
+        if preview["fast_forward"]:
+            if conflicts:
+                problems.append(f"{label}: a fast-forward cannot conflict")
+            if preview["merge_base_oid"] != (state or {}).get("head_oid"):
+                problems.append(f"{label}: a fast-forward starts at the current head")
     if definition == STOP_TRACKING_PREVIEW:
         selected = preview["selected_paths"]
         paths = [entry["path"] for entry in selected]
@@ -530,6 +602,13 @@ def preview_join_verdict(
             return ("substitution", "preview names a different branch")
         if preview_value.get("expected_branch_head") != scope.get("expected_branch_head"):
             return ("substitution", "preview names a different expected branch head")
+    if command == MERGE_COMMAND:
+        if preview_value.get("branch") != scope.get("branch"):
+            return ("substitution", "preview names a different branch")
+        if preview_value.get("expected_branch_head") != scope.get("expected_branch_head"):
+            return ("substitution", "preview names a different expected branch head")
+        if preview_value.get("into_branch") != scope.get("into_branch"):
+            return ("substitution", "preview names a different current branch")
     if command == STOP_TRACKING_COMMAND:
         if preview_value.get("repository_context_ref") != scope.get("repository_context_ref"):
             return ("substitution", "preview names a different repository context")
@@ -581,6 +660,19 @@ def preview_join_verdict(
             return ("guarded", "preview reports a checked-out branch")
         if preview_value.get("attached_worktree_refs"):
             return ("guarded", "preview reports attached worktrees")
+    if command == MERGE_COMMAND:
+        if preview_value.get("branch_exists") is not True:
+            return ("stale", "preview reports the branch no longer exists")
+        if preview_value["merge_in_progress"]:
+            return ("guarded", "preview reports a merge in progress")
+        if preview_value["merge_base_oid"] is None:
+            return ("guarded", "preview reports no common history")
+        if preview_value["commit_count"] == 0:
+            return ("guarded", "preview reports nothing to merge")
+        if preview_value["uncommitted_paths_in_the_way"]:
+            return ("guarded", f"preview reports uncommitted work in the way: {', '.join(preview_value['uncommitted_paths_in_the_way'])}")
+        if preview_value["into_protected"] and not scope.get("protected_branch_approval_ref"):
+            return ("guarded", "preview reports a protected current branch and the request carries no approval")
     return ("admitted", "request matches the preview on identity, fence, findings, and expiry")
 
 
@@ -610,6 +702,12 @@ def semantic_problems(definition: str, value: dict[str, Any]) -> list[str]:
             problems.append("a reconciled receipt must carry effect_state=effects_reconciled")
         if value.get("effect_state") == "effects_reconciled" and value.get("reconciled") is not True:
             problems.append("effects_reconciled requires reconciled=true")
+        command, outcome, effect = value.get("scope_command_id"), value.get("outcome"), value.get("effect_summary") or {}
+        if command in {RENAME_COMMAND, MERGE_COMMAND} and value.get("after_head_oid") is not None:
+            moved = value["after_head_oid"] != value.get("before_head_oid")
+            finished_merge = command == MERGE_COMMAND and outcome == "succeeded" and "merged_branch" in effect
+            if moved != finished_merge:
+                problems.append(f"{command} moves the current branch exactly when a merge finished")
         for key in ("after_head_oid", "after_index_generation", "after_config_generation"):
             before = value.get(key.replace("after_", "before_"))
             after = value.get(key)
@@ -707,6 +805,7 @@ def _build_admission_validators(schema: dict[str, Any]) -> dict[str, Any]:
     _ADMISSION_VALIDATORS_CACHE = {
         "GitRemotePublicationResultV2": make_def_validator("git_adapter_command_contracts.schema.json", "GitRemotePublicationResultV2"),
         "source_control_command_result_v2": make_def_validator("source_control_contracts.schema.json", "source_control_command_result_v2"),
+        "git_command_receipt": make_def_validator("git_adapter_command_contracts.schema.json", "git_command_receipt"),
         "source_control_operation_receipt": make_def_validator("source_control_contracts.schema.json", "operation_receipt"),
         "forge_command_result": make_def_validator("forge_integration_contracts.schema.json", "command_result_v2"),
         "forge_command_request": make_def_validator("forge_integration_contracts.schema.json", "command_request"),
@@ -733,6 +832,8 @@ def admission_result_shape_valid(kind: str, result: Any, validators: dict[str, A
         return bool(validators["plans_to_code_handoff"].is_valid(envelope))
     if kind in {"GitRemotePublicationResultV2", "source_control_command_result_v2", "forge_command_result", "source_control_operation_receipt"}:
         return bool(validators[kind].is_valid(result))
+    if kind == "git_command_receipt":
+        return bool(validators[kind].is_valid(result)) and result["scope_command_id"] == MERGE_COMMAND and not semantic_problems(kind, result)
     if kind == "ChatWorktreeMergeResultV1":
         return set(result.keys()) == {"merge_ref", "receipt_ref"} and _is_non_empty_str(result.get("merge_ref")) and _is_non_empty_str(result.get("receipt_ref"))
     if kind == "ChatWorktreePrResultV1":
@@ -748,6 +849,8 @@ def admission_result_identity(kind: str, result: dict[str, Any]) -> str | None:
         val = result.get("receipt_id")
     elif kind in {"GitRemotePublicationResultV2", "source_control_command_result_v2", "forge_command_result"}:
         val = result.get("operation_id")
+    elif kind == "git_command_receipt":
+        val = result.get("command_instance_id")
     elif kind in {"ChatWorktreeMergeResultV1", "ChatWorktreePrResultV1", "WorktreeMergeResultV1"}:
         val = result.get("receipt_ref")
     else:
@@ -795,6 +898,10 @@ def _resolve_boundary_facts(
         target = after.get("ref_name") if isinstance(after, dict) else None
         commit = after.get("commit_oid") if isinstance(after, dict) else None
         return None, status, target, commit, status == "succeeded"
+    if kind == "git_command_receipt":
+        status, target = result["outcome"], result["effect_summary"].get("merged_into_branch")
+        target = f"refs/heads/{short_branch(target)}" if target else None
+        return None, status, target, result["after_head_oid"], status == "succeeded"
     if kind == "WorktreeMergeResultV1":
         entry = referenced.get(result["receipt_ref"])
         if not isinstance(entry, dict):
@@ -1290,9 +1397,9 @@ def run_checks() -> dict[str, Any]:
         problems.append("fixture envelope owner_unit mismatch")
     ids = schema.get("$defs", {}).get("git_adapter_command_id", {}).get("enum", [])
     if ids != list(COMMANDS) or schema.get("x-git-adapter-commands") != list(COMMANDS):
-        problems.append("schema command inventory differs from the eight SCS-024 commands")
+        problems.append("schema command inventory differs from the SCS-024 commands")
     root_refs = {branch.get("$ref") for branch in schema.get("oneOf", [])}
-    for definition in ("git_command_request", STOP_TRACKING_PREVIEW, STOP_TRACKING_RESULT, ADMISSION_RECORD):
+    for definition in ("git_command_request", MERGE_PREVIEW, STOP_TRACKING_PREVIEW, STOP_TRACKING_RESULT, ADMISSION_RECORD):
         if f"#/$defs/{definition}" not in root_refs:
             problems.append(f"schema root does not admit {definition}")
 

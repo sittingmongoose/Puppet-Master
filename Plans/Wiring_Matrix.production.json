@@ -87357,6 +87357,120 @@
       "ui_element_id": "catalog.source_control_branch_delete",
       "ui_location": "Source Control > Branches / Stash > Delete Branch; command palette and authorized automation consume the same owner route; Projects refresh reverse consumers: Projects/New Project/onboarding/conversion; exact owner Details/recovery/Backup/SCM"
     },
+    "catalog.source_control_branch_rename": {
+      "acceptance_checks": [
+        "cmd.source_control.branch.rename has one sole future route handlers::source_control::branch_rename and starts handler_unavailable; target strings do not prove a native handler.",
+        "Validate Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request, Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result and Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_error for this exact command branch before dispatch.",
+        "Read state.commands.source_control_branch_rename.availability and state.commands.source_control_branch_rename.disabled_reason and revalidate repository/workspace, selected target, permission, FileSafe, writer lease and action-specific preview or confirmation immediately before effect.",
+        "Record owner typed result/receipt only; expected_event_types=[] until Event Authority admits an exact family.",
+        "Prove Source Control, palette and authorized automation reverse consumers, disabled accessibility and deterministic return."
+      ],
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.source_control_branch_rename exposes stable role and accessible name Rename Branch, exact target summary and pending/terminal state.",
+        "keyboard_access": "Keyboard and pointer dispatch the same typed cmd.source_control.branch.rename request only when available.",
+        "focus_management": "Retain invoking focus while pending and return to exact initiating route, focus and continuation.",
+        "disabled_announcement": "Announce state.commands.source_control_branch_rename.disabled_reason, including handler_unavailable, without raw paths or secrets."
+      },
+      "disabled_reason_projection": "state.commands.source_control_branch_rename.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "Owner typed terminal result/receipt; acceptance alone does not prove Git effect. No EventRecord is admitted by this closure.",
+        "receipt_or_event_refs": [
+          "Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result"
+        ]
+      },
+      "event_test_requirements": [
+        "Assert cmd.source_control.branch.rename records its owner result/receipt with exact target and emits no unexpected persisted domain event."
+      ],
+      "evidence_required": "Future source-hashed native proof for cmd.source_control.branch.rename: exact Git workspace/target, owner request/result/error and availability, permission and FileSafe, currentness, writer lease, receipt/idempotency, refusal, accessible focus and return. This row is production intent only.",
+      "expected_event_types": [],
+      "handler_location": "handlers::source_control::branch_rename",
+      "request_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request",
+      "result_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result",
+      "state_selector": "state.commands.source_control_branch_rename.availability",
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.source_control_branch_rename.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Prove cmd.source_control.branch.rename reaches only handlers::source_control::branch_rename with owner request/result; planned target is not runtime proof."
+        },
+        {
+          "test_id": "wiring.catalog.source_control_branch_rename.state",
+          "evidence_kind": "state_projection",
+          "requirement": "Prove exact state.commands.source_control_branch_rename.availability and state.commands.source_control_branch_rename.disabled_reason including handler_unavailable and stale or denied target."
+        },
+        {
+          "test_id": "wiring.catalog.source_control_branch_rename.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "Prove terminal owner receipt correlation, idempotent replay and zero unregistered EventRecord effects."
+        },
+        {
+          "test_id": "wiring.catalog.source_control_branch_rename.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Prove role/name, keyboard/pointer parity, focus return, disabled reason and outcome announcement."
+        }
+      ],
+      "ui_command_id": "cmd.source_control.branch.rename",
+      "ui_element_id": "catalog.source_control_branch_rename",
+      "ui_location": "Source Control > Branches > a branch > Rename; command palette and authorized automation consume the same owner route"
+    },
+    "catalog.source_control_branch_merge": {
+      "acceptance_checks": [
+        "cmd.source_control.branch.merge has one sole future route handlers::source_control::branch_merge and starts handler_unavailable; target strings do not prove a native handler.",
+        "Validate Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request, Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result and Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_error for this exact command branch before dispatch.",
+        "Read state.commands.source_control_branch_merge.availability and state.commands.source_control_branch_merge.disabled_reason and revalidate repository/workspace, selected target, permission, FileSafe, writer lease and action-specific preview or confirmation immediately before effect.",
+        "Record owner typed result/receipt only; expected_event_types=[] until Event Authority admits an exact family.",
+        "Prove Source Control, palette and authorized automation reverse consumers, disabled accessibility and deterministic return."
+      ],
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.source_control_branch_merge exposes stable role and accessible name Merge Branch, exact target summary and pending/terminal state.",
+        "keyboard_access": "Keyboard and pointer dispatch the same typed cmd.source_control.branch.merge request only when available.",
+        "focus_management": "Retain invoking focus while pending and return to exact initiating route, focus and continuation.",
+        "disabled_announcement": "Announce state.commands.source_control_branch_merge.disabled_reason, including handler_unavailable, without raw paths or secrets."
+      },
+      "disabled_reason_projection": "state.commands.source_control_branch_merge.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "Owner typed terminal result/receipt; acceptance alone does not prove Git effect. No EventRecord is admitted by this closure.",
+        "receipt_or_event_refs": [
+          "Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result"
+        ]
+      },
+      "event_test_requirements": [
+        "Assert cmd.source_control.branch.merge records its owner result/receipt with exact target and emits no unexpected persisted domain event."
+      ],
+      "evidence_required": "Future source-hashed native proof for cmd.source_control.branch.merge: exact Git workspace/target, owner request/result/error and availability, permission and FileSafe, currentness, writer lease, receipt/idempotency, refusal, accessible focus and return. This row is production intent only.",
+      "expected_event_types": [],
+      "handler_location": "handlers::source_control::branch_merge",
+      "request_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request",
+      "result_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result",
+      "state_selector": "state.commands.source_control_branch_merge.availability",
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.source_control_branch_merge.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Prove cmd.source_control.branch.merge reaches only handlers::source_control::branch_merge with owner request/result; planned target is not runtime proof."
+        },
+        {
+          "test_id": "wiring.catalog.source_control_branch_merge.state",
+          "evidence_kind": "state_projection",
+          "requirement": "Prove exact state.commands.source_control_branch_merge.availability and state.commands.source_control_branch_merge.disabled_reason including handler_unavailable and stale or denied target."
+        },
+        {
+          "test_id": "wiring.catalog.source_control_branch_merge.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "Prove terminal owner receipt correlation, idempotent replay and zero unregistered EventRecord effects."
+        },
+        {
+          "test_id": "wiring.catalog.source_control_branch_merge.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Prove role/name, keyboard/pointer parity, focus return, disabled reason and outcome announcement."
+        }
+      ],
+      "ui_command_id": "cmd.source_control.branch.merge",
+      "ui_element_id": "catalog.source_control_branch_merge",
+      "ui_location": "Source Control > Branches > a branch > Merge into current; Conflict Assistant > Call off merge; command palette and authorized automation consume the same owner route"
+    },
     "catalog.forge_review_edit": {
       "acceptance_checks": [
         "cmd.forge.review.edit names exactly one owner-adjudicated future target handlers::forge::review_edit in Plans/Forge_Integrations.md#FGI-022; the target string and this production-intent row are not native dispatcher or handler proof.",

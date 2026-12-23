@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://puppetmaster.local/schemas/source-control/1.0.0/git_adapter_command_contracts.schema.json",
   "title": "Puppet Master Git adapter command contracts",
-  "description": "Git-only adapter command family owned by Plans/Source_Control_System.md (SCS-024): whole-file cmd.git.stage / cmd.git.unstage with paths[], Git-scoped local cmd.source_control.remote.update, and the canonical cmd.source_control.stash.create / stash.apply / branch.create / branch.delete and cmd.source_control.stop_tracking_managed_plans commands with typed fields, Git-only backend fencing, expected HEAD/index/config generations, writer lease, permission/currentness, FileSafe, previews, and dangerous-action confirmation. This family is separate from the nineteen neutral commands in Plans/source_control_contracts.schema.json, which it does not modify. Candidate cmd.git.stash.* and cmd.git.branch.* spellings are not admitted as primaries. Static contract shapes for the catalog and production wiring. Native handler execution, Event Authority admission, remote calls and runtime proof are outside this schema.",
+  "description": "Git-only adapter command family owned by Plans/Source_Control_System.md (SCS-024): whole-file cmd.git.stage / cmd.git.unstage with paths[], Git-scoped local cmd.source_control.remote.update, and the canonical cmd.source_control.stash.create / stash.apply / branch.create / branch.delete / branch.rename / branch.merge and cmd.source_control.stop_tracking_managed_plans commands with typed fields, Git-only backend fencing, expected HEAD/index/config generations, writer lease, permission/currentness, FileSafe, previews, and dangerous-action confirmation. This family is separate from the nineteen neutral commands in Plans/source_control_contracts.schema.json, which it does not modify. Candidate cmd.git.stash.* and cmd.git.branch.* spellings are not admitted as primaries. Static contract shapes for the catalog and production wiring. Native handler execution, Event Authority admission, remote calls and runtime proof are outside this schema.",
   "$defs": {
     "stop_tracking_managed_plans_request": {
       "allOf": [
@@ -416,6 +416,8 @@
         "cmd.source_control.stash.apply",
         "cmd.source_control.branch.create",
         "cmd.source_control.branch.delete",
+        "cmd.source_control.branch.rename",
+        "cmd.source_control.branch.merge",
         "cmd.source_control.stop_tracking_managed_plans"
       ]
     },
@@ -544,6 +546,25 @@
         },
         "expected_branch_head": {
           "$ref": "#/$defs/git_oid"
+        },
+        "new_branch": {
+          "$ref": "#/$defs/git_branch_name"
+        },
+        "into_branch": {
+          "$ref": "#/$defs/git_branch_name"
+        },
+        "merge_step": {
+          "type": "string",
+          "enum": [
+            "start",
+            "call_off"
+          ]
+        },
+        "started_merge_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "protected_branch_approval_ref": {
+          "$ref": "#/$defs/non_secret_ref"
         },
         "dangerous_confirmation": {
           "const": true
@@ -702,6 +723,100 @@
           "if": {
             "properties": {
               "command_id": {
+                "const": "cmd.source_control.branch.rename"
+              }
+            },
+            "required": [
+              "command_id"
+            ]
+          },
+          "then": {
+            "required": [
+              "branch",
+              "expected_branch_head",
+              "new_branch"
+            ]
+          },
+          "else": {
+            "properties": {
+              "new_branch": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "command_id": {
+                "const": "cmd.source_control.branch.merge"
+              }
+            },
+            "required": [
+              "command_id"
+            ]
+          },
+          "then": {
+            "required": [
+              "branch",
+              "expected_branch_head",
+              "into_branch",
+              "merge_step"
+            ]
+          },
+          "else": {
+            "properties": {
+              "into_branch": false,
+              "merge_step": false,
+              "started_merge_ref": false,
+              "protected_branch_approval_ref": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "merge_step": {
+                "const": "start"
+              }
+            },
+            "required": [
+              "merge_step"
+            ]
+          },
+          "then": {
+            "required": [
+              "preview_ref"
+            ],
+            "properties": {
+              "started_merge_ref": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "merge_step": {
+                "const": "call_off"
+              }
+            },
+            "required": [
+              "merge_step"
+            ]
+          },
+          "then": {
+            "required": [
+              "started_merge_ref",
+              "dangerous_confirmation"
+            ],
+            "properties": {
+              "preview_ref": false,
+              "protected_branch_approval_ref": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "command_id": {
                 "const": "cmd.source_control.stop_tracking_managed_plans"
               }
             },
@@ -728,7 +843,9 @@
       "x-puppet-master-assertions": [
         "scm_backend is exactly git; a jujutsu scope cannot satisfy this family",
         "paths[] carries whole files only; no hunk field exists in this family",
-        "remote.update mutates local remote configuration only and performs no fetch, publish, or credential-bearing network effect"
+        "remote.update mutates local remote configuration only and performs no fetch, publish, or credential-bearing network effect",
+        "branch.rename changes one local branch name and performs no network effect",
+        "branch.merge has two steps: start needs a current branch_merge_preview, call_off names the merge it ends and restores the state before it"
       ]
     },
     "git_return_context": {
@@ -1168,6 +1285,44 @@
             "deleted_branch_tip_oid": {
               "$ref": "#/$defs/git_oid"
             },
+            "renamed_branch": {
+              "$ref": "#/$defs/git_branch_name"
+            },
+            "renamed_branch_new_name": {
+              "$ref": "#/$defs/git_branch_name"
+            },
+            "renamed_branch_tip_oid": {
+              "$ref": "#/$defs/git_oid"
+            },
+            "remote_refs_with_old_name": {
+              "type": "array",
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/non_secret_ref"
+              }
+            },
+            "merged_branch": {
+              "$ref": "#/$defs/git_branch_name"
+            },
+            "merged_branch_tip_oid": {
+              "$ref": "#/$defs/git_oid"
+            },
+            "merged_into_branch": {
+              "$ref": "#/$defs/git_branch_name"
+            },
+            "conflicting_paths": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 512,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/relative_repo_path"
+              }
+            },
+            "called_off_merge_ref": {
+              "$ref": "#/$defs/non_secret_ref"
+            },
             "updated_remote_id": {
               "$ref": "#/$defs/identity_id"
             }
@@ -1369,6 +1524,101 @@
           "if": {
             "properties": {
               "scope_command_id": {
+                "const": "cmd.source_control.branch.rename"
+              },
+              "outcome": {
+                "const": "succeeded"
+              }
+            },
+            "required": [
+              "scope_command_id",
+              "outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "effect_summary": {
+                "required": [
+                  "renamed_branch",
+                  "renamed_branch_new_name",
+                  "renamed_branch_tip_oid",
+                  "remote_refs_with_old_name"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope_command_id": {
+                "const": "cmd.source_control.branch.merge"
+              },
+              "outcome": {
+                "const": "succeeded"
+              }
+            },
+            "required": [
+              "scope_command_id",
+              "outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "effect_summary": {
+                "oneOf": [
+                  {
+                    "required": [
+                      "merged_branch",
+                      "merged_branch_tip_oid",
+                      "merged_into_branch"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "called_off_merge_ref"
+                    ]
+                  }
+                ],
+                "properties": {
+                  "conflicting_paths": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope_command_id": {
+                "const": "cmd.source_control.branch.merge"
+              },
+              "outcome": {
+                "const": "recovery_required"
+              }
+            },
+            "required": [
+              "scope_command_id",
+              "outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "effect_summary": {
+                "required": [
+                  "merged_branch",
+                  "merged_branch_tip_oid",
+                  "merged_into_branch",
+                  "conflicting_paths"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope_command_id": {
                 "const": "cmd.source_control.remote.update"
               },
               "outcome": {
@@ -1393,6 +1643,8 @@
       ],
       "x-puppet-master-assertions": [
         "a receipt is terminal truth only; accepted work carries no receipt",
+        "branch.rename success names the remotes that keep the old name, or an empty list",
+        "a branch.merge that stops at conflicts is recovery_required with effects_applied, names the conflicting paths and leaves HEAD where it was",
         "branch.delete success names the deleted tip so the effect stays auditable",
         "effect_unknown receipts leave every after-generation null until reconciliation"
       ]
@@ -1450,6 +1702,10 @@
             "branch_protected",
             "branch_checked_out",
             "branch_attached_worktree",
+            "merge_conflict",
+            "merge_in_progress",
+            "nothing_to_merge",
+            "unrelated_history",
             "dangerous_confirmation_missing",
             "handler_unavailable",
             "degraded",
@@ -1659,6 +1915,10 @@
             "branch_protected",
             "branch_checked_out",
             "branch_attached_worktree",
+            "dirty_worktree_blocked",
+            "merge_in_progress",
+            "nothing_to_merge",
+            "unrelated_history",
             "dangerous_confirmation_missing",
             "handler_unavailable",
             "degraded"
@@ -1868,6 +2128,143 @@
       "x-puppet-master-assertions": [
         "the preview is produced by the branch.delete owner projection, never inside the delete dispatch",
         "the preview is immutable: any state, target, currentness, permission, FileSafe, or guard change needs a new preview_id"
+      ]
+    },
+    "branch_merge_preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_id",
+        "preview_id",
+        "repo_id",
+        "workspace_id",
+        "scm_backend",
+        "expected_git_state",
+        "branch",
+        "expected_branch_head",
+        "into_branch",
+        "currentness_generation",
+        "currentness_ref",
+        "currentness_sha256",
+        "permission_snapshot_ref",
+        "file_safe_decision_ref",
+        "produced_at_utc",
+        "expires_at_utc",
+        "branch_exists",
+        "into_protected",
+        "merge_in_progress",
+        "merge_base_oid",
+        "fast_forward",
+        "commit_count",
+        "changed_file_count",
+        "changed_files_ref",
+        "conflicting_paths",
+        "uncommitted_paths_in_the_way"
+      ],
+      "properties": {
+        "schema_id": {
+          "const": "pm.git_adapter.branch_merge_preview.v1"
+        },
+        "preview_id": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "repo_id": {
+          "$ref": "#/$defs/identity_id"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/identity_id"
+        },
+        "scm_backend": {
+          "const": "git"
+        },
+        "expected_git_state": {
+          "$ref": "#/$defs/git_expected_state"
+        },
+        "branch": {
+          "$ref": "#/$defs/git_branch_name"
+        },
+        "expected_branch_head": {
+          "$ref": "#/$defs/git_oid"
+        },
+        "into_branch": {
+          "$ref": "#/$defs/git_branch_name"
+        },
+        "currentness_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currentness_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "currentness_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "permission_snapshot_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "file_safe_decision_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "produced_at_utc": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at_utc": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "branch_exists": {
+          "type": "boolean"
+        },
+        "into_protected": {
+          "type": "boolean"
+        },
+        "merge_in_progress": {
+          "type": "boolean"
+        },
+        "merge_base_oid": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/git_oid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fast_forward": {
+          "type": "boolean"
+        },
+        "commit_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "changed_file_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "changed_files_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "conflicting_paths": {
+          "type": "array",
+          "maxItems": 512,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/relative_repo_path"
+          }
+        },
+        "uncommitted_paths_in_the_way": {
+          "type": "array",
+          "maxItems": 512,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/relative_repo_path"
+          }
+        }
+      },
+      "x-puppet-master-assertions": [
+        "the preview is produced by the branch.merge owner projection, never inside the merge dispatch, and changes no file, index or ref",
+        "expected conflicts are shown and do not refuse the merge; uncommitted work in the way does",
+        "the preview is immutable: any state, target, currentness, permission, FileSafe, or finding change needs a new preview_id"
       ]
     },
     "stop_tracking_managed_plans_preview": {
@@ -2128,6 +2525,8 @@
             "source_control.stash.apply",
             "source_control.branch.create",
             "source_control.branch.delete",
+            "source_control.branch.rename",
+            "source_control.branch.merge",
             "source_control.stop_tracking_managed_plans"
           ]
         },
@@ -2320,6 +2719,7 @@
           "enum": [
             "finalization",
             "project_worktree_merge",
+            "branch_merge",
             "push",
             "pr_create_or_update",
             "forge_review_merge",
@@ -2346,6 +2746,7 @@
                 "ChatWorktreeMergeResultV1",
                 "ChatWorktreePrResultV1",
                 "WorktreeMergeResultV1",
+                "git_command_receipt",
                 "source_control_command_result_v2",
                 "GitRemotePublicationResultV2",
                 "forge_command_result"
@@ -2917,6 +3318,31 @@
                 ],
                 "properties": {
                   "kind": {
+                    "const": "git_command_receipt"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "branch_merge"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
                     "const": "source_control_command_result_v2"
                   }
                 }
@@ -3067,6 +3493,31 @@
             "properties": {
               "boundary_kind": {
                 "enum": [
+                  "branch_merge"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "candidate_commit",
+                      "outgoing_range"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
                   "assistant_rebase_ff",
                   "remote_sync",
                   "push",
@@ -3183,6 +3634,9 @@
       "$ref": "#/$defs/branch_delete_preview"
     },
     {
+      "$ref": "#/$defs/branch_merge_preview"
+    },
+    {
       "$ref": "#/$defs/stop_tracking_managed_plans_preview"
     },
     {
@@ -3200,6 +3654,8 @@
     "cmd.source_control.stash.apply",
     "cmd.source_control.branch.create",
     "cmd.source_control.branch.delete",
+    "cmd.source_control.branch.rename",
+    "cmd.source_control.branch.merge",
     "cmd.source_control.stop_tracking_managed_plans"
   ],
   "x-git-adapter-claim-boundary": "static owner contract only; every command remains handler_unavailable until exact native dispatcher evidence, central registration, permission/FileSafe routing, production wiring, and receipt disposition exist"

@@ -1877,11 +1877,12 @@ owner_hints: [Plans/Source_Control_System.md, Plans/FinalGUISpec.md, Plans/Azure
 
 ## Git Adapter Command Contracts - 2026-09-27 (ACT011/014/015/018/019/020/021)
 
-This section holds the one list of Git-only adapter commands, eight in all, as static
-owner contracts: the seven packet-sweep mappings and the stop-tracking command of W-096. It admits no native handler, EventRecord, runtime behavior, or readiness claim;
+This section holds the one list of Git-only adapter commands, ten in all, as static
+owner contracts: the seven packet-sweep mappings, the stop-tracking command of W-096, and branch
+rename and merge (Jared, 2026-12-23). It admits no native handler, EventRecord, runtime behavior, or readiness claim;
 central catalog and production-intent wiring rows are specified separately. The nineteen neutral
 commands in `Plans/source_control_contracts.schema.json` are unchanged; the
-eight commands here live in the separate Git adapter family
+ten commands here live in the separate Git adapter family
 `Plans/git_adapter_command_contracts.schema.json` with fixtures in
 `Plans/git_adapter_command_contract_fixtures.json` and the focused validator
 `scripts/pm_git_adapter_commands.py`.
@@ -1895,6 +1896,8 @@ eight commands here live in the separate Git adapter family
 | ACT019 | `cmd.source_control.stash.apply` | Canonical equivalent with typed `stash_id` and `preview_ref`. |
 | ACT020 | `cmd.source_control.branch.create` | Canonical equivalent with typed `branch` and `base_oid`. |
 | ACT021 | `cmd.source_control.branch.delete` | New destructive delete with preview, guards, and dangerous confirmation. |
+| SCS-106 | `cmd.source_control.branch.rename` | New rename of one local branch; the remotes keep the old name and the receipt names them. |
+| SCS-107 | `cmd.source_control.branch.merge` | New merge of a branch into the current one with a preview; the same command calls off a merge that stopped at conflicts. |
 | DL-2617 | `cmd.source_control.stop_tracking_managed_plans` | New staged tracking removal of reviewed managed plan files with preview and human consent (W-096). |
 
 `cmd.git.stage_hunks` and `cmd.git.unstage_hunks` stage selected hunks of one
@@ -1936,9 +1939,30 @@ truthful effect receipt naming the deleted branch tip OID. The candidate
 `cmd.git.stash.*` and `cmd.git.branch.*` spellings are not primaries and are
 rejected by the closed command enum.
 
+`cmd.source_control.branch.rename` carries the `branch`, its commit as the person saw it
+(`expected_branch_head`) and the `new_branch` name. It moves no commit, performs no
+network effect, and its receipt lists in `remote_refs_with_old_name` every remote that
+still has the old name. A taken name, a protected branch, a branch that moved and a branch
+whose worktree another writer holds are refused with `branch_exists`, `branch_protected`,
+`stale_head` and `lease_conflict`.
+
+`cmd.source_control.branch.merge` has two steps in `merge_step`. `start` merges `branch` into the
+current branch `into_branch` and needs a current `pm.git_adapter.branch_merge_preview.v1`.
+The preview shows the commits, the changed files, the expected conflicts and the uncommitted
+work in the way, and changes nothing. It refuses with `dirty_worktree_blocked`,
+`merge_in_progress`, `nothing_to_merge` or `unrelated_history`. Expected conflicts are no
+refusal. A merge into a protected branch also needs `protected_branch_approval_ref`, the
+approval of the class `domain.git_destructive_remote` in `Plans/Permissions_System.md`. A merge that stops at conflicts ends as
+`recovery_required` with `effects_applied` and the error `merge_conflict`: its receipt names
+the conflicting paths, and HEAD stays where it was. `call_off` names that receipt in
+`started_merge_ref`, needs `dangerous_confirmation` because the work on the conflicts is lost,
+and brings back the state before the merge. Before `start` takes effect, the incoming commits
+pass the W-096 admission.
+
 `preview_ref` is never opaque. `stash.apply` consumes a typed immutable
 `pm.git_adapter.stash_apply_preview.v1` record and `branch.delete` a typed
-immutable `pm.git_adapter.branch_delete_preview.v1` record, each produced by
+immutable `pm.git_adapter.branch_delete_preview.v1` record, and `branch.merge` the
+`pm.git_adapter.branch_merge_preview.v1` record above, each produced by
 its own owner projection before dispatch, never inside the mutation. A
 preview binds repository, workspace, Git-only backend, expected Git state,
 target stash or branch head, currentness generation with reference and hash,
@@ -1996,14 +2020,17 @@ unit_type: integration_contract
 status: accepted
 owner_doc: Plans/Source_Control_System.md
 canonical_text: >-
-  Source Control owns eight Git-only adapter commands in a schema family
+  Source Control owns ten Git-only adapter commands in a schema family
   separate from the nineteen neutral commands: whole-file cmd.git.stage and
   cmd.git.unstage with paths[], Git-scoped local cmd.source_control.remote.update,
   canonical cmd.source_control.stash.create and stash.apply with typed fields and
   an apply preview, canonical cmd.source_control.branch.create, and destructive
   cmd.source_control.branch.delete with an immutable branch/head preview,
   protected/checked-out/attached guards, explicit dangerous confirmation, and a
-  truthful tip-naming receipt, and cmd.source_control.stop_tracking_managed_plans, which under W-096 stages only the
+  truthful tip-naming receipt, cmd.source_control.branch.rename, which renames one local branch and names the
+  remotes that keep the old name (SCS-106), cmd.source_control.branch.merge, which merges a branch into the current
+  one after an immutable preview and can call off a merge that stopped at conflicts (SCS-107), and
+  cmd.source_control.stop_tracking_managed_plans, which under W-096 stages only the
   reviewed tracking removals of managed plan files in the selected worktree's own index, keeps the files on disk and
   requires its own immutable preview and a human confirmation bound to that preview. Every scope fences exact Git backend, repository,
   workspace, HEAD/index/config generations, currentness, writer lease, permission,
@@ -2024,12 +2051,13 @@ acceptance_criteria:
   - cmd.git.stash.* and cmd.git.branch.* spellings are rejected as primaries; the nineteen neutral command shapes are byte-unchanged.
   - Every scope requires exactly scm_backend=git with expected HEAD/index/config generations, currentness, writer lease, permission, FileSafe, and action-specific fields; every request carries an idempotency key.
   - accepted results carry ObservableWork and no terminal receipt; terminal receipts leave after-generations null while effect_unknown; effect_unknown errors keep retry_allowed=false with reconciliation-only next actions.
-  - stash.apply, branch.delete and stop-tracking previews are owner-typed immutable records binding repository, workspace, Git state, target, currentness, permission, FileSafe, expiry, and conflict or guard findings; dispatch revalidates request-to-preview exactly with typed substitution, expiry, stale, and guarded refusals, and cross-record join fixtures pin admitted plus each refusal.
+  - "branch.rename carries the branch, its expected head and a new name that differs from it, moves no commit, and its receipt lists the remotes that keep the old name. branch.merge starts only with its preview, and calling off names the merge it ends and carries a confirmation. Wrong: a merge request without merge_step, or a merge that stops at conflicts reported as succeeded."
+  - stash.apply, branch.delete, branch.merge and stop-tracking previews are owner-typed immutable records binding repository, workspace, Git state, target, currentness, permission, FileSafe, expiry, and conflict or guard findings; dispatch revalidates request-to-preview exactly with typed substitution, expiry, stale, and guarded refusals, and cross-record join fixtures pin admitted plus each refusal.
   - Every command has positive fixtures and schema plus semantic negative fixtures covering currentness and substitution; the focused validator pins that coverage.
   - Static owner, catalog, and production-intent wiring contracts only: no native handler, event, runtime, security, visual, readiness, WorkNode, or NodeSeed claim.
   - "Select two tracked plan files in one of two linked worktrees, preview and confirm. The result stages exactly those two removals in that worktree's index, keeps both files on disk and every other staged entry, and returns the prior blobs, preview reference and receipt. The other worktree's index is unchanged."
   - "Dispatch stop tracking without a human confirmation, with a confirmation for another preview, and after the index changed since the preview. Each is refused with its typed reason and changes nothing. With one selected file whose staged version exists in neither HEAD nor on disk, the whole request is refused and names that file."
-  - "The schema's command list, the fixtures, the focused validator, the UI Command Catalog, Commands System and the production wiring each hold the same eight command IDs."
+  - "The schema's command list, the fixtures, the focused validator, the UI Command Catalog, Commands System and the production wiring each hold the same ten command IDs."
 validation_surfaces: [Plans/git_adapter_command_contracts.schema.json, Plans/git_adapter_command_contract_fixtures.json, scripts/pm_git_adapter_commands.py]
 risk_class: git_adapter_command_authority_or_effect_overclaim
 reasoning_tier: high
@@ -2037,6 +2065,7 @@ context_scope: git_adapter_stage_remote_stash_branch_commands
 implementation_surfaces: [Plans/Source_Control_System.md, Plans/git_adapter_command_contracts.schema.json, Plans/git_adapter_command_contract_fixtures.json, future Git adapter handlers]
 node_compile_hint: {mode: static_owner_contract_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 18 and 19 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a branch can be renamed on this computer, and merged into the current one after a preview.'
 - source_ref:packet-sweep-20260927-cross-contracts:ACT014
 - source_ref:packet-sweep-20260927-cross-contracts:ACT015
 - source_ref:packet-sweep-20260927-egolite:ACT-011
@@ -2048,13 +2077,14 @@ source_lineage:
   Y1/O1-O3 as applicable)
 - 'Jared, 2026-11-03 (verbatim): I approve the outstanding questions with their recommended settings.'
 - "Plans/Decision_Log.md#DL-2617"
-preserved_exact_tokens: [cmd.git.stage, cmd.git.unstage, cmd.source_control.remote.update, cmd.source_control.stash.create, cmd.source_control.stash.apply, cmd.source_control.branch.create, cmd.source_control.branch.delete, paths, whole_file_only, include_untracked, local_config_only, expected_config_generation, preview_ref, pm.git_adapter.stash_apply_preview.v1, pm.git_adapter.branch_delete_preview.v1, dangerous_confirmation, accepted, effect_unknown, reconcile_effects, cmd.source_control.stop_tracking_managed_plans, pm.git_adapter.stop_tracking_managed_plans_preview.v1]
+preserved_exact_tokens: [cmd.git.stage, cmd.git.unstage, cmd.source_control.remote.update, cmd.source_control.stash.create, cmd.source_control.stash.apply, cmd.source_control.branch.create, cmd.source_control.branch.delete, cmd.source_control.branch.rename, cmd.source_control.branch.merge, paths, whole_file_only, include_untracked, local_config_only, expected_config_generation, preview_ref, pm.git_adapter.stash_apply_preview.v1, pm.git_adapter.branch_delete_preview.v1, pm.git_adapter.branch_merge_preview.v1, merge_step, dangerous_confirmation, accepted, effect_unknown, reconcile_effects, cmd.source_control.stop_tracking_managed_plans, pm.git_adapter.stop_tracking_managed_plans_preview.v1]
 negative_constraints:
   - Do not credit hunk commands with whole-file untracked/binary stage semantics.
   - Do not admit cmd.git.stash.* or cmd.git.branch.* as primaries.
   - Do not modify the nineteen neutral command shapes to host these commands.
   - Do not embed userinfo or credentials in remote URLs or perform network effects from remote.update.
   - Do not delete a branch without its preview, guards, dangerous confirmation, and tip-naming receipt.
+  - "Do not merge without a current preview, and do not rename or delete a branch on a remote with branch.rename."
   - Do not report accepted as terminal success or effect_unknown as safe retry.
   - Do not claim native handler execution, event, runtime proof, or readiness from these static contracts and production-intent rows.
   - "Do not stop tracking a managed plan file without its current preview and human confirmation, and never delete it from disk."
@@ -5099,3 +5129,136 @@ preserved_exact_tokens:
 - SP-278
 - projector_replay_only
 ```
+
+## Screen buttons addendum (2026-12-23)
+
+### SCS-106 - Rename A Branch
+
+```yaml
+plan_unit_id: SCS-106
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Source_Control_System.md
+canonical_text: >-
+  Every branch in Source Control, Branches has Rename. It asks for the new name and sends cmd.source_control.branch.rename
+  with the branch, its commit as the person saw it, and the new name. The branch is renamed on this computer only.
+  Commits stay as they are, and so does work that is not committed yet, also when the branch is the current one.
+  When the branch is on a remote too, the window says before the press that the remote keeps the old name, by name:
+  GitHub keeps the old name, lane-b. The row says so afterwards, until the names agree or the person stops
+  following that remote branch. Nothing is sent to a remote.
+  A worktree or a chat that belongs to the branch belongs to it under the new name too, and its folder keeps its path.
+  Rename stays greyed out in the window while the name is empty, not allowed by Git, the old one, or taken by another branch, and it
+  says which. A protected branch, a branch that moved since, and a branch whose worktree an agent is working in are refused with that reason.
+  In a Jujutsu project the row has the rename of bookmarks instead (JJI-006, F3-624).
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [SCS-005, SCS-024, F3-623]
+unblocks: []
+acceptance_criteria:
+  - "lane-b has 4 commits and an edited file, and is renamed to lane-api: lane-api has the same 4 commits and the edited file, and lane-b is gone from the list. Wrong: a new branch beside the old one, or the edit is lost."
+  - "lane-b is on origin as well: the window and the row say that origin keeps the name lane-b, and origin is as before. Wrong: the remote branch is renamed or deleted."
+  - "The new name lane-c is taken: Rename is greyed out and says that a branch lane-c exists. Wrong: the branch lane-c is overwritten."
+  - "An agent works in the worktree of lane-b: the rename is refused and names that work. Wrong: the agent loses its branch in the middle of its work."
+  - "main is protected: its rename is refused with that reason. Wrong: main is renamed because the press asked for it."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: rename_reaches_a_remote_or_loses_work
+reasoning_tier: standard
+context_scope: branch_rename
+implementation_surfaces:
+  - Plans/Source_Control_System.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 18 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a branch can be renamed in the app, on this computer only.'
+  - "Screens lane 2026-12-22, list of buttons without a command, row 27"
+  - "Concepts/PMConcept7.html, Rename orch/lane-b-api (concept page)"
+preserved_exact_tokens:
+  - "SCS-106"
+  - "cmd.source_control.branch.rename"
+  - "Rename"
+  - "remote_refs_with_old_name"
+negative_constraints:
+  - "Do not rename, delete or push a branch on a remote with this button."
+owner_hints:
+  - Plans/Source_Control_System.md
+```
+
+ContractRef: ContractName:Plans/Source_Control_System.md#SCS-005, ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/FinalGUISpec.md#F3-623, ContractName:Plans/FinalGUISpec.md#F3-624, ContractName:Plans/UI_Command_Catalog.md#UCC-167, ContractName:Plans/Wiring_Matrix.md#WM-060
+
+### SCS-107 - Merge A Branch Into The Current One
+
+```yaml
+plan_unit_id: SCS-107
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Source_Control_System.md
+canonical_text: >-
+  Every other branch in Source Control, Branches has Merge into current. It first shows what would change and
+  changes nothing: the number of commits, the files, and the conflicts to solve, each list open to look at. Merge in
+  that window sends cmd.source_control.branch.merge with that preview. Nothing is pushed.
+  Every commit of the branch is kept. When the current branch has nothing of its own since they parted, it only moves
+  forward, otherwise a merge commit is made, and the window says which. The settings How finished work is merged
+  and Test before merging are for the work of chats and agents (W.8.3) and do not steer this button.
+  When one of the two branches moved since the preview, nothing is merged and the preview is made again. Work that is
+  not committed stops the merge before it starts when it is staged or touches a file that the merge changes, and the
+  window names the files. Other uncommitted work stays as it is.
+  With conflicts the merge stops, and the Conflict Assistant opens with them. Commit finishes the merge there. Call off merge
+  asks once, because the work on the conflicts is lost, and brings back the branch and the uncommitted work as they
+  were before.
+  Merge is greyed out with its reason when the branch has nothing new, has no history in common, when no branch is
+  current, or when another merge is still open. When the current branch is protected, the window asks for the approval that
+  UCC-122 names before Merge. Plan files of Puppet Master in the branch follow W-096: the preview names them, and the
+  person answers before anything is merged.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [SCS-005, SCS-024, F3-623, W-036, W-096]
+unblocks: []
+acceptance_criteria:
+  - "lane-b has 4 commits, 7 files and 1 conflict against main: the preview says exactly that, and closing it leaves both branches as they were. Wrong: the merge ran while the preview was shown."
+  - "A commit arrives on lane-b after the preview: the merge is refused and a new preview shows 5 commits. Wrong: the new commit is merged unseen."
+  - "An edited file is one that the merge changes: Merge is greyed out and names it. An edited file elsewhere does not hinder, and is as before after the merge. Wrong: the edit is overwritten or put into the merge commit."
+  - "The merge stops at one conflict and the person calls it off: the branch, all files and the uncommitted work are as before the press. Wrong: half of the files stay merged."
+  - "main is protected and current: the window asks for the approval first, and without it nothing is merged. Wrong: main moves because the preview was confirmed."
+  - "After a merge, origin is as before. Wrong: the result is pushed."
+  - "The branch carries .puppet-master/project/plan.md: the two choices of W-096 are asked before the merge. Wrong: the plan file arrives with the merge."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: unseen_change_is_merged
+reasoning_tier: high
+context_scope: branch_merge
+implementation_surfaces:
+  - Plans/Source_Control_System.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 19 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a branch can be merged into the current one in the app, with a preview first.'
+  - "Screens lane 2026-12-22, list of buttons without a command, row 28"
+  - "Concepts/PMConcept7.html, Merge orch/lane-b-api into main (concept page)"
+preserved_exact_tokens:
+  - "SCS-107"
+  - "cmd.source_control.branch.merge"
+  - "Merge into current"
+  - "pm.git_adapter.branch_merge_preview.v1"
+  - "merge_step"
+  - "call_off"
+  - "Call off merge"
+negative_constraints:
+  - "Do not merge anything that the preview did not show."
+  - "Do not push after a merge."
+  - "Do not use cmd.git.worktree.merge for this button."
+owner_hints:
+  - Plans/Source_Control_System.md
+```
+
+ContractRef: ContractName:Plans/Source_Control_System.md#SCS-005, ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/FinalGUISpec.md#F3-623, ContractName:Plans/WorktreeGitImprovement.md#W-036, ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/UI_Command_Catalog.md#UCC-122, ContractName:Plans/UI_Command_Catalog.md#UCC-167, ContractName:Plans/Wiring_Matrix.md#WM-060
