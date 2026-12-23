@@ -1,7 +1,9 @@
 """Real Markdown subject controls for the admission evidence writer (T265)."""
 
+import contextlib
 import copy
 import importlib.util
+import io
 import json
 import unittest
 from argparse import Namespace
@@ -203,20 +205,83 @@ class MovedAssessmentTests(unittest.TestCase):
         with self.assertRaisesRegex(WRITER.Gap, 'only with the decision'):
             self.project(self.citing(self.current))
 
-    def test_move_needs_one_decision_number(self):
-        for reference in ('', 'DL-', 'DL-x', 'Plans/Decision_Log.md', 'Plans/Decision_Log.md#DL-2627', 'DL-2627 ', 'DL-2627\n', 'the owner'):
-            for row in (self.row, self.citing(self.current)):
-                with self.subTest(reference=reference, cites=WRITER.cited_assessment(row)[0]):
-                    with self.assertRaisesRegex(WRITER.Gap, 'approval.denied'):
-                        self.project(row, moved_by=reference)
+    def tree_row(self, event=None):
+        event = event or self.event
+        row = json.loads((WRITER.REPO / WRITER.LEDGER_ROWS / ('ROW_' + event + '.json')).read_text())
+        current, digest = WRITER.cited_assessment(row)
+        former = f'{self.folder}/depth/{event}.json'
+        back = copy.deepcopy(row)
+        back['disposition_rationale'] = row['disposition_rationale'].replace(
+            f'{current} (sha256 {digest})', f'{former} (sha256 {WRITER.sha256_file(WRITER.REPO / former)})')
+        return back
 
-    def test_follow_refuses_a_record_without_a_decision_number(self):
-        for reference in ('', 'Plans/Decision_Log.md#', 'Plans/Decision_Log.md'):
-            record = {'decision_ref': reference, 'depth_assessment': {'path': self.current}}
-            with (self.subTest(reference=reference),
-                  patch.object(WRITER, 'merge2_dispositions', return_value=[(0, 'mirror', self.row, record)]),
-                  self.assertRaisesRegex(WRITER.Gap, 'approval.denied')):
-                WRITER.follow_moved_assessments(Namespace(report_dir=self.folder, check=True, out=None))
+    def follow(self, entries, check=False):
+        output, writes = io.StringIO(), []
+        with (patch.object(WRITER, 'merge2_dispositions', return_value=entries),
+              patch.object(WRITER, 'write_dispositions', side_effect=lambda lines, updates: writes.append(updates)),
+              patch.object(WRITER, 'write_text', side_effect=lambda path, text: writes.append((path, text))),
+              contextlib.redirect_stdout(output)):
+            code = WRITER.follow_moved_assessments(Namespace(report_dir=self.folder, check=check, out=None))
+        return code, json.loads(output.getvalue()), writes
+
+    def test_follow_refuses_a_record_the_frozen_check_refuses_and_writes_nothing(self):
+        row = self.tree_row()
+        record = WRITER.admission_record(self.event)
+        for decision_ref, problems in (
+                ('', ['decision_ref']),
+                ('Plans/Decision_Log.md#DL-2600', ['decision_section_sha256', 'decision_ref_not_for_family']),
+                ('Plans/Decision_Log.md#DL-999999', ['decision_ref']),
+                ('Plans/Other.md#DL-2627', ['decision_ref'])):
+            with self.subTest(decision_ref=decision_ref):
+                code, result, writes = self.follow([(0, 'mirror', row, dict(record, decision_ref=decision_ref))])
+                self.assertEqual(code, 1)
+                self.assertEqual(result['status'], 'fail')
+                self.assertEqual(result['errors'], [{'event_type': self.event, 'problems': problems}])
+                self.assertEqual(writes, [])
+
+    def test_follow_moves_each_real_row_with_its_decision_and_check_passes_afterwards(self):
+        lines = (WRITER.REPO / WRITER.LEDGER).read_text().splitlines()
+        for event in ('approval.denied', 'approval.granted', 'approval.requested',
+                      'chat.thread_worktree_unbound', 'tool.denied', 'tool.invoked'):
+            with self.subTest(event=event):
+                row, record = self.tree_row(event), WRITER.admission_record(event)
+                current = record['depth_assessment']['path']
+                index = next(i for i, line in enumerate(lines) if json.loads(line)['event_type'] == event)
+                check_code, check_result, check_writes = self.follow([(index, 'mirror', row, record)], check=True)
+                self.assertEqual(check_code, 1)
+                self.assertIn('disposition_cites_a_former_assessment', check_result['errors'][0]['problems'])
+                self.assertEqual(check_writes, [])
+                code, result, writes = self.follow([(index, 'mirror', row, record)])
+                self.assertEqual(code, 0, result)
+                self.assertEqual(result['moved'], [{'line': index + 1, 'event_type': event,
+                                                    'from': f'{self.folder}/depth/{event}.json', 'to': current}])
+                self.assertEqual(result['errors'], [])
+                self.assertEqual(len(writes), 2)
+                updated = writes[0][0][2]
+                self.assertEqual(writes[1][0], WRITER.S6_SUMMARY)
+                self.assertEqual(WRITER.cited_assessment(updated), (current, WRITER.sha256_file(WRITER.REPO / current)))
+                self.assertEqual(WRITER.disposition_problems(updated, current), [])
+                after_code, after_result, after_writes = self.follow([(index, 'mirror', updated, record)], check=True)
+                self.assertEqual(after_code, 0)
+                self.assertEqual(after_result, {'status': 'pass', 'moved': [], 'errors': [], 'check_only': True})
+                self.assertEqual(after_writes, [])
+
+    def test_follow_writes_nothing_when_one_of_two_rows_is_refused(self):
+        lines = (WRITER.REPO / WRITER.LEDGER).read_text().splitlines()
+        entries = []
+        for event, decision_ref in (('approval.granted', None), ('approval.denied', 'Plans/Decision_Log.md#DL-2600')):
+            record = WRITER.admission_record(event)
+            if decision_ref is not None:
+                record = dict(record, decision_ref=decision_ref)
+            index = next(i for i, line in enumerate(lines) if json.loads(line)['event_type'] == event)
+            entries.append((index, 'mirror/' + event, self.tree_row(event), record))
+        code, result, writes = self.follow(entries)
+        self.assertEqual(code, 1)
+        self.assertEqual(result['status'], 'fail')
+        self.assertEqual([item['event_type'] for item in result['moved']], ['approval.granted', 'approval.denied'])
+        self.assertEqual(result['errors'], [{'event_type': 'approval.denied',
+                                             'problems': ['decision_section_sha256', 'decision_ref_not_for_family']}])
+        self.assertEqual(writes, [])
 
     def test_move_keeps_every_guard(self):
         with self.assertRaisesRegex(WRITER.Gap, 'cannot change a disposition'):
