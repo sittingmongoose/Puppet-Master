@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3414,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-23T12:20:57Z",
+  "generated_at_utc": "2026-12-23T13:43:14Z",
   "gui_related_units": {
     "count": 4004,
     "units": [
@@ -48596,7 +48596,7 @@
       {
         "actual": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
         "error": "pnc019_source_hash_stale",
-        "expected": "b58af5a76dab5fea2b9a075b8d153504803e3a596f503e452730cf570233d4ea",
+        "expected": "830e7e0171da55c1915900dab7ed0b06677c6b455c93f688f0efd4071e02c1e8",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
@@ -48894,7 +48894,7 @@
       {
         "edition_sha256": "e44a02791164aba67a9f7a3186476fba7eab883a1bbb391e1b36a1d911cc186c",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "7eb7cbe6e90e43ec46abb5433d9756108439e3549e7c4e6b60dce8f7b174807c"
+        "recomputed_sha256": "306187b1a420362a4d7c3f4a6c7dc42c7185fc963da784958f18b81bbc6e7aaa"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

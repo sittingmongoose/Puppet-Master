@@ -2175,7 +2175,7 @@
         "tests/test_pm_evidence_artifact_binding_modes.py",
         "tests/test_pm_working_notebook_contracts.py"
       ],
-      "line_count": 17490,
+      "line_count": 17491,
       "path": "Plans/Automated_Testing_System.md",
       "plan_unit_count": 220,
       "plan_unit_ids": [
@@ -2507,7 +2507,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "b58af5a76dab5fea2b9a075b8d153504803e3a596f503e452730cf570233d4ea",
+      "sha256": "830e7e0171da55c1915900dab7ed0b06677c6b455c93f688f0efd4071e02c1e8",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 218,
@@ -2693,7 +2693,7 @@
         "node Concepts/pm7-tools/verify/home_workspace_matrix.mjs",
         "node Concepts/pm7-tools/verify/smoke.mjs",
         "node tests/scheduling-verify.mjs",
-        "python3 -m unittest tests.test_pm_coordination_events tests.test_pm_coordination_browser_admission",
+        "python3 -m unittest tests.test_pm_coordination_events tests/test_pm_coordination_browser_admission.py",
         "python3 scripts/pm-alert-event-contracts-check.py",
         "python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard",
         "python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name",
@@ -16764,7 +16764,7 @@
         "visualizer_sandbox_escape",
         "wholesale_browser_state_or_auth_export"
       ],
-      "sha256": "08bf14036664bbfb2cf1003daec28c7c21266f7759f31ade71024400442c787e",
+      "sha256": "7853717b6b797c85b3ffcb2df194d06ae35104430c3dbd79eedba6b6d8df7c08",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 153
@@ -25720,7 +25720,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-23T12:20:13Z",
+  "generated_at_utc": "2026-12-23T13:42:15Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
