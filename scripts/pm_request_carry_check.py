@@ -169,6 +169,11 @@ def explained_places(request: Record) -> list[Record]:
     return [entry["place"] for entry in request["carried"]["terms"]]
 
 
+def excluded_places(request: Record, pack: Record) -> list[Record]:
+    elsewhere = {entry["what_ref"] for entry in request["carried"]["not_built_here"]}
+    return [sentence["place"] for sentence in pack["sentences"] if sentence["sentence_id"] in elsewhere]
+
+
 def accounts_in(request: Record) -> list[Record]:
     return [account for name in ("passages", "decisions") for entry in request["carried"][name] for account in entry.get("sentences", [])]
 
@@ -282,7 +287,7 @@ def packet_text(request: Record, pack: Record) -> str:
     carried = request["carried"]
     elsewhere = [entry["what_ref"] for entry in carried["not_built_here"]]
     places = [entry["place"] for name in ("passages", "terms", "decisions") for entry in carried[name]]
-    places += [sentence["place"] for sentence in pack["sentences"] if sentence["sentence_id"] in elsewhere]
+    places += excluded_places(request, pack)
     said = [
         *(text_at(place, pack["sources"]) for place in places),
         *(pack["acceptance_items"].get(ref, "") for ref in [*request["source_acceptance_unit_ids"], *elsewhere]),
@@ -340,7 +345,7 @@ def missing_passages(request: Record, pack: Record) -> list[str]:
         for sentence in pack["sentences"]
         if built & set(sentence.get("requirement_refs", []))
     ]
-    answers = {place["source_ref"] for place in [*printed, *explained_places(request)]} & set(pack["questions"])
+    answers = {place["source_ref"] for place in [*printed, *explained_places(request), *excluded_places(request, pack)]} & set(pack["questions"])
     wanted += [(f"question of {answer}", pack["questions"][answer]) for answer in sorted(answers)]
     replaced = [entry for entry in pack["sentences"] if "taken_back_by" in entry and any(covers(place, entry["place"]) for place in printed)]
     drawn += [(f"what replaced {entry['sentence_id']}", entry["taken_back_by"]) for entry in replaced]

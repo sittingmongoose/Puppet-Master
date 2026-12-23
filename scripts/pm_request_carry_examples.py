@@ -46,6 +46,8 @@ LATER_WISH = "The page also keeps a number that starts with a plus."
 TWO_WISHES = "1. The page also keeps a number that starts with a plus.\n2. It shows the number with its spaces."
 QUESTION = "Must a member have a phone number to save the page?"
 ANSWER = "No."
+LATER_QUESTION = "Should the page send a text message when the phone changes?"
+LATER_ANSWER = "Not this year."
 JOURNEY = (
     "Action: on /import choose a file with one member without a phone and press Import; sign in as that member, on /me type 5550100 into Phone and press Save. "
     "Result: the page says Saved; a broken build leaves the member quiet. Second look: member find --phone 5550100 prints that member in a fresh session. "
@@ -58,6 +60,8 @@ SOURCES = {
     "MSG-3": TWO_WISHES,
     "ASKED-1": QUESTION,
     "ANSWER-1": ANSWER,
+    "ASKED-2": LATER_QUESTION,
+    "ANSWER-2": LATER_ANSWER,
     "PLAN-members": "\n\n".join([PAGE_SECTION, IMPORT_SECTION, PHONE_DECISION, PACKAGES_RULE, PAGE_CHANGE]),
     "PLAN-money": f"{MONEY_RULE}\n\n{FRIENDLY_REFUSAL}",
     "PLAN-words": f"{SHOWS_THE_VALUE}\n\n- Volunteer: somebody who stands at the counter.\n{VALUE_MEANS} {NO_VALUE}\n- Offer: a tool kept for the first in line.\n{QUIET_AT_THE_DESK}",
@@ -1059,6 +1063,14 @@ ANSWER_AS_A_DECISION: list[Change] = [
 ]
 QUESTION_BESIDE_IT: Change = (1, ("passages", 2), {"passage_id": "P3", "kind": "question", "place": place_of("ASKED-1", QUESTION)})
 
+SAID_LATER = "the user wants it later"
+ANSWER_IS_AN_EXCLUSION: list[PlanChange] = [
+    (("questions", "ANSWER-2"), place_of("ASKED-2", LATER_QUESTION)),
+    *listed([sentence("S8", LATER_ANSWER, "ANSWER-2", binds_nothing_because=SAID_LATER)]),
+    (("exclusions", 1), {"what_ref": "S8", "because": SAID_LATER, "names": ["PU-1"]}),
+]
+EXCLUDED_ANSWER_LISTED: Change = (0, ("not_built_here", 2), {"what_ref": "S8", "built_by_request_id": None, "because": SAID_LATER})
+
 NEW_WORDS_FOR_THE_REFUSAL = place_of("PLAN-refusal", REFUSAL_CHANGED)
 REFUSAL_REPLACED: list[PlanChange] = [
     (("amendments", "PU-2"), [place_of("PLAN-refusal", SOURCES["PLAN-refusal"])]),
@@ -1147,6 +1159,13 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ),
     ("answer_carried_as_a_decision_without_its_question", ANSWER_BINDS_EVERYBODY, ANSWER_AS_A_DECISION, {"WR-2": ["text_not_carried: question of ANSWER-1"]}),
     ("answer_carried_as_a_decision_with_its_question", ANSWER_BINDS_EVERYBODY, [*ANSWER_AS_A_DECISION, QUESTION_BESIDE_IT], {}),
+    ("answer_listed_as_an_exclusion_without_its_question", ANSWER_IS_AN_EXCLUSION, [EXCLUDED_ANSWER_LISTED], {"WR-1": ["text_not_carried: question of ANSWER-2"]}),
+    (
+        "answer_listed_as_an_exclusion_with_its_question",
+        ANSWER_IS_AN_EXCLUSION,
+        [EXCLUDED_ANSWER_LISTED, (0, ("passages", 5), {"passage_id": "P6", "kind": "question", "place": place_of("ASKED-2", LATER_QUESTION)})],
+        {},
+    ),
     (
         "folder_without_the_files_made_in_it",
         IMPORT_FOLDER,
