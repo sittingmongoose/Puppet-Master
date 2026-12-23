@@ -56,8 +56,12 @@ class ProofRunnerTests(unittest.TestCase):
         finally:
             for number, handler in previous.items():
                 signal.signal(number, handler)
-        self.assertEqual(list(self.scratch.iterdir()), [])
-        return code, {row["name"]: row for row in json.loads(saved.read_text())}, printed.getvalue()
+        rows = {row["name"]: row for row in json.loads(saved.read_text())}
+        left = {path.name for path in self.scratch.iterdir()}
+        self.assertEqual({name for name in left if not name.startswith("pm-proof-red-")}, set())
+        for name, row in rows.items():
+            self.assertEqual(f"pm-proof-red-{name}" in left, row["ran"] and not row["green"], row)
+        return code, rows, printed.getvalue()
 
     def assert_red(self, proof, reason, **given):
         code, rows, printed = self.run_all(self.proof("good", PASSES), proof, **given)
@@ -79,6 +83,24 @@ class ProofRunnerTests(unittest.TestCase):
 
     def test_a_fault_nobody_caught_is_red(self):
         self.assert_red(self.proof("weak", "report(dict(killed=2, total=3))"), "1 planted faults were not caught")
+
+    def test_a_red_proof_keeps_the_reports_that_name_its_faults_until_it_is_green(self):
+        weak = "report(dict(killed=2, total=3, missed=['W7'])); os.mkdir(os.path.dirname(sys.argv[1]) + '/work')"
+        row = self.assert_red(self.proof("weak", weak), "pm-proof-red-weak")
+        kept = Path(row["reason"].rpartition(": ")[2])
+        self.assertEqual(sorted(path.name for path in kept.iterdir()), ["output.txt", "report.json"])
+        self.assertEqual(json.loads((kept / "report.json").read_text())["missed"], ["W7"])
+        self.assertEqual(self.run_all(self.proof("good", PASSES), self.proof("weak", PASSES))[0], 0)
+
+    def test_the_results_so_far_are_saved_while_another_proof_still_runs(self):
+        saved = self.root / "results.json"
+        waits = f"""
+            until = time.monotonic() + 20
+            while time.monotonic() < until and '"quick"' not in open({str(saved)!r}).read(): time.sleep(0.05)
+            report(dict(killed=int(time.monotonic() < until), total=1))
+        """
+        code, rows, _printed = self.run_all(self.proof("quick", PASSES), self.proof("long", waits, at_least=1))
+        self.assertEqual((code, rows["long"]["killed"]), (0, 1), rows["long"])
 
     def test_a_dead_baseline_is_red_even_when_the_script_exits_zero(self):
         for name, value in (("dead", dict(baseline_clean=False, killed=3, total=3)),

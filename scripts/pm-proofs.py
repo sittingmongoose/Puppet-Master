@@ -5,6 +5,7 @@ import argparse
 import contextlib
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -14,6 +15,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pm_proof_catalog import NOT_A_PROOF, PROOFS, Proof, ProofError, unlisted_scripts
@@ -154,7 +156,14 @@ def judge(proof: Proof, scratch: Path, outcome: Outcome) -> None:
         raise ProofError(f"only {outcome.total} planted faults, it had {proof.at_least}")
 
 
-def prove(proof: Proof, root: Path, scratch_root: Path, reservations: Reservations, limit_seconds: float) -> Outcome:
+def keep_reports(scratch: Path, kept: Path) -> None:
+    kept.mkdir(parents=True)
+    for report in scratch.iterdir():
+        if report.is_file() and not report.is_symlink():
+            shutil.copy2(report, kept)
+
+
+def prove(proof: Proof, root: Path, scratch_root: Path | None, reservations: Reservations, limit_seconds: float) -> Outcome:
     outcome = Outcome(proof.name)
     if not (root / proof.script).is_file():
         outcome.reason = f"not found: {proof.script}"
@@ -166,6 +175,8 @@ def prove(proof: Proof, root: Path, scratch_root: Path, reservations: Reservatio
     with (reservations.held(proof) as jobs,
           tempfile.TemporaryDirectory(prefix=f"pm-proof-{proof.name}-", dir=scratch_root) as made):
         scratch = Path(made)
+        kept = (scratch_root or Path(tempfile.gettempdir())) / f"pm-proof-red-{proof.name}"
+        shutil.rmtree(kept, ignore_errors=True)
         started = time.monotonic()
         outcome.ran = True
         failure = None
@@ -182,10 +193,14 @@ def prove(proof: Proof, root: Path, scratch_root: Path, reservations: Reservatio
             failure = f"{failure or 'unreadable report'}; {type(error).__name__}: {error}"
         outcome.green = failure is None
         outcome.reason = failure or ""
+        if failure:
+            keep_reports(scratch, kept)
+            outcome.reason = f"{failure}; its reports: {kept}"
     return outcome
 
 
-def outcomes(args: argparse.Namespace, root: Path, proofs: tuple[Proof, ...], not_a_proof: dict[str, str]) -> list[Outcome]:
+def outcomes(args: argparse.Namespace, root: Path, proofs: tuple[Proof, ...], not_a_proof: dict[str, str],
+             record: Callable[[list[Outcome]], None]) -> list[Outcome]:
     chosen = [proof for proof in proofs if not args.only or proof.name in args.only]
     reservations = Reservations(args.memory_mb, args.jobs)
     found = [Outcome(script, reason="a proof script that is not in the catalog")
@@ -193,6 +208,7 @@ def outcomes(args: argparse.Namespace, root: Path, proofs: tuple[Proof, ...], no
     found += [Outcome(proof.name, reason="not run: not chosen") for proof in proofs if proof not in chosen]
     for outcome in found:
         print(outcome.line(), flush=True)
+    record(found)
     largest_first = sorted(chosen, key=lambda proof: -proof.memory_mb)
     with ThreadPoolExecutor(max_workers=max(1, len(largest_first))) as pool:
         runs = [pool.submit(prove, proof, root, args.scratch, reservations, args.limit_minutes * 60)
@@ -201,6 +217,7 @@ def outcomes(args: argparse.Namespace, root: Path, proofs: tuple[Proof, ...], no
             outcome = run.result()
             print(outcome.line(), flush=True)
             found.append(outcome)
+            record(found)
     return found
 
 
@@ -228,11 +245,14 @@ def main(
         return 0
     for number in (signal.SIGINT, signal.SIGTERM):
         signal.signal(number, stop_everything)
-    results = outcomes(args, root, proofs, not_a_proof)
+
+    def record(results: list[Outcome]) -> None:
+        if args.json:
+            args.json.write_text(json.dumps([asdict(outcome) for outcome in results], indent=1) + "\n", encoding="utf-8")
+
+    results = outcomes(args, root, proofs, not_a_proof, record)
     red = [outcome for outcome in results if not outcome.green]
     print(f"{len(results) - len(red)} green, {len(red)} red, {sum(not outcome.ran for outcome in red)} of them not run")
-    if args.json:
-        args.json.write_text(json.dumps([asdict(outcome) for outcome in results], indent=1) + "\n", encoding="utf-8")
     return 1 if red else 0
 
 
