@@ -484,21 +484,21 @@ ContractRef: PolicyRule:Decision_Policy.md§2
 
 ### 4.3 `external_publish_side_effect`
 
-**Trigger:** A run attempts a remote side effect that changes DockerHub publication state or managed Unraid template-repo remote state, or that publishes a package or a release for others to download.
+**Trigger:** A run attempts a remote side effect that changes DockerHub publication state or managed Unraid template-repo remote state, or that changes which packages or releases others can download.
 
 Covered operations:
 - DockerHub repository creation
 - DockerHub image push when initiated by an agent/autonomous flow rather than a direct user click
 - creation of a managed remote template repository
 - remote push of the managed Unraid template repository
-- publishing a package to a package registry, such as `npm publish` or `cargo publish`
-- creating or changing a published release on a code host, such as `gh release create`
+- publishing, withdrawing, yanking or deleting a package in a package registry, such as `npm publish`, `cargo publish`, `npm unpublish` or `cargo yank`
+- creating, changing or deleting a published release on a code host, such as `gh release create` or `gh release delete`
 
-An operation counts as covered by what it does, whether a Puppet Master command, a tool or a line in the terminal starts it. An allow for `bash` alone never publishes. A trial run that sends nothing, such as `npm publish --dry-run`, and installing a package are not covered.
+An operation counts as covered by what it does, whether a Puppet Master command, a tool or a line in the terminal starts it. An allow for `bash` alone covers none of these operations. A trial run that sends nothing, such as `npm publish --dry-run`, and installing a package are not covered.
 
 **Default action:** `ask`
 
-**Behavior:** Evaluate each exact effect through PS-146/147/148. Regular asks when that effect lacks authority; task-scoped YOLO ordinary publication/needed repository creation and exact approved build-grant operations proceed without another publication yes. Target, privacy, capability/auth, FileSafe, trust, currentness and reconciliation remain. A direct user click approves only its named effect; follow-on effects are separately evaluated in order and record actual human/mode/grant authority.
+**Behavior:** Evaluate each exact effect through PS-146/147/148. Regular asks when that effect lacks authority; task-scoped YOLO ordinary publication/needed repository creation and exact approved build-grant operations proceed without another publication yes. Withdrawing or deleting a published package or release is no ordinary publication: it takes away what others use, so it asks in YOLO too, unless a human-approved build grant covers it (PS-146, PS-147). Target, privacy, capability/auth, FileSafe, trust, currentness and reconciliation remain. A direct user click approves only its named effect; follow-on effects are separately evaluated in order and record actual human/mode/grant authority.
 
 **Failure presentation:** When blocked or rejected, the runtime MUST surface an error object that identifies the blocked remote step, the guard name, and the exact recovery actions available from the current surface. Docker Manager and orchestrator surfaces MUST show the blocking reason inline; autonomous/chat-driven flows MUST also surface the block in chat/evidence output.
 
@@ -1135,7 +1135,7 @@ Rules:
 - `blocked_preflight` is used for stale target, undeclared host, drift, or capability/preflight failures discovered before dispatch; these outcomes do not masquerade as `failure_class`
 - payload consumers must render blocked family + action ids without inventing local enum families or alias field names
 - Domain-sensitive operational sessions use permission classes instead of one generic run-command approval. Read-only inspection, interactive shell `/exec`, and network tunnel exposure are separate classes for `docker exec`, `docker attach`, `kubectl exec`, and `kubectl port-forward`; approvals for one class do not imply approval for another.
-- Domain classes remain separate from generic tool allow. PS-146 permits task-scoped YOLO ordinary Git push/image/package/template publish/needed repo create, plus exact leased force-push on a PM-created work branch. Prune, remote branch/repository delete, destructive discard and Kubernetes delete/exec still ask unless explicitly within a human-approved PS-147 grant on verified grant-created resources. CI/workflow admin, Docker exec/attach, tunnels, protection changes and other classes keep their own exact authority; no namespace/name implies permission. PS-148 composes final admission and prohibits a duplicate ordinary YOLO publication yes.
+- Domain classes remain separate from generic tool allow. PS-146 permits task-scoped YOLO ordinary Git push/image/package/template publish/needed repo create, plus exact leased force-push on a PM-created work branch. Prune, remote branch/repository delete, withdrawing or deleting a published package or release, destructive discard and Kubernetes delete/exec still ask unless explicitly within a human-approved PS-147 grant on verified grant-created resources. CI/workflow admin, Docker exec/attach, tunnels, protection changes and other classes keep their own exact authority; no namespace/name implies permission. PS-148 composes final admission and prohibits a duplicate ordinary YOLO publication yes.
 - `/queued` and background approval requests bind to the exact queued attempt, target, guard, and preflight snapshot. Approval may pause one node, block the whole run, or block only a follow-on step according to the blocked payload, but resumption always re-runs preflight when the target, policy, or permission snapshot may have changed.
 - Policy-denied, approval-missing, and preflight-failed outcomes remain distinct: `blocked_policy`, `blocked_approval`, and `blocked_preflight` choose different copy, recovery actions, and retry paths instead of collapsing into a generic blocked reason.
 - Mutating actions use a per-target in-flight operation key for `/dedupe` across the main window, detached windows, Dashboard, and Orchestrator shortcuts. Identical operations coalesce, while conflicting operations surface `operation_in_progress` with the owning target/action context.
@@ -3345,9 +3345,10 @@ unit_type: constraint
 status: accepted
 owner_doc: Plans/Permissions_System.md
 canonical_text: external_publish_side_effect remains the exact-target admission point for DockerHub repository
-  create/image push, managed template-repository create/push, publishing a package to a package registry and creating
-  or changing a published release on a code host. Section 4.3 holds the list. Regular asks for each unapproved effect. Task-scoped
-  YOLO or an applicable PS-147 build grant records the PS-146 authority without an additional publication yes;
+  create/image push, managed template-repository create/push, and every change of which packages or releases
+  others can download, by publishing, withdrawing, yanking or deleting one. Section 4.3 holds the list. Regular asks for each unapproved effect. Task-scoped
+  YOLO or an applicable PS-147 build grant records the PS-146 authority without an additional publication yes; withdrawing or deleting a published package
+  or release is no ordinary publication and asks in YOLO too, unless a PS-147 build grant covers it;
   capability, auth, target/privacy, FileSafe, trust, currentness and remote reconciliation still run.
 gui_related: false
 gui_classification_reason: This unit defines backend/runtime, policy, security, storage, dispatch, compatibility,
@@ -3368,6 +3369,8 @@ acceptance_criteria:
 - "DockerHub repository creation, DockerHub image push and managed template-repository create or push each pass the external_publish_side_effect exact-target admission point."
 - "In Regular mode an unapproved publish effect asks."
 - "In Regular with bash on allow, an agent runs npm publish and gh release create: each asks before it sends anything, and npm publish --dry-run and npm ci run without asking for a publication. Wrong: both go out because the list named only Docker Hub and template repositories."
+- "In Regular with bash on allow, an agent runs cargo yank: it asks before it sends anything. npm ci only installs and runs without asking for a publication. Wrong: the version is gone for everyone who would download it, because only publishing was covered."
+- "In ordinary YOLO an agent runs cargo publish and it goes out without another yes. Then it runs cargo yank, npm unpublish and gh release delete, and each asks with its exact target. Wrong: a version others build on is gone without a question, or the publish asks as well."
 - "Capability, auth, target and privacy, FileSafe, trust, currentness and remote reconciliation still run for an effect with task-scoped YOLO or build-grant authority."
 - "An ordinary tool allow is not target identity, capability or secret authority."
 - "An otherwise admitted publish effect under task-scoped YOLO or an applicable PS-147 build grant records its PS-146 authority, and no additional publication confirmation is asked for that effect."
@@ -3395,6 +3398,7 @@ preserved_exact_tokens:
 - managed Unraid template repository
 - npm publish
 - gh release create
+- cargo yank
 - 'Default action: ask'
 - non-bypassable
 - yolo
@@ -6778,8 +6782,8 @@ status: accepted
 owner_doc: Plans/Permissions_System.md
 canonical_text: Domain classes remain separate from generic tool permission. PS-146 admits task-scoped YOLO
   ordinary push/publication/needed repository creation and leased force-push on a PM-created branch for this
-  work. Prune, remote branch/repository delete, destructive discard and Kubernetes delete/exec still ask unless
-  the exact approved build grant covers that operation on demonstrably grant-created resources. Workflow admin,
+  work. Prune, remote branch/repository delete, withdrawing or deleting a published package or release, destructive
+  discard and Kubernetes delete/exec still ask unless the exact approved build grant covers that operation on demonstrably grant-created resources. Workflow admin,
   Docker exec/attach, tunnels, protection changes and other domain actions retain their own authority checks;
   no grant widens main/default/protected force-push, secret, auth, trust or paid-signup authority.
 gui_related: false
@@ -6801,7 +6805,7 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
-- "In ordinary YOLO, prune, remote branch or repository delete, destructive discard and Kubernetes delete/exec still ask with their exact targets, so an exact human approval covers that one action unless a separately human-approved PS-147 grant covers the exact operation on demonstrably grant-created resources."
+- "In ordinary YOLO, prune, remote branch or repository delete, withdrawing or deleting a published package or release, destructive discard and Kubernetes delete/exec still ask with their exact targets, so an exact human approval covers that one action unless a separately human-approved PS-147 grant covers the exact operation on demonstrably grant-created resources."
 - "No grant widens force-push on main, default or a protected branch, nor secret, auth, trust or paid-signup authority."
 - "Docker exec, Docker attach, tunnels, workflow admin and protection changes keep their own authority checks and stay separate from generic tool permission."
 - "Under task-scoped YOLO, PS-146 admits ordinary push and publication, the needed repository creation and a leased force-push on a PM-created branch for this work."
@@ -11151,8 +11155,8 @@ canonical_text: 'Jared''s ruling is verbatim: "YOLO mode needs to absolutely be 
   fallback, stale lease reuse or automatic branch retarget is allowed.
 
 
-  Prune, remote branch/repository deletion, destructive discard and Kubernetes delete/exec still ask with exact
-  targets in ordinary YOLO, unless a separately human-approved PS-147 grant covers the exact operation on demonstrably
+  Prune, remote branch/repository deletion, withdrawing or deleting a published package or release, destructive
+  discard and Kubernetes delete/exec still ask with exact targets in ordinary YOLO, unless a separately human-approved PS-147 grant covers the exact operation on demonstrably
   grant-created resources. Other domain-sensitive actions keep their own authority class; secrets, protected
   auth/trust, durable Always and paid signup remain person decisions. Named pre-existing resources do not receive
   the created-resource risky-action exception. In guarded YOLO FileSafe independently admits or refuses every command/resource
@@ -11177,7 +11181,7 @@ acceptance_criteria:
   approval.
 - PM-created work branch plus exact current lease succeeds; foreign/default/protected/main/unrelated branch
   or lost lease refuses before effect.
-- 'Absent grant: prune, remote delete, discard and Kubernetes delete/exec still ask; changed target invalidates
+- 'Absent grant: prune, remote delete, withdrawing or deleting a published package or release, discard and Kubernetes delete/exec still ask; changed target invalidates
   authority.'
 - Mode receipts record no fabricated human confirmation; unknown remote outcomes reconcile before retry.
 validation_surfaces:
@@ -11240,7 +11244,7 @@ canonical_text: |-
 
   Each actual successful create appends a CreatedResourceManifest entry joined to the exact grant/build/task/operation receipt: provider/instance/account/parent, stable immutable resource ID/UID and generation, creation time, idempotency identity and verified result evidence. A failed or unknown create is not ownership proof; reconcile before adoption/retry. Pre-existing resources and a same-named replacement remain unowned regardless of selector or prefix. Observe identity/generation immediately before mutation/cleanup; replacement, owner drift, unknown provenance, user modification or other references/holds refuse the claimed automatic cleanup.
 
-  The grant can change its exact listed resources and delete only what the build itself demonstrably created. The retained Y1 risky actions—prune, remote branch/repository delete, destructive discard and Kubernetes delete/exec—avoid another ask only when that exact operation and verified grant-created object are inside the approved grant. A named pre-existing target may receive listed non-destructive build/deploy operations, but it never receives that risky-action exception. Broad Docker/system/registry prune cannot become a closed owned-resource cleanup by naming a namespace. There is no failure-setup or conversion-Undo automatic remote-repository deletion, no unrelated Project/environment mutation, no main/default/protected force-push, no secret value exposure or Recovery Kit export, no protected sign-in/trust/claim/Always bypass, no paid signup or human-only Azure team-project administration. Existing credentials may be consumed only as already-admitted opaque references under their owner; the grant never acquires or exports secret bytes.
+  The grant can change its exact listed resources and delete only what the build itself demonstrably created. The retained Y1 risky actions—prune, remote branch/repository delete, withdrawing or deleting a published package or release, destructive discard and Kubernetes delete/exec—avoid another ask only when that exact operation and verified grant-created object are inside the approved grant. A named pre-existing target may receive listed non-destructive build/deploy operations, but it never receives that risky-action exception. Broad Docker/system/registry prune cannot become a closed owned-resource cleanup by naming a namespace. There is no failure-setup or conversion-Undo automatic remote-repository deletion, no unrelated Project/environment mutation, no main/default/protected force-push, no secret value exposure or Recovery Kit export, no protected sign-in/trust/claim/Always bypass, no paid signup or human-only Azure team-project administration. Existing credentials may be consumed only as already-admitted opaque references under their owner; the grant never acquires or exports secret bytes.
 
   Every coordinator, task/child admission and final local/remote effect checks exact grant/Plan/build/task/target/permission/ownership generations, parent ceiling and Stop/revocation epoch. Children receive at most their exact subset and cannot transfer authority to another Project/run/chat or broaden selectors. Logical operation idempotency binds exact operation/target/request under the grant; original historical receipts remain fixed and cannot re-authorize an attempt after drift. A remote indeterminate outcome reconciles before repeating work. Stop/revoke races fence new effects and late completions remain truthful rather than erased or re-executed.
 

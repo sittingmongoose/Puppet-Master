@@ -754,7 +754,7 @@ plan_unit_id: PWIZ-010
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
-canonical_text: 'The Planning Wizard final approval button and command label is exactly Approve And Build. Approve And Build creates a versioned immutable ApprovedPlanPack containing canonical Plan docs, PlanUnit and acceptance-unit snapshots and hashes, source PRD Pack, project-context snapshot, amendments, policies, testing requirements, audit evidence, closure records, open findings, a context record for every typed decision card that was not asked and the pending record of every asked soft card not yet answered (PWIZ-133), readiness report, and planning-ledger lineage references. It also holds the approved_plan_index of Plans/plans_to_code_handoff.schema.json, which a program makes from these parts and from which every WorkNodeRequest is filled and proved complete (Plans/Plan_To_Node_Compilation.md#PNC-042). The ApprovedPlanPack and frozen canonical PlanUnit and acceptance-unit indexes are Plan Compile authority; the Planning Wizard ledger remains source and reasoning lineage rather than executable canon. In the finished-product native runtime contract, ordinary Approve And Build flow immediately creates or resumes exactly one PlanCompileRun and proceeds without a second Start Build confirmation; optional HITL checkpoints are policy exceptions, not the default. Planning Wizard consumes execution_unit_context only through the Executor-owned Plans/Executor_Protocol.md and Plans/execution_unit_context.schema.json contract. During the current bootstrap ledger-to-Plans lane, this remains a product contract and does not launch PlanCompile. After Approve And Build succeeds locally, the application automatically switches to the Orchestrator
+canonical_text: 'The Planning Wizard final approval button and command label is exactly Approve And Build. Approve And Build creates a versioned immutable ApprovedPlanPack containing canonical Plan docs, PlanUnit and acceptance-unit snapshots and hashes, source PRD Pack, project-context snapshot, amendments, policies, testing requirements, audit evidence, closure records, open findings, a context record for every typed decision card that was not asked, or its reason and its source where it is recorded as already settled (Plans/Plan_To_Node_Compilation.md#PNC-041), and the pending record of every asked soft card not yet answered (PWIZ-133), readiness report, and planning-ledger lineage references. It also holds the approved_plan_index of Plans/plans_to_code_handoff.schema.json, which a program makes from these parts and from which every WorkNodeRequest is filled and proved complete (Plans/Plan_To_Node_Compilation.md#PNC-042). The ApprovedPlanPack and frozen canonical PlanUnit and acceptance-unit indexes are Plan Compile authority; the Planning Wizard ledger remains source and reasoning lineage rather than executable canon. In the finished-product native runtime contract, ordinary Approve And Build flow immediately creates or resumes exactly one PlanCompileRun and proceeds without a second Start Build confirmation; optional HITL checkpoints are policy exceptions, not the default. Planning Wizard consumes execution_unit_context only through the Executor-owned Plans/Executor_Protocol.md and Plans/execution_unit_context.schema.json contract. During the current bootstrap ledger-to-Plans lane, this remains a product contract and does not launch PlanCompile. After Approve And Build succeeds locally, the application automatically switches to the Orchestrator
   page and opens the Plan Compile tab so the user sees launch reconciliation and compilation starting.'
 gui_related: true
 gui_classification_reason: Includes user-visible GUI/workspace/command/projection behavior.
@@ -764,7 +764,7 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - Planning Wizard references the Executor-owned execution_unit_context schema instead of redefining context fields.
-- The ApprovedPlanPack carries every typed decision card that was not asked as a context record (PWIZ-133), never as a disposition, an applied change, an open finding or an unresolved item, and WorkNode creation reads it under Plans/Plan_To_Node_Compilation.md#PNC-041.
+- The ApprovedPlanPack carries every typed decision card that was not asked, unless it is recorded as already settled, as a context record (PWIZ-133), never as a disposition, an applied change, an open finding or an unresolved item, and WorkNode creation reads it under Plans/Plan_To_Node_Compilation.md#PNC-041.
 - Approve And Build applies PWIZ-133's rule for typed decision cards still pending and never approves, applies or hides one.
 - An ApprovedPlanPack whose approved_plan_index leaves out the questions, the journeys or the build rules of a PlanUnit is refused before a WorkNodeRequest is filled from it, and the same pack with them passes.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
@@ -3461,7 +3461,7 @@ acceptance_criteria:
   packet or a successful disposition.
 - An answer recorded through Accept all suggested answers (PWIZ-133) is consumed exactly as the same response given on
   its card. A card that was not asked is never consumed as a disposition and never enters authorized scope; PWIZ-010
-  carries it as a context record.
+  says how the pack carries it.
 - Within this decision packet, only approved proposals enter authorized feature scope for topic conversion and final
   integration under existing readiness and currentness gates. Feature Approve does not invoke Approve And Build,
   freeze ApprovedPlanPack, create PlanCompileRun, or bypass PWIZ-010/PWIZ-014. The user still separately approves
@@ -7010,7 +7010,8 @@ canonical_text: >-
   and clears no blocker. Where the text leaves the owner's intent genuinely missing, that is a required clarification
   under Plans/Decision_Policy.md#DP-032 and sections 6.2 and 6.3 whether or not a card was asked, and it blocks
   Approve And Build and Start Run until it is resolved (PWIZ-012, PWIZ-038). PWIZ-010 carries each not-asked card
-  into the ApprovedPlanPack as a context record, never as a disposition, a change or an unresolved item, and
+  into the ApprovedPlanPack, one recorded as already settled with its reason and its source and every other one as a
+  context record, never as a disposition, a change or an unresolved item, and
   Plans/Plan_To_Node_Compilation.md#PNC-041 says how WorkNode creation reads it;
   Plans/Scout_Competitive_Analysis.md#SCA-020 applies this to Scout. At Approve And Build (PWIZ-010), a hard card
   that was asked and is still pending blocks approval, as material unresolved intent does under PWIZ-012. A soft card
@@ -7039,7 +7040,7 @@ acceptance_criteria:
   - "Accept all suggested answers is one explicit panel action. It applies only to the cards the overview listed, at their listed versions, records each eligible card's own answer from its suggested option, and leaves cards with no suggestion, new or changed cards and not-asked cards as they are, leaves a card whose Ask a question still waits for its reply until the owner has the reply or answers it explicitly, leaves a card with an unsent edit that differs from its suggestion, and leaves a card whose owner requires a stricter approval, such as a PWIZ-112 deferral list, for its own card. It never answers a hard card: every hard card stays shown and waits for the owner's answer on its own card."
   - "Accept all suggested answers is one operation: its eligible cards are fixed when the owner chooses it and each answer gets its own durable acknowledgement. After an interrupted write, a retry records only unacknowledged cards that are still eligible, never writes an acknowledged answer again or applies a suggestion to a changed card, and altered inputs need the owner's fresh choice; a completed operation returns its recorded result. In the five-card example, with two answers acknowledged before the failure and one card changed before the retry, the retry records two and names the changed card."
   - "Dismissal, closing the panel, switching cards, timeout, end of input, reload, resume and the end of a session answer no card and change no record. No agent answers a card for the owner."
-  - "Not asked and asked-but-pending are separate states, in the record and on screen. A not-asked card is never listed as waiting and never applied as a change; PWIZ-010 carries it as a context record, never as an unresolved item, and its suggestion supplies no default, creates no answer and clears no blocker."
+  - "Not asked and asked-but-pending are separate states, in the record and on screen. A not-asked card is never listed as waiting and never applied as a change; PWIZ-010 carries it as a context record, or as already settled with its reason and its source, never as an unresolved item, and its suggestion supplies no default, creates no answer and clears no blocker."
   - "Genuinely missing intent in the text a card cites stays a required clarification under DP-032 that blocks Approve And Build and Start Run, whether or not the card was asked."
   - "At Approve And Build a hard card still pending blocks approval; a soft card still pending does not block it, is never applied, leaves the plan text it cites standing and stays visible as pending in the panel and in the ApprovedPlanPack; nothing approves a card automatically."
   - "For Scout, every hard card is asked, except one the deck's preparation records before questions as already settled with its exact binding source (SCA-015), and up to 10 soft cards per plan or plan part, counted apart from hard cards and from QMAX; for an ordinary plan the Wizard's deck preparation records each multi-part card's primary owning unit before questions, never by list order, a soft card it cannot place stays not asked with its reason, and it records settled cards under SCA-015's one preparation rule."
@@ -7216,27 +7217,34 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  The plan says which unit of work waits for which. Every wait makes the build longer, so each one needs a cause.
+  The plan says which unit of work waits for which, and whether it waits to start or only to complete. Every wait makes
+  the build longer, so each one needs a cause.
 
-  A unit waits for another one only when it calls code that the other makes, or changes a result that the other
-  promised, never only because both change the same file. A unit also waits for one that a standing rule puts before
-  it, such as the setup of the basic checks (Plans/Automated_Testing_System.md#ATS-407) or a driver (PWIZ-117). Beside
-  every WorkNode that waits, the plan names the function or the promise it waits for, or that rule. A wait without such
-  a name comes out before the plan freezes.
+  A unit waits to start for another one only when it calls code that the other makes, or changes a result that the
+  other promised, never only because both change the same file. It also waits to start for one that a standing rule
+  puts before it, such as the setup of the basic checks (Plans/Automated_Testing_System.md#ATS-407) or a driver
+  (PWIZ-117). A unit that can be built beside another one, but has a check or a journey that needs the result of that
+  one, waits only to complete. Beside every WorkNode that waits, the plan names the cause: the function, the promise or
+  the rule for a wait to start, the check or the journey for a wait to complete. A wait without such a name comes out
+  before the plan freezes.
 
   Where two groups of units need nothing from each other beyond what already stands, the plan makes them two strands,
   gives each its own files and joins them in one later unit. A file that both strands would change, such as a style
   sheet or a list of packages, is planned away: what both need in it is made in one unit before them, what one strand
-  needs goes into a file of that strand, and what fits only into the common file goes into the unit that joins them. An
-  existing project can have a file that two units must change and that cannot be divided without moving old code, which
-  PWIZ-118 allows only for a failing example. Only then the two are put in order without another cause, and the plan
-  names that file as the reason.
+  needs goes into a file of that strand, and what fits only into the common file goes into the unit that joins them.
+
+  Two units that change one file are put in order without another cause only where that file cannot be divided. There
+  are two such files. One is an old file of an existing project that cannot be divided without moving old code, which
+  PWIZ-118 allows only for a failing example. The other is a file the user asked for as one file, such as a script:
+  there the file is the product. The plan names the file as the reason, and for the second kind the user's words too. A
+  file the product only happens to have, such as the style sheet of a website, is neither.
 
   Code that two parts need gets a file of its own, and the plan names the file, the exact function and the unit that
   makes it. That unit is built before both parts. They call the function and never change what it does, and each lists
   it on its must-call list (PWIZ-130). The file of one part's own rules is no place for it, because then the other part
   hangs on every change there. A later unit that needs the function to do something else changes a promise of the unit
-  that made it, so it waits for that unit and for every unit that calls the function, and the plan names the promise.
+  that made it, so it waits to start for that unit and for every other unit that calls the function as it was, and
+  the plan names the promise.
   A wall of PWIZ-118 stays a wall: the file lies where both parts may call it, and the place that holds only types and
   contracts holds no function. Where no such place exists, one side asks the other at run time.
 
@@ -7248,12 +7256,15 @@ split_recommended: false
 depends_on: [PWIZ-115, PWIZ-117, PWIZ-118, PWIZ-130]
 unblocks: []
 acceptance_criteria:
-  - "The list of goods stands. The rules for an order have one file and one page, the rules for the goods another file and page, and neither calls the other. The plan shows two strands that start together and one later unit that joins them. Wrong: a unit of the goods waits for a unit of the orders and calls nothing of it, because both change one style sheet."
-  - "A unit that calls another unit's function waits for it, and the plan names the function with its file beside it. A unit that changes a refusal another unit promised waits for that unit, and the plan names the promise. Wrong: the plan says only that the one comes after the other."
+  - "The list of goods stands. The rules for an order have one file and one page, the rules for the goods another file and page, and neither calls the other. The plan shows two strands that start together and one later unit that joins them. Wrong: a unit of the goods waits to start for a unit of the orders and calls nothing of it, because both change one style sheet."
+  - "The member page is built beside the list and the form, each in files of its own. Its journey goes through all three, so it completes after both, and the plan names that journey. Wrong: the page starts only after both, or its wait is struck because it calls none of their code."
+  - "A unit that calls another unit's function waits to start for it, and the plan names the function with its file beside it. A unit that changes a refusal another unit promised waits to start for that unit, and the plan names the promise. Wrong: the plan says only that the one comes after the other."
   - "Orders and goods both refuse a text of more than 80 characters. The plan names one file for this, the function and the unit that makes it, before both. Wrong: the function lies in the file with the rules for the goods, so the orders read a file that is being changed beside them, or each part writes its own."
-  - "Orders and goods each need one more package in the project's list of packages. One unit before them adds both, and they start together. Wrong: the second waits for the first because of the list."
+  - "Orders and goods each need one more package in the project's list of packages. One unit before them adds both, and they start together. Wrong: the second waits to start for the first because of the list."
   - "Two faults of an existing project sit in one old file. The two units are put in order and the plan names the file. Wrong: both change the file at the same time, or the file is divided for this without a failing example."
-  - "The first feature unit waits for the setup of the basic checks although it calls nothing of it, and the plan names that rule. Wrong: they start together."
+  - "The user asks for one script in one file, with two subcommands that need nothing from each other. The script stays one file, its two units stand in order, and the plan names the file and the user's words. Wrong: the plan makes more files that nobody asked for, or names a function as the reason that neither of them calls. The style sheet of a website is no such file, and each strand gets its own."
+  - "A later unit raises the limit of 80 characters in the shared function and calls that function itself. It waits to start for the unit that made it and for the orders and the goods, which call it too. Wrong: it waits for every unit that calls the function, itself included, and never starts."
+  - "The first feature unit waits to start for the setup of the basic checks although it calls nothing of it, and the plan names that rule. Wrong: they start together."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: needless_chain_or_shared_file_race
@@ -7268,7 +7279,8 @@ preserved_exact_tokens:
   - "strands"
   - "a file of its own"
 negative_constraints:
-  - Do not let a unit wait for another one without the name of the function, the promise, the standing rule or the one old file.
+  - Do not let a unit wait to start for another one without the name of the function, the promise, the standing rule or the one file that cannot be divided.
+  - Do not let a unit wait to complete for another one without the name of the check or the journey that needs its result.
   - Do not let two units that may run at the same time change one file.
   - Do not put code that two parts need into the file of one part's own rules.
   - Do not ask the user about strands or files.
