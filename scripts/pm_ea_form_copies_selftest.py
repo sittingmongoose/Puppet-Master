@@ -33,10 +33,10 @@ class FormCopies(unittest.TestCase):
                     if path.endswith('.schema.json') or path in (copies.EVENTS, copies.STORAGE)}
 
     def problems(self, **changed):
-        return copies.check(ROOT, {**self.read, **{path: value for path, value in changed.values()}})['problems']
+        return copies.check(ROOT, {**self.read, **{path: value for path, value in changed.values()}}, {})['problems']
 
     def test_the_tree_agrees(self):
-        self.assertEqual(self.problems(), [])
+        self.assertEqual(copies.check(ROOT, dict(self.read))['problems'], [])
 
     def test_an_index_row_that_names_the_earlier_form_is_reported(self):
         path = 'Plans/dch_event_contracts.json'
@@ -89,6 +89,73 @@ class FormCopies(unittest.TestCase):
     def test_a_reported_result_without_its_rules_is_reported_although_the_stored_copy_agrees(self):
         found = self.loosened_sources('owner_result')
         self.assertTrue(found and all('owner_result meta' in item for item in found), found)
+
+
+class Texts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.forms = copies.Forms(ROOT)
+        cls.events = {row['event_type']: row for row in cls.forms.document(copies.EVENTS)['families']}
+        cls.storage = {row['family_id']: row for row in cls.forms.document(copies.STORAGE)['families']}
+        cls.kept = [(row, reader) for _, row in copies.event_rows(cls.forms, cls.events) for reader in row.get('kept_readers', []) if 'source_schema_ref' in reader]
+
+    def problems(self, text):
+        return copies.text_problems(self.forms, self.events, self.storage, {'text': text})[-1]
+
+    def test_an_earlier_edition_is_reported_unless_its_sentence_calls_it_kept(self):
+        statements = ('Current selected assignment (2026-12-23): {0}@{1} is registered', 'Owner contract for {0}@{1} only', 'Exactly {0}@{1} is written',
+                      'Closed payload contract for `{0}` {1} under this decision')
+        self.assertGreater(len(self.kept), 1)
+        for row, reader in self.kept:
+            for statement in statements:
+                with self.subTest(family=row['event_type'], statement=statement):
+                    earlier = statement.format(row['event_type'], reader['family_revision'])
+                    found, = self.problems(f'It stands here. {earlier}. A kept reader stays.')
+                    self.assertIn(f"names {row['event_type']} {reader['family_revision']}, the registry selects {row['family_revision']}", found)
+                    self.assertEqual(self.problems(f'It stands here. {earlier}, a kept reader. More.'), [])
+                    self.assertEqual(self.problems(statement.format(row['event_type'], row['family_revision']) + '.'), [])
+
+    def test_a_form_of_an_earlier_edition_is_reported_unless_its_sentence_calls_it_kept(self):
+        for row, reader in self.kept:
+            for name in [name for name in reader if name.endswith('_schema_ref')]:
+                with self.subTest(family=row['event_type'], reference=name):
+                    found, = self.problems(f'The strict form is {reader[name]}. Read it.')
+                    self.assertIn(f'names {reader[name]}, the registry selects {row[name]}', found)
+                    self.assertEqual(self.problems(f'The strict form is {row[name]}; {reader[name]} is the kept 1.0.0 reader.'), [])
+
+    def test_an_identity_of_an_earlier_edition_beside_the_selected_form_is_reported(self):
+        for row, reader in self.kept:
+            with self.subTest(family=row['event_type']):
+                statement = 'The closed payload is ' + row['payload_schema_ref'] + ' with schema_id {}.'
+                found, = self.problems(statement.format(reader['payload_schema_id']))
+                self.assertIn(f"names {reader['payload_schema_id']}", found)
+                self.assertEqual(self.problems(statement.format(row['payload_schema_id'])), [])
+
+    def test_an_edition_that_is_neither_selected_nor_kept_is_reported_beside_a_kept_reader(self):
+        for row, reader in self.kept:
+            with self.subTest(family=row['event_type']):
+                statement = f"The source form of {row['event_type']} {{}} is {row['source_schema_ref']}; {reader['source_schema_ref']} is the kept 1.0.0 reader."
+                found, = self.problems(statement.format('7.0.0'))
+                self.assertIn(f"names {row['event_type']} 7.0.0, the registry selects {row['family_revision']}", found)
+                self.assertEqual(self.problems(statement.format(row['family_revision'])), [])
+
+    def test_a_form_named_in_a_file_that_does_not_hold_it_is_reported(self):
+        for row, _ in self.kept:
+            with self.subTest(family=row['event_type']):
+                path, _, pointer = row['source_schema_ref'].partition('#')
+                found, = self.problems(f'The strict form is {REQUESTED}#{pointer}, never another.')
+                self.assertIn(f'names {REQUESTED}#{pointer}, the registry selects a form that exists', found)
+                self.assertEqual(self.problems(f'The strict form is {path}#{pointer}, never another.'), [])
+
+    def test_a_row_value_that_a_text_states_otherwise_is_reported(self):
+        path, text = next((path, text) for path, text in self.forms.texts.items() if copies.STATED_ROW.search(text))
+        stated, found = copies.stated_row_problems(self.forms, {path: text})
+        self.assertGreater(stated, 100)
+        self.assertEqual(found, [])
+        listed = 'tool_pattern, requesting_context.\n'
+        self.assertEqual(text.count(', ' + listed), 1)
+        found, = copies.stated_row_problems(self.forms, {path: text.replace(', ' + listed, '.\n')})[1]
+        self.assertIn('source_context_fields is not the value of Plans/dt_event_contracts.json', found)
 
 
 class SharedValues(unittest.TestCase):
