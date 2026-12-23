@@ -27,6 +27,13 @@ pm_shared_runs = sys.modules["pm_shared_runs"]
 RAW_CAPTURE_LINK = pm_tree_reads.RAW_CAPTURE_LINK
 
 
+def setUpModule() -> None:
+    without_a_landing = mock.patch.dict(os.environ)
+    without_a_landing.start()
+    unittest.addModuleCleanup(without_a_landing.stop)
+    os.environ.pop(pm_shared_runs.SHARED_RUNS_DIR_ENV, None)
+
+
 def write_stub_validator(path: Path, body: str) -> None:
     """Write an executable python stub the helper can invoke as a subprocess."""
     path.write_text("#!/usr/bin/env python3\n" + body, encoding="utf-8")
