@@ -918,8 +918,24 @@ def batch_child_provider_join(prepared, request, completed, verified_attempt_fac
             and bool(meta.get('execution_path')) and meta.get('cache_state') != 'hit')
 
 
+def delivered_a_requested_format(meta, request):
+    requested = request.get('formats') or ['markdown']
+    return bool(set(requested) & set(meta.get('formats_returned') or ()))
+
+
+def resolved_request_mismatches(schema, payload, before, resolved_request):
+    ref = resolved_request['ref'] if resolved_request else None
+    request = resolved_request['body'] if resolved_request else {}
+    fields, meta = schema['properties'], payload.get('meta') or {}
+    web = before.get('web_request') or {}
+    if ('non_execution_reason' in fields.get('meta', {}).get('properties', {}) and web.get('web_operation') == 'read'
+            and web.get('batch_role') != 'parent' and payload['success'] is True):
+        if ref != web['operation_input_ref'] or not delivered_a_requested_format(meta, request):
+            yield 'formats_returned'
+
+
 def source_steps(c, prepared, completed, event, schemas, resolved_payload, payload_ref_verified, historical,
-                 verified_attempt_facts=()):
+                 verified_attempt_facts=(), resolved_request=None):
     yield 'src_envelope', {'historical_type': type_name(historical), 'event_schema_errors': event_schema_errors(event)}
     yield 'src_replay', {'historical': historical, 'replay_policy': event['replay_policy'], 'producer_refusal': producer_refusal(event)}
     inline = event['payload_ref'] is None
@@ -981,6 +997,7 @@ def source_steps(c, prepared, completed, event, schemas, resolved_payload, paylo
     for field in ('tool_pattern', 'requesting_context'):
         if p.get(field) != completed['before'].get(field):
             runtime_mismatches.append(field)
+    runtime_mismatches.extend(resolved_request_mismatches(schemas[slug], p, completed['before'], resolved_request))
     if (child_request is not None and 'provider_attempt_ref' not in runtime_mismatches
             and not batch_child_provider_join(prepared, child_request, completed, verified_attempt_facts)):
         runtime_mismatches.append('provider_attempt_ref')
@@ -995,10 +1012,10 @@ def source_steps(c, prepared, completed, event, schemas, resolved_payload, paylo
 
 
 def source_valid(c, prepared, completed, event, schemas, resolved_payload=None, payload_ref_verified=False, *, historical=False,
-                 verified_attempt_facts=()):
+                 verified_attempt_facts=(), resolved_request=None):
     try:
         run_steps(source_steps(c, prepared, completed, event, schemas, resolved_payload, payload_ref_verified, historical,
-                               verified_attempt_facts))
+                               verified_attempt_facts, resolved_request))
     except TableRefusal as refusal:
         if refusal.phase == 'id_inputs':
             return 'identity_refused'
@@ -1009,12 +1026,13 @@ def source_valid(c, prepared, completed, event, schemas, resolved_payload=None, 
 
 
 PM_NATIVE_EXECUTION_PATHS = ('pm_site_reader', 'pm_fetch_fallback')
+UNPROCESSED_BATCH_ERRORS = ('invalid_input', 'unsupported_operation')
 
 
 def batch_steps(parent, children, attempt_facts=()):
     p = parent['event']['payload']; pm = p['meta']
     declared = pm['child_tool_use_ids']
-    refused = (pm.get('non_execution_reason') == 'invalid_input' and pm.get('error_code') == 'invalid_input'
+    refused = (pm.get('non_execution_reason') == 'invalid_input' and pm.get('error_code') in UNPROCESSED_BATCH_ERRORS
                and p['success'] is False and 'execution_path' not in pm)
     yield 'batch_parent', {'parent_role': pm.get('batch_role'), 'child_count': len(children),
                            'refused_before_processing': refused,
@@ -1089,7 +1107,7 @@ def recovery_flow(c, f, case, schemas, *, verified_attempt_facts=()):
     # The complete source chain decides the candidate; its refusal is a source row.
     if source_valid(c, prepared, completed, event, schemas,
                     case.get('resolved_payload'), case.get('payload_ref_verified', False),
-                    verified_attempt_facts=verified_attempt_facts) != 'accepted':
+                    verified_attempt_facts=verified_attempt_facts, resolved_request=case.get('resolved_request')) != 'accepted':
         return {'result': 'unavailable', 'external_effects': 0, 'append_count': 0, 'value': None}
     require('rec_original', {'prepared_digest': source_digest(prepared), 'original_prepared_digest': source_digest(original['prepared']),
                              'completed_digest': source_digest(completed), 'original_completed_digest': source_digest(original['completed']),
@@ -2650,7 +2668,7 @@ def checker_inputs():
     schema_document = load('Plans/dt_event_contracts.schema.json')
     storage_schemas = {}
     documents = {'Plans/dt_event_contracts.schema.json': schema_document}
-    mirrors = []
+    mirrors, copy_drift = [], []
     for row in load('Plans/storage_value_registry.json')['families']:
         ref = row['value_schema_ref']
         if not row['family_id'].startswith('dt_'):
@@ -2662,7 +2680,7 @@ def checker_inputs():
         for part in pointer.split('/')[1:]:
             source = source[part]
         if source != row['value_schema']:
-            raise ValueError('Storage schema differs from owner: ' + ref)
+            copy_drift.append('Storage schema differs from owner: ' + ref)
         mirrors.append((row['family_id'], row['value_schema'], ref))
         storage_schemas[ref] = row
         key = pointer.split('/')[-1]
@@ -2670,7 +2688,7 @@ def checker_inputs():
             if name.endswith('_compatibility_reader'):
                 old_ref = 'Plans/dt_event_contracts.schema.json#' + pointer
                 if old_ref in storage_schemas or reader != schema_document['$defs'][key]:
-                    raise ValueError('Inexact or duplicate DT compatibility reader: ' + ref)
+                    copy_drift.append('Inexact or duplicate DT compatibility reader: ' + ref)
                 storage_schemas[old_ref] = dict(row, value_schema=reader)
     event_schema = load('Plans/event_record.schema.json')
     contracts = load('Plans/dt_event_contracts.json')['families']
@@ -2684,7 +2702,7 @@ def checker_inputs():
             'storage_schemas': storage_schemas, 'event_schema': event_schema,
             'event_validator': EventRecordValidator(event_schema),
             'documents': {**documents, 'Plans/event_record.schema.json': event_schema},
-            'mirrors': mirrors}
+            'mirrors': mirrors, 'copy_drift': copy_drift}
 
 
 def dispatch_source_checks(contract, fixture, schemas, check):
@@ -2709,13 +2727,23 @@ def dispatch_source_checks(contract, fixture, schemas, check):
             meta['non_execution_reason'] = 'capability_unavailable'
         elif meta.get('cache_state') == 'miss':
             meta['cache_state'] = 'expired_used_for_diff'
+        read = meta['web_operation'] == 'read' and meta.get('batch_role') != 'parent' and payload['success'] is True
+        if read:
+            meta['formats_returned'] = ['markdown']
         completed['payload'] = payload
         completed['owner_result']['meta'] = copy.deepcopy(meta)
         completed['prepared_sha256'] = source_digest(prepared)
         facts = verified_fixture_attempt_facts(fixture, variant['case'])
-        def result():
-            return source_valid(selected, prepared, completed, event, schemas, verified_attempt_facts=facts)
+        original = dict(ref=meta['operation_input_ref'], body=dict(formats=['markdown', 'pdf']))
+        def result(request=original):
+            return source_valid(selected, prepared, completed, event, schemas, verified_attempt_facts=facts,
+                                resolved_request=request)
         check(result() == 'accepted', variant['case'] + ': actual dispatch outcome')
+        if read:
+            check(result(dict(original, body={})) == 'accepted', variant['case'] + ': markdown is the format of a request that names none')
+            check(result(dict(original, body=dict(formats=['pdf']))) == 'join_refused', variant['case'] + ': no requested format delivered')
+            check(result(None) == 'join_refused', variant['case'] + ': unresolved request')
+            check(result(dict(original, ref=original['ref'] + '-other')) == 'join_refused', variant['case'] + ': another request')
         if meta.get('batch_role') == 'parent':
             payload['success'] = completed['owner_result']['success'] = False
             meta.update(child_tool_use_ids=[], non_execution_reason='invalid_input', error_code='invalid_input')
@@ -2725,7 +2753,13 @@ def dispatch_source_checks(contract, fixture, schemas, check):
             completed['prepared_sha256'] = source_digest(prepared)
             check(result() == 'accepted', variant['case'] + ': refused before processing')
             parent = dict(event=event)
-            check(batch_join(parent, []), variant['case'] + ': no children on refusal')
+            for code in UNPROCESSED_BATCH_ERRORS:
+                meta['error_code'] = completed['owner_result']['meta']['error_code'] = code
+                check(result() == 'accepted', variant['case'] + ': refused with ' + code)
+                check(batch_join(parent, []), variant['case'] + ': no children on refusal with ' + code)
+            meta['error_code'] = completed['owner_result']['meta']['error_code'] = 'capability_unavailable'
+            check(not batch_join(parent, []), variant['case'] + ': another error is no refusal before processing')
+            meta['error_code'] = completed['owner_result']['meta']['error_code'] = 'invalid_input'
             meta['non_execution_reason'] = 'batch_aggregate'
             check(not batch_join(parent, []), variant['case'] + ': no empty processed batch')
         elif 'execution_path' in meta:
@@ -3197,6 +3231,8 @@ def main():
                           'failures': failures, 'schema_reference_errors': reference_errors,
                           'native_execution': 'NOT_RUN'}, indent=2))
         return checker_exit_code(failures)
+    for message in inputs['copy_drift']:
+        check(False, message)
     order = table_order_errors()
     check(not order, 'shared: every table factory requires its rows in table order ' + ','.join(order))
     for c in contracts:

@@ -1035,7 +1035,8 @@
             "miss",
             "bypassed",
             "stored",
-            "not_stored"
+            "not_stored",
+            "expired_used_for_diff"
           ]
         },
         "read_receipt_refs": {

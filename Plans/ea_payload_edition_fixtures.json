@@ -2324,7 +2324,10 @@
             "cache_state": "miss",
             "content_ref": "payload:read-1",
             "sources_ref": "sources:read-1",
-            "source_user_message_id": "message-1"
+            "source_user_message_id": "message-1",
+            "formats_returned": [
+              "markdown"
+            ]
           }
         },
         "web_extract_content_ref": {
@@ -2430,7 +2433,10 @@
             "status": 200,
             "cache_state": "miss",
             "provenance_badge": "read",
-            "sources_ref": "sources:child-1"
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
           },
           "provider_attempt_ref": "provider-attempt-url-1"
         },
@@ -2460,7 +2466,10 @@
             "status": 200,
             "cache_state": "miss",
             "provenance_badge": "read",
-            "sources_ref": "sources:child-2"
+            "sources_ref": "sources:child-2",
+            "formats_returned": [
+              "markdown"
+            ]
           }
         },
         "web_no_route_capability_unavailable": {
@@ -2513,7 +2522,10 @@
             "status": 200,
             "cache_state": "hit",
             "provenance_badge": "read",
-            "sources_ref": "sources:child-1"
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
           }
         },
         "batch_child_unrouted": {
@@ -2568,7 +2580,10 @@
             "cache_state": "hit",
             "content_ref": "payload:read-1",
             "sources_ref": "sources:read-1",
-            "source_user_message_id": "message-1"
+            "source_user_message_id": "message-1",
+            "formats_returned": [
+              "markdown"
+            ]
           }
         },
         "web_read_routed_failure": {
@@ -2623,7 +2638,10 @@
             "execution_path": "pm_site_reader",
             "status": 200,
             "cache_state": "hit",
-            "sources_ref": "sources:child-1"
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
           }
         },
         "batch_child_unrouted_application": {
@@ -2680,7 +2698,10 @@
             "status": 200,
             "cache_state": "miss",
             "provenance_badge": "read",
-            "sources_ref": "sources:child-1"
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
           }
         },
         "batch_child_native_read_application": {
@@ -2709,7 +2730,10 @@
             "execution_path": "pm_site_reader",
             "status": 200,
             "cache_state": "miss",
-            "sources_ref": "sources:child-1"
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
           }
         },
         "batch_parent_application": {
@@ -2792,7 +2816,10 @@
             "status": 200,
             "cache_state": "miss",
             "provenance_badge": "read",
-            "sources_ref": "sources:child-1"
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
           },
           "provider_attempt_ref": "provider-attempt-url-1"
         },
@@ -2871,7 +2898,10 @@
             "status": 200,
             "cache_state": "expired_used_for_diff",
             "provenance_badge": "read",
-            "sources_ref": "sources:child-1"
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
           },
           "provider_attempt_ref": "provider-attempt-url-1"
         },
@@ -2899,7 +2929,10 @@
             "cache_state": "miss",
             "content_ref": "payload:read-1",
             "sources_ref": "sources:read-1",
-            "source_user_message_id": "message-1"
+            "source_user_message_id": "message-1",
+            "formats_returned": [
+              "markdown"
+            ]
           }
         }
       },
@@ -3141,7 +3174,7 @@
             }
           ],
           "expect": {
-            "keyword": "const",
+            "keyword": "enum",
             "instance_path": [
               "meta",
               "error_code"
@@ -3227,6 +3260,332 @@
               "non_execution_reason"
             ]
           }
+        },
+        {
+          "case_id": "nothing-delivered-success",
+          "base": "web_read_source_and_body_refs",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "value": []
+            },
+            {
+              "path": [
+                "meta",
+                "warnings_count"
+              ],
+              "value": 1
+            }
+          ],
+          "expect": {
+            "keyword": "minItems",
+            "instance_path": [
+              "meta",
+              "formats_returned"
+            ]
+          }
+        },
+        {
+          "case_id": "nothing-delivered-cache-success",
+          "base": "web_read_cache_hit",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "value": []
+            }
+          ],
+          "expect": {
+            "keyword": "minItems",
+            "instance_path": [
+              "meta",
+              "formats_returned"
+            ]
+          }
+        },
+        {
+          "case_id": "success-without-formats",
+          "base": "web_read_source_and_body_refs",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "cache-success-without-formats",
+          "base": "web_read_cache_hit",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "batch-child-success-without-formats",
+          "base": "batch_url_1",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "batch-child-cache-success-without-formats",
+          "base": "batch_child_cache_hit_application",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "failure-without-formats",
+          "base": "web_read_routed_failure",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "error_code"
+              ],
+              "value": "capability_unavailable"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "failure-with-empty-formats",
+          "base": "web_read_routed_failure",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "value": []
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "failure-with-formats",
+          "base": "web_read_routed_failure",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "value": [
+                "markdown"
+              ]
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "batch-parent-with-formats",
+          "base": "batch_parent",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "value": [
+                "markdown"
+              ]
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "part-delivered-with-warning",
+          "base": "web_read_source_and_body_refs",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "warnings_count"
+              ],
+              "value": 1
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "all-delivered",
+          "base": "web_read_source_and_body_refs",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "value": [
+                "markdown",
+                "pdf"
+              ]
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "single-cache-hit-with-empty-children",
+          "base": "web_read_cache_hit",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "child_tool_use_ids"
+              ],
+              "value": []
+            }
+          ],
+          "expect": {
+            "keyword": "minItems",
+            "instance_path": [
+              "meta",
+              "child_tool_use_ids"
+            ]
+          }
+        },
+        {
+          "case_id": "refused-single-with-empty-children",
+          "base": "refused_single",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "child_tool_use_ids"
+              ],
+              "value": []
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "refused-batch-with-empty-children",
+          "base": "refused_batch",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "child_tool_use_ids"
+              ],
+              "value": []
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "processed-batch-with-one-child",
+          "base": "batch_parent",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "child_tool_use_ids"
+              ],
+              "value": [
+                "child-one"
+              ]
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "refused-single-unsupported-operation",
+          "base": "refused_single",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "error_code"
+              ],
+              "value": "unsupported_operation"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "refused-batch-unsupported-operation",
+          "base": "refused_batch",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "error_code"
+              ],
+              "value": "unsupported_operation"
+            }
+          ],
+          "expect": "accept"
         }
       ]
     },

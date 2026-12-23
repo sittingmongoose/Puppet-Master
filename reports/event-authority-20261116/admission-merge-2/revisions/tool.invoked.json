@@ -286,7 +286,7 @@
     "closed_payload_schema": {
      "status": "PASS",
      "representation": "closed_successor",
-     "finding": "Use the owner-authenticated dispatch result. Record the actual execution_path on dispatch, including a failed attempt, or on a served cache hit. Otherwise require non_execution_reason. Use capability_unavailable for unavailable routing, invalid_input for pre-routing rejection, or batch_aggregate for a processed parent. The support tier alone proves none of these outcomes. expired_used_for_diff requires a fresh fetch and counts as a non-hit.",
+     "finding": "Use the owner-authenticated dispatch result. Record the actual execution_path on dispatch, including a failed attempt, or on a served cache hit. Otherwise require non_execution_reason. Use capability_unavailable for unavailable routing, invalid_input for pre-routing rejection, or batch_aggregate for a processed parent. The support tier alone proves none of these outcomes. expired_used_for_diff requires a fresh fetch and counts as a non-hit. A pre-routing rejection carries the error code invalid_input or unsupported_operation. A successful read names at least one delivered format. A failed read and a batch parent name none. A read that delivered none of its requested formats is a failure.",
      "evidence": [
       {
        "path": "Plans/Contracts_V0.md",
