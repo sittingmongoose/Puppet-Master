@@ -91979,7 +91979,7 @@
       "handler_location": "handlers::skills::add",
       "expected_event_types": [],
       "acceptance_checks": [
-        "Adds reviewed skills from the form, a folder, a file or the catalog",
+        "Adds reviewed skills from the form, a folder, a file, the catalog or a GitHub address",
         "Unavailable with a projected disabled reason unless: skill store writable",
         "The answers that change nothing follow Plans/Skills_System.md#SS-060",
         "cmd.skill.add must have a typed payload/result contract or explicit route/open no-persist disposition",
