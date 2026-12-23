@@ -3578,7 +3578,7 @@ canonical_text: >-
 gui_related: false
 gui_classification_reason: Seal acceptance and review bounding are planning governance timing, not visual presentation.
 split_recommended: false
-depends_on: [PWIZ-006, PWIZ-007, PWIZ-011, PWIZ-111]
+depends_on: [PWIZ-006, PWIZ-007, PWIZ-011]
 unblocks: []
 acceptance_criteria:
   - A seal is accepted only after the deterministic checks pass, one scoped review has run, one bounded repair round has addressed that review's blocking findings with a further seal, and an affected-rows re-review finds no blocking finding.
@@ -3634,7 +3634,7 @@ owner_hints:
   - Plans/Decision_Log.md
 ```
 
-ContractRef: ContractName:Plans/Planning_Wizard.md, ContractName:Plans/Plan_Document_System.md
+ContractRef: ContractName:Plans/Planning_Wizard.md, ContractName:Plans/Plan_Document_System.md, ContractName:Plans/Planning_Wizard.md#PWIZ-111
 
 ## Files reached through another Puppet Master addendum - 2026-09-25
 
