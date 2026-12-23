@@ -127,7 +127,7 @@ canonical_text: >-
   JJI-023 supplies New Project source inspection and content-limit consumption without changing the existing 31 Jujutsu command IDs, native revision semantics or colocation writer fence. P4 keeps object-format selection and permanence acknowledgement solely in Settings; setup carries the verified profile/selection or discovered format. Unsupported import/export cannot become a direct Git fallback or inferred runtime support.
 gui_related: true
 gui_classification_reason: The commands map to user-visible actions, progress, disabled states, and receipts.
-depends_on: [JJI-002, SCS-003]
+depends_on: [JJI-002, SCS-003, W-077]
 unblocks: [JJI-004, JJI-005, JJI-006]
 acceptance_criteria:
   - Each primary JJ command has one schema-valid request path and one rejected negative fixture; request/result/error/availability/disabled-reason shapes are closed without per-command object duplication.
@@ -168,6 +168,16 @@ acceptance_criteria:
     lease or a healthy status projection, is an owner obligation with no validator surface here and is recorded as
     open question `q-010` in `pldg-20260917-001-jujutsu-continuation4-corrections`.
   - >-
+    `cmd.jujutsu.workspace.remove` is disabled before effect with `workspace_locked` as long as a lock of W-077 stands on
+    the workspace, and it is offered again when the last lock is gone. Jujutsu itself knows no such lock, so the command
+    reads Puppet Master's own record, found by repo_id and workspace_id.
+  - >-
+    An older Jujutsu operation may list fewer workspaces, so `cmd.jujutsu.operation.undo` and
+    `cmd.jujutsu.operation.restore` can make Jujutsu forget one. Before any effect the command compares the workspaces of
+    the operation it goes back to with the ones there are now. When one that would go has a lock of W-077, it is refused
+    with `workspace_locked` and names the workspace and the reason. An undo or restore that keeps every locked workspace
+    goes through.
+  - >-
     `cmd.jujutsu.bookmark.track` and `cmd.jujutsu.bookmark.untrack` are local mutations. They are view transactions over
     the repository's own tracking state, they make no remote call, and they take a null `credential_lease_ref` with
     `command_class` `local_mutation`. They keep the writer lease, FileSafe decision, permission snapshot,
@@ -192,6 +202,7 @@ acceptance_criteria:
     Host/Environment, catalog, lease, Permissions, FileSafe, idempotency or caller-context fence. Outside that phase the
     native preconditions stay exactly as they are.
   - A typed import/export command remains rejected before effect when its effective capability is false; it does not fall through to Git mutation or implicit reconciliation.
+  - "Before a Puppet Master snapshot or publication, the adapter keeps the W-096 managed paths out through a native Jujutsu route and verifies that for files already tracked and for every change in the outgoing range. When the native route cannot do that, the command says so and is refused before the snapshot or publication. It never falls back to Git. A publication whose managed files are unchanged from the target goes through."
 validation_surfaces: [Plans/jujutsu_integration_contracts.schema.json, Plans/jujutsu_integration_contract_fixtures.json, alias normalization tests, future ObservableWork terminal tests]
 risk_class: duplicate_dispatch_or_unfenced_jj_mutation
 reasoning_tier: high
@@ -199,6 +210,7 @@ context_scope: jujutsu_commands
 implementation_surfaces: [Plans/jujutsu_integration_contracts.schema.json, Plans/jujutsu_integration_contract_fixtures.json, Plans/UI_Command_Catalog.md, Plans/Commands_System.md, Plans/Wiring_Matrix.production.json, future JJ adapter]
 node_compile_hint: {mode: jujutsu_command_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
+- "Jared, 2026-12-22, choice 26: A, Keep works for Jujutsu folders the same way as for Git folders"
 - source_ref:egolite-register:TS-03
 - source_ref:egolite-register:CT-01
 - source_ref:pldg-20260911-001-jujutsu-receipt-correction:atom-jj-terminal-receipt-001
@@ -212,10 +224,12 @@ source_lineage:
 - /mnt/Cursor/share/puppet-master/2026-11-02-projects-pass2/README.md (accepted cards P1-P12, S1-S16, N15/N25 and
   Y1/O1-O3 as applicable)
 - 'Jared, 2026-11-03 (verbatim): I approve the outstanding questions with their recommended settings.'
-preserved_exact_tokens: [cmd.jujutsu.*, cmd.jj.*, ObservableWork, before operation ID, after operation ID, native_state_phase, destination_not_initialized, divergent, change_divergent_ambiguous_target, commit_id, interactive_editor_session_required, cmd.jujutsu.change.split, allowed_action_ids, repository_quarantined, cmd.jujutsu.operation.log, cmd.jujutsu.operation.show, cmd.jujutsu.bookmark.track, cmd.jujutsu.bookmark.untrack, local_mutation, credential_lease_ref, disclosed_remote_scope, disclosed_remote_identity_refs]
+preserved_exact_tokens: [cmd.jujutsu.*, cmd.jj.*, ObservableWork, before operation ID, after operation ID, native_state_phase, destination_not_initialized, divergent, change_divergent_ambiguous_target, commit_id, interactive_editor_session_required, cmd.jujutsu.change.split, cmd.jujutsu.workspace.remove, workspace_locked, allowed_action_ids, repository_quarantined, cmd.jujutsu.operation.log, cmd.jujutsu.operation.show, cmd.jujutsu.bookmark.track, cmd.jujutsu.bookmark.untrack, local_mutation, credential_lease_ref, disclosed_remote_scope, disclosed_remote_identity_refs]
 negative_constraints: [Do not register cmd.jj.* as a primary command., Do not scrape terminal prose for state., Do not retry an unknown effect.]
 owner_hints: [Plans/Jujutsu_Integration.md, Plans/Source_Control_System.md, Plans/Shared_Integration_Runtime.md]
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Project_Output_Artifacts.md#POA-052
 
 ### JJI-004 - Colocated Repository Mutation Authority And Git Fencing
 

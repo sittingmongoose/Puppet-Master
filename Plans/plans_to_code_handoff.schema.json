@@ -59,7 +59,9 @@
         "source_control_finalization_receipt",
         "model_resolution_receipt",
         "executor_intake_report",
-        "goal_completion_receipt"
+        "goal_completion_receipt",
+        "check_acceptance_receipt",
+        "builder_request"
       ]
     },
     "ref": {
@@ -1135,6 +1137,10 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "request_id",
+        "carried",
+        "feature_folder",
+        "unit_stage_card",
         "source_plan_unit_ids",
         "source_acceptance_unit_ids",
         "objective",
@@ -1163,6 +1169,13 @@
         "capability_requirements"
       ],
       "properties": {
+        "request_id": {
+          "description": "The request's own id, kept through every redraft. dependency_refs, depends_on and source_request_id name requests by it (PNC-013).",
+          "$ref": "#/$defs/ref"
+        },
+        "carried": {"$ref": "#/$defs/worknode_carried"},
+        "feature_folder": {"$ref": "#/$defs/feature_layout"},
+        "unit_stage_card": {"$ref": "#/$defs/unit_stage_card"},
         "source_plan_unit_ids": {
           "$ref": "#/$defs/non_empty_ref_list"
         },
@@ -1179,7 +1192,10 @@
           "$ref": "#/$defs/ref_list"
         },
         "write_set_candidates": {
-          "$ref": "#/$defs/ref_list"
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exact_file_path"
+          }
         },
         "acceptance_criteria": {
           "type": "array",
@@ -1273,6 +1289,7 @@
           }
         }
       },
+      "allOf": [{"properties": {"risk_class": {"enum": ["low", "medium", "high"]}}}],
       "if": {
         "anyOf": [
           {
@@ -1308,6 +1325,437 @@
           }
         }
       }
+    },
+    "binding_text": {"type": "string", "pattern": "^\\S(?:[\\s\\S]*\\S)?(?![\\s\\S])"},
+    "binding_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "minItems": 0, "uniqueItems": true},
+    "project_relative_path": {"type": "string", "pattern": "^(?!/|[A-Za-z]:)(?!.*(?:\\\\|//|[\\r\\n]))(?!.*(?:^|/)\\.{1,2}(?:/|$))\\S(?:.*\\S)?(?![\\s\\S])"},
+    "feature_layout": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "path", "wall_refs"],
+          "properties": {"kind": {"enum": ["feature"]}, "path": {"$ref": "#/$defs/project_relative_path"}, "wall_refs": {"$ref": "#/$defs/binding_refs"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "decision_ref"],
+          "properties": {"kind": {"enum": ["not_applicable"]}, "decision_ref": {"$ref": "#/$defs/binding_text"}}
+        }
+      ]
+    },
+    "compiled_comment_rule": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "decision_ref"],
+          "properties": {"mode": {"enum": ["default", "off"]}, "decision_ref": {"$ref": "#/$defs/binding_text"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "decision_ref", "published_api_paths"],
+          "properties": {
+            "mode": {"enum": ["published_api"]},
+            "decision_ref": {"$ref": "#/$defs/binding_text"},
+            "published_api_paths": {"type": "array", "items": {"$ref": "#/$defs/project_relative_path"}, "minItems": 1, "uniqueItems": true}
+          }
+        }
+      ]
+    },
+    "unit_driver": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "command", "proof_ref"],
+          "properties": {"kind": {"enum": ["proven"]}, "command": {"$ref": "#/$defs/binding_text"}, "proof_ref": {"$ref": "#/$defs/binding_text"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "command", "proof_item_refs"],
+          "properties": {
+            "kind": {"enum": ["driver_unit"]},
+            "command": {"$ref": "#/$defs/binding_text"},
+            "proof_item_refs": {"type": "array", "items": {"$ref": "#/$defs/binding_text"}, "minItems": 1, "uniqueItems": true}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "command", "driver_request_ref"],
+          "properties": {"kind": {"enum": ["prerequisite"]}, "command": {"$ref": "#/$defs/binding_text"}, "driver_request_ref": {"$ref": "#/$defs/binding_text"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "decision_ref"],
+          "properties": {"kind": {"enum": ["not_applicable", "unreachable"]}, "decision_ref": {"$ref": "#/$defs/binding_text"}}
+        }
+      ]
+    },
+    "unit_stage_card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worknode_ref",
+        "plan_snapshot_ref",
+        "feature_ref",
+        "feature_map_entry_ref",
+        "document_rule_ref",
+        "driver",
+        "comment_rule",
+        "document_refs",
+        "silencing_switch_refs",
+        "heavier_testing_refs",
+        "rule_fixture_refs"
+      ],
+      "properties": {
+        "worknode_ref": {"$ref": "#/$defs/binding_text"},
+        "plan_snapshot_ref": {"$ref": "#/$defs/binding_text"},
+        "feature_ref": {"$ref": "#/$defs/binding_text"},
+        "feature_map_entry_ref": {"$ref": "#/$defs/binding_text"},
+        "document_rule_ref": {"$ref": "#/$defs/binding_text"},
+        "recording_recipe_ref": {"$ref": "#/$defs/binding_text"},
+        "driver": {"$ref": "#/$defs/unit_driver"},
+        "comment_rule": {"$ref": "#/$defs/compiled_comment_rule"},
+        "document_refs": {"$ref": "#/$defs/binding_refs"},
+        "silencing_switch_refs": {"$ref": "#/$defs/binding_refs"},
+        "heavier_testing_refs": {"$ref": "#/$defs/binding_refs"},
+        "rule_fixture_refs": {"$ref": "#/$defs/binding_refs"},
+        "reused_oracle_refs": {"$ref": "#/$defs/binding_refs"}
+      }
+    },
+    "exact_file_path": {
+      "description": "One file by its exact path. A pattern or a folder is refused (PNC-042).",
+      "allOf": [{"$ref": "#/$defs/project_relative_path"}, {"pattern": "^[^*?]*[^*?/](?![\\s\\S])"}]
+    },
+    "text_place": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_ref", "start_offset", "end_offset", "text_sha256"],
+      "properties": {
+        "source_ref": {"$ref": "#/$defs/ref"},
+        "start_offset": {"type": "integer", "minimum": 0},
+        "end_offset": {"type": "integer", "minimum": 1},
+        "text_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"}
+      }
+    },
+    "filled_by": {
+      "description": "Who filled an entry. The program names the place it read; the writer says why the source does not settle it (PNC-042).",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["by", "from"],
+          "properties": {"by": {"const": "program"}, "from": {"$ref": "#/$defs/ref"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["by", "why"],
+          "properties": {"by": {"const": "writer"}, "why": {"type": "string", "minLength": 1}}
+        }
+      ]
+    },
+    "sentence_account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sentence_id"],
+      "properties": {
+        "sentence_id": {"$ref": "#/$defs/ref"},
+        "built_here": {"$ref": "#/$defs/non_empty_ref_list"},
+        "built_by_request_ids": {"$ref": "#/$defs/non_empty_ref_list"},
+        "defines": {"type": "string", "minLength": 1},
+        "binds_nothing_because": {"type": "string", "minLength": 1},
+        "context_because": {"type": "string", "minLength": 1}
+      },
+      "oneOf": [
+        {"required": ["binds_nothing_because"]},
+        {"required": ["context_because"]},
+        {"anyOf": [{"required": ["built_here"]}, {"required": ["built_by_request_ids"]}, {"required": ["defines"]}]}
+      ]
+    },
+    "carried_passage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passage_id", "kind", "place"],
+      "properties": {
+        "passage_id": {"$ref": "#/$defs/ref"},
+        "kind": {"enum": ["user_words", "question", "plan_unit_section", "amendment"]},
+        "place": {"$ref": "#/$defs/text_place"},
+        "sentences": {"type": "array", "items": {"$ref": "#/$defs/sentence_account"}, "minItems": 1}
+      },
+      "if": {"properties": {"kind": {"const": "user_words"}}},
+      "then": {"required": ["sentences"]}
+    },
+    "carried_term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term", "place"],
+      "properties": {"term": {"type": "string", "minLength": 1}, "place": {"$ref": "#/$defs/text_place"}}
+    },
+    "carried_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision_ref", "place"],
+      "properties": {
+        "decision_ref": {"$ref": "#/$defs/ref"},
+        "place": {"$ref": "#/$defs/text_place"},
+        "sentences": {"type": "array", "items": {"$ref": "#/$defs/sentence_account"}, "minItems": 1}
+      }
+    },
+    "input_meaning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["way_in", "input", "empty", "missing", "repeated", "filled"],
+      "properties": {
+        "way_in": {"type": "string", "minLength": 1},
+        "input": {"type": "string", "minLength": 1},
+        "empty": {"type": "string", "minLength": 1},
+        "missing": {"type": "string", "minLength": 1},
+        "repeated": {"type": "string", "minLength": 1},
+        "filled": {"$ref": "#/$defs/filled_by"}
+      }
+    },
+    "must_call_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "file", "made_by_request_id", "handles", "filled"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "file": {"$ref": "#/$defs/exact_file_path"},
+        "made_by_request_id": {"type": ["string", "null"], "minLength": 1},
+        "handles": {"type": "string", "minLength": 1},
+        "filled": {"$ref": "#/$defs/filled_by"}
+      }
+    },
+    "request_agreement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agreement_id", "kind", "value", "owner_request_id", "used_by_request_ids", "filled"],
+      "properties": {
+        "agreement_id": {"$ref": "#/$defs/ref"},
+        "kind": {"enum": ["name", "data_shape", "event_order"]},
+        "value": {"type": "string", "minLength": 1},
+        "owner_request_id": {"$ref": "#/$defs/ref"},
+        "used_by_request_ids": {"$ref": "#/$defs/ref_list"},
+        "filled": {"$ref": "#/$defs/filled_by"}
+      }
+    },
+    "own_test_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "filled"],
+      "properties": {"path": {"$ref": "#/$defs/exact_file_path"}, "filled": {"$ref": "#/$defs/filled_by"}}
+    },
+    "check_looks_for": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["acceptance_item_ref", "looks_for"],
+      "properties": {"acceptance_item_ref": {"$ref": "#/$defs/ref"}, "looks_for": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}}
+    },
+    "done_condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["condition_id", "command", "expected_result", "filled"],
+      "oneOf": [{"required": ["shows_agreement_id"]}, {"required": ["shows_sentence_ids"]}],
+      "properties": {
+        "condition_id": {"$ref": "#/$defs/ref"},
+        "shows_agreement_id": {"$ref": "#/$defs/ref"},
+        "shows_sentence_ids": {"$ref": "#/$defs/non_empty_ref_list"},
+        "command": {"type": "string", "minLength": 1},
+        "expected_result": {"type": "string", "minLength": 1},
+        "filled": {"$ref": "#/$defs/filled_by"}
+      }
+    },
+    "not_built_here_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["what_ref", "built_by_request_id", "because"],
+      "properties": {
+        "what_ref": {"$ref": "#/$defs/ref"},
+        "built_by_request_id": {"type": ["string", "null"], "minLength": 1},
+        "because": {"type": "string", "minLength": 1}
+      }
+    },
+    "context_record": {
+      "description": "A card nobody was asked about. The packet prints it as context only (PNC-041, PNC-044).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision_id", "card_version", "cited_plan_unit_ids", "place"],
+      "properties": {
+        "decision_id": {"$ref": "#/$defs/ref"},
+        "card_version": {"type": "integer", "minimum": 1},
+        "cited_plan_unit_ids": {"$ref": "#/$defs/non_empty_ref_list"},
+        "place": {"$ref": "#/$defs/text_place"}
+      }
+    },
+    "unit_split": {
+      "description": "A PlanUnit that more than one request builds, and why one builder cannot (PNC-042).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan_unit_id", "request_ids", "because"],
+      "properties": {
+        "plan_unit_id": {"$ref": "#/$defs/ref"},
+        "request_ids": {"type": "array", "items": {"$ref": "#/$defs/ref"}, "minItems": 2, "uniqueItems": true},
+        "because": {"type": "string", "minLength": 1}
+      }
+    },
+    "worknode_carried": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passages", "terms", "decisions", "input_meanings", "must_call", "agreements", "own_tests", "check_looks_for", "done_when", "not_built_here", "context_records", "unit_splits"],
+      "properties": {
+        "passages": {"type": "array", "items": {"$ref": "#/$defs/carried_passage"}, "minItems": 1},
+        "terms": {"type": "array", "items": {"$ref": "#/$defs/carried_term"}},
+        "decisions": {"type": "array", "items": {"$ref": "#/$defs/carried_decision"}},
+        "input_meanings": {"type": "array", "items": {"$ref": "#/$defs/input_meaning"}},
+        "must_call": {"type": "array", "items": {"$ref": "#/$defs/must_call_entry"}},
+        "agreements": {"type": "array", "items": {"$ref": "#/$defs/request_agreement"}},
+        "own_tests": {"type": "array", "items": {"$ref": "#/$defs/own_test_file"}},
+        "check_looks_for": {"type": "array", "items": {"$ref": "#/$defs/check_looks_for"}},
+        "done_when": {"type": "array", "items": {"$ref": "#/$defs/done_condition"}},
+        "not_built_here": {"type": "array", "items": {"$ref": "#/$defs/not_built_here_entry"}},
+        "context_records": {"type": "array", "items": {"$ref": "#/$defs/context_record"}},
+        "unit_splits": {"type": "array", "items": {"$ref": "#/$defs/unit_split"}}
+      }
+    },
+    "check_answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["yes", "reason"],
+      "properties": {"yes": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}}
+    },
+    "check_acceptance_receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt_id",
+        "request_id",
+        "check_id",
+        "acceptance_item_ref",
+        "check_sha256",
+        "request_sha256",
+        "answers",
+        "accepted",
+        "refusal",
+        "written_by_session_ref",
+        "accepted_by_session_ref",
+        "first_run_receipt_refs",
+        "created_at_utc"
+      ],
+      "properties": {
+        "receipt_id": {"$ref": "#/$defs/ref"},
+        "request_id": {"$ref": "#/$defs/ref"},
+        "check_id": {"$ref": "#/$defs/ref"},
+        "acceptance_item_ref": {"$ref": "#/$defs/ref"},
+        "check_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+        "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+        "answers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "acts_through_the_real_surface",
+            "takes_the_second_look",
+            "expects_only_what_the_item_says",
+            "names_a_broken_build_it_fails_on",
+            "agrees_with_everything_the_packet_says"
+          ],
+          "properties": {
+            "acts_through_the_real_surface": {"$ref": "#/$defs/check_answer"},
+            "takes_the_second_look": {"$ref": "#/$defs/check_answer"},
+            "expects_only_what_the_item_says": {"$ref": "#/$defs/check_answer"},
+            "names_a_broken_build_it_fails_on": {"$ref": "#/$defs/check_answer"},
+            "agrees_with_everything_the_packet_says": {"$ref": "#/$defs/check_answer"}
+          }
+        },
+        "accepted": {"type": "boolean"},
+        "refusal": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["failed_questions", "do_instead", "goes_to"],
+              "properties": {
+                "failed_questions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "enum": [
+                      "acts_through_the_real_surface",
+                      "takes_the_second_look",
+                      "expects_only_what_the_item_says",
+                      "names_a_broken_build_it_fails_on",
+                      "agrees_with_everything_the_packet_says",
+                      "writers_answer_in_the_request"
+                    ]
+                  }
+                },
+                "do_instead": {"type": "string", "minLength": 1},
+                "goes_to": {"enum": ["check_writing", "worknode_request_construction", "planning"]}
+              }
+            }
+          ]
+        },
+        "written_by_session_ref": {"$ref": "#/$defs/ref"},
+        "accepted_by_session_ref": {"$ref": "#/$defs/ref"},
+        "first_run_receipt_refs": {"$ref": "#/$defs/ref_list"},
+        "created_at_utc": {"type": "string", "minLength": 1}
+      },
+      "if": {"properties": {"accepted": {"const": true}}},
+      "then": {
+        "properties": {
+          "refusal": {"type": "null"},
+          "answers": {
+            "properties": {
+              "acts_through_the_real_surface": {"properties": {"yes": {"const": true}}},
+              "takes_the_second_look": {"properties": {"yes": {"const": true}}},
+              "expects_only_what_the_item_says": {"properties": {"yes": {"const": true}}},
+              "names_a_broken_build_it_fails_on": {"properties": {"yes": {"const": true}}},
+              "agrees_with_everything_the_packet_says": {"properties": {"yes": {"const": true}}}
+            }
+          }
+        }
+      },
+      "else": {"properties": {"refusal": {"type": "object"}}}
+    },
+    "builder_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["builder_request_id", "request_id", "attempt_id", "kind", "about_ref", "acceptance_item_ref", "why", "would_do", "decision"],
+      "properties": {
+        "builder_request_id": {"$ref": "#/$defs/ref"},
+        "request_id": {"$ref": "#/$defs/ref"},
+        "attempt_id": {"$ref": "#/$defs/ref"},
+        "kind": {"enum": ["change_file", "must_call_unfit", "missing_information", "check_disputed"]},
+        "about_ref": {"type": "string", "minLength": 1},
+        "acceptance_item_ref": {"$ref": "#/$defs/ref"},
+        "why": {"type": "string", "minLength": 1},
+        "would_do": {"type": "string", "minLength": 1},
+        "decision": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["yes", "reason", "decided_by_session_ref", "new_plan_version_ref"],
+              "properties": {
+                "yes": {"type": "boolean"},
+                "reason": {"type": "string", "minLength": 1},
+                "decided_by_session_ref": {"$ref": "#/$defs/ref"},
+                "new_plan_version_ref": {"type": ["string", "null"], "minLength": 1}
+              }
+            }
+          ]
+        }
+      },
+      "if": {"properties": {"kind": {"const": "change_file"}}},
+      "then": {"properties": {"about_ref": {"$ref": "#/$defs/exact_file_path"}}}
     },
     "acceptance_deferral_item_id": {
       "type": "string",
@@ -3379,6 +3827,8 @@
         "candidate_review",
         "workgraph_construction",
         "worknode_request_construction",
+        "check_writing",
+        "check_acceptance",
         "final_compile_audit_repair",
         "executor_handoff_certification",
         "activation_transaction",
@@ -5587,6 +6037,8 @@
           }
         }
       }
-    }
+    },
+    {"if": {"properties": {"artifact_kind": {"const": "check_acceptance_receipt"}}, "required": ["artifact_kind"]}, "then": {"properties": {"payload": {"$ref": "#/$defs/check_acceptance_receipt"}}}},
+    {"if": {"properties": {"artifact_kind": {"const": "builder_request"}}, "required": ["artifact_kind"]}, "then": {"properties": {"payload": {"$ref": "#/$defs/builder_request"}}}}
   ]
 }

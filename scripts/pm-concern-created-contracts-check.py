@@ -40,13 +40,30 @@ def digest(value):
 
 
 def caller_body(command):
-    """UCC-147's six caller fields; title_ref commits to exact original title bytes.
+    """UCC-147's caller fields; title_ref commits to exact original title bytes.
 
     Accepted time, record/result, Storage metadata and current owner classifications
     are retained-original evidence, never new caller inputs to dedupe comparison.
     """
-    return {key: copy.deepcopy(command[key]) for key in
-            ('project_id', 'title_ref', 'severity', 'category', 'source_refs', 'idempotency_key')}
+    required = ('project_id', 'title_ref', 'severity', 'category', 'source_refs', 'idempotency_key')
+    optional = [key for key in ('weak_integration_group',) if key in command]
+    return {key: copy.deepcopy(command[key]) for key in (*required, *optional)}
+
+
+def group_retry_cases(original, context):
+    def answer(saved, sent):
+        value, proof, retry = copy.deepcopy(original), copy.deepcopy(context), copy.deepcopy(original['original_command'])
+        for group, holders in ((saved, (value['original_command'], value['candidate_record'])), (sent, (retry,))):
+            for holder in holders:
+                holder.update({} if group is None else {'weak_integration_group': group})
+        value['request_digest'] = digest(value)
+        proof.update(retry_digest=value['request_digest'], retry_body=caller_body(retry), concern_key_exists=True, subject_already_active=True)
+        return protocol_errors(proof, value) or concern_result(proof, value)['action']
+    same, changed = 'return_original', ['changed caller semantic body']
+    cases = {('wiring', 'wiring'): same, (None, None): same, ('wiring', 'design'): changed, ('wiring', None): changed, (None, 'wiring'): changed}
+    for (saved, sent), expected in cases.items():
+        assert answer(saved, sent) == expected, (saved, sent, answer(saved, sent))
+    return len(cases)
 
 
 def payload_errors(value, schema):
@@ -92,9 +109,10 @@ def operation_observation(value):
                     visibility_level=command['visibility_level'], attention_level=command['attention_level'],
                     chatworthy=command['chatworthy'], blocking_effect_ref=command['blocking_effect_ref'],
                     run_ref=command['run_ref'], scope_ref=command['scope_ref'],
-                    resolution_kind=None, resolver_ref=None, resolved_at=None)
+                    resolution_kind=None, resolver_ref=None, resolved_at=None,
+                    weak_integration_group=command.get('weak_integration_group'))
     for part in ('a', 'b'):
-        facts['concern_record_' + part] = {key: not (record[key] != expected[key]) for key in tables.fields('concern_record_' + part)}
+        facts['concern_record_' + part] = {key: not (record.get(key) != expected[key]) for key in tables.fields('concern_record_' + part)}
     return facts
 
 
@@ -324,6 +342,7 @@ def main():
         proof['authority'][key] = bad
         assert protocol_errors(proof, original), key
         count += 1
+    count += group_retry_cases(original, context)
     # Each frozen payload field must participate, even if no duplicate exists in command/record.
     for section, field, bad in [('payload', 'ts', '2026-11-04T19:00:00Z'),
                                 ('payload', 'origin', 'api'), ('original_command', 'title_ref', 'pmref:foreign:title'),

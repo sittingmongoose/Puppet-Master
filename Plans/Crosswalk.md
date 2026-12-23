@@ -79,7 +79,7 @@ Route targets and open subjects are the canonical way to name destinations and i
 #### Route target navigation rules
 
 
-1. CLI `-r`/`--route` and GUI "Save" buttons resolve route_target strings through a cascade:
+1. GUI "Save" buttons resolve route_target strings through a cascade. CLI `-r`/`--route` waits until Puppet Master has a command line of its own, and then uses the same one (C-007):
    - `file://...` → local file system (requires file permissions)
    - `github://owner/repo/path` → GitHub repository (requires auth and branch access)
    - `workspace://project/concern` → internal workspace (always allowed, creates if absent)
@@ -802,17 +802,20 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Crosswalk.md
 canonical_text: >-
-  CLI route arguments and GUI Save buttons resolve route_target strings through
+  GUI Save buttons resolve route_target strings through
   the canonical cascade for file, GitHub, workspace, SharePoint, and Notion
   routes; ambiguous routes use the active Persona default route, while
   Contracts_V0 and Models_System own the decision that flows through to UI.
+  The CLI switch -r/--route waits until Puppet Master has a command line of its
+  own. Jared decided this on 2026-12-22. It then follows the same cascade.
 gui_related: true
 gui_classification_reason: This unit governs GUI Save behavior and cross-surface navigation resolution.
 split_recommended: false
 depends_on: [C-006]
 unblocks: [C-008, C-024]
 acceptance_criteria:
-  - "CLI -r/--route and GUI Save actions resolve route_target strings through the documented cascade."
+  - "GUI Save actions resolve route_target strings through the documented cascade."
+  - "As long as Puppet Master has no command line of its own, no screen and no help text offers -r/--route. The first unit that brings one also brings -r/--route and has the same cascade among its own checks. Wrong: a command line without the switch, or a switch with rules of its own."
   - "Ambiguous routes use the active Persona default route."
   - "Crosswalk documents flow-through and does not own the underlying route decision."
 validation_surfaces:
@@ -829,8 +832,10 @@ node_compile_hint:
   mode: route_target_navigation_cascade
   create_worknodes: false
 source_lineage:
+  - "Jared, 2026-12-22, choice 23: A, the switch waits until there is a command line"
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Crosswalk-S0009
 preserved_exact_tokens:
+  - "-r/--route"
   - "`file://...`"
   - "`github://owner/repo/path`"
   - "`workspace://project/concern`"

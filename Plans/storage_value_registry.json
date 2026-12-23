@@ -6258,7 +6258,8 @@
       "consumers": [
         "Runtime Artifacts panel",
         "Goal Runtime certification",
-        "audit evidence projector"
+        "audit evidence projector",
+        "run-to-repo lineage join (Plans/storage-plan.md#SP-3204)"
       ],
       "schema_version": "1.0.0",
       "encoding": "messagepack_canonical",
@@ -6288,7 +6289,10 @@
         "usage_event_ref",
         "worktree_id",
         "safe_point_id",
-        "unresolved_risks"
+        "unresolved_risks",
+        "workflow_refs",
+        "docker_refs",
+        "kubernetes_refs"
       ],
       "nullable_fields": [
         "provider_attempt_ref",
@@ -6297,10 +6301,10 @@
         "safe_point_id"
       ],
       "replay_behavior": "Replay joins attempt receipts by project/attempt/receipt and never treats receipt summaries as executable activation proof.",
-      "migration": "Older receipt aliases migrate into attempt_receipt with explicit schema_version, source refs, and redaction profile.",
+      "migration": "Older receipt aliases migrate into attempt_receipt with explicit schema_version, source refs, and redaction profile. orchestrator.receipt.{run_id}.{attempt_id} (Plans/storage-plan.md#SP-043) is a lookup name only: it finds the receipts whose run_id and attempt_id match and is never written.",
       "retention_compaction": "Retain canonical receipts and evidence refs; compact only derived summaries once source receipts remain reachable.",
       "redaction_no_secret_rule": "Receipt stores artifact/evidence refs and redacted summaries only, not raw provider output or credentials.",
-      "legacy_canonical_crosswalk_status": "Canonical cross-surface attempt receipt value.",
+      "legacy_canonical_crosswalk_status": "Canonical cross-surface attempt receipt value. It is the one cross-surface receipt of Plans/storage-plan.md#SP-043, whose key orchestrator.receipt.{run_id}.{attempt_id} finds it by run and attempt.",
       "value_schema": {
         "type": "object",
         "additionalProperties": false,
@@ -6445,10 +6449,88 @@
             "items": {
               "type": "string"
             }
+          },
+          "workflow_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "workflow_run_id",
+                "tested_revision_ref"
+              ],
+              "properties": {
+                "workflow_run_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "run_attempt": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "tested_revision_ref": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "docker_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "image_ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "build_result_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "publish_result_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "template_repo_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "container_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "kubernetes_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "workload_ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rollout_ref": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
           }
         }
       },
-      "compatibility_key_shapes": [],
+      "compatibility_key_shapes": [
+        "orchestrator.receipt.{run_id}.{attempt_id}"
+      ],
       "recovery_disposition": {
         "authority_class": "canonical_non_rebuildable",
         "strategy": "restore_from_mandatory_backup",
@@ -6461,12 +6543,19 @@
         "user_disclosure_required": true
       },
       "migration_disposition": {
-        "mode": "current_schema",
+        "mode": "compatibility_read_only",
         "canonical_write_key_only": true,
-        "compatibility_keys_read_only": false,
-        "ambiguity_policy": "not_applicable",
+        "compatibility_keys_read_only": true,
+        "ambiguity_policy": "fail_closed",
         "source_refs": [
-          "Plans/Executor_Protocol.md#EP-103"
+          "Plans/Executor_Protocol.md#EP-103",
+          "Plans/storage-plan.md#SP-043"
+        ],
+        "alias_dispositions": [
+          {
+            "key_shape": "orchestrator.receipt.{run_id}.{attempt_id}",
+            "disposition": "lookup_only"
+          }
         ]
       },
       "restore_disposition": {
@@ -6753,7 +6842,7 @@
       "key_shape": "blocked_projection.v1:{project_id}:{node_id}",
       "value_schema_id": "pm.storage_value.blocked_projection.v1",
       "value_schema_ref": "Plans/storage_value_registry.json#/families/blocked_projection/value_schema",
-      "owner_doc": "Plans/storage-plan.md#blocked-projection-migration-versioning-rule",
+      "owner_doc": "Plans/storage-plan.md#blocked-projection-migrationversioning-rule",
       "producer": [
         "Executor blocked-state projector"
       ],
@@ -6912,7 +7001,7 @@
         "source_refs": [
           "EventType:node.blocked",
           "EventType:node.unblocked",
-          "Plans/storage-plan.md#blocked-projection-migration-versioning-rule"
+          "Plans/storage-plan.md#blocked-projection-migrationversioning-rule"
         ],
         "backup_required": false,
         "data_loss_if_unavailable": false,
@@ -6933,7 +7022,7 @@
         "outcome_owner_ref": null,
         "mutation_fence_on_unresolved": false,
         "source_refs": [
-          "Plans/storage-plan.md#blocked-projection-migration-versioning-rule"
+          "Plans/storage-plan.md#blocked-projection-migrationversioning-rule"
         ]
       },
       "retention_policy_ref": "RP-PROJECTION-3GEN"
@@ -8200,7 +8289,9 @@
         "scope_ref",
         "redaction_profile"
       ],
-      "optional_fields": [],
+      "optional_fields": [
+        "weak_integration_group"
+      ],
       "nullable_fields": [
         "blocking_effect_ref",
         "resolution_kind",
@@ -8528,6 +8619,24 @@
           },
           "redaction_profile": {
             "const": "secret_refs_only"
+          },
+          "weak_integration_group": {
+            "enum": [
+              "wiring",
+              "workflow",
+              "state",
+              "gui",
+              "design"
+            ]
+          }
+        },
+        "dependentSchemas": {
+          "weak_integration_group": {
+            "properties": {
+              "concern_category": {
+                "const": "weak_integration"
+              }
+            }
           }
         }
       }
@@ -8604,7 +8713,7 @@
       "storage_kind": "redb_projection",
       "status": "deferred_not_build_blocking",
       "tier": "later_gui_or_feature_projection",
-      "key_shape": "worktree_record.v1:{project_id}:{worktree_id} | worktree_projection.v1:{project_id}:{worktree_id} | thread_state:{thread_id}:worktree_binding | thread_state:{thread_id}:persona_override | worktree_binding_reverse:{worktree_id} | lane_record.v1:{project_id}:{lane_id} | lane_projection.v1:{project_id}:{lane_id}",
+      "key_shape": "worktree_record.v1:{project_id}:{worktree_id} | worktree_projection.v1:{project_id}:{worktree_id} | jujutsu_workspace_lock.v1:{project_id}:{repo_id}:{workspace_id} | thread_state:{thread_id}:worktree_binding | thread_state:{thread_id}:persona_override | worktree_binding_reverse:{worktree_id} | lane_record.v1:{project_id}:{lane_id} | lane_projection.v1:{project_id}:{lane_id}",
       "value_schema_id": "pm.storage_value.worktree_lane_thread_families.v1",
       "value_schema_ref": "deferred:Plans/storage_value_registry.json#/families/worktree_lane_thread_families",
       "owner_doc": "Plans/WorktreeGitImprovement.md",
@@ -8625,7 +8734,9 @@
         "project_id",
         "thread_id",
         "worktree_id",
-        "lane_id"
+        "lane_id",
+        "repo_id",
+        "workspace_id"
       ],
       "nullable_fields": [],
       "replay_behavior": "Thread/worktree bindings rebuild from chat.thread_worktree_* events; lane/worktree records retain lifecycle lineage.",
@@ -14929,7 +15040,7 @@
       "compatibility_key_shapes": [],
       "value_schema_id": "pm.storage_value.editor_buffer_recovery_state.v1",
       "value_schema_ref": "Plans/storage_value_registry.json#/families/editor_buffer_recovery_state/value_schema",
-      "owner_doc": "Plans/storage-plan.md#5.1-unsaved-editor-recovery-is-required-not-optional",
+      "owner_doc": "Plans/storage-plan.md#51-unsaved-editor-recovery-is-required-not-optional",
       "producer": [
         "FileManager shared-buffer recovery writer"
       ],
@@ -14983,7 +15094,7 @@
         "strategy": "restore_from_mandatory_backup",
         "source_family_ids": [],
         "source_refs": [
-          "Plans/storage-plan.md#5.1-unsaved-editor-recovery-is-required-not-optional",
+          "Plans/storage-plan.md#51-unsaved-editor-recovery-is-required-not-optional",
           "Plans/storage-plan.md#case-l-6-safe-point-restore-transaction-restore-point-and-required-mvp-persistence"
         ],
         "backup_required": true,
@@ -15138,7 +15249,7 @@
       ],
       "value_schema_id": "pm.storage_value.editor_workspace_state.v1",
       "value_schema_ref": "Plans/storage_value_registry.json#/families/editor_workspace_state/value_schema",
-      "owner_doc": "Plans/storage-plan.md",
+      "owner_doc": "Plans/storage-plan.md#case-l-6-safe-point-restore-transaction-restore-point-and-required-mvp-persistence",
       "producer": [
         "FinalGUI editor workspace projector"
       ],
@@ -15303,7 +15414,7 @@
       ],
       "value_schema_id": "pm.storage_value.hotreload_state.v1",
       "value_schema_ref": "Plans/storage_value_registry.json#/families/hotreload_state/value_schema",
-      "owner_doc": "Plans/storage-plan.md",
+      "owner_doc": "Plans/storage-plan.md#gui-startup-restore-keys",
       "producer": [
         "hot-reload state projector"
       ],
@@ -21000,7 +21111,7 @@
       ],
       "value_schema_id": "pm.storage_value.restore_point_record.v1",
       "value_schema_ref": "Plans/storage_value_registry.json#/families/restore_point_record/value_schema",
-      "owner_doc": "Plans/assistant-chat-design.md",
+      "owner_doc": "Plans/assistant-chat-design.md#immutable-conversation-restore-point-lifecycle",
       "producer": [
         "Assistant Chat restore-point lifecycle"
       ],
@@ -24881,7 +24992,7 @@
       "compatibility_key_shapes": [],
       "value_schema_id": "pm.shared_runtime.runtime_topology_projection.v1",
       "value_schema_ref": "Plans/shared_runtime_contracts.schema.json#/$defs/runtime_topology_projection",
-      "owner_doc": "Plans/Shared_Integration_Runtime.md#3-server-first-topology",
+      "owner_doc": "Plans/Shared_Integration_Runtime.md#31-topology-projection",
       "producer": [
         "RuntimeTopologyService"
       ],
@@ -24919,7 +25030,7 @@
         "compatibility_keys_read_only": false,
         "ambiguity_policy": "not_applicable",
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#3-server-first-topology",
+          "Plans/Shared_Integration_Runtime.md#31-topology-projection",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/runtime_topology_projection"
         ]
@@ -24930,7 +25041,7 @@
         "outcome_owner_ref": "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
         "mutation_fence_on_unresolved": true,
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#3-server-first-topology",
+          "Plans/Shared_Integration_Runtime.md#31-topology-projection",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/runtime_topology_projection"
         ]
@@ -24940,7 +25051,7 @@
         "strategy": "rebuild_from_canonical_events_and_snapshot",
         "source_family_ids": [],
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#3-server-first-topology",
+          "Plans/Shared_Integration_Runtime.md#31-topology-projection",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/runtime_topology_projection"
         ],
@@ -25061,7 +25172,7 @@
       "compatibility_key_shapes": [],
       "value_schema_id": "pm.shared_runtime.installation_lifecycle_record.v1",
       "value_schema_ref": "Plans/shared_runtime_contracts.schema.json#/$defs/installation_lifecycle_record",
-      "owner_doc": "Plans/Shared_Integration_Runtime.md#4-installation-capability-and-readiness-lifecycle",
+      "owner_doc": "Plans/Shared_Integration_Runtime.md#4-installation-and-capability-lifecycle",
       "producer": [
         "InstallationLifecycleManager"
       ],
@@ -25119,7 +25230,7 @@
         "compatibility_keys_read_only": false,
         "ambiguity_policy": "not_applicable",
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#4-installation-capability-and-readiness-lifecycle",
+          "Plans/Shared_Integration_Runtime.md#4-installation-and-capability-lifecycle",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/installation_lifecycle_record"
         ]
@@ -25130,7 +25241,7 @@
         "outcome_owner_ref": "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
         "mutation_fence_on_unresolved": true,
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#4-installation-capability-and-readiness-lifecycle",
+          "Plans/Shared_Integration_Runtime.md#4-installation-and-capability-lifecycle",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/installation_lifecycle_record"
         ]
@@ -25140,7 +25251,7 @@
         "strategy": "restore_from_mandatory_backup",
         "source_family_ids": [],
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#4-installation-capability-and-readiness-lifecycle",
+          "Plans/Shared_Integration_Runtime.md#4-installation-and-capability-lifecycle",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/installation_lifecycle_record"
         ],
@@ -25855,7 +25966,7 @@
       "compatibility_key_shapes": [],
       "value_schema_id": "pm.shared_runtime.runtime_resource_admission.v1",
       "value_schema_ref": "Plans/shared_runtime_contracts.schema.json#/$defs/runtime_resource_admission",
-      "owner_doc": "Plans/Shared_Integration_Runtime.md#8-host-local-runtime-resource-governor-and-observable-work",
+      "owner_doc": "Plans/Shared_Integration_Runtime.md#81-runtimeresourcegovernor",
       "producer": [
         "No new writer; existing physical rows are retained for compatibility import only"
       ],
@@ -25897,7 +26008,7 @@
         "compatibility_keys_read_only": true,
         "ambiguity_policy": "fail_closed",
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#8-host-local-runtime-resource-governor-and-observable-work",
+          "Plans/Shared_Integration_Runtime.md#81-runtimeresourcegovernor",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/runtime_resource_admission",
           "Plans/full_thread_runtime_contracts.schema.json#/x-legacy-normalization"
@@ -25909,7 +26020,7 @@
         "outcome_owner_ref": "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
         "mutation_fence_on_unresolved": true,
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#8-host-local-runtime-resource-governor-and-observable-work",
+          "Plans/Shared_Integration_Runtime.md#81-runtimeresourcegovernor",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/runtime_resource_admission",
           "Plans/full_thread_runtime_contracts.schema.json#/x-legacy-normalization"
@@ -25920,7 +26031,7 @@
         "strategy": "restore_from_mandatory_backup",
         "source_family_ids": [],
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#8-host-local-runtime-resource-governor-and-observable-work",
+          "Plans/Shared_Integration_Runtime.md#81-runtimeresourcegovernor",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/runtime_resource_admission",
           "Plans/full_thread_runtime_contracts.schema.json#/x-legacy-normalization"
@@ -26087,7 +26198,7 @@
       "compatibility_key_shapes": [],
       "value_schema_id": "pm.shared_runtime.observable_work_projection.v1",
       "value_schema_ref": "Plans/shared_runtime_contracts.schema.json#/$defs/observable_work_projection",
-      "owner_doc": "Plans/Shared_Integration_Runtime.md#8-host-local-runtime-resource-governor-and-observable-work",
+      "owner_doc": "Plans/Shared_Integration_Runtime.md#82-observablework",
       "producer": [
         "No new writer; existing physical rows are retained for compatibility import only"
       ],
@@ -26141,7 +26252,7 @@
         "compatibility_keys_read_only": true,
         "ambiguity_policy": "fail_closed",
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#8-host-local-runtime-resource-governor-and-observable-work",
+          "Plans/Shared_Integration_Runtime.md#82-observablework",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/observable_work_projection",
           "Plans/full_thread_runtime_contracts.schema.json#/x-legacy-normalization"
@@ -26153,7 +26264,7 @@
         "outcome_owner_ref": "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
         "mutation_fence_on_unresolved": true,
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#8-host-local-runtime-resource-governor-and-observable-work",
+          "Plans/Shared_Integration_Runtime.md#82-observablework",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/observable_work_projection",
           "Plans/full_thread_runtime_contracts.schema.json#/x-legacy-normalization"
@@ -26164,7 +26275,7 @@
         "strategy": "rebuild_from_canonical_events_and_snapshot",
         "source_family_ids": [],
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#8-host-local-runtime-resource-governor-and-observable-work",
+          "Plans/Shared_Integration_Runtime.md#82-observablework",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/observable_work_projection",
           "Plans/full_thread_runtime_contracts.schema.json#/x-legacy-normalization"
@@ -26693,7 +26804,7 @@
       "compatibility_key_shapes": [],
       "value_schema_id": "pm.shared_runtime.prompt_runtime_projection.v1",
       "value_schema_ref": "Plans/shared_runtime_contracts.schema.json#/$defs/prompt_runtime_projection",
-      "owner_doc": "Plans/Shared_Integration_Runtime.md#3-server-first-topology",
+      "owner_doc": "Plans/Contracts_V0.md#shared-integration-runtime-typed-envelope-addendum-2026-08-13",
       "producer": [
         "Prompt runtime projection builder"
       ],
@@ -26732,7 +26843,7 @@
         "compatibility_keys_read_only": false,
         "ambiguity_policy": "not_applicable",
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#3-server-first-topology",
+          "Plans/Contracts_V0.md#shared-integration-runtime-typed-envelope-addendum-2026-08-13",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/prompt_runtime_projection"
         ]
@@ -26743,7 +26854,7 @@
         "outcome_owner_ref": "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
         "mutation_fence_on_unresolved": true,
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#3-server-first-topology",
+          "Plans/Contracts_V0.md#shared-integration-runtime-typed-envelope-addendum-2026-08-13",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/prompt_runtime_projection"
         ]
@@ -26753,7 +26864,7 @@
         "strategy": "rebuild_from_canonical_events_and_snapshot",
         "source_family_ids": [],
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#3-server-first-topology",
+          "Plans/Contracts_V0.md#shared-integration-runtime-typed-envelope-addendum-2026-08-13",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/prompt_runtime_projection"
         ],
@@ -30104,7 +30215,7 @@
       "compatibility_key_shapes": [],
       "value_schema_id": "pm.shared_runtime.thread_command_outbox_record.v1",
       "value_schema_ref": "Plans/shared_runtime_contracts.schema.json#/$defs/thread_command_outbox_record",
-      "owner_doc": "Plans/Shared_Integration_Runtime.md#6-cross-platform-thread-command-outbox",
+      "owner_doc": "Plans/Shared_Integration_Runtime.md#6-durable-command-outbox",
       "producer": [
         "ThreadCommandOutbox"
       ],
@@ -30149,7 +30260,7 @@
         "compatibility_keys_read_only": false,
         "ambiguity_policy": "not_applicable",
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#6-cross-platform-thread-command-outbox",
+          "Plans/Shared_Integration_Runtime.md#6-durable-command-outbox",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/thread_command_outbox_record"
         ]
@@ -30160,7 +30271,7 @@
         "outcome_owner_ref": "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
         "mutation_fence_on_unresolved": true,
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#6-cross-platform-thread-command-outbox",
+          "Plans/Shared_Integration_Runtime.md#6-durable-command-outbox",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/thread_command_outbox_record"
         ]
@@ -30170,7 +30281,7 @@
         "strategy": "restore_from_mandatory_backup",
         "source_family_ids": [],
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#6-cross-platform-thread-command-outbox",
+          "Plans/Shared_Integration_Runtime.md#6-durable-command-outbox",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/thread_command_outbox_record"
         ],
@@ -32246,7 +32357,7 @@
       "compatibility_key_shapes": [],
       "value_schema_id": "pm.storage_value.goal_runtime_lineage_record.v1",
       "value_schema_ref": "Plans/goal_runtime_lineage.schema.json#/$defs/goal_runtime_lineage_record",
-      "owner_doc": "Plans/Goal_Runtime_System.md#durable-goal-runtime-lineage",
+      "owner_doc": "Plans/Goal_Runtime_System.md#durable-goal-plan-thread-and-agent-lineage",
       "producer": [
         "Goal Runtime System"
       ],
@@ -32305,7 +32416,7 @@
         "compatibility_keys_read_only": false,
         "ambiguity_policy": "not_applicable",
         "source_refs": [
-          "Plans/Goal_Runtime_System.md#durable-goal-runtime-lineage",
+          "Plans/Goal_Runtime_System.md#durable-goal-plan-thread-and-agent-lineage",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/goal_runtime_lineage.schema.json#/$defs/goal_runtime_lineage_record"
         ]
@@ -32316,7 +32427,7 @@
         "outcome_owner_ref": "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
         "mutation_fence_on_unresolved": true,
         "source_refs": [
-          "Plans/Goal_Runtime_System.md#durable-goal-runtime-lineage",
+          "Plans/Goal_Runtime_System.md#durable-goal-plan-thread-and-agent-lineage",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/goal_runtime_lineage.schema.json#/$defs/goal_runtime_lineage_record"
         ]
@@ -32326,7 +32437,7 @@
         "strategy": "restore_from_mandatory_backup",
         "source_family_ids": [],
         "source_refs": [
-          "Plans/Goal_Runtime_System.md#durable-goal-runtime-lineage",
+          "Plans/Goal_Runtime_System.md#durable-goal-plan-thread-and-agent-lineage",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/goal_runtime_lineage.schema.json#/$defs/goal_runtime_lineage_record"
         ],
@@ -34032,7 +34143,7 @@
       ],
       "value_schema_id": "pm.home_workspace_layout.v1",
       "value_schema_ref": "Plans/home_workspace_layout.schema.json#",
-      "owner_doc": "Plans/storage-plan.md#pmconcept7-home-workspace-layout",
+      "owner_doc": "Plans/storage-plan.md#pmconcept7-home-workspace-layout-2026-08-04",
       "producer": [
         "No new writer; existing physical rows are retained for compatibility import only"
       ],
@@ -34082,7 +34193,7 @@
         ],
         "source_refs": [
           "Plans/home_workspace_layout.schema.json#",
-          "Plans/storage-plan.md#pmconcept7-home-workspace-layout",
+          "Plans/storage-plan.md#pmconcept7-home-workspace-layout-2026-08-04",
           "Plans/storage-plan.md#SP-330"
         ]
       },
@@ -34566,7 +34677,7 @@
       "compatibility_key_shapes": [],
       "value_schema_id": "pm.home_workspace_layout.v2",
       "value_schema_ref": "Plans/home_workspace_layout_v2.schema.json#",
-      "owner_doc": "Plans/storage-plan.md#SP-330",
+      "owner_doc": "Plans/storage-plan.md#SP-3205",
       "producer": [
         "Home workspace layout owner command continuation, with Storage performing its canonical writes (SP-330, SP-273)"
       ],
@@ -136963,6 +137074,24 @@
               "ts": {
                 "type": "string",
                 "format": "date-time"
+              },
+              "weak_integration_group": {
+                "enum": [
+                  "wiring",
+                  "workflow",
+                  "state",
+                  "gui",
+                  "design"
+                ]
+              }
+            },
+            "dependentSchemas": {
+              "weak_integration_group": {
+                "properties": {
+                  "category": {
+                    "const": "weak_integration"
+                  }
+                }
               }
             }
           },
@@ -137367,6 +137496,24 @@
               },
               "redaction_profile": {
                 "const": "secret_refs_only"
+              },
+              "weak_integration_group": {
+                "enum": [
+                  "wiring",
+                  "workflow",
+                  "state",
+                  "gui",
+                  "design"
+                ]
+              }
+            },
+            "dependentSchemas": {
+              "weak_integration_group": {
+                "properties": {
+                  "concern_category": {
+                    "const": "weak_integration"
+                  }
+                }
               }
             }
           },
@@ -279891,6 +280038,230 @@
         ]
       },
       "retention_policy_ref": "RP-AUTHORITY-INDEFINITE"
+    },
+    {
+      "family_id": "chat_draft_import_project",
+      "storage_kind": "redb",
+      "status": "materialized",
+      "tier": "later_gui_or_feature_projection",
+      "key_shape": "chat_draft_import.project.v1:{hex(storage_instance_id)}:{hex(project_id)}:{hex(draft_id)}",
+      "value_schema_id": "pm.storage_value.chat_draft_import.project.v1",
+      "value_schema_ref": "Plans/chat_draft_import.schema.json#/$defs/ChatDraftImportStorageProjectV1",
+      "owner_doc": "Plans/storage-plan.md#SP-3207",
+      "producer": [
+        "Plans/assistant-chat-design.md#ACD-665 Take over; the first-message commit of Plans/assistant-chat-design.md#ACD-614 sets thread_id once"
+      ],
+      "consumers": [
+        "Plans/assistant-chat-design.md#ACD-665",
+        "Plans/storage-plan.md#SP-3207"
+      ],
+      "schema_version": "1.0.0",
+      "encoding": "messagepack_canonical",
+      "required_fields": [
+        "schema_id",
+        "schema_version",
+        "storage_instance_id",
+        "project_id",
+        "scope",
+        "record"
+      ],
+      "optional_fields": [],
+      "nullable_fields": [],
+      "replay_behavior": "No event writes or rebuilds this row. At start a row whose thread_id is null gives back its draft; a repeated first-message commit finds thread_id set and changes nothing.",
+      "migration": "New family; nothing older holds such an import.",
+      "retention_compaction": "Kept until the person throws the draft away or deletes the thread it was joined to; then the row and the SP-337 texts only it refers to are removed within the deadline of a deleted thread. Never evicted as a cache.",
+      "redaction_no_secret_rule": "Keys and other secrets are taken out of every text before the first write; texts above 16 KiB are SP-337 references.",
+      "legacy_canonical_crosswalk_status": "Newly authored for Jared's choice 21 of 2026-12-22 (ACD-665).",
+      "value_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_id",
+          "schema_version",
+          "storage_instance_id",
+          "project_id",
+          "scope",
+          "record"
+        ],
+        "properties": {
+          "schema_id": {
+            "const": "pm.storage_value.chat_draft_import.project.v1"
+          },
+          "schema_version": {
+            "const": "1.0.0"
+          },
+          "storage_instance_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+              },
+              {
+                "properties": {
+                  "scope_kind": {
+                    "const": "project"
+                  }
+                }
+              }
+            ]
+          },
+          "record": {
+            "$ref": "https://puppetmaster.local/schemas/chat_draft_import/1.0.0/schema.json#/$defs/ChatDraftImportV1"
+          }
+        }
+      },
+      "compatibility_key_shapes": [],
+      "recovery_disposition": {
+        "authority_class": "canonical_non_rebuildable",
+        "strategy": "restore_from_mandatory_backup",
+        "source_family_ids": [],
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3207"
+        ],
+        "backup_required": true,
+        "data_loss_if_unavailable": true,
+        "user_disclosure_required": true
+      },
+      "migration_disposition": {
+        "mode": "current_schema",
+        "canonical_write_key_only": true,
+        "compatibility_keys_read_only": false,
+        "ambiguity_policy": "not_applicable",
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3207"
+        ]
+      },
+      "restore_disposition": {
+        "mode": "mandatory_backup",
+        "transaction_family_id": null,
+        "outcome_owner_ref": null,
+        "mutation_fence_on_unresolved": true,
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3207"
+        ]
+      },
+      "retention_policy_ref": "RP-CHAT-THREAD-LIFETIME"
+    },
+    {
+      "family_id": "chat_draft_import_application",
+      "storage_kind": "redb",
+      "status": "materialized",
+      "tier": "later_gui_or_feature_projection",
+      "key_shape": "chat_draft_import.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(draft_id)}",
+      "value_schema_id": "pm.storage_value.chat_draft_import.application.v1",
+      "value_schema_ref": "Plans/chat_draft_import.schema.json#/$defs/ChatDraftImportStorageApplicationV1",
+      "owner_doc": "Plans/storage-plan.md#SP-3207",
+      "producer": [
+        "Plans/assistant-chat-design.md#ACD-665 Take over; the first-message commit of Plans/assistant-chat-design.md#ACD-614 sets thread_id once"
+      ],
+      "consumers": [
+        "Plans/assistant-chat-design.md#ACD-665",
+        "Plans/storage-plan.md#SP-3207"
+      ],
+      "schema_version": "1.0.0",
+      "encoding": "messagepack_canonical",
+      "required_fields": [
+        "schema_id",
+        "schema_version",
+        "storage_instance_id",
+        "server_id",
+        "scope",
+        "record"
+      ],
+      "optional_fields": [],
+      "nullable_fields": [],
+      "replay_behavior": "No event writes or rebuilds this row. At start a row whose thread_id is null gives back its draft; a repeated first-message commit finds thread_id set and changes nothing.",
+      "migration": "New family; nothing older holds such an import.",
+      "retention_compaction": "Kept until the person throws the draft away or deletes the thread it was joined to; then the row and the SP-337 texts only it refers to are removed within the deadline of a deleted thread. Never evicted as a cache.",
+      "redaction_no_secret_rule": "Keys and other secrets are taken out of every text before the first write; texts above 16 KiB are SP-337 references.",
+      "legacy_canonical_crosswalk_status": "Newly authored for Jared's choice 21 of 2026-12-22 (ACD-665).",
+      "value_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_id",
+          "schema_version",
+          "storage_instance_id",
+          "server_id",
+          "scope",
+          "record"
+        ],
+        "properties": {
+          "schema_id": {
+            "const": "pm.storage_value.chat_draft_import.application.v1"
+          },
+          "schema_version": {
+            "const": "1.0.0"
+          },
+          "storage_instance_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "server_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+              },
+              {
+                "properties": {
+                  "scope_kind": {
+                    "const": "application"
+                  }
+                }
+              }
+            ]
+          },
+          "record": {
+            "$ref": "https://puppetmaster.local/schemas/chat_draft_import/1.0.0/schema.json#/$defs/ChatDraftImportV1"
+          }
+        }
+      },
+      "compatibility_key_shapes": [],
+      "recovery_disposition": {
+        "authority_class": "canonical_non_rebuildable",
+        "strategy": "restore_from_mandatory_backup",
+        "source_family_ids": [],
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3207"
+        ],
+        "backup_required": true,
+        "data_loss_if_unavailable": true,
+        "user_disclosure_required": true
+      },
+      "migration_disposition": {
+        "mode": "current_schema",
+        "canonical_write_key_only": true,
+        "compatibility_keys_read_only": false,
+        "ambiguity_policy": "not_applicable",
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3207"
+        ]
+      },
+      "restore_disposition": {
+        "mode": "mandatory_backup",
+        "transaction_family_id": null,
+        "outcome_owner_ref": null,
+        "mutation_fence_on_unresolved": true,
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3207"
+        ]
+      },
+      "retention_policy_ref": "RP-CHAT-THREAD-LIFETIME"
     },
     {
       "family_id": "restore_point_application_commit",

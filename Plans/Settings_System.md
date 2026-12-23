@@ -1596,7 +1596,6 @@ gui_classification_reason: Defines user-visible Settings, Computer, panel or wor
 depends_on:
 - SSYS-002
 - SSYS-004
-- MA-073
 unblocks: []
 acceptance_criteria:
 - Review covers every live inventory row plus admitted additions; all unoffered levels have one closed reason.
@@ -3767,7 +3766,7 @@ The former 20-row Plan depth & questions group and 26-row Terminal & shell group
 | Built-in browser | Built-in browser; Signing in to websites; Screenshots and developer tools |
 | Notifications & Sounds | The master switch at the top of every tab; Destinations; Events (with Which alerts reach you under the event list); Sounds (play sounds, volume and also-while-using-the-app first); Quiet hours; History |
 | Permissions | Profiles (Profiles, and inside the selected profile What it may do without asking, as one answer each for changing files, running commands, using the internet and publishing, then Rules in that profile; New runs and chats; More options: Who runs the tools); Rules (View and scope; Rules for this project, in order, with the rules the profile in use brings shown beside them; Answers for each tool; More options: Rule details); Protected Files (File protection; Dangerous commands; Folders outside the project; Hide secrets; More options: Exceptions during checks); Approvals (When a run stops to ask; Always ask first; When you're asked; More options: Strictness and records); Limits (Stop runaway work; Limits for one run; More options: Finer limits) |
-| History | Timeline (What the timeline shows, in the filter bar; More options: Export and import); Sessions; Artifacts; Cleanup (Chats; Run records and logs; Storage health; More options: Index and storage tools) |
+| History | Timeline (What the timeline shows, in the filter bar; More options: Export and import); Sessions; Artifacts (What came from a run); Cleanup (Chats; Run records and logs; Storage health; More options: Index and storage tools) |
 | Server & Project Location; Settings Transfer; Readiness & Doctor; Updates | Servers tab: Servers (each server's details, including how it signs in); SSH computers; SSH keys (every key Puppet Master knows, where it is kept and what uses it); Setting up tools on servers. Away From Home: how you reach the server now, and the ways in, in the order they are tried. Move & Copy: moving, copying or importing a workspace, and what was moved. Settings Transfer: Copy, load or save, one guided set-up, and the transfer history (More options: File format and older versions). Readiness & Doctor: Last checkup; Automatic checkups; What you see around the app; Setup and tour (More options: For support). Updates: Puppet Master; Content and catalogs (More options: How often and which releases) |
 
 Amended 2026-12-01 (DL-2612). In **Source Control › Repositories**, **Workspace cleanup** follows **Workspaces for chats**. Show the help “Optionally remove unused chat workspaces automatically. Branches and commits are always kept.”
@@ -3832,6 +3831,7 @@ These ids change the view that draws them. Nothing else about them changes. A ne
 | `general.startup.max-persisted-tabs` | App & Input | Editor & Terminal › Saving & tabs, bounded by `general.interaction.max-editor-tabs` |
 | `general.startup.refresh-investigation` | App & Input | Testing & Debug › Debug › What debugging may do on its own |
 | `planning.interview.todo-auto-use` | Planning & Interviews | App & Input › How the assistant works |
+| `branching.worktrees.run-lineage-detail`, `branching.worktrees.run-lineage-kinds`, `branching.worktrees.run-lineage-keep-after-cleanup` | New rows (SSYS-079), never drawn elsewhere; without this entry their subgroup's default page would be Source Control › Repositories | History › Artifacts › What came from a run |
 | `planning.verification.back-seat-driver-mode` | Goals | Back Seat Driver › Overview; this planning copy follows the advisor's mode and search lands on the mode row |
 | `system.health.capability-provisioning` | Readiness & Doctor | Server & Project Location › Servers › Setting up tools on servers |
 
@@ -4399,8 +4399,8 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Governs Settings controls drawn on the Usage page and other named surfaces, their commits, their disabled states and their way back to Settings.
 split_recommended: false
-depends_on: [SSYS-009, SSYS-018, SSYS-019, SSYS-040, SSYS-043]
-unblocks: [MA-073]
+depends_on: [SSYS-009, SSYS-018, SSYS-019, SSYS-040, SSYS-043, MA-073]
+unblocks: []
 acceptance_criteria:
 - Only the surfaces and row ids an owner unit names host Settings controls; the Usage Accounts room hosts exactly
   ai.accounts.multi-account-switching and ai.accounts.hard-switch-level at scope provider, one pair per provider
@@ -4905,8 +4905,8 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Each row is a visible Settings > Terminal control whose change shows at once in every terminal.
 split_recommended: false
-depends_on: [DL-181, DL-182, DL-183, DL-187, DR-068, SSYS-002, SSYS-009, SSYS-028, SSYS-040, SSYS-050]
-unblocks: [F3-120, F3-121, F3-642, SP-331]
+depends_on: [DL-181, DL-182, DL-183, DL-187, DR-068, SSYS-002, SSYS-009, SSYS-028, SSYS-040, SSYS-050, SP-331, F3-642, F3-643, F3-644]
+unblocks: [F3-120, F3-121]
 acceptance_criteria:
 - Every field of F3-642 has exactly one inventory row, each with the default listed here, the reviewed offered
   levels, and no terminal row carries a restart badge.
@@ -5258,7 +5258,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Wallpaper setting and replacement of old Glass backgrounds.
 split_recommended: false
-depends_on: []
+depends_on: [SSYS-010]
 unblocks: []
 acceptance_criteria:
 - The gallery and search resolve the exact inventory id and Settings transaction in every look.
@@ -5679,6 +5679,8 @@ negative_constraints:
   - Do not add payload fields to UI_Command_Catalog command rows.
   - Do not define a payload for an alias, retired, non-alias or source-lineage token; cmd.settings.open_notifications is retired non-alias lineage (UCC-103) and receives no alias entry here.
   - Do not encode a bloom, breadcrumb, Back control or other presentation geometry into the definition (UCC-230 routes the current typed route only).
+owner_boundary_notes:
+  - "Registration of cmd.settings.open: Plans/UI_Command_Catalog.md#UCC-120. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md, Plans/Commands_System.md]
 ```
 
@@ -5993,3 +5995,79 @@ owner_hints: ["Plans/Settings_System.md", "Plans/Planning_Wizard.md", "Plans/Exe
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Settings_System.md#SSYS-001, ContractName:Plans/Settings_System.md#SSYS-002, ContractName:Plans/Settings_System.md#SSYS-004, ContractName:Plans/Settings_System.md#SSYS-005, ContractName:Plans/Settings_System.md#SSYS-009, ContractName:Plans/Settings_System.md#SSYS-059, ContractName:Plans/Settings_System.md#SSYS-060, ContractName:Plans/Settings_System.md#SSYS-061, ContractName:Plans/Settings_System.md#SSYS-063, ContractName:Plans/Settings_System.md#SSYS-065, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Executor_Protocol.md#EP-3103, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Architecture_Invariants.md#AI-071, ContractName:Plans/Plan_To_Node_Compilation.md
+
+## Whole-plan gap addendum - 2026-12-22
+
+### SSYS-079 - What The View Of A Run's Outputs Shows And Keeps
+
+```yaml
+plan_unit_id: SSYS-079
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Settings_System.md
+canonical_text: >-
+  Three settings of one project shape the view What came from this run (OP-051). Jared decided on 2026-12-22 that
+  they exist now. A person changes them in Settings, History, Artifacts, in the group What came from a run.
+  branching.worktrees.run-lineage-detail is the lineage detail level. Its values are full, Every link, and summary,
+  One line for each attempt. The default is full.
+  branching.worktrees.run-lineage-kinds is the derived artifact category visibility. Its values are any of scm,
+  actions, publish, runtime and kubernetes, the five categories of SP-3204. The default is all five.
+  branching.worktrees.run-lineage-keep-after-cleanup is retain after cleanup. It is on or off. The default is on.
+  With the three defaults every link is shown and every link is kept, as it was before these rows existed.
+  All three are Project-only ordinary values (SSYS-002, SSYS-059). They are saved in the settings snapshot of the
+  project by the Project Home Server writer of SSYS-060 in the SSYS-009 transaction. A change holds for every run of
+  this project, older ones too, and for no other project.
+  OP-051 owns what each value changes on screen. SP-3204 owns what Keep links after a clean-up does to the links.
+  The first two change only what is shown. The third reaches only the view that is made from a run for looking at,
+  which is the record run_repo_lineage.
+  No setting shortens or deletes an event, a receipt, a tombstone, an attempt record or any other proof that a gate
+  or a finished WorkNode needs.
+gui_related: true
+gui_classification_reason: A person sees and changes the three rows in Settings, and they shape the view of a run.
+split_recommended: false
+depends_on: [FL-021, SSYS-002, SSYS-004, SSYS-009, SSYS-059, SSYS-060, SSYS-005]
+unblocks: []
+acceptance_criteria:
+  - "A project where nobody chose anything: the three values read full, all five kinds and on, and the view of a run has the same links as without the rows. Wrong: a link is hidden or gone and nobody asked for it."
+  - "One project is set to summary: the read of its value gives summary, and a second project still reads full. Wrong: both change."
+  - "scm and publish are chosen in the kinds row, and the program restarts: the saved value reads scm and publish. Wrong: all five are back."
+  - "A value that is not in the list, such as deploy for the kinds or brief for the detail: refused, and the old value stays. Wrong: it is saved and the view shows nothing."
+  - "Keep links after a clean-up is off and a worktree of a finished run is cleaned up: every event, receipt and tombstone of this run, its attempt records and the proof its gates name are byte for byte the same as after the same clean-up with the setting on. Wrong: one of them is shorter or gone."
+  - "Settings, History, Artifacts shows the three rows in the group What came from a run, only for a project, and says for the other levels that they are about this project. Wrong: a value for every project at once."
+validation_surfaces:
+  - python3 scripts/pm-settings-layering-check.py
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+risk_class: a_view_setting_deletes_proof
+reasoning_tier: standard
+context_scope: run_lineage_view_settings
+implementation_surfaces:
+  - Plans/Settings_System.md
+  - Plans/settings_inventory.json
+  - Plans/settings_system_contracts.schema.json
+node_compile_hint:
+  mode: run_lineage_view_settings
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Plans/feature-list.md#FL-021, section State and commands"
+  - "Jared, 2026-12-22, choice 22: B, three settings now"
+preserved_exact_tokens:
+  - "SSYS-079"
+  - "branching.worktrees.run-lineage-detail"
+  - "branching.worktrees.run-lineage-kinds"
+  - "branching.worktrees.run-lineage-keep-after-cleanup"
+  - "lineage detail level"
+  - "derived artifact category visibility"
+  - "retain after cleanup"
+  - "Project-only"
+  - "run_repo_lineage"
+negative_constraints:
+  - "Do not shorten or delete an event, a receipt, a tombstone, an attempt record or a proof because of a setting."
+  - "Do not offer Everywhere, Computer or Device values for these rows."
+  - "Do not hide a link by a setting without saying how many are hidden."
+owner_hints:
+  - Plans/Settings_System.md
+  - Plans/storage-plan.md
+  - Plans/Orchestrator_Page.md
+```

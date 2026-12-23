@@ -5304,6 +5304,8 @@ negative_constraints:
 - Do not invent an EventRecord family.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.settings.open, cmd.settings.transaction.apply, cmd.settings.transaction.preview: Plans/UI_Command_Catalog.md#UCC-120. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/Commands_System.md
 - Plans/Settings_System.md
@@ -5395,6 +5397,8 @@ negative_constraints:
   - Do not create generic clone, Server reconnect/resume, QR-import, peer-selection, or owner-local authentication-lifecycle commands.
   - Do not let caller close cancel owner work or let protected authentication return to an unauthorized fallback Client; RAS-015 replacement requires the explicit SIR-032 handoff, not inherited browser content.
   - Do not invent an EventRecord family.
+owner_boundary_notes:
+  - "Registration of cmd.client.pair.approve, cmd.client.pair.cancel, cmd.client.pair.reject, cmd.client.pair.start, cmd.client.revoke, cmd.jujutsu.git.clone, cmd.restore.preview, cmd.server.bootstrap.start, cmd.server.connect, cmd.source_control.repository.clone: Plans/UI_Command_Catalog.md#UCC-148. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/Commands_System.md, Plans/Project_System.md, Plans/Server_System.md, Plans/Shared_Integration_Runtime.md]
 ```
 
@@ -5471,6 +5475,8 @@ negative_constraints:
   - Do not interpret registration or a handler target string as native implementation, runtime success, security certification, or readiness.
   - Do not create a second plugin lifecycle owner, handler, schema family, command alias, or EventRecord family.
   - Do not enable a control or simulate success before native handler, production route, and fresh runtime receipt closure.
+owner_boundary_notes:
+  - "Registration of cmd.agent_plugin.disable, cmd.agent_plugin.enable, cmd.agent_plugin.install, cmd.agent_plugin.open_details, cmd.agent_plugin.open_logs, cmd.agent_plugin.reload, cmd.agent_plugin.remove, cmd.agent_plugin.review_changes, cmd.agent_plugin.rollback, cmd.agent_plugin.scan, cmd.agent_plugin.update, cmd.agent_plugin.validate: Plans/UI_Command_Catalog.md#UCC-149. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/Commands_System.md, Plans/Plugins_System.md, Plans/UI_Command_Catalog.md, Plans/Wiring_Matrix.md]
 ```
 
@@ -6247,6 +6253,8 @@ negative_constraints:
   - Do not register any cmd.connection.* source spelling or create a peer availability, handler, persistence identity, EventRecord, or provider namespace.
   - Do not promote ui.integration.connection.draft.open_details into a command.
   - Do not claim native dispatcher, handler, persistence, provider, authentication, capability, or runtime evidence.
+owner_boundary_notes:
+  - "Registration of cmd.integration.connection.activate: Plans/UI_Command_Catalog.md#UCC-153. This unit refers to that registration and makes no second one."
 ```
 
 ## Post-Integration Auth Candidate Central Normalization - 2026-09-02
@@ -6294,6 +6302,10 @@ preserved_exact_tokens: [cmd.auth_session.resume, cmd.auth_session.submit_code, 
 negative_constraints:
   - Do not register the packet source spellings or create peer handlers, wiring, persistence, events, secrets, or protected-session access.
   - Do not infer native normalization, dispatch, handler, authentication, credential mutation, or runtime readiness from static contracts.
+owner_boundary_notes:
+  - "Registration of cmd.authentication.resume: Plans/UI_Command_Catalog.md#UCC-145. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.auth_profile.submit_code, cmd.credential_source.add: Plans/UI_Command_Catalog.md#UCC-151. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.auth_session.resume, cmd.auth_session.submit_code, cmd.credential.add: none. These are source spellings that Plans/Shared_Integration_Runtime.md#SIR-033 normalizes, and no unit registers them."
 ```
 
 ## Neutral Source-Control Primary Registration Completion - 2026-09-02
@@ -6391,6 +6403,8 @@ negative_constraints:
   registration.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.source_control.repository.bind, cmd.source_control.status.refresh, cmd.source_control.workspace.remove: Plans/UI_Command_Catalog.md#UCC-155. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/Commands_System.md
 ```
@@ -7430,7 +7444,7 @@ ContractRef: ContractName:Plans/Project_System.md#PJCT-007, ContractName:Plans/F
 
 ## Packet Git adapter command consumption — 2026-09-27
 
-These seven Source Control and Git adapter primaries consume one closed request/result family from `Plans/git_adapter_command_contracts.schema.json`; this addendum does not change the nineteen backend-neutral Source Control primaries or their request schema. The existing stash/create and branch/create catalog IDs acquire explicit typed effect contracts. Every row is a sole future target with `handler_unavailable`, `expected_event_types=[]`, an owner-typed result/receipt and exact caller return. The central UICommand response cannot substitute for owner effect truth.
+These eight Source Control and Git adapter primaries consume one closed request/result family from `Plans/git_adapter_command_contracts.schema.json`; this addendum does not change the nineteen backend-neutral Source Control primaries or their request schema. The existing stash/create and branch/create catalog IDs acquire explicit typed effect contracts. Every row is a sole future target with `handler_unavailable`, `expected_event_types=[]`, an owner-typed result/receipt and exact caller return. The central UICommand response cannot substitute for owner effect truth.
 
 | Primary | Semantic owner | Sole future handler | Request → result |
 |---|---|---|---|
@@ -7441,6 +7455,7 @@ These seven Source Control and Git adapter primaries consume one closed request/
 | `cmd.source_control.stash.apply` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::stash_apply` | `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result` |
 | `cmd.source_control.branch.create` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::branch_create` | `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result` |
 | `cmd.source_control.branch.delete` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::branch_delete` | `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result` |
+| `cmd.source_control.stop_tracking_managed_plans` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::stop_tracking_managed_plans` | `Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_result` |
 
 The Git adapter revalidates the selected repository/workspace, expected Git HEAD and index/configuration, writer lease, FileSafe and permission before effects. Whole-file stage/unstage accepts explicit safe `paths[]` including untracked and binary files; hunk commands remain separate. Stash apply and branch delete resolve current target-bound previews before mutation; branch delete also requires dangerous-action authority. A remote configuration update changes no hosted ref and cannot stand in for fetch or publish. Replayed idempotency observes the prior result; an uncertain local effect is reconciled against the exact repository object/configuration before retry. No row here admits an EventRecord or native handler.
 
@@ -7451,9 +7466,9 @@ plan_unit_id: CS-083
 unit_type: integration_contract
 status: accepted
 owner_doc: Plans/Commands_System.md
-canonical_text: 'Commands System consumes seven Git-only Source Control primaries through the SCS-024 typed
+canonical_text: 'Commands System consumes the eight Git-only Source Control primaries of SCS-024 through its typed
   adapter request/result and one sole future handler each. Whole-file stage/unstage, local remote update, stash
-  create/apply and branch create/delete retain exact currentness, permission, FileSafe, preview, confirmation,
+  create/apply, branch create/delete and stop tracking of managed plan files retain exact currentness, permission, FileSafe, preview, confirmation,
   idempotency and target guards. Existing canonical stash and branch-create identities remain. Each row stays
   handler_unavailable with expected_event_types=[] until native proof.
 
@@ -7505,6 +7520,7 @@ source_lineage:
 - source_report:packet-sweep-20260927/cross-contracts/report.md
 - source_report:packet-sweep-20260927/egolite/command_followup.json
 - source_ref:chat:2026-11-03-projects-pass2-approved
+- "Plans/Decision_Log.md#DL-2617"
 preserved_exact_tokens:
 - cmd.git.stage
 - cmd.git.unstage
@@ -7515,6 +7531,7 @@ preserved_exact_tokens:
 - cmd.source_control.branch.delete
 - handler_unavailable
 - expected_event_types=[]
+- "cmd.source_control.stop_tracking_managed_plans"
 negative_constraints:
 - Do not register historical candidate Git-prefixed stash or branch aliases as peer primaries.
 - Do not dispatch a mutation from stale projection, focus, inferred remote or raw path text.
@@ -7525,7 +7542,7 @@ owner_hints:
 - Plans/Commands_System.md
 ```
 
-ContractRef: ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/UI_Command_Catalog.md#UCC-167, ContractName:Plans/Wiring_Matrix.md#WM-060
+ContractRef: ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/UI_Command_Catalog.md#UCC-167, ContractName:Plans/Wiring_Matrix.md#WM-060, ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### CS-084 - Forge Review Edit Contract
 
@@ -8223,6 +8240,8 @@ preserved_exact_tokens:
 negative_constraints:
   - "Do not register cmd.chat.plan.open_version as an alias of cmd.chat.plan.open_details."
   - "Do not register the concept actions goal-open-plan-version or pd-open-version as command identities."
+owner_boundary_notes:
+  - "Registration of cmd.chat.plan.open_version: Plans/UI_Command_Catalog.md#UCC-176. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/Commands_System.md
 ```
@@ -8652,6 +8671,9 @@ preserved_exact_tokens:
 negative_constraints:
 - Do not create a second BrainStorm research handler or receipt.
 - Do not treat handler names as runtime proof.
+owner_boundary_notes:
+  - "Registration of cmd.brainstorm.research_lead: Plans/UI_Command_Catalog.md#UCC-171. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.collaboration.research_lead: Plans/UI_Command_Catalog.md#UCC-205. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/Commands_System.md
 ```

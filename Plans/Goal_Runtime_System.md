@@ -5548,7 +5548,7 @@ canonical_text: |-
   Degraded survivor projection means derived-view quality/provenance, not GoalRecordV2.state or an active goal.degraded producer; GRS-061 governs the exact historical event. Existing canonical-loss mutation/completion fences remain unchanged.
 gui_related: true
 gui_classification_reason: Recovery availability, derived-view quality, provenance and safe-next-action disclosure are user-visible; degraded is not a fifth GoalRecordV2 state.
-depends_on: [GRS-048, GRS-050, GRS-019, SP-235, SP-236, SP-237]
+depends_on: [GRS-048, GRS-050, GRS-019, SP-235, SP-236, SP-237, SP-214]
 unblocks: []
 acceptance_criteria:
   - Per-family corruption/deletion fixtures never reconstruct a canonical goal_receipt from events, worker claims, artifacts, or projections.
@@ -8854,6 +8854,8 @@ negative_constraints:
   - Do not define a payload for an alias, retired, non-alias or source-lineage token.
   - Do not restate the envelope fields dispatch_id, command_id, source_surface or actor_ref as args; the owner request carries them at its own layer.
   - Do not build a Project identity for an app-thread Goal, send an application edition for a Project thread, or rebind a null Project to a Project (GRS-086).
+owner_boundary_notes:
+  - "Registration of cmd.chat.goal.start, cmd.chat.goal.update: Plans/UI_Command_Catalog.md#UCC-096. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md, Plans/Commands_System.md]
 ```
 

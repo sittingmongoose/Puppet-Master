@@ -357,7 +357,29 @@ def concern_operation(owner, tables, original, op_schema, payload_schema):
     count += expect(owner.operation_errors(value, op_schema, payload_schema), ['original scope/key mismatch'], 'payload_project')
     payload = dict(original['payload'], unexpected_member='x')
     assert owner.payload_errors(payload, payload_schema), 'concern payload extra member accepted'
-    return count + 1
+    return count + 1 + concern_group(owner, original, op_schema, payload_schema)
+
+
+def concern_group(owner, original, op_schema, payload_schema):
+    def errors(command_group, record_group, category='weak_integration'):
+        value = copy.deepcopy(original)
+        for section, field in (('original_command', 'category'), ('payload', 'category'), ('candidate_record', 'concern_category')):
+            value[section][field] = category
+        for section, group in (('original_command', command_group), ('candidate_record', record_group)):
+            if group is not None:
+                value[section]['weak_integration_group'] = group
+        value['request_digest'] = owner.digest(value)
+        return owner.operation_errors(value, op_schema, payload_schema)
+    groups = op_schema['properties']['original_command']['properties']['weak_integration_group']['enum']
+    assert groups == ['wiring', 'workflow', 'state', 'gui', 'design'], groups
+    for group in groups:
+        assert not errors(group, group), group
+    count = len(groups)
+    for command_group, record_group in (('wiring', None), (None, 'wiring'), ('wiring', 'design')):
+        count += expect(errors(command_group, record_group), ['original candidate record weak_integration_group'], 'weak_integration_group')
+    assert errors('other', 'other'), 'unknown weak_integration_group accepted'
+    assert errors('wiring', 'wiring', category='risk'), 'weak_integration_group accepted on another category'
+    return count + 2
 
 
 def concern_creator_type(owner, context, original):

@@ -1075,7 +1075,7 @@ depends_on:
 - SP-001
 - T-001
 - UCC-001
-- UF-001
+- UF-040
 unblocks: []
 acceptance_criteria:
 - SMPFS-002 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -1571,7 +1571,7 @@ depends_on:
 - PNC-001
 - UCC-001
 - ACD-008
-- UF-001
+- UF-029
 unblocks: []
 acceptance_criteria:
 - SMPFS-010 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -1756,8 +1756,9 @@ depends_on:
 - PDS-005
 - PNC-001
 - ACD-008
-- UF-001
 - UCC-001
+- UF-011
+- UF-012
 unblocks: []
 acceptance_criteria:
 - SMPFS-013 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -2726,7 +2727,7 @@ depends_on:
 - T-001
 - PS-001
 - SP-001
-- UF-001
+- UF-006
 unblocks: []
 acceptance_criteria:
 - SMPFS-028 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -3688,7 +3689,6 @@ depends_on:
 - PDS-005
 - PNC-001
 - ACD-008
-- UF-001
 unblocks: []
 acceptance_criteria:
 - SMPFS-041 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -3740,7 +3740,6 @@ depends_on:
 - PDS-005
 - PNC-001
 - ACD-008
-- UF-001
 unblocks: []
 acceptance_criteria:
 - SMPFS-042 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -3792,7 +3791,6 @@ depends_on:
 - PDS-005
 - PNC-001
 - ACD-008
-- UF-001
 unblocks: []
 acceptance_criteria:
 - SMPFS-043 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -4064,8 +4062,8 @@ depends_on:
 - PDS-005
 - PNC-001
 - ACD-008
-- UF-001
 - SP-001
+- UF-030
 unblocks: []
 acceptance_criteria:
 - SMPFS-048 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -4129,8 +4127,9 @@ depends_on:
 - PDS-005
 - PNC-001
 - ACD-008
-- UF-001
 - SP-001
+- UF-011
+- UF-012
 unblocks: []
 acceptance_criteria:
 - SMPFS-049 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -4359,9 +4358,11 @@ depends_on:
 - PDS-004
 - PDS-005
 - PNC-001
-- UF-001
 - ACD-008
 - RAP-024
+- UF-012
+- UF-025
+- UF-040
 unblocks: []
 acceptance_criteria:
 - SMPFS-053 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -4415,8 +4416,9 @@ depends_on:
 - PDS-004
 - PDS-005
 - PNC-001
-- UF-001
 - ACD-008
+- UF-013
+- UF-032
 unblocks: []
 acceptance_criteria:
 - SMPFS-054 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -5632,6 +5634,7 @@ depends_on:
 - SP-001
 - DL-181
 - DL-183
+- SMPFS-184
 unblocks: []
 acceptance_criteria:
 - SMPFS-073 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -8418,8 +8421,8 @@ depends_on:
 - PDS-005
 - PNC-001
 - UCC-001
-- UF-001
 - ACD-008
+- UF-029
 unblocks: []
 acceptance_criteria:
 - SMPFS-114 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -10016,7 +10019,7 @@ canonical_text: >-
   never a nullable shortcut into protected sessions or an existing exact Project codec.
 gui_related: true
 gui_classification_reason: This unit governs concurrent visible/watchable pages, controller handoff, and user-observable mutation ownership.
-depends_on: [SMPFS-141, SMPFS-142, ATS-034]
+depends_on: [SMPFS-141, SMPFS-142]
 unblocks: []
 acceptance_criteria:
   - Agent/task workspaces isolate profile/storage, proxy, locale, device, extension, permission, downloads, artifacts, logs, and cleanup when policy requires.
@@ -14008,9 +14011,9 @@ depends_on:
 - PS-041
 - PS-129
 - PS-130
+- CV-362
 unblocks:
 - F3-646
-- CV-362
 - ATS-076
 acceptance_criteria:
 - "A human keystroke while an agent drives takes over before the agent's next write, which is refused as preempted; the agent receives its notice; Hand back resumes it."
@@ -14170,6 +14173,7 @@ depends_on:
 - SMPFS-126
 - SMPFS-129
 - SMPFS-162
+- CV-362
 unblocks:
 - F3-641
 - ATS-076
@@ -14275,7 +14279,6 @@ depends_on:
 - DL-035
 - SMPFS-070
 - SMPFS-072
-- SMPFS-073
 unblocks: []
 acceptance_criteria:
 - "No third-party terminal emulator, terminal parser or PTY-abstraction library and no code from Ghostty, kitty, WezTerm, Rio, Alacritty or another reference terminal enters the engine or host."
@@ -14417,6 +14420,8 @@ negative_constraints:
   - Do not add payload fields to UI_Command_Catalog command rows.
   - Do not define a payload for an alias, retired, non-alias or source-lineage token.
   - Do not reintroduce target_editor_panel_id or target_editor_group_id as args; placement travels in CV-360's fields (DL-180).
+owner_boundary_notes:
+  - "Registration of cmd.browser.open_workspace_preview: Plans/UI_Command_Catalog.md#UCC-063. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Wiring_Matrix.production.json
@@ -15529,6 +15534,9 @@ negative_constraints:
   - Do not add payload fields to UI_Command_Catalog command rows.
   - Do not define a payload for an alias, retired, non-alias or source-lineage token.
   - Do not reintroduce terminal_pane_id, termination_policy or the retired detach and pane rows as args (DL-181).
+owner_boundary_notes:
+  - "Registration of cmd.terminal.open: Plans/UI_Command_Catalog.md#UCC-067. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.terminal.clear_scrollback: Plans/UI_Command_Catalog.md#UCC-072. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Wiring_Matrix.production.json
@@ -16718,10 +16726,12 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-655
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
   received 2bda6aeed0): «production admission remains absent».'
+- "Start a server that comes up. One dev.session.started exists, and only after the launch succeeded. Start a command that exits at once. No started record exists and the person sees the failure."
 validation_surfaces:
 - python3 scripts/pm-ds15-event-contracts.py
 risk_class: event_authority_contract_drift
@@ -16910,10 +16920,12 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-655
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
   received 2bda6aeed0): «production admission remains absent».'
+- "Stop a server that needs three seconds to end. dev.session.stopping is stored before the process is asked to end, and the session shows stopping during those seconds, not stopped."
 validation_surfaces:
 - python3 scripts/pm-ds15-event-contracts.py
 risk_class: event_authority_contract_drift
@@ -17102,10 +17114,12 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-655
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
   received 2bda6aeed0): «production admission remains absent».'
+- "Stop a server. dev.session.stopped is stored only after the process ended and its port is free. Make the stop fail in a second case. No stopped record exists."
 validation_surfaces:
 - python3 scripts/pm-ds15-event-contracts.py
 risk_class: event_authority_contract_drift
@@ -17295,10 +17309,12 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-655
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
   received 2bda6aeed0): «production admission remains absent».'
+- "Restart a running server. The dev_session_id stays the same, and the records read dev.session.restarting and then dev.session.started. Let the new start fail in a second case. No started record follows the restarting one."
 validation_surfaces:
 - python3 scripts/pm-ds15-event-contracts.py
 risk_class: event_authority_contract_drift

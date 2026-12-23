@@ -532,7 +532,7 @@ For the exact `dch_bundle_selection_forward_blocked_checkpoint` family, SP-610 (
 - **SP-320 keyed value compositions.** For exactly `coordination_event_records` and `coordination_read_model_projections` (SP-320, 2026-09-25), the registry `value_schema_id`, `schema_version` and inline `value_schema` name a nonstored validation composition, not a stored header. The inline schema has only `$id`, `$comment`, `oneOf` and `$defs`, and its `$id` is the row's `value_schema_id`. `oneOf` holds one local `#/$defs` reference per key shape of the row, in key-shape order, each to a distinct closed object that requires `schema_version` with the row's version as its constant. A projection member requires its own literal `schema_id`, distinct from the other members and never the composition identity. An event-record member is an EventRecord payload: it carries `schema_version` and no `schema_id`, because the envelope's `payload_schema_id` names it. The row's `required_fields` are the fields every member requires, in the first member's order, and `required_fields` plus `optional_fields` are exactly the member properties. The members are copies of the definitions in the owner schema file that `value_schema_ref` names, with references made local; readiness checks the shape above, and the coordination static checker compares the copies with the owner file. Secret material and a stored `redb_snapshot_id` are rejected as for every inline value schema. Every other row keeps the single stored header, and readiness rejects this shape on any other row.
 - **MVP rows retired to import readers.** Exactly two MVP-required, non-launch families, `runtime_resource_admission` and `observable_work_projection`, keep their MVP membership at tier `migration_only`. Their owner retired their vocabulary to a one-time owner-boundary import under the Shared_Integration_Runtime full-thread addendum of 2026-08-31. This holds only while the row has no writer, its only consumer is the `StorageMigrationCoordinator one-time owner-boundary normalizer`, its `migration_disposition` is `compatibility_read_only` with read-only compatibility keys and fail-closed ambiguity, and its crosswalk names the successor as `legacy_reader_import_only_to_<successor>`. Every other MVP row keeps its required tier, whatever its shape; retiring another family this way needs the owner to name it here first.
 - **Retention-hold authority.** The family-level recovery authority of `retention_hold_record` is the SP-288 v2 `canonical_non_rebuildable` with `restore_from_mandatory_backup`. `canonical_dual_homed` belongs only to the separate v1 roles.
-- **Census.** Readiness pins the family count, the retention-policy count and the status and tier counts. It re-pins them only to landed, recorded registry changes. The 2026-11-05 pin is 344 families and 41 retention policies (DL-401 and DL-415 through DL-421 materialize the telemetry policy and six separate no-project count policies, and DL-454, DL-455, DL-457, DL-460, DL-463 and DL-464 add six further application count policies): 320 materialized, 23 deferred and 1 compatibility alias; 61 tier-0 launch-critical, 273 later GUI or feature projection and 10 migration-only. It moved from the 2026-09-25 pin (294 families and 27 policies; 274 materialized, 19 deferred; 40 tier-0, 251 later and 3 migration-only) through the family additions and re-tierings that `scripts/pm-implementation-readiness.py` records from 2026-09-27 to 2026-11-04, and when Case L-3 materialized the Chat content class as `RP-CHAT-THREAD-LIFETIME@1.0.0` after the DL-084 and DL-092 reuse check, the one policy added by that 2026-11-04 step; the seven Card 1 policies were added on 2026-11-05, and the six third-sitting application policies (DL-454, DL-455, DL-457, DL-460, DL-463, DL-464) were added the same day. The 2026-09-25 pin had moved from the 2026-09-23 pin (272 materialized, 21 deferred) when SP-320 materialized `coordination_event_records` and `coordination_read_model_projections` in place; the family count, the policies and the tiers did not change then. The batch-2 integration pin, taken once from the merged registry of that landing rather than from any lane, is 496 families and 41 retention policies: 465 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 407 later GUI or feature projection and 10 migration-only. Its 152 added families come from the batch's lanes (DO 1, DG6B 19, DC 9, DT 41, DCH 17, DMEM 8, DS15 17, DG6A 33, DFM 2, DCW 5), and DG6A also moves `concern_record` from deferred to materialized; no retention policy is added. The batch-3 integration pin, taken once from the merged registry of that landing, is 678 families and 41 retention policies: 647 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 589 later GUI or feature projection and 10 migration-only. Its 182 added families, all materialized later GUI or feature projection, come from the batch's items (DG-INT 6, W3A 70, W3E 66, W3F 2, W3H 32, W3I 6); W3E's 66 include the six `*_application` editions of its backup and restore values, split from their Project rows under DL-455 at integration. No retention policy is added.
+- **Census.** Readiness pins the family count, the retention-policy count and the status and tier counts. It re-pins them only to landed, recorded registry changes. The 2026-11-05 pin is 344 families and 41 retention policies (DL-401 and DL-415 through DL-421 materialize the telemetry policy and six separate no-project count policies, and DL-454, DL-455, DL-457, DL-460, DL-463 and DL-464 add six further application count policies): 320 materialized, 23 deferred and 1 compatibility alias; 61 tier-0 launch-critical, 273 later GUI or feature projection and 10 migration-only. It moved from the 2026-09-25 pin (294 families and 27 policies; 274 materialized, 19 deferred; 40 tier-0, 251 later and 3 migration-only) through the family additions and re-tierings that `scripts/pm-implementation-readiness.py` records from 2026-09-27 to 2026-11-04, and when Case L-3 materialized the Chat content class as `RP-CHAT-THREAD-LIFETIME@1.0.0` after the DL-084 and DL-092 reuse check, the one policy added by that 2026-11-04 step; the seven Card 1 policies were added on 2026-11-05, and the six third-sitting application policies (DL-454, DL-455, DL-457, DL-460, DL-463, DL-464) were added the same day. The 2026-09-25 pin had moved from the 2026-09-23 pin (272 materialized, 21 deferred) when SP-320 materialized `coordination_event_records` and `coordination_read_model_projections` in place; the family count, the policies and the tiers did not change then. The batch-2 integration pin, taken once from the merged registry of that landing rather than from any lane, is 496 families and 41 retention policies: 465 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 407 later GUI or feature projection and 10 migration-only. Its 152 added families come from the batch's lanes (DO 1, DG6B 19, DC 9, DT 41, DCH 17, DMEM 8, DS15 17, DG6A 33, DFM 2, DCW 5), and DG6A also moves `concern_record` from deferred to materialized; no retention policy is added. The batch-3 integration pin, taken once from the merged registry of that landing, is 678 families and 41 retention policies: 647 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 589 later GUI or feature projection and 10 migration-only. Its 182 added families, all materialized later GUI or feature projection, come from the batch's items (DG-INT 6, W3A 70, W3E 66, W3F 2, W3H 32, W3I 6); W3E's 66 include the six `*_application` editions of its backup and restore values, split from their Project rows under DL-455 at integration. No retention policy is added. `scripts/pm-implementation-readiness.py` records the pins after it up to 735 families. SP-3207 then adds `chat_draft_import_project` and `chat_draft_import_application`, both materialized later GUI or feature projection: 737 families and 41 retention policies; 706 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 648 later GUI or feature projection and 10 migration-only.
 
 These rules describe existing canon. They add no family, policy, field or stored identity, and they do not change the registry schema. The 2026-09-24 additions are owner decisions recorded as DL-076: the SP-310 member digest recipe, and the durable read token that removes `redb_snapshot_id` from four stored checkpoint values. Neither adds a family, policy or stored identity. On 2026-09-25 the `browser_workspace_created_index_checkpoint` v2 value, admitted under DL-046 as SP-266's same-family successor, became a fifth stored checkpoint value holding the same nine-field durable token; it adds no family or policy. The 2026-09-25 addition, SP-320 keyed value compositions, is a newly authored Storage owner contract under DL-045 for the two coordination rows. It adds no family or policy and does not change the registry schema; the stored schema IDs of the projection and checkpoint members are SP-320's newly authored values.
 
@@ -973,7 +973,7 @@ File/editor `/search/write-state` is host-aware and storage-backed. Local tree s
 
 SCM side-effect lineage persists restart-stable receipt context for Orchestrator and Source Control. Mutation-capable attempts record repo/worktree/branch/head refs, partial receipt availability, and whether lineage is complete or partial; cross-surface deep links from Orchestrator replay the saved destination, filter or focus mode, and receipt context after restart. Partial lineage is stored as an explicit state and must not be silently omitted or invented.
 
-SCM/worktree contract-resolution is storage-owned for identity and history. `project_id` remains the top-level project identity; `repo_id` is stable per project repo root and derived from canonical VCS root identity using a `vcs_root_fingerprint`, with candidate format `gitrepo::<project_id>::<vcs_root_fingerprint>`. `worktree_id` is stable per concrete worktree instance and derived from canonical realpath identity using `worktree_realpath_fingerprint`, with candidate format `worktree::<repo_id>::<worktree_realpath_fingerprint>`. `worktree_path` is display and `/navigation` state, not canonical identity. Cross-surface SCM links and receipts carry `project_id`, `repo_id`, `state_scope`, and when worktree-scoped also `worktree_id`; completed-run history stores `historical_snapshot` and `live_state` separately so `compare_historical_to_live` can show a CTA without overwriting historical truth.
+SCM/worktree contract-resolution is storage-owned for identity and history. `project_id` remains the top-level project identity; `repo_id` is stable per project repo root and derived from canonical VCS root identity using a `vcs_root_fingerprint`, with candidate format `gitrepo::<project_id>::<vcs_root_fingerprint>`. `worktree_id` is stable per concrete worktree instance. It is made once, when the worktree is created or when Puppet Master first records one that was made outside it, from the `repo_id`, the `worktree_realpath_fingerprint` of that moment and a `durable_instance_marker` that is new for every instance, with candidate format `worktree::<repo_id>::<worktree_realpath_fingerprint>::<durable_instance_marker>`. It is saved with the record of the worktree and is never worked out again from the path (SP-080). `worktree_path` is display and `/navigation` state, not canonical identity. Cross-surface SCM links and receipts carry `project_id`, `repo_id`, `state_scope`, and when worktree-scoped also `worktree_id`; completed-run history stores `historical_snapshot` and `live_state` separately so `compare_historical_to_live` can show a CTA without overwriting historical truth.
 
 SCM runtime-record growth is explicit. `attempt_record` stores `repo_id`, `worktree_id`, `worktree_path`, `branch_name`, `head_commit_oid`, `baseline_commit_oid`, `compare_target_ref`, `git_operation_ref`, and `pr_ref`; `tier_runtime_record` stores stable latest-SCM refs including `current_worktree_status`, `head_commit_oid`, `compare_target_ref`, and `latest_pr_ref`; `blocked_projection` stores `dirty_file_paths`, `dirty_file_paths[]`, `conflict_file_paths[]`, `ownership_state`, `clean_baseline`, `dirty_baseline`, `post_restore`, and the recovery target; `evidence_record` stores `evidence_scm_state` so receipts, blocked cards, and history can replay the exact SCM state instead of reconstructing it from UI text.
 
@@ -1489,7 +1489,8 @@ Canonical key reconciliation notes:
 - `blocked_projection.v1:{project_id}:{node_id}` is the canonical blocked-state key. The value includes `{ blocked_reason_code, blocked_at, blocked_family, approval_scope_key?, allowed_action_ids[] }`.
 - older 3-component or run-scoped variants are superseded by the canonical forms above and remain migration-read aliases only.
 
-Blocked-projection migration/versioning rule:
+### Blocked-projection migration/versioning rule
+
 - `blocked_projection.v1:{project_id}:{node_id}` is the only write target for blocked-state projections.
 - Run-scoped or sequence-keyed variants such as `blocked_projection.{run_id}.{node_id}.{blocked_sequence}` are migration-read aliases only; projectors may read them for replay but must write the canonical v1 key.
 - Any future redb key-shape or value-shape change must introduce an explicit family/version or same-section `/migration` note before writes begin. Unversioned shape drift, three-way concurrent key ownership, and silent redb rewrites are invalid.
@@ -3197,6 +3198,7 @@ depends_on:
 - "PDS-005"
 - "PNC-001"
 - "CV-001"
+- "EP-103"
 unblocks: []
 acceptance_criteria:
 - "SP-007 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
@@ -7658,7 +7660,7 @@ plan_unit_id: SP-080
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: 'SCM/worktree contract-resolution is storage-owned: project_id remains top-level, repo_id derives from vcs_root_fingerprint, worktree_id derives from worktree_realpath_fingerprint, worktree_path is display/navigation state, and historical snapshots stay separate from live_state.'
+canonical_text: 'SCM/worktree contract-resolution is storage-owned: project_id remains top-level, repo_id derives from vcs_root_fingerprint, worktree_path is display/navigation state, and historical snapshots stay separate from live_state. A worktree_id is made once, when the worktree is created or when Puppet Master first records one that was made outside it. It is put together from the repo_id, the worktree_realpath_fingerprint of that moment and a durable_instance_marker that is new for every instance, in the form worktree::<repo_id>::<worktree_realpath_fingerprint>::<durable_instance_marker>. It is saved with the record of the worktree and is never worked out again: after a restart and after git worktree move the record is found through the entry Git keeps for the worktree, and only worktree_path changes. A worktree that is created again at a path used before is another concrete instance and gets a new worktree_id, while the first keeps its own in its tombstone (SP-082).'
 gui_related: false
 gui_classification_reason: This unit preserves backend SCM and worktree identity rules.
 split_recommended: false
@@ -7667,11 +7669,15 @@ depends_on:
 - PDS-004
 - PDS-005
 - PNC-001
+- SP-082
 unblocks: []
 acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A worktree is removed and another one is made at the same path: the new one gets a new worktree_id, and the history of the first stays with the first. The same worktree after a restart keeps its worktree_id. Wrong: the new one answers to the old worktree_id."
+- "The folder of a worktree is moved with git worktree move: it keeps its worktree_id and its history, and worktree_path shows the new place. Wrong: it gets a new worktree_id, or one is worked out from the new path."
+- "An older record holds a worktree_id in the form worktree::<repo_id>::<worktree_realpath_fingerprint>: it still opens the same history, and its worktree keeps it. Wrong: it is written anew in the new form, or a new worktree gets an id in the old form."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7684,6 +7690,7 @@ node_compile_hint:
   mode: scm_worktree_canonical_identity
   create_worknodes: false
 source_lineage:
+- "Plans/WorktreeGitImprovement.md, Live SCM truth: a recreated path gets a new durable instance marker rather than inheriting stale identity"
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:storage-plan-S0077
 preserved_exact_tokens:
 - project_id
@@ -7692,7 +7699,8 @@ preserved_exact_tokens:
 - gitrepo::<project_id>::<vcs_root_fingerprint>
 - worktree_id
 - worktree_realpath_fingerprint
-- worktree::<repo_id>::<worktree_realpath_fingerprint>
+- worktree::<repo_id>::<worktree_realpath_fingerprint>::<durable_instance_marker>
+- durable_instance_marker
 - worktree_path
 - /navigation
 - historical_snapshot
@@ -7700,7 +7708,8 @@ preserved_exact_tokens:
 - compare_historical_to_live
 negative_constraints: []
 preserved_contractrefs: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "Older records can hold a worktree_id in the form worktree::<repo_id>::<worktree_realpath_fingerprint>. Such an id stays readable and valid for the worktree that has it. It is never made any more, because two worktrees at one path would share it."
 stale_retired_dispositions: []
 owner_hints:
 - Plans/storage-plan.md
@@ -8432,6 +8441,7 @@ depends_on:
 - PNC-001
 - DL-181
 - SP-332
+- SP-655
 unblocks: []
 acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
@@ -8843,6 +8853,7 @@ depends_on:
 - PNC-001
 - DL-181
 - SP-332
+- SP-655
 unblocks: []
 acceptance_criteria:
 - Terminal command-block field minima use the registered v2 value at the unchanged v1 key and the Terminal command-block value migration mapping; observed nullable facts, source evidence, confidence and status-null compatibility semantics remain explicit.
@@ -16377,6 +16388,7 @@ depends_on:
 - SP-057
 - SP-090
 - CV-286
+- SP-231
 unblocks: []
 acceptance_criteria:
 - Goal Runtime durable state and append-only event-log records have a storage owner for persistence/projection and
@@ -16397,6 +16409,7 @@ acceptance_criteria:
   scope; this unit stays the payload_owner_doc route of the registry row for that family, its mandatory durable per-Workflow-run
   GoalRun projection role is carried by GRS-085 in the two SP-317 families rather than by goal_run_projection.v1,
   and whole-v2 certified rows keep their historical interpretation.
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-plans-verify.py validate-goal-runtime-event-fixtures
@@ -17843,32 +17856,45 @@ canonical_text: >-
   storage-plan owns the Tier 0C-2 storage value-schema registry in
   Plans/storage_value_registry.json, with file shape governed by
   Plans/storage_value_registry.schema.json. The registry converts redb and
-  seglog key-template prose into versioned value contracts. Launch-critical
-  rows are fully materialized for ApprovedPlanPack, PlanApproved outbox,
-  PlanCompileRun, compiler wave contract, WorkGraph draft, WorkNodeRequest,
-  Executor intake report, attempt receipt, EventRecord index, blocked
-  projection, and goal receipt. Case L additionally requires materialized migration,
+  seglog key-template prose into versioned value contracts. Each launch-critical
+  or required-MVP row is fully materialized by the unit its owner_doc names, in
+  the form this unit sets, and SP-231 materializes every required row whose
+  owner_doc names no unit. The launch-critical rows are ApprovedPlanPack,
+  PlanApproved outbox, PlanCompileRun, compiler wave contract, WorkGraph draft,
+  WorkNodeRequest, Executor intake report, attempt receipt, EventRecord index,
+  blocked projection, and goal receipt. Case L additionally requires materialized migration,
   editor recovery/workspace, hotreload, onboarding, safe-point/restore transaction,
   restore-point, EventRecord dedupe, retention/anchor/maintenance/quarantine/deletion
-  families under the registry-owner repair. Permission snapshots and genuinely later
-  GUI/provider/feature projections remain independently deferred with owner, reason,
-  and reopen condition. Persisted values require schema_version,
+  families under the registry-owner repair. Projections in neither required list remain
+  independently deferred with owner, reason, and reopen condition. Persisted values require schema_version,
   name key shape and value owner, specify replay, migration, retention and
   compaction behavior, and reject raw secrets, tokens, passwords, credentials,
   API keys, OAuth values, local credential paths, or local machine secrets.
 gui_related: false
 gui_classification_reason: This unit defines backend storage value contracts and registry validation, not GUI presentation.
-depends_on: [SP-214, SP-216, SP-230, CV-287, CV-288, CV-290, CV-309, PWIZ-014, PNC-010, PNC-013, PNC-014, EP-099, EP-103]
+depends_on: [SP-230, CV-309]
 unblocks: []
 acceptance_criteria:
   - Plans/storage_value_registry.json parses and conforms to Plans/storage_value_registry.schema.json.
   - Every registered storage family has key_shape, value_schema_id/ref, owner_doc, producer, consumers, schema_version, encoding, replay, migration, retention/compaction, redaction/no-secret, and legacy/canonical crosswalk status.
   - Launch-critical rows include the original Tier 0C-2 set plus Case L migration receipt, safe-point record, and safe-point restore transaction; no mutation-capable path depends on a deferred bundled family.
-  - Required-MVP editor, hotreload, onboarding, restore-point, dedupe, retention/anchor/maintenance/quarantine/deletion rows are materialized with closed value schemas before implementation depends on them.
+  - Required-MVP editor, hotreload, onboarding, restore-point, dedupe, retention/anchor/maintenance/quarantine/deletion rows are materialized with closed value schemas, each by the unit that owes it, before implementation depends on them.
   - Every persisted value requires schema_version and materialized schemas carry matching schema_id and schema_version constants. Exact goal_receipt role routes preserve the generic v1 metadata/root and independently match each named branch; they do not change generic validator behavior.
   - Non-critical families are not prose-only authority; deferred rows include owner, reason, and reopen condition.
   - Coordination event, read-model, and debug mirror export families are registered as non-launch-critical storage families; mirrors remain compatibility/debug surfaces only.
   - scripts/pm-implementation-readiness.py validate rejects missing schema_version, missing owners, missing materialized launch-critical families, and unredacted secret-bearing fields.
+  - >-
+    The check takes the unit that owes a required row from owner_doc alone. Exactly the units named there carry the criterion
+    "The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row." and need SP-231 first; a unit without that criterion and a unit that carries it without such a row both fail,
+    and a row that joins critical_family_ids or mvp_required_family_ids asks for it on its owner unit in the same change.
+  - An owner_doc counts only when its anchor is a unit of that document that is neither retired nor superseded, or an existing heading of that document; any other owner_doc of a required row fails.
+  - The checks for a single row read that row alone. Whether every required row is there is asked by SP-3206 and holds no owner unit back.
+  - Every unit that owes a required row comes before SP-3206, directly or through others; the check takes both from owner_doc and depends_on and fails when one does not.
+  - >-
+    The required rows whose owner_doc names no unit stay with SP-231, and the report of the check names them as its open point.
+    event_record_index, event_id_dedupe_index, event_idempotency_dedupe_index, event_dedupe_checkpoint and blocked_projection
+    among them belong with the storage owner, not with a unit of the Shared Integration Runtime.
+  - In the app the check of the register lists every required row that is still missing with the unit that owes it; SP-3206 asks for an empty list.
   - This is partial storage-value progress only; IRB-002 remains open until all required persistence families and replay/migration behavior are executable and proven.
 validation_surfaces:
   - python3 scripts/pm-implementation-readiness.py validate
@@ -19557,16 +19583,16 @@ unit_type: schema_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: >-
-  The machine storage registry must materialize migration receipt, editor buffer recovery, editor workspace state, hotreload state, onboarding state, safe-point record, safe-point restore transaction, restore-point record, dedupe indexes/checkpoint, retention/anchor/maintenance/quarantine/deletion records, and truthful recovery/retention dispositions before any build path depends on them; storage prose remains routing inventory rather than a peer value schema.
+  The machine storage registry must materialize migration receipt, editor buffer recovery, editor workspace state, hotreload state, onboarding state, safe-point record, safe-point restore transaction, restore-point record, dedupe indexes/checkpoint, retention/anchor/maintenance/quarantine/deletion records, and truthful recovery/retention dispositions before any build path depends on them, each row by the unit that owes it (SP-231); storage prose remains routing inventory rather than a peer value schema.
 gui_related: false
 gui_classification_reason: This unit routes backend machine registry authority and does not define GUI presentation.
 split_recommended: false
 depends_on: [SP-231, SP-235, SP-237, SP-241, SP-242]
 unblocks: []
 acceptance_criteria:
-  - Every required family has exactly one machine registry row, canonical key, closed materialized value schema, owner, producer/consumer, migration, recovery, retention, and redaction disposition.
+  - Every required family has a registry row that names its owner; the owner unit materializes it (SP-231).
   - Compatibility keys are read-only aliases and are never another row's canonical write key.
-  - Every critical family exists, is materialized, and is launch-critical; no mixed-owner bundled row remains.
+  - SP-3206 checks that every required and every critical family exists and is materialized, after all owner units.
   - Registry v2 structured retention and recovery metadata validates without changing storage behavior authority.
 validation_surfaces:
   - python3 scripts/pm-implementation-readiness.py validate
@@ -19729,7 +19755,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: The persisted layout determines visible Home placement, recovery disclosure, sizes, collapse state, and restored focus.
 split_recommended: false
-depends_on: [SP-244, F3-501]
+depends_on: [SP-244, F3-501, SP-3205]
 unblocks: []
 acceptance_criteria:
 - The registry and standalone schema both use schema_id pm.home_workspace_layout.v1 and the registry points to the standalone schema owner.
@@ -19779,7 +19805,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: Launch profiles, breakpoints, and watch expressions persist the state of user-visible Debug & Run panel shelves and gutter renderers.
 split_recommended: false
-depends_on: [SP-243]
+depends_on: [SP-243, SP-655]
 unblocks: []
 acceptance_criteria:
   - All three key strings are project-scoped, survive restart, and carry forward-only migration rules; no session-ephemeral runtime state (paused data, console scrollback) is written to any persisted key.
@@ -20307,7 +20333,7 @@ canonical_text: >-
   family census and 24 retention policies remain unchanged in membership by this disposition layer.
 gui_related: false
 gui_classification_reason: This PlanUnit governs storage and contract custody rather than presentation.
-depends_on: [SP-222, SSYS-001, PWIZ-021, PWIZ-023, N2-151]
+depends_on: [SP-222, SSYS-001, N2-151]
 unblocks: []
 acceptance_criteria:
   - Every disposition ID is unique and schema-valid, and every row fixes runtime_evidence=false.
@@ -27406,6 +27432,7 @@ depends_on:
 - DL-180
 - DL-181
 - DL-188
+- SP-3205
 unblocks: []
 acceptance_criteria:
 - Preserve exact registered family/payload version, project scope, enums and retention objects; no admission
@@ -28869,6 +28896,7 @@ depends_on:
 - CV-339
 - SIR-047
 - DL-045
+- SP-231
 unblocks: []
 acceptance_criteria:
 - Strict HoldV2 uses the same physical table/key; exact v1 reads and seven bounded existing other-kind v1 writer roles remain independent.
@@ -28887,6 +28915,7 @@ acceptance_criteria:
 - Complete v2 backup is non-rebuildable; old restored pending work cannot first-mint; explicit v1 legacy admission preserves protection with null original set receipt.
 - History resolves actual immutable slots/current SP-278 source plus final disclosure authority, reports current protection separately and has no checkpoint, cleanup or mutation effect.
 - Shared exact frame/header/payload codec follows Case L-2 / SP-026 / SP-236; native authentication, exclusion, durability and recovery remain NOT_RUN, with no complete depth claim.
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
 - Plans/storage_retention_hold_value.schema.json
 - Plans/storage_retention_hold_contracts.schema.json
@@ -31492,6 +31521,7 @@ depends_on:
 - SP-286
 - SP-278
 - DL-047
+- CV-347
 unblocks: []
 acceptance_criteria:
 - Each C-stage commits its original permitted whole write set and exact next immutable progress/head; repeated
@@ -34706,7 +34736,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: The persisted record decides the visible panels, tabs, chat column and what survives an upgrade.
 split_recommended: false
-depends_on: [DL-180, DL-181, DL-186, DL-187, DL-188, SP-245, SP-273, F3-630, F3-635, WS-030, SMPFS-180]
+depends_on: [DL-180, DL-181, DL-186, DL-187, DL-188, SP-245, SP-273, F3-630, F3-635, SMPFS-180, SP-3205]
 unblocks: [SP-332, CV-361]
 acceptance_criteria:
 - home_workspace_layout_v2 is the only family a Home layout write targets; the v1 family and layout:v1 are read only
@@ -34871,7 +34901,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: Decides where each terminal look choice is kept and what survives a move, a reopen and a restore.
 split_recommended: false
-depends_on: [DL-183, DR-068, SSYS-051, SSYS-028, SP-330, SP-222]
+depends_on: [DL-183, DR-068, SSYS-028, SP-330, SP-222]
 unblocks: []
 acceptance_criteria:
 - Sparse appearance levels resolve once with app omitting Project and All terminals targeting Everywhere.
@@ -36332,6 +36362,7 @@ Every application key begins with its distinct versioned family prefix and actua
 |---|---|---|
 | `chat_place` → `chat_place_application` | `chat_place.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(thread_id)}` | canonical; `RP-GOAL-THREAD-LIFETIME` |
 | `chat_draft_place` → `chat_draft_place_application` | `chat_draft_place.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(client_id)}:{hex(draft_id)}` | canonical draft, adopted once; owner draft lifetime; `owner_draft_lifetime` |
+| `chat_draft_import_project` → `chat_draft_import_application` | `chat_draft_import.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(draft_id)}` | canonical import of a taken-over session, joined once to its thread (SP-3207); `RP-CHAT-THREAD-LIFETIME` |
 | `chat_folder_binding` → `chat_folder_binding_application` | `chat_folder_binding.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(thread_id)}` | canonical; no talk-only folder; `RP-GOAL-THREAD-LIFETIME` |
 | `thread_head` → `thread_head_application` | `thread_head.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(thread_id)}` | canonical head/source refs; renderer pages derived; `owner_thread_lifetime` |
 | `chat_render_page` → `chat_render_page_application` | `chat_render_page.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(thread_id)}:{hex(generation)}:{hex(page_id)}` | derived 50-item page; rebuilding is not lost history; `RP-PROJECTION-3GEN` |
@@ -50825,6 +50856,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-655
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -50926,6 +50958,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-655
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -51027,6 +51060,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-655
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -51128,6 +51162,7 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-655
 unblocks: []
 acceptance_criteria:
 - 'Exact family closure is checked by scripts/pm-ds15-event-contracts.py; Historical preparation snapshot (2026-11-19,
@@ -51472,9 +51507,11 @@ gui_related: false
 gui_classification_reason: Durable event/runtime contract.
 depends_on:
 - DL-045
+- SP-231
 unblocks: []
 acceptance_criteria:
 - Exact family closure is checked by scripts/pm-ds15-event-contracts.py; production admission remains absent.
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
 - python3 scripts/pm-ds15-event-contracts.py
 risk_class: event_authority_contract_drift
@@ -52774,8 +52811,8 @@ canonical_text: 'Newly authored owner contract for concern.created 1.0.0 under D
 
   Frozen operation schema Plans/concern_created_contracts/concern_created_operation.schema.json closes the original
   normalized owner command, complete candidate payload, prior_record=null and complete candidate_record. The normalized
-  original_command retains cmd.concern.create''s exact project/severity/category/source_refs/idempotency key and
-  a title_ref resolving its exact original title bytes, plus the authenticated creator/authority/permission/currentness
+  original_command retains cmd.concern.create''s exact project/severity/category/source_refs/idempotency key, the optional weak_integration_group
+  when it was sent, and a title_ref resolving its exact original title bytes, plus the authenticated creator/authority/permission/currentness
   and already resolved owner/classification context. This is private owner custody, not an expanded public command
   signature or a new authority policy. title_ref and record.summary resolve the same original bounded/ref-only summary
   source; no lossy title normalization or mutable source replacement. Every ref is authenticated and commits to
@@ -52817,10 +52854,10 @@ canonical_text: 'Newly authored owner contract for concern.created 1.0.0 under D
   The formerly deferred concern_record key keeps its existing identity. Its newly authored complete encoding is
   Plans/concern_created_contracts/concern_record.schema.json, pm.storage_value.concern_record.v1, 1.0.0. It carries
   the shared record envelope/minimum concern fields with a ref-valued summary, source/evidence/artifact/lineage
-  refs, subject/run/scope, severity/category/status, visibility/attention/chatworthy/blocking-effect context, and
+  refs, subject/run/scope, severity/category/status, the optional weak_integration_group of OP-004, visibility/attention/chatworthy/blocking-effect context, and
   separate creator/owner/resolver fields. The original command''s owner context supplies these values; this technical
   materialization assigns no new roles, severity consequences, confirmation policy or user-visible behavior. concern_category
-  joins payload category; creator_ref and created_by_ref join the original creator; source_event_refs join source_refs;
+  joins payload category; weak_integration_group joins the original command and is absent when that names none; creator_ref and created_by_ref join the original creator; source_event_refs join source_refs;
   created_at=updated_at=payload ts for birth. resolution_kind/resolver_ref/resolved_at are null at birth. OP-004''s
   four status values and eight resolution_kind values remain authoritative; no fifth lifecycle state is added from
   stale consumer prose. Later action schemas still need their own settled owner/authority contracts; this encoding
@@ -52959,6 +52996,9 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - concern.created is registered for project_only (DL-2268); no native writer, checkpoint advance or effect exists before the producer adoption, custody and permission checks this unit requires.
+- "A retry with the same key and the same weak_integration_group returns the original. A retry with another group, without
+  the group that was sent, or with a group where none was sent is idempotency_conflict. Wrong: the changed group is accepted
+  and the original comes back as if nothing was different."
 - 'No additional creator or sibling action authority; Historical preparation snapshot (2026-11-19, received 2bda6aeed0):
   «retention pending» and native execution NOT_RUN.'
 validation_surfaces:
@@ -73514,6 +73554,7 @@ depends_on:
 - CV-1450
 - SP-278
 - SP-286
+- SP-288
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
@@ -80315,3 +80356,299 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Goal_Runtime_System.md#GRS-3101, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-317, ContractName:Plans/Decision_Log.md#DL-080
+
+## Whole-plan gap addendum - 2026-12-22
+
+### SP-3204 - Run-To-Repo Lineage Join
+
+```yaml
+plan_unit_id: SP-3204
+unit_type: requirement
+status: accepted
+owner_doc: Plans/storage-plan.md
+canonical_text: >-
+  run_repo_lineage joins, for each attempt of a run, what the receipts of that attempt say about the world outside
+  of Puppet Master. It is a redb_projection with the key run_repo_lineage.v1:{project_id}:{run_id}:{attempt_id}. It
+  owns no fact and is built again from its sources at any time.
+  Its sources are the receipts of the attempt (the attempt_receipt value of EP-103, found by orchestrator.receipt.{run_id}.{attempt_id},
+  SP-043) with their workflow_refs, docker_refs and kubernetes_refs, the SCM lineage of SP-079 and the attempt record
+  of SP-081 with the repo, worktree, branch, head and PR refs, the publish chain of CRAU-012, and for a removed
+  worktree its tombstone (SP-082). What a commit, a pipeline run, an image or a rollout is stays with them.
+  The record names project_id, run_id, attempt_id, and node_id, package_id, lane_id and worktree_id where they
+  exist, and holds an ordered list of links.
+  A link has a category, the ref of the record or outside object it names, the receipt_ref that proves it, a state
+  and observed_at. The categories are SCM (worktree, branch, commits and PR), Actions, publish (build, publish result and
+  template repository), runtime, and Kubernetes. The link of an Actions run also names the commit or diff it ran on.
+  That is the tested_revision_ref of its receipt and never the newest commit of the attempt that started it. A rerun
+  keeps the commit of the older run (GI-010).
+  The states are resolved, unresolved, not_attempted and removed. An unresolved link has one reason: failed, blocked,
+  not_found, no_permission, not_reachable or result_unknown. failed and blocked are the words of the publish chain
+  (CRAU-012): the step was tried and brought no result, or it was held back. An Actions run whose tests failed is
+  there, so its link is resolved.
+  The chain of an attempt is complete when each category that the attempt tried is resolved or removed, and partial
+  otherwise. A category that is not_attempted makes no chain partial. SP-079 keeps the same two words for its own part.
+  A receipt that names no run and attempt is joined to none. Time, branch name and author are never used to guess one.
+  After a restart the join is built from the saved receipts, so it knows exactly what they know.
+  Cleanup of a worktree, a run directory or an artifact turns its link to removed with the time and keeps the
+  identities. The time is the one that the record of the cleanup holds, for a worktree its tombstone, so a join that
+  is built again has it too. A worktree is found by its worktree_id and never by its path. The record lives as long as its receipts do, under their retention and their holds, and goes with them.
+  When a source cannot be reached, its links keep their last observed_at and read unresolved. The rest of the chain
+  stays usable. After the join was built again, observed_at is the time of the receipt until the source answers.
+  Lineage detail level, derived artifact category visibility and retain after cleanup are the three values that
+  shape the view, and SSYS-079 owns their rows. The first two change only what is shown and never the record.
+  Retain after cleanup is on by default, and then a removed link stays as above. When it is off, a link that is
+  removed leaves the record, and the record keeps for each category the number of links that left. A category that has
+  only such links counts as removed, so no chain becomes partial by the setting. The record is always what its sources and this
+  value give. So a join that is built again leaves the same links out, and when the value is on again they come back
+  from the receipts and tombstones. A link whose receipt is held stays in either case.
+  That is all the setting reaches. No setting shortens or deletes an event, a receipt, a tombstone, an attempt record
+  or any other proof that a gate or a finished WorkNode needs.
+  The family is registered in Plans/storage_value_registry.json in the form SP-231 sets before the first record is
+  written. It holds no token, no address with a secret and no file content.
+gui_related: false
+gui_classification_reason: Defines a stored join; OP-051 owns how it is shown.
+split_recommended: false
+depends_on: [FL-021, SP-043, SP-079, SP-038, SP-231, SP-251, CRAU-012, C-042, RAP-024, SP-081, SP-082, EP-103, GI-010, SSYS-079]
+unblocks: []
+acceptance_criteria:
+  - "An attempt makes a commit, opens a PR and starts an Actions run on that commit: one record with three resolved links in that order, each with its receipt, and the Actions link names the commit. Wrong: three records nobody has joined."
+  - "The program stops after the receipt is saved and before the join is: after the restart the join is built from the receipt and has the link. Wrong: the link is missing for good."
+  - "The join is deleted and built again: the same links are there. Wrong: it held something that no receipt holds."
+  - "The rebuilt view is deleted and the program restarted: the same history is there, with commits, PR, Actions run and the commit it tested, image and rollout, also for an attempt whose worktree was cleaned up before. That worktree reads removed with the same time. Wrong: a workflow, an image or a rollout is missing."
+  - "Attempt 2 makes a new commit and starts the workflow of attempt 1 again: the Actions link stands under attempt 2 and names the commit of attempt 1. Wrong: the new commit of attempt 2 reads as tested."
+  - "The path of a removed worktree is used again by another worktree: the link keeps the worktree_id and the tombstone of the removed one. Wrong: it points to the worktree that uses the path today."
+  - "A push from outside has no run in its receipt: no record names it. Wrong: it is joined to the run that used this branch last."
+  - "An attempt makes a commit and never publishes: publish is not_attempted and the chain is complete. Wrong: partial."
+  - "A push was attempted and its result is not known: unresolved with result_unknown, and the chain is partial. Wrong: complete."
+  - "A publish failed and the rollout after it was blocked: both links are unresolved, one with failed and one with blocked, and the chain is partial. Wrong: not_attempted, or complete."
+  - "The worktree is cleaned up: its link reads removed with the time, and commits and PR are still named. Wrong: the record is deleted with the worktree."
+  - "The forge cannot be reached: the PR reads unresolved with not_reachable and its last observed_at, and the commits stay resolved. Wrong: the whole chain is empty."
+  - "The receipts of a run are held: its join is kept as long as they are. Wrong: deleting the project removes the join under a hold."
+  - "Nobody has changed the three values: every link is in the record and shown, also after a clean-up. Wrong: a default hides or removes one."
+  - "A category is hidden and shown again: the record did not change and the same links are there. Wrong: they were deleted."
+  - "Retain after cleanup is off and the worktree of an attempt is cleaned up: its link leaves the record, the number of links that left SCM is 1, commits and PR are still named and the chain is complete. The value is switched on: the worktree link is back and reads removed with the time of its tombstone. Wrong: it is lost for good, or the chain reads partial."
+  - "The join is deleted and built again while retain after cleanup is off: the same links are left out. Wrong: they are back although nobody changed the value."
+  - "Retain after cleanup is off and the receipt of a removed link is held: the link stays. Wrong: a hold is bypassed by a setting."
+  - "The same run is cleaned up once with retain after cleanup on and once with it off: its events, receipts, tombstones, attempt records and the proof its gates name are byte for byte the same. Wrong: the setting deleted one of them."
+  - "A write before the family is registered is refused. Wrong: an unregistered record is saved."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+risk_class: run_lineage_lost_or_invented
+reasoning_tier: high
+context_scope: run_repo_lineage_record
+implementation_surfaces:
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+node_compile_hint:
+  mode: run_repo_lineage_record
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared, 2026-12-22, choice 22: B, three settings now"
+  - "Plans/feature-list.md#FL-021, section State and commands"
+preserved_exact_tokens:
+  - "SP-3204"
+  - "run_repo_lineage"
+  - "run_repo_lineage.v1:{project_id}:{run_id}:{attempt_id}"
+  - "redb_projection"
+  - "lineage detail level"
+  - "derived artifact category visibility"
+  - "Retain after cleanup"
+  - "receipt_ref"
+  - "unresolved"
+  - "not_attempted"
+  - "not_found"
+  - "no_permission"
+  - "not_reachable"
+  - "result_unknown"
+  - "failed"
+  - "blocked"
+  - "tested_revision_ref"
+  - "removed"
+negative_constraints:
+  - "Do not hide known lineage because the chain is not complete."
+  - "Do not let a setting shorten or delete an event, a receipt, a tombstone, an attempt record or a proof."
+  - "Do not call a chain complete while an attempted step has no known result."
+  - "Do not make this join the owner of a receipt, a commit, an image or a rollout."
+owner_hints:
+  - Plans/storage-plan.md
+  - Plans/Orchestrator_Page.md
+  - Plans/Settings_System.md
+```
+
+ContractRef: ContractName:Plans/feature-list.md#FL-021, ContractName:Plans/storage-plan.md#SP-043, ContractName:Plans/storage-plan.md#SP-079, ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-251, ContractName:Plans/Orchestrator_Page.md#OP-051, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-012, ContractName:Plans/Crosswalk.md#C-042
+
+## Stored rows with a step of their own - 2026-12-22
+
+### SP-3205 - The Stored Row Of The Home Layout
+
+```yaml
+plan_unit_id: SP-3205
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/storage-plan.md
+canonical_text: >-
+  The stored row of the Home layout is its own step, so that every unit that writes or reads the layout can rest on
+  it. This unit materializes the family home_workspace_layout_v2 with the key
+  home_workspace_layout.v2:{project_id}:{workspace_tab_id}, the schema Plans/home_workspace_layout_v2.schema.json and
+  the retention RP-CONFIG-CURRENT, in the form SP-231 sets. What the record means, when it is written and how a v1
+  layout becomes a v2 layout stays with SP-330, its event and receipts stay with SP-273.
+gui_related: false
+gui_classification_reason: Defines a stored row; F3-630 owns the panels and SP-330 the behaviour of the record.
+split_recommended: false
+depends_on: [DL-180, SP-231]
+unblocks: []
+acceptance_criteria:
+  - "The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row."
+  - "Every valid record in Plans/home_workspace_layout_v2_fixtures.json passes the stored value schema, and every case the file marks as rejected by the schema is refused."
+validation_surfaces:
+  - python3 scripts/pm-implementation-readiness.py validate
+  - python3 scripts/pm-plan-index.py validate
+risk_class: home_layout_written_before_its_row
+reasoning_tier: high
+context_scope: home_workspace_layout_v2_row
+implementation_surfaces:
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+  - Plans/home_workspace_layout_v2.schema.json
+node_compile_hint:
+  mode: storage_value_row
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/storage-plan.md#SP-330
+  - Plans/storage-plan.md#SP-231
+preserved_exact_tokens:
+  - "home_workspace_layout_v2"
+  - "home_workspace_layout.v2:{project_id}:{workspace_tab_id}"
+  - "RP-CONFIG-CURRENT"
+negative_constraints:
+  - "Do not write a Home layout from this unit."
+owner_hints:
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+```
+
+ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-330, ContractName:Plans/storage-plan.md#SP-273, ContractName:Plans/Decision_Log.md#DL-180
+
+### SP-3206 - Every Required Storage Row Is There
+
+```yaml
+plan_unit_id: SP-3206
+unit_type: requirement
+status: accepted
+owner_doc: Plans/storage-plan.md
+canonical_text: >-
+  This unit closes the register of stored values. SP-231 sets the form, and each required row is materialized by the
+  unit that owes it. Here, after all of them, every row in critical_family_ids and mvp_required_family_ids exists, and
+  the list of missing rows that SP-231's check gives in the app is empty.
+gui_related: false
+gui_classification_reason: Checks that stored rows are complete; it has no screen.
+split_recommended: false
+depends_on: [SP-231, ACD-445, EP-099, EP-103, MI-040, PNC-010, PNC-013, PNC-014, PWIZ-014, PWIZ-021, SP-214, SP-288, SP-655, SP-3205, UF-091]
+unblocks: []
+acceptance_criteria:
+  - "Every required family has exactly one machine registry row, canonical key, closed materialized value schema, owner, producer/consumer, migration, recovery, retention, and redaction disposition."
+  - "Every critical family exists, is materialized, and is launch-critical; no mixed-owner bundled row remains."
+  - "In the app SP-231's check of the register names no missing row. Wrong: a row is missing and the check passes."
+validation_surfaces:
+  - python3 scripts/pm-implementation-readiness.py validate
+  - python3 scripts/pm-implementation-readiness.py self-test
+risk_class: required_storage_row_missing
+reasoning_tier: high
+context_scope: storage_value_register_closing
+implementation_surfaces:
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+node_compile_hint:
+  mode: storage_value_register_closing
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/storage-plan.md#SP-231
+  - Plans/storage-plan.md#SP-243
+preserved_exact_tokens:
+  - "critical_family_ids"
+  - "mvp_required_family_ids"
+negative_constraints: []
+owner_hints:
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+```
+
+ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-243, ContractName:Plans/storage-plan.md#SP-3205
+
+### SP-3207 - The Stored Import Of A Taken-Over Session
+
+```yaml
+plan_unit_id: SP-3207
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/storage-plan.md
+canonical_text: >-
+  The import of a session from another AI tool (ACD-665) has its own stored row from Take over on, because at that
+  time there is no thread that could hold it. This unit materializes two families in the form SP-231 sets:
+  chat_draft_import_project with the key
+  chat_draft_import.project.v1:{hex(storage_instance_id)}:{hex(project_id)}:{hex(draft_id)} for a chat of a Project, and
+  chat_draft_import_application with the key
+  chat_draft_import.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(draft_id)} for a chat without a
+  Project. Both hold the same record of Plans/chat_draft_import.schema.json.
+  The record holds the draft_id, what GRS-039 asks for, the messages and the transcript as text without keys and other
+  secrets, and the parts that could not be read. The secrets are taken out before the first write, so no earlier
+  version of the row holds one. When the row would be larger than 16 KiB, its texts are references of SP-337.
+  The row alone brings the draft back: at the start of the program every row without a thread_id gives its draft with
+  the import in it. A draft without an import has no row.
+  thread_id is null until the person's first own message commits (ACD-614). The same transaction that makes the thread
+  sets thread_id, once. A repeat of that commit finds it set and joins nothing a second time. From then on the thread
+  reads its imported messages from this row, and the row goes when the thread is deleted.
+  When the person throws the draft away, the row and the texts only it refers to are deleted, and no tombstone is made
+  (ACD-614). The rows write no event of their own.
+  A chat that moves takes its import along like its other conversation records (SP-350).
+gui_related: false
+gui_classification_reason: Defines a stored row; ACD-665 owns what a person sees.
+split_recommended: false
+depends_on: [SP-231, SP-337, SP-349, SP-350, GRS-039]
+unblocks: []
+acceptance_criteria:
+  - "The program is closed after Take over and before a message: the row is there with thread_id null, and at the next start the draft shows the same import. Wrong: the draft is there and empty."
+  - "The draft is thrown away: no row and no text of the import is left, and no event was written. Wrong: a row without a draft stays."
+  - "The first message is sent, and its commit is repeated after a crash: one thread, and the import is joined to it once. Wrong: the import stands in it twice, or thread_id changes."
+  - "A record with a key or a token in a message is refused by the schema before it is written."
+  - "An ordinary draft is opened and closed again without a message: neither family has a row for it."
+  - "The same draft_id in a Project and without one gives two different keys."
+validation_surfaces:
+  - python3 scripts/pm-implementation-readiness.py validate
+  - python3 scripts/pm-plan-index.py validate
+risk_class: outside_session_lost_or_kept_without_a_chat
+reasoning_tier: high
+context_scope: outside_session_take_over
+implementation_surfaces:
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+  - Plans/chat_draft_import.schema.json
+node_compile_hint:
+  mode: storage_value_row
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared, 2026-12-22, choice 21: A, it is only read and goes on in a new thread here"
+  - Plans/assistant-chat-design.md#ACD-665
+  - Plans/storage-plan.md#SP-231
+preserved_exact_tokens:
+  - "chat_draft_import_project"
+  - "chat_draft_import_application"
+  - "chat_draft_import.project.v1:{hex(storage_instance_id)}:{hex(project_id)}:{hex(draft_id)}"
+  - "chat_draft_import.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(draft_id)}"
+  - "RP-CHAT-THREAD-LIFETIME"
+negative_constraints:
+  - "Do not store a key or another secret of the imported session."
+  - "Do not write an event for an import."
+  - "Do not store a draft that holds no import."
+owner_hints:
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+  - Plans/assistant-chat-design.md
+```
+
+ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-337, ContractName:Plans/storage-plan.md#SP-349

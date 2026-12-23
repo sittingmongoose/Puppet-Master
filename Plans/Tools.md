@@ -11333,7 +11333,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Browser automation, GUI automation, emulator sessions, screenshots, and visual evidence are user-visible tool surfaces.
 depends_on: [ATS-001, ATS-002, ATS-004]
-unblocks: [ATS-002, ATS-004, RAP-029]
+unblocks: [RAP-029]
 acceptance_criteria:
   - Tools can report browser, GUI, device/emulator, screenshot, log, launch, headless/headed, and native runner capabilities to Automated_Testing_System.
   - Browser Program and Expert Browser Program remain the only PM-native web browser automation and testing paths.

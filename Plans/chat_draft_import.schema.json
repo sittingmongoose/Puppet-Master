@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://puppetmaster.local/schemas/chat_draft_import/1.0.0/schema.json",
+  "title": "Stored import of a session from another AI tool (SP-3207)",
+  "$defs": {
+    "imported_text": {
+      "description": "One text of the other session, without keys and other secrets: inline, or a reference of SP-337.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "content"
+          ],
+          "properties": {
+            "content": {
+              "type": "string",
+              "not": {
+                "pattern": "sk-[A-Za-z0-9_-]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY|[Bb]earer +[A-Za-z0-9._~+/=-]{8,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,}|AKIA[0-9A-Z]{16}|(?:[Pp]assword|[Pp]asswd|[Ss]ecret|[Tt]oken|[Aa]pi[_-]?[Kk]ey)[ \\t]*[=:][ \\t]*[^ \\t]|[A-Za-z][A-Za-z0-9+.-]*://[^/ \\t:@]+:[^/ \\t@]+@"
+              },
+              "maxLength": 16384
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "content_ref"
+          ],
+          "properties": {
+            "content_ref": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "blake3_id",
+                "byte_size",
+                "media_type"
+              ],
+              "properties": {
+                "blake3_id": {
+                  "type": "string",
+                  "pattern": "^blake3:[0-9a-f]{64}$"
+                },
+                "byte_size": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "media_type": {
+                  "const": "text/plain; charset=utf-8"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ChatDraftImportV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "draft_id",
+        "thread_id",
+        "source_tool",
+        "source_version",
+        "authority_surface",
+        "context_lineage",
+        "credential_handling",
+        "working_directory",
+        "worktree_id",
+        "continuation_mode",
+        "trust",
+        "messages",
+        "transcript",
+        "missing_parts",
+        "imported_at_utc"
+      ],
+      "properties": {
+        "draft_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "thread_id": {
+          "description": "Null until the person's first own message commits, then set once.",
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_tool": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "source_version": {
+          "description": "Null when the other tool does not say it.",
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authority_surface": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "context_lineage": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "not": {
+              "pattern": "sk-[A-Za-z0-9_-]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY|[Bb]earer +[A-Za-z0-9._~+/=-]{8,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,}|AKIA[0-9A-Z]{16}|(?:[Pp]assword|[Pp]asswd|[Ss]ecret|[Tt]oken|[Aa]pi[_-]?[Kk]ey)[ \\t]*[=:][ \\t]*[^ \\t]|[A-Za-z][A-Za-z0-9+.-]*://[^/ \\t:@]+:[^/ \\t@]+@"
+            },
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "credential_handling": {
+          "description": "Whether something was taken out of the texts before the first write.",
+          "enum": [
+            "nothing_to_remove",
+            "removed"
+          ]
+        },
+        "working_directory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "worktree_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "continuation_mode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "trust": {
+          "const": "untrusted"
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "position",
+              "author",
+              "text"
+            ],
+            "properties": {
+              "position": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "author": {
+                "enum": [
+                  "person",
+                  "agent",
+                  "tool",
+                  "system"
+                ]
+              },
+              "text": {
+                "$ref": "#/$defs/imported_text"
+              }
+            }
+          }
+        },
+        "transcript": {
+          "description": "Null when the other session has none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/imported_text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "missing_parts": {
+          "description": "What could not be read, in words for the person.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "not": {
+              "pattern": "sk-[A-Za-z0-9_-]{8,}|-----BEGIN [A-Z ]*PRIVATE KEY|[Bb]earer +[A-Za-z0-9._~+/=-]{8,}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,}|AKIA[0-9A-Z]{16}|(?:[Pp]assword|[Pp]asswd|[Ss]ecret|[Tt]oken|[Aa]pi[_-]?[Kk]ey)[ \\t]*[=:][ \\t]*[^ \\t]|[A-Za-z][A-Za-z0-9+.-]*://[^/ \\t:@]+:[^/ \\t@]+@"
+            },
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "imported_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "ChatDraftImportStorageProjectV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_id",
+        "schema_version",
+        "storage_instance_id",
+        "project_id",
+        "scope",
+        "record"
+      ],
+      "properties": {
+        "schema_id": {
+          "const": "pm.storage_value.chat_draft_import.project.v1"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "storage_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+            },
+            {
+              "properties": {
+                "scope_kind": {
+                  "const": "project"
+                }
+              }
+            }
+          ]
+        },
+        "record": {
+          "$ref": "#/$defs/ChatDraftImportV1"
+        }
+      }
+    },
+    "ChatDraftImportStorageApplicationV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_id",
+        "schema_version",
+        "storage_instance_id",
+        "server_id",
+        "scope",
+        "record"
+      ],
+      "properties": {
+        "schema_id": {
+          "const": "pm.storage_value.chat_draft_import.application.v1"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "storage_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "server_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "scope": {
+          "allOf": [
+            {
+              "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+            },
+            {
+              "properties": {
+                "scope_kind": {
+                  "const": "application"
+                }
+              }
+            }
+          ]
+        },
+        "record": {
+          "$ref": "#/$defs/ChatDraftImportV1"
+        }
+      }
+    }
+  }
+}

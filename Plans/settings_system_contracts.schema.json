@@ -5039,7 +5039,10 @@
               "ai.models.low-effort-worker-model",
               "media.capabilities.video-model",
               "media.capabilities.tts-model",
-              "media.capabilities.music-model"
+              "media.capabilities.music-model",
+              "branching.worktrees.run-lineage-detail",
+              "branching.worktrees.run-lineage-kinds",
+              "branching.worktrees.run-lineage-keep-after-cleanup"
             ]
           },
           "additionalProperties": {
@@ -5871,7 +5874,10 @@
               "ai.models.low-effort-worker-model",
               "media.capabilities.video-model",
               "media.capabilities.tts-model",
-              "media.capabilities.music-model"
+              "media.capabilities.music-model",
+              "branching.worktrees.run-lineage-detail",
+              "branching.worktrees.run-lineage-kinds",
+              "branching.worktrees.run-lineage-keep-after-cleanup"
             ]
           }
         },
@@ -6691,7 +6697,10 @@
               "ai.models.low-effort-worker-model",
               "media.capabilities.video-model",
               "media.capabilities.tts-model",
-              "media.capabilities.music-model"
+              "media.capabilities.music-model",
+              "branching.worktrees.run-lineage-detail",
+              "branching.worktrees.run-lineage-kinds",
+              "branching.worktrees.run-lineage-keep-after-cleanup"
             ]
           },
           "additionalProperties": {
@@ -7585,7 +7594,10 @@
               "ai.models.low-effort-worker-model",
               "media.capabilities.video-model",
               "media.capabilities.tts-model",
-              "media.capabilities.music-model"
+              "media.capabilities.music-model",
+              "branching.worktrees.run-lineage-detail",
+              "branching.worktrees.run-lineage-kinds",
+              "branching.worktrees.run-lineage-keep-after-cleanup"
             ]
           },
           "additionalProperties": {
@@ -8417,7 +8429,10 @@
               "ai.models.low-effort-worker-model",
               "media.capabilities.video-model",
               "media.capabilities.tts-model",
-              "media.capabilities.music-model"
+              "media.capabilities.music-model",
+              "branching.worktrees.run-lineage-detail",
+              "branching.worktrees.run-lineage-kinds",
+              "branching.worktrees.run-lineage-keep-after-cleanup"
             ]
           }
         },
@@ -9237,7 +9252,10 @@
               "ai.models.low-effort-worker-model",
               "media.capabilities.video-model",
               "media.capabilities.tts-model",
-              "media.capabilities.music-model"
+              "media.capabilities.music-model",
+              "branching.worktrees.run-lineage-detail",
+              "branching.worktrees.run-lineage-kinds",
+              "branching.worktrees.run-lineage-keep-after-cleanup"
             ]
           },
           "additionalProperties": {

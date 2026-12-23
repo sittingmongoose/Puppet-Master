@@ -6375,12 +6375,13 @@ canonical_text: >-
     WorkNode requests become runnable only after Executor intake validates graph integrity, source-control requirements, test bindings, model routing, authority requirements, readiness prerequisites, and scheduler metadata. ExecutorIntakeReport is the boundary artifact proving that a WorkNodeRequest was accepted, rejected, or blocked. The strict runtime contract packet defines non-executable WorkGraph draft and WorkNodeRequest shapes before dispatch; Executor owns runnable dispatch, ready-state evaluation, capacity-aware scheduling, retry/backoff, blocked-state recovery, and failure-class recovery after explicit runtime enablement and accepted intake.
 gui_related: false
 gui_classification_reason: Intake, scheduling, retry, and blocked recovery are runtime protocol behavior, not visual presentation.
-depends_on: [PNC-013]
+depends_on: [PNC-013, SP-231, PNC-014]
 unblocks: [EP-100, EP-101, EP-102, GRS-030]
 acceptance_criteria:
   - WorkNodeRequest records cannot bypass Executor intake.
   - ExecutorIntakeReport validates graph integrity, source-control/test/model/authority metadata, readiness prerequisites, and scheduler metadata.
   - PlanCompile remains unable to dispatch runnable WorkNodes directly.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
@@ -6480,6 +6481,7 @@ owner_doc: Plans/Executor_Protocol.md
 canonical_text: >-
   Executor intake must validate WorkNode test_binding fields before dispatch: required capabilities, required harnesses, generated/reused tests, generated_test_ids, reused_test_ids, completion commands, browser/session requirements, emulator requirements, visual evidence requirements, flake policy, expected artifacts, and test_gap_policy. WorkNode completion cannot depend on human eyeballing. If automatic verification is unavailable, Executor blocks the WorkNode or requests test-harness work rather than marking it complete.
   Executor test intake preserves generated_test_ids, reused_test_ids, browser_session_required, visual_evidence_required, browser/GUI/device sessions, and manual_only_acceptance_not_allowed before completion is accepted.
+  Intake runs request_carry_check (Plans/Plan_To_Node_Compilation.md#PNC-042) and refuses a request with a finding, and one whose check has no accepted check_acceptance_receipt for its present SHA-256 (Plans/Plan_To_Node_Compilation.md#PNC-043).
 gui_related: true
 gui_classification_reason: Browser/session requirements, emulator requirements, screenshots, and visual evidence are user-visible verification surfaces.
 depends_on: [EP-099, ATS-003, ATS-004]
@@ -6488,6 +6490,7 @@ acceptance_criteria:
   - Test binding is validated during Executor intake before runnable dispatch.
   - Manual-only acceptance is not sufficient for WorkNode completion.
   - Test gaps become blockers or harness work.
+  - A request that lacks a carried field, and one whose check changed after the acceptor's yes, are refused before dispatch. The mended request and the newly accepted check pass.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
@@ -6612,10 +6615,11 @@ owner_doc: Plans/Executor_Protocol.md
 canonical_text: >-
   Executor contributes the execution side of the Plans-to-Code Handoff Matrix. A complete WorkNode execution flow emits worknode_dispatch_receipt, source_control_preflight_receipt, safe_point_receipt, worknode_change_receipt, test_run_receipt, auditor_verification_receipt, repair_attempt_receipt when needed, merge_or_promotion_receipt when applicable, worknode_completion_receipt, and finalization evidence. Each transition records source artifact, destination artifact, owner, validator, receipt, retry route, rollback route, and user escalation condition. Worker claims are never enough to certify code complete.
   The receipt chain preserves source_artifact, destination_artifact, retry_route, rollback_route, all WorkNodes terminal, all automated tests passed or dispositioned, and artifact-backed handoff evidence before code completion is certified. The source-control chain must preserve the same repo_id, worktree_id, worktree_path, branch_ref, branch_head_state, baseline_commit_oid, head_commit_oid, safe_point_id, changed_files, conflict_refs, rollback_available, rollback_ref, and restore_command_or_action through preflight, safe point creation, mutation/change, optional promotion, finalization, and completion certification.
+  The attempt_receipt value of Plans/storage_value_registry.json is the one cross-surface receipt of an attempt. SP-043's key orchestrator.receipt.{run_id}.{attempt_id} finds it by run and attempt. A step that starts a workflow, that builds, publishes or starts an image, or that rolls out a workload writes its references into workflow_refs, docker_refs and kubernetes_refs of this receipt, and nowhere else. A workflow_refs entry holds two facts that are never worked out from each other: the attempt_id of the receipt is the attempt that started the workflow, and tested_revision_ref is the commit or diff the workflow ran on. A rerun has its own entry with its run_attempt.
   A run is certified complete only after every required verification, receipt, authority, and finalization gate clears. Unresolved validator failure, verifier unavailability, or an exhausted repair budget never yields certified complete; existing owner policy determines the disposition of the first two. An exhausted repair budget stops the run blocked with BlockedReasonCode budget_exhausted. When Settings planning.verification.repair-budget-exhaustion is ask_exception and the DL-081 route defined by EP-1120, GRS-1122 and HITL-1120 is installed and available for this run, the blocked stop requests approval from the project owner through that route. An approved completion uses completed_with_approved_verification_exception and records the approver and remaining risks. If the route is unavailable, the run stays blocked and issues no approval request. There is no degraded run state.
 gui_related: false
 gui_classification_reason: Execution receipts and certification handoffs are runtime/evidence contracts.
-depends_on: [EP-099, EP-100, EP-101, EP-102, PNC-014]
+depends_on: [EP-099, EP-100, EP-101, EP-102, PNC-014, SP-231, SP-043]
 unblocks: [GRS-030, POA-048, RAP-029, CV-289]
 acceptance_criteria:
   - Every Executor handoff has artifact, owner, validator, receipt, retry, rollback, and escalation fields.
@@ -6623,6 +6627,9 @@ acceptance_criteria:
   - Code completion is certified from receipts, tests, source-control state, Auditor result, blockers, and final evidence, not worker prose.
   - A run with unresolved validator failure, verifier unavailability, or exhausted repair budget cannot be certified complete.
   - An exhausted repair budget stops the run blocked with budget_exhausted. ask_exception adds an owner approval request only when the installed DL-081 route is available for this run. Any approved exception remains distinct from clean certification.
+  - "A run finalizes only through the W-096 managed-path admission. Its source_control_finalization_receipt, or its merge_or_promotion_receipt, names the record in evidence_refs as pm.w096.admission/<record_id>, and the committed head equals the admitted or rebuilt commit. A finalization that carries a managed plan change is blocked, and a run without one completes."
+  - "A receipt with workflow_refs, docker_refs and kubernetes_refs passes the value schema of attempt_receipt, and a receipt without them passes as before. A workflow entry without tested_revision_ref is refused. Wrong: the schema refuses the references, or they stand in a second receipt."
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema
@@ -6655,6 +6662,10 @@ preserved_exact_tokens:
   - "Plans-to-Code Handoff Matrix"
   - "artifact-backed handoff"
   - "worker says done is insufficient"
+  - "workflow_refs"
+  - "docker_refs"
+  - "kubernetes_refs"
+  - "tested_revision_ref"
   - "branch_head_state"
   - "baseline_commit_oid"
   - "head_commit_oid"
@@ -6670,7 +6681,7 @@ owner_hints:
   - Plans/Runtime_Artifacts_Panel.md
 ```
 
-ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md, ContractName:Plans/Models_System.md, ContractName:Plans/WorktreeGitImprovement.md, ContractName:Plans/FileSafe.md, ContractName:Plans/Project_Output_Artifacts.md, ContractName:Plans/Runtime_Artifacts_Panel.md
+ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Automated_Testing_System.md, ContractName:Plans/Models_System.md, ContractName:Plans/WorktreeGitImprovement.md, ContractName:Plans/FileSafe.md, ContractName:Plans/Project_Output_Artifacts.md, ContractName:Plans/Runtime_Artifacts_Panel.md, ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 
 ## Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard
@@ -6684,7 +6695,7 @@ plan_unit_id: EP-104
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: 'Downstream intake is Executor Structural Intake, Provisioning Preflight, and Executor Activation Decision so graph/request validation occurs before repository, worktree, safe-point, test-harness, model, permissions, and credential provisioning. Activation requires all required active-scope WorkNodeRequests to be accepted together; optional work must be explicitly excluded or deferred before activation, and a mixed result cannot silently start a partial build. Plan Compile and Executor provisioning must compare live repository and environment state against the approved snapshot and route stale facts through bounded re-analysis or recompile rather than executing against invalid assumptions. Provisioning Preflight confirms that selected test capabilities, installations, services, browsers, devices, simulators, credentials, and commands remain current and runnable immediately before WorkNode execution.'
+canonical_text: 'Downstream intake is Executor Structural Intake, Provisioning Preflight, and Executor Activation Decision so graph/request validation occurs before repository, worktree, safe-point, test-harness, model, permissions, and credential provisioning. Activation requires all required active-scope WorkNodeRequests to be accepted together; optional work must be explicitly excluded or deferred before activation, and a mixed result cannot silently start a partial build. Plan Compile and Executor provisioning must compare live repository and environment state against the approved snapshot and route stale facts through bounded re-analysis or recompile rather than executing against invalid assumptions. Provisioning Preflight confirms that selected test capabilities, installations, services, browsers, devices, simulators, credentials, and commands remain current and runnable immediately before WorkNode execution. It keeps the source of a check out of the workspace of the builder whose open items the check proves (Plans/Plan_To_Node_Compilation.md#PNC-044).'
 gui_related: false
 gui_classification_reason: Backend, planning, contract, governance, or workflow behavior rather than visual presentation.
 depends_on: []
@@ -9444,6 +9455,8 @@ negative_constraints:
   - Do not define a payload for an alias, retired, non-alias or source-lineage token.
   - Do not require attempt_id on a pre-attempt-admissible command or fabricate one on a pre-attempt blocked row.
   - Do not restate the overlay's baseline_ref or permission_carry_ref on a command until canon assigns them.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.approve, cmd.runtime.decline, cmd.runtime.restore_safe_point_then_retry: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
 ```
@@ -13362,13 +13375,16 @@ canonical_text: >-
   acceptance-item identity. For each runnable item, write the
   requirement-derived check through the real surface and have it accepted under PWIZ-124 before building the
   change. A builder never edits, replaces or weakens an accepted check alone; such a change goes back through that
-  acceptance. For behaviour that
+  acceptance. The Executor runs the check for the builder from outside its workspace and returns the item, what was
+  done, what was expected and what was seen (Plans/Plan_To_Node_Compilation.md#PNC-044). For behaviour that
   changes, run it on the unpatched build and show it failing for the reason the requirement names, subject to
   the first-driver case below. For a surface that needs a first driver unit under PWIZ-117, accept that unit's own
   checks before building it and prove the driver inside it. When there is no prior build, record its absence and
   run the accepted driver-proof checks for the first time on the first build under ATS-402. For those driver-proof
   items only, the recorded absence and that proof replace the prior-build runs and receipts. Every other check
-  that uses the driver, including a journey, is accepted after that proof. Show the driver reaching the intended
+  that uses the driver, including a journey, is accepted after that proof:
+  Plans/Plan_To_Node_Compilation.md#PNC-043 puts the acceptor's yes before any unit is built and the check's first run
+  after the proof. Show the driver reaching the intended
   target before counting a dependent check's failure as missing behaviour. For behaviour that must stay the same,
   show the check passing on the unpatched build and failing on a copy broken on purpose.
 
@@ -13423,7 +13439,7 @@ negative_constraints:
 owner_hints: ["Plans/Executor_Protocol.md", "Plans/Automated_Testing_System.md", "Plans/Plan_To_Node_Compilation.md", "Plans/Planning_Wizard.md"]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Executor_Protocol.md#EP-100, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Automated_Testing_System.md#ATS-003, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Progression_Gates.md#PG-062
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Executor_Protocol.md#EP-100, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Automated_Testing_System.md#ATS-003, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-044
 
 ### EP-3103 - Feature folders, walls and file rules during the build
 

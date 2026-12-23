@@ -5256,7 +5256,7 @@ canonical_text: >-
   proxy, quota, entitlement, refresh, and failure-class epochs.
 gui_related: false
 gui_classification_reason: Account routing, retry budget, and token-store fields are backend credential and provider-routing contracts.
-depends_on: [MA-054, MA-057, MA-067, PS-131]
+depends_on: [MA-054, MA-057, MA-067]
 unblocks: []
 acceptance_criteria:
   - retry_budget defaults to max_attempts = 3 per credential_route_epoch_id per request_family, decrements on retryable provider_error, transport_error, timeout, and rate_limited, and never decrements on auth_required or permission_scope_denied.
@@ -5684,7 +5684,7 @@ canonical_text: >-
   numeric capacity rows, never as a new threshold-merge algorithm.
 gui_related: true
 gui_classification_reason: Settings shows and edits each provider's auto-switch, switch point, warning level and rest period; the Usage Accounts room edits the auto-switch, the provider's switch point and each account's own switch level, and shows the warning level and rest period read-only, with the notches, status and confirmations.
-depends_on: [MA-036, MA-049, MA-069, SSYS-009, SSYS-018, SSYS-044]
+depends_on: [MA-036, MA-049, MA-069, SSYS-009, SSYS-018]
 unblocks: []
 acceptance_criteria:
 - The four rows resolve, for every provider and account, through one ladder, Everywhere, Computer, optional Project,

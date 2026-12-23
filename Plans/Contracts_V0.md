@@ -241,7 +241,7 @@ Shared governance/runtime records carry the required shared envelope fields `rec
 
 ### Concern record family definition
 
-`ConcernRecord` is the cross-surface record for user-visible or governance-visible concerns. Its durable serialized form is `Plans/concern_created_contracts/concern_record.schema.json` (`pm.storage_value.concern_record.v1`, `additionalProperties: false`), and that schema is the authority for field names, types and presence. Every record carries all 33 keys: `schema_id`, `schema_version`, `record_id`, `record_kind`, `concern_id`, `project_id`, `revision`, `concern_category`, `severity`, `status`, `owner_kind`, `owner_ref`, `creator_ref`, `created_by_kind`, `created_by_ref`, `subject_ref`, `source_event_refs[]` (at least one), `evidence_refs[]`, `artifact_refs[]`, `lineage_refs[]`, `summary`, `created_at`, `updated_at`, `visibility_level`, `attention_level`, `chatworthy`, `blocking_effect_ref`, `resolution_kind`, `resolver_ref`, `resolved_at`, `run_ref`, `scope_ref` and `redaction_profile`. Six of them are nullable (`blocking_effect_ref`, `resolution_kind`, `resolver_ref`, `resolved_at`, `run_ref`, `scope_ref`) and carry `null`, never an omitted key, when they do not apply. Every ref, `summary` included, is a `pmref:<kind>:<id>` string (`redaction_profile` is always `secret_refs_only`, so summary text lives behind its ref). Earlier names in this document map onto those keys: `blocking_effect` is `blocking_effect_ref`; `linked_record_refs[]` are `lineage_refs[]` or `evidence_refs[]` entries whose pmref kind names the linked family; `accepted_risk` is `resolution_kind = accepted_risk`; `suggested_action_ids[]` are not stored on the record and come from the concern action policy below. Closed value sets (C-FIX79 decision, 2026-11-24): `concern_category` is `coverage_blocker | projection_trust | risk | weak_integration`; `severity` is `info | warning | error | critical`; `visibility_level` is `user_visible | project | restricted`; `attention_level` is `info | warning | needs_action`. `Plans/concern_created_contracts/concern_record.schema.json` carries all four enums on the record. In `concern_created_operation.schema.json` they are carried by the command and record fields only: `original_command` (`category`, `severity`, `visibility_level`, `attention_level`) and `candidate_record` (`concern_category`, `severity`, `visibility_level`, `attention_level`). The `concern.created` event payload schemas are not yet closed: `concern_created_operation.schema.json#/properties/payload/properties/category`, `Plans/event_payloads/concern/concern_created.schema.json#/properties/category` and their `Plans/storage_value_registry.json` copies still accept any snake_case reason-code string. Those payload schemas belong to Event Authority and their hashes are pinned by fixtures outside Plans, so closing them to the same `concern_category` set is a follow-up for Event Authority; until then the closed set binds the command and the record, and a `concern.created` payload validated on its own does not enforce it.
+`ConcernRecord` is the cross-surface record for user-visible or governance-visible concerns. Its durable serialized form is `Plans/concern_created_contracts/concern_record.schema.json` (`pm.storage_value.concern_record.v1`, `additionalProperties: false`), and that schema is the authority for field names, types and presence. Every record carries all 33 keys: `schema_id`, `schema_version`, `record_id`, `record_kind`, `concern_id`, `project_id`, `revision`, `concern_category`, `severity`, `status`, `owner_kind`, `owner_ref`, `creator_ref`, `created_by_kind`, `created_by_ref`, `subject_ref`, `source_event_refs[]` (at least one), `evidence_refs[]`, `artifact_refs[]`, `lineage_refs[]`, `summary`, `created_at`, `updated_at`, `visibility_level`, `attention_level`, `chatworthy`, `blocking_effect_ref`, `resolution_kind`, `resolver_ref`, `resolved_at`, `run_ref`, `scope_ref` and `redaction_profile`. One more key, `weak_integration_group`, is optional: it names the group of a `weak_integration` concern (`wiring | workflow | state | gui | design`, OP-004) and is omitted when no group is named. `original_command` and `candidate_record` of the creation carry it unchanged. Six of the 33 keys are nullable (`blocking_effect_ref`, `resolution_kind`, `resolver_ref`, `resolved_at`, `run_ref`, `scope_ref`) and carry `null`, never an omitted key, when they do not apply. Every ref, `summary` included, is a `pmref:<kind>:<id>` string (`redaction_profile` is always `secret_refs_only`, so summary text lives behind its ref). Earlier names in this document map onto those keys: `blocking_effect` is `blocking_effect_ref`; `linked_record_refs[]` are `lineage_refs[]` or `evidence_refs[]` entries whose pmref kind names the linked family; `accepted_risk` is `resolution_kind = accepted_risk`; `suggested_action_ids[]` are not stored on the record and come from the concern action policy below. Closed value sets (C-FIX79 decision, 2026-11-24): `concern_category` is `coverage_blocker | projection_trust | risk | weak_integration`; `severity` is `info | warning | error | critical`; `visibility_level` is `user_visible | project | restricted`; `attention_level` is `info | warning | needs_action`. `Plans/concern_created_contracts/concern_record.schema.json` carries all four enums on the record. In `concern_created_operation.schema.json` they are carried by the command and record fields only: `original_command` (`category`, `severity`, `visibility_level`, `attention_level`) and `candidate_record` (`concern_category`, `severity`, `visibility_level`, `attention_level`). The `concern.created` event payload schemas are not yet closed: `concern_created_operation.schema.json#/properties/payload/properties/category`, `Plans/event_payloads/concern/concern_created.schema.json#/properties/category` and their `Plans/storage_value_registry.json` copies still accept any snake_case reason-code string. Those payload schemas belong to Event Authority and their hashes are pinned by fixtures outside Plans, so closing them to the same `concern_category` set is a follow-up for Event Authority; until then the closed set binds the command and the record, and a `concern.created` payload validated on its own does not enforce it.
 
 ### Concern lifecycle and resolution kinds
 
@@ -848,7 +848,7 @@ Runtime identity, handoff, and stewardship records preserve their concrete keys.
 - Treat `concern resolver` as distinct from owner/source roles.
 - Allow concern ownership reassignment without changing concern identity.
 
-`ConcernRecord` is the canonical typed concern object. Its fields are exactly those of `Plans/concern_created_contracts/concern_record.schema.json` (`additionalProperties: false`): every key in the table below and in [Concern record envelope, references, and redaction fields](#concern-record-envelope-references-and-redaction-fields) is required, a nullable key carries `null` rather than being omitted, and the record has no other field. Concern-action `rationale`, `confirmation_ref` and `audit_refs` belong to the action's typed command response (concern action policy above) and reach the record only as `evidence_refs[]` or `lineage_refs[]` entries; they are required for acknowledged, dismissed, resolved, and structural lineage edits.
+`ConcernRecord` is the canonical typed concern object. Its fields are exactly those of `Plans/concern_created_contracts/concern_record.schema.json` (`additionalProperties: false`): every key in the table below and in [Concern record envelope, references, and redaction fields](#concern-record-envelope-references-and-redaction-fields) is required except the optional `weak_integration_group`, a nullable key carries `null` rather than being omitted, and the record has no other field. Concern-action `rationale`, `confirmation_ref` and `audit_refs` belong to the action's typed command response (concern action policy above) and reach the record only as `evidence_refs[]` or `lineage_refs[]` entries; they are required for acknowledged, dismissed, resolved, and structural lineage edits.
 
 | Field | Requirement |
 | --- | --- |
@@ -856,6 +856,7 @@ Runtime identity, handoff, and stewardship records preserve their concrete keys.
 | `concern_id` | Required; non-empty string. Stable concern identity that survives ownership reassignment. |
 | `project_id` | Required; non-empty string. Project scope for the concern. |
 | `concern_category` | Required. Stable concern category for dedupe and routing. Closed enum `coverage_blocker \| projection_trust \| risk \| weak_integration` (C-FIX79 decision, 2026-11-24, recorded in Decision_Log; Orchestrator_Page OP-004 stays the semantic owner of the concern family). Earlier wording called this field `category`; the stored key is `concern_category`. |
+| `weak_integration_group` | Optional; only on a record whose `concern_category` is `weak_integration`. Closed enum `wiring \| workflow \| state \| gui \| design`, the taxonomy of Orchestrator_Page OP-004. A projection carries it over and never works it out. |
 | `severity` | Required. Impact severity, independent from `blocking_effect_ref`. Closed enum `info \| warning \| error \| critical`. |
 | `status` | Required. Closed enum `active \| acknowledged \| resolved \| dismissed`. |
 | `owner_kind` / `owner_ref` | Required. Current owner surface; distinct from creator and resolver. `owner_kind` is the closed enum `Runtime \| Package Overseer \| Seam Overseer \| Corroboration \| Graph Patch \| Recovery \| User \| External Resource`; `owner_ref` is a `pmref:<kind>:<id>` string (8-320 chars). |
@@ -17033,7 +17034,7 @@ owner_hints:
   - Plans/Contracts_V0.md
 ```
 
-### CV-172 - Route Reuse And Extra Args Prohibition
+### CV-172 - Route Reuse
 
 ```yaml
 plan_unit_id: CV-172
@@ -17043,14 +17044,13 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Route reuse is allowed only when open_disposition permits reuse and the
   destination still reveals the requested object, scope, and inspector target;
-  OpenFile reuse is one-tab-per-path-per-group, and producers may not add a
-  generic extra-args bag to bypass validation. Amended 2026-10-09 (DL-180): one
+  OpenFile reuse is one-tab-per-path-per-group. Amended 2026-10-09 (DL-180): one
   id is one tab in the whole workspace, so OpenFile reuse is one tab per path:
   an open of an open path reveals it where it is (CV-360), and the multi-group
   disposition is retired.
 gui_related: false
-gui_classification_reason: This unit defines route reuse and field validation constraints.
-split_recommended: true
+gui_classification_reason: This unit defines route reuse constraints.
+split_recommended: false
 depends_on: [CV-168, CV-169, CV-170]
 unblocks: []
 acceptance_criteria:
@@ -17058,13 +17058,12 @@ acceptance_criteria:
   - "The existing destination must still reveal the requested object, scope, and inspector target."
   - "OpenFile reuse is one tab per path in the whole workspace; an open of an open path reveals its tab where it is."
   - "No producer emits the retired multi-group disposition."
-  - "Route producers do not add generic extra-args bags to bypass field validation."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
-risk_class: route_extra_args_validation_bypass
+risk_class: route_reuse_wrong_destination
 reasoning_tier: high
-context_scope: route_reuse_extra_args_prohibition
+context_scope: route_reuse
 implementation_surfaces:
   - Plans/Contracts_V0.md
   - Plans/FileManager.md
@@ -17079,11 +17078,48 @@ preserved_exact_tokens:
   - "`reuse_existing`"
   - "`multi-group`"
   - "`open_disposition`"
+negative_constraints: []
+stale_retired_dispositions:
+  - "Amended 2026-10-09 (DL-180): one-tab-per-path-per-group and the multi-group disposition retire; one id is one tab in the whole workspace."
+owner_hints:
+  - Plans/Contracts_V0.md
+```
+
+### CV-3203 - Route Extra Args Prohibition
+
+```yaml
+plan_unit_id: CV-3203
+unit_type: constraint
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: >-
+  Producers may not add a generic extra-args bag to bypass validation.
+gui_related: false
+gui_classification_reason: This unit defines a field validation constraint.
+split_recommended: false
+depends_on: [CV-168, CV-169, CV-170]
+unblocks: []
+acceptance_criteria:
+  - "Route producers do not add generic extra-args bags to bypass field validation."
+validation_surfaces:
+  - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
+  - python3 scripts/pm-plan-index.py validate
+risk_class: route_extra_args_validation_bypass
+reasoning_tier: high
+context_scope: route_extra_args_prohibition
+implementation_surfaces:
+  - Plans/Contracts_V0.md
+  - Plans/FileManager.md
+  - Plans/UI_Command_Catalog.md
+node_compile_hint:
+  mode: route_extra_args_validation_constraint
+  create_worknodes: false
+source_lineage:
+  - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Contracts_V0-S0060
+preserved_exact_tokens:
   - "generic extra-args bag"
 negative_constraints:
   - "Route producers must not add a generic extra-args bag to bypass field validation."
-stale_retired_dispositions:
-  - "Amended 2026-10-09 (DL-180): one-tab-per-path-per-group and the multi-group disposition retire; one id is one tab in the whole workspace."
 owner_hints:
   - Plans/Contracts_V0.md
 ```
@@ -20499,18 +20535,24 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
-  safe_point.created and safe_point.restored preserve safe point, run, node, and
+  safe_point.created and safe_point.restored together preserve safe point, run, node, and
   attempt identity, workspace or worktree reference, replan generation, reason,
   and restore result; worktree-bound attempts capture worktree_id,
   worktree_path, branch_name, and HEAD_sha and report blocked/stale baseline
-  instead of substituting another root or worktree.
+  instead of substituting another root or worktree. safe_point.restored does not
+  repeat the worktree reference and the replan generation: both are found through its safe_point_id in the safe
+  point it restores. For a restore of a blocked node the reason is the blocked_reason_code of the episode that its
+  command names with run_id, node_id and blocked_sequence. A restore without a node has no such episode; where its
+  reason stands is open for the owner of the event records.
 gui_related: false
 gui_classification_reason: This unit defines safe-point runtime recovery safeguards.
 split_recommended: false
-depends_on: [CV-224, CV-226]
+depends_on: [CV-224, CV-226, CV-248, CV-558]
 unblocks: []
 acceptance_criteria:
-  - "safe_point.created and safe_point.restored preserve safe_point_id, run_id, node_id, attempt_id, workspace/worktree reference, replan_generation, reason, and result."
+  - "safe_point.created and safe_point.restored both hold safe_point_id, run_id, node_id and attempt_id. safe_point.created also holds the workspace/worktree reference, the replan_generation and the reason it was made for, and safe_point.restored holds the result."
+  - "A safe point holds a worktree and replan generation 3, and the run is at generation 4 when it is restored: read from safe_point.restored through its safe_point_id, the worktree and generation 3 are there. Wrong: the current generation, or a field of its own in safe_point.restored."
+  - "A node was blocked with worktree_conflict and its safe point is restored: the reason read for the restore is worktree_conflict, found through the blocked_sequence of the command. Wrong: conflict_reason_code stands in for it, which says why a restore could not be done."
   - "Worktree-bound attempts capture worktree_id, worktree_path, branch_name, and HEAD_sha."
   - "Recovery reports blocked/stale baseline when path, branch, or HEAD state no longer matches."
 validation_surfaces:
@@ -20798,7 +20840,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
-  The canonical blocked_reason_code enum family preserves permission,
+  The canonical blocked_reason_code enum family preserves permission, sign-in,
   headless, FileSafe, network, host, replan, approval, clarification, worktree,
   plugin, validation, and remediation ceiling values.
 gui_related: false
@@ -20807,7 +20849,7 @@ split_recommended: false
 depends_on: [CV-241]
 unblocks: [CV-249, CV-255]
 acceptance_criteria:
-  - "blocked_reason_code preserves all listed values, including permission_denied, user_declined, headless_ask_denied, filesafe_blocked, external_side_effect_blocked, network_blocked_by_policy, host_unreachable, host_untrusted, replan_required, waiting_approval, clarification_blocked, worktree_conflict, dirty_worktree, plugin_hook_blocked, validation_blocked, and remediation_ceiling_exceeded."
+  - "blocked_reason_code preserves all listed values, including permission_denied, auth_required, user_declined, headless_ask_denied, filesafe_blocked, external_side_effect_blocked, network_blocked_by_policy, host_unreachable, host_untrusted, replan_required, waiting_approval, clarification_blocked, worktree_conflict, dirty_worktree, plugin_hook_blocked, validation_blocked, and remediation_ceiling_exceeded."
   - "Consumers do not replace the enum with shorter local lists."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -20825,6 +20867,7 @@ source_lineage:
 preserved_exact_tokens:
   - "`blocked_reason_code`"
   - "`permission_denied`"
+  - "`auth_required`"
   - "`user_declined`"
   - "`headless_ask_denied`"
   - "`filesafe_blocked`"
@@ -22686,6 +22729,7 @@ depends_on:
 - CV-276
 - CV-277
 - CV-278
+- CV-3203
 unblocks: []
 acceptance_criteria:
 - Contracts_V0-S0001 remains available for exact-text audit as source-token-bank material.
@@ -25453,7 +25497,7 @@ canonical_text: >-
 gui_related: false
 gui_classification_reason: This unit defines a cross-surface reference envelope and owner boundary, not visual presentation.
 depends_on: [CV-293, MS-134]
-unblocks: [ACD-009, ACD-184, ACD-220, ACD-255, ACD-257, MS-134]
+unblocks: [ACD-009, ACD-184, ACD-220, ACD-255, ACD-257]
 acceptance_criteria:
   - Cross-surface provider/model payloads reference `capability_snapshot_ref` instead of copying provider capability tables.
   - "`fallback_chain_ref?` and `context_budget_ref?` point to Models_System snapshot fields."
@@ -25505,7 +25549,7 @@ canonical_text: |-
   Contracts_V0 defines FileSafe fail-closed security EventRecord payloads for filesafe.guard_init_failed, filesafe.command_denied, filesafe.path_denied, filesafe.destructive_override_requested, filesafe.destructive_override_granted, filesafe.destructive_override_denied, and filesafe.policy_degraded. The payloads preserve guard type, denial/diagnostic codes, normalized command/path identity, permission and FileSafe scope refs, project/run/worktree scope, authenticated operator override request/grant/denial fields, expiry, receipt refs, event refs, and redaction posture. The minimum fields per event are the table in Plans/Contracts_V0.md#filesafe-fail-closed-security-event-payloads; each field's type is its prepared closed 2.0.0 payload schema, which retains those Project minima without nullable widening: Plans/event_payloads/filesafe_guard_init_failed_v2.schema.json (CV-554), Plans/event_payloads/filesafe_command_denied_v2.schema.json (CV-550), Plans/event_payloads/filesafe_path_denied_v2.schema.json (CV-555), Plans/event_payloads/filesafe_destructive_override_requested_v2.schema.json (CV-553), Plans/event_payloads/filesafe_destructive_override_granted_v2.schema.json (CV-552), Plans/event_payloads/filesafe_destructive_override_denied_v2.schema.json (CV-551) and Plans/event_payloads/filesafe_policy_degraded_v2.schema.json (CV-556). Naming them types the fields; their registrations are in Plans/event_family_registry.json. policy_degraded is limited to non-authoritative/advisory degradation or embedded fallback use where fail-closed enforcement remains intact. Application FileSafe uses F2-213’s authenticated scope-bound owner operation/override receipts with real Host/absolute root/thread/run evidence; CV-366 defines no filesafe.* application EventRecord successor. All seven families are registered at 2.0.0 for Application and Project scope (DL-2301 through DL-2307), each still requiring owner adoption: missing_event_registration applies only when the exact family, version and scope registration is absent (CV-550), app producers stay non-emitting until their owner adoption is complete, and unavailable durable receipt custody fails closed. ChatToolApproval separately uses PS-145/CV-366’s approval.chat_tool_requested and approval.chat_tool_resolved payloads registered by DL-300, retaining requires_owner_adoption for app producers. Preserve exact historical Project security payloads and all fail-closed rules; chat-tool approvals do not reuse Orchestrator node/blocked_sequence payloads with null fields.
 gui_related: false
 gui_classification_reason: This unit defines security event payload contracts, not visual presentation.
-depends_on: [CV-309, CV-081, F2-199]
+depends_on: [CV-309, CV-081]
 unblocks: [F2-024, F2-028, F2-031, F2-052, F2-114, F2-116]
 acceptance_criteria:
   - FileSafe init failure emits filesafe.guard_init_failed and blocks affected guarded execution.
@@ -26036,6 +26080,7 @@ Shared envelope fields for every record family:
 | `evidence_refs` | array<string> | no | Canonical evidence refs. |
 | `artifact_refs` | array<string> | no | Artifact refs when the record points to rendered or generated material. |
 | `source_refs` | array<string> | no | Source/doc/event refs used to form the record. |
+| `supersedes_record_id` | string | no | Names the earlier record that this one takes the place of, such as the `escalated` claim that a person answers. |
 | `superseded_by_record_id` | string | no | Present only after lineage-changing supersession. |
 | `schema_version` | string | yes | `pm.governance_runtime_record.v1`. |
 
@@ -26043,8 +26088,8 @@ Family payloads and state machines:
 
 | Family | Required payload fields | States | Transitions |
 | --- | --- | --- | --- |
-| `corroboration` | `corroboration_id`, `claim_ref`, `policy_ref`, `required_reviewer_count`, `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `verdict`, `confidence`, `concern_refs[]?` | `requested`, `collecting`, `confirmed`, `denied`, `downgraded`, `escalated`, `superseded`, `abandoned` | `requested -> collecting -> confirmed\|denied\|downgraded\|escalated`; any terminal outcome (`confirmed`, `denied`, `downgraded`, `escalated`) may move to `superseded` with lineage; `requested` and `collecting` move to `abandoned` when the owning work is cancelled. |
-| `promotion` | `promotion_id`, `promotion_class`, `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref`, `required_evidence_refs[]`, `hitl_required`, `promotion_receipt_ref?` | `draft`, `eligible`, `paused_hitl`, `approved`, `rejected`, `revoked`, `superseded`, `abandoned` | `draft -> eligible -> approved\|rejected\|paused_hitl`; `paused_hitl -> approved\|rejected`; approved records may move to `revoked` or `superseded` only by compensating record; `draft`, `eligible` and `paused_hitl` move to `abandoned` when the owning work is cancelled. |
+| `corroboration` | `corroboration_id`, `claim_ref`, `policy_ref`, `panel_size`, `required_reviewer_count`, `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `abstaining_reviewer_refs[]`, `verdict`, `confidence`, `concern_refs[]?` | `requested`, `collecting`, `confirmed`, `denied`, `downgraded`, `escalated`, `superseded`, `abandoned` | `requested -> collecting -> confirmed\|denied\|downgraded\|escalated`; any terminal outcome (`confirmed`, `denied`, `downgraded`, `escalated`) may move to `superseded` with lineage; `requested` and `collecting` move to `abandoned` when the owning work is cancelled. |
+| `promotion` | `promotion_id`, `promotion_class`, `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref`, `required_evidence_refs[]`, `seam_overseer_review_ref?`, `hitl_required`, `promotion_receipt_ref?` | `draft`, `eligible`, `paused_hitl`, `approved`, `rejected`, `revoked`, `superseded`, `abandoned` | `draft -> eligible -> approved\|rejected\|paused_hitl`; `paused_hitl -> approved\|rejected`; approved records may move to `revoked` or `superseded` only by compensating record; `draft`, `eligible` and `paused_hitl` move to `abandoned` when the owning work is cancelled. |
 | `graph_patch` | `graph_patch_id`, `graph_generation_id`, `patch_kind`, `requested_change_ref`, `affected_node_refs[]`, `decision_ref`, `state_transition_report_ref?`, `concern_refs[]?` | `requested`, `validated`, `applied`, `rejected`, `rolled_back`, `superseded`, `abandoned` | `requested -> validated -> applied\|rejected`; `applied -> rolled_back\|superseded` only with a decision and transition report; `requested` and `validated` move to `abandoned` when the owning work is cancelled. |
 | `projection_trust` | `projection_id`, `projection_freshness`, `projection_health`, `generation_match`, `canonical_revalidation_required`, `last_revalidated_at_utc?`, `fallback_route_ref?` | `current`, `refreshing`, `stale`, `degraded`, `unavailable` | `current -> refreshing\|stale\|degraded\|unavailable`; non-current states return to `current` only after canonical revalidation evidence, and may move directly to another non-current state, each being a fresh observation (drafted). One observation can meet two guards, for example `generation_match` false and `projection_health` `unavailable`: its payload keeps both facts, and which single composite `status` it writes has provenance: gap; gap_note: no owner rule orders the two axes, because Plans/Glossary.md#G-012 keeps freshness, health and write availability evaluated separately and Plans/FinalGUISpec.md section 7.1 names the five rendered composite states without stating which one wins when two hold. |
 
@@ -26052,12 +26097,30 @@ State machine closure for the four families (the initial states are drafted from
 
 | Family | Initial state | Terminal states | Trigger of every transition | Basis |
 | --- | --- | --- | --- | --- |
-| `corroboration` | `requested` | `superseded` and `abandoned` are final; `confirmed`, `denied`, `downgraded` and `escalated` are terminal outcomes whose only exit is `superseded` | any terminal outcome -> `superseded`: a lineage-changing supersession record that sets `superseded_by_record_id`. `requested -> collecting`: the first review is admitted, recorded as a `supporting_reviewer_refs` or `dissenting_reviewer_refs` member. `collecting -> confirmed`: `supporting_reviewer_refs` reaches `required_reviewer_count` with no dissent and the recorded `verdict` is confirmation. `collecting -> denied`: a `dissenting_reviewer_refs` member is recorded and the `verdict` is denial. `collecting -> downgraded`: the recorded `verdict` confirms a scope weaker than the requested one. `collecting -> escalated`: the recorded reviews cannot settle the claim at the required `required_reviewer_count`. | `requested -> collecting` and the four `collecting` outcomes are drafted from the two reviewer-ref lists, `required_reviewer_count` and `verdict`, which are the family's own payload fields; the `superseded` trigger is stated by the owner text |
-| `promotion` | `draft` | `rejected`, `revoked`, `superseded`, `abandoned` | `approved -> revoked\|superseded`: a compensating record. `draft -> eligible`: `required_evidence_refs` is complete. `eligible -> approved`: `gate_verdict_ref` records a pass and `hitl_required` is false. `eligible -> paused_hitl`: `gate_verdict_ref` records a pass, `hitl_required` is true and no person decision is recorded. `eligible -> rejected`: `gate_verdict_ref` records a failure. `paused_hitl -> approved\|rejected`: the person's decision is recorded. | The `approved`, `paused_hitl` and `rejected` triggers are drafted from `gate_verdict_ref` and `hitl_required`, and the `draft -> eligible` trigger from `required_evidence_refs`, the family's own payload fields; the `revoked`/`superseded` trigger is stated by the owner text |
+| `corroboration` | `requested` | `superseded` and `abandoned` are final; `confirmed`, `denied`, `downgraded` and `escalated` are terminal outcomes whose only exit is `superseded` | any terminal outcome -> `superseded`: a lineage-changing supersession record that sets `superseded_by_record_id`. `requested -> collecting`: the first review is admitted, recorded as a `supporting_reviewer_refs`, `dissenting_reviewer_refs` or `abstaining_reviewer_refs` member. `collecting -> confirmed\|denied\|downgraded\|escalated`: the panel is complete, which means that the three reviewer-ref lists together hold `panel_size` members; a reviewer whose review ended without an answer is recorded in `abstaining_reviewer_refs`. The outcome is worked out from these three lists with the table "Corroboration outcomes" below, and `verdict` repeats it. Nobody records an outcome by hand: a record whose state or `verdict` differs from the row of its lists is refused. A `dissenting_reviewer_refs` member stays recorded and does not hold the outcome up. A lesser concern that a review names becomes a concern record of its own in `concern_refs` and never changes the outcome (DL-024, DP-067). No mix of reviews gives `downgraded`: it is the outcome of the record with which the person accepts only a weaker claim than the one that was `escalated`. | `requested -> collecting` and the four `collecting` outcomes are drafted from the three reviewer-ref lists, `panel_size` and `required_reviewer_count`, which are the family's own payload fields, by the rule of DL-009 and DL-024; the `superseded` trigger is stated by the owner text |
+| `promotion` | `draft` | `rejected`, `revoked`, `superseded`, `abandoned` | `approved -> revoked\|superseded`: a compensating record. `draft -> eligible`: `required_evidence_refs` is complete. A promotion of `promotion_class` `package_to_seam_available` needs the Seam Overseer as well: `seam_overseer_review_ref` names the newest review record of the Seam Overseer, whatever its `decision` is, a newer record takes its place, and no move to `eligible`, `paused_hitl` or `approved` is made unless that record approves. Without the field nobody has answered yet. With a record that refuses, the promotion stays where it is, and a gate that passes does not move it. A refusal never stands in `required_evidence_refs`. No other class has the field. `eligible -> approved`: `gate_verdict_ref` records a pass and `hitl_required` is false. `eligible -> paused_hitl`: `gate_verdict_ref` records a pass, `hitl_required` is true and no person decision is recorded. `eligible -> rejected`: `gate_verdict_ref` records a failure. `paused_hitl -> approved\|rejected`: the person's decision is recorded. | The `approved`, `paused_hitl` and `rejected` triggers are drafted from `gate_verdict_ref` and `hitl_required`, and the `draft -> eligible` trigger from `required_evidence_refs`, the family's own payload fields; the condition with `seam_overseer_review_ref` is stated by DP-068; the `revoked`/`superseded` trigger is stated by the owner text |
 | `graph_patch` | `requested` | `rejected`, `rolled_back`, `superseded`, `abandoned` | `applied -> rolled_back\|superseded`: a `decision_ref` and a `state_transition_report_ref`. `requested -> validated`: `requested_change_ref` and `affected_node_refs` validate against `graph_generation_id`. `validated -> applied\|rejected`: `decision_ref` records the apply decision, and a `decision_ref` recording a refusal rejects the patch. | The `validated`, `applied` and `rejected` triggers are drafted from `requested_change_ref`, `affected_node_refs`, `graph_generation_id` and `decision_ref`, the family's own payload fields; the `rolled_back`/`superseded` trigger is stated by the owner text |
 | `projection_trust` | `current` | no terminal state is stated | a non-current state -> `current`: canonical revalidation evidence. `current -> refreshing`: a refresh of the projection is requested. `current -> stale`: an observation records `generation_match` false. `current -> degraded`: an observation records `projection_health` `degraded`. `current -> unavailable`: an observation records `projection_health` `unavailable`. An observation that meets more than one of these guards keeps both facts in its payload and writes one composite `status`, whose choice is the family table's gap. | The four `current` exits are drafted from `generation_match` and `projection_health`, the family's own payload fields; the return to `current` is stated by the owner text |
 
 A transition's trigger is either stated by the owner text or drafted from that family's own payload fields as the last column marks; no transition outside these tables is admitted. A record still in a non-terminal state (`corroboration` `requested` or `collecting`, `promotion` `draft`, `eligible` or `paused_hitl`, `graph_patch` `requested` or `validated`) moves to the terminal state `abandoned` when the work it belongs to is cancelled or abandoned, so nothing asks a person about work that is gone (Jared, card TS-Q1, 2026-11-29: "B. Close them as abandoned"). `projection_trust` may move directly between non-current states (drafted). Each such direct move is one fresh observation under the same rule: it keeps every fact it observed, and the single composite `status` it writes has the same gap the family table states.
+
+Corroboration outcomes. Every complete panel has exactly one row, and the row alone names the state and the `verdict`. Two of three decide in either direction (DL-009, DL-024); when neither side has two, the claim is `escalated` and goes to the person. The last three rows are the record with which the person answers an `escalated` claim. That record supersedes the `escalated` one, and its `claim_ref` is the same as there, except when the person accepts only a weaker claim: then it is another one, and that alone tells `downgraded` from `confirmed`. A record in which the person abstains is refused, because it is no answer: until the person answers, the claim stays `escalated`.
+
+| Who answers | `panel_size` | `required_reviewer_count` | supports | dissents | abstains | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| three reviewers | 3 | 2 | 3 | 0 | 0 | `confirmed` |
+| three reviewers | 3 | 2 | 2 | 1 | 0 | `confirmed` |
+| three reviewers | 3 | 2 | 2 | 0 | 1 | `confirmed` |
+| three reviewers | 3 | 2 | 0 | 3 | 0 | `denied` |
+| three reviewers | 3 | 2 | 1 | 2 | 0 | `denied` |
+| three reviewers | 3 | 2 | 0 | 2 | 1 | `denied` |
+| three reviewers | 3 | 2 | 1 | 1 | 1 | `escalated` |
+| three reviewers | 3 | 2 | 1 | 0 | 2 | `escalated` |
+| three reviewers | 3 | 2 | 0 | 1 | 2 | `escalated` |
+| three reviewers | 3 | 2 | 0 | 0 | 3 | `escalated` |
+| the person accepts the claim | 1 | 1 | 1 | 0 | 0 | `confirmed` |
+| the person accepts only a weaker claim, which `claim_ref` then names | 1 | 1 | 1 | 0 | 0 | `downgraded` |
+| the person refuses the claim | 1 | 1 | 0 | 1 | 0 | `denied` |
 
 Family payload field types. Basis is `canon` where the table above or another owner states the type, `drafted` where the type is chosen from the field's name and its neighbours (the shared envelope types ids and refs as strings and ref lists as arrays of strings), and a gap where nothing can be inferred.
 
@@ -26065,9 +26128,10 @@ Family payload field types. Basis is `canon` where the table above or another ow
 | --- | --- | --- | --- |
 | `corroboration` | `corroboration_id` | string id | drafted |
 | `corroboration` | `claim_ref`, `policy_ref` | string ref | drafted |
-| `corroboration` | `required_reviewer_count` | positive integer | drafted |
-| `corroboration` | `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]` | array of unique string refs | drafted |
-| `corroboration` | `verdict` | string | drafted: canon names no values; the closed list is still open |
+| `corroboration` | `panel_size` | `3` for reviewers, `1` for the person who answers an `escalated` claim | canon for `3` of `2-of-3` (DL-009, DL-024); `1` drafted |
+| `corroboration` | `required_reviewer_count` | `2` with `panel_size` 3, `1` with `panel_size` 1 | canon for `2` of `2-of-3` (DL-009, DL-024); `1` drafted |
+| `corroboration` | `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `abstaining_reviewer_refs[]` | array of unique string refs; one reviewer stands in one of the three | drafted |
+| `corroboration` | `verdict` | null while the record is `requested` or `collecting`, then `confirmed`, `denied`, `downgraded` or `escalated` as the outcome table gives it | drafted: the values are the four outcome states of this family |
 | `corroboration` | `confidence` | non-null JSON number from 0 to 1 inclusive; a higher value means more confident | drafted, agreed with the planning-wizard ledger thread 2026-11-29: canon states no scale, so this owner fixes one number axis rather than a value list |
 | `corroboration` | `concern_refs[]?` | optional array of string refs | drafted |
 | `promotion` | `promotion_id` | string id | drafted |
@@ -26075,6 +26139,7 @@ Family payload field types. Basis is `canon` where the table above or another ow
 | `promotion` | `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref` | string ref | drafted |
 | `promotion` | `required_evidence_refs[]` | array of string refs | drafted |
 | `promotion` | `hitl_required` | boolean | drafted: whether a person must act, beside the `paused_hitl` state |
+| `promotion` | `seam_overseer_review_ref?` | optional string ref to a review record (OP-010); only for `promotion_class` `package_to_seam_available` | stated by DP-068 |
 | `promotion` | `promotion_receipt_ref?` | optional string ref | drafted |
 | `graph_patch` | `graph_patch_id`, `graph_generation_id` | nonempty string id | canon: `Plans/event_payloads/goal_runtime/goal_run_replanned.v3.schema.json#/$defs/graph_patch_RequestedGraphPatch` (and its Validated and Applied siblings) |
 | `graph_patch` | `patch_kind` | nonempty string | canon: `Plans/event_payloads/goal_runtime/goal_run_replanned.v3.schema.json#/$defs/graph_patch_RequestedGraphPatch` (and its Validated and Applied siblings); no closed value list exists |
@@ -26121,6 +26186,10 @@ unblocks: [N-006, RGV-008]
 acceptance_criteria:
   - Corroboration, promotion, graph_patch, and projection_trust each have required payload fields.
   - Each family has closed states and allowed transitions.
+  - "Every mix of support, dissent and abstention of a complete panel has exactly one outcome in the table Corroboration outcomes, and verdict repeats it. Two support, one dissents and names a lesser concern: confirmed. Wrong: a weaker verdict that somebody recorded makes it downgraded."
+  - "A record with two supporters whose verdict says denied is refused. Wrong: the recorded word counts."
+  - "The gate of a package has passed and the Seam Overseer has refused: its package_to_seam_available promotion stays draft, and required_evidence_refs does not name the refusal. A newer review record approves: seam_overseer_review_ref names the newer one and the promotion becomes eligible. Wrong: the gate alone approves it, or the refusal counts as evidence that is complete."
+  - "A lane_to_package or seam_complete promotion becomes eligible as before, without seam_overseer_review_ref."
   - trust-state aliases resolve to projection_trust rather than a new state family.
   - The contract creates no WorkNodes, NodeSeeds, executable queues, implementation files, runtime launches, production build tasks, final manifests, or PNC-019 evidence.
 validation_surfaces:
@@ -26147,6 +26216,7 @@ preserved_exact_tokens:
   - "promotion"
   - "graph-patch"
   - "trust state"
+  - "seam_overseer_review_ref"
 negative_constraints:
   - Do not treat these records as PNC-019 runtime lifecycle or clean-room certification evidence.
   - Do not create implementation files, WorkNodes, NodeSeeds, queues, runtime launches, final manifests, or production build tasks.
@@ -26853,7 +26923,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: Exact object, filter, focus, return, provider-binding, snapshot, and endpoint identity controls every affected visible deep link and reverse-navigation flow.
 split_recommended: false
-depends_on: [CV-054, CV-163, CV-164, CV-166, CV-168, CV-169, CV-170, CV-172, FGI-012, BRS-014, BRS-016, RAS-015, SCS-013, SRV-013]
+depends_on: [CV-054, CV-163, CV-164, CV-166, CV-168, CV-169, CV-170, CV-3203]
 unblocks: [C-052]
 acceptance_criteria:
   - "New route producers emit resolver_scope; legacy omission normalizes only to project with a non-null project_id. project_id is required-present and null only for server, application, bootstrap, or global resolution."
@@ -32034,8 +32104,6 @@ gui_classification_reason: Defines original owner, schema, storage or verificati
 split_recommended: false
 depends_on:
 - GRS-073
-- SP-304
-- SP-305
 - CV-333
 - DL-039
 unblocks: []
@@ -32908,7 +32976,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: These fields drive the agent rows, marks and notices the user sees in a terminal tab.
 split_recommended: false
-depends_on: [DL-181, SMPFS-182, SMPFS-183, SMPFS-181, SMPFS-165, SMPFS-023, SMPFS-024, PS-041]
+depends_on: [DL-181, SMPFS-181, SMPFS-165, SMPFS-023, SMPFS-024, PS-041]
 unblocks: []
 acceptance_criteria:
   - "Every command record carries by as user or agent:<name> when a record with the terminal's secret attributed it, and null or nothing otherwise; a mark without the secret never sets by."
@@ -33103,6 +33171,63 @@ owner_hints:
 ContractRef: ContractName:Plans/Decision_Log.md#DL-231, ContractName:Plans/Collaborative_Workflows.md#CWR-044, ContractName:Plans/Settings_System.md#SSYS-028
 
 
+### CV-3204 - Workflow Scope: Application Or Project
+
+```yaml
+plan_unit_id: CV-3204
+unit_type: interface_contract
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: |-
+  WorkflowScopeV2, logical pm.workflow_scope.v2 version 2.0.0, is the single explicit application/Project scope contract at Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2. Its required members are schema_id, schema_version, scope_kind, scope_partition, server_id, project_id, project_home_server_id and named_plan_id; no unknown members. server_id is the real owning Server, not a display Computer or client device. Application requires scope_kind=application, scope_partition=app and required-present null project_id/project_home_server_id/named_plan_id. Project requires the actual nonempty Project/Home Server, scope_partition=project~ plus unpadded base64url of exact UTF-8 project_id under existing Storage §2.2.5, and a real named_plan_id only when actually referenced, otherwise null. Empty/sentinel Project strings, mismatched outer/inner scope and focus-based inference refuse. A scope is not an execution context: Server-owned Settings/pause need no fabricated thread; every chat/task execution envelope additionally requires actual thread/Server/Host/Environment/root identities and applicable run/Goal/Crew/Plan/schedule refs. Before first message use draft_id, never a fabricated durable thread.
+gui_related: false
+gui_classification_reason: Defines data, identity, custody, version or source contracts; no presentation ownership.
+depends_on: []
+unblocks: []
+acceptance_criteria:
+- Scope union distinguishes real app from missing Project and separates scope from execution context.
+validation_surfaces:
+- scripts/pm-projects-refresh-contracts.py
+- scripts/pm-plan-index.py
+risk_class: scope_authority_and_custody_drift
+reasoning_tier: high
+context_scope: projects_refresh_application_workflows
+implementation_surfaces:
+- Plans/Contracts_V0.md
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+  runtime_enabled: false
+source_lineage:
+- Plans/Contracts_V0.md#CV-365
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/PLANS-EDIT-PLAN.md
+- /mnt/Cursor/share/puppet-master/2026-11-02-projects-pass2/README.md
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/A-requests.md#A-F07
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/B-requests.md#B-F04
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/B-requests.md#B-F06
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/B-requests.md#B-F12
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/C-requests.md#C-F01
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/C-requests.md#C-F02
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/C-requests.md#C-F03
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/D-requests.md#D-F01
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/D-requests.md#D-F05
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/E-requests.md#E-F01
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/E-requests.md#E-F08
+preserved_exact_tokens:
+- WorkflowScopeV2
+- pm.workflow_scope.v2
+- scope_kind=application
+- project_id=null
+- scope_partition=app
+- project~
+negative_constraints:
+- No synthetic Project.
+- Acceptance does not prove native handlers, Event Authority admission, durability, readiness or governance certification.
+owner_hints:
+- Plans/Contracts_V0.md
+```
+
 ### CV-365 - Application Scope Routes And Existing Thread Facades
 
 ```yaml
@@ -33111,7 +33236,7 @@ unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: |-
-  WorkflowScopeV2, logical pm.workflow_scope.v2 version 2.0.0, is the single explicit application/Project scope contract at Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2. Its required members are schema_id, schema_version, scope_kind, scope_partition, server_id, project_id, project_home_server_id and named_plan_id; no unknown members. server_id is the real owning Server, not a display Computer or client device. Application requires scope_kind=application, scope_partition=app and required-present null project_id/project_home_server_id/named_plan_id. Project requires the actual nonempty Project/Home Server, scope_partition=project~ plus unpadded base64url of exact UTF-8 project_id under existing Storage §2.2.5, and a real named_plan_id only when actually referenced, otherwise null. Empty/sentinel Project strings, mismatched outer/inner scope and focus-based inference refuse. A scope is not an execution context: Server-owned Settings/pause need no fabricated thread; every chat/task execution envelope additionally requires actual thread/Server/Host/Environment/root identities and applicable run/Goal/Crew/Plan/schedule refs. Before first message use draft_id, never a fabricated durable thread.
+  WorkflowScopeV2, its scope_partition encoding and its split from the execution context are CV-3204.
   CV-169’s reconciled route vocabulary includes application. App routes, WebSocket identity, permission and payload contexts bind exact scope/object/Server and issued currentness/return. Conversion reissues destination auth/route/permission rather than reusing source capability. Default/Computer Settings, settings.follow and client reachability grant no Project/content/execution authority. Explicit projects.* reads owned by Plans/Tools.md and Plans/Permissions_System.md use current source-Computer access and coverage; actual Project writes use that Project’s chat/owner/conversion.
   Thread preview is a typed local draft projection: ui.thread.request.preview and ui.thread.spawn.preview, not new domain commands or fresh authority. Send reuses the registered cmd.thread.request -> handlers::thread::request and cmd.thread.spawn -> handlers::thread::spawn; cmd.thread.await retains its existing wait owner and adds the explicitly selected ThreadAwaitRequestScopeV2/ThreadAwaitResultScopeV2 compatibility union. The proposed cmd.thread.request.preview/send and cmd.thread.spawn.preview/send spellings are rejected duplicates, not aliases. New ThreadRequestFacadeRequestV2/ResultV2 and ThreadSpawnFacadeRequestV2/ResultV2 live at Plans/application_workflow_contracts.schema.json#/$defs/<name>, each logical pm.thread.<request|spawn>.facade_<request|result>.v2 version 2.0.0. Legacy requests retain their exact interpretation; the new send variants are explicit schema/version selectors and do not add operation=preview.
   A preview binds sender scope/thread/Computer/mode and receiver scope/thread or bounded requested child role, exact bounded body/context ref+hash, parent Goal/Plan/run/agent lineage, request/spawn id, permission ceiling, target/topology/body generations, automatic_round_trip_count, offline expiry and origin return. Keep protected input/credential bytes out. preview_sha256 uses CV-366’s thread-preview domain; expires_at and the captured revisions make stale state explicit. Result display is truthful draft/as-of state, not an allow receipt. Send revalidates actual source/target/mode/Off/permission/Stop/body/preview/currentness immediately before the one durable outbox commit. Request uses request_id, spawn uses spawn_request_id; conflicting same identity/digest refuses, duplicate same intent returns the original continuity result. No new conversation transport, branch command or queue is created. Incoming receiver-owned accept/decline uses the existing commands owned by Plans/Commands_System.md; sender authority never changes receiver mode or answers its retained approvals. Three automatic round trips and one-day offline expiry remain. Return preserves exact request/child/target/initiating Client, route/focus/context revision and continuation generation. Preview is no-persist/no EventRecord; Send keeps existing continuity/outbox result and no EventRecord pending Event Authority. Handler absence remains handler_unavailable. The local preview envelope defs ThreadFacadePreviewLocalActionRequestV2 and ThreadFacadePreviewLocalActionResultV2 also live in the new app resource; logical IDs are pm.thread.facade_preview.local_request.v2 and pm.thread.facade_preview.local_result.v2, both 2.0.0. No facade or ScopeV2 alias is added inside full_thread_runtime_contracts.schema.json or goal_runtime_contracts.schema.json or goal_body_custody.schema.json: their whole bytes are selected by ten frozen source manifests. General aggregate companions not selected whole by a frozen bank may add $ref aliases while retaining original definitions; any selected-whole aggregate uses a new-resource alias instead. Pure conversation/internal planning carries an explicit empty admitted-root set and null working_directory until an actual file/command creates the lazy folder or a directory grant supplies a root. Null cwd never launches a process or triggers HOME/CWD/Project fallback.
@@ -33124,9 +33249,10 @@ depends_on:
 - CV-054
 - CV-169
 - CV-327
+- CV-3204
+- CV-366
 unblocks: []
 acceptance_criteria:
-- Scope union distinguishes real app from missing Project and separates scope from execution context.
 - Two existing thread primaries/handlers and local previews share exact bounded intent/currentness/receiver joins.
 - Legacy exact requests/routes remain readable; new contexts do not widen authority.
 validation_surfaces:
@@ -33158,11 +33284,7 @@ source_lineage:
 - /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/E-requests.md#E-F08
 preserved_exact_tokens:
 - WorkflowScopeV2
-- pm.workflow_scope.v2
 - scope_kind=application
-- project_id=null
-- scope_partition=app
-- project~
 - cmd.thread.request
 - cmd.thread.spawn
 - ui.thread.request.preview
@@ -33202,10 +33324,10 @@ canonical_text: |-
 gui_related: false
 gui_classification_reason: Defines data, identity, custody, version or source contracts; no presentation ownership.
 depends_on:
-- CV-365
 - CV-317
 - CV-339
 - DL-300
+- CV-3204
 unblocks: []
 acceptance_criteria:
 - Every selected sibling has exact logical ID/root/version/source methods and full offline resource closure.
@@ -58952,3 +59074,112 @@ These required fields complete the [ConcernRecord field table](#concern-record-f
 | `artifact_refs[]` | Required; 0-64 unique `pmref:<kind>:<id>` string (8-320 chars)s. Runtime artifacts, nodes, packages, seams, route/open subjects or external resources affected beyond the primary `scope_ref`. |
 | `summary` | Required; `pmref:<kind>:<id>` string (8-320 chars). The summary text is held behind the ref, because the record is `secret_refs_only`. |
 | `redaction_profile` | Required; const `secret_refs_only`. |
+
+## Whole-plan gap addendum - 2026-12-22
+
+### CV-3202 - Where A Save Goes
+
+```yaml
+plan_unit_id: CV-3202
+unit_type: contract
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: >-
+  Every Save that lets a person name the place resolves that text in one way, in the backend. C-007 calls the text
+  a route_target string. It is the place where something is written, and it is not the route_target of CV-163, which
+  opens a view.
+  The answer is one of three: resolved with the exact destination, needs_choice, or refused with a code. One text has one
+  answer, whether somebody is watching or not. Nothing is written before the answer is resolved and the usual write
+  permission holds.
+  file://... is the local file system of the computer the thread works on. It needs file permission there. The codes
+  are permission_denied and path_not_found.
+  github://owner/repo/path is a file in a GitHub repository. It needs a signed-in account and access to the branch.
+  The codes are auth_required, permission_denied and path_not_found. The text names no branch, so the answer is
+  needs_choice, and it holds the proposed_destination: owner, repository, the default branch of that repository, and
+  path. Jared decided on 2026-12-22 that it is the default branch, shown before it saves. The person confirms the
+  proposed place or picks another branch, and the answer to that is resolved with exactly the place they saw. In a
+  repository without a default branch the proposed_destination has no branch, and the person has to pick one. Output
+  that nobody is watching has nobody who confirms, so its needs_choice goes to the fallback route below.
+  workspace://project/concern is the internal workspace of an existing Project. It is always allowed and creates
+  the place inside that Project when it is absent. It never creates a Project (PJCT-007): an unknown Project is
+  refused with path_not_found.
+  share://sharepoint-url and notion://... are outside services. They work only while that integration is there and
+  connected. Otherwise the code is integration_unavailable.
+  A text without a scheme, such as ~/output, is ambiguous. Then the default route of the active Persona is used in
+  place of the whole text, which is its optional default_save_route (P-010), and what is saved keeps its own file
+  name. When the Persona has none, the answer is needs_choice.
+  A default route is a place and never a file. It has one of the schemes above and names a folder, or a place in a
+  workspace. The backend adds the file name to it once and resolves the result like a text that a person typed. A
+  default route without a scheme, one that names a file, and one that leaves open whether it means a folder or a
+  file all give needs_choice.
+  A text with any other scheme is refused with invalid_route.
+  When a person saves by hand, a refused destination is never replaced by another one: they see the reason and
+  choose again. Output that nobody is watching, such as a result of a run, follows F-039 and GRRC-028 instead when
+  its answer is needs_choice or refused: it goes to the fallback route, such as workspace://project/concern, and the
+  failed route and the fallback are logged in the concern record, which holds a reference to each of the two.
+gui_related: true
+gui_classification_reason: Save buttons show the resolved destination, the question or the reason.
+split_recommended: false
+depends_on: [C-007, P-010, CV-163, F-039, GRRC-028, PJCT-007]
+unblocks: []
+acceptance_criteria:
+  - "file:///home/a/note.md with permission: resolved to that file. Without permission: refused with permission_denied, and nothing is written. Wrong: it lands in the workspace instead."
+  - "github://o/r/docs/a.md while signed in, and the default branch of o/r is main: needs_choice with o, r, main and docs/a.md as the proposed place, and nothing is written. The person confirms: resolved, and the file is on main. They pick docs-next there instead: resolved, it is on docs-next and main is unchanged. Signed out: auth_required. Wrong: resolved at once, so that a branch is written to that nobody saw."
+  - "The repository o/r is empty and has no default branch: needs_choice with o, r and docs/a.md and no proposed branch. Wrong: a branch called main is made up."
+  - "A run saves its report to github://o/r/docs/a.md and nobody is watching: the answer is the same needs_choice with the same proposed place as when a person saves there. Nothing is written to o/r, and the report is in the fallback route. Wrong: the answer depends on who is watching, or it is written to a default branch nobody saw."
+  - "workspace://shop/checkout with the Project shop and no such place in it: the place is created. Without a Project shop: path_not_found. Wrong: a new Project shop."
+  - "notion://page without a connected integration, saved by hand: refused with integration_unavailable. Wrong: saved somewhere else without a word."
+  - "A run saves its report to notion://page while that integration is gone and nobody is watching: the report is in the fallback route, and the concern record holds a reference to the failed route and one to the fallback. Wrong: the report is lost, or nothing says where it went."
+  - "The person types ~/output while saving report.md, and the Persona's default route is workspace://shop/reports: report.md is saved there. Wrong: the home folder, or a file called output."
+  - "The same text with a Persona without a default route: needs_choice. Wrong: a guessed folder."
+  - "The default route is file:///docs/a.md and the person saves report.md with ~/output: needs_choice, and a.md is untouched. Wrong: the report is written over a.md."
+  - "The default route is file:///docs/, a folder: report.md is saved as file:///docs/report.md. Wrong: the name is missing or stands there twice."
+  - "The default route is reports, without a scheme: needs_choice. Wrong: a guessed folder, or the default route is looked up again."
+  - "ftp://host/a: refused with invalid_route. Wrong: treated as ambiguous."
+  - "Desktop and web give the same answer for the same text. Wrong: each has its own rules."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+risk_class: save_lands_in_the_wrong_place
+reasoning_tier: high
+context_scope: save_destination_cascade
+implementation_surfaces:
+  - Plans/Contracts_V0.md
+  - Plans/Personas.md
+node_compile_hint:
+  mode: save_destination_cascade
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared, 2026-12-22, choice 25: A, the default branch, shown before it saves"
+  - "Plans/Crosswalk.md#C-007, section Route target navigation rules"
+  - Plans/FileManager.md#F-039
+  - Plans/GUI_Rebuild_Requirements_Checklist.md#GRRC-028
+preserved_exact_tokens:
+  - "CV-3202"
+  - "file://..."
+  - "github://owner/repo/path"
+  - "default branch"
+  - "workspace://project/concern"
+  - "share://sharepoint-url"
+  - "notion://..."
+  - "default_save_route"
+  - "needs_choice"
+  - "proposed_destination"
+  - "integration_unavailable"
+  - "auth_required"
+  - "permission_denied"
+  - "path_not_found"
+  - "invalid_route"
+negative_constraints:
+  - "Do not decide a destination in Crosswalk or in a surface."
+  - "Do not write anywhere the answer does not name."
+  - "Do not write to a branch before the person has seen its name."
+  - "Do not hide route failures."
+owner_hints:
+  - Plans/Contracts_V0.md
+  - Plans/Personas.md
+  - Plans/Crosswalk.md
+```
+
+ContractRef: ContractName:Plans/Crosswalk.md#C-007, ContractName:Plans/Personas.md#P-010, ContractName:Plans/Contracts_V0.md#CV-163, ContractName:Plans/FileManager.md#F-039, ContractName:Plans/GUI_Rebuild_Requirements_Checklist.md#GRRC-028, ContractName:Plans/Project_System.md#PJCT-007

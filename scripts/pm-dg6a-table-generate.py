@@ -442,7 +442,8 @@ module('concern_operation_joins', 'concern.created scope/key, creator and record
 CONCERN_RECORD_KEYS = ('record_id', 'concern_id', 'revision', 'status', 'concern_category', 'severity', 'owner_kind', 'owner_ref',
                        'creator_ref', 'created_by_ref', 'created_by_kind', 'subject_ref', 'source_event_refs', 'evidence_refs',
                        'artifact_refs', 'lineage_refs', 'summary', 'created_at', 'updated_at', 'visibility_level', 'attention_level',
-                       'chatworthy', 'blocking_effect_ref', 'run_ref', 'scope_ref', 'resolution_kind', 'resolver_ref', 'resolved_at')
+                       'chatworthy', 'blocking_effect_ref', 'run_ref', 'scope_ref', 'resolution_kind', 'resolver_ref', 'resolved_at',
+                       'weak_integration_group')
 for part, keys, start in (('a', CONCERN_RECORD_KEYS[:14], 1), ('b', CONCERN_RECORD_KEYS[14:], 15)):
     module('concern_record_' + part, 'The candidate record is the revision-one record the command determines (one row per field).', flat([
         (f'CR{i:02d}_{key}', key, f'candidate_record.{key} equals its value derived from the original command and identity',

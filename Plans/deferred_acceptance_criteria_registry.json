@@ -49227,9 +49227,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#PWIZ-009"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#PWIZ-009",
-      "lapse": null,
+      "lapse": {
+        "reason": "unit_changed",
+        "ref": "Plans/Planning_Wizard.md#PWIZ-009: the branch plans/worknode-carries-20261222 (5a16335661, website rehearsal gap G-14) changed the unit canonical_text after dac-approval-001, and the unit now has criteria of its own; Plans/Planning_Wizard.md#PWIZ-112"
+      },
       "closure": null,
       "criteria_added": null
     },

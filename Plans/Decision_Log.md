@@ -21359,7 +21359,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Records an owner decision on the assistant chat's visual design.
 split_recommended: false
-depends_on: [DL-140, SSYS-043, F3-441, ACD-474]
+depends_on: [DL-140, F3-441, ACD-474]
 unblocks: [F3-589]
 acceptance_criteria:
   - "Every assistant chat surface renders under NieR Mode with its parts placed as F3-589 lists."
@@ -21828,7 +21828,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Records an owner decision on NieR Mode's entry points and on onboarding and Guided Tour presentation and sound.
 split_recommended: false
-depends_on: [DL-107, DL-144, SSYS-043, F3-082, F3-405, F3-520, F3-521]
+depends_on: [DL-107, DL-144, F3-405]
 unblocks: [F3-598, F3-599]
 acceptance_criteria:
   - "The title-bar selector, onboarding welcome and both Look menus offer family nier and its Light/Dark variants with the retained Adjust editor (F3-598, Q22)."
@@ -28899,7 +28899,7 @@ canonical_text: 'DL-272 records the PM7 lead’s 2026-11-01 footage batch at int
   Final delta FO-16/FO-18/FO-19, lead 2026-11-01, integration 0cf2bf59e4: choosing another option ends the old refusal
   feedback without a cheer; no usable AI or Free Models means calm Almost ready in every look with no celebration;
   long values wrap in their pane with a fingerprint’s hash whole on its own line after its algorithm when needed.
-  PWIZ-022, MS-122, F3-520/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
+  PWIZ-022, MS-122, F3-520/741/742/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
   Settings rows or trust authority result. hosted Forgejo naming/admission and Forgejo restricted-token support remain
   Jared’s open questions.
 
@@ -28928,7 +28928,7 @@ acceptance_criteria:
 - 'Final delta FO-16/FO-18/FO-19, lead 2026-11-01, integration 0cf2bf59e4: choosing another option ends the old
   refusal feedback without a cheer; no usable AI or Free Models means calm Almost ready in every look with no celebration;
   long values wrap in their pane with a fingerprint’s hash whole on its own line after its algorithm when needed.
-  PWIZ-022, MS-122, F3-520/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
+  PWIZ-022, MS-122, F3-520/741/742/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
   Settings rows or trust authority result. hosted Forgejo naming/admission and Forgejo restricted-token support remain
   Jared’s open questions.'
 - 'Disposition amended by DL-273, Jared 2026-11-01: hosted Forgejo’s question is closed by removal of hosted Forgejo.
@@ -63421,7 +63421,6 @@ depends_on:
 - DL-270
 - RTIM-029
 - ACD-470
-- F3-583
 unblocks: []
 acceptance_criteria:
 - "@pierre/words and sibling JavaScript/WebAssembly (JS/Wasm) packages are excluded from shipped product dependencies; dev-only CI differential comparison ships zero bytes and copies no CC BY-SA 4.0 corpora."
@@ -65151,6 +65150,52 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/runtime_integration_disposition.json, ContractName:Plans/FinalGUISpec.md
+
+### DL-2642 - Keep works for a Jujutsu workspace through the two lock commands that exist
+
+```yaml
+plan_unit_id: DL-2642
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  DL-2642 records Jared's choice 26 of 2026-12-22: Keep works for Jujutsu folders the same way as for Git folders.
+
+  No new command comes of it. cmd.git.worktree.lock and cmd.git.worktree.unlock take one of two forms. The Git form is the one they had: a worktree_id and the worktree_lifecycle_state seen at dispatch. The Jujutsu form says scm_backend: jujutsu and names the workspace_id, because a Jujutsu workspace has no Git worktree_id (JJI-001, JJI-002). It carries no worktree_lifecycle_state, which only a Git worktree has, and no operation ID, because no Jujutsu command runs. A request that mixes the two is refused.
+
+  The exemption of worktree_lifecycle_state on the Jujutsu form of these two commands in the map of UCC-230 stands on this entry. W-077 owns what a lock does.
+gui_related: false
+gui_classification_reason: Records a decision about command arguments; W-077 owns what a person sees.
+split_recommended: false
+depends_on: [DL-341]
+unblocks: [W-095]
+acceptance_criteria:
+  - "W-095 defines both forms for the two commands, and the map of UCC-230 records the exemption with this entry."
+  - "The Git form is accepted exactly as before. Wrong: a Git request has to name scm_backend."
+validation_surfaces:
+  - python3 scripts/pm-command-payload-defs-check.py
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: jujutsu_workspace_lock
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/WorktreeGitImprovement.md
+  - Plans/UI_Command_Catalog.md
+node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "Jared, 2026-12-22, choice 26: A, Keep works for Jujutsu folders the same way as for Git folders"
+preserved_exact_tokens:
+  - "DL-2642"
+  - "scm_backend"
+  - "workspace_id"
+negative_constraints:
+  - "Do not give a Jujutsu workspace a made-up worktree_id."
+  - "Do not rewrite any earlier Decision_Log entry."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/WorktreeGitImprovement.md
+```
 
 ## End of the decisions
 

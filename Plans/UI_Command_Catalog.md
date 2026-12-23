@@ -710,8 +710,8 @@ These commands manage repository-level worktree inventory, ownership, safe actio
 | `cmd.git.worktree.recover` | Recover Worktree | Reopens or rebinds a worktree from stored lineage; if ownership cannot be resolved after restart, marks `unknown ownership` rather than unlocking silently | `git_available && worktree_selected` |
 | `cmd.git.worktree.focus_lineage` | Focus Worktree Lineage | Focuses the selected worktree's owner run, branch lineage, receipt, or `/orphaned` tombstone context without mutating it | `git_available && worktree_selected` |
 | `cmd.git.worktree.release` | Release Worktree Ownership | Releases runtime ownership after lineage-safe completion, archival, or an explicit recorded override | `git_available && worktree_selected && ownership_resolvable` |
-| `cmd.git.worktree.lock` | Lock Worktree | Prevents accidental removal of worktree | `git_available && worktree_selected` |
-| `cmd.git.worktree.unlock` | Unlock Worktree | Removes lock from worktree | `git_available && worktree_locked` |
+| `cmd.git.worktree.lock` | Lock Worktree | Prevents accidental removal of worktree | the condition of its row in the table Worktree and GitHub PR rows, which alone states it |
+| `cmd.git.worktree.unlock` | Unlock Worktree | Removes lock from worktree | `worktree_locked` |
 | `cmd.git.worktree.switch` | Switch to Worktree | Compatibility alias for select plus open until callers migrate | `git_available && worktree_selected` |
 
 Rules:
@@ -8896,7 +8896,7 @@ The selected Persona result vocabulary is `requested_persona` / `effective_perso
 | `cmd.alert.dismiss` | `project_id`, `alert_id`, `alert_revision`, `dismissal_reason`, `idempotency_key` | `alert_id`, `status` | `stale_projection`, `permission_denied` | `alert.dismissed` |
 | `cmd.alert.open_source` | `project_id`, `alert_id`, `route_target`, `OpenSubject` | `route_ref`, `opened_subject_ref` | `invalid_route`, `stale_projection` | explicit route/open receipt |
 | `cmd.alert.mute_rule` | `project_id`, `alert_rule_id`, `mute_scope`, `expires_at_utc?`, `reason`, `idempotency_key` | `alert_rule_id`, `mute_state` | `permission_denied`, `invalid_args` | `alert.rule_muted` |
-| `cmd.concern.create` | `project_id`, `title`, `severity`, `category`, `source_refs[]`, `idempotency_key` | `concern_id`, `concern_revision` | `invalid_args`, `permission_denied` | `concern.created` |
+| `cmd.concern.create` | `project_id`, `title`, `severity`, `category`, `weak_integration_group?`, `source_refs[]`, `idempotency_key` | `concern_id`, `concern_revision` | `invalid_args`, `permission_denied` | `concern.created` |
 | `cmd.concern.update` | `project_id`, `concern_id`, `concern_patch`, `expected_concern_revision`, `idempotency_key` | `concern_id`, `concern_revision` | `stale_projection`, `invalid_args` | `concern.updated` |
 | `cmd.concern.assign` | `project_id`, `concern_id`, `assignee_ref`, `expected_concern_revision`, `idempotency_key` | `concern_id`, `concern_revision`, `assignee_ref` | `permission_denied`, `stale_projection` | `concern.assigned` |
 | `cmd.concern.resolve` | `project_id`, `concern_id`, `resolution_kind`, `evidence_refs[]`, `expected_concern_revision`, `idempotency_key` | `concern_id`, `terminal_state` | `blocked_state_required`, `stale_projection` | `concern.resolved` |
@@ -9160,7 +9160,10 @@ canonical_text: >-
   exempt_branch and forbids it on exempt_branch: cmd.runtime.approve and cmd.runtime.decline define both the node
   shape and the HITL-038 chat-tool shape, with blocked_sequence and allowed_action_id required on the node branch
   and forbidden on the chat_tool branch. Canon names only the chat_tool value of approval_kind; the node branch
-  value is not canon, so the definition marks approval_kind a gap. A definition may list in owner_state_codes each
+  value is not canon, so the definition marks approval_kind a gap. A request may leave branch_field out only when the
+  field has a default and that default is a branch that requires the exempted field: cmd.git.worktree.lock and
+  cmd.git.worktree.unlock take scm_backend with the default git, so a Git request stays as it was, and
+  worktree_lifecycle_state is required for git and forbidden for jujutsu (DL-2642). A definition may list in owner_state_codes each
   owner state it shows as a disabled reason, with the closed code owner_state_code_map gives it, which must be one
   of its disabled_reason_codes. Owner states maintenance_cutoffs_pending (DL-403, DL-446, DL-447) and
   dedup_hold_pending (DL-444, DL-445) map to not_configured, and the thirteen CRAU-095 local-runtime reason codes map to the closed codes the
@@ -11141,6 +11144,22 @@ command_payload_definition_map:
     reason: 'TS-CON4: cmd.git.worktree.cleanup_assistant sweeps all eligible assistant worktrees in the repository rather
       than mutating one pre-selected worktree; WorktreeManager rechecks each candidate worktree lifecycle, current
       binding, enabled Workspace cleanup rules, W.7 protections, and detached-HEAD reachability before removing it.'
+  - command_id: cmd.git.worktree.lock
+    field: worktree_lifecycle_state
+    decision: DL-2642
+    condition: required_when
+    branch_field: scm_backend
+    exempt_branch: jujutsu
+    reason: 'DL-2642: a Jujutsu workspace is named by its workspace_id and has no Git worktree lifecycle state. The git
+      branch keeps the overlay''s worktree_lifecycle_state as it was; the jujutsu branch forbids it.'
+  - command_id: cmd.git.worktree.unlock
+    field: worktree_lifecycle_state
+    decision: DL-2642
+    condition: required_when
+    branch_field: scm_backend
+    exempt_branch: jujutsu
+    reason: 'DL-2642: a Jujutsu workspace is named by its workspace_id and has no Git worktree lifecycle state. The git
+      branch keeps the overlay''s worktree_lifecycle_state as it was; the jujutsu branch forbids it.'
   - command_id: cmd.runtime.approve
     field: allowed_action_id
     decision: DL-341
@@ -11280,6 +11299,8 @@ negative_constraints:
   - Do not route Usage by timestamp, run-only, thread-only, or tier-only filters when usage_event_ref is available.
   - Do not drop provider_attempt_ref, attempt_id, node_id, tool_call_id, trace_ref, receipt refs, or raw_payload_ref during artifact/usage drill-through.
   - Do not attach OpenSubject to either cmd.nav.open_usage_subject selector branch or remove the pre-existing artifact source-realization bridge from cmd.artifacts.show_in_usage/cmd.artifacts.show_in_ledger without a separately owned migration.
+owner_boundary_notes:
+  - "Registration of cmd.artifacts.show_in_ledger, cmd.artifacts.show_in_usage: Plans/UI_Command_Catalog.md#UCC-086. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Wiring_Matrix.md
@@ -12437,6 +12458,7 @@ acceptance_criteria:
   - Source Control and GitHub PR compatibility inputs normalize before availability, permission, telemetry, receipt, and dispatch and never receive a second handler or primary wiring row.
   - Panel review commands never impersonate or replace the thread-bound worktree PR commands.
   - Protected-branch merges are blocked without a domain.git_destructive_remote approval.
+  - "cmd.forge.review.create passes the W-096 managed-path admission of its own range against the proposed base before the provider is called, and cmd.forge.review.merge passes it as FGI-018 states. A blocked range names its plan files and offers the two W-096 choices."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py validate-wiring-matrix
@@ -12472,6 +12494,8 @@ owner_hints:
   - Plans/Source_Control_System.md
   - Plans/Permissions_System.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Forge_Integrations.md#FGI-018
 
 ### UCC-123 - Case L Storage Access Root And Navigation Commands
 
@@ -12665,6 +12689,9 @@ negative_constraints:
 - Do not collapse Remove project from list into Delete Puppet Master project data or add message-level delete.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.chat.delete: Plans/UI_Command_Catalog.md#UCC-056. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.project.remove: Plans/UI_Command_Catalog.md#UCC-118. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```
@@ -12742,6 +12769,9 @@ negative_constraints:
   - Do not accept current or restore_point as baseline_target values.
   - Do not resolve abbreviated, branch, tag, remote, reflog, symbolic, moving, focused, latest, or substitute refs.
   - Do not expose a worktree as runnable before the durable baseline receipt exists.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.restore_safe_point_then_retry: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.orchestrator.safe_point_retry: Plans/UI_Command_Catalog.md#UCC-111. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
 ```
@@ -12862,6 +12892,8 @@ negative_constraints:
   state.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.chat.revert: Plans/UI_Command_Catalog.md#UCC-073. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```
@@ -13027,12 +13059,12 @@ ContractRef: ContractName:Plans/GitHub_Integration.md, ContractName:Plans/Worktr
 
 ### Worktree and GitHub PR rows
 
-`cmd.git.worktree.merge` mints the project-scope worktree merge the UCC-054 family lacked; per UCC-122's negative constraint it never reuses the thread-bound `cmd.chat.worktree.merge`. Lock and unlock register the worktree lock flags from the worktree research and W-doc lineage. Under DL-044, `cmd.github.pr.create` and `cmd.source_control.pr.create` are compatibility aliases of `cmd.forge.review.create {provider: github}`. This supersedes the separate GitHub-domain create command and its independent guard; the selected adapter retains GitHub API behavior through the generic command's provider-owner route. The panel action and thread-bound `cmd.chat.worktree.pr` remain distinct scopes with explicit wiring.
+`cmd.git.worktree.merge` mints the project-scope worktree merge the UCC-054 family lacked; per UCC-122's negative constraint it never reuses the thread-bound `cmd.chat.worktree.merge`. Lock and unlock register the worktree lock flags from the worktree research and W-doc lineage. `worktree_user_locked` is true only for a lock with user provenance, so a person can lock a worktree that a run has locked (`Plans/WorktreeGitImprovement.md#W-077`). Both commands work on a Git worktree, named by its `worktree_id`, and on a Jujutsu workspace, named by its `workspace_id`, so their availability does not ask for Git. Under DL-044, `cmd.github.pr.create` and `cmd.source_control.pr.create` are compatibility aliases of `cmd.forge.review.create {provider: github}`. This supersedes the separate GitHub-domain create command and its independent guard; the selected adapter retains GitHub API behavior through the generic command's provider-owner route. The panel action and thread-bound `cmd.chat.worktree.pr` remain distinct scopes with explicit wiring.
 
 | Command ID | Label | command_kind | Availability | Confirmation | disabled_reasons | Owner |
 |---|---|---|---|---|---|---|
 | `cmd.git.worktree.merge` | Merge Worktree | `domain_action` | selection (`worktree_selected && merge_target_resolvable && !merge_locked`) | two_step | `blocked_state_required`, `stale_projection`, `permission_required` | source_control |
-| `cmd.git.worktree.lock` | Lock Worktree | `domain_action` | selection (`worktree_selected && !worktree_locked`) | none | `stale_projection` | source_control |
+| `cmd.git.worktree.lock` | Lock Worktree | `domain_action` | selection (`worktree_selected && !worktree_user_locked`) | none | `stale_projection` | source_control |
 | `cmd.git.worktree.unlock` | Unlock Worktree | `domain_action` | selection (`worktree_locked`) | none | `stale_projection`, `permission_required` | source_control |
 
 ContractRef: ContractName:Plans/GitHub_Integration.md, ContractName:Plans/WorktreeGitImprovement.md, ContractName:Plans/Wiring_Matrix.md
@@ -13348,6 +13380,7 @@ acceptance_criteria:
   - branch.switch is blocked with a reason on unsafe working trees instead of disappearing.
   - cmd.git.stash_pop, cmd.git.stash_drop, and cmd.git.switch_branch appear nowhere in production markup.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.
+  - "cmd.git.commit leaves managed plan files out of the commit under W-096, those staged beforehand included, and they stay staged. They enter a commit only after the person chose Keep them as my own files for exactly those paths, or as a reviewed tracking removal. When they cannot be left out safely, the commit is refused with the reason and the index and files are kept. A commit of ordinary staged files goes through."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py validate-wiring-matrix
@@ -13382,6 +13415,8 @@ owner_hints:
   - Plans/GitHub_Integration.md
 ```
 
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096
+
 ### UCC-132 - Project-Scope Worktree Merge Lock Unlock And GitHub PR Create
 
 ```yaml
@@ -13405,6 +13440,8 @@ unblocks: []
 acceptance_criteria:
   - Worktree merge is project-scoped, two-step confirmed, and blocked with a reason on dirty, conflicted, or merge-locked worktrees.
   - Lock and unlock mutate only worktree lock state.
+  - Lock is available on a worktree that carries only a run-owned lock, and not on one that already carries a user lock.
+  - Lock and unlock are available for a Jujutsu workspace as for a Git worktree, also where Git is not installed.
   - cmd.github.pr.create and cmd.source_control.pr.create normalize to cmd.forge.review.create with provider github; cmd.chat.worktree.pr retains its distinct thread-bound scope, and git.create_pr retains its retirement lineage.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.
 validation_surfaces:
@@ -13423,6 +13460,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+  - "Jared, 2026-12-22, choice 26: A, Keep works for Jujutsu folders the same way as for Git folders"
   - "Concepts/rail-concepts/QwenRailConcepts/c2-cozy-shelves.html (Cozy Shelves concept; source-lineage-only)"
   - "Plans/UI_Command_Catalog.md (UCC-054/UCC-055 project-scope worktree family, UCC-122 PR rows)"
 preserved_exact_tokens:
@@ -15781,6 +15819,10 @@ preserved_exact_tokens: [cmd.auth_session.resume, cmd.auth_session.submit_code, 
 negative_constraints:
   - Do not create alias-specific controls, handlers, availability, persistence, EventRecords, secret projections, or protected-browser access.
   - Do not claim rendered, dispatched, authenticated, credential-mutated, or runtime evidence from static catalog closure.
+owner_boundary_notes:
+  - "Registration of cmd.authentication.resume: Plans/UI_Command_Catalog.md#UCC-145. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.auth_profile.submit_code, cmd.credential_source.add: Plans/UI_Command_Catalog.md#UCC-151. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.auth_session.resume, cmd.auth_session.submit_code, cmd.credential.add: none. These are source spellings that Plans/Shared_Integration_Runtime.md#SIR-033 normalizes, and no unit registers them."
 ```
 
 ## Neutral Source-Control Concrete Catalog Completion - 2026-09-02
@@ -16127,6 +16169,8 @@ negative_constraints:
   - Do not let a page-local action ID, alias, or toast stand in for an unregistered command.
 stale_retired_dispositions:
   - "Amended 2026-10-09 (DL-180): cmd.browser.devtools.open becomes an alias."
+owner_boundary_notes:
+  - "Registration of cmd.chat.goal.start, cmd.chat.goal.update: Plans/UI_Command_Catalog.md#UCC-096. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Commands_System.md
@@ -17095,6 +17139,7 @@ owner_hints:
 owner_boundary_notes:
 - Commands System owns the local-action census and file semantics; Settings owns transaction execution; this
   catalog owns the control-resolution reference only.
+- "Registration of cmd.settings.transaction.apply, cmd.settings.transaction.preview: Plans/UI_Command_Catalog.md#UCC-120. This unit refers to that registration and makes no second one."
 ```
 
 ContractRef: ContractName:Plans/Commands_System.md#CS-081, ContractName:Plans/DRY_Rules.md#DR-042, ContractName:Plans/touch_closure.json
@@ -17113,6 +17158,8 @@ The Source Control owner keeps the nineteen backend-neutral primaries closed. Th
 | `cmd.source_control.branch.create` | Create Branch | Exact validated branch ref and immutable base commit; name collision, stale base, permission or handler absence disables | none | `handlers::source_control::branch_create` |
 | `cmd.source_control.branch.delete` | Delete Branch | Exact branch/head and current destructive preview; protected, checked-out or attached branch, stale head, missing dangerous-action authority or handler absence disables | explicit dangerous action | `handlers::source_control::branch_delete` |
 
+The eighth command of the SCS-024 list, `cmd.source_control.stop_tracking_managed_plans`, has its one catalog row under "Addendum — Project planning file commands (2026-12-02)".
+
 `cmd.git.stage_hunks` and `cmd.git.unstage_hunks` keep their hunk-scoped payloads; neither is an alias for a whole-file action. Remote update changes local remote configuration only and does not fetch, publish or grant a credential lease. A branch-create request does not automatically switch the workspace. Every mutation receives an owner-typed result/receipt or typed refusal, with `expected_event_types=[]` pending separate Event Authority admission.
 
 ### UCC-167 - Git Adapter Command Mapping And Availability
@@ -17123,8 +17170,8 @@ unit_type: command_binding
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: >-
-  Seven Git-only primaries resolve whole-file staging, local remote configuration, stash create/apply,
-  and branch create/delete through the Source Control owner contract. The existing stash and branch-create
+  Eight Git-only primaries resolve whole-file staging, local remote configuration, stash create/apply,
+  branch create/delete, and stop tracking of managed plan files through the Source Control owner contract. The existing stash and branch-create
   command identities are retained; stage, unstage, remote update and branch delete are distinct primaries.
   Availability is exact Git repository/workspace/currentness/capability/permission state, with FileSafe,
   preview and dangerous-action gates for the relevant effects. Every route remains handler_unavailable
@@ -17134,25 +17181,28 @@ gui_classification_reason: Registers visible Source Control actions and exact di
 depends_on: [SCS-024, UCC-127]
 unblocks: [CS-083, WM-060]
 acceptance_criteria:
-  - The seven table identities each have one owner, sole future handler, typed request/result and production-intent wiring row.
+  - The eight SCS-024 identities each have one catalog row, one owner, sole future handler, typed request/result and production-intent wiring row.
   - Whole-file paths include untracked and binary files and never normalize to hunk commands.
   - Existing stash and branch-create primaries retain their command IDs; historical Git-prefixed spellings are not independently registered.
   - Remote update has no transport side effect and branch deletion fails closed on stale or protected targets.
+  - "Stop tracking is offered only while the Source Control status lists managed plan files that Git still tracks. It shows the reviewed paths, asks for its own confirmation and names the reason when it is unavailable."
 validation_surfaces: [Plans/git_adapter_command_contracts.schema.json, Plans/git_adapter_command_contract_fixtures.json, Plans/Wiring_Matrix.production.json, scripts/pm_git_adapter_commands.py]
 risk_class: wrong_git_target_or_phantom_handler
 reasoning_tier: high
 context_scope: packet_git_command_mapping
 implementation_surfaces: [Plans/UI_Command_Catalog.md, future Git adapter and Source Control panel]
 node_compile_hint: {mode: static_command_catalog_only, create_worknodes: false, create_nodeseeds: false}
-source_lineage: [source_report:packet-sweep-20260927/cross-contracts/report.md, source_report:packet-sweep-20260927/egolite/command_followup.json]
-preserved_exact_tokens: [cmd.git.stage, cmd.git.unstage, cmd.source_control.remote.update, cmd.source_control.stash.create, cmd.source_control.stash.apply, cmd.source_control.branch.create, cmd.source_control.branch.delete, handler_unavailable, "expected_event_types=[]"]
+source_lineage: [source_report:packet-sweep-20260927/cross-contracts/report.md, source_report:packet-sweep-20260927/egolite/command_followup.json, "Plans/Decision_Log.md#DL-2617"]
+preserved_exact_tokens: [cmd.git.stage, cmd.git.unstage, cmd.source_control.remote.update, cmd.source_control.stash.create, cmd.source_control.stash.apply, cmd.source_control.branch.create, cmd.source_control.branch.delete, handler_unavailable, "expected_event_types=[]", cmd.source_control.stop_tracking_managed_plans]
 negative_constraints:
   - Do not route whole-file Git staging through hunk commands or through Jujutsu.
   - Do not treat a catalog row, future handler string or planning receipt as runtime proof.
   - Do not infer a repository, remote, branch, stash or selected path from UI focus alone.
+owner_boundary_notes:
+  - "Registration of cmd.source_control.branch.create, cmd.source_control.stash.apply, cmd.source_control.stash.create: Plans/UI_Command_Catalog.md#UCC-131. This unit refers to that registration and makes no second one."
 ```
 
-ContractRef: ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/Commands_System.md#CS-083, ContractName:Plans/Wiring_Matrix.md#WM-060
+ContractRef: ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/Commands_System.md#CS-083, ContractName:Plans/Wiring_Matrix.md#WM-060, ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### Forge review edit and runner read producers
 
@@ -17249,6 +17299,9 @@ negative_constraints:
 - Do not let cmd.chat.queue.send_now stop the running answer or advance the rest of the queue.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.approve, cmd.runtime.decline: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.queue.remove: Plans/UI_Command_Catalog.md#UCC-119. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/assistant-chat-design.md
@@ -17297,7 +17350,7 @@ The redesigned Assistant wand popups and their in-chat presence (Crew, Chat Room
 - `cmd.chat.teach.open_memory` stays the one memory route: the wand's "Memory…", the chat-header Memory button and the successful-save View reach the same Memory page; the old proposal line is retired (DL-475).
 - DL-475 retires the user-facing capsule preview; its compatibility/support definition has no ordinary producer.
 - `cmd.questionnaire.resume`: BrainStorm "Answer now" on `run_dock` and on `brainstorm_card` opens the existing questionnaire. While the questionnaire family is `candidate_not_registered`, both render disabled with `command_not_registered`.
-- `cmd.runtime.approve` and `cmd.runtime.decline`: a needs-you decision is taken only on its `workflow_card`. The `run_dock` line points to the card and never takes a permission decision.
+- `cmd.runtime.approve` and `cmd.runtime.decline`: in the chat a needs-you decision is taken only on its `workflow_card`. The `run_dock` line points to the card and never takes a permission decision. Outside the chat the `usage_alert` answers the stop of a usage guard with the same two commands (UF-129, 2026-12-22).
 
 Every surface above takes the UCC-156 obligation: it reads the same owner availability and the same exact disabled reason as every other producer of the row, and renders the control disabled rather than optimistic when it cannot read them.
 
@@ -17315,7 +17368,8 @@ canonical_text: 'The controls this unit covers add source surfaces, not commands
   natural_language and plan_schedule produce cmd.collaboration.configure; wand produces cmd.chat.teach.open_memory
   and cmd.chat.teach.capture; brainstorm_card and run_dock produce cmd.questionnaire.resume for BrainStorm
   "Answer now", disabled with command_not_registered while the family is candidate_not_registered; workflow_card
-  alone produces cmd.runtime.approve, cmd.runtime.decline and cmd.permissions.review_request; review and
+  alone in the chat produces cmd.runtime.approve, cmd.runtime.decline and cmd.permissions.review_request,
+  and outside the chat the usage_alert of UF-129 produces the first two (2026-12-22); review and
   Chat Room cards and panels produce cmd.chat.todos.open. DL-475: memory_sheet is the shared Memory page
   and produces cmd.chat.memory.add, cmd.chat.memory.edit and cmd.chat.memory.delete. The chat_header Memory
   button, wand and successful-save memory_save_receipt View produce cmd.chat.teach.open_memory, the same
@@ -17368,6 +17422,7 @@ acceptance_criteria:
   - "The Plan card and schedule manager are admitted producers of cmd.execution_window.cancel, with unchanged cancellation custody."
   - "Every current producer in the current tables appears in the production wiring surface list of its owner row. Retired compatibility rows admit no ordinary producer, source preview, memory-use decoration or verification/pinning control."
   - "run_dock never produces cmd.runtime.approve, cmd.runtime.decline or cmd.permissions.review_request."
+  - "usage_alert produces cmd.runtime.approve and cmd.runtime.decline for the stop its alert names. Wrong: it answers another open question of the same run."
   - "Build With Crew mode dispatches cmd.chat.plan.build_with_crew and never cmd.collaboration.start."
   - "cmd.chat.revert has no kept outcome and is dispatched only from revert_confirm."
   - "BrainStorm Answer now renders disabled with command_not_registered while the questionnaire family is candidate_not_registered."
@@ -17437,6 +17492,10 @@ negative_constraints:
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
 - "Do not restore user-facing context source inspection or per-run inclusion receipts through a legacy title, preserved token, shared projection or saved view state."
+owner_boundary_notes:
+  - "Registration of cmd.chat.revert: Plans/UI_Command_Catalog.md#UCC-073. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.memory.preview_capsule: Plans/UI_Command_Catalog.md#UCC-084. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.runtime.approve, cmd.runtime.decline: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Wiring_Matrix.md
@@ -17874,6 +17933,10 @@ negative_constraints:
 - Do not treat the census's Surfaces column as adding producer surfaces beyond UCC-169, UCC-171, UCC-172, UCC-174, UCC-175,
   UCC-205, UCC-206 and UCC-207.
 - Do not give the wand's ELI5 row a command; it only opens the ELI5 sheet.
+owner_boundary_notes:
+  - "Registration of cmd.chat.eli5.set, cmd.chat_room.next_round: Plans/UI_Command_Catalog.md#UCC-156. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.brainstorm.research_lead, cmd.bsd.catch_up.release, cmd.bsd.finding.dismiss, cmd.chat.memory.export, cmd.chat.teach.revoke, cmd.chat.teach.set_lock, cmd.chat_room.end: Plans/UI_Command_Catalog.md#UCC-171. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.eli5.explain_reply, cmd.runtime.automation_pause.set: Plans/UI_Command_Catalog.md#UCC-174. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Commands_System.md
@@ -18017,6 +18080,8 @@ negative_constraints:
 - Do not fold End discussion into cmd.collaboration.cancel or Lock and Turn off into one update command.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.automation_pause.set: Plans/UI_Command_Catalog.md#UCC-174. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Commands_System.md
@@ -18556,6 +18621,9 @@ negative_constraints:
 - Do not give the wand's ELI5 row a command, or add Expert and ELI5 dual copy to every helper line.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.chat.eli5.set: Plans/UI_Command_Catalog.md#UCC-156. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.eli5.explain_reply: Plans/UI_Command_Catalog.md#UCC-174. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Wiring_Matrix.md
@@ -18675,6 +18743,9 @@ negative_constraints:
 - Do not mint a command for a view-state, draft-state or presentation control of the round.
 - Do not add a chat-local command or alias for opening a subagent.
 - Do not let a Subagents preview row open the live transcript.
+owner_boundary_notes:
+  - "Registration of cmd.chat.copy_message: Plans/UI_Command_Catalog.md#UCC-073. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.agents.open_thread: Plans/UI_Command_Catalog.md#UCC-129. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Wiring_Matrix.md
@@ -19286,6 +19357,11 @@ stale_retired_dispositions:
   - "Supersedes UCC-144 (2026-10-09, DL-180): four editor panels, Panel 1 to 4 routing, the singleton Dashboard, chat grab and in-canvas float, cmd.terminal.move_workgroup and Collapse Bottom Terminal retire; its leaf semantics carry forward here."
   - "Retired 2026-10-09 (DL-180): cmd.editor.open_panel, cmd.editor.close_panel and cmd.artifacts.open_panel, with their replacements in CS-101."
   - "Amended 2026-10-11 (wave 2, panels NUMBERS 51c316e18b): The existing dashboard Undo restores the captured revision after Start from or a changed Reset with the same command and guard."
+owner_boundary_notes:
+  - "Registration of cmd.browser.open_workspace_preview: Plans/UI_Command_Catalog.md#UCC-063. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.terminal.open: Plans/UI_Command_Catalog.md#UCC-067. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.editor.close_tab, cmd.file.open: Plans/UI_Command_Catalog.md#UCC-135. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.plan.open_version: Plans/UI_Command_Catalog.md#UCC-176. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Commands_System.md
@@ -19561,6 +19637,9 @@ stale_retired_dispositions:
   - "Amended 2026-10-09 (DL-181): cmd.terminal.reveal reveals the session's tab wherever it is, replacing UCC-115's bottom panel."
   - "Amended 2026-10-10 (lead ruling L16): the popover's All terminals is enabled and writes the project layer through the Settings transaction, so the cmd.terminal.appearance.set row says only the Settings transaction writes the project layer (it said only Settings)."
   - "Amended 2026-10-10 (DL-187; D34, D38, D39; lead ruling F5): Mute notifications is the typed local action ui.terminal.mute_notifications in the More menu, the tab menu and the permission notice; a notification's click brings its terminal forward; New terminal lists every installed shell and an SSH hosts submenu; no terminal tab colour or icon control exists."
+owner_boundary_notes:
+  - "Registration of cmd.terminal.clear_scrollback: Plans/UI_Command_Catalog.md#UCC-072. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.terminal.reveal: Plans/UI_Command_Catalog.md#UCC-115. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Commands_System.md
@@ -19764,6 +19843,8 @@ stale_retired_dispositions:
   - "Amended 2026-10-10 (lead ruling L9): Registers the History pin as ui.chat_column.pin_history, writing history_pinned as view state without a workspace.layout_changed event."
   - "Amended 2026-10-10 (DL-187; D32, D40, the planning thread's ruling under D4): the rail's Chat entry toggles the column on every page, the pop-out is never saved, and Keep the chat open in narrow windows becomes the typed local action ui.chat_column.keep_open instead of a Settings write."
   - "Retired 2026-10-09 (DL-180): the chat grab, the dock drop targets, the in-canvas float and its corner resize, and UCC-144's Pop Out generalization to editor panels, Chat and Dashboard."
+owner_boundary_notes:
+  - "Registration of cmd.panel.switch: Plans/UI_Command_Catalog.md#UCC-138. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Wiring_Matrix.md
@@ -19959,6 +20040,8 @@ preserved_exact_tokens:
 negative_constraints:
 - Do not admit an event or fabricate native handler availability.
 - Do not give the compatibility alias a peer operation or production row.
+owner_boundary_notes:
+  - "Registration of cmd.brainstorm.research_lead: Plans/UI_Command_Catalog.md#UCC-171. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```
@@ -20126,6 +20209,8 @@ preserved_exact_tokens:
 negative_constraints:
   - Do not dispatch a command for automatic round progression.
   - Do not expose Ask Everyone or a second switch command.
+owner_boundary_notes:
+  - "Registration of cmd.chat_room.next_round: Plans/UI_Command_Catalog.md#UCC-156. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
 ```
@@ -20259,6 +20344,10 @@ negative_constraints:
 - Do not add a chat-private route, close handler, terminal command or Settings writer.
 compatibility_only_notes: []
 stale_retired_dispositions: []
+owner_boundary_notes:
+  - "Registration of cmd.agents.open_thread: Plans/UI_Command_Catalog.md#UCC-129. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.editor.close_tab: Plans/UI_Command_Catalog.md#UCC-135. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.panel.switch: Plans/UI_Command_Catalog.md#UCC-138. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```
@@ -20580,6 +20669,9 @@ negative_constraints:
 - Do not add a second reclaim command or a local action for load-older.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.storage.open_value: Plans/UI_Command_Catalog.md#UCC-123. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.storage.compaction.request: Plans/UI_Command_Catalog.md#UCC-124. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```
@@ -22439,3 +22531,87 @@ Added 2026-11-25: `cmd.github.actions.open_current_branch` opens the GitHub Acti
 W-096 owns stop tracking for desktop, remote Clients and authorized headless callers. POA-052 owns the export. Each command has a typed owner outcome in CV-333, one production wiring row and an exact initiating return context. The Source Control preflight owns confirmation and projects current availability, including path-specific refusal when the three reviewed versions differ. The artifact owner projects approved-revision and destination availability and reports the export outcome. Both remain `handler_unavailable` until native dispatcher and owner proof exists. No new EventRecord is registered.
 
 ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Project_Output_Artifacts.md#POA-052, ContractName:Plans/Contracts_V0.md#CV-333
+
+## Screen buttons addendum (2026-12-22)
+
+### UCC-252 - Commands For Screen Buttons Without One
+
+```yaml
+plan_unit_id: UCC-252
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/UI_Command_Catalog.md
+canonical_text: >-
+  The first table below this unit registers eight commands. Each has one owner unit, which says what the
+  person sees, and one handler.
+  The second table names three local actions. They change only this window or the clipboard and have no
+  command, no handler and no event.
+  Each of the eight answers with a UICommandResponse (Plans/ui_command_response.schema.json). An answer that
+  nothing changed names its reason, and a repeat with the same idempotency_key gives the first answer again
+  and changes nothing.
+  Each command is handler_unavailable until its handler exists. No command here writes a new kind of event
+  record.
+  Every other button of the list of 2026-12-22 uses a command that was there before. WM-126 names them.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [SS-060, MI-065, PS-169, F3-740, CRAU-139, CRAU-140, RAP-150, ACD-664, PWIZ-155, F3-739]
+unblocks: []
+acceptance_criteria:
+  - "The first table holds exactly eight commands, and each has one row in Plans/Wiring_Matrix.production.json. Wrong: a command that only the page of its button names."
+  - "cmd.chat.duplicate is sent twice with one idempotency_key: one copy exists and both answers name it. Wrong: two copies."
+  - "ui.clipboard.copy_value has no wiring row. Wrong: a handler for the clipboard."
+  - "Without a handler, Pull says that it is not available. Wrong: the button says that it has started."
+  - "Two different buttons, Pin and Unpin, send one command with pinned true or false. Wrong: a second command for Unpin."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: button_without_a_registered_command
+reasoning_tier: standard
+context_scope: screen_button_commands
+implementation_surfaces:
+  - Plans/UI_Command_Catalog.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Screens lane 2026-12-22, list of buttons without a command, row 6, 8, 9, 13, 14, 18, 19, 21, 22, 24, 25"
+preserved_exact_tokens:
+  - "UCC-252"
+  - "cmd.skill.add"
+  - "cmd.mcp.server.save"
+  - "cmd.permissions.profile.change"
+  - "cmd.search.cancel_index_build"
+  - "cmd.docker.image.pull"
+  - "cmd.docker.registry.browse"
+  - "cmd.artifacts.pin"
+  - "cmd.chat.duplicate"
+  - "ui.planning_wizard.open"
+  - "ui.clipboard.copy_value"
+  - "ui.mcp.look_for_servers"
+negative_constraints:
+  - "Do not add a second command for a button that one of these serves."
+owner_hints:
+  - Plans/UI_Command_Catalog.md
+```
+
+| Command ID | Label | Description | Payload | Preconditions | disabled_reasons | command_kind | Owner | Sole future handler |
+|---|---|---|---|---|---|---|---|---|
+| `cmd.skill.add` | Add Skill | Adds reviewed skills from the form, a folder, a file or the catalog | `{ source_kind, source_ref, home, project_id?, review_ref?, selected_skill_names[]?, enabled?, collision_answer?, idempotency_key }`; source_kind = written, folder, skill_file, archive or catalog_entry; home = everywhere or project; collision_answer = replace or keep_both | skill store writable | `permission_required`, `storage_read_only`, `unreachable` (catalog only) | `domain_action` | `Plans/Skills_System.md#SS-060` | `handlers::skills::add` |
+| `cmd.mcp.server.save` | Save MCP Server | Adds or changes one MCP server definition without connecting it | `{ server_id?, expected_revision?, project_id?, label, description?, transport_kind, endpoint_or_command, scope, secret_ref?, enabled, import_source_ref?, idempotency_key }`; transport_kind = stdio, sse or http; endpoint_or_command is a program with arguments for stdio and an address for sse and http; expected_revision is required with server_id | MCP registry writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/MCP_Integration.md#MI-065` | `handlers::mcp::save_server` |
+| `cmd.permissions.profile.change` | Change Permission Profile | Saves, deletes or puts into use one permission profile of the person's own | `{ operation, profile_id?, expected_revision?, name?, description?, tools?, rules[]?, scope_key?, idempotency_key }`; operation = save, delete or use; name, tools and rules for save; scope_key for use; expected_revision is required with profile_id | permission profiles writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Permissions_System.md#PS-169` | `handlers::permissions::profile_change` |
+| `cmd.search.cancel_index_build` | Cancel Index Build | Stops the running search index build and removes its half-made part | `{ project_id, build_id }`; build_id is the build the strip shows | an index build runs | `stale_projection`, `unreachable` | `domain_action` | `Plans/FinalGUISpec.md#F3-740` | `handlers::search::cancel_index_build` |
+| `cmd.docker.image.pull` | Pull Image | Fetches the newest version of an image from its registry | `{ capability_snapshot_ref, registry_id, account_ref?, repository_name, tag?, image_digest?, platform?, idempotency_key }`; exactly one of tag and image_digest | Docker reachable, registry connected | `permission_required`, `unreachable`, `not_configured` | `domain_action` | `Plans/Containers_Registry_and_Unraid.md#CRAU-139` | `handlers::docker::image_pull` |
+| `cmd.docker.registry.browse` | Browse Registry | Reads the images and versions of a registry, page by page | `{ capability_snapshot_ref, registry_id, account_ref?, repository_name?, page_cursor? }`; without repository_name the images are listed, with it the versions of that image | registry connected | `permission_required`, `unreachable`, `not_configured` | `navigation_wrapper` | `Plans/Containers_Registry_and_Unraid.md#CRAU-140` | `handlers::docker::registry_browse` |
+| `cmd.artifacts.pin` | Pin Artifact | Keeps an artifact past its retention, or lets it go again | `{ artifact_id, project_id?, pinned, expected_hold_sha256?, idempotency_key }`; pinned = true or false; expected_hold_sha256 is required to unpin | artifact has an expiry and storage is writable | `storage_read_only`, `stale_projection`, `permission_required` | `domain_action` | `Plans/Runtime_Artifacts_Panel.md#RAP-150` | `handlers::artifacts::pin` |
+| `cmd.chat.duplicate` | Duplicate Thread | Makes a paused second thread with the same finished messages | `{ thread_id, expected_thread_revision, idempotency_key }`; the answer names the new thread_id and how many messages it holds | thread has a finished message and storage is writable | `storage_read_only`, `stale_projection`, `blocked_state_required` | `domain_action` | `Plans/assistant-chat-design.md#ACD-664` | `handlers::chat::duplicate` |
+
+| Local action | What it does | Payload | Owner |
+|---|---|---|---|
+| `ui.planning_wizard.open` | Shows the Planning Wizard page | `{ return_context_ref }` | `Plans/Planning_Wizard.md#PWIZ-155` |
+| `ui.clipboard.copy_value` | Copies one id or address | `{ value_kind, value }` | `Plans/FinalGUISpec.md#F3-739` |
+| `ui.mcp.look_for_servers` | Reads the server lists of other programs on this computer | `{ return_context_ref }` | `Plans/MCP_Integration.md#MI-065` |
+
+ContractRef: ContractName:Plans/Skills_System.md#SS-060, ContractName:Plans/MCP_Integration.md#MI-065, ContractName:Plans/Permissions_System.md#PS-169, ContractName:Plans/FinalGUISpec.md#F3-740, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-139, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-140, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/assistant-chat-design.md#ACD-664, ContractName:Plans/Wiring_Matrix.md#WM-126

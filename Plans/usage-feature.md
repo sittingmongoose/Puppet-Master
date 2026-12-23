@@ -3956,6 +3956,8 @@ depends_on:
 - PDS-004
 - PDS-005
 - PNC-001
+- UF-058
+- UF-094
 unblocks: []
 acceptance_criteria:
 - UF-056 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
@@ -4057,7 +4059,6 @@ depends_on:
 - PDS-004
 - PDS-005
 - PNC-001
-- UF-056
 unblocks: []
 acceptance_criteria:
 - UF-058 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
@@ -5018,79 +5019,7 @@ canonical_text: 'UF-001 is retired to migration-lineage-only compatibility dispo
 gui_related: false
 gui_classification_reason: 'The retired bridge is generated migration lineage rather than implementation-facing GUI behavior, even though the retired source lineage preserved earlier GUI-related product tokens.'
 split_recommended: false
-depends_on:
-- UF-002
-- UF-003
-- UF-004
-- UF-005
-- UF-006
-- UF-007
-- UF-008
-- UF-009
-- UF-010
-- UF-011
-- UF-012
-- UF-013
-- UF-014
-- UF-015
-- UF-016
-- UF-017
-- UF-018
-- UF-019
-- UF-020
-- UF-021
-- UF-022
-- UF-023
-- UF-024
-- UF-025
-- UF-026
-- UF-027
-- UF-028
-- UF-029
-- UF-030
-- UF-031
-- UF-032
-- UF-033
-- UF-034
-- UF-035
-- UF-036
-- UF-037
-- UF-038
-- UF-039
-- UF-040
-- UF-041
-- UF-042
-- UF-043
-- UF-044
-- UF-045
-- UF-046
-- UF-047
-- UF-048
-- UF-049
-- UF-050
-- UF-051
-- UF-052
-- UF-053
-- UF-054
-- UF-055
-- UF-056
-- UF-057
-- UF-058
-- UF-059
-- UF-060
-- UF-061
-- UF-062
-- UF-063
-- UF-064
-- UF-065
-- UF-066
-- UF-067
-- UF-068
-- UF-069
-- UF-070
-- UF-071
-- UF-072
-- UF-073
+depends_on: []
 unblocks: []
 acceptance_criteria:
 - usage-feature-S0001 through S0103 remain mapped to fine-grained Usage Feature PlanUnits or structural dispositions rather than UF-001.
@@ -5257,8 +5186,7 @@ gui_classification_reason: Usage and cost attribution are accounting/telemetry b
 depends_on:
 - MS-116
 - RAP-035
-unblocks:
-- CV-296
+unblocks: []
 acceptance_criteria:
 - Live PlanUnit exists in the adjudicated owner doc with reciprocal ledger source_lineage.
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
@@ -6456,7 +6384,7 @@ canonical_text: >-
   Usage links non-model operational attribution and ObservableWork timing to immutable UsageRecords without fabricating token usage. BSD records trigger, assignment, cursor/prefix, route, cost, latency, emitted/suppressed/silent outcome, failure/timeout/quota, and override scope; no-call suppression remains operational only and protected AuthBrowserSession is excluded.
 gui_related: true
 gui_classification_reason: Users inspect why work waited, what helper ran, whether advice was shown, and which costs remain unknown.
-depends_on: [UF-090, SIR-006, SIR-007, SIR-010]
+depends_on: [UF-090, SIR-006, SIR-007, SIR-010, SP-231]
 unblocks: []
 acceptance_criteria:
   - OperationalAttributionRecord uses the closed value definition in Plans/shared_runtime_contracts.schema.json and the Usage owner remains the sole authority for its timing and lineage meaning.
@@ -6464,6 +6392,7 @@ acceptance_criteria:
   - Provider-active, local, resource, approval, offline/outbox, reconnect/replay/snapshot, maintenance, and total times remain distinguishable.
   - BSD no-call, silent, suppressed, timeout, quota, fallback, and failure cases are attributable and do not block primary work.
   - Usage details expose no AuthBrowserSession or secret content.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces: [python3 scripts/pm-shared-runtime-contracts.py --self-test, python3 scripts/pm-shared-runtime-storage-materialize.py check, future operational-time and BSD attribution fixtures]
 risk_class: operational_and_bsd_attribution_drift
 reasoning_tier: high
@@ -6855,7 +6784,7 @@ canonical_text: >-
   or reset disposition.
 gui_related: true
 gui_classification_reason: This unit defines the visible default composition and safe restoration of every Usage room.
-depends_on: [UF-056, UF-058, UF-059, WS-017, WS-018]
+depends_on: [UF-058, UF-059, WS-017, WS-018]
 unblocks: [UF-095, UF-096]
 acceptance_criteria:
   - Every room has an intentional non-empty default board and the default catalog is room-specific rather than one stress/demo layout copied everywhere.
@@ -7755,3 +7684,70 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-270, ContractName:Plans/storage-plan.md#SP-341, ContractName:Plans/storage-plan.md#SP-339
+
+## Screen buttons addendum (2026-12-22)
+
+### UF-129 - Answer A Usage Guard Stop
+
+```yaml
+plan_unit_id: UF-129
+unit_type: integration_contract
+status: accepted
+owner_doc: Plans/usage-feature.md
+canonical_text: >-
+  When UsageAnomalyGuard has stopped a node, its alert on Usage, Alerts has the buttons Keep guard and Allow
+  once. They answer the same open question as the run's own card.
+  Allow once sends cmd.runtime.approve with run_id, node_id and blocked_sequence of that stop. The node goes
+  on once. A later jump stops it again.
+  Keep guard sends cmd.runtime.decline with the same three values. The run stays paused at that node, and its
+  next steps stand on the run itself.
+  The alert shows what jumped, how much it used against its usual amount, and which run and node it stopped.
+  After an answer both buttons are greyed out and the alert names the answer and its time. An answer given on
+  the run's card shows here too.
+  An alert that stopped nothing has neither button. A stop that has already ended says: This run is no longer
+  waiting.
+  Offline, or without permission to answer for the run, both buttons are greyed out with that reason. The node
+  stays stopped.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [UF-083, HITL-020, UCC-169]
+unblocks: []
+acceptance_criteria:
+  - "Allow once on node n-19: n-19 goes on, and the next jump of n-19 stops it again. Wrong: the guard is off for the rest of the run."
+  - "Keep guard: the run stays paused at n-19 and can still be opened and continued or ended there. Wrong: the run is ended."
+  - "The person answers on the run's card: the alert shows that answer. Wrong: the alert still asks, and a second answer is sent."
+  - "An old alert with an older blocked_sequence: the answer is refused as no longer waiting. Wrong: it lets the node's newer stop go on."
+  - "An alert for a high amount that stopped nothing shows no buttons. Wrong: Allow once is there and does nothing."
+  - "Offline: greyed out with the reason and the node is still stopped. Wrong: the node goes on when the time is up."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: guard_is_lifted_for_more_than_one_time
+reasoning_tier: standard
+context_scope: usage_guard_answer
+implementation_surfaces:
+  - Plans/usage-feature.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Screens lane 2026-12-22, list of buttons without a command, row 15"
+  - "Concepts/PMConcept7.html, usage.anomaly_keep, usage.anomaly_allow (concept page)"
+preserved_exact_tokens:
+  - "UF-129"
+  - "UsageAnomalyGuard"
+  - "cmd.runtime.approve"
+  - "cmd.runtime.decline"
+  - "blocked_sequence"
+  - "Keep guard"
+  - "Allow once"
+negative_constraints:
+  - "Do not add a usage command that lifts the guard."
+owner_hints:
+  - Plans/usage-feature.md
+```
+
+ContractRef: ContractName:Plans/usage-feature.md#UF-083, ContractName:Plans/human-in-the-loop.md#HITL-020, ContractName:Plans/UI_Command_Catalog.md#UCC-169

@@ -312,6 +312,24 @@
         "ts": {
           "type": "string",
           "format": "date-time"
+        },
+        "weak_integration_group": {
+          "enum": [
+            "wiring",
+            "workflow",
+            "state",
+            "gui",
+            "design"
+          ]
+        }
+      },
+      "dependentSchemas": {
+        "weak_integration_group": {
+          "properties": {
+            "category": {
+              "const": "weak_integration"
+            }
+          }
         }
       }
     },
@@ -716,6 +734,24 @@
         },
         "redaction_profile": {
           "const": "secret_refs_only"
+        },
+        "weak_integration_group": {
+          "enum": [
+            "wiring",
+            "workflow",
+            "state",
+            "gui",
+            "design"
+          ]
+        }
+      },
+      "dependentSchemas": {
+        "weak_integration_group": {
+          "properties": {
+            "concern_category": {
+              "const": "weak_integration"
+            }
+          }
         }
       }
     },

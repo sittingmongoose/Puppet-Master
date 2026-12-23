@@ -43553,6 +43553,141 @@
           "device": "not_about_the_screen"
         }
       }
+    },
+    {
+      "id": "branching.worktrees.run-lineage-detail",
+      "label": "How much detail a run's outputs show",
+      "desc": "Under What came from this run: every link of each attempt, or one line for each attempt.",
+      "type": "select",
+      "options": [
+        "full",
+        "summary"
+      ],
+      "option_labels": {
+        "full": "Every link",
+        "summary": "One line for each attempt"
+      },
+      "default": "full",
+      "scope": [
+        "project"
+      ],
+      "tier": "simple",
+      "search": [
+        "lineage",
+        "run detail",
+        "what came from this run",
+        "attempts"
+      ],
+      "related_features": [
+        "orchestrator",
+        "source_control"
+      ],
+      "layering": {
+        "home": "project",
+        "may_differ_by": [
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "everywhere": "about_this_project",
+          "computer": "about_this_project",
+          "device": "about_this_project"
+        }
+      }
+    },
+    {
+      "id": "branching.worktrees.run-lineage-kinds",
+      "label": "Kinds of run outputs shown",
+      "desc": "Which kinds of outputs show under What came from this run. Hidden ones are still counted.",
+      "type": "multiselect",
+      "options": [
+        "scm",
+        "actions",
+        "publish",
+        "runtime",
+        "kubernetes"
+      ],
+      "option_labels": {
+        "scm": "Workspace, branch, commits and PR",
+        "actions": "Actions runs",
+        "publish": "Builds and published images",
+        "runtime": "Running containers",
+        "kubernetes": "Kubernetes rollouts"
+      },
+      "default": [
+        "scm",
+        "actions",
+        "publish",
+        "runtime",
+        "kubernetes"
+      ],
+      "scope": [
+        "project"
+      ],
+      "tier": "simple",
+      "search": [
+        "lineage",
+        "artifacts",
+        "categories",
+        "hide",
+        "what came from this run"
+      ],
+      "related_features": [
+        "orchestrator",
+        "source_control"
+      ],
+      "layering": {
+        "home": "project",
+        "may_differ_by": [
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "everywhere": "about_this_project",
+          "computer": "about_this_project",
+          "device": "about_this_project"
+        }
+      }
+    },
+    {
+      "id": "branching.worktrees.run-lineage-keep-after-cleanup",
+      "label": "Keep links after a clean-up",
+      "desc": "Off removes links to things a clean-up deleted from this view. Receipts, events and proof always stay.",
+      "type": "toggle",
+      "default": true,
+      "scope": [
+        "project"
+      ],
+      "tier": "simple",
+      "search": [
+        "lineage",
+        "cleanup",
+        "removed",
+        "history",
+        "what came from this run"
+      ],
+      "related_features": [
+        "orchestrator",
+        "source_control"
+      ],
+      "layering": {
+        "home": "project",
+        "may_differ_by": [
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "everywhere": "about_this_project",
+          "computer": "about_this_project",
+          "device": "about_this_project"
+        }
+      }
     }
   ],
   "compatibility_reads": {

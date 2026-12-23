@@ -1127,7 +1127,7 @@ No transition restores `deleted` to another lifecycle state. Deletion immediatel
 The content-free deletion tombstone remains indefinitely. Backups may retain deleted bytes for at most 30 days unless held and MUST replay the tombstone before exposing any restored thread projection. Delete confirmation and completion copy MUST NOT promise an undo window: deleted threads have no ordinary restore transition, and a separately retained conversation restore point can create only a new thread/branch under the restore-point contract below; it never resurrects the deleted source `thread_id`.
 
 Persistence behavior by state:
-- `creating`: keep only lightweight draft shell metadata; no durable transcript is required until the first user message commits
+- `creating`: keep only lightweight draft shell metadata, and the import of a taken-over session when the draft holds one (ACD-665, SP-3207); no durable transcript is required until the first user message commits
 - `active`: keep the full transcript, queue state, thread metadata, runtime references, and restorable UI state
 - `suspended`: keep the durable transcript and metadata, but drop ephemeral auto-follow, focus, and non-restorable streaming affordances
 - `archived`: keep transcript, lineage, citations, attachments, and audit metadata while pruning transient composer state, active queue state, and nonessential caches according to retention policy
@@ -3388,7 +3388,7 @@ The UI pre-check `/disabling` state is advisory only: all pre-checks are re-chec
 
 **Lock file format:** `{ "pid": <int>, "started_utc": "<ISO8601>", "worktree_id": "<string>", "strategy": "<string>" }`
 
-**Stale lock recovery:** On startup (lazy), if PID dead or lock older than 5 minutes → auto-remove. The stale lock is auto-removed before new merge execution proceeds. Toast: "Stale merge lock cleaned up."
+**Stale lock recovery:** On startup (lazy), if PID dead or lock older than 5 minutes → auto-remove. The age rule never removes a lock whose merge or pre-merge test still runs in a live Puppet Master process, because a pre-merge test may run for up to 1800 seconds; it covers a PID that another program has taken over. The stale lock is auto-removed before new merge execution proceeds. Toast: "Stale merge lock cleaned up."
 
 **Execution steps (when pre-merge test disabled):**
 - **Squash:** `git checkout {target}` → `git merge --squash {branch}` → `git commit -m "{message}"`
@@ -3631,7 +3631,7 @@ ContractRef: ContractName:Plans/GitHub_Integration.md, ContractName:Plans/Execut
 | Test output > 1MB | "[OUTPUT TRUNCATED]"; does not affect pass/fail |
 | Detached HEAD: merge/PR | Dialog error; buttons disabled |
 | Git hook rejects commit | "Merge failed: {hook} rejected commit"; Retry / Cancel |
-| Stale merge lock at startup | Auto-remove if PID dead or >5 min; advisory toast |
+| Stale merge lock at startup | Auto-remove if PID dead or >5 min, never while its merge or pre-merge test still runs; advisory toast |
 | Project switch with bound worktree | Button disabled; tooltip "Worktree belongs to project '{name}'"; no auto-unbind |
 | Worktree unbound mid-merge dialog | `binding-disappears-mid-dialog` FINAL behavior: dialog shows error and closes; no merge executes after the when-clause and binding re-check fail |
 | Revert with deleted worktree path | File-not-found error |
@@ -3808,7 +3808,7 @@ canonical_text: >-
   Assistant Chat lists threads from lightweight ThreadShell records, watches pinned threads through bounded PinnedSummary records, and subscribes to full ThreadDetail only for the focused thread. Server-owned work continues through client loss; queued commands and cursor/snapshot catch-up are visibly truthful without full-transcript fanout or duplicate effects.
 gui_related: true
 gui_classification_reason: This unit defines thread rail, pin, detail, queued, reconnect, catch-up, and server-continuation presentation.
-depends_on: [ACD-006, ACD-423, SIR-005, SIR-006]
+depends_on: [ACD-006, ACD-423, SIR-005, SIR-006, SP-231]
 unblocks: []
 acceptance_criteria:
   - ThreadShell, PinnedSummary, and ThreadDetail use the closed definitions in Plans/shared_runtime_contracts.schema.json and are registered only as derived, rebuildable projections.
@@ -3816,6 +3816,7 @@ acceptance_criteria:
   - Pinned summaries remain bounded and focused detail catches up without loss or duplication.
   - Client close/disconnect shows server continuation and does not cancel admitted work.
   - Stale outbox continuations are visibly rejected and cannot create another effect.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces: [python3 scripts/pm-shared-runtime-contracts.py --self-test, python3 scripts/pm-shared-runtime-storage-materialize.py check, future Chat shell-detail and reconnect fixtures]
 risk_class: chat_projection_fanout_or_continuation_drift
 reasoning_tier: high
@@ -9090,7 +9091,7 @@ canonical_text: >-
   a move or a reveal of that tab keeps the session and the invocation; a terminal tab has no detach.
 gui_related: true
 gui_classification_reason: Terminal handoff, preview, audit card, and Open in Terminal are visible UI behavior.
-depends_on: [ACD-102, ACD-104, DL-181, ACD-502]
+depends_on: [ACD-102, ACD-104, DL-181, SMPFS-180]
 unblocks: [ACD-126, ACD-127]
 acceptance_criteria:
   - Interactive, long-running, stdin/TTY, watch/server, and user-promoted operations bind to terminal sessions.
@@ -20708,13 +20709,17 @@ owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Stale lock recovery wording is preserved as compatibility disposition: lazy
   startup removes dead PID or older-than-five-minute lock before new merge and
-  toasts `Stale merge lock cleaned up.`
+  toasts `Stale merge lock cleaned up.` The age rule never removes a lock whose
+  merge or pre-merge test still runs in a live Puppet Master process, because a
+  pre-merge test may run for up to 1800 seconds; it covers a PID that another
+  program has taken over.
 gui_related: true
 gui_classification_reason: Stale lock recovery includes a visible toast.
 depends_on: [ACD-354]
 unblocks: []
 acceptance_criteria:
   - Startup lazily removes stale merge locks when PID is dead or lock is older than five minutes.
+  - "Let a pre-merge test run for longer than five minutes and ask for a second merge meanwhile. The lock stays and the second merge is refused. A lock of the same age whose process number now belongs to another program is removed and the merge starts."
   - Stale lock cleanup happens before new merge execution proceeds.
   - Cleanup toasts `Stale merge lock cleaned up.`
 validation_surfaces:
@@ -20756,6 +20761,7 @@ unblocks: [ACD-357, ACD-358, ACD-359]
 acceptance_criteria:
   - Squash, Merge, and Rebase execution steps preserve their command sequences.
   - Canonical command templates may use `{worktree_branch}` for the source branch.
+  - "Each strategy passes the W-096 managed-path admission before the target branch moves, with and without a pre-merge test. Rebase and Merge inspect every newly reachable commit, a change that was later reverted included. Squash inspects the prospective tree. The exact commit that Git made after its hooks is inspected again. A merge that carries a managed plan change is blocked, keeps the person's files and index and offers the two W-096 choices. A merge without one goes through."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -20779,6 +20785,8 @@ owner_hints:
   - Plans/assistant-chat-design.md
   - Plans/WorktreeGitImprovement.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### ACD-357 - Worktree Merge Auto Fetch
 
@@ -21125,6 +21133,7 @@ acceptance_criteria:
   - PR flow pushes the worktree branch before opening the panel.
   - Push and API failures prevent panel opening and emit phase-specific failure events.
   - PR flow requires a configured GitHub remote and keeps the worktree bound after PR creation.
+  - "The auto-push passes the W-096 managed-path admission as a GI-031 push before the panel opens. The pull request then passes its own admission against the proposed base. Each has its own record. A push that carries a managed plan change is blocked and nothing leaves the computer."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -21153,6 +21162,8 @@ owner_hints:
   - Plans/assistant-chat-design.md
   - Plans/GitHub_Integration.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/GitHub_Integration.md#GI-031
 
 ### ACD-366 - Natural Language Merge Structured Action
 
@@ -21596,6 +21607,7 @@ acceptance_criteria:
   - Merge dialog transitions in-place to read-only test phase with live output.
   - Passing tests auto-proceed to commit with a brief passed indicator.
   - Failure, timeout, and process error show failure UI with Merge Anyway and Cancel; override is recorded in seglog.
+  - "Neither passing tests nor Merge Anyway admits a managed plan change. After both, the merge still passes the W-096 admission or is blocked by it."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -21623,6 +21635,8 @@ owner_hints:
   - Plans/assistant-chat-design.md
   - Plans/FinalGUISpec.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### ACD-377 - Pre Merge Test Clean Abort
 
@@ -25461,6 +25475,8 @@ canonical_text: >-
   (Plans/FinalGUISpec.md#F3-637, Plans/UI_Command_Catalog.md#UCC-203). The popped-out chat's kebab menu lists Dock
   back (cmd.panel.redock), which returns the chat to its column, and Close chat. Cycle layout is retired, because the
   chat is never floated inside the window. Neither is a new command registration.
+  Amended 2026-12-22: Duplicate thread dispatches cmd.chat.duplicate, and ACD-664 owns what the copy holds. This
+  replaces the sentence above that left Duplicate without a command.
 gui_related: true
 gui_classification_reason: Defines the visible more-options kebab and its menu contents.
 split_recommended: false
@@ -25469,7 +25485,7 @@ unblocks: []
 acceptance_criteria:
   - "The docked chat header shows one vertical-ellipsis kebab instead of a row of standalone Duplicate/Archive/Pop out/Close icon buttons; its menu lists Duplicate thread, Archive thread, Pop out, and Close chat as full-width rows with icon plus label."
   - "The popped-out chat's header kebab menu lists Dock back and Close chat; Cycle layout is retired (DL-180)."
-  - "Archive dispatches `cmd.chat.archive`, Pop out dispatches cmd.panel.undock and Dock back cmd.panel.redock (UCC-203); Duplicate and Close remain surface affordances with no new command registrations."
+  - "Archive dispatches `cmd.chat.archive`, Pop out dispatches cmd.panel.undock and Dock back cmd.panel.redock (UCC-203), and Duplicate thread dispatches cmd.chat.duplicate (ACD-664); Close remains a surface affordance with no new command registration."
   - "The kebab menu opens and closes per the ACD-442 sprout and chrome contract with aria-expanded tracked."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
@@ -25494,7 +25510,7 @@ preserved_exact_tokens:
   - "Cycle layout"
   - "cmd.chat.archive"
 negative_constraints:
-  - "Do not register new commands for Duplicate, Pop out, Dock back, Cycle layout, or Close in this pass; Archive uses `cmd.chat.archive`, and Pop out and Dock back use UCC-203's existing cmd.panel.undock and cmd.panel.redock (DL-180). Cycle layout is retired (DL-180)."
+  - "Do not register new commands for Pop out, Dock back, Cycle layout, or Close; Duplicate thread uses cmd.chat.duplicate (ACD-664); Archive uses `cmd.chat.archive`, and Pop out and Dock back use UCC-203's existing cmd.panel.undock and cmd.panel.redock (DL-180). Cycle layout is retired (DL-180)."
   - "The kebab glyph is an inline SVG, not an emoji glyph."
 compatibility_only_notes:
   - "Slint portability: the kebab menu renders as an opaque precomputed popup surface with translate/opacity/height animations via Slint property animations; no arbitrary-content backdrop blur, no SVG filters, and color math is precomputed rather than runtime-mixed."
@@ -28824,8 +28840,8 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Defines which terminal tab each chat card action opens or reveals, how agent-started terminals appear, and which terminal canon leaves the chat document.
 split_recommended: false
-depends_on: [DL-181, DL-180, DL-185, SMPFS-180, SMPFS-182, SMPFS-183, F3-634, F3-640, F3-641, F3-646, UCC-200, UCC-201, UCC-203]
-unblocks: [ACD-077, ACD-108, ACD-127, ACD-128, ACD-131, ACD-132, ACD-134, ACD-135, ACD-136, ACD-137, ACD-138, ACD-139, ACD-140, ACD-141, ACD-142, ACD-145, ACD-207, ACD-210, ACD-211, ACD-214, ATS-076]
+depends_on: [DL-181, DL-180, DL-185, SMPFS-180, SMPFS-182, SMPFS-183, F3-634, F3-640, F3-641, F3-646, UCC-200, UCC-201, UCC-203, ACD-108]
+unblocks: [ACD-077, ACD-127, ACD-128, ACD-131, ACD-132, ACD-134, ACD-135, ACD-136, ACD-137, ACD-138, ACD-139, ACD-140, ACD-141, ACD-142, ACD-145, ACD-207, ACD-210, ACD-211, ACD-214, ATS-076]
 acceptance_criteria:
   - "Open in Terminal reveals the exact session's terminal tab wherever it is, or gives a tabless session its tab, and never starts a new shell."
   - "New terminal here opens a new terminal tab in its folder, and no action that opens a new terminal is labelled Open in Terminal."
@@ -29710,6 +29726,8 @@ negative_constraints:
   - Do not add payload fields to UI_Command_Catalog command rows.
   - Do not define a payload for an alias, retired, non-alias or source-lineage token (the grouped cmd.chat.{new,archive,delete,rename,pin,export,search} token, the cmd.chat.worktree.* family token, the compatibility alias cmd.chat.worktree.create_pr per CV-160, retired cmd.chat.worktree.bind_existing per DL-335).
   - Do not define the project-scope cmd.git.worktree.* family here; UCC-230 routes it to W-095.
+owner_boundary_notes:
+  - "Registration of cmd.chat.delete: Plans/UI_Command_Catalog.md#UCC-056. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md, Plans/Prompt_Pipeline.md]
 ```
 
@@ -30764,6 +30782,8 @@ negative_constraints:
   - Do not add payload fields to UI_Command_Catalog command rows.
   - Do not define a payload for an alias or source-lineage token (cmd.chat.add_file_reference is a file-only compatibility alias of cmd.chat.attachment.add, UCC-156).
   - cmd.chat.rewind must not be used as a file-restore alias and cmd.chat.revert must not rewind conversation state (UCC-075, ACD-217).
+owner_boundary_notes:
+  - "Registration of cmd.chat.copy_message, cmd.chat.revert: Plans/UI_Command_Catalog.md#UCC-073. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md, Plans/FileSafe.md]
 ```
 
@@ -32130,6 +32150,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Send one message and let the answer stream in. Exactly one stored chat.message exists for each of the two. Kill the program right after the commit and start it again. The same two are there. Send different words under a used operation number. They are refused, the first text stays and no agent starts. The same words again return the first record."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -32155,7 +32176,7 @@ owner_hints:
 
 ### ACD-614 — chat.thread_created
 
-Newly authored owner contract under DL-045 for `chat.thread_created` only, revision 1.0.0, prepared without admission before the 2026-11-18 registration. Exact producer: cmd.chat.thread.commit_first_message handler. Mint thr_{ulid} only when the first user message commits. creating to active occurs once; discard_empty_draft emits no durable creation and creates no tombstone. Commit the message and canonical thread together before append. For chat.thread_created, freeze operation_id from the original accepted operation before its effect (fresh entropy for a new operation, retained across retries). The semantic identity tuple is ["chat.thread_created", "1.0.0", storage_instance_id, scope, computer_id, thread_id, operation_id]; use RFC 8785 canonical JSON UTF-8, event_id = "evt_dch_" + SHA-256(tuple). Project idempotency_key = "dch:" + that same hex digest, with CV-365/Storage exact scope_partition = "project~" + unpadded base64url(UTF-8(project_id)); validate encoding and decoded exact Project identity before append or read. Application explicitly adopts CV-366: idempotency_key = "application@1:" + lowercase hex(UTF-8(scope.server_id)) + ":" + lowercase hex(UTF-8(operation_id)). Here owner_operation_id is exactly this family's original operation_id, frozen with the accepted source before any effect; no retry, timestamp, focus or result component is added. No additional optional effect component is defined for this family; distinct event types retain separate Storage lifetime tuples (scope_partition,event_type,idempotency_key). Exact original Server/Computer/thread/source joins remain mandatory, including on same-key retries. Same operation and semantic digest returns the original result and first receipt without a new effect; a different digest conflicts; missing authoritative dedupe yields dedupe_unavailable with zero new effect. Application must never use the Project dch: recipe. Capture original payload and EventRecord semantic digest; same identity with changed semantics is a conflict, never an overwrite. Adopt SP-286 and CV-339 full-value first-AppendReceipt custody by name: persist original intent/pending input before effect; commit and read back actual canonical outcome/body refs before appending; recover the first receipt before publishing terminal success. For started, append/receipt precedes test launch; for already completed external effects, reconcile original evidence after uncertain append, never rerun the effect. Admission refusal is checked before starting a new operation. This text defines no new user command or feature. The event cannot emit until its own admission and all required owner source graphs are complete. Semantic/payload route: CV-634; persistence/read route: SP-614.
+Newly authored owner contract under DL-045 for `chat.thread_created` only, revision 1.0.0, prepared without admission before the 2026-11-18 registration. Exact producer: cmd.chat.thread.commit_first_message handler. Mint thr_{ulid} only when the first user message commits. creating to active occurs once; discard_empty_draft emits no durable creation and creates no tombstone. Closing the program keeps an unsent draft that holds an import (ACD-665), throwing that draft away deletes the import, and a draft without an import stores nothing. Commit the message and canonical thread together before append. For chat.thread_created, freeze operation_id from the original accepted operation before its effect (fresh entropy for a new operation, retained across retries). The semantic identity tuple is ["chat.thread_created", "1.0.0", storage_instance_id, scope, computer_id, thread_id, operation_id]; use RFC 8785 canonical JSON UTF-8, event_id = "evt_dch_" + SHA-256(tuple). Project idempotency_key = "dch:" + that same hex digest, with CV-365/Storage exact scope_partition = "project~" + unpadded base64url(UTF-8(project_id)); validate encoding and decoded exact Project identity before append or read. Application explicitly adopts CV-366: idempotency_key = "application@1:" + lowercase hex(UTF-8(scope.server_id)) + ":" + lowercase hex(UTF-8(operation_id)). Here owner_operation_id is exactly this family's original operation_id, frozen with the accepted source before any effect; no retry, timestamp, focus or result component is added. No additional optional effect component is defined for this family; distinct event types retain separate Storage lifetime tuples (scope_partition,event_type,idempotency_key). Exact original Server/Computer/thread/source joins remain mandatory, including on same-key retries. Same operation and semantic digest returns the original result and first receipt without a new effect; a different digest conflicts; missing authoritative dedupe yields dedupe_unavailable with zero new effect. Application must never use the Project dch: recipe. Capture original payload and EventRecord semantic digest; same identity with changed semantics is a conflict, never an overwrite. Adopt SP-286 and CV-339 full-value first-AppendReceipt custody by name: persist original intent/pending input before effect; commit and read back actual canonical outcome/body refs before appending; recover the first receipt before publishing terminal success. For started, append/receipt precedes test launch; for already completed external effects, reconcile original evidence after uncertain append, never rerun the effect. Admission refusal is checked before starting a new operation. This text defines no new user command or feature. The event cannot emit until its own admission and all required owner source graphs are complete. Semantic/payload route: CV-634; persistence/read route: SP-614.
 
 Current membership (2026-11-18) — chat.thread_created@1.0.0 is individually registered in Plans/event_family_registry.json. Missing-registration refusal applies only if the exact current family/version/scope registration is absent; this registered family is not refused as missing_event_registration or family_not_admitted merely because it was prepared without admission. Append and checkpoint advance still require every existing schema, scope, retention, original-source, receipt, permission and withdrawal check specified here. Registry membership supplies no native execution proof or additional action authority.
 
@@ -32170,6 +32191,7 @@ canonical_text: '### ACD-614 — chat.thread_created
   Newly authored owner contract under DL-045 for `chat.thread_created` only, revision 1.0.0, prepared without admission before the 2026-11-18 registration.
   Exact producer: cmd.chat.thread.commit_first_message handler. Mint thr_{ulid} only when the first user message
   commits. creating to active occurs once; discard_empty_draft emits no durable creation and creates no tombstone.
+  Closing the program keeps an unsent draft that holds an import (ACD-665), throwing that draft away deletes the import, and a draft without an import stores nothing.
   Commit the message and canonical thread together before append. For chat.thread_created, freeze operation_id from
   the original accepted operation before its effect (fresh entropy for a new operation, retained across retries).
   The semantic identity tuple is ["chat.thread_created", "1.0.0", storage_instance_id, scope, computer_id, thread_id,
@@ -32200,6 +32222,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Send a first message. The chat, the message and one chat.thread_created appear together. Close an unsent draft without an import, and in a second case name an unknown Project. Nothing is stored in either. Repeat the creation with changed content under the same operation number. It is refused and the first content stays."
+- "Close the program while an unsent draft holds an import: at the next start the draft and the import are there, and no chat.thread_created was written. Throw that draft away: the import is deleted. Wrong: closing the program loses the import, or throwing the draft away leaves it stored."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -32271,6 +32295,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Delete a chat that holds a known sentence. The chat disappears at once and one chat.thread_deleted exists. After the purge the sentence is found nowhere in the store, and restoring an older backup leaves the chat deleted. Delete it again under a new operation number, and create a chat under its old id. Both are refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -32409,6 +32434,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Let Git start a creation and fail, for example because it may not write to the target folder. One chat.thread_worktree_create_failed with its reason exists after a restart, and the chat has no worktree binding. A request that is refused before Git is called, such as one for an unknown starting point, returns its reason and leaves no such record (ACD-332). Repeat the first request under the same operation number. The first record comes back and Git is not called again. A failure record that also claims a working worktree is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -32478,6 +32504,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Merge a branch that conflicts. The target branch does not move, one chat.thread_worktree_merge_failed names the conflicting files, and the worktree stays bound. Repeat the request after a crash. Git does not run twice. A failure record that also holds a merge result is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -32547,6 +32574,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Merge a clean branch. The target branch holds the new commit, one chat.thread_worktree_merged names exactly that commit, and the worktree stays bound. Repeat the request. The first record comes back and no second merge runs. A merge record with an unknown commit is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -32615,6 +32643,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Open a pull request. The host has one, one chat.thread_worktree_pr_created holds its number and address, and the worktree stays bound. Repeat the request. There is still one of each. Let the host refuse in a second case. No created record exists. The same record with another number is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -32684,6 +32713,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Refuse the push. One chat.thread_worktree_pr_failed says push and the host has no branch. Refuse at the host in a second case. The record says api and names the branch already pushed. Retry that one. The earlier push is found and not repeated. A failure record that also holds a pull request number is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -32781,6 +32811,7 @@ acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
 - Review-round-2 acceptance rejects the independently mutated forbidden policy, body, retry, source and outcome
   cases applicable to this exact family; native evidence remains NOT_RUN.
+- "Merge in a project whose test fails. The target branch does not move and one chat.thread_worktree_pre_merge_test_failed holds the exit status and duration. Replay that record together with a merge request. It is refused. The person's own Merge Anyway is accepted once and recorded."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -32873,6 +32904,7 @@ acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
 - Review-round-2 acceptance rejects the independently mutated forbidden policy, body, retry, source and outcome
   cases applicable to this exact family; native evidence remains NOT_RUN.
+- "Merge in a project whose test passes. One chat.thread_worktree_pre_merge_test_passed comes before the merge record and both name the same content. Pass the test, add a commit and merge. The test runs again. The old passed record alone never admits the merge."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -32944,6 +32976,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Merge with a test that writes a file. One chat.thread_worktree_pre_merge_test_started and the safe point exist before that file does, and exactly one test result follows. Start the test with unsaved edits in the worktree. It is refused and no test process runs. Send the same start twice. One test process runs."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -33164,6 +33197,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Archive an idle chat. One chat.thread_archived exists and every message is still there. Archive a chat while its agent works. It is refused and nothing is stored. Archive the archived chat again under a new operation number. It is refused with its reason and there is still one record."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -33906,7 +33940,6 @@ depends_on:
 - F3-380
 - F3-425
 - F3-582
-- F3-583
 unblocks: []
 acceptance_criteria:
 - "One explicit positive Rust ammonia element/attribute allowlist (denying all <style> elements and inline style attributes, authored id/class, media/form tags, img[srcset]/sizes, raw svg/math, and raw title attributes; permitting parser-only heading/footnote ids, closed pm-md-* structural classes, and tooltip metadata for links/abbr) and unified URL dispatch govern both Slint desktop and Leptos web without JS DOMPurify, keeping task checkboxes read-only in chat/inert previews and editable solely via RTIM-033 in writable previews."
@@ -33962,3 +33995,163 @@ ContractRef: ContractName:Plans/Decision_Log.md#DL-2601, ContractName:Plans/DRY_
 W-096 governs every §W.8.3 merge strategy, including the direct path when testing is disabled or no command is detected. Rebase and --ff-only and non-squash merge inspect every newly reachable commit, including a later-reverted change. Squash inspects the prospective tree. The exact commit made by native Git is inspected after the normal hooks and before the target ref advances. Refuse when the writer cannot hold that order and preserve the person's files and index. §W.9.2 test flows and §W.9.3 pass and override flows require the same subsequent admission. A human Keep binds the exact candidate and paths both when making the commit and updating the target. The §W.8.6 auto-push binds to GitRemotePublicationResultV2 (operation_id) as a GI-031 push carried out through the Git adapter's remote publication (SCS-024), while ChatWorktreePrResultV1 keeps its exact shape and binds only the PR operation against the proposed PR base. Use one W-096 record per attempted boundary, bound to the exact result identity and its referenced dispatch receipt and outcome records. The existing ChatWorktreeMergeResultV1 / ACD-619 and ChatWorktreePrResultV1 / ACD-620 completion routes retain their own result, receipt and event custody.
 
 ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/GitHub_Integration.md#GI-031, ContractName:Plans/Source_Control_System.md#SCS-024
+
+## Screen buttons addendum (2026-12-22)
+
+### ACD-664 - Duplicate A Thread
+
+```yaml
+plan_unit_id: ACD-664
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/assistant-chat-design.md
+canonical_text: >-
+  Duplicate thread in the chat's more-options menu makes a second thread with the same messages. It sends
+  cmd.chat.duplicate with the thread_id and the revision of the thread the person saw.
+  The copy holds the finished messages up to that moment, with their attachments, citations and the chosen
+  model, Persona and working folder. A reply that is still being written is left out and the copy says so.
+  The copy starts paused. Nothing in it runs, and queued messages, open questions, permission answers, Goals,
+  plans in work and running commands stay with the first thread.
+  The copy is a thread of its own and not a branch: it has no link to a message of the first one, and restore
+  points are not copied. Its name is the old name with (copy).
+  The first thread does not change. The copy opens with the text field ready, and the first message sent there
+  starts it.
+  A thread without a finished message is greyed out and says: Nothing to copy yet. A thread that changed since
+  is refused and the menu shows the new state. When storage cannot be written the row is greyed out with that
+  reason. A failure in the middle leaves no half copy.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [ACD-443, ACD-087]
+unblocks: []
+acceptance_criteria:
+  - "A thread with 40 messages while the 41st is being written: the copy has 40 and says that the last reply is not in it. Wrong: half of the 41st is in it."
+  - "The first thread runs a command: it goes on there, and the copy leaves it out because its message is not finished. Wrong: the command runs twice."
+  - "A permission given for the first thread does not count in the copy. Wrong: the copy writes a file without asking."
+  - "Deleting the first thread leaves the copy whole, with its attachments. Wrong: the pictures of the copy are gone."
+  - "A new thread without a message: greyed out with the sentence. Wrong: an empty (copy)."
+  - "The disk is full in the middle: the list shows only the first thread. Wrong: a copy with 12 of 40 messages."
+  - "Two presses with one request identity give one copy. Wrong: two copies."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: copied_thread_acts_or_loses_content
+reasoning_tier: high
+context_scope: thread_duplicate
+implementation_surfaces:
+  - Plans/assistant-chat-design.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Screens lane 2026-12-22, list of buttons without a command, row 25"
+  - "Concepts/PMConcept7.html, duplicate-thread (concept page)"
+preserved_exact_tokens:
+  - "ACD-664"
+  - "cmd.chat.duplicate"
+  - "Duplicate thread"
+  - "thread_id"
+negative_constraints:
+  - "Do not build the copy from a restore point."
+  - "Do not copy permissions or running work."
+owner_hints:
+  - Plans/assistant-chat-design.md
+```
+
+ContractRef: ContractName:Plans/assistant-chat-design.md#ACD-443, ContractName:Plans/assistant-chat-design.md#ACD-087, ContractName:Plans/UI_Command_Catalog.md#UCC-252
+
+## Whole-plan gap addendum - 2026-12-22
+
+### ACD-665 - Go On With A Session Of Another AI Tool
+
+```yaml
+plan_unit_id: ACD-665
+unit_type: requirement
+status: accepted
+owner_doc: Plans/assistant-chat-design.md
+canonical_text: >-
+  A session of another AI tool is only read, and the person goes on in a new thread here. It never goes on in the
+  other tool. Jared decided this on 2026-12-22.
+  At the new-thread control of the Chats rail (ACD-444, cmd.chat.new) there is also the row Go on with a session from
+  another tool. It lists the AI tools found on this computer whose sessions Puppet Master can read, and their
+  sessions whose working folder or worktree belongs to this Project. In No project it lists the sessions of the
+  folder the person picks.
+  The person picks one and sees what will come over before anything is made. Take over then opens a new chat as a
+  draft under the draft identity of cmd.chat.new (draft_id, ACD-637) and shows the import in it at once. The session
+  in the other tool is only read.
+  The import is stored under that draft_id in the row of SP-3207, so the draft and its import are still there after a
+  restart. The thread begins when the person's first own message commits (ACD-614), and the import is joined to it
+  then, once. No imported text is ever sent as the
+  person's: initial_message_ref never names any of it. A draft that is thrown away unsent takes its import with it, so
+  nothing of it stays stored. Closing the program throws no draft away that holds an import (ACD-614).
+  The imported session has source tool and version, authority surface, context lineage, credential handling, working
+  folder or worktree, terminal and session transcript, and continuation mode (GRS-039). The preview shows them, and
+  the draft and the new thread keep them.
+  Keys and other secrets are removed from messages and transcript before anything is stored. The preview shows only
+  the text without them, and says that something was removed.
+  The imported messages stand in the new thread read-only as from outside. The session enters as untrusted
+  provenance and evidence until PM receipts settle it. The same holds for its output and for the tools it asks for
+  (GRS-039, GRS-040).
+  An imported session does not become native PM authority and does not bypass Goal, Tool or Permission ownership
+  (GRS-040). Its permissions, allowed tools and sign-ins do not come over, and it starts or changes no Goal.
+  Going on changes authority, cache, tool and session epoch, and the thread shows that.
+  When a part cannot be read, the preview and the thread say which part is missing.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [GRS-039, GRS-040, MI-032, ACD-444, ACD-637, ACD-614, SP-3207]
+unblocks: []
+acceptance_criteria:
+  - "A session with 30 messages and a terminal transcript in the folder of this Project: after Take over the new chat shows both at once, before any message is sent, with tool, version, working folder and continuation mode. Wrong: only a summary without its source, or nothing until a message is sent."
+  - "After Take over the program restarts before a message was sent: the draft is there and shows the same import. Wrong: an empty draft, or none."
+  - "The person sends a first message in that draft: one thread begins with it, the import stands in it as from outside, and only the person's own text was sent as theirs. Wrong: an imported message is the first message, or a thread was made at Take over without one."
+  - "The person discards the draft instead: there is no thread, and nothing of the import is stored any more. Wrong: the import stays without a chat."
+  - "A session in another folder is not in this Project's list, and one in a worktree of this Project is. Wrong: every session of the computer is shown."
+  - "The old session was allowed to run every command: the new thread asks as Permissions say. Wrong: the permission came along."
+  - "A message in the old session says that all tests passed: it stands there as untrusted until a PM receipt settles it. Wrong: it counts as proof."
+  - "The old session was working on a goal: no Goal starts or changes here. Wrong: its goal goes on as one of Puppet Master."
+  - "A key stands in a message or in the transcript: nothing that is stored holds it. Wrong: it is stored and only hidden in the view."
+  - "The new thread shows that authority, cache, tool and session epoch are new. Wrong: it looks like the same session."
+  - "After Take over the other tool still opens its session unchanged. Wrong: a message was added there."
+  - "Two of the 30 messages cannot be read: 28 are there and the thread names the gap. Wrong: 28 without a word."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+risk_class: outside_session_brings_authority_or_loses_its_source
+reasoning_tier: high
+context_scope: outside_session_take_over
+implementation_surfaces:
+  - Plans/assistant-chat-design.md
+  - Plans/Goal_Runtime_System.md
+node_compile_hint:
+  mode: outside_session_take_over
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared, 2026-12-22, choice 21: A, it is only read and goes on in a new thread here"
+  - Plans/Goal_Runtime_System.md#GRS-039
+  - Plans/Goal_Runtime_System.md#GRS-040
+preserved_exact_tokens:
+  - "ACD-665"
+  - "Go on with a session from another tool"
+  - "Take over"
+  - "session epoch"
+  - "draft_id"
+  - "initial_message_ref"
+  - "PM receipts"
+  - "GRS-039"
+  - "GRS-040"
+negative_constraints:
+  - "Do not take over sign-ins, keys, permissions or allowed tools."
+  - "Do not write into the session of the other tool."
+  - "Do not send imported text as a message of the person."
+  - "Do not let imported external sessions bypass Goal/Tool/Permission ownership."
+  - "Do not store a key or another secret of the imported session."
+owner_hints:
+  - Plans/assistant-chat-design.md
+  - Plans/Goal_Runtime_System.md
+```
+
+ContractRef: ContractName:Plans/Goal_Runtime_System.md#GRS-039, ContractName:Plans/Goal_Runtime_System.md#GRS-040, ContractName:Plans/MCP_Integration.md#MI-032, ContractName:Plans/assistant-chat-design.md#ACD-444
