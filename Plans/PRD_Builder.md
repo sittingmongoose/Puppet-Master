@@ -201,8 +201,12 @@ canonical_text: >-
   dependencies, and open questions without pretending to produce implementation-ready plans.
   Two subjects are asked by name unless the user's words already settle them. One is where the product will run, on
   the user's own computer, on a server they have or somewhere new, with its address, its backups and who looks after
-  it. The other is limits. For anything people can take, book, order, send or store, ask how many there can be and
-  what happens when there are no more. With No
+  it. The other is everything the product keeps. For each thing it keeps, find out who puts it in and changes it, how
+  much can be taken, in all and by one person, what happens when there is no more, how it goes away, what visitors see
+  and what only the owner sees. Every number comes from the user. "I never counted" is recorded as "no limit" and
+  never becomes a refusal. Ask only where two answers are likely, and write the rest down as assumptions that the user
+  reads before approving the PRD. A point written down that way is not open. One question holds one choice. A risky
+  choice (Plans/Planning_Wizard.md#PWIZ-012) is asked once, when everything it covers is known. With No
   project selected, preserve intent as a chat draft and offer the two explicit conversion/Project choices
   before PRD intake; declining leaves the chat intact and starts no PRD run.
 gui_related: true
@@ -215,6 +219,10 @@ acceptance_criteria:
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
 - "Questions are asked in digestible batches rather than as one giant questionnaire, and an answer already in the ledger is not asked again."
 - "A request for a site where people book a place in a class leads to a question about how many fit and what a full class says, and to a question about where the site will run. Neither is asked when the user's words already settle it, and both are asked in product terms."
+- "A studio takes bookings for its classes. Before the PRD is approved, the PRD says who enters a class and who may change it, how many places it has and how many one person can book, what a full class says, how a booking is cancelled, and that visitors see the free places while only the owner sees the names. Wrong: the names stand on the public page, and nobody was asked."
+- "The user says 'I never counted' when asked how many people may join the mailing list. The PRD says no limit in one line. Wrong: the site refuses the hundredth person, because the agent made up a number."
+- "That a cancelled booking frees its place has only one likely answer. It is not asked. It stands under the assumptions, and the user reads it before approving the PRD. Wrong: the user meets it for the first time in the finished site."
+- "One question asks whether visitors need an account, and another how long bookings are kept. Wrong: one question asks both, and a yes leaves open what it was for."
 - "With No project selected, the intent is kept as a chat draft and the two explicit conversion or Project choices are offered before PRD intake begins."
 - "Declining that choice leaves the chat intact and starts no PRD run."
 - "PRD Builder does not create WorkNodes, implementation sequences, file-edit plans, final architecture contracts or execution graphs."
@@ -240,6 +248,8 @@ source_lineage:
   - "projects-refresh-20261030/pass2/PLANS-EDIT-PLAN.md#lane-c"
   - "projects-refresh-20261030/pass2/NOPROJECT-PROPOSAL.md#approved-2026-11-03"
   - "Jared, 2026-11-03: Plan mode and scheduled tasks are also available in no project. It's only planning wizard/prd builder/orchestrator that isn't."
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card plan-rules (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--plan-rules.json), rule 1: before the yes it asks about everything the product keeps, and every number comes from the user.'
+  - '/mnt/Cursor/PM-Experiments/worknode-integration/handoff/websiterun2022/PART2.md, "Proposal for the plan, for Jared to approve"'
 source_atom_ids:
 - atom-0020
 - atom-0021
@@ -254,6 +264,7 @@ preserved_exact_tokens:
 - planning-intake PRD
 negative_constraints:
 - Do not re-ask answered questions or overwhelm the user with one giant questionnaire.
+- Do not make up a number the user was not asked for or did not know.
 - Do not create WorkNodes, implementation sequences, file-edit plans, final architecture contracts, or execution graphs in PRD Builder.
 owner_hints:
 - Plans/PRD_Builder.md
