@@ -51,6 +51,32 @@ tests['no two choices of one setting read the same'] = async (t) => {
 	await t.check(`${read.length} lists of choices, each choice its own words`, read.length > 0 && same.length === 0, same.join('\n'));
 };
 
+tests['the service lists offer ChatGPT / Codex and the OpenAI API key as two services'] = async (t) => {
+	const f = await settings(t, 'basic-dark', 1280);
+	const TRY_ORDER = 'ai.models.provider-priority', TRIED_FIRST = 'ai.models.default-provider';
+	const read = await f.evaluate(([order, first]) => {
+		const words = (id, option) => PM51.valueLabel(id, option);
+		return {
+			order: PM51.rowMeta(order).valueChoices.map((o) => [o, words(order, o)]),
+			first: PM51.rowMeta(first).choices.map((o) => [o, words(first, o)]),
+		};
+	}, [TRY_ORDER, TRIED_FIRST]);
+	for (const [list, offered] of Object.entries(read)) {
+		const said = Object.fromEntries(offered);
+		await t.check(`${list}: both services, each by its own name`, said.codex === 'ChatGPT / Codex' && said.openai === 'OpenAI API key', JSON.stringify(said));
+	}
+	const stored = inventory.find((row) => row.id === TRY_ORDER).default;
+	const offered = Object.fromEntries(read.order);
+	await t.check('the standard order is Claude, ChatGPT / Codex, Gemini API', stored.map((o) => offered[o]).join(', ') === 'Claude, ChatGPT / Codex, Gemini API', stored.join(', '));
+	await f.evaluate((id) => PM51.revealSetting(id), TRY_ORDER);
+	const row = f.locator(`[id="setting-${TRY_ORDER}"]`).first();
+	await row.waitFor({ state: 'visible', timeout: 15000 });
+	await t.settle();
+	const text = (await row.innerText()).replace(/\s+/g, ' ');
+	const places = ['Claude', 'ChatGPT / Codex', 'Gemini API'].map((name) => text.indexOf(name));
+	await t.check('the row shows that order', places.every((at, i) => at >= 0 && (i === 0 || at > places[i - 1])) && !text.includes('OpenAI API key'), text);
+};
+
 for (const look of ['basic-dark', 'friendly-light', 'nier-dark', 'glass-light']) for (const width of [1280, 860]) {
 	tests[`drawn rows ${look} ${width}`] = async (t) => {
 		const f = await settings(t, look, width);
