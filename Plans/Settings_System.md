@@ -179,7 +179,7 @@ canonical_text: >-
   The production Settings shell preserves the selected K3 Tome Tabs geometry: 250 px domain rail, 62 px top bar,
   workspace tabs, a continuous category document with a 168 px page index, a 350 px details inspector, and a 1040 px
   maximum ordinary document body. Responsive states are evaluated against the Settings host width, not a browser
-  viewport: at 1180 px the rail compacts to 215 px and dense grids reduce; at 960 px the rail becomes a 76 px icon rail
+  viewport: at 1180 px the rail compacts to 192 px and dense grids reduce; at 960 px the rail becomes a 76 px icon rail
   and details become an overlay no wider than min(370 px, 82 percent); at 720 px the 55 px top bar remains, the rail
   becomes an off-canvas sheet no wider than min(280 px, 84 percent), the page index becomes horizontal, and manager,
   form, and setting-row layouts collapse without clipping. The minimum supported host width is 320 px.
@@ -189,6 +189,7 @@ depends_on: [SSYS-001]
 unblocks: [SSYS-005, SSYS-006, SSYS-016, SSYS-017]
 acceptance_criteria:
   - Geometry snapshots prove the 250/62/168/350/1040 wide-state values.
+  - "With a Settings host 961 to 1180 px wide the left rail is 192 px wide and every page name fits. At 1181 px it is 250 px, and at 960 px the 76 px icon rail. Wrong: 215 px, which takes 23 px from the settings beside it."
   - Responsive tests use the allocated Settings host width and cover 1180, 960, 720, and 320 boundaries.
   - No label, value, action, tab, page index, manager row, or details content clips or becomes unreachable.
 validation_surfaces: [future Slint geometry snapshots, future host-width responsive tests]
@@ -198,9 +199,10 @@ context_scope: settings_shell_geometry
 implementation_surfaces: [Plans/Settings_System.md, future Slint Settings components]
 node_compile_hint: {mode: settings_shell_geometry_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 12 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: the left column of Settings is 192 px wide in a medium window.'
   - Concepts/settings-redesign-concepts/kimi-k3-polish/concept-12-kimi/kimi.css
   - Concepts/settings-redesign-concepts/kimi-k3-polish/concept-12-tome-tabs.html
-preserved_exact_tokens: [250px, 62px, 168px, 350px, 1040px, 1180px, 960px, 720px, 320px]
+preserved_exact_tokens: [192 px, 250px, 62px, 168px, 350px, 1040px, 1180px, 960px, 720px, 320px]
 negative_constraints: [Do not replace host-width decisions with browser viewport queries., Do not squeeze labels or controls until they clip., Do not change the selected geometry for aesthetic cleanup.]
 owner_hints: [Plans/Settings_System.md, Plans/FinalGUISpec.md]
 ```

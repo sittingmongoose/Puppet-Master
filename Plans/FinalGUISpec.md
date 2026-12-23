@@ -2166,7 +2166,7 @@ Puppet Master ships exactly the ten built-in variants below; it has no user-crea
 **Theme selector UI:**
 - The title-bar trigger is a morphing icon button: sun = manual Light mode, moon = manual Dark mode, continuous sun-to-moon morph = Auto mode (follows OS appearance)
 - The menu shows a Light/Dark/Auto segmented control above five theme-family rows (Basic, Friendly, Glass, Retro, NieR)
-- Each family row shows: family name and color swatch preview (4 circles: background, surface, accent-blue, accent-lime) and lists no Light or Dark variant beside the family; the single Light/Dark/Auto control above the rows chooses the variant for every family (DL-301), and there is no built-in/custom badge and no custom entry (DL-2607)
+- Each family row shows: family name and color swatch preview (2 circles: the look's background when it is dark, and its background when it is light) and lists no Light or Dark variant beside the family; the single Light/Dark/Auto control above the rows chooses the variant for every family (DL-301), and there is no built-in/custom badge and no custom entry (DL-2607)
 - In Auto mode the selected family resolves to its dark or light variant by following the operating system appearance (`prefers-color-scheme`) and updates live when the OS setting changes
 - The fifth family row is NieR (Q22); Adjust NieR opens the existing editor. Family selection uses the same Settings pair, with no checkbox, saved-underlying-family note or independent override. Entering NieR uses its one Reboot moment only when the Reboot moment part is installed; otherwise it uses the standard look cover. Leaving NieR and switching Light/Dark within NieR use the standard look cover. Reduced Motion keeps the existing calm/instant settle policy. Explicit Play reboot moment remains a local rehearsal that changes no setting.
 - "Manage themes" link at bottom opens Settings > General > Themes section
@@ -10039,7 +10039,8 @@ owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   The title-bar theme selector is a morphing sun/moon trigger (sun for manual Light, moon for manual Dark and
   continuous morph for Auto), opening a Light/Dark/Auto segmented control above five family rows in order Basic,
-  Friendly, Glass, Retro and NieR. Each row shows its family name and swatch preview and lists no Light or Dark
+  Friendly, Glass, Retro and NieR. Each row shows its family name and swatch preview, two dots with the background of
+  that look when it is dark and when it is light, and lists no Light or Dark
   variant; the single Light/Dark/Auto control chooses the variant for every family (DL-301). NieR is an ordinary
   family row, and Adjust NieR opens ui.settings.nier_editor.open. The old NieR Mode menuitemcheckbox is
   removed. The segmented control uses cmd.settings.transaction.preview then cmd.settings.transaction.apply for
@@ -10064,6 +10065,7 @@ depends_on: []
 unblocks: []
 acceptance_criteria:
   - "Five ordered family rows include NieR; the NieR Mode checkbox is retired."
+  - "Each family row has two dots, in Basic #121212 and #EAECEF, and they stay the same whether the app is light or dark now. Wrong: four dots with panel, blue and green, or dots that change with the mode."
   - "All ten variants are reachable with pointer and keyboard; Auto follows OS appearance."
   - "A family pick previews/applies the atomic pair; Adjust uses the existing local editor action."
   - "Entering NieR uses its one Reboot moment only when the Reboot moment part is installed; otherwise it uses the standard look cover. Leaving NieR and switching Light/Dark within NieR use the standard look cover. Reduced Motion keeps the existing calm/instant settle policy. Explicit Play reboot moment remains a local rehearsal that changes no setting."
@@ -10080,6 +10082,7 @@ node_compile_hint:
   mode: theme_selector_management_surface
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 11 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: two dots stand beside each look, its dark and its light background.'
 - "Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:FinalGUISpec-S0064"
 preserved_exact_tokens:
 - ">4 themes"
@@ -30865,6 +30868,7 @@ split_recommended: false
 depends_on: [F3-425, F3-074, F3-078]
 unblocks: []
 acceptance_criteria:
+  - "A finished step of the node graph is #3DD68C in Basic Dark and #0B6B38 in Basic Light, where its words reach 4.5:1 on the background #EAECEF. Wrong: #4CAF50 in both, which reaches 2.35:1 on light."
   - "Every one of the ten built-in variants has a complete token table in the owner doc covering surfaces, text, borders, accents with the primary accent and RGB triple, graph-state colors, elevation, geometry, motion, diff tints, and typography."
   - "The addendum token table values are treated as canonical spec data, and per-variant values marked runtime-derived in the concept are precomputed constants in the product."
   - "No token value is derived at runtime through color-mix() or alpha-scaling calc() expressions."
@@ -30881,6 +30885,7 @@ node_compile_hint:
   mode: per_family_theme_token_contract
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 13 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a finished step has one green for dark and one for light in the Basic look.'
 - "DL-260 source lineage only (no product API or implementation obligation): --pm6-rb-shadow-hard was the concept CSS alias for the Retro hard offset shadow in the Theme Token Tables. The per-variant shadow values remain spec data, with no CSS-property-name obligation."
 - "Plans/FinalGUISpec.md:978"
 - "Plans/FinalGUISpec.md:7491"
@@ -31484,7 +31489,7 @@ Source since 2026-10-08 (DL-151): PMConcept7's retro-light, `Concepts/PMConcept7
 | Accents | `--accent-primary-rgb` | `0,86,179` |
 | Graph | `--graph-pending` | `#ADB5BD` |
 | Graph | `--graph-running` | `#FF9800` |
-| Graph | `--graph-passed` | `#4CAF50` |
+| Graph | `--graph-passed` | `#0B6B38` |
 | Graph | `--graph-failed` | `#F44336` |
 | Graph | `--graph-planning` | `#2196F3` |
 | Graph | `--graph-gating` | `#9C27B0` |
@@ -31534,7 +31539,7 @@ Source since 2026-10-08 (DL-151): PMConcept7's retro-light, `Concepts/PMConcept7
 | Accents | `--accent-primary-rgb` | `100,181,246` |
 | Graph | `--graph-pending` | `#6C757D` |
 | Graph | `--graph-running` | `#FF9800` |
-| Graph | `--graph-passed` | `#4CAF50` |
+| Graph | `--graph-passed` | `#3DD68C` |
 | Graph | `--graph-failed` | `#F44336` |
 | Graph | `--graph-planning` | `#2196F3` |
 | Graph | `--graph-gating` | `#9C27B0` |
