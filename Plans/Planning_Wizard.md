@@ -446,7 +446,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: 'At topic closure, a separate Overseer conversion agent transforms accepted topic ledger records into a versioned Topic Plan Draft or PlanUnit candidates with exact source lineage, assumptions, open non-blocking items, and cross-topic impacts. Per-topic conversion provides readable, audited planning outputs for subsequent agents and user progress, while a later global integration pass remains mandatory. A new Auditor agent checks ledger-to-plan fidelity, unsupported claims, exact tokens, negative constraints, acceptance, dependencies, images, and open items; a separate repair agent fixes findings and a new Auditor rechecks until pass or a typed blocker. A topic becomes Ready after successful conversion and audit; users may review or reopen any topic, but ordinary flow does not require a user confirmation after every topic. Security, data destruction, billing, migration, legal/compliance, irreversible external effects,
-  or similarly high-risk decisions need the user to confirm each one by itself, as PWIZ-012 says.'
+  or similarly high-risk decisions may require explicit user confirmation under HITL policy.'
 gui_related: true
 gui_classification_reason: Includes user-visible GUI/workspace/command/projection behavior.
 depends_on: []
@@ -1016,7 +1016,7 @@ status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: 'Before Approve And Build, active first-party Plans and the ApprovedPlanPack contain zero unresolved stubs, TODOs, TBDs, FIXMEs used as deferred work, placeholders, empty required sections, fake acceptance criteria, mock production behavior, or deferred implementation details. A context-aware incomplete-content validator runs at Planning Wizard approval, Plan Compile certification, and WorkNode completion (Goal completion carries no check, DL-478) across active Plans, compile artifacts, first-party code, tests, generated outputs, and delivery artifacts. Historical quotations, compatibility notes, vendor or third-party sources, generated lockfiles, and rules that mention TODO or stub terminology are not false positives, while empty functions, panic or unimplemented paths, placeholder returns, fake tests, and implement-later prose are blockers. The only permitted incomplete item is a user_approved_incomplete_item naming the exact artifact and span, reason,
   risk, approver, downstream disposition, expiration or reopen condition, and evidence; broad permission to leave TODOs is invalid. A requirement whose acceptance criteria the user deferred to WorkNode creation is such an item only as PWIZ-112 states, and a WorkNodeRequest drafted from it stays blocked until its criteria are written and checked (Plans/Plan_To_Node_Compilation.md#PNC-039). Planning is compile-ready only when all required topics are Ready or explicitly excluded, ledgers are synchronized, topic plans compiled and audited, invalidations resolved, final integration and final audit completed, testing requirements captured, project context current, source lineage complete, zero-incomplete gate passed, and immutable ApprovedPlanPack can be created. Implementation readiness requires behavior, actors and identity, data and state transitions, edge and failure cases, permissions, currentness and idempotency, UI commands and states where applicable, adapters and side effects, validation surfaces, acceptance evidence, dependencies, and handoff contracts. Every material plan and compile claim must trace to an Approved PRD Pack, user planning answer, accepted Planning Amendment, repository fact, reference artifact,
-  explicit system policy, or recorded assumption; unsupported invented claims are audit defects. Classify gaps as auto_resolvable, safe_default_with_assumption, defer_to_plan_compile, defer_to_worknode_system, requires_user_policy_decision, requires_user_risk_acceptance, requires_external_credential, or true infrastructure/runtime blocker. Only product policy with no safe inference, material risk acceptance, destructive or irreversible operations, credentials or permissions, legal/compliance authority, or irreconcilable user preference conflicts may block for user decision. A choice that touches personal data, security, money or deletion, or that cannot be undone, is put to the user as a question of its own and needs a yes to that question. A yes to the PRD, to the plan or to another question never counts for it. A card that puts such a choice is a hard card (PWIZ-133), whoever makes it, also when its options differ only in what they cost or in whose data they use. So it is always asked, and it has its answer before Approve And Build. The plan lists each such choice with the words of its answer, and the Auditor of PWIZ-006 looks for one that was not named.'
+  explicit system policy, or recorded assumption; unsupported invented claims are audit defects. Classify gaps as auto_resolvable, safe_default_with_assumption, defer_to_plan_compile, defer_to_worknode_system, requires_user_policy_decision, requires_user_risk_acceptance, requires_external_credential, or true infrastructure/runtime blocker. Only product policy with no safe inference, material risk acceptance, destructive or irreversible operations, credentials or permissions, legal/compliance authority, or irreconcilable user preference conflicts may block for user decision.'
 gui_related: false
 gui_classification_reason: Backend, planning, contract, governance, or workflow behavior rather than visual presentation.
 depends_on: []
@@ -1029,8 +1029,6 @@ acceptance_criteria:
 - "The only permitted incomplete item is a user_approved_incomplete_item naming the exact artifact and span, the reason, the risk, the approver, the downstream disposition, the expiration or reopen condition and the evidence."
 - "A broad permission to leave incomplete items in place is not valid."
 - "Only product policy with no safe inference, material risk acceptance, a destructive or irreversible operation, credentials or permissions, legal or compliance authority, or an irreconcilable user preference conflict may block for a user decision."
-- "A choice that touches personal data, security, money or deletion, or that cannot be undone, has its own question and its own yes before Approve And Build. A yes to the whole plan does not stand in for it. A program sees a listed choice without its answer; only the Auditor can find a choice nobody named."
-- "A card about money or about personal data is never left unasked and never still pending at Approve And Build, also when no option is less safe than another."
 - "A user-approved deferral of placeholder-only acceptance criteria is valid only for a named non-risky requirement under PWIZ-112. A WorkNodeRequest drafted from that unit stays blocked until its real criteria are written and checked."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
@@ -1053,7 +1051,6 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
-- "Waits for Jared's word, 2026-12-22, together with the question whether risky choices are always asked by name: that a card about money or personal data is hard goes further than the cards he approved with CARDS-1."
 - pldg-20260618-001-prd-planning-wizard:atom-0136
 - pldg-20260618-001-prd-planning-wizard:atom-0137
 - pldg-20260618-001-prd-planning-wizard:atom-0138
@@ -3623,14 +3620,6 @@ canonical_text: >-
   sends the plan round again. Acceptance never requires a review that returns no findings, never
   proceeds on a review whose blocking findings were not repaired and re-reviewed, and never omits a
   remaining finding from the plan.
-
-  A small plan goes this way once. One planning agent writes all its topics in one conversation and
-  converts them itself. The deterministic checks run over the whole plan, one Auditor that wrote none
-  of it reads it, one repair round answers its blocking findings, and one re-review covers the affected
-  rows. That pass is the topic audit of PWIZ-006, the integration of PWIZ-007 and the final audit of
-  PWIZ-011 in one. The user gets the same questions and gives the same approvals. A plan is small while
-  it has at most ten PlanUnits and no contract whose PWIZ-111 referee has to be written as code; a program
-  counts both. A plan that grows past that goes on along the ordinary path with everything written so far.
 gui_related: false
 gui_classification_reason: Seal acceptance and review bounding are planning governance timing, not visual presentation.
 split_recommended: false
@@ -3643,7 +3632,6 @@ acceptance_criteria:
   - The affected-rows re-review covers the rows the repair changed and the rows it was supposed to change, and raises no new subject.
   - Every finding remaining after the affected-rows re-review appears on the plan as an open question carrying its severity and its citations.
   - A recorded open question does not block acceptance, and a later review may raise it to blocking, which returns the plan to the loop.
-  - A plan with ten PlanUnits and no referee written as code is written by one planning agent, read once by an Auditor that wrote none of it, repaired once and re-reviewed once. The eleventh PlanUnit, or a contract whose referee has to be code, puts it on the ordinary path and keeps what was written.
   - No acceptance waits for a review that returns no findings, and no acceptance proceeds on a review whose blocking findings were not repaired and re-reviewed.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks are created by this PlanUnit.
 validation_surfaces:
@@ -6639,10 +6627,7 @@ canonical_text: >-
   or memory, the better-way reader also looks for speed and memory gains there and gives each one as numbers measured
   before and after on the same workload and the same computer. A speed or memory number that an acceptance item states
   is held by that item's own check, not by this read. When a fix from round one waits for confirmation, the confirmer
-  sits in the same panel. The plan declares that seat before the build, so the confirmer may answer for a fixed unit as
-  soon as that unit's accepted checks pass, and the units that wait for it are built on a confirmed fix. It answers once
-  for each fix, on that unit as it then stands, and its answers count in round two. Neither the wide read nor the
-  better-way read ever runs again.
+  sits in the same panel. Neither the wide read nor the better-way read ever runs again.
 
   The confirmer is given only the findings whose fixes are due and the fixes made for them. For each finding it
   answers fixed or not fixed with PWIZ-126 evidence, or marks it not shown, and it raises nothing else; anything else
@@ -6718,7 +6703,6 @@ acceptance_criteria:
   - "A fix, a successor plan version, a rebuilt approach, a new name or a new build of the same feature keeps the feature's round count. No stand-in, fresh session or shortage of models adds a round."
   - "An accepted suggestion from the better-way reader becomes work of its own. A big suggestion reaches the user as a choice before the fixes and the final review. For an item that claims speed or memory, the reader looks for gains and gives before and after numbers for each gain on the same workload and computer. The item's own check still holds its target."
   - "The confirmer answers only on the findings whose fixes are due and their fixes, with fixed, not fixed or not shown, in the round after the fix: round two for fixes from round one, round three for fixes from round two. No read repeats."
-  - "A unit whose fix from round one passes its accepted checks is confirmed before a unit that waits for it starts, and that answer counts in round two: the feature still has at most three rounds, and no fix is confirmed twice."
   - "The model that did the wide read makes none of the fixes for its findings. The confirmer must show PWIZ-126 evidence for both fixed and not fixed. Fixed closes the finding, not fixed sends it back for a fix, and not shown closes nothing and starts no fix."
   - "In round three both verdict reviewers read the whole feature, including every fix made since round two, and settle every finding the confirmer marked not shown. The feature passes when neither has an open finding that matters and every finding due for confirmation is closed as fixed with evidence."
   - "The plan names the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each, and names no model; the models come from the one Default models list of SSYS-077, a blank role uses the model of the Checking finished work job of MS-109, which follows MS-109's own rule when it is blank too, and the wizard asks the user nothing about them. No role requires any particular model."
