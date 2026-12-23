@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3414,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-23T11:02:08Z",
+  "generated_at_utc": "2026-12-23T11:42:38Z",
   "gui_related_units": {
     "count": 4004,
     "units": [
@@ -32516,8 +32516,8 @@
         "source_location": {
           "heading": "PS-170 - What The Permissions Check Reports",
           "heading_level": 3,
-          "heading_line": 11731,
-          "line": 11733,
+          "heading_line": 11733,
+          "line": 11735,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -48596,7 +48596,7 @@
       {
         "actual": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
         "error": "pnc019_source_hash_stale",
-        "expected": "3c78641147e5421f76daa39b00391d867604c7cefeff5ce51848132bd6ef54bf",
+        "expected": "b58af5a76dab5fea2b9a075b8d153504803e3a596f503e452730cf570233d4ea",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
@@ -48620,7 +48620,7 @@
       {
         "actual": "741f79ab57b2277bae7cc1138ead91fdcb65c9f9579b350e93d303bc35ed349f",
         "error": "pnc019_source_hash_stale",
-        "expected": "e9a975cb993cf6334093cfbc9a1af2deda0a8a7fceec1cf6836651cf01f1aae4",
+        "expected": "22349401562f303e67b45e66f1db466c06ba310a22676a68fe7498458fd4df20",
         "source_path": "Plans/Progression_Gates.md"
       },
       {

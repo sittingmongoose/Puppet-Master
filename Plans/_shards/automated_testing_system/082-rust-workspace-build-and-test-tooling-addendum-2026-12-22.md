@@ -2,9 +2,9 @@
 
 Source: `Plans/Automated_Testing_System.md`
 
-Source lines: L17137-L17489
+Source lines: L17138-L17490
 
-Source SHA256: `3c78641147e5421f76daa39b00391d867604c7cefeff5ce51848132bd6ef54bf`
+Source SHA256: `b58af5a76dab5fea2b9a075b8d153504803e3a596f503e452730cf570233d4ea`
 
 ---
 
@@ -161,7 +161,7 @@ canonical_text: >-
   allowed there. In tests, benchmarks
   and test-only modules it reports the same calls and an async timer that is not paused. The timed function of a check
   listed in ATS-414's speed budget file is the only place in tests where it accepts them. For the build of a WorkNode,
-  the clock scan of the WorkNode format stays the gate step and worknode-lead owns it. Its command is
+  the clock scan of the WorkNode format stays the gate step and worknode-lead owns it. The script named next is not in this repository yet, and worknode-lead brings it. Until then this check alone covers the code of a WorkNode too. Its command is
   python3 scripts/pm-worknode-compile.py clock-scan <worknode file> --checkout <folder>. It ends with 0 when it finds
   nothing, with 2 when it finds a call and with 1 when the scan itself fails. This check covers the whole workspace,
   code that no WorkNode wrote included. Both scans give the same verdict on the example files in

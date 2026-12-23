@@ -1,92 +1,92 @@
 # Shard Index: Plans/Automated_Testing_System.md
 
-Generated: 2026-12-23T10:59:23Z
+Generated: 2026-12-23T11:37:22Z
 
-Source SHA256: `3c78641147e5421f76daa39b00391d867604c7cefeff5ce51848132bd6ef54bf`
+Source SHA256: `b58af5a76dab5fea2b9a075b8d153504803e3a596f503e452730cf570233d4ea`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L5 `87e9d353725f0bd4ca9bb0d4eb6e276e00b9391cc5f744be552d85e1f375865f`
-- [002 - 0. Scope](002-0.-scope.md) L7-L11 `dc93f33a10b533d4bb3e933aac4a9b7b801ca6594412f7d00327c8f8ab883a35`
-- [003 - 1. Ownership And Consumers](003-1.-ownership-and-consumers.md) L13-L26 `2c9e480b1410db38c67af4e41164d7be44ab3e357fc79575816596c3889939ed`
-- [004 - 2. Canonical PlanUnits](004-2.-canonical-planunits.md) L28-L92 `dfd39e9a0657720396f51b1b7f60036e4649223daee769fb0f886d380cf9bbc4`
-- [005 - GUI visible testing repair addendum (2026-07-02)](005-gui-visible-testing-repair-addendum-2026-07-02.md) L94-L109 `4078633dd7edb5e8f837b3fabefcc6446a7f3dc45fc10b8970142f8cb084f6d7`
-- [006 - GUI web development and smoke-test workflow addendum (2026-07-07)](006-gui-web-development-and-smoke-test-workflow-addendum-2026-07-07.md) L111-L336 `324336db84d7e0048ba3f3ea1475350ae644246201f000fa75763c836b3f3906`
-- [007 - 3. Contracts, Schemas, Events, Or Data Shapes](007-3.-contracts-schemas-events-or-data-shapes.md) L338-L344 `3d663089200daecac03f4a06f27aefafb68fd92b4e9f3c4afd99e979a4675c65`
-- [008 - 4. Integration Surfaces](008-4.-integration-surfaces.md) L346-L353 `97bca963452e7a86f664c923c75cefa706138b4ed1d11d61be4359c0b1ead665`
-- [009 - 5. Validation And Acceptance](009-5.-validation-and-acceptance.md) L355-L366 `65b1a0e39e140a437c0ba9dbc288f53fa0e9c6ada91a9726cba59db4bc1641c0`
-- [010 - 6. Plan-To-Node Readiness](010-6.-plan-to-node-readiness.md) L368-L370 `5ddc233785ad1fa3347dcb2696225e142c20d53885bf383f95a92a95e4dc16a2`
-- [011 - 7. Deferred, Retired, Compatibility, And Non-Goals](011-7.-deferred-retired-compatibility-and-non-goals.md) L372-L381 `06724fd1a73ba9c61e42dbdcd7f7115d5679290e6f8d5a0ce48cee9cb21311e3`
-- [012 - 8. Source Lineage And Governance](012-8.-source-lineage-and-governance.md) L383-L400 `16e74d8aa210137235858e4ac0be7cee7ffa9b380c15d241cc70c2c510a90bc1`
-- [013 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](013-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L403-L835 `c906c7d56348f641472f15deea906b7ac6f359acdc2bea19ba2408235b8a7848`
-- [014 - Ledger Compile Addendum - pldg-20260622-001-fff](014-ledger-compile-addendum-pldg-20260622-001-fff.md) L837-L909 `b479f94528b9f5b6e41d24f3d7db9277166e8615dd41be27bc18e513e5ee7011`
-- [015 - Ledger Compile Addendum - pldg-20260626-001-feature-name](015-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L912-L1274 `2c30c5e0b358855d11216e7fa55fe1f843b3e8b7fe3f185ed3fbaf748f633409`
-- [016 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](016-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L1276-L1583 `f134a6379233fbe12a58b90794ab3fb561c641af64559bc30425b0e3344d5869`
-- [017 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](017-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L1585-L1672 `228161a80e48cbe8c8ec432cbacaf9ff0a7b691bed38334d99e0e51dbdb47a1b`
-- [018 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](018-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L1674-L2071 `4b09b64590720ee330de97341e33b789de101cae16f5a0f21a63ff63e51ecdea`
-- [019 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](019-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L2073-L2220 `38ef85e270df69eab918b79bd3c67c406a9bc4345f7ae2f3614852fc66a38f5e`
-- [020 - Case L Durable-State Acceptance Fixture Contract - 2026-07-17](020-case-l-durable-state-acceptance-fixture-contract-2026-07-17.md) L2222-L2597 `c9ef973c5799abbd2941be5a00a530cd8eb24a4c42386394c4114794b7acd22c`
-- [021 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](021-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L2599-L2627 `916caadf503453c9751a0f772df3553dd0389e43d10f230397f14f033571256a`
-- [022 - FABLE Remaining Action Plan Repair Notes (2026-07-08)](022-fable-remaining-action-plan-repair-notes-2026-07-08.md) L2628-L2636 `755eef118edd7a22704a9628e5e91ccde92760637216886ee5bc6ee23d2e296d`
-- [023 - Known-37 owner-oracle materialization and execution-status ledger - 2026-07-18](023-known-37-owner-oracle-materialization-and-execution-status-ledge.md) L2638-L2910 `3521b188c5d4de743f1c95f35815f28766d03f0d02adb1e2a3e90e68031b02f5`
-- [024 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](024-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L2912-L3227 `62575892fb9e6dd2170b12b33fd9b8f2afa4fef41a619636ee4bdc43716dec0a`
-- [025 - PMConcept7 Home Workspace test contract — 2026-08-04](025-pmconcept7-home-workspace-test-contract-2026-08-04.md) L3229-L3341 `915cacce8584cc9be42c2fdc52d6f2a47bc6811091ffc28253d0ab89ea184393`
-- [026 - Runtime Integration Acceptance Matrices - 2026-08-13](026-runtime-integration-acceptance-matrices-2026-08-13.md) L3343-L3628 `bc97286d45afdc9765373dc1fc709de21cd878e04fe501e4e2adafb02f35a6e6`
-- [027 - PMConcept7 User-Polished Acceptance Addendum - 2026-08-27](027-pmconcept7-user-polished-acceptance-addendum-2026-08-27.md) L3630-L4309 `e042e9a283c64ecb501f2c451806ffa26bfdcf982e8f7eab0f8bd90abb2163be`
-- [028 - Additive Correction v4 — Correction Test Obligations (2026-09-03)](028-additive-correction-v4-correction-test-obligations-2026-09-03.md) L4311-L4355 `0e90cfdefa5e40df80f4259aba51c9d89a58222e778be313eeb9021275e43fbb`
-- [029 - Working Notebook Contract Validation Registration (2026-09-05)](029-working-notebook-contract-validation-registration-2026-09-05.md) L4357-L4417 `59555d7e9940950a03684220b6a26adddc75c10009ed1783023dea5055bedc37`
-- [030 - DL-035 terminal research acceptance obligations - 2026-09-09](030-dl-035-terminal-research-acceptance-obligations-2026-09-09.md) L4420-L4549 `d25b91254facbc1860f065445177b761881ec245578f2d498994307386e30dda`
-- [031 - ATS-048 — Existing Session and Bundle Command Bindings](031-ats-048-existing-session-and-bundle-command-bindings.md) L4551-L4636 `508ed7fb13dd88d0019dd209d698e3b7f08ab808c4dc0b07fc14b5da5c88c10b`
-- [032 - External Packet Custody and Completion Integrity — 2026-09-10](032-external-packet-custody-and-completion-integrity-2026-09-10.md) L4638-L4668 `a7b356b4b27bad2a9d109029477b8f4c059f1465a61ad477913c17cc076f0deb`
-- [033 - ATS-049 — Existing Session Event Obligations and Non-Admission](033-ats-049-existing-session-event-obligations-and-non-admission.md) L4670-L5091 `816d711c5f73ba371506ab5e1ae4660b076932ee714cb98b0595048cbc46923d`
-- [034 - External Research Contract Validation Registration (2026-09-17)](034-external-research-contract-validation-registration-2026-09-17.md) L5093-L5187 `eb03e3674457cbc77b733bb8f7a3d707ef7ca4aaecb3a6f90e9017e7dbb1a030`
-- [035 - ATS-055 — Successful native source contract preservation and acceptance obligations (2026-09-20)](035-ats-055-successful-native-source-contract-preservation-and-accep.md) L5190-L5281 `831eec90c850849721f0c91b3024e70846774bcb7ca304fcdd3c811f1e266e02`
-- [036 - ATS-056 — Certified producer source validation and native proof separation (2026-09-21)](036-ats-056-certified-producer-source-validation-and-native-proof-se.md) L5284-L5341 `ff5043977fde1b59d6a1bf1a48dcbf363d5277676e68d8db8e9f2fff634e1e32`
-- [037 - ATS-057 — Twelve complete source-to-native acceptance facets with truthful NOT_RUN boundaries (2026-09-21)](037-ats-057-twelve-complete-source-to-native-acceptance-facets-with-.md) L5344-L5476 `f1bc3a9c18fb17152529474ad180b4d7ec39672ad06145f92f92583437f0266a`
-- [038 - ATS-058 — Coordination event oracles for the seven agent families (DL-045, 2026-09-25)](038-ats-058-coordination-event-oracles-for-the-seven-agent-families-.md) L5479-L5607 `976d3814ef50f3ab9d20b6d1ebb4825eb0f36e2ad41866459f89f3aef59316e5`
-- [039 - Platform assurance and Apple-native proof — 2026-09-27](039-platform-assurance-and-apple-native-proof-2026-09-27.md) L5609-L5649 `0cd1432eb2aac4f5ecbf3ab78eef6cd1ad6883ae2d3937ec3b1954ff3b53e610`
-- [040 - Chat presentation acceptance checks — 2026-09-27](040-chat-presentation-acceptance-checks-2026-09-27.md) L5651-L5711 `c3b548b8506d2e28f46fe36fb2068e7e7f435aaa371918ae62a03d2f9c2d95dd`
-- [041 - Collaborative Workflows static contract family — 2026-09-27](041-collaborative-workflows-static-contract-family-2026-09-27.md) L5713-L5814 `51ad2b1ac67efd0ffac226441afe46b54856557118c417e5625fe2369d9ae1be`
-- [042 - Live helper text acceptance checks — 2026-09-27](042-live-helper-text-acceptance-checks-2026-09-27.md) L5816-L5882 `77f0c69498816a87d3c86cefb56aa4d70e2bf56d5688a5f155b0202669692eaf`
-- [043 - Project-wide automation pause acceptance checks — 2026-09-27](043-project-wide-automation-pause-acceptance-checks-2026-09-27.md) L5884-L5966 `b4e46faeabe704d70951fa1fc7bbbc245bda3ba0f01349282dc4818e3c3c2123`
-- [044 - ELI5 in chat acceptance checks — 2026-09-27](044-eli5-in-chat-acceptance-checks-2026-09-27.md) L5968-L6031 `582a6565fc671b25f1677d02a4cdc381d4de151f5325baf96a65b2cfb86fe5c2`
-- [045 - Wand module closure command checks — 2026-09-27](045-wand-module-closure-command-checks-2026-09-27.md) L6033-L6102 `7d148465bd0a91e8c98cb48a6492a94d44517c41c28c3c07e7f5175a53896a27`
-- [046 - GUI test-build observability — 2026-10-02 (DL-139)](046-gui-test-build-observability-2026-10-02-dl-139.md) L6104-L6159 `a527a09a11b4b9a12f1208ceb59120b9a18bf38d270c440dafcf4369b48d1921`
-- [047 - DL-180 to DL-185 — Home Panels And Terminal Tab Certification (2026-10-09)](047-dl-180-to-dl-185-home-panels-and-terminal-tab-certification-2026.md) L6161-L6656 `2bb7ad390087be7702fb63d1e36dd956e5b6f85bba71220d3791231785264cff`
-- [048 - DL-218 Wonderer and grilling test obligations](048-dl-218-wonderer-and-grilling-test-obligations.md) L6658-L6775 `5b905744dd6d36b9276ca7a4baca48eda969faf2ccb5d6e35b7b9d9f7259bcc5`
-- [049 - DL-231 Chat Room automatic round test obligations](049-dl-231-chat-room-automatic-round-test-obligations.md) L6777-L7602 `09f69cef0d17f367e7cf5827863a18d849403e0380abbab41ca6fe11644d3147`
-- [050 - Collaborative workflow event oracles (DL-090, DL-091, 2026-11-04)](050-collaborative-workflow-event-oracles-dl-090-dl-091-2026-11-04.md) L7603-L9761 `ccf17c7be1161ce5a09e060ce9b31c8dc1953b8f76a3e0f5197533d988ad2931`
-- [051 - ATS-250 — Executor family oracles: attempt.completed, attempt.started](051-ats-250-executor-family-oracles-attempt.completed-attempt.starte.md) L9764-L9808 `081b776e3220584c8e0d376e10b7f413100bfb913d9176de919d8d4fd86b11f8`
-- [052 - ATS-251 — Executor family oracles: node.blocked, node.completed](052-ats-251-executor-family-oracles-node.blocked-node.completed.md) L9811-L9855 `1b256fe9ef44ec7cda4f03e1f3102baa02f5f430161c1d743d8d9a4de6c7bfcf`
-- [053 - ATS-252 — Executor family oracles: node.started, node.unblocked](053-ats-252-executor-family-oracles-node.started-node.unblocked.md) L9858-L9902 `a6ccbd8347835dfdcffb2f86c9e640fcb918dce8c09898a339c508753816b000`
-- [054 - ATS-253 — Executor family oracles: plan.decomposition_degraded, remediation.resolved](054-ats-253-executor-family-oracles-plan.decomposition_degraded-reme.md) L9905-L9950 `cd950d99dfba87a66a9ed861d54e7bb9dde893dd77293ccf78e2ce276001d111`
-- [055 - ATS-254 — Executor family oracles: remediation.spawned, run.completed](055-ats-254-executor-family-oracles-remediation.spawned-run.complete.md) L9953-L9997 `a1b40671f8507fb1afdf6d5202c7fbf3144dbb071a7ce6a78688409188ddb107`
-- [056 - ATS-255 — Executor family oracles: run.graph_integrity_failed, run.node_backoff_expired](056-ats-255-executor-family-oracles-run.graph_integrity_failed-run.n.md) L10000-L10045 `a21f14c444a23571eeb06ce2dc1fea31f449abc698e0b555b4d7bc1b0ae0865a`
-- [057 - ATS-256 — Executor family oracles: run.node_backoff_started, run.node_ready](057-ats-256-executor-family-oracles-run.node_backoff_started-run.nod.md) L10048-L10092 `6db4d4c0c15381cc6d46a447f66a0c05c4e47c2e768b3b7adbc7cf9b36b9b6ee`
-- [058 - ATS-257 — Executor family oracles: run.node_retry_scheduled, scheduler.pass](058-ats-257-executor-family-oracles-run.node_retry_scheduled-schedul.md) L10095-L12086 `c4e58f4f4593624f65dee3298417cc5f9a8bb52a3886268aade7aa79faf887cb`
-- [059 - Runtime artifact event contracts prepared without admission — 2026-11-04](059-runtime-artifact-event-contracts-prepared-without-admission-2026.md) L12089-L13158 `fad8002bc15fc187c73f6fc20ff6dc31f0d861df11eaae016285fdef6d1a09fa`
-- [060 - DG-OWN-D historical oracle completion (2026-11-05)](060-dg-own-d-historical-oracle-completion-2026-11-05.md) L13160-L13227 `09ff9b1d383a8b9bc4f7c4b8520db44600eb397bfb250f7db3c3f1628390aa01`
-- [061 - DG-OWN-C original source and boundary contracts (2026-11-05)](061-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md) L13229-L13543 `b9b8d85fb74bb7d8f3f66051a3a06b91da33e4ccbc3dbe423e17415e0338af19`
-- [062 - W3A Forge event oracle planning, phase 1](062-w3a-forge-event-oracle-planning-phase-1.md) L13546-L13613 `036f5918935ffcd4d70f1a25e0dba78dec3764c554d7123a2d2b0526e9c1ed5d`
-- [063 - W3B phase-1 Source Control oracle plans — 2026-11-05](063-w3b-phase-1-source-control-oracle-plans-2026-11-05.md) L13615-L14224 `956d89c46d746a66bafc2f60e9c3b63fbf80b1a907d9b4467342095dd55d8570`
-- [064 - W3C Event Authority phase-1 prepared contracts - 2026-11-05](064-w3c-event-authority-phase-1-prepared-contracts-2026-11-05.md) L14227-L14590 `bc2c9cf0eed54a58bb43b34d8c94dd4610723d4a9ee3e48a1cb30c4d260295de`
-- [065 - W3E event authority drafts - phase 1 (2026-11-05)](065-w3e-event-authority-drafts-phase-1-2026-11-05.md) L14592-L14713 `de6036b9535162329df105f38ad31a3d271b28fe693fe7c47f78f5dac6a86b70`
-- [066 - Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)](066-event-authority-w3f-phase-1-prepared-without-admission-2026-11-0.md) L14716-L14770 `3219ae675996977e464133db0b92e92608404f651c2cb6e623c8fd9705197f91`
-- [067 - W3G phase 1 per-family oracle plans (2026-11-05)](067-w3g-phase-1-per-family-oracle-plans-2026-11-05.md) L14773-L15022 `324194f2af9995e49b2f3a867c0cefbaac2d6553352d81781768a6fccf7d769e`
-- [068 - ATS-1270 — W3H per-family oracle plans and phase-2 static results](068-ats-1270-w3h-per-family-oracle-plans-and-phase-2-static-results.md) L15024-L15143 `243900d33221b20921577ab0d09a0b6d95cc6df46319c877cd364676b76f352c`
-- [069 - W3I continuity oracle plans — phase 1 (2026-11-05)](069-w3i-continuity-oracle-plans-phase-1-2026-11-05.md) L15145-L15423 `d33e82f66f9a7dbda4dad9dd82a5988df7c244387d9891175994316c27ec2782`
-- [070 - PNC-019 S2 post-August repair oracles (2026-11-14)](070-pnc-019-s2-post-august-repair-oracles-2026-11-14.md) L15425-L15534 `b6d7c2cd7b6c78de84e7a897a4e41fea0071001c75609b95877c67e7bca0e5c8`
-- [071 - Registered Storage, restore, platform and seglog family oracle plans (PNC-019 S3, 2026-11-14)](071-registered-storage-restore-platform-and-seglog-family-oracle-pla.md) L15537-L15766 `3f83b95467f6d581369d19eafb803e72f68deb7883399a9706906490688b74d7`
-- [072 - Browser Program prepared event oracles — 2026-11-14](072-browser-program-prepared-event-oracles-2026-11-14.md) L15768-L15826 `2602261ef4058c24ddfa55524c3ffbc06ce8e1ea67c21b7f1859cbf55ec7bbf8`
-- [073 - Prepared tier-start setup-check outcome histories (E8-6 B)](073-prepared-tier-start-setup-check-outcome-histories-e8-6-b.md) L15828-L15922 `fcdd1d7e4867325d7938b352100ce4a68fc7596dcdb5bcbc4eaff9a5dba24ed9`
-- [074 - goal_run.replanned v3 executable oracles (PNC-019 lane rv8b, 2026-11-14)](074-goal_run.replanned-v3-executable-oracles-pnc-019-lane-rv8b-2026-.md) L15924-L15995 `04cd254fd469c65d06ccef53dadb6fb82de371cdf7af93055f490139e365dab2`
-- [075 - ATS-2206 - Executable s3bo contract checks and remaining criterion-12 boundaries](075-ats-2206-executable-s3bo-contract-checks-and-remaining-criterion.md) L15997-L16071 `c43f9b6cfc4c6269cb9d53cda5165df2d1f0303a8717e4266a603789f778b473`
-- [076 - ATS-3880 - Executable s3bo family boundaries for the restore-point and recovery-unavailable families (C12-SR)](076-ats-3880-executable-s3bo-family-boundaries-for-the-restore-point.md) L16073-L16161 `2dab6f38430845451d5f078aa31445224cf36676b7743656a30055bf3cbee6ff`
-- [077 - ATS-3920 - Executable s3bo family boundaries for the Storage compaction, deletion, hold and quarantine families (C12-SL)](077-ats-3920-executable-s3bo-family-boundaries-for-the-storage-compa.md) L16163-L16300 `86b6678cff4569ad066d410e5ed9890588fc272fb37d4075dcf25f6316da6939`
-- [078 - ATS-3900 - Executable s3bo family boundaries for the platform, seglog and Storage recovery families (C12-SS)](078-ats-3900-executable-s3bo-family-boundaries-for-the-platform-segl.md) L16302-L16392 `1ad85431087f28a770cdaca6cc25cb571f477083a7d9fb7af39fc9c89ae4fb9a`
-- [079 - Markdown Pipeline, Preview, And Benchmark Calibration Oracles Addendum (2026-11-23, DL-2601)](079-markdown-pipeline-preview-and-benchmark-calibration-oracles-adde.md) L16394-L16550 `d99197ba2c1f8a1cd0e7187d931ac5d9e49e4a9edc312bec45b22afd0fbad620`
-- [080 - Rule fixtures in the build addendum (DL-512, 2026-11-25)](080-rule-fixtures-in-the-build-addendum-dl-512-2026-11-25.md) L16552-L16658 `1200243b2032ad0de640b1a07e2c989a490c1df6659bdb077a115613968ee1d0`
-- [081 - Build practices addendum (DL-2615, 2026-12-02)](081-build-practices-addendum-dl-2615-2026-12-02.md) L16660-L17135 `1f932f150f7c3bb830e2eeef7272abee32b939e06908a8d3b88e16a956ac6718`
-- [082 - Rust workspace build and test tooling addendum (2026-12-22)](082-rust-workspace-build-and-test-tooling-addendum-2026-12-22.md) L17137-L17489 `6579432e0268602522703d35955bf9ae5bc9c14862807a63064e2492c44f6f20`
+- [001 - Preamble](001-preamble.md) L1-L5 `c59375d6c69e4b4f11b8fdcde0f2ec59253edafba674a69afba4eef611e33e46`
+- [002 - 0. Scope](002-0.-scope.md) L7-L11 `461388c23e375347aac7b0af110ea60e245f80659463093427bd250a1cf102ac`
+- [003 - 1. Ownership And Consumers](003-1.-ownership-and-consumers.md) L13-L26 `b9c8992a6dfe075a1593d0f69b86a3892be6ee95d7b3ca7a382a412ae588adfe`
+- [004 - 2. Canonical PlanUnits](004-2.-canonical-planunits.md) L28-L92 `1a42e8a7627885e8bbe4559304ff439fd55fa1006a59f2be2aac49856a55a77f`
+- [005 - GUI visible testing repair addendum (2026-07-02)](005-gui-visible-testing-repair-addendum-2026-07-02.md) L94-L109 `97a7ef316831dfb887e44ea15550e22aa009d37d9383a9dbdff497d816937491`
+- [006 - GUI web development and smoke-test workflow addendum (2026-07-07)](006-gui-web-development-and-smoke-test-workflow-addendum-2026-07-07.md) L111-L336 `94a3699d44282c770063f2be1a954ae8a99623d5e08a13a5bb61cf4e924ef426`
+- [007 - 3. Contracts, Schemas, Events, Or Data Shapes](007-3.-contracts-schemas-events-or-data-shapes.md) L338-L344 `e4d342deb83229f2e5c34700035a8bed41f2d15d26d5bdc3f26cd1e5d8a01597`
+- [008 - 4. Integration Surfaces](008-4.-integration-surfaces.md) L346-L353 `a3c8a2a8e46eb1610988c1efb0b10101b2eebe75722cb380ac768d72042d7a9a`
+- [009 - 5. Validation And Acceptance](009-5.-validation-and-acceptance.md) L355-L366 `551d38a899bc84409633ce04cc95480d043d65a0883dd8277ad69c0801e7d118`
+- [010 - 6. Plan-To-Node Readiness](010-6.-plan-to-node-readiness.md) L368-L370 `246e3b7ea2d6f2c2df1652f67377a0f66e14e497d2203ae21e7704b09430f341`
+- [011 - 7. Deferred, Retired, Compatibility, And Non-Goals](011-7.-deferred-retired-compatibility-and-non-goals.md) L372-L381 `fe26e09e2096e9aba5500472533ef4cf1d73ecfa1b78fe943e074653214b8d98`
+- [012 - 8. Source Lineage And Governance](012-8.-source-lineage-and-governance.md) L383-L400 `6ba896e4c0bc16a92e81d17bf043698f642d6b864973a7400028d29b26a714d1`
+- [013 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](013-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L403-L835 `acf6cd0f2d017ef50fad4c72d543c1aab8d64730c08064ea056b98fc55664ed6`
+- [014 - Ledger Compile Addendum - pldg-20260622-001-fff](014-ledger-compile-addendum-pldg-20260622-001-fff.md) L837-L909 `58539bf5ee3eab4b5033809565dbbffac6b3764b367490b9ff9603ffbce45904`
+- [015 - Ledger Compile Addendum - pldg-20260626-001-feature-name](015-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L912-L1274 `eafbe86e772463e29e8dde72c7854546614caaf1c079d04a18079f3586c6039b`
+- [016 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](016-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L1276-L1583 `1cef68ea902e4f503e7be7f06cb11a25df64e563559e587f8b8394c88beb02c7`
+- [017 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](017-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L1585-L1672 `8e2b12f968e6fe51b96b3fc3f74a7273ffb4933804d2418bd8372c05cad30b07`
+- [018 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](018-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L1674-L2071 `75a1771808bf9ea1fc208670ded303652b6bde015eb33b7f91440ee1222b2209`
+- [019 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](019-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L2073-L2220 `1954d04566cc12f2a01f37c1b93565971b0f55569912c406fa9389e0edfd77f7`
+- [020 - Case L Durable-State Acceptance Fixture Contract - 2026-07-17](020-case-l-durable-state-acceptance-fixture-contract-2026-07-17.md) L2222-L2597 `e0a4309d76c1c618226d3632396ae43b414c8ffccdb3c26e62fc7de478fc75b6`
+- [021 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](021-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L2599-L2627 `92f7d887deac405081e5723ae3b86aaea9cca9cdab2b7e3e17334fe805eda8a2`
+- [022 - FABLE Remaining Action Plan Repair Notes (2026-07-08)](022-fable-remaining-action-plan-repair-notes-2026-07-08.md) L2628-L2636 `2dbbc1215a8ab7d8d4819cf3c3f9abbab845f150416633f6f4ea6c55aa4770bd`
+- [023 - Known-37 owner-oracle materialization and execution-status ledger - 2026-07-18](023-known-37-owner-oracle-materialization-and-execution-status-ledge.md) L2638-L2910 `a29e71aa1016e5dbddc4712423559fda3606dde0020e5e70f0700d997f1297fe`
+- [024 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](024-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L2912-L3227 `7f3541b2385331031644fb5793ff2ec18a08999de2bb97c6ac9b5c0c541ab684`
+- [025 - PMConcept7 Home Workspace test contract — 2026-08-04](025-pmconcept7-home-workspace-test-contract-2026-08-04.md) L3229-L3341 `cae68ff4864cf0037b80a834fc949a41f11d38dbef51ee8f0ab90d4978d839e5`
+- [026 - Runtime Integration Acceptance Matrices - 2026-08-13](026-runtime-integration-acceptance-matrices-2026-08-13.md) L3343-L3628 `46768683f4e99eb6bb4cf5cd2bde48b4e281000377f962dc353601ada4d972f7`
+- [027 - PMConcept7 User-Polished Acceptance Addendum - 2026-08-27](027-pmconcept7-user-polished-acceptance-addendum-2026-08-27.md) L3630-L4309 `789c830e7aff47eeb88d913c7bac02b6ad96755c9b7dc5bf529bdca6e358bcbe`
+- [028 - Additive Correction v4 — Correction Test Obligations (2026-09-03)](028-additive-correction-v4-correction-test-obligations-2026-09-03.md) L4311-L4355 `6594e60a1e8e69f8aca66f49dab0fe2f9820a7d090105ac9578caa36687595f9`
+- [029 - Working Notebook Contract Validation Registration (2026-09-05)](029-working-notebook-contract-validation-registration-2026-09-05.md) L4357-L4417 `49dfed84920b8e56397f4a5e39ed0354411d3da9dee35f7e3fc63d37e720e803`
+- [030 - DL-035 terminal research acceptance obligations - 2026-09-09](030-dl-035-terminal-research-acceptance-obligations-2026-09-09.md) L4420-L4549 `dd797a3aadaa4d4d6d83c598b3abadb36e5a21e429dea8b3c55d365874ca9051`
+- [031 - ATS-048 — Existing Session and Bundle Command Bindings](031-ats-048-existing-session-and-bundle-command-bindings.md) L4551-L4636 `b540ded84b7520fb4ec600ee08f064403e4612aad3d3d8de595d12c36a6298ec`
+- [032 - External Packet Custody and Completion Integrity — 2026-09-10](032-external-packet-custody-and-completion-integrity-2026-09-10.md) L4638-L4668 `e36b70e84dbb25b46a4d9d64cf33632d8a2c70e4ef370cff38d8d7e64f82d47a`
+- [033 - ATS-049 — Existing Session Event Obligations and Non-Admission](033-ats-049-existing-session-event-obligations-and-non-admission.md) L4670-L5091 `84b481059ed3b62b8fae4a3716089ba937bd410654eccf0514febfdc57156cb3`
+- [034 - External Research Contract Validation Registration (2026-09-17)](034-external-research-contract-validation-registration-2026-09-17.md) L5093-L5187 `a65bc3368d8d28ab9432687504b416fd5ed6a78a71bdce33db5c230939c6f2f0`
+- [035 - ATS-055 — Successful native source contract preservation and acceptance obligations (2026-09-20)](035-ats-055-successful-native-source-contract-preservation-and-accep.md) L5190-L5281 `dda96ac55972e238d4fddb1dd731b0e67f130c5773b644eee5b411ecca3bd4a3`
+- [036 - ATS-056 — Certified producer source validation and native proof separation (2026-09-21)](036-ats-056-certified-producer-source-validation-and-native-proof-se.md) L5284-L5341 `6654f29fb0ae85c5003063e958a7d11eea37f9ad65ddbd9dc202d2285130310a`
+- [037 - ATS-057 — Twelve complete source-to-native acceptance facets with truthful NOT_RUN boundaries (2026-09-21)](037-ats-057-twelve-complete-source-to-native-acceptance-facets-with-.md) L5344-L5476 `a3ca163a2220cc9fb86b4585b1ae39f5cdcb0b727b8dca295f9edc1b4a253fde`
+- [038 - ATS-058 — Coordination event oracles for the seven agent families (DL-045, 2026-09-25)](038-ats-058-coordination-event-oracles-for-the-seven-agent-families-.md) L5479-L5607 `f950a3d9cf8183fcc8e706cba7e38ac7e5beb574bd3bc1fd46adb82fa6c9fbbe`
+- [039 - Platform assurance and Apple-native proof — 2026-09-27](039-platform-assurance-and-apple-native-proof-2026-09-27.md) L5609-L5649 `ad35d500562652c15810191b3b2d8e86919a79bc679d2661e4c7c06f40ba843a`
+- [040 - Chat presentation acceptance checks — 2026-09-27](040-chat-presentation-acceptance-checks-2026-09-27.md) L5651-L5711 `05faa459dd123dea167f12d80564e7f4b0212961b6b4f065effe85b93f86f202`
+- [041 - Collaborative Workflows static contract family — 2026-09-27](041-collaborative-workflows-static-contract-family-2026-09-27.md) L5713-L5814 `5275b032f0c014df4dced0adf04bfc1ebf18e9aa4db438df0b9ad5594e6a2c6f`
+- [042 - Live helper text acceptance checks — 2026-09-27](042-live-helper-text-acceptance-checks-2026-09-27.md) L5816-L5882 `7c8ae9463d017948464f74de57531360f6e42924d4cb57d22553e1122aea53cb`
+- [043 - Project-wide automation pause acceptance checks — 2026-09-27](043-project-wide-automation-pause-acceptance-checks-2026-09-27.md) L5884-L5966 `924c48d2008afc7af69c1b4909f3b5f77d3171a148aaf76dfe7c9b8f6ee6d7dd`
+- [044 - ELI5 in chat acceptance checks — 2026-09-27](044-eli5-in-chat-acceptance-checks-2026-09-27.md) L5968-L6031 `ec94dd56356595a035042ea7fe709a197cf1dce9721aeeb7815cdfb7dd60f7c2`
+- [045 - Wand module closure command checks — 2026-09-27](045-wand-module-closure-command-checks-2026-09-27.md) L6033-L6102 `fd486f0b9b0fcc5a848084108f189bdcecaac02e62fd4b9c3acf9359874526af`
+- [046 - GUI test-build observability — 2026-10-02 (DL-139)](046-gui-test-build-observability-2026-10-02-dl-139.md) L6104-L6159 `844a29fcba9adfb9fdce4d7065bf723cf4853414f2534aac1f3a6cd89c17e1fe`
+- [047 - DL-180 to DL-185 — Home Panels And Terminal Tab Certification (2026-10-09)](047-dl-180-to-dl-185-home-panels-and-terminal-tab-certification-2026.md) L6161-L6656 `61313ced7e77937c9add519cd0163c1b373b31a08496cb49dab7633f3c3eecee`
+- [048 - DL-218 Wonderer and grilling test obligations](048-dl-218-wonderer-and-grilling-test-obligations.md) L6658-L6775 `6176f39381400cf043c0277933d784b1bf8fe0df9aa827bfc76ead4f2c5cefad`
+- [049 - DL-231 Chat Room automatic round test obligations](049-dl-231-chat-room-automatic-round-test-obligations.md) L6777-L7602 `c3f71275e274a8fab076edc9293a9aac3b9e9527651d4b7888dda2693576bcc9`
+- [050 - Collaborative workflow event oracles (DL-090, DL-091, 2026-11-04)](050-collaborative-workflow-event-oracles-dl-090-dl-091-2026-11-04.md) L7603-L9761 `b67a51ba0014a12d808aacf0a264b535dd00803e546b5adf5c3e7e863f55b6fc`
+- [051 - ATS-250 — Executor family oracles: attempt.completed, attempt.started](051-ats-250-executor-family-oracles-attempt.completed-attempt.starte.md) L9764-L9808 `a8e5b13ebf22b5875a96ca865a613443fea641009bcc26ed27d8ecea43f4c124`
+- [052 - ATS-251 — Executor family oracles: node.blocked, node.completed](052-ats-251-executor-family-oracles-node.blocked-node.completed.md) L9811-L9855 `9e1e753b2aea95ee34c9bf9e58cb4d8c3bf8fd837fb1d97237ab17105c238a96`
+- [053 - ATS-252 — Executor family oracles: node.started, node.unblocked](053-ats-252-executor-family-oracles-node.started-node.unblocked.md) L9858-L9902 `8276355e5421d9326c65926a8faf7a24713a97c088172e5587227639d65c19b7`
+- [054 - ATS-253 — Executor family oracles: plan.decomposition_degraded, remediation.resolved](054-ats-253-executor-family-oracles-plan.decomposition_degraded-reme.md) L9905-L9950 `8a577cbf8848482a2022d441478be48152bd99cd28f4aef2fc5956588b927f67`
+- [055 - ATS-254 — Executor family oracles: remediation.spawned, run.completed](055-ats-254-executor-family-oracles-remediation.spawned-run.complete.md) L9953-L9997 `2a91b8622995556146cf364004bec883e173fbb61498e739f70186fc3a6d36e8`
+- [056 - ATS-255 — Executor family oracles: run.graph_integrity_failed, run.node_backoff_expired](056-ats-255-executor-family-oracles-run.graph_integrity_failed-run.n.md) L10000-L10045 `301fbd6d0e65d58e269bc8cfd696c9437d80b6ae4e37cf409772b9dfd5cfb474`
+- [057 - ATS-256 — Executor family oracles: run.node_backoff_started, run.node_ready](057-ats-256-executor-family-oracles-run.node_backoff_started-run.nod.md) L10048-L10092 `7bd0f715e5d8a2da0152a4cf53f5726e5a7d935c99c2318a24ef9d6dd03b151a`
+- [058 - ATS-257 — Executor family oracles: run.node_retry_scheduled, scheduler.pass](058-ats-257-executor-family-oracles-run.node_retry_scheduled-schedul.md) L10095-L12086 `523deba587b61ea7d10d8cc7f1d6a2375b8134cf0ffd73f925acf7850113319c`
+- [059 - Runtime artifact event contracts prepared without admission — 2026-11-04](059-runtime-artifact-event-contracts-prepared-without-admission-2026.md) L12089-L13158 `d64ace086e78d312949c67d2c240c2a9e5717588d87dd9e36a633fe0f98b6a8c`
+- [060 - DG-OWN-D historical oracle completion (2026-11-05)](060-dg-own-d-historical-oracle-completion-2026-11-05.md) L13160-L13227 `28b2073be053f04601c56c9f859002acdb282bb9b21c4022b62601955e1e6349`
+- [061 - DG-OWN-C original source and boundary contracts (2026-11-05)](061-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md) L13229-L13543 `9a92d3a85750de008bdec607f18a2c44929c3b4cbe2e134ea0c18c11c95fbef6`
+- [062 - W3A Forge event oracle planning, phase 1](062-w3a-forge-event-oracle-planning-phase-1.md) L13546-L13613 `4249ddecfbcabfefe3d1b952684f26baa5ef36eade85865e060fef5b820db75d`
+- [063 - W3B phase-1 Source Control oracle plans — 2026-11-05](063-w3b-phase-1-source-control-oracle-plans-2026-11-05.md) L13615-L14224 `baf7080ff81c16c07879759b98c052620c98b9f1eebf308c1dfe6be0638a256a`
+- [064 - W3C Event Authority phase-1 prepared contracts - 2026-11-05](064-w3c-event-authority-phase-1-prepared-contracts-2026-11-05.md) L14227-L14590 `c7a35ad7714de8c3560fdfe223ffa3a4770d51290a09b57dca24a90e91a4761a`
+- [065 - W3E event authority drafts - phase 1 (2026-11-05)](065-w3e-event-authority-drafts-phase-1-2026-11-05.md) L14592-L14713 `f9800306973e54a8da11ac800feb79a2818e2ea9cc5d4d6fd520107dd07dcd1a`
+- [066 - Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)](066-event-authority-w3f-phase-1-prepared-without-admission-2026-11-0.md) L14716-L14770 `5c70c79348f80a7cf68e490ebe91fa2c33ab4922e47ca9d5d71421bdc8b9d6d7`
+- [067 - W3G phase 1 per-family oracle plans (2026-11-05)](067-w3g-phase-1-per-family-oracle-plans-2026-11-05.md) L14773-L15022 `5c61222a86ecd19b4de64e3092fe975466f4bb35bdcab028403c1dfc118d03ed`
+- [068 - ATS-1270 — W3H per-family oracle plans and phase-2 static results](068-ats-1270-w3h-per-family-oracle-plans-and-phase-2-static-results.md) L15024-L15143 `b5e43e9a467dc28b16c02813cca7a77c3c47f2f77fd6795be92ff7b7dde342e2`
+- [069 - W3I continuity oracle plans — phase 1 (2026-11-05)](069-w3i-continuity-oracle-plans-phase-1-2026-11-05.md) L15145-L15423 `3d2604f487ed2052d5770229437e86bd12da5a70e1f86328704ab28b8c5017a1`
+- [070 - PNC-019 S2 post-August repair oracles (2026-11-14)](070-pnc-019-s2-post-august-repair-oracles-2026-11-14.md) L15425-L15534 `5a8312107c6638d1085c3728ddbce79ff71d7bb1a02adb7dc7793ed176a9f6d5`
+- [071 - Registered Storage, restore, platform and seglog family oracle plans (PNC-019 S3, 2026-11-14)](071-registered-storage-restore-platform-and-seglog-family-oracle-pla.md) L15537-L15766 `329971b38391573af87fe7a21af24d19cef8f4090287c13a774bda1f62debb32`
+- [072 - Browser Program prepared event oracles — 2026-11-14](072-browser-program-prepared-event-oracles-2026-11-14.md) L15768-L15826 `651ee4224815ab3d0efd2c2b9fc66c8541fb36dd6db5b1208bd3ab7f0a43b239`
+- [073 - Prepared tier-start setup-check outcome histories (E8-6 B)](073-prepared-tier-start-setup-check-outcome-histories-e8-6-b.md) L15828-L15922 `9bd3827ecf69daad3961d3824b6baed593bd90867f51ed653e9bfa65f630a654`
+- [074 - goal_run.replanned v3 executable oracles (PNC-019 lane rv8b, 2026-11-14)](074-goal_run.replanned-v3-executable-oracles-pnc-019-lane-rv8b-2026-.md) L15924-L15995 `b4dc991034c8c02c24732a3e8789d82a861ab3563c5618a063e147a8f64bc44f`
+- [075 - ATS-2206 - Executable s3bo contract checks and remaining criterion-12 boundaries](075-ats-2206-executable-s3bo-contract-checks-and-remaining-criterion.md) L15997-L16071 `8c46716fb784b17b84be4f329318c3a270089d18c17362ce4728dcb89e310080`
+- [076 - ATS-3880 - Executable s3bo family boundaries for the restore-point and recovery-unavailable families (C12-SR)](076-ats-3880-executable-s3bo-family-boundaries-for-the-restore-point.md) L16073-L16161 `65d59babb85fa2c6d3cb625f068c7f27b3d03272998b561a41e35c427afac904`
+- [077 - ATS-3920 - Executable s3bo family boundaries for the Storage compaction, deletion, hold and quarantine families (C12-SL)](077-ats-3920-executable-s3bo-family-boundaries-for-the-storage-compa.md) L16163-L16300 `d4d99d1f0883daeaab46a593db91239724121eb28eb61c8bc47dc74a6f7acb67`
+- [078 - ATS-3900 - Executable s3bo family boundaries for the platform, seglog and Storage recovery families (C12-SS)](078-ats-3900-executable-s3bo-family-boundaries-for-the-platform-segl.md) L16302-L16392 `ff476caf2f049834f70537ded62bab9fced40a08a213aa54fff95477a9cae6b1`
+- [079 - Markdown Pipeline, Preview, And Benchmark Calibration Oracles Addendum (2026-11-23, DL-2601)](079-markdown-pipeline-preview-and-benchmark-calibration-oracles-adde.md) L16394-L16550 `92c4b0d7864de0110ae7fcc7bb0bf8cb8840c2ca2682a16d327284e7ecc0eb08`
+- [080 - Rule fixtures in the build addendum (DL-512, 2026-11-25)](080-rule-fixtures-in-the-build-addendum-dl-512-2026-11-25.md) L16552-L16658 `d26edbdc4d99f0ac4533f265d739edf1eb946e3f7acc72d3a7e0abc3ef0d9495`
+- [081 - Build practices addendum (DL-2615, 2026-12-02)](081-build-practices-addendum-dl-2615-2026-12-02.md) L16660-L17136 `5a91148077255cefdea0c7de9ff24e3f18054c01622148d3886e8ccb0c5472d7`
+- [082 - Rust workspace build and test tooling addendum (2026-12-22)](082-rust-workspace-build-and-test-tooling-addendum-2026-12-22.md) L17138-L17490 `cf3af2207d86f2d71190b3cf5b305c702c91078c184446278bf9e904395e1de7`

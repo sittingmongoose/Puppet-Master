@@ -2175,7 +2175,7 @@
         "tests/test_pm_evidence_artifact_binding_modes.py",
         "tests/test_pm_working_notebook_contracts.py"
       ],
-      "line_count": 17489,
+      "line_count": 17490,
       "path": "Plans/Automated_Testing_System.md",
       "plan_unit_count": 220,
       "plan_unit_ids": [
@@ -2507,7 +2507,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "3c78641147e5421f76daa39b00391d867604c7cefeff5ce51848132bd6ef54bf",
+      "sha256": "b58af5a76dab5fea2b9a075b8d153504803e3a596f503e452730cf570233d4ea",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 218,
@@ -11199,7 +11199,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "a38ef5308831c2fddc63063fca0cc04cb5dc6d9f59a159f5792246ead1193d03",
+      "sha256": "b293afd63a3716189b092840ab2379f4797c6ccabdfd37f796eb4e9777ac3781",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 672,
@@ -16563,7 +16563,7 @@
         "future notification credential custody",
         "future permission settings"
       ],
-      "line_count": 11789,
+      "line_count": 11791,
       "path": "Plans/Permissions_System.md",
       "plan_unit_count": 153,
       "plan_unit_ids": [
@@ -16764,7 +16764,7 @@
         "visualizer_sandbox_escape",
         "wholesale_browser_state_or_auth_export"
       ],
-      "sha256": "6d99fac713595862b444b2a49bb29d0763d3d2674a2a77943288620d76f667ee",
+      "sha256": "08bf14036664bbfb2cf1003daec28c7c21266f7759f31ade71024400442c787e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 153
@@ -18147,7 +18147,7 @@
         "residual_bridge_overreach",
         "stale_or_forbidden_behavior"
       ],
-      "sha256": "e9a975cb993cf6334093cfbc9a1af2deda0a8a7fceec1cf6836651cf01f1aae4",
+      "sha256": "22349401562f303e67b45e66f1db466c06ba310a22676a68fe7498458fd4df20",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 62,
@@ -25720,7 +25720,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-23T11:01:21Z",
+  "generated_at_utc": "2026-12-23T11:41:55Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

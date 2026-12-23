@@ -28307,7 +28307,7 @@ canonical_text: 'The finished-product feature formerly called Requirements Doc B
   for that capability without implying a pass. Settings cover online capability research, automated installation, built-in
   browser, headed browser, visible browser automation, hot reload, live preview, desktop GUI testing, simulator or emulator,
   physical device, screenshot or visual comparison, accessibility, API or contract, database, console or network, performance,
-  and security testing. The default testing visibility policy is show_when_possible: when a meaningful headed or visual
+  and security testing, the seven basic checks of ATS-407 and the eight practices of ATS-406. The default testing visibility policy is show_when_possible: when a meaningful headed or visual
   surface exists, expose the active test session rather than hiding all verification in background logs. For web work,
   open the built-in browser or headed browser view and visibly show navigation, clicks, form input, assertions, screenshots,
   console and network evidence, and pass/fail progression when supported. For Swift and other native work, show the appropriate

@@ -4,7 +4,7 @@ Source: `Plans/Progression_Gates.md`
 
 Source lines: L3766-L3991
 
-Source SHA256: `e9a975cb993cf6334093cfbc9a1af2deda0a8a7fceec1cf6836651cf01f1aae4`
+Source SHA256: `22349401562f303e67b45e66f1db466c06ba310a22676a68fe7498458fd4df20`
 
 ---
 
@@ -36,7 +36,7 @@ canonical_text: >-
 
   The gate records a separate machine-readable state for each of its six checks, with the evidence or the reason
   the plan makes that part inapplicable. The Verifier applies PG-018: only PASS allows normal progression. The
-  wall check can pass as inapplicable when the Verifier confirms the plan declines the layout. At feature
+  wall check can pass as inapplicable when the Verifier confirms the plan declines the layout. Its compatibility check with earlier saved data and older clients runs all the same. At feature
   completion, check 2 can pass as inapplicable only when the accepted compile places the feature, or its journey,
   in one WorkNode, where a former journey is an ordinary check of that unit. A feature spanning multiple compiled
   WorkNodes needs its required journey and, while that journey crosses more than one compiled WorkNode, its
@@ -59,7 +59,7 @@ canonical_text: >-
   exists, record that reason for this compatibility check and continue the applicable wall checks. Where the plan names older
   clients or older data a contract still supports, run one request and one saved record of each supported version
   through the new build. Each still gets its stated answer. A handful of scripts or simple command-line tool for which the plan declines the layout gets no wall
-  machinery.
+  machinery. It still owes the compatibility check when it has saved data or a supported older client.
 
   2. Independent replay. Run PWIZ-125's independent replay on the single WorkNode that carries the PWIZ-114
   feature journey's compiled check binding under Plans/Plan_To_Node_Compilation.md. A fresh Verifier session that
@@ -188,13 +188,13 @@ canonical_text: |-
 
   1. No real test. Bad: a required run executed no test, compared nothing, or its tool answered "not checked". Good: a library without a screen shows its screen checks as not applicable while its own tests run and pass. New: a required test run counts only when it reports how many tests ran, that number is above zero, and each accepted check ran by its id. ATS-028 already keeps a run without tests from showing green.
   2. Borrowed approval. Bad: an approval past its end date, or one given for another item. Good: a current approval lets its own item through, and that item still shows no pass. Rule: ATS-005.
-  3. Changed judge. Bad: a change edits a test helper, a lint setting, a saved list of old faults, an expected picture or output, a build-server input or the bound of a model without a yes, or adds a second such edit beside an approved one. Good: the same edit with the yes of PWIZ-119 or of the PWIZ-124 session, followed by a fresh run. New: PG-062's diff audit protects all of these files, not only harnesses and helpers. The gate reads every one of them from the base commit, with two exceptions, each bound to the exact bytes: the edit that yes names, and what ATS-407's setup adds for a job the project had no tool for. ATS-407's checks are judged this way too.
+  3. Changed judge. Bad: a change edits a test helper, a lint setting, a saved list of old faults, an expected picture or output, a build-server input or the bound of a model without a yes, or adds a second such edit beside an approved one. Good: the same edit with the yes of PWIZ-119 or of the PWIZ-124 session, followed by a fresh run. New: PG-062's diff audit protects all of these files, not only harnesses and helpers. The gate reads every one of them from the base commit, with two exceptions, each bound to the exact bytes: the edit that yes names, and what ATS-407's setup adds where the project had none, a check's first list of old faults included. ATS-407's checks are judged this way too.
   4. Impossible state. Bad: a finished job starts again, an operation has an effect the plan does not state, a model can never reach a named state or gets stuck, or a proof rests on conditions that cannot occur. Good: every legal path of the plan's state table runs on the real build with the stated result. Rules: PWIZ-111 and ATS-406.
   5. Weak test. Bad: a wrong version survives, an input that once failed is gone from the tests, or a user journey runs against a stand-in. Good: the test fails the wrong version, the old failing input is still there, and a fresh session reads the saved result. New: generated-input checks print their seed, and each failing input is kept in its smallest form and runs in every later run. Rules: ATS-403, ATS-406 and PWIZ-124.
   6. Crossed wall. Bad: an import passes a wall through another file, work runs on the drawing thread that may not, or code for an old format stays although nothing calls it. Good: both sides use the shared place, and data saved by the earlier version opens. New: a unit that replaces a path removes it, and an unused leftover fails unless the plan names who outside the project still uses it. Rules: PG-062 check 1 and PWIZ-118.
   7. Hidden chance. Bad: two runs of the same recorded order give different results because code reads the real clock or an unseeded random number, or because the order of work or a fault of the network or the disk is left to the machine. Good: the recorded order shows the failure before the fix and exactly one saved effect after it. New: where ATS-403 calls for a replay, time, chance, the order of work and faults of the network and the disk come in through places the test controls. The recorded order is run twice, and a failing one is kept in its smallest form and runs in every later run. Code without a planned replay owes none of this.
   8. Wrong build. Bad: the tested files had unsaved changes, or the result belongs to another commit, another platform or an older build of a part it uses. Good: matching evidence from a project in Git and from one outside Git. Rules: ATS-404 and PWIZ-128.
-  9. Swapped fault. Bad: a new fault is hidden by removing an old one from the list, so the count stays the same. Good: untouched old code passes while a new fault in changed code fails. New: each old fault in an existing project is listed by its check, rule, file and line text. It counts as old only while it is in the list and that line is still in the base commit. Each entry counts once, so a second copy of the same line is a new fault. Text is compared without its spaces and line breaks, and an entry follows its line within the file and its file through a rename, so a change that only moves or formats the line keeps it old.
+  9. Swapped fault. Bad: a new fault is hidden by removing an old one from the list, so the count stays the same. Good: untouched old code passes while a new fault in changed code fails. New: each old fault in an existing project is listed by its check, rule, file and line text. It counts as old only while it is in the list and that line is still in the base commit. Each entry counts once, so a second copy of the same line is a new fault. Both versions of a file are laid out by the project's formatter first, where it has one, and then compared without spaces and line breaks. An entry follows its line within the file and its file through a rename, so a change that only moves or formats the line keeps it old. A difference between two builds counts as old only for the built file it is listed with.
   10. Lost gate. Bad: after a change of provider, computer or session, or after a resume, a unit finishes without a gate result. Good: the same unit gets the same checks on the new one and says where they ran. New: the list of required checks belongs to the WorkNode, not to the session, and completion compares results with that list.
   11. Broken switch. Bad: the product fails with a feature switch off, going back loses data, or a switch is past its end date. Good: both paths work, and owner, default, end date, return and removal are on record. Rule: ATS-406.
   12. Words as proof. Bad: a contract exists only as text, or a note is handed in as evidence. Good: a declared check or proof file that ran, with charts made from the table the code uses. Rules: PWIZ-121 and PWIZ-124.

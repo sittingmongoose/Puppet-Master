@@ -317,7 +317,7 @@ def testing_unit_text(unit):
 
 
 def named_switches(text):
-    return re.findall(re.escape(CAPABILITY_PREFIX) + r"[a-z-]*[a-z]", text)
+    return list(dict.fromkeys(re.findall(re.escape(CAPABILITY_PREFIX) + r"[a-z-]*[a-z]", text)))
 
 
 def capability_id_lists(node):

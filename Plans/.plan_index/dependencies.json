@@ -170156,7 +170156,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-23T11:01:21Z",
+  "generated_at_utc": "2026-12-23T11:41:55Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -187542,8 +187542,8 @@
       "source_location": {
         "heading": "ATS-411 - Workspace test profile, test program layout and their check",
         "heading_level": 3,
-        "heading_line": 17143,
-        "line": 17145,
+        "heading_line": 17144,
+        "line": 17146,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187559,8 +187559,8 @@
       "source_location": {
         "heading": "ATS-412 - Slint border check over the crate graph",
         "heading_level": 3,
-        "heading_line": 17212,
-        "line": 17214,
+        "heading_line": 17213,
+        "line": 17215,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187576,8 +187576,8 @@
       "source_location": {
         "heading": "ATS-413 - Core clock and the workspace clock scan",
         "heading_level": 3,
-        "heading_line": 17263,
-        "line": 17265,
+        "heading_line": 17264,
+        "line": 17266,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187593,8 +187593,8 @@
       "source_location": {
         "heading": "ATS-414 - One speed check for each speed budget",
         "heading_level": 3,
-        "heading_line": 17339,
-        "line": 17341,
+        "heading_line": 17340,
+        "line": 17342,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187610,8 +187610,8 @@
       "source_location": {
         "heading": "ATS-415 - One build route without host names",
         "heading_level": 3,
-        "heading_line": 17421,
-        "line": 17423,
+        "heading_line": 17422,
+        "line": 17424,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -295033,8 +295033,8 @@
       "source_location": {
         "heading": "PS-170 - What The Permissions Check Reports",
         "heading_level": 3,
-        "heading_line": 11731,
-        "line": 11733,
+        "heading_line": 11733,
+        "line": 11735,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
