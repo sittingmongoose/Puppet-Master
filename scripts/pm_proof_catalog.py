@@ -108,7 +108,7 @@ PROOFS = (
     Proof("grr", "scripts/pm-grr-mutation-proof.py", ((*SCRATCH_AND_REPORT, "--jobs", "{jobs}"),),
           counted("killed", "mutants"), at_least=60, memory_mb=1200, jobs=2),
     Proof("w3b", "scripts/pm-w3b-mutation-proof.py", ((*SCRATCH_AND_REPORT, "--jobs", "{jobs}"),),
-          counted("killed", "mutants"), at_least=29, memory_mb=1200, jobs=2),
+          counted("killed", "mutants"), at_least=29, memory_mb=2000, jobs=2),
     Proof("w3c", "scripts/pm-w3c-mutations.py", (SCRATCH_AND_REPORT,),
           counted("killed", "total"), at_least=20, memory_mb=800),
     Proof("w3d", "scripts/pm_w3d_bsd_mutation_proof.py", REPORT_ONLY, bsd_groups, at_least=39, memory_mb=800),
@@ -134,7 +134,7 @@ PROOFS = (
     Proof("duplicate-proof-keys", "scripts/pm_goal_dg5_proofs_dupkeys_selftest.py",
           (("--out", "{scratch}/report.json"),), trials, at_least=10, memory_mb=500),
     Proof("event-datetime", "scripts/pm_event_datetime_mutations.py",
-          (("--mutations", "--out", "{scratch}/report.json"),), datetime_mutations, at_least=147, memory_mb=1500),
+          (("--mutations", "--out", "{scratch}/report.json"),), datetime_mutations, at_least=147, memory_mb=4000),
 )
 
 NOT_A_PROOF = {
