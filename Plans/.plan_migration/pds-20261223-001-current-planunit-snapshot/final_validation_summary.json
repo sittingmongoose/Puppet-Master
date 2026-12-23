@@ -5,21 +5,21 @@
   "canonical_plan_docs_modified": false,
   "conversion_performed": false,
   "coverage_disposition_type_counts": {
-    "already_standardized_existing_planunits": 16596
+    "already_standardized_existing_planunits": 16654
   },
-  "coverage_rows": 16596,
+  "coverage_rows": 16654,
   "coverage_status_counts": {
-    "already_standardized_existing_planunits": 16596
+    "already_standardized_existing_planunits": 16654
   },
-  "doc_count": 96,
+  "doc_count": 97,
   "docs_still_source_preserving_count": 0,
-  "expected_doc_count": 96,
-  "generated_at_utc": "2026-12-22T16:19:15Z",
+  "expected_doc_count": 97,
+  "generated_at_utc": "2026-12-23T05:25:42Z",
   "governance_seal_required": true,
   "historical_artifacts_modified": false,
   "implementation_files_created": false,
   "lineage_status": "current_complete_snapshot_supersedes_declared_historical_scope_without_rewriting_history",
-  "live_plan_unit_count": 9708,
+  "live_plan_unit_count": 9736,
   "next_batch_cursor": null,
   "next_cursor": null,
   "no_executable_build_tasks_created": true,
@@ -31,11 +31,11 @@
     "No new conversion, product implementation, runtime verification, readiness, or production certification is claimed."
   ],
   "pilot_status": "pass",
-  "plans_manifest_sha256": "57e22de047440f55cbebff754510f497dd71748927dac4e2fa25b8b04bb364aa",
+  "plans_manifest_sha256": "5cfeb83346f6d5bdea8378aa3a9ff114abbd4cafb57072045fa4fb97a6d3c777",
   "pre_conversion_preserved_in_place_rows": 0,
   "production_build_tasks_created": false,
   "residual_source_preserving_plan_units": [],
-  "run_id": "pds-20261222-002-current-planunit-snapshot",
+  "run_id": "pds-20261223-001-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.current_snapshot_final_summary.v1",
   "shard_check_status": "not_asserted_by_snapshot",
   "snapshot_mode": "current_planunit_state_snapshot",
@@ -47,8 +47,8 @@
   "status": "COMPLETE",
   "supersedes_run_ids": [
     "pds-20260611-002-atomize-planunits",
-    "pds-20261222-001-current-planunit-snapshot"
+    "pds-20261222-003-current-planunit-snapshot"
   ],
-  "unique_live_plan_unit_count": 9708,
+  "unique_live_plan_unit_count": 9736,
   "vague_pre_conversion_rows": 0
 }
