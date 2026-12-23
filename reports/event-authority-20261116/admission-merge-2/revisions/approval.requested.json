@@ -137,12 +137,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-600",
-       "line_start": 35592,
-       "line_end": 35592,
-       "quote": "Newly authored owner contract under DL-045 for approval.requested@1.0.0 only",
+       "line_start": 35594,
+       "line_end": 35594,
+       "quote": "Newly authored owner contract under DL-045 for approval.requested@2.0.0 only",
        "quote_check": "exact",
        "quote_scope": "unit CV-600, Plans/Contracts_V0.md:35492-35531",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-600",
@@ -150,6 +150,11 @@
         "line_end": 34890,
         "quote": "Newly authored owner contract under DL-045 for approval.requested@1.0.0 only",
         "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       },
+       "selected_edition_maintenance": {
+        "authority": "Plans/Decision_Log.md#DL-2627",
+        "old_quote": "Newly authored owner contract under DL-045 for approval.requested@1.0.0 only",
+        "reason": "The cited owner sentence names the edition the registry selects."
        }
       }
      ],
@@ -168,12 +173,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-580",
-       "line_start": 40457,
-       "line_end": 40457,
+       "line_start": 40464,
+       "line_end": 40464,
        "quote": "For approval.requested alone, the newly authored original-source custody",
        "quote_check": "exact",
        "quote_scope": "unit SP-580, Plans/storage-plan.md:40196-40237",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-580",
@@ -236,12 +241,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-580",
-       "line_start": 40463,
-       "line_end": 40463,
+       "line_start": 40466,
+       "line_end": 40466,
        "quote": "For approval.requested alone, source codec",
        "quote_check": "exact",
        "quote_scope": "unit SP-580, Plans/storage-plan.md:40196-40237",
-       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-580",
@@ -295,7 +300,7 @@
        "quote": "For approval.requested alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-600, Plans/Contracts_V0.md:35492-35531",
-       "file_sha256": "d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9",
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-600",
@@ -424,12 +429,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-580",
-       "line_start": 40465,
-       "line_end": 40465,
-       "quote": "  Current selected assignment (2026-11-19): approval.requested@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2143. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-580 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
+       "line_start": 40472,
+       "line_end": 40472,
+       "quote": "  Current selected assignment (2026-12-23): approval.requested@2.0.0 with Plans/permission_audit_payloads.schema.json#/$defs/approval_requested is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2627; its 1.0.0 edition of DL-2143 is a kept reader. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-580 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-580, Plans/storage-plan.md:40200-40241",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-580",
@@ -449,6 +454,11 @@
         "new_line_start": 39558,
         "new_line_end": 39558,
         "reason": "Expand the exact current assignment through its policy, scope, anchor and effective count in its own cited unit."
+       },
+       "selected_edition_maintenance": {
+        "authority": "Plans/Decision_Log.md#DL-2627",
+        "old_quote": "  Current selected assignment (2026-11-19): approval.requested@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2143. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-580 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
+        "reason": "The cited owner sentence names the edition the registry selects."
        }
       },
       {
@@ -485,12 +495,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-580",
-       "line_start": 40457,
-       "line_end": 40457,
+       "line_start": 40464,
+       "line_end": 40464,
        "quote": "Source stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent backup closure.",
        "quote_check": "exact",
        "quote_scope": "unit SP-580, Plans/storage-plan.md:40196-40237",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-580",
@@ -604,12 +614,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-580",
-       "line_start": 40460,
-       "line_end": 40460,
+       "line_start": 40463,
+       "line_end": 40463,
        "quote": "Withdrawal first cuts off this family's append admission",
        "quote_check": "exact",
        "quote_scope": "unit SP-580, Plans/storage-plan.md:40196-40237",
-       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-580",
@@ -645,7 +655,7 @@
        "quote": "For approval.requested alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-600, Plans/Contracts_V0.md:35492-35531",
-       "file_sha256": "d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9",
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-600",
@@ -714,14 +724,14 @@
        "json_pointer": "#/families/0"
       },
       {
-       "line_end": 40464,
-       "line_start": 40464,
+       "line_end": 40467,
+       "line_start": 40467,
        "path": "Plans/storage-plan.md",
        "quote": "For approval.requested, boolean authority/context flags are exact booleans",
        "unit": "SP-580",
        "quote_check": "exact",
        "quote_scope": "unit SP-580, Plans/storage-plan.md:40196-40237",
-       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
        "source_citation": {
         "line_end": 38439,
         "line_start": 38439,

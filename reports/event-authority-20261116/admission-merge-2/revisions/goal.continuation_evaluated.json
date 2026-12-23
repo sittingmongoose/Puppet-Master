@@ -253,7 +253,7 @@
        "quote": "`goal.continuation_evaluated` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1558, Plans/Contracts_V0.md:55403-55462",
-       "file_sha256": "d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9"
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -263,7 +263,7 @@
        "quote": "`goal.continuation_evaluated` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1558, Plans/Contracts_V0.md:55403-55462",
-       "file_sha256": "d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9"
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6"
       }
      ],
      "carried_from": {
@@ -288,7 +288,7 @@
       },
       {
        "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
-       "sha256": "db4d79c5d5abb41af31686cfc0c1af744c6803f1ec3246927a494d1c402365a1",
+       "sha256": "74aceea9cb900cc8ea0999fd235de9b138a9c517d1579fd1852e7c1770f59442",
        "line_start": 33,
        "line_end": 33,
        "quote": "pm.event_payload.goal_continuation_evaluated.v2",
@@ -384,12 +384,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1558",
-       "line_start": 76731,
-       "line_end": 76731,
+       "line_start": 76734,
+       "line_end": 76734,
        "quote": "| `ea_w3h_goal_continuation_evaluated_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
-       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7"
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -404,12 +404,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1558",
-       "line_start": 76731,
-       "line_end": 76731,
+       "line_start": 76734,
+       "line_end": 76734,
        "quote": "| `ea_w3h_goal_continuation_evaluated_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
-       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7"
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97"
       }
      ],
      "carried_from": {

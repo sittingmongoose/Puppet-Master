@@ -67530,7 +67530,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/event_payloads/w3h/goal_continuation_evaluated/2.0.0/schema.json",
-      "resource_sha256": "07b854a6b4a6040cad45c0be4f413cb8035debbcdd7806e8781709eb5eb66a8b",
+      "resource_sha256": "1e0f7c59df9b7ebdd55e09d584889ca90f4114db88b23de46fe0e1401ea349ed",
       "node_sha256": "3c906fa95511507e239ce098737572179e2e651da5a73b9d2f2e6be38cf0920d",
       "profile": "storage_utc_z",
       "classification": "EventRecord",

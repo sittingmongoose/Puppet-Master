@@ -4,7 +4,7 @@
  "family_id": "event-family-chat-thread-worktree-unbound",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2629",
- "decision_section_sha256": "067e29e7e200b065e5150c7018f68ff331283476b0b8ca75a557c95fb750ac9a",
+ "decision_section_sha256": "e6bb989346a8c4f4a316e20ffc84eeb9ae2d50768d1a09a6226c8b752c9b567f",
  "registry_before": {
   "revision": "2026-11-16.117",
   "sha256": "d958488e8b810d0094c4c071d8e10ecbaaaff136a6ccebb85ad30a78fcd43934",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "ce903d74f4ca9871fe1c4598b0004551b1684124d53056fe8e6942945b0c7c03",
  "depth_assessment": {
   "path": "reports/event-authority-20261116/admission-merge-2/revisions/chat.thread_worktree_unbound.json",
-  "sha256": "8826233ee2493df9866bc286040029c7eafd6697f8765db580a5bbe3e38d2256"
+  "sha256": "d6e4a4086ec7919585a9df5761083343ff4c5c82d6eb73ab0b3ca04df5b69da6"
  },
  "admission_landing": {
   "branch": "plans/ea-merge2-apply-20261116",

@@ -308,7 +308,7 @@
      "evidence": [
       {
        "path": "Plans/Executor_Protocol.md",
-       "sha256": "81926b1188bd6ea1f28f1bf6dd6e30eda3c9d0e05be9d54bbebaf10a0c7dfd05",
+       "sha256": "427752ca0dee77eeef6e6e7cdb4dc4289332f06cc8c3889edf4d84e8bdef0838",
        "line_start": 7532,
        "line_end": 7532,
        "quote": "The Project-only `run.started` 3.0.0 payload",
@@ -343,7 +343,7 @@
      "evidence": [
       {
        "path": "Plans/Executor_Protocol.md",
-       "sha256": "81926b1188bd6ea1f28f1bf6dd6e30eda3c9d0e05be9d54bbebaf10a0c7dfd05",
+       "sha256": "427752ca0dee77eeef6e6e7cdb4dc4289332f06cc8c3889edf4d84e8bdef0838",
        "line_start": 7532,
        "line_end": 7532,
        "quote": "The Project-only `run.started` 3.0.0 payload",
