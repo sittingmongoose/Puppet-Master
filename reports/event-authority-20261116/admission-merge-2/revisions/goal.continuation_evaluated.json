@@ -253,7 +253,7 @@
        "quote": "`goal.continuation_evaluated` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1558, Plans/Contracts_V0.md:55403-55462",
-       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+       "file_sha256": "d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -263,7 +263,7 @@
        "quote": "`goal.continuation_evaluated` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1558, Plans/Contracts_V0.md:55403-55462",
-       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+       "file_sha256": "d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9"
       }
      ],
      "carried_from": {
@@ -288,7 +288,7 @@
       },
       {
        "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
-       "sha256": "1dfb26b550d793ce9f065c59077d82a5e10088dbc1f70637ebc8a5700cb50040",
+       "sha256": "db4d79c5d5abb41af31686cfc0c1af744c6803f1ec3246927a494d1c402365a1",
        "line_start": 33,
        "line_end": 33,
        "quote": "pm.event_payload.goal_continuation_evaluated.v2",
@@ -389,7 +389,7 @@
        "quote": "| `ea_w3h_goal_continuation_evaluated_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
-       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -409,7 +409,7 @@
        "quote": "| `ea_w3h_goal_continuation_evaluated_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
-       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7"
       }
      ],
      "carried_from": {

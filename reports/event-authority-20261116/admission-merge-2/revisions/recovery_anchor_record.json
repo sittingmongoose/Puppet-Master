@@ -5,11 +5,11 @@
  "decision_ref": "Plans/Decision_Log.md#DL-2625",
  "registry_before": {
   "path": "Plans/storage_value_registry.json",
-  "sha256": "9b70cf928a7bcdd8db8658ab1edf1e6585f7b72da89e9246766639a2ab2b0d57"
+  "sha256": "6ad71ecd5465cc3ef84e363a7c79ed23a630ae7a54383576aa7a4a7c7d9f55f8"
  },
  "registry_after": {
   "path": "Plans/storage_value_registry.json",
-  "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49"
+  "sha256": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1"
  },
  "rows": [
   {
@@ -22,7 +22,7 @@
      "evidence": [
       {
        "path": "Plans/storage_value_registry.json",
-       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "sha256": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1",
        "json_pointer": "#/families/50",
        "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
       }
@@ -34,7 +34,7 @@
      "evidence": [
       {
        "path": "Plans/storage_value_registry.json",
-       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "sha256": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1",
        "json_pointer": "#/families/50",
        "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
       }
@@ -46,7 +46,7 @@
      "evidence": [
       {
        "path": "Plans/storage_value_registry.json",
-       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "sha256": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1",
        "json_pointer": "#/families/50",
        "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
       }
@@ -58,7 +58,7 @@
      "evidence": [
       {
        "path": "Plans/storage_value_registry.json",
-       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "sha256": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1",
        "json_pointer": "#/families/50",
        "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
       },
@@ -78,7 +78,7 @@
      "evidence": [
       {
        "path": "Plans/storage_value_registry.json",
-       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "sha256": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1",
        "json_pointer": "#/families/50",
        "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
       },
@@ -98,7 +98,7 @@
      "evidence": [
       {
        "path": "Plans/storage_value_registry.json",
-       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "sha256": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1",
        "json_pointer": "#/families/50",
        "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
       }
@@ -110,7 +110,7 @@
      "evidence": [
       {
        "path": "Plans/storage_value_registry.json",
-       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "sha256": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1",
        "json_pointer": "#/families/50",
        "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
       }
@@ -122,7 +122,7 @@
      "evidence": [
       {
        "path": "Plans/storage_value_registry.json",
-       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "sha256": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1",
        "json_pointer": "#/families/50",
        "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
       }
@@ -134,7 +134,7 @@
      "evidence": [
       {
        "path": "Plans/storage_value_registry.json",
-       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "sha256": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1",
        "json_pointer": "#/families/50",
        "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
       },
@@ -154,7 +154,7 @@
      "evidence": [
       {
        "path": "Plans/storage_value_registry.json",
-       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "sha256": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1",
        "json_pointer": "#/families/50",
        "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
       }
@@ -166,7 +166,7 @@
      "evidence": [
       {
        "path": "Plans/storage_value_registry.json",
-       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "sha256": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1",
        "json_pointer": "#/families/50",
        "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
       }
@@ -178,7 +178,7 @@
      "evidence": [
       {
        "path": "Plans/storage_value_registry.json",
-       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "sha256": "bf79b2e41111d1d22ecbdc264695ebb994c207ba3c59e773bf2b5b3b6a38b9f1",
        "json_pointer": "#/families/50",
        "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
       },

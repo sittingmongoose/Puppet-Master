@@ -298,7 +298,7 @@
       },
       {
        "path": "Plans/tool_invoked.v2.schema.json",
-       "sha256": "de246cb28d1ab11879a72a8dbcd5e51e0facdec95ee1b1e43f994fbde8468ce1",
+       "sha256": "0cf1d68fe1ef1700681df2f1c5e9f8f1ddd6bd6ff3dadf0f0b330421cd5c4b09",
        "line_start": 21,
        "line_end": 21,
        "quote": "pm.event_payload.tool_invoked.v2",
@@ -333,7 +333,7 @@
        "quote": "For tool.invoked alone, source codec",
        "quote_check": "exact",
        "quote_scope": "unit SP-593, Plans/storage-plan.md:41242-41283",
-       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3",
+       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-593",
@@ -666,7 +666,7 @@
        "quote": "Withdrawal first cuts off this family's append admission",
        "quote_check": "exact",
        "quote_scope": "unit SP-593, Plans/storage-plan.md:41242-41283",
-       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3",
+       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-593",
@@ -702,7 +702,7 @@
        "quote": "For tool.invoked alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-613, Plans/Contracts_V0.md:36027-36069",
-       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb",
+       "file_sha256": "d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-613",
@@ -778,7 +778,7 @@
        "unit": "SP-593",
        "quote_check": "exact",
        "quote_scope": "unit SP-593, Plans/storage-plan.md:41242-41283",
-       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3",
+       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7",
        "source_citation": {
         "line_end": 39121,
         "line_start": 39121,

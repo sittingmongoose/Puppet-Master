@@ -342,7 +342,7 @@
        "quote": "Application explicitly adopts CV-366:",
        "quote_check": "exact",
        "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
-       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb",
+       "file_sha256": "d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-646",
@@ -360,7 +360,7 @@
        "quote": "unpadded base64url(UTF-8(project_id))",
        "quote_check": "exact",
        "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
-       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb",
+       "file_sha256": "d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-646",
@@ -378,7 +378,7 @@
        "quote": "For chat.thread_worktree_unbound, the complete encoded checkpoint includes every retained history entry and projection reference.",
        "quote_check": "exact",
        "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
-       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3",
+       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-626",
@@ -396,7 +396,7 @@
        "quote": "Before any source resolution or identity hashing",
        "quote_check": "exact",
        "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
-       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3",
+       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-626",
@@ -427,7 +427,7 @@
        "quote": "Same operation and semantic digest returns the original result and first receipt without a new effect",
        "quote_check": "exact",
        "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
-       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb",
+       "file_sha256": "d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-646",
@@ -796,7 +796,7 @@
        "quote": "Withdrawal cuts off this exact family before new operations",
        "quote_check": "exact",
        "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
-       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3",
+       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-626",
@@ -814,7 +814,7 @@
        "quote": "A payload change requires a new version/edition and governed migration",
        "quote_check": "exact",
        "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
-       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb",
+       "file_sha256": "d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-646",
@@ -832,7 +832,7 @@
        "quote": "For chat.thread_worktree_unbound, the complete encoded checkpoint includes every retained history entry and projection reference.",
        "quote_check": "exact",
        "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
-       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3",
+       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-626",
@@ -850,7 +850,7 @@
        "quote": "Retained and compatibility originals use the schema, numeric domain, runtime type policy, format validator and physical encoder in force when written.",
        "quote_check": "exact",
        "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
-       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3",
+       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-626",
@@ -886,7 +886,7 @@
        "quote": "Each retained read composes the shared SP-1101",
        "quote_check": "exact",
        "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
-       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb",
+       "file_sha256": "d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-646",
@@ -904,7 +904,7 @@
        "quote": "A skipped format check never authenticates invalid history",
        "quote_check": "exact",
        "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
-       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3",
+       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-626",
@@ -929,9 +929,9 @@
      "evidence": [
       {
        "path": "Plans/ea_payload_edition_fixtures.json",
-       "sha256": "444a87a9398bd9e332a60a079cef57b1a3ede2652a7535a6d9e88b253e0fcc67",
-       "line_start": 3019,
-       "line_end": 3019,
+       "sha256": "66e146de795b9f84ef6038697c1de78c026f4566e6850995f52f12aaeea399ff",
+       "line_start": 3594,
+       "line_end": 3594,
        "quote": "\"event_type\": \"chat.thread_worktree_unbound\"",
        "quote_check": "exact"
       },
@@ -964,7 +964,7 @@
        "line_end": 40090,
        "quote_check": "exact",
        "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
-       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb",
+       "file_sha256": "d1f9798f21a5cda55f0d6afff4efe8510b7a573baebf053a2f05a5adf0105cf9",
        "source_citation": {
         "line": 34103,
         "path": "Plans/Contracts_V0.md",
@@ -984,7 +984,7 @@
        "line_end": 47126,
        "quote_check": "exact",
        "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
-       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3",
+       "file_sha256": "60a9037f597c5a79ab56fd208570e2cea62d2db50823fbc3f65e455ffdfffdf7",
        "source_citation": {
         "line": 37532,
         "path": "Plans/storage-plan.md",

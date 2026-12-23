@@ -308,7 +308,7 @@
      "evidence": [
       {
        "path": "Plans/Executor_Protocol.md",
-       "sha256": "276396d3326e2607dd77ba1c5dac02064b6a5305c484514de1a3ad0a9efde912",
+       "sha256": "81926b1188bd6ea1f28f1bf6dd6e30eda3c9d0e05be9d54bbebaf10a0c7dfd05",
        "line_start": 7532,
        "line_end": 7532,
        "quote": "The Project-only `run.started` 3.0.0 payload",
@@ -316,7 +316,7 @@
       },
       {
        "path": "Plans/event_payload_run_started.v3.schema.json",
-       "sha256": "7a2324aa89eb07a98340312935eb8c3bf983bd94732d3640822395ef8c072b0f",
+       "sha256": "c4c958215294cbfef616025eaf5be2174363b64eae9b29b20a1786f1db22ec91",
        "line_start": 660,
        "line_end": 660,
        "quote": "https://puppetmaster.local/schemas/event_payloads/run_started/3.0.0",
@@ -343,7 +343,7 @@
      "evidence": [
       {
        "path": "Plans/Executor_Protocol.md",
-       "sha256": "276396d3326e2607dd77ba1c5dac02064b6a5305c484514de1a3ad0a9efde912",
+       "sha256": "81926b1188bd6ea1f28f1bf6dd6e30eda3c9d0e05be9d54bbebaf10a0c7dfd05",
        "line_start": 7532,
        "line_end": 7532,
        "quote": "The Project-only `run.started` 3.0.0 payload",

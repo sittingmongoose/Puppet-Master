@@ -185430,6 +185430,11 @@
                                 "required": [
                                   "execution_path"
                                 ]
+                              },
+                              {
+                                "required": [
+                                  "formats_returned"
+                                ]
                               }
                             ]
                           }
@@ -185609,9 +185614,6 @@
                           "properties": {
                             "batch_role": {
                               "const": "parent"
-                            },
-                            "child_tool_use_ids": {
-                              "minItems": 1
                             }
                           }
                         }
@@ -185633,10 +185635,35 @@
                           ],
                           "properties": {
                             "error_code": {
-                              "const": "invalid_input"
+                              "enum": [
+                                "invalid_input",
+                                "unsupported_operation"
+                              ]
                             },
                             "child_tool_use_ids": {
                               "maxItems": 0
+                            }
+                          },
+                          "if": {
+                            "required": [
+                              "child_tool_use_ids"
+                            ]
+                          },
+                          "then": {
+                            "required": [
+                              "batch_role"
+                            ],
+                            "properties": {
+                              "batch_role": {
+                                "const": "parent"
+                              }
+                            }
+                          }
+                        },
+                        "else": {
+                          "properties": {
+                            "child_tool_use_ids": {
+                              "minItems": 1
                             }
                           }
                         }
@@ -185915,7 +185942,27 @@
                         "meta": {
                           "required": [
                             "execution_path"
-                          ]
+                          ],
+                          "if": {
+                            "required": [
+                              "web_operation"
+                            ],
+                            "properties": {
+                              "web_operation": {
+                                "const": "read"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "formats_returned"
+                            ],
+                            "properties": {
+                              "formats_returned": {
+                                "minItems": 1
+                              }
+                            }
+                          }
                         }
                       }
                     }
@@ -186000,6 +186047,33 @@
                             ]
                           }
                         ]
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "meta",
+                        "success"
+                      ],
+                      "properties": {
+                        "meta": {
+                          "type": "object"
+                        },
+                        "success": {
+                          "const": false
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "meta": {
+                          "not": {
+                            "required": [
+                              "formats_returned"
+                            ]
+                          }
+                        }
                       }
                     }
                   }
@@ -187361,6 +187435,11 @@
                                     "required": [
                                       "execution_path"
                                     ]
+                                  },
+                                  {
+                                    "required": [
+                                      "formats_returned"
+                                    ]
                                   }
                                 ]
                               }
@@ -187540,9 +187619,6 @@
                               "properties": {
                                 "batch_role": {
                                   "const": "parent"
-                                },
-                                "child_tool_use_ids": {
-                                  "minItems": 1
                                 }
                               }
                             }
@@ -187564,10 +187640,35 @@
                               ],
                               "properties": {
                                 "error_code": {
-                                  "const": "invalid_input"
+                                  "enum": [
+                                    "invalid_input",
+                                    "unsupported_operation"
+                                  ]
                                 },
                                 "child_tool_use_ids": {
                                   "maxItems": 0
+                                }
+                              },
+                              "if": {
+                                "required": [
+                                  "child_tool_use_ids"
+                                ]
+                              },
+                              "then": {
+                                "required": [
+                                  "batch_role"
+                                ],
+                                "properties": {
+                                  "batch_role": {
+                                    "const": "parent"
+                                  }
+                                }
+                              }
+                            },
+                            "else": {
+                              "properties": {
+                                "child_tool_use_ids": {
+                                  "minItems": 1
                                 }
                               }
                             }
@@ -187697,7 +187798,27 @@
                         "meta": {
                           "required": [
                             "execution_path"
-                          ]
+                          ],
+                          "if": {
+                            "required": [
+                              "web_operation"
+                            ],
+                            "properties": {
+                              "web_operation": {
+                                "const": "read"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "formats_returned"
+                            ],
+                            "properties": {
+                              "formats_returned": {
+                                "minItems": 1
+                              }
+                            }
+                          }
                         }
                       }
                     }
@@ -187728,6 +187849,33 @@
                       "properties": {
                         "success": {
                           "const": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "meta",
+                        "success"
+                      ],
+                      "properties": {
+                        "meta": {
+                          "type": "object"
+                        },
+                        "success": {
+                          "const": false
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "meta": {
+                          "not": {
+                            "required": [
+                              "formats_returned"
+                            ]
+                          }
                         }
                       }
                     }
@@ -188961,6 +189109,11 @@
                                   "required": [
                                     "execution_path"
                                   ]
+                                },
+                                {
+                                  "required": [
+                                    "formats_returned"
+                                  ]
                                 }
                               ]
                             }
@@ -189140,9 +189293,6 @@
                             "properties": {
                               "batch_role": {
                                 "const": "parent"
-                              },
-                              "child_tool_use_ids": {
-                                "minItems": 1
                               }
                             }
                           }
@@ -189164,10 +189314,35 @@
                             ],
                             "properties": {
                               "error_code": {
-                                "const": "invalid_input"
+                                "enum": [
+                                  "invalid_input",
+                                  "unsupported_operation"
+                                ]
                               },
                               "child_tool_use_ids": {
                                 "maxItems": 0
+                              }
+                            },
+                            "if": {
+                              "required": [
+                                "child_tool_use_ids"
+                              ]
+                            },
+                            "then": {
+                              "required": [
+                                "batch_role"
+                              ],
+                              "properties": {
+                                "batch_role": {
+                                  "const": "parent"
+                                }
+                              }
+                            }
+                          },
+                          "else": {
+                            "properties": {
+                              "child_tool_use_ids": {
+                                "minItems": 1
                               }
                             }
                           }
@@ -189446,7 +189621,27 @@
                           "meta": {
                             "required": [
                               "execution_path"
-                            ]
+                            ],
+                            "if": {
+                              "required": [
+                                "web_operation"
+                              ],
+                              "properties": {
+                                "web_operation": {
+                                  "const": "read"
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "formats_returned"
+                              ],
+                              "properties": {
+                                "formats_returned": {
+                                  "minItems": 1
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -189531,6 +189726,33 @@
                               ]
                             }
                           ]
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "required": [
+                          "meta",
+                          "success"
+                        ],
+                        "properties": {
+                          "meta": {
+                            "type": "object"
+                          },
+                          "success": {
+                            "const": false
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "meta": {
+                            "not": {
+                              "required": [
+                                "formats_returned"
+                              ]
+                            }
+                          }
                         }
                       }
                     }
@@ -190622,6 +190844,11 @@
                                       "required": [
                                         "execution_path"
                                       ]
+                                    },
+                                    {
+                                      "required": [
+                                        "formats_returned"
+                                      ]
                                     }
                                   ]
                                 }
@@ -190801,9 +191028,6 @@
                                 "properties": {
                                   "batch_role": {
                                     "const": "parent"
-                                  },
-                                  "child_tool_use_ids": {
-                                    "minItems": 1
                                   }
                                 }
                               }
@@ -190825,10 +191049,35 @@
                                 ],
                                 "properties": {
                                   "error_code": {
-                                    "const": "invalid_input"
+                                    "enum": [
+                                      "invalid_input",
+                                      "unsupported_operation"
+                                    ]
                                   },
                                   "child_tool_use_ids": {
                                     "maxItems": 0
+                                  }
+                                },
+                                "if": {
+                                  "required": [
+                                    "child_tool_use_ids"
+                                  ]
+                                },
+                                "then": {
+                                  "required": [
+                                    "batch_role"
+                                  ],
+                                  "properties": {
+                                    "batch_role": {
+                                      "const": "parent"
+                                    }
+                                  }
+                                }
+                              },
+                              "else": {
+                                "properties": {
+                                  "child_tool_use_ids": {
+                                    "minItems": 1
                                   }
                                 }
                               }
@@ -190958,7 +191207,27 @@
                           "meta": {
                             "required": [
                               "execution_path"
-                            ]
+                            ],
+                            "if": {
+                              "required": [
+                                "web_operation"
+                              ],
+                              "properties": {
+                                "web_operation": {
+                                  "const": "read"
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "formats_returned"
+                              ],
+                              "properties": {
+                                "formats_returned": {
+                                  "minItems": 1
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -190989,6 +191258,33 @@
                         "properties": {
                           "success": {
                             "const": false
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "required": [
+                          "meta",
+                          "success"
+                        ],
+                        "properties": {
+                          "meta": {
+                            "type": "object"
+                          },
+                          "success": {
+                            "const": false
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "meta": {
+                            "not": {
+                              "required": [
+                                "formats_returned"
+                              ]
+                            }
                           }
                         }
                       }
@@ -208469,6 +208765,11 @@
                                 "required": [
                                   "execution_path"
                                 ]
+                              },
+                              {
+                                "required": [
+                                  "formats_returned"
+                                ]
                               }
                             ]
                           }
@@ -208648,9 +208949,6 @@
                           "properties": {
                             "batch_role": {
                               "const": "parent"
-                            },
-                            "child_tool_use_ids": {
-                              "minItems": 1
                             }
                           }
                         }
@@ -208672,10 +208970,35 @@
                           ],
                           "properties": {
                             "error_code": {
-                              "const": "invalid_input"
+                              "enum": [
+                                "invalid_input",
+                                "unsupported_operation"
+                              ]
                             },
                             "child_tool_use_ids": {
                               "maxItems": 0
+                            }
+                          },
+                          "if": {
+                            "required": [
+                              "child_tool_use_ids"
+                            ]
+                          },
+                          "then": {
+                            "required": [
+                              "batch_role"
+                            ],
+                            "properties": {
+                              "batch_role": {
+                                "const": "parent"
+                              }
+                            }
+                          }
+                        },
+                        "else": {
+                          "properties": {
+                            "child_tool_use_ids": {
+                              "minItems": 1
                             }
                           }
                         }
@@ -208954,7 +209277,27 @@
                         "meta": {
                           "required": [
                             "execution_path"
-                          ]
+                          ],
+                          "if": {
+                            "required": [
+                              "web_operation"
+                            ],
+                            "properties": {
+                              "web_operation": {
+                                "const": "read"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "formats_returned"
+                            ],
+                            "properties": {
+                              "formats_returned": {
+                                "minItems": 1
+                              }
+                            }
+                          }
                         }
                       }
                     }
@@ -209039,6 +209382,33 @@
                             ]
                           }
                         ]
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "meta",
+                        "success"
+                      ],
+                      "properties": {
+                        "meta": {
+                          "type": "object"
+                        },
+                        "success": {
+                          "const": false
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "meta": {
+                          "not": {
+                            "required": [
+                              "formats_returned"
+                            ]
+                          }
+                        }
                       }
                     }
                   }
@@ -210526,6 +210896,11 @@
                                     "required": [
                                       "execution_path"
                                     ]
+                                  },
+                                  {
+                                    "required": [
+                                      "formats_returned"
+                                    ]
                                   }
                                 ]
                               }
@@ -210705,9 +211080,6 @@
                               "properties": {
                                 "batch_role": {
                                   "const": "parent"
-                                },
-                                "child_tool_use_ids": {
-                                  "minItems": 1
                                 }
                               }
                             }
@@ -210729,10 +211101,35 @@
                               ],
                               "properties": {
                                 "error_code": {
-                                  "const": "invalid_input"
+                                  "enum": [
+                                    "invalid_input",
+                                    "unsupported_operation"
+                                  ]
                                 },
                                 "child_tool_use_ids": {
                                   "maxItems": 0
+                                }
+                              },
+                              "if": {
+                                "required": [
+                                  "child_tool_use_ids"
+                                ]
+                              },
+                              "then": {
+                                "required": [
+                                  "batch_role"
+                                ],
+                                "properties": {
+                                  "batch_role": {
+                                    "const": "parent"
+                                  }
+                                }
+                              }
+                            },
+                            "else": {
+                              "properties": {
+                                "child_tool_use_ids": {
+                                  "minItems": 1
                                 }
                               }
                             }
@@ -210862,7 +211259,27 @@
                         "meta": {
                           "required": [
                             "execution_path"
-                          ]
+                          ],
+                          "if": {
+                            "required": [
+                              "web_operation"
+                            ],
+                            "properties": {
+                              "web_operation": {
+                                "const": "read"
+                              }
+                            }
+                          },
+                          "then": {
+                            "required": [
+                              "formats_returned"
+                            ],
+                            "properties": {
+                              "formats_returned": {
+                                "minItems": 1
+                              }
+                            }
+                          }
                         }
                       }
                     }
@@ -210893,6 +211310,33 @@
                       "properties": {
                         "success": {
                           "const": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "meta",
+                        "success"
+                      ],
+                      "properties": {
+                        "meta": {
+                          "type": "object"
+                        },
+                        "success": {
+                          "const": false
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "meta": {
+                          "not": {
+                            "required": [
+                              "formats_returned"
+                            ]
+                          }
                         }
                       }
                     }
@@ -212126,6 +212570,11 @@
                                   "required": [
                                     "execution_path"
                                   ]
+                                },
+                                {
+                                  "required": [
+                                    "formats_returned"
+                                  ]
                                 }
                               ]
                             }
@@ -212305,9 +212754,6 @@
                             "properties": {
                               "batch_role": {
                                 "const": "parent"
-                              },
-                              "child_tool_use_ids": {
-                                "minItems": 1
                               }
                             }
                           }
@@ -212329,10 +212775,35 @@
                             ],
                             "properties": {
                               "error_code": {
-                                "const": "invalid_input"
+                                "enum": [
+                                  "invalid_input",
+                                  "unsupported_operation"
+                                ]
                               },
                               "child_tool_use_ids": {
                                 "maxItems": 0
+                              }
+                            },
+                            "if": {
+                              "required": [
+                                "child_tool_use_ids"
+                              ]
+                            },
+                            "then": {
+                              "required": [
+                                "batch_role"
+                              ],
+                              "properties": {
+                                "batch_role": {
+                                  "const": "parent"
+                                }
+                              }
+                            }
+                          },
+                          "else": {
+                            "properties": {
+                              "child_tool_use_ids": {
+                                "minItems": 1
                               }
                             }
                           }
@@ -212611,7 +213082,27 @@
                           "meta": {
                             "required": [
                               "execution_path"
-                            ]
+                            ],
+                            "if": {
+                              "required": [
+                                "web_operation"
+                              ],
+                              "properties": {
+                                "web_operation": {
+                                  "const": "read"
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "formats_returned"
+                              ],
+                              "properties": {
+                                "formats_returned": {
+                                  "minItems": 1
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -212696,6 +213187,33 @@
                               ]
                             }
                           ]
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "required": [
+                          "meta",
+                          "success"
+                        ],
+                        "properties": {
+                          "meta": {
+                            "type": "object"
+                          },
+                          "success": {
+                            "const": false
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "meta": {
+                            "not": {
+                              "required": [
+                                "formats_returned"
+                              ]
+                            }
+                          }
                         }
                       }
                     }
@@ -213787,6 +214305,11 @@
                                       "required": [
                                         "execution_path"
                                       ]
+                                    },
+                                    {
+                                      "required": [
+                                        "formats_returned"
+                                      ]
                                     }
                                   ]
                                 }
@@ -213966,9 +214489,6 @@
                                 "properties": {
                                   "batch_role": {
                                     "const": "parent"
-                                  },
-                                  "child_tool_use_ids": {
-                                    "minItems": 1
                                   }
                                 }
                               }
@@ -213990,10 +214510,35 @@
                                 ],
                                 "properties": {
                                   "error_code": {
-                                    "const": "invalid_input"
+                                    "enum": [
+                                      "invalid_input",
+                                      "unsupported_operation"
+                                    ]
                                   },
                                   "child_tool_use_ids": {
                                     "maxItems": 0
+                                  }
+                                },
+                                "if": {
+                                  "required": [
+                                    "child_tool_use_ids"
+                                  ]
+                                },
+                                "then": {
+                                  "required": [
+                                    "batch_role"
+                                  ],
+                                  "properties": {
+                                    "batch_role": {
+                                      "const": "parent"
+                                    }
+                                  }
+                                }
+                              },
+                              "else": {
+                                "properties": {
+                                  "child_tool_use_ids": {
+                                    "minItems": 1
                                   }
                                 }
                               }
@@ -214123,7 +214668,27 @@
                           "meta": {
                             "required": [
                               "execution_path"
-                            ]
+                            ],
+                            "if": {
+                              "required": [
+                                "web_operation"
+                              ],
+                              "properties": {
+                                "web_operation": {
+                                  "const": "read"
+                                }
+                              }
+                            },
+                            "then": {
+                              "required": [
+                                "formats_returned"
+                              ],
+                              "properties": {
+                                "formats_returned": {
+                                  "minItems": 1
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -214154,6 +214719,33 @@
                         "properties": {
                           "success": {
                             "const": false
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "required": [
+                          "meta",
+                          "success"
+                        ],
+                        "properties": {
+                          "meta": {
+                            "type": "object"
+                          },
+                          "success": {
+                            "const": false
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "meta": {
+                            "not": {
+                              "required": [
+                                "formats_returned"
+                              ]
+                            }
                           }
                         }
                       }
