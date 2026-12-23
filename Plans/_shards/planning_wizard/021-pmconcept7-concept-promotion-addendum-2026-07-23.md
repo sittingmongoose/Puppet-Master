@@ -1,10 +1,10 @@
-# Shard 022: PMConcept7 Concept Promotion Addendum - 2026-07-23
+# Shard 021: PMConcept7 Concept Promotion Addendum - 2026-07-23
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L1881-L1883
+Source lines: L1823-L1825
 
-Source SHA256: `26648a632bb41dc6b0567bc4567aab6f0ba118eaa3977a874ef84f6db46a8156`
+Source SHA256: `dda4e8b148218c756c86b0fff90ae656236658a752b610106a720a381c3c00df`
 
 ---
 
