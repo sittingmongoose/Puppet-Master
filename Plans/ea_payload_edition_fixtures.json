@@ -3586,6 +3586,90 @@
             }
           ],
           "expect": "accept"
+        },
+        {
+          "case_id": "refused-single-under-attempt",
+          "base": "refused_single",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "value": "provider-attempt-issued"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "refused-batch-under-attempt",
+          "base": "refused_batch",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "value": "provider-attempt-issued"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch-parent-under-attempt",
+          "base": "batch_parent",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "value": "provider-attempt-issued"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unavailable-route-under-attempt",
+          "base": "web_no_route_capability_unavailable",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "value": "provider-attempt-issued"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unrouted-child-under-attempt",
+          "base": "batch_child_unrouted",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "value": "provider-attempt-issued"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "cached-child-under-attempt",
+          "base": "batch_child_cache_hit",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "value": "provider-attempt-issued"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": []
+          }
         }
       ]
     },

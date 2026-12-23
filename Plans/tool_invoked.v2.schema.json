@@ -1783,31 +1783,6 @@
         {
           "if": {
             "required": [
-              "meta"
-            ],
-            "properties": {
-              "meta": {
-                "required": [
-                  "non_execution_reason"
-                ]
-              }
-            }
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "provider_attempt_ref"
-                  ]
-                }
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "required": [
               "meta",
               "success"
             ],
@@ -3882,31 +3857,6 @@
                       "success": {
                         "const": false
                       }
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "required": [
-                      "meta"
-                    ],
-                    "properties": {
-                      "meta": {
-                        "required": [
-                          "non_execution_reason"
-                        ]
-                      }
-                    }
-                  },
-                  "then": {
-                    "not": {
-                      "anyOf": [
-                        {
-                          "required": [
-                            "provider_attempt_ref"
-                          ]
-                        }
-                      ]
                     }
                   }
                 },
@@ -7561,31 +7511,6 @@
                         "success": {
                           "const": false
                         }
-                      }
-                    }
-                  },
-                  {
-                    "if": {
-                      "required": [
-                        "meta"
-                      ],
-                      "properties": {
-                        "meta": {
-                          "required": [
-                            "non_execution_reason"
-                          ]
-                        }
-                      }
-                    },
-                    "then": {
-                      "not": {
-                        "anyOf": [
-                          {
-                            "required": [
-                              "provider_attempt_ref"
-                            ]
-                          }
-                        ]
                       }
                     }
                   },
@@ -17433,31 +17358,6 @@
                 {
                   "if": {
                     "required": [
-                      "meta"
-                    ],
-                    "properties": {
-                      "meta": {
-                        "required": [
-                          "non_execution_reason"
-                        ]
-                      }
-                    }
-                  },
-                  "then": {
-                    "not": {
-                      "anyOf": [
-                        {
-                          "required": [
-                            "provider_attempt_ref"
-                          ]
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "if": {
-                    "required": [
                       "meta",
                       "success"
                     ],
@@ -21232,31 +21132,6 @@
                         "success": {
                           "const": false
                         }
-                      }
-                    }
-                  },
-                  {
-                    "if": {
-                      "required": [
-                        "meta"
-                      ],
-                      "properties": {
-                        "meta": {
-                          "required": [
-                            "non_execution_reason"
-                          ]
-                        }
-                      }
-                    },
-                    "then": {
-                      "not": {
-                        "anyOf": [
-                          {
-                            "required": [
-                              "provider_attempt_ref"
-                            ]
-                          }
-                        ]
                       }
                     }
                   },

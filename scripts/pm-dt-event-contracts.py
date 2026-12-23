@@ -2756,6 +2756,33 @@ def history_checks(contract, values, fixture, schemas, check, label, request=Non
                   label + ' refuses the recipe of ' + identity_of_form)
 
 
+def issuing_attempt_checks(result, prepared, completed, event, label, check):
+    records, payload = (prepared, completed), event['payload']
+    attempt, another = 'provider-attempt-issued', 'provider-attempt-other'
+    variant = dict(prepared=prepared, completed=completed, event=event)
+
+    def outcome(captured, written):
+        for record in records:
+            record['runtime_context']['provider_attempt_ref'] = captured
+        payload.pop('provider_attempt_ref', None)
+        if written is not None:
+            payload['provider_attempt_ref'] = written
+        completed['prepared_sha256'] = source_digest(prepared)
+        return result()
+    if batch_child_request(prepared) is not None:
+        for captured in (None, attempt):
+            check(outcome(captured, attempt) == 'schema_refused', label + ': a child without a route names no provider attempt')
+    else:
+        for captured in (None, attempt):
+            check(outcome(captured, captured) == 'accepted', label + ': issued under ' + str(captured))
+            capture = dict(prepared['runtime_context'])
+            check(capture_corroborates(capture, variant), label + ': equals its step-1 capture under ' + str(captured))
+            check(not capture_corroborates(dict(capture, provider_attempt_ref=another), variant), label + ': differs from its step-1 capture')
+            for written in [ref for ref in (None, attempt, another) if ref != captured]:
+                check(outcome(captured, written) == 'join_refused', label + ': issued under ' + str(captured) + ', written ' + str(written))
+    check(outcome(None, None) == 'accepted', label + ': no provider attempt')
+
+
 def dispatch_source_checks(contract, fixture, schemas, check):
     key = contract['event_type'].replace('.', '_')
     props = schemas[key]['properties']
@@ -2799,6 +2826,8 @@ def dispatch_source_checks(contract, fixture, schemas, check):
         history_checks(contract, [variant[k] for k in ('prepared', 'completed', 'event')], fixture, schemas, check, variant['case'],
                        verified_attempt_facts=facts)
         history_checks(contract, [prepared, completed, event], fixture, schemas, check, variant['case'], original, others, facts)
+        if 'non_execution_reason' in meta:
+            issuing_attempt_checks(result, prepared, completed, event, variant['case'], check)
         if meta.get('batch_role') == 'parent':
             payload['success'] = completed['owner_result']['success'] = False
             meta.update(child_tool_use_ids=[], non_execution_reason='invalid_input', error_code='invalid_input')
@@ -2807,6 +2836,7 @@ def dispatch_source_checks(contract, fixture, schemas, check):
                 record['before']['web_request']['child_tool_use_ids'] = []
             completed['prepared_sha256'] = source_digest(prepared)
             check(result() == 'accepted', variant['case'] + ': refused before processing')
+            issuing_attempt_checks(result, prepared, completed, event, variant['case'] + ': refused before processing', check)
             parent = dict(event=event)
             for code in UNPROCESSED_BATCH_ERRORS:
                 meta['error_code'] = completed['owner_result']['meta']['error_code'] = code
