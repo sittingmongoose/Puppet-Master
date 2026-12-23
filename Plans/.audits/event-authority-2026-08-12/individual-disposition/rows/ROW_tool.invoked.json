@@ -3,7 +3,7 @@
   "bucket": "confirmed_persisted_unregistered",
   "july_classification": "confirmed_persisted_unregistered",
   "disposition": "KEEP_REGISTERED",
-  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to tool.invoked. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-16.292 in admission merge 2 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-2428); DL-077 admission record reports/event-authority-20260911/admission-records/tool.invoked.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261116/admission-merge-2/depth/tool.invoked.json (sha256 16cc212e4a4d6162aaab7a98872f642b214cd515977b1f7f5dbbcafdb959af0a); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice. Evidence maintenance 2026-11-19 (MERGE2-FIX2): current assessment digest and locators are projected by the writer; original one-family append checkpoints remain in the DL-077 record and immutable Git history. No new admission or verdict change.",
+  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to tool.invoked. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-16.292 in admission merge 2 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-2428); DL-077 admission record reports/event-authority-20260911/admission-records/tool.invoked.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261116/admission-merge-2/revisions/tool.invoked.json (sha256 7acadb306cfdbf779acdb269a38e68a60e05ab49bc573ae64cdd25f9f7c19315); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice. Evidence maintenance 2026-11-19 (MERGE2-FIX2): current assessment digest and locators are projected by the writer; original one-family append checkpoints remain in the DL-077 record and immutable Git history. No new admission or verdict change. Evidence maintenance (DL-2628): this row follows the assessment its admission record names. No new admission or verdict change.",
   "evidence": {
     "owner_doc": {
       "status": "PASS",
@@ -17,17 +17,17 @@
     },
     "membership_version": {
       "status": "PASS",
-      "citation": "Plans/event_family_registry.json:33348-33439",
-      "note": "Currently registered at 2026-11-19.145 as #/families/510, canonical row SHA-256 c94926c36b67ec83687fc29e4801ada77c08bcc961e9e978b4b1b5b4ba38167c. Original one-family append checkpoints remain authenticated by the immutable predecessor and correction chain."
+      "citation": "Plans/event_family_registry.json:33361-33453",
+      "note": "Revision 2026-12-19.10 replaces #/families/510 with tool.invoked@2.0.0 (f84928843ed116e1048693aa4e1d8b479ad9d1410433de7cc7a4e39911887a90)."
     },
     "closed_payload_schema": {
       "status": "PASS",
-      "citation": "Plans/dt_event_contracts.schema.json:4449; Plans/Contracts_V0.md:36548; Plans/Contracts_V0.md:36550; scripts/pm-dt-event-contracts.py:198; scripts/pm-dt-event-contracts.py:214",
-      "note": "Exact closed payload/source schemas and 41 Storage mirrors validate; every patterned identifier is guarded by exact length or full-match termination and trailing-LF refusal cases. Sweep part 2B: every format: date-time field of the payload, sources and checkpoint runs the shared registered CV-1101 predicate (EventRecord profile; 7 owner-valid forms accepted and 15 malformed forms refused per populated field), and every integer slot takes only an exact integer through the shared current_integer within its own owner bounds (integral floats and values past the maximum refused)."
+      "citation": "Plans/Contracts_V0.md:36464; Plans/tool_invoked.v2.schema.json:21",
+      "note": "Use the owner-authenticated dispatch result. Record the actual execution_path on dispatch, including a failed attempt, or on a served cache hit. Otherwise require non_execution_reason. Use capability_unavailable for unavailable routing, invalid_input for pre-routing rejection, or batch_aggregate for a processed parent. The support tier alone proves none of these outcomes. expired_used_for_diff requires a fresh fetch and counts as a non-hit. A pre-routing rejection carries the error code invalid_input or unsupported_operation. A successful read names at least one delivered format. A failed read and a batch parent name none. A read that delivered none of its requested formats is a failure."
     },
     "scope_identity": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:41505",
+      "citation": "Plans/Contracts_V0.md:36464; Plans/storage-plan.md:41509",
       "note": "Original subject, encoded Project scope and applicable distinct CV-366 app identity/codec are enforced."
     },
     "replay_idempotency": {
@@ -57,13 +57,13 @@
     },
     "compatibility_withdrawal": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:41502; Plans/Contracts_V0.md:36550; scripts/pm-dt-event-contracts.py:1247",
-      "note": "Version/withdrawal/read gates and governed source rebuild remain; no zero reset or history rewrite. Sweep part 2B (SP-1101): the historical reader resolves the sealed original and its frozen recipe and resources through the shared RetainedDispatcher for the binding the record claims (HR13); no caller-supplied original, flag or schema selects or narrows the recipe, and owner-valid broad timestamps stay readable with their exact spelling."
+      "citation": "Plans/dt_event_contracts.schema.json:4926; Plans/storage-plan.md:41506; Plans/Contracts_V0.md:36558; scripts/pm-dt-event-contracts.py:1247",
+      "note": "Retain 1.0.0 and its earlier readers at the pinned predecessor path. Apply the original withdrawal protocol to the new writer. Version/withdrawal/read gates and governed source rebuild remain; no zero reset or history rewrite. Sweep part 2B (SP-1101): the historical reader resolves the sealed original and its frozen recipe and resources through the shared RetainedDispatcher for the binding the record claims (HR13); no caller-supplied original, flag or schema selects or narrows the recipe, and owner-valid broad timestamps stay readable with their exact spelling."
     },
     "positive_negative_oracles": {
       "status": "PASS",
-      "citation": "Plans/Automated_Testing_System.md:9343; Plans/dt_event_contract_fixtures.json:143281; Plans/storage-plan.md:41506; scripts/pm-dt-event-contracts.py:2595; scripts/pm-dt-event-contracts.py:1411; scripts/pm_dt_c12_schema.py:242; scripts/pm-dt-c12-closure.py:44; scripts/pm-dt-event-contracts.py:2283; scripts/pm-dt-event-contracts.py:2134",
-      "note": "Exact-family C12 PASS from reports/event-authority-20261114/C12-DT-self-grade.json"
+      "citation": "Plans/ea_payload_edition_fixtures.json:2024; Plans/Automated_Testing_System.md:9343; Plans/dt_event_contract_fixtures.json:143281; Plans/storage-plan.md:41510; scripts/pm-dt-event-contracts.py:2595; scripts/pm-dt-event-contracts.py:1411; scripts/pm_dt_c12_schema.py:242; scripts/pm-dt-c12-closure.py:44; scripts/pm-dt-event-contracts.py:2283; scripts/pm-dt-event-contracts.py:2134",
+      "note": "Exact-family C12 PASS from reports/event-authority-20261114/C12-DT-self-grade.json The edition fixtures exercise the new boundary and unchanged neighbors."
     }
   },
   "citations_checked": [
@@ -121,7 +121,8 @@
   "source_overlay": "UnregOverlay24",
   "provisional": false,
   "quality_notes": [
-    "Deepened independently against current Plans citations; absent dimensions fail closed without namespace, sibling, or package inference."
+    "Deepened independently against current Plans citations; absent dimensions fail closed without namespace, sibling, or package inference.",
+    "DL-2628 moved this family's assessment to reports/event-authority-20261116/admission-merge-2/revisions/tool.invoked.json. The predecessor reports/event-authority-20261116/admission-merge-2/depth/tool.invoked.json, sha256 16cc212e4a4d6162aaab7a98872f642b214cd515977b1f7f5dbbcafdb959af0a, stays in the tree unchanged."
   ],
   "working_bucket": "confirmed_persisted_unregistered",
   "cohort_pins": [
