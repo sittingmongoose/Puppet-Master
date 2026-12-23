@@ -258,7 +258,7 @@ def words_apart(text: str) -> str:
 
 
 def forms_of(word: str, fewer_letters: int, more_letters: int) -> str:
-    shorter = [word[:kept] for kept in range(len(word) - 1, 1, -1) if word[kept:].isalpha()][:fewer_letters]
+    shorter = [word[:kept] for kept in range(len(word), 1, -1) if word[kept:].isalpha()][:fewer_letters]
     beginnings = [rf"{re.escape(start.casefold())}[^\W\d_]{{0,{more_letters}}}" for start in [word, *shorter] if start == word or len(start) > 2]
     abbreviations = [start.casefold() for start in shorter if start.isupper() and word.removeprefix(start).islower()]
     return f"(?:{'|'.join([*beginnings, *abbreviations])})"
