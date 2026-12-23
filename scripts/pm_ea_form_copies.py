@@ -10,10 +10,11 @@ from urllib.parse import urljoin
 from jsonschema import Draft202012Validator
 
 from pm_ea_admission_mode import section_at
+from pm_event_index import (EDITION_LIST, STORAGE, edition_of, forms_of_reader, identity_values, kept_forms, place_identity, schema_ids, step,
+                            without_edition)
 
 ROOT = Path(__file__).resolve().parents[1]
 EVENTS = 'Plans/event_family_registry.json'
-STORAGE = 'Plans/storage_value_registry.json'
 SHARED_VALUES = 'Plans/ea_shared_value_rules.json'
 DATED_DECISIONS = 'Plans/Decision_Log.md'
 LOCAL = 'https://puppetmaster.local/'
@@ -22,41 +23,21 @@ CONDITIONS = {'if', 'then', 'else', 'not'}
 ANNOTATIONS = {'$anchor', '$comment', '$defs', '$id', '$schema', 'description', 'examples', 'title'}
 NAMED_EDITION = re.compile(r'(?P<joint>@|\s)\s*`?(?P<edition>\d+\.\d+\.\d+)(?!\.?\d)')
 FAMILY_BEFORE = re.compile(r'(?P<contract>contract\s+for\s+)?`?(?<![\w.])(?P<family>[a-z_0-9]+(?:\.[a-z_0-9]+)+)`?\s*\Z')
-NAMED_FORM = re.compile(r'(?P<path>Plans/[\w./-]+?\.json)#(?P<pointer>/[\w$~/.-]*\w)?(?![\w/])')
+NAMED_FORM = re.compile(r'(?P<path>Plans/[\w./-]+?\.json)(?P<root>#(?P<pointer>/[\w$~/.-]*\w)?)?(?![\w/#])')
 NAMED_IDENTITY = re.compile(r'(?<![\w./-])(?:https://puppetmaster\.local/|pm\.)[\w./-]*\w')
-EDITION_OF_IDENTITY = re.compile(r'(?:\.v\d+|/\d+\.\d+\.\d+)$')
 SENTENCE_END = re.compile(r'(?<=[.!?])[)"\'`]*\s+|\n\s*(?=[-|]\s|\d+\.\s|[a-z_]+:\s)|\s\|\s')
 STATED_ROW = re.compile(r'the\s+[\w.]+\s+family\s+row\s+of\s+(?P<row>Plans/[\w./-]+\.json#/\w+/\d+)')
 OPEN_STATEMENT = re.compile(r'OPEN: (?:(?!OPEN: ).)*?' + re.escape(SHARED_VALUES) + r' carries\b')
 NAME = re.compile(r'\w+(?:[./-]\w+)*')
-CALLED_KEPT = re.compile(r'\b(?:kept|retained)\s+(?:\S+\s+)?(?:reader|resource|root)')
+CALLED_KEPT = re.compile(r'\b(?:(?:kept|retained)\s+(?:\S+\s+)?(?:reader|resource|root)|old\s+reader|v\d+\s+reads\b)')
 
 
 class NoDocument(KeyError):
     pass
 
 
-def step(node, pointer):
-    for part in pointer.lstrip('#').split('/')[1:]:
-        part = part.replace('~1', '/').replace('~0', '~')
-        node = node[int(part)] if isinstance(node, list) else node[part]
-    return node
-
-
 def below(place, key):
     return place + '/' + str(key).replace('~', '~0').replace('/', '~1')
-
-
-def identity_values(form):
-    fields = form.get('properties') if isinstance(form, dict) else None
-    identity = fields.get('schema_id') if isinstance(fields, dict) else None
-    if not isinstance(identity, dict):
-        return []
-    return [value for value in [identity.get('const'), *(identity.get('enum') or [])] if isinstance(value, str)]
-
-
-def without_edition(identity):
-    return EDITION_OF_IDENTITY.sub('', identity)
 
 
 class Forms:
@@ -116,15 +97,25 @@ class Forms:
         document = self.document(self.holder(base))
         return (document, document), step(document, '#' + pointer)
 
-    def names_at(self, reference):
+    def identities(self, home, form):
+        home, form = self.spelled_out(home, form)
+        choices = (form.get('oneOf') or form.get('anyOf') or []) if isinstance(form, dict) else []
+        return schema_ids(form) or [identity for choice in choices for identity in self.identities(home, choice)] or identity_values(form)
+
+    def identities_at(self, reference):
         try:
-            return {without_edition(identity) for identity in identity_values(self.spelled_out(*self.owner(reference))[1])}
-        except (FileNotFoundError, IndexError, KeyError, ValueError):
+            home, form = self.owner(reference)
+        except (FileNotFoundError, IndexError, KeyError, TypeError, ValueError):
             return None
+        return self.identities(home, form) or place_identity(home[0], reference.partition('#')[2])
+
+    def names_at(self, reference):
+        identities = self.identities_at(reference)
+        return identities if identities is None else set(map(without_edition, identities))
 
     def same_names(self, left, right):
         names = self.names_at(left)
-        return names is not None and names == self.names_at(right)
+        return bool(names) and names == self.names_at(right)
 
     def embedded(self, document):
         if id(document) not in self.resources:
@@ -202,6 +193,15 @@ def editions(row):
     return [row, *(row.get('payload_versions') or [])]
 
 
+def payload_references(events):
+    for event_type, row in events.items():
+        for item in editions(row):
+            if item.get('payload_schema_ref'):
+                yield event_type, item['payload_schema_id'], reference_text(item['payload_schema_ref'])
+            elif item.get('payload_schema'):
+                yield event_type, item['payload_schema_id'], f"{EVENTS}#/families/{item['family_id']}/payload_schema"
+
+
 def reference_text(reference):
     if isinstance(reference, dict):
         return reference['path'] + reference.get('json_pointer', '#')
@@ -239,6 +239,7 @@ def event_rows(forms, events):
 
 
 def index_problems(forms, events, storage):
+    kept = kept_editions(forms)
     rows = 0
     problems = []
     for where, row in event_rows(forms, events):
@@ -258,11 +259,28 @@ def index_problems(forms, events, storage):
                 family = family.removesuffix('_source') + '_application_source'
             if name in row and family in storage and row[name] != storage[family]['value_schema_ref']:
                 problems.append(f"{where}: {name} {row[name]} is not the stored form {storage[family]['value_schema_ref']}")
-        for reader in row.get('kept_readers', []):
-            for name in kept_references(reader):
-                if not forms.same_names(reader[name], row.get(name, '')):
-                    problems.append(f'{where}: kept reader {name} {reader[name]} is no edition of {row.get(name)}')
+        problems += kept_reader_problems(forms, where, row, kept.get(row['event_type'], {}))
     return rows, problems
+
+
+def kept_reader_problems(forms, where, row, registered):
+    readers = row.get('kept_readers', [])
+    listed = [reader.get('family_revision', reader.get('revision')) for reader in readers]
+    problems = [f'{where}: kept_readers lacks {edition}, a kept edition of the registry' for edition in sorted(registered.keys() - set(listed))]
+    for position, (edition, reader) in enumerate(zip(listed, readers)):
+        if edition not in registered or edition in listed[:position]:
+            problems.append(f'{where}: kept reader {edition} is one more than the registry keeps')
+            continue
+        kept = registered[edition]
+        named = reference_text(reader.get('payload_schema_ref', ''))
+        if not selects(forms, {reference.rstrip('#') for reference in kept}, named):
+            problems.append(f"{where}: kept reader payload_schema_ref {named} is not the registry's {' and '.join(sorted(kept))}")
+        if 'payload_schema_id' in reader and reader['payload_schema_id'] not in set().union(*kept.values()):
+            problems.append(f"{where}: kept reader payload_schema_id {reader['payload_schema_id']} is not the identity of {edition}")
+        for name in source_references(reader):
+            if not forms.same_names(reader[name], row.get(name, '')):
+                problems.append(f'{where}: kept reader {name} {reader[name]} is no edition of {row.get(name)}')
+    return problems
 
 
 def stored_origins(forms, storage):
@@ -310,28 +328,51 @@ def stored_copy_problems(forms, storage):
     return copies, composed, problems
 
 
-def kept_references(reader):
-    return [name for name in reader if name.endswith('_schema_ref')]
+def source_references(reader):
+    return [name for name in reader if name.endswith('source_schema_ref')]
+
+
+def kept_editions(forms):
+    kept = {}
+    for record, references in kept_forms(forms.document).items():
+        for reference in references:
+            for identity in forms.identities_at(reference) or []:
+                kept.setdefault(record, {}).setdefault(edition_of(identity), {}).setdefault(reference, set()).add(identity)
+    return kept
 
 
 def payload_origins(forms, events):
     origins = {}
-    for row in events.values():
-        for item in editions(row):
-            if item.get('payload_schema_ref'):
-                origins.setdefault(item['payload_schema_id'], set()).add(reference_text(item['payload_schema_ref']).rstrip('#'))
-    for _, row in event_rows(forms, events):
-        for reader in row.get('kept_readers', []):
-            for reference in map(reader.get, kept_references(reader)):
-                if forms.names_at(reference):
-                    for identity in identity_values(forms.spelled_out(*forms.owner(reference))[1]):
-                        origins.setdefault(identity, set()).add(reference)
+    for _, identity, reference in payload_references(events):
+        origins.setdefault(identity, set()).add(reference.rstrip('#'))
+    kept = [reference for record, references in kept_forms(forms.document).items() if record in events for reference in references]
+    sources = [reader[name] for _, row in event_rows(forms, events) for reader in row.get('kept_readers', []) for name in source_references(reader)]
+    for reference in [*kept, *sources]:
+        for identity in forms.identities_at(reference) or []:
+            origins.setdefault(identity, set()).add(reference.rstrip('#'))
     return origins
+
+
+def unnamed_form_problems(forms, events):
+    kept = kept_forms(forms.document)
+    named = [(event_type, reference) for event_type, _, reference in payload_references(events)]
+    named += [(record, reference) for record, references in kept.items() for reference in references]
+    problems = []
+    for record, reference in dict.fromkeys(named):
+        identities = forms.identities_at(reference)
+        if not identities:
+            problems.append(f"{reference}: the form of {record} {'is not there' if identities is None else 'has neither a schema_id value nor an $id'}")
+    for edition in forms.document(EDITION_LIST)['editions']:
+        for reader in edition['readers']:
+            found = {edition_of(identity) for reference in forms_of_reader(forms.document, edition, reader) for identity in forms.identities_at(reference) or []}
+            if not found or 'editions' in reader and found != set(reader['editions']):
+                problems.append(f"{EDITION_LIST} {edition['edition_id']}: {reader['path']} holds the kept editions {sorted(found)}, not {reader.get('editions')}")
+    return problems
 
 
 def named_forms(node, identities, place='#'):
     if isinstance(node, dict):
-        named = identities & set(identity_values(node))
+        named = identities & set(schema_ids(node))
         if named:
             yield place, named, node
         for key, value in node.items():
@@ -374,7 +415,7 @@ def unnamed_payload_problems(forms, stored, identities):
     return [f'{reference} payload: spells out fields without a registered identity'
             for reference, home, origin in stored.values()
             for record_home, record in record_forms(forms, home, origin) if 'payload' in record['properties']
-            for _, payload in record_forms(forms, record_home, record['properties']['payload']) if not identities & set(identity_values(payload))]
+            for _, payload in record_forms(forms, record_home, record['properties']['payload']) if not identities & set(schema_ids(payload))]
 
 
 def record_forms(forms, home, form):
@@ -410,15 +451,13 @@ def reported_copy_problems(forms, storage):
     return copies, problems
 
 
-def selected_forms(events, storage):
+def selected_forms(forms, events, storage):
     selected = {}
-    for row in events.values():
-        for item in editions(row):
-            if item.get('payload_schema_ref'):
-                selected.setdefault(item['payload_schema_id'], set()).add(reference_text(item['payload_schema_ref']))
-    for row in storage.values():
-        if row.get('recovery_disposition', {}).get('authority_class') != 'derived_rebuildable':
-            selected.setdefault(row['value_schema_id'], set()).add(row['value_schema_ref'])
+    stored = [(name, row['value_schema_id'], row['value_schema_ref']) for name, row in storage.items()
+              if row.get('recovery_disposition', {}).get('authority_class') != 'derived_rebuildable']
+    for _, identity, reference in [*payload_references(events), *stored]:
+        for name in {identity, *(forms.identities_at(reference) or [])}:
+            selected.setdefault(name, set()).add('#'.join(reference.partition('#')[::2]))
     return selected
 
 
@@ -433,6 +472,20 @@ def sentence(text, place):
     return text[start:end]
 
 
+def heading(text, place):
+    line = text.rfind('\n', 0, place) + 1
+    if not text[line:place].lstrip().startswith('|'):
+        return ''
+    table = line
+    while table and text[text.rfind('\n', 0, table - 1) + 1:table].lstrip().startswith('|'):
+        table = text.rfind('\n', 0, table - 1) + 1
+    return text[table:text.find('\n', table)].split('|')[text.count('|', line, place)]
+
+
+def called_kept(text, place):
+    return any(map(CALLED_KEPT.search, (sentence(text, place), heading(text, place))))
+
+
 def named_editions(text, events):
     for found in NAMED_EDITION.finditer(text):
         before = FAMILY_BEFORE.search(text[max(0, found.start() - 160):found.start()])
@@ -441,22 +494,48 @@ def named_editions(text, events):
             yield found.start(), selects, before['family'], found['edition'], events[before['family']]['family_revision']
 
 
-def kept_editions(forms, events):
-    kept = {}
-    for _, row in event_rows(forms, events):
-        for reader in row.get('kept_readers', []):
-            kept.setdefault(row['event_type'], set()).add(reader['family_revision'] if 'family_revision' in reader else reader['revision'])
-    return kept
+class NamedForms:
+    def __init__(self, forms, events, storage):
+        self.forms = forms
+        self.kept = kept_editions(forms)
+        self.kept_places = {reference: identities for held in self.kept.values() for references in held.values() for reference, identities in references.items()}
+        self.kept_identities = set().union(*self.kept_places.values())
+        self.listed = set(map(without_edition, self.kept_identities))
+        self.decided = self.listed | set(map(without_edition, selected_forms(forms, events, {})))
+        self.selected = selected_forms(forms, events, storage)
+        self.homes = {}
+        self.places = {}
+        for identity, references in self.selected.items():
+            self.homes.setdefault(without_edition(identity), set()).update(references)
+            for reference in references:
+                self.places.setdefault(reference, set()).add(without_edition(identity))
+        self.pointers = {reference.partition('#')[2] for reference in self.places}
+        self.undecided = set()
+
+    def may_be_kept(self, identities):
+        return all(identity in self.kept_identities or without_edition(identity) not in self.listed for identity in identities)
+
+    def earlier(self, identities):
+        return [identity for identity in identities if without_edition(identity) in self.homes and identity not in self.selected]
+
+    def names_and_fault(self, reference):
+        if reference in self.places:
+            return self.places[reference], None
+        pointer = reference.partition('#')[2]
+        there = self.forms.identities_at(reference)
+        if there is None:
+            return set(), ('a form that exists', False) if pointer in self.pointers else None
+        names = self.homes.keys() & set(map(without_edition, there))
+        right = set().union(*map(self.homes.get, names))
+        earlier = self.earlier(there)
+        if pointer in {home.partition('#')[2] for home in right} or self.decided & set(map(without_edition, earlier)):
+            return names, (' and '.join(sorted(right)), self.may_be_kept(earlier))
+        self.undecided.update([reference] if earlier else [])
+        return set(), None
 
 
-def text_problems(forms, events, storage, texts):
-    kept = kept_editions(forms, events)
-    selected = selected_forms(events, storage)
-    files = {}
-    for identity, references in selected.items():
-        for reference in references:
-            path, _, pointer = reference.partition('#')
-            files.setdefault(pointer, {}).setdefault(without_edition(identity), set()).add(path)
+def text_problems(forms, events, storage, texts, registered=None):
+    registered = registered or NamedForms(forms, events, storage)
     editions_named = forms_named = 0
     problems = []
     for path, text in texts.items():
@@ -464,35 +543,31 @@ def text_problems(forms, events, storage, texts):
 
         def compare_edition(place, family, edition, right):
             if edition != right:
-                wrong.append((place, f'{family} {edition}', right, edition in kept.get(family, {edition})))
+                wrong.append((place, f'{family} {edition}', right, edition in registered.kept.get(family, {edition})))
 
         for place, selects, family, edition, right in named_editions(text, events):
             editions_named += 1
             if selects:
                 compare_edition(place, family, edition, right)
         for found in NAMED_FORM.finditer(text):
-            place, pointer = found.start(), found['pointer'] or ''
-            homes = files.get(pointer, {})
-            names = {name for name, paths in homes.items() if found['path'] in paths}
-            if homes and not names:
-                there = forms.names_at(found[0])
-                names = set(homes) & (there or set())
-                if there is None:
-                    wrong.append((place, found[0], 'a form that exists', False))
-                elif names:
-                    wrong.append((place, found[0], ' and '.join(sorted(home + '#' + pointer for name in names for home in homes[name])), True))
+            place, reference = found.start(), f"{found['path']}#{found['pointer'] or ''}"
+            if not found['root'] and reference not in registered.kept_places:
+                continue
+            names, fault = registered.names_and_fault(reference)
+            if fault:
+                wrong.append((place, found[0], *fault))
             if not names:
                 continue
             forms_named += 1
             said = sentence(text, place)
-            for identity in NAMED_IDENTITY.findall(said):
-                if without_edition(identity) in names and identity not in selected:
-                    wrong.append((place, identity, 'another edition', True))
+            for identity in registered.earlier(NAMED_IDENTITY.findall(said)):
+                if without_edition(identity) in names:
+                    wrong.append((place, identity, 'another edition', registered.may_be_kept([identity])))
             for _, selects, family, edition, right in named_editions(said, events):
                 if not selects:
                     compare_edition(place, family, edition, right)
         for place, named, right, may_be_kept in dict.fromkeys(wrong):
-            if not may_be_kept or not CALLED_KEPT.search(sentence(text, place)):
+            if not may_be_kept or not called_kept(text, place):
                 line = text.count('\n', 0, place) + 1
                 problems.append(f"{path}:{line}: names {named}, the registry selects {right}{', and the sentence calls nothing a kept reader' * may_be_kept}")
     return editions_named, forms_named, list(dict.fromkeys(problems))
@@ -548,7 +623,7 @@ def selected_records(forms, events, storage):
             continue
         payloads = [payload for record_home, record in record_forms(forms, home, form) if 'payload' in record['properties']
                     for _, payload in record_forms(forms, record_home, record['properties']['payload'])]
-        named = [types[identity] for payload in payloads for identity in identity_values(payload) if identity in types]
+        named = [types[identity] for payload in payloads for identity in schema_ids(payload) if identity in types]
         yield reference, (home, form), set().union(*named) or {family}
 
 
@@ -649,17 +724,19 @@ def shared_value_problems(forms, events, storage):
 def compare(forms, texts):
     events = {row['event_type']: row for row in forms.document(EVENTS)['families']}
     storage = {row['family_id']: row for row in forms.document(STORAGE)['families']}
-    rows, problems = index_problems(forms, events, storage)
+    problems = unnamed_form_problems(forms, events)
+    rows, misindexed = index_problems(forms, events, storage)
     stored, composed, more = stored_copy_problems(forms, storage)
     inner, most = inner_copy_problems(forms, events, storage)
     reported, last = reported_copy_problems(forms, storage)
     values, outside, open_values = shared_value_problems(forms, events, storage)
-    editions_named, forms_named, misnamed = text_problems(forms, events, storage, texts)
+    registered = NamedForms(forms, events, storage)
+    editions_named, forms_named, misnamed = text_problems(forms, events, storage, texts, registered)
     stated, misstated = stated_row_problems(forms, texts)
-    problems += more + most + last + open_values + misnamed + misstated
+    problems += misindexed + more + most + last + open_values + misnamed + misstated
     return dict(status='fail' if problems else 'pass', index_rows=rows, stored_copies=stored, stored_compositions_not_compared=composed,
                 inner_copies=inner, reported_copies=reported, shared_values=values, references_outside_the_plans=len(outside), editions_named_in_texts=editions_named,
-                forms_named_in_texts=forms_named, row_values_stated_in_texts=stated, problems=problems)
+                forms_named_in_texts=forms_named, earlier_stored_forms_without_a_kept_list=sorted(registered.undecided), row_values_stated_in_texts=stated, problems=problems)
 
 
 def check(root=ROOT, changed=None, texts=None):

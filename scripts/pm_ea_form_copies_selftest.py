@@ -14,6 +14,9 @@ TREE = copies.Forms(ROOT)
 EVENT_ROWS = {row['event_type']: row for row in TREE.document(copies.EVENTS)['families']}
 STORED_ROWS = {row['family_id']: row for row in TREE.document(copies.STORAGE)['families']}
 ORIGINS = copies.payload_origins(TREE, EVENT_ROWS)
+SELECTED_FORMS = copies.selected_forms(TREE, EVENT_ROWS, {})
+KEPT_EDITIONS = copies.kept_editions(TREE)
+KEPT_FORMS = [(record, edition, reference) for record, held in KEPT_EDITIONS.items() for edition, references in held.items() for reference in references]
 KEPT = [(row, reader) for _, row in copies.event_rows(TREE, EVENT_ROWS) for reader in row.get('kept_readers', []) if 'source_schema_ref' in reader]
 
 
@@ -92,6 +95,72 @@ class FormCopies(unittest.TestCase):
         first[1]['source_schema_ref'], second[1]['source_schema_ref'] = second[1]['source_schema_ref'], first[1]['source_schema_ref']
         found = copies.index_problems(with_changed({path: index}), EVENT_ROWS, STORED_ROWS)[1]
         self.assertEqual([item.split(' ')[1:6] for item in found], [[f"{row['event_type']}:", 'kept', 'reader', 'source_schema_ref', reader['source_schema_ref']] for row, reader in (first, second)])
+
+    def index_rows_with_kept_editions(self):
+        for path in TREE.indexes:
+            for place, row in copies.index_rows(TREE.document(path)):
+                if isinstance(row, dict) and row.get('event_type') in KEPT_EDITIONS and 'payload_schema_ref' in row:
+                    yield path, place, row
+
+    def found_with_readers(self, path, place, readers):
+        index = document(path)
+        row = copies.step(index, place)
+        row.pop('kept_readers', None)
+        row.update(readers)
+        return [item.split(': ', 1)[1] for item in copies.index_problems(with_changed({path: index}), EVENT_ROWS, STORED_ROWS)[1]]
+
+    def test_an_index_row_names_exactly_the_kept_editions_of_the_registry(self):
+        rows = list(self.index_rows_with_kept_editions())
+        self.assertGreater(len({path for path, _, _ in rows}), 1)
+        for path, place, row in rows:
+            readers, live = row['kept_readers'], EVENT_ROWS[row['event_type']]['family_revision']
+            name = 'family_revision' if 'family_revision' in readers[0] else 'revision'
+            for position, reader in enumerate(readers):
+                lacks = f'kept_readers lacks {reader[name]}, a kept edition of the registry'
+                more = 'kept reader {} is one more than the registry keeps'
+                others = readers[:position] + readers[position + 1:]
+                for label, changed, wanted in (
+                        ('as it is', dict(kept_readers=readers), []), ('one missing', dict(kept_readers=others), [lacks]),
+                        ('one too many', dict(kept_readers=readers + [{**reader, name: '9.0.0'}]), [more.format('9.0.0')]),
+                        ('the selected edition', dict(kept_readers=readers + [{**reader, name: live}]), [more.format(live)]),
+                        ('one twice', dict(kept_readers=readers + [reader]), [more.format(reader[name])]),
+                        ('another in its place', dict(kept_readers=others + [{**reader, name: '9.0.0'}]), [lacks, more.format('9.0.0')])):
+                    with self.subTest(event=row['event_type'], change=label):
+                        self.assertEqual(self.found_with_readers(path, place, changed), wanted)
+            with self.subTest(event=row['event_type'], change='no list at all'):
+                self.assertEqual(len(self.found_with_readers(path, place, {})), len(readers))
+
+    def test_an_index_row_of_an_event_with_several_kept_editions_names_each_of_them(self):
+        path, index = next((path, document(path)) for path in TREE.indexes if any(path == home for home, _, _ in self.index_rows_with_kept_editions()))
+        list_name = next(place for home, place, _ in self.index_rows_with_kept_editions() if home == path).split('/')[1]
+        several = [(event, held) for event, held in KEPT_EDITIONS.items() if len(held) > 1]
+        self.assertGreater(len(several), 1)
+        for event, held in several:
+            readers = [dict(revision=edition, payload_schema_ref=reference.rstrip('#')) for edition, references in held.items() for reference in references]
+            for kept in [readers, *([one] for one in readers), []]:
+                with self.subTest(event=event, kept=[reader['revision'] for reader in kept]):
+                    row = dict(event_type=event, payload_schema_ref=EVENT_ROWS[event]['payload_schema_ref'], kept_readers=kept)
+                    changed = {**index, list_name: [*index[list_name], row]}
+                    found = copies.index_problems(with_changed({path: changed}), EVENT_ROWS, STORED_ROWS)[1]
+                    missing = sorted(held.keys() - {reader['revision'] for reader in kept})
+                    self.assertEqual([item.split(': ', 1)[1] for item in found], [f'kept_readers lacks {edition}, a kept edition of the registry' for edition in missing])
+
+    def test_a_form_of_an_event_that_does_not_name_itself_is_reported(self):
+        references = {reference for _, _, reference in copies.payload_references(EVENT_ROWS)} | {reference for _, _, reference in KEPT_FORMS}
+        spelled = {reference for reference in references if copies.schema_ids(TREE.spelled_out(*TREE.owner(reference))[1])}
+        self.assertGreater(min(len(spelled), len(references - spelled)), 100)
+
+        def without(node, *names):
+            if isinstance(node, list):
+                return [without(item, *names) for item in node]
+            if not isinstance(node, dict):
+                return node
+            return {key: without(value, *names) for key, value in node.items() if key not in names or not isinstance(value, (str, dict))}
+        documents = {path: form for path, form in TREE.documents.items() if path.endswith('.schema.json') or path in (copies.EVENTS, copies.STORAGE)}
+        for names, wanted in ((('$id',), references - spelled), (('$id', 'schema_id'), references)):
+            with self.subTest(taken_out=names):
+                found = copies.unnamed_form_problems(with_changed({path: without(form, *names) for path, form in documents.items()}), EVENT_ROWS)
+                self.assertEqual({item.split(': ', 1)[0] for item in found if item.endswith('neither a schema_id value nor an $id')}, wanted)
 
     def test_a_stored_copy_that_lost_its_required_fields_is_reported(self):
         for family in ('ea_s2_approval_chat_tool_requested_publication', 'ea_s2_approval_chat_tool_resolved_publication',
@@ -223,7 +292,7 @@ class PayloadCopies(unittest.TestCase):
         roots = {}
         for reference in sorted(set().union(*ORIGINS.values())):
             path, _, pointer = reference.partition('#')
-            identities = copies.identity_values(TREE.document(path)) if pointer else []
+            identities = copies.schema_ids(TREE.document(path)) if pointer else []
             if identities and ORIGINS.keys() >= set(identities):
                 roots.setdefault(len(identities), path)
         self.assertLessEqual({1, 2}, roots.keys())
@@ -257,6 +326,59 @@ class Texts(unittest.TestCase):
                     found, = self.problems(f'The strict form is {reader[name]}. Read it.')
                     self.assertIn(f'names {reader[name]}, the registry selects {row[name]}', found)
                     self.assertEqual(self.problems(f'The strict form is {row[name]}; {reader[name]} is the kept 1.0.0 reader.'), [])
+
+    def reported(self, sentences):
+        found = copies.text_problems(TREE, EVENT_ROWS, STORED_ROWS, dict(enumerate(sentences)))[-1]
+        return {number: [item.split(': ', 1)[1] for item in found if item.startswith(f'{number}:')] for number in range(len(sentences))}
+
+    def test_every_kept_edition_of_the_registry_is_reported_unless_its_sentence_calls_it_kept(self):
+        self.assertEqual({record for record, _, _ in KEPT_FORMS}, {edition['event_type'] for edition in document(copies.EDITION_LIST)['editions']})
+        named = [(record, name) for record, _, reference in KEPT_FORMS for name in dict.fromkeys((reference, reference.removesuffix('#')))]
+        named += [(record, f'{record}@{edition}') for record, edition, _ in KEPT_FORMS if record in EVENT_ROWS]
+        found = self.reported([f'The writer stores the closed payload of {name}.' for _, name in named])
+        kept = self.reported([f'The kept reader is {name}.' for _, name in named])
+        for number, (record, name) in enumerate(named):
+            with self.subTest(record=record, named=name):
+                problem, = found[number]
+                self.assertTrue(problem.startswith(f"names {name.replace('@', ' ')}, the registry selects "), problem)
+                self.assertEqual(kept[number], [])
+        selected = [reference for record in KEPT_EDITIONS for item in copies.editions(EVENT_ROWS.get(record, {})) if item.get('payload_schema_ref')
+                    for reference in [copies.reference_text(item['payload_schema_ref'])]]
+        selected += [STORED_ROWS[record]['value_schema_ref'] for record in KEPT_EDITIONS if record in STORED_ROWS]
+        self.assertGreaterEqual(len(selected), len(KEPT_EDITIONS))
+        self.assertEqual({number: found for number, found in self.reported([f'The writer stores the closed payload of {name}.' for name in selected]).items() if found}, {})
+
+    def test_every_other_form_of_a_selected_event_is_reported_wherever_it_stands(self):
+        names = set(map(copies.without_edition, SELECTED_FORMS))
+        kept = {identity for held in KEPT_EDITIONS.values() for references in held.values() for identities in references.values() for identity in identities}
+        listed = set(map(copies.without_edition, kept))
+        others = {}
+        for path in TREE.paths:
+            form = TREE.document(path) if path.endswith('.schema.json') else {}
+            for reference in [path + '#', *(f'{path}#/$defs/{name}' for name in form.get('$defs', {}))] if form else []:
+                earlier = [identity for identity in TREE.identities_at(reference) if identity not in SELECTED_FORMS and copies.without_edition(identity) in names]
+                if earlier:
+                    others[reference] = all(identity in kept or copies.without_edition(identity) not in listed for identity in earlier)
+        self.assertGreaterEqual(len(others), 50)
+        self.assertGreaterEqual(list(others.values()).count(False), 1)
+        found = self.reported([f'The writer stores the closed payload of {reference}.' for reference in others])
+        called = self.reported([f'The kept reader is {reference}.' for reference in others])
+        for number, (reference, may_be_kept) in enumerate(others.items()):
+            with self.subTest(form=reference):
+                self.assertEqual(len(found[number]), 1)
+                self.assertTrue(found[number][0].startswith(f'names {reference}, the registry selects '))
+                self.assertEqual(len(called[number]), int(not may_be_kept))
+
+    def test_a_reader_is_called_kept_by_its_column_heading_or_by_its_own_edition(self):
+        table = '| record | {} | {} |\n|---|---|---|\n| one | `two` | three |\n| four | `{}` | five |'
+        for record, edition, reference in KEPT_FORMS:
+            major = edition.split('.')[0]
+            sentences = [(table.format('old reader pointer', 'writer', reference), 0), (table.format('writer pointer', 'old reader', reference), 1),
+                         (f'Version: v{major} reads only through `{reference}`.', 0), (f'The consumer reads only through `{reference}`.', 1),
+                         (f'The v{major} payload root is `{reference}`.', 1), (f'The old payload root is `{reference}`.', 1)]
+            found = self.reported([said for said, _ in sentences])
+            with self.subTest(record=record, form=reference):
+                self.assertEqual([len(found[number]) for number in range(len(sentences))], [wanted for _, wanted in sentences])
 
     def test_an_identity_of_an_earlier_edition_beside_the_selected_form_is_reported(self):
         for row, reader in KEPT:
