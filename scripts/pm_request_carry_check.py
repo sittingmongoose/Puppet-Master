@@ -375,6 +375,11 @@ def repeated_entries(request: Record) -> list[str]:
     return findings
 
 
+def version_findings(request: Record, pack: Record) -> list[str]:
+    version = request["unit_stage_card"]["plan_snapshot_ref"]
+    return [] if version in pack["plan_versions"] else [f"plan_version_unknown: {version}"]
+
+
 def changed_texts(request: Record, pack: Record) -> list[str]:
     places = [entry["place"] for name in ("passages", "terms", "decisions", "context_records") for entry in request["carried"][name]]
     places += [account["taken_back_by"] for account in accounts_in(request) if "taken_back_by" in account]
@@ -1232,6 +1237,7 @@ def request_carry_check(pack: Record, request_list: list[Record], checks_written
         name: [
             *of_the_form[name],
             *repeated_entries(request),
+            *version_findings(request, pack),
             *changed_texts(request, pack),
             *missing_passages(request, pack, needs[name][0]),
             *sentence_findings(request, pack, requests),

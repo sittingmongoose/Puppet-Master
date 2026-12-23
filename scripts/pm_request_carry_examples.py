@@ -153,6 +153,7 @@ def build_rules(*paths: str) -> Record:
 
 
 EXAMPLE_PACK: Record = {
+    "plan_versions": ["PACK-1"],
     "sources": {name: text for name, text in SOURCES.items() if name not in ("PLAN-refusal", "PLAN-dates", "MORE-CARDS")},
     "user_sources": ["MSG-1", "ANSWER-1", "MSG-2", "MSG-3", "MSG-4", "ANSWER-2", "MSG-5", "MSG-6", "MSG-7"],
     "sentences": [
@@ -510,6 +511,8 @@ UNIT_SEEN_FROM_THE_DESK: Record = {
 
 ANSWER_BUILT_BY_THE_PAGE: Record = {"sentence_id": "S6", "built_by_request_ids": ["WR-1"]}
 
+PLAN_VERSION = ("unit_stage_card", "plan_snapshot_ref")
+
 NOT_TOLD = "function_to_make_not_named: saveMember in src/member-store.ts for WR-2"
 ANSWER_FIRST = "The page says Saved only after the store has answered."
 
@@ -593,6 +596,12 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         "document_rule_nobody_planned",
         [(1, ("unit_stage_card", "document_rule_ref"), "PWIZ-9")],
         {"WR-2": ["build_rule_not_carried: document_rule_ref of PU-2"]},
+    ),
+    ("plan_version_nobody_approved", [(1, PLAN_VERSION, "PACK-0")], {"WR-2": ["plan_version_unknown: PACK-0"]}),
+    (
+        "one_plan_version_nobody_approved_in_every_request",
+        [(index, PLAN_VERSION, "PACK-0") for index in (0, 1)],
+        {name: ["plan_version_unknown: PACK-0"] for name in ("WR-1", "WR-2")},
     ),
     ("depends_on_a_request_nobody_wrote", [(1, ("dependency_refs",), ["WR-1", "WR-9"])], {"workgraph": ["waits_for_no_request: WR-9 in WR-2"]}),
     ("decision_under_a_name_the_plan_does_not_have", [(0, ("decisions", 0, "decision_ref"), "DEC-9")], {"WR-1": ["decision_of_another_request: DEC-9"]}),
@@ -1235,14 +1244,18 @@ EXCLUDED_ANSWER_LISTED: Change = (0, ("not_built_here", 2), {"what_ref": "S8", "
 
 NEW_WORDS_FOR_THE_REFUSAL = place_of("PLAN-refusal", REFUSAL_CHANGED)
 AMENDMENT_IN_THE_PLAN: PlanChange = (("sources", "PLAN-refusal"), SOURCES["PLAN-refusal"])
-REFUSAL_REPLACED: list[PlanChange] = [
+SECOND_VERSION: list[PlanChange] = [(("plan_versions",), ["PACK-1", "PACK-2"])]
+REFUSAL_AMENDED: list[PlanChange] = [
     AMENDMENT_IN_THE_PLAN,
     (("amendments", "PU-2"), [place_of("PLAN-refusal", SOURCES["PLAN-refusal"])]),
+    *listed(plan_sentences("PU-2-change", SOURCES["PLAN-refusal"], {}, "PLAN-refusal")),
+]
+REFUSAL_REPLACED: list[PlanChange] = [
+    *REFUSAL_AMENDED,
     *(
         (("sentences", len(EXAMPLE_PACK["sentences"]) - len(CHANGE_SENTENCES) - back), {**IMPORT_SENTENCES[-back], "taken_back_by": NEW_WORDS_FOR_THE_REFUSAL})
         for back in (2, 1)
     ),
-    *listed(plan_sentences("PU-2-change", SOURCES["PLAN-refusal"], {}, "PLAN-refusal")),
 ]
 
 
@@ -1530,6 +1543,14 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         {},
     ),
     ("plan_unit_without_build_rules", [(("plan_units", 0, "build_rules"), None)], [], {"workgraph": ["pack_does_not_say: build_rules of plan_units/PU-1"]}),
+    ("pack_silent_on_its_versions", [(("plan_versions",), None)], [], {"workgraph": ["pack_does_not_say: plan_versions"]}),
+    ("request_of_the_first_version_beside_one_of_the_second", SECOND_VERSION, [(1, PLAN_VERSION, "PACK-2")], {}),
+    (
+        "request_of_the_first_version_whose_unit_the_second_amends",
+        [*SECOND_VERSION, *REFUSAL_AMENDED],
+        [(0, PLAN_VERSION, "PACK-2")],
+        {"WR-2": ["text_not_carried: amendment of PU-2"]},
+    ),
     ("pack_silent_on_questions", [(("questions",), None)], [], {"workgraph": ["pack_does_not_say: questions"]}),
     ("pack_silent_on_journeys", [(("journeys",), None)], [], {"workgraph": ["pack_does_not_say: journeys"]}),
     (
