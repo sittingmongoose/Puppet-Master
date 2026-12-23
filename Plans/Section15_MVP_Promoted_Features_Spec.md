@@ -5634,6 +5634,7 @@ depends_on:
 - SP-001
 - DL-181
 - DL-183
+- SMPFS-184
 unblocks: []
 acceptance_criteria:
 - SMPFS-073 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -14274,7 +14275,6 @@ depends_on:
 - DL-035
 - SMPFS-070
 - SMPFS-072
-- SMPFS-073
 unblocks: []
 acceptance_criteria:
 - "No third-party terminal emulator, terminal parser or PTY-abstraction library and no code from Ghostty, kitty, WezTerm, Rio, Alacritty or another reference terminal enters the engine or host."

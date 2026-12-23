@@ -20539,14 +20539,20 @@ canonical_text: >-
   attempt identity, workspace or worktree reference, replan generation, reason,
   and restore result; worktree-bound attempts capture worktree_id,
   worktree_path, branch_name, and HEAD_sha and report blocked/stale baseline
-  instead of substituting another root or worktree.
+  instead of substituting another root or worktree. safe_point.restored does not
+  repeat the worktree reference and the replan generation: both are found through its safe_point_id in the safe
+  point it restores. For a restore of a blocked node the reason is the blocked_reason_code of the episode that its
+  command names with run_id, node_id and blocked_sequence. A restore without a node has no such episode; where its
+  reason stands is open for the owner of the event records.
 gui_related: false
 gui_classification_reason: This unit defines safe-point runtime recovery safeguards.
 split_recommended: false
-depends_on: [CV-224, CV-226]
+depends_on: [CV-224, CV-226, CV-248]
 unblocks: []
 acceptance_criteria:
   - "safe_point.created and safe_point.restored preserve safe_point_id, run_id, node_id, attempt_id, workspace/worktree reference, replan_generation, reason, and result."
+  - "A safe point holds a worktree and replan generation 3, and the run is at generation 4 when it is restored: read from safe_point.restored through its safe_point_id, the worktree and generation 3 are there. Wrong: the current generation, or a field of its own in safe_point.restored."
+  - "A node was blocked with worktree_conflict and its safe point is restored: the reason read for the restore is worktree_conflict, found through the blocked_sequence of the command. Wrong: conflict_reason_code stands in for it, which says why a restore could not be done."
   - "Worktree-bound attempts capture worktree_id, worktree_path, branch_name, and HEAD_sha."
   - "Recovery reports blocked/stale baseline when path, branch, or HEAD state no longer matches."
 validation_surfaces:
@@ -20834,7 +20840,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
-  The canonical blocked_reason_code enum family preserves permission,
+  The canonical blocked_reason_code enum family preserves permission, sign-in,
   headless, FileSafe, network, host, replan, approval, clarification, worktree,
   plugin, validation, and remediation ceiling values.
 gui_related: false
@@ -20843,7 +20849,7 @@ split_recommended: false
 depends_on: [CV-241]
 unblocks: [CV-249, CV-255]
 acceptance_criteria:
-  - "blocked_reason_code preserves all listed values, including permission_denied, user_declined, headless_ask_denied, filesafe_blocked, external_side_effect_blocked, network_blocked_by_policy, host_unreachable, host_untrusted, replan_required, waiting_approval, clarification_blocked, worktree_conflict, dirty_worktree, plugin_hook_blocked, validation_blocked, and remediation_ceiling_exceeded."
+  - "blocked_reason_code preserves all listed values, including permission_denied, auth_required, user_declined, headless_ask_denied, filesafe_blocked, external_side_effect_blocked, network_blocked_by_policy, host_unreachable, host_untrusted, replan_required, waiting_approval, clarification_blocked, worktree_conflict, dirty_worktree, plugin_hook_blocked, validation_blocked, and remediation_ceiling_exceeded."
   - "Consumers do not replace the enum with shorter local lists."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -20861,6 +20867,7 @@ source_lineage:
 preserved_exact_tokens:
   - "`blocked_reason_code`"
   - "`permission_denied`"
+  - "`auth_required`"
   - "`user_declined`"
   - "`headless_ask_denied`"
   - "`filesafe_blocked`"
@@ -26911,7 +26918,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: Exact object, filter, focus, return, provider-binding, snapshot, and endpoint identity controls every affected visible deep link and reverse-navigation flow.
 split_recommended: false
-depends_on: [CV-054, CV-163, CV-164, CV-166, CV-168, CV-169, CV-170, FGI-012, BRS-014, BRS-016, RAS-015, SCS-013, SRV-013, CV-3203]
+depends_on: [CV-054, CV-163, CV-164, CV-166, CV-168, CV-169, CV-170, CV-3203]
 unblocks: [C-052]
 acceptance_criteria:
   - "New route producers emit resolver_scope; legacy omission normalizes only to project with a non-null project_id. project_id is required-present and null only for server, application, bootstrap, or global resolution."
@@ -32085,8 +32092,6 @@ gui_classification_reason: Defines original owner, schema, storage or verificati
 split_recommended: false
 depends_on:
 - GRS-073
-- SP-304
-- SP-305
 - CV-333
 - DL-039
 unblocks: []
@@ -33154,6 +33159,63 @@ owner_hints:
 ContractRef: ContractName:Plans/Decision_Log.md#DL-231, ContractName:Plans/Collaborative_Workflows.md#CWR-044, ContractName:Plans/Settings_System.md#SSYS-028
 
 
+### CV-3204 - Workflow Scope: Application Or Project
+
+```yaml
+plan_unit_id: CV-3204
+unit_type: interface_contract
+status: accepted
+owner_doc: Plans/Contracts_V0.md
+canonical_text: |-
+  WorkflowScopeV2, logical pm.workflow_scope.v2 version 2.0.0, is the single explicit application/Project scope contract at Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2. Its required members are schema_id, schema_version, scope_kind, scope_partition, server_id, project_id, project_home_server_id and named_plan_id; no unknown members. server_id is the real owning Server, not a display Computer or client device. Application requires scope_kind=application, scope_partition=app and required-present null project_id/project_home_server_id/named_plan_id. Project requires the actual nonempty Project/Home Server, scope_partition=project~ plus unpadded base64url of exact UTF-8 project_id under existing Storage §2.2.5, and a real named_plan_id only when actually referenced, otherwise null. Empty/sentinel Project strings, mismatched outer/inner scope and focus-based inference refuse. A scope is not an execution context: Server-owned Settings/pause need no fabricated thread; every chat/task execution envelope additionally requires actual thread/Server/Host/Environment/root identities and applicable run/Goal/Crew/Plan/schedule refs. Before first message use draft_id, never a fabricated durable thread.
+gui_related: false
+gui_classification_reason: Defines data, identity, custody, version or source contracts; no presentation ownership.
+depends_on: []
+unblocks: []
+acceptance_criteria:
+- Scope union distinguishes real app from missing Project and separates scope from execution context.
+validation_surfaces:
+- scripts/pm-projects-refresh-contracts.py
+- scripts/pm-plan-index.py
+risk_class: scope_authority_and_custody_drift
+reasoning_tier: high
+context_scope: projects_refresh_application_workflows
+implementation_surfaces:
+- Plans/Contracts_V0.md
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+  runtime_enabled: false
+source_lineage:
+- Plans/Contracts_V0.md#CV-365
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/PLANS-EDIT-PLAN.md
+- /mnt/Cursor/share/puppet-master/2026-11-02-projects-pass2/README.md
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/A-requests.md#A-F07
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/B-requests.md#B-F04
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/B-requests.md#B-F06
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/B-requests.md#B-F12
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/C-requests.md#C-F01
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/C-requests.md#C-F02
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/C-requests.md#C-F03
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/D-requests.md#D-F01
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/D-requests.md#D-F05
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/E-requests.md#E-F01
+- /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/E-requests.md#E-F08
+preserved_exact_tokens:
+- WorkflowScopeV2
+- pm.workflow_scope.v2
+- scope_kind=application
+- project_id=null
+- scope_partition=app
+- project~
+negative_constraints:
+- No synthetic Project.
+- Acceptance does not prove native handlers, Event Authority admission, durability, readiness or governance certification.
+owner_hints:
+- Plans/Contracts_V0.md
+```
+
 ### CV-365 - Application Scope Routes And Existing Thread Facades
 
 ```yaml
@@ -33162,7 +33224,7 @@ unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: |-
-  WorkflowScopeV2, logical pm.workflow_scope.v2 version 2.0.0, is the single explicit application/Project scope contract at Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2. Its required members are schema_id, schema_version, scope_kind, scope_partition, server_id, project_id, project_home_server_id and named_plan_id; no unknown members. server_id is the real owning Server, not a display Computer or client device. Application requires scope_kind=application, scope_partition=app and required-present null project_id/project_home_server_id/named_plan_id. Project requires the actual nonempty Project/Home Server, scope_partition=project~ plus unpadded base64url of exact UTF-8 project_id under existing Storage §2.2.5, and a real named_plan_id only when actually referenced, otherwise null. Empty/sentinel Project strings, mismatched outer/inner scope and focus-based inference refuse. A scope is not an execution context: Server-owned Settings/pause need no fabricated thread; every chat/task execution envelope additionally requires actual thread/Server/Host/Environment/root identities and applicable run/Goal/Crew/Plan/schedule refs. Before first message use draft_id, never a fabricated durable thread.
+  WorkflowScopeV2, its scope_partition encoding and its split from the execution context are CV-3204.
   CV-169’s reconciled route vocabulary includes application. App routes, WebSocket identity, permission and payload contexts bind exact scope/object/Server and issued currentness/return. Conversion reissues destination auth/route/permission rather than reusing source capability. Default/Computer Settings, settings.follow and client reachability grant no Project/content/execution authority. Explicit projects.* reads owned by Plans/Tools.md and Plans/Permissions_System.md use current source-Computer access and coverage; actual Project writes use that Project’s chat/owner/conversion.
   Thread preview is a typed local draft projection: ui.thread.request.preview and ui.thread.spawn.preview, not new domain commands or fresh authority. Send reuses the registered cmd.thread.request -> handlers::thread::request and cmd.thread.spawn -> handlers::thread::spawn; cmd.thread.await retains its existing wait owner and adds the explicitly selected ThreadAwaitRequestScopeV2/ThreadAwaitResultScopeV2 compatibility union. The proposed cmd.thread.request.preview/send and cmd.thread.spawn.preview/send spellings are rejected duplicates, not aliases. New ThreadRequestFacadeRequestV2/ResultV2 and ThreadSpawnFacadeRequestV2/ResultV2 live at Plans/application_workflow_contracts.schema.json#/$defs/<name>, each logical pm.thread.<request|spawn>.facade_<request|result>.v2 version 2.0.0. Legacy requests retain their exact interpretation; the new send variants are explicit schema/version selectors and do not add operation=preview.
   A preview binds sender scope/thread/Computer/mode and receiver scope/thread or bounded requested child role, exact bounded body/context ref+hash, parent Goal/Plan/run/agent lineage, request/spawn id, permission ceiling, target/topology/body generations, automatic_round_trip_count, offline expiry and origin return. Keep protected input/credential bytes out. preview_sha256 uses CV-366’s thread-preview domain; expires_at and the captured revisions make stale state explicit. Result display is truthful draft/as-of state, not an allow receipt. Send revalidates actual source/target/mode/Off/permission/Stop/body/preview/currentness immediately before the one durable outbox commit. Request uses request_id, spawn uses spawn_request_id; conflicting same identity/digest refuses, duplicate same intent returns the original continuity result. No new conversation transport, branch command or queue is created. Incoming receiver-owned accept/decline uses the existing commands owned by Plans/Commands_System.md; sender authority never changes receiver mode or answers its retained approvals. Three automatic round trips and one-day offline expiry remain. Return preserves exact request/child/target/initiating Client, route/focus/context revision and continuation generation. Preview is no-persist/no EventRecord; Send keeps existing continuity/outbox result and no EventRecord pending Event Authority. Handler absence remains handler_unavailable. The local preview envelope defs ThreadFacadePreviewLocalActionRequestV2 and ThreadFacadePreviewLocalActionResultV2 also live in the new app resource; logical IDs are pm.thread.facade_preview.local_request.v2 and pm.thread.facade_preview.local_result.v2, both 2.0.0. No facade or ScopeV2 alias is added inside full_thread_runtime_contracts.schema.json or goal_runtime_contracts.schema.json or goal_body_custody.schema.json: their whole bytes are selected by ten frozen source manifests. General aggregate companions not selected whole by a frozen bank may add $ref aliases while retaining original definitions; any selected-whole aggregate uses a new-resource alias instead. Pure conversation/internal planning carries an explicit empty admitted-root set and null working_directory until an actual file/command creates the lazy folder or a directory grant supplies a root. Null cwd never launches a process or triggers HOME/CWD/Project fallback.
@@ -33175,9 +33237,10 @@ depends_on:
 - CV-054
 - CV-169
 - CV-327
+- CV-3204
+- CV-366
 unblocks: []
 acceptance_criteria:
-- Scope union distinguishes real app from missing Project and separates scope from execution context.
 - Two existing thread primaries/handlers and local previews share exact bounded intent/currentness/receiver joins.
 - Legacy exact requests/routes remain readable; new contexts do not widen authority.
 validation_surfaces:
@@ -33209,11 +33272,7 @@ source_lineage:
 - /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/plans-edit-requests/E-requests.md#E-F08
 preserved_exact_tokens:
 - WorkflowScopeV2
-- pm.workflow_scope.v2
 - scope_kind=application
-- project_id=null
-- scope_partition=app
-- project~
 - cmd.thread.request
 - cmd.thread.spawn
 - ui.thread.request.preview
@@ -33253,10 +33312,10 @@ canonical_text: |-
 gui_related: false
 gui_classification_reason: Defines data, identity, custody, version or source contracts; no presentation ownership.
 depends_on:
-- CV-365
 - CV-317
 - CV-339
 - DL-300
+- CV-3204
 unblocks: []
 acceptance_criteria:
 - Every selected sibling has exact logical ID/root/version/source methods and full offline resource closure.

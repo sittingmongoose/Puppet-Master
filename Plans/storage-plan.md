@@ -31514,6 +31514,7 @@ depends_on:
 - SP-286
 - SP-278
 - DL-047
+- CV-347
 unblocks: []
 acceptance_criteria:
 - Each C-stage commits its original permitted whole write set and exact next immutable progress/head; repeated

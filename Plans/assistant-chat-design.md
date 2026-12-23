@@ -9091,7 +9091,7 @@ canonical_text: >-
   a move or a reveal of that tab keeps the session and the invocation; a terminal tab has no detach.
 gui_related: true
 gui_classification_reason: Terminal handoff, preview, audit card, and Open in Terminal are visible UI behavior.
-depends_on: [ACD-102, ACD-104, DL-181, ACD-502]
+depends_on: [ACD-102, ACD-104, DL-181, SMPFS-180]
 unblocks: [ACD-126, ACD-127]
 acceptance_criteria:
   - Interactive, long-running, stdin/TTY, watch/server, and user-promoted operations bind to terminal sessions.
@@ -28840,8 +28840,8 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Defines which terminal tab each chat card action opens or reveals, how agent-started terminals appear, and which terminal canon leaves the chat document.
 split_recommended: false
-depends_on: [DL-181, DL-180, DL-185, SMPFS-180, SMPFS-182, SMPFS-183, F3-634, F3-640, F3-641, F3-646, UCC-200, UCC-201, UCC-203]
-unblocks: [ACD-077, ACD-108, ACD-127, ACD-128, ACD-131, ACD-132, ACD-134, ACD-135, ACD-136, ACD-137, ACD-138, ACD-139, ACD-140, ACD-141, ACD-142, ACD-145, ACD-207, ACD-210, ACD-211, ACD-214, ATS-076]
+depends_on: [DL-181, DL-180, DL-185, SMPFS-180, SMPFS-182, SMPFS-183, F3-634, F3-640, F3-641, F3-646, UCC-200, UCC-201, UCC-203, ACD-108]
+unblocks: [ACD-077, ACD-127, ACD-128, ACD-131, ACD-132, ACD-134, ACD-135, ACD-136, ACD-137, ACD-138, ACD-139, ACD-140, ACD-141, ACD-142, ACD-145, ACD-207, ACD-210, ACD-211, ACD-214, ATS-076]
 acceptance_criteria:
   - "Open in Terminal reveals the exact session's terminal tab wherever it is, or gives a tabless session its tab, and never starts a new shell."
   - "New terminal here opens a new terminal tab in its folder, and no action that opens a new terminal is labelled Open in Terminal."
@@ -33938,7 +33938,6 @@ depends_on:
 - F3-380
 - F3-425
 - F3-582
-- F3-583
 unblocks: []
 acceptance_criteria:
 - "One explicit positive Rust ammonia element/attribute allowlist (denying all <style> elements and inline style attributes, authored id/class, media/form tags, img[srcset]/sizes, raw svg/math, and raw title attributes; permitting parser-only heading/footnote ids, closed pm-md-* structural classes, and tooltip metadata for links/abbr) and unified URL dispatch govern both Slint desktop and Leptos web without JS DOMPurify, keeping task checkboxes read-only in chat/inert previews and editable solely via RTIM-033 in writable previews."

@@ -4643,7 +4643,7 @@ canonical_text: 'No project is genuine application scope: scope_kind=application
   and capability it needs and passes policy.may_execute_tool() at every nesting depth. No browser, permission, scheduling,
   Goal, Crew or storage engine is duplicated for app work. A settings default supplies a preference, never execution
   authority. Application records have their own writer/lease and bounded counterpart custody, not a Project Home
-  Server or Vault. Unsupported native routes remain typed unavailable until admitted. CV-365 owns WorkflowScopeV2;
+  Server or Vault. Unsupported native routes remain typed unavailable until admitted. CV-3204 owns WorkflowScopeV2;
   its Server-level scope is distinct from the execution context. Pure conversation and internal planning carry an
   explicitly empty admitted-root set and null working_directory until a file/command creates the lazy folder or
   a grant supplies a root; null cwd never launches a process or falls back to HOME, current focus or a Project.

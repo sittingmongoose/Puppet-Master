@@ -63421,7 +63421,6 @@ depends_on:
 - DL-270
 - RTIM-029
 - ACD-470
-- F3-583
 unblocks: []
 acceptance_criteria:
 - "@pierre/words and sibling JavaScript/WebAssembly (JS/Wasm) packages are excluded from shipped product dependencies; dev-only CI differential comparison ships zero bytes and copies no CC BY-SA 4.0 corpora."

@@ -5257,7 +5257,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Wallpaper setting and replacement of old Glass backgrounds.
 split_recommended: false
-depends_on: []
+depends_on: [SSYS-010]
 unblocks: []
 acceptance_criteria:
 - The gallery and search resolve the exact inventory id and Settings transaction in every look.
