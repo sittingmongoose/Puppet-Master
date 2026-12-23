@@ -2,9 +2,9 @@
 
 Source: `Plans/Orchestrator_Page.md`
 
-Source lines: L2757-L2825
+Source lines: L2757-L2826
 
-Source SHA256: `b90f0ecc66934489f8a2feef559994286a106d8a17c8a8c77db72c099bc61630`
+Source SHA256: `0e0fc04c305bdd59760ac22d9f8366c01c564ebf261634995a0ab800e4a508b6`
 
 ---
 
@@ -12,7 +12,7 @@ Source SHA256: `b90f0ecc66934489f8a2feef559994286a106d8a17c8a8c77db72c099bc61630
 
 **Versioned run-start reader adoption.** For `run.started`, the current reader is `orchestrator.history_run_start.v2@2.0.0` through `storage.run_started_index.v2@2.0.0` and the SP-265/SP-278 successor contract. The v1 identifiers in the following predecessor text are compatibility-only; its owner behavior and restrictions apply unchanged to v2. Current publication requires the actual admitted full rebuild and complete current index/source token. Substituting version strings or accepting an old stored digest does not upgrade a v1 reader.
 
-Newly define `orchestrator.history_run_start.v1@1.0.0` under DL-045 as the existing focused-run History/Ledger read consumer of SP-265's `storage.run_started_index.v1@1.0.0` and shared `run_started_index_checkpoint`. Read through the selected project index range, resolve the exact source frame and immutable runtime snapshot, and match `payload.run_id` before showing a start fact. `event_type` is indexed; run identity requires validated payload lookup. One event/digest yields one historical fact and preserves the original event identity.
+Newly define `orchestrator.history_run_start.v1@1.0.0` under DL-045 as the existing focused-run History/Ledger read consumer of SP-265's `storage.run_started_index.v1@1.0.0` and shared `run_started_index_checkpoint`. Read through the selected project index range, resolve the exact source frame, its payload in the record's own edition (3.0.0, or the kept 2.0.0 and 1.0.0 readers, each by the form SP-265 names) and the immutable runtime snapshot, and match `payload.run_id` before showing a start fact. `event_type` is indexed; run identity requires validated payload lookup. One event/digest yields one historical fact and preserves the original event identity.
 
 This binding has no independent durable cursor or writer. It does not add a tab, event, state machine, run action or notification. It retains current `active_run_id`/`focused_run_id` and `focus_mode = live | historical` routing, object-backed pivots and owner currentness checks. Historical start evidence cannot make a stopped/terminal run active, imply completion, or enable resume/retry. Missing source, stale generation, incomplete filtering or unsupported schema yields the existing degraded/unavailable presentation; an empty retained range is not a claim that no run ever existed. Normal thread visibility remains hidden after deletion; permitted content-free runtime history stays under its original retention/access rules and never restores deleted content or context.
 
@@ -27,7 +27,8 @@ status: accepted
 owner_doc: Plans/Orchestrator_Page.md
 canonical_text: >-
   Orchestrator newly defines orchestrator.history_run_start.v2@2.0.0 as its existing focused-run
-  History/Ledger reader of SP-265. A verified source event and semantic digest produce one historical
+  History/Ledger reader of SP-265. It reads a run start in its own edition, 3.0.0 or the kept 2.0.0 and
+  1.0.0, by the form SP-265 names. A verified source event and semantic digest produce one historical
   start fact after exact payload.run_id, snapshot, project, access, deletion and currentness checks. The
   reader shares the filtered checkpoint and preserves live/historical routing; it owns no separate writer
   or cursor and cannot activate a terminal run, imply completion, enable resume, add actions or recreate

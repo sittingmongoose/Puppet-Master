@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L28537-L28743
+Source lines: L28544-L28750
 
-Source SHA256: `75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2`
+Source SHA256: `58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0`
 
 ---
 
@@ -161,7 +161,7 @@ owner_hints:
 
 **Consumer and checkpoint.** The recovery UI, Run Graph actions, the Runtime Artifacts projection and Executor retry admission read canonical anchor state (`recovery_anchor_record`, the resolution receipts) and the current ordered `allowed_action_ids`, not an event checkpoint; none keeps an event cursor. The only event consumer is `reader.storage.recovery_unavailable_history@1.0.0`, a passive on-demand history view that adopts SP-278 by name, reads through `reader.storage.event_record_index@1.0.0` over the generic checkpoint `event_record_index_checkpoint.v1:{storage_instance_id}`, adopts DL-076's nine-field durable token, stores no checkpoint of its own and returns unavailable rather than an empty history when coverage does not verify.
 
-**Compatibility and withdrawal.** The v2 writer, the v1 reader and `MIG-SAFE-POINT-RECOVERY-UNAVAILABLE-PAYLOAD-001@1.0.0` stay as written. Withdrawal of v2 sets a writer cutoff on the durability-unit writer, drains or fences pending obligations through SP-286, keeps every anchor, hold and receipt (withdrawal never releases an anchor), and fences `reader.storage.recovery_unavailable_history@1.0.0` and its tokens.
+**Compatibility and withdrawal.** The 3.0.0 writer requires `blocked_sequence` to start at 1 under Contracts_V0. The 2.0.0 and 1.0.0 readers and `MIG-SAFE-POINT-RECOVERY-UNAVAILABLE-PAYLOAD-001@1.0.0` retain their historical semantics. Never renumber an existing episode. Withdrawal of v3 sets a writer cutoff on the durability-unit writer, drains or fences pending obligations through SP-286, keeps every anchor, hold and receipt (withdrawal never releases an anchor), and fences `reader.storage.recovery_unavailable_history@1.0.0` and its tokens.
 
 Oracle plans: ATS-2202, ATS-2203 and ATS-2204.
 
@@ -170,7 +170,7 @@ plan_unit_id: SP-2204
 unit_type: storage_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: safe_point.recovery_unavailable@2.0.0 has an exact emitter (filesafe.recovery_unavailable.durability_unit.v1),
+canonical_text: safe_point.recovery_unavailable@3.0.0 has an exact emitter (filesafe.recovery_unavailable.durability_unit.v1),
   a commit-then-append order under SP-286 in which the event's own first AppendReceipt is the establishing receipt,
   the per-anchor sru_ identity, read-time disclosure checks, canonical-state consumers with SP-278 history and a
   writer-cutoff withdrawal protocol.

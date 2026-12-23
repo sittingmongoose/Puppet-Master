@@ -4,7 +4,7 @@ Source: `Plans/Permissions_System.md`
 
 Source lines: L1309-L8222
 
-Source SHA256: `7853717b6b797c85b3ffcb2df194d06ae35104430c3dbd79eedba6b6d8df7c08`
+Source SHA256: `24b944893028cf3140277aeebb0df89899e06e3d4e6c428660d8666ef50983f6`
 
 ---
 
@@ -4465,7 +4465,7 @@ acceptance_criteria:
 - "A permission grant writes a seglog audit record, so the grant is readable from the audit trail."
 - "A seglog audit record for a permission deny reports tool_pattern, decision, scope and requesting_context, with all four present because the record needs at least those."
 - "A permission prompt writes a seglog audit record as a grant or a deny does, so all three decision kinds leave a trail."
-- "A prompt that becomes a durable rule leaves a seglog audit record; that record's type name and any further fields have provenance: gap; gap_note: PS-076 names only the four fields and no seglog record type."
+- "A prompt that becomes a durable rule leaves its original approval audit record. Use approval.requested, approval.granted and approval.denied for blocked tool episodes with tool_use_id, approval.chat_tool_requested and approval.chat_tool_resolved for chat prompts and approved or declined responses, and tool.denied for actual dispatcher denials. Keep expiry and cancellation distinct."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

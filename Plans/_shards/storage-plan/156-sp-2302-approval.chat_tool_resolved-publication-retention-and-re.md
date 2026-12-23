@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L79946-L80015
+Source lines: L79953-L80022
 
-Source SHA256: `75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2`
+Source SHA256: `58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0`
 
 ---
 
@@ -15,7 +15,7 @@ plan_unit_id: SP-2302
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Exactly approval.chat_tool_resolved@1.0.0, registered by DL-300, adopts SP-286/CV-339 full-value first-receipt custody,
+canonical_text: Exactly approval.chat_tool_resolved@2.0.0 of DL-2627 (its 1.0.0 edition of DL-300 is a kept reader) adopts SP-286/CV-339 full-value first-receipt custody,
   SP-278 complete generic-index reads and the adjacent publication journal. Canonical state stays with PS-145 and
   its record; the journal cannot reconstruct it. Retention is RP-AUTHORITY-INDEFINITE@1.0.0, the policy the DL-300
   registry row assigns; no registry change, admission or family checkpoint is granted.
@@ -43,7 +43,7 @@ context_scope: event_authority_pnc019_s2
 implementation_surfaces:
 - Plans/storage-plan.md
 - Plans/storage_value_registry.json
-- Plans/event_payloads/s2/approval_chat_tool_resolved.schema.json
+- Plans/event_payloads/s2/approval_chat_tool_resolved.v2.schema.json
 node_compile_hint:
   mode: owner_contract_only
   create_worknodes: false
@@ -65,7 +65,7 @@ owner_hints:
 
 | Stored value for `approval.chat_tool_resolved` | Key | Schema | Producer | Consumers | Retention |
 |---|---|---|---|---|---|
-| `ea_s2_approval_chat_tool_resolved_publication` | `ea_s2_approval_chat_tool_resolved.v1:{hex(storage_instance_id)}:{hex(scope_partition)}:{hex(owner_operation_id)}` | `Plans/event_payloads/s2/approval_chat_tool_resolved.schema.json#/$defs/publication` | `storage.s2.approval_chat_tool_resolved.append.v1@1.0.0` via `ApprovalHost::resolve_chat_tool_request` | `storage.s2.approval_chat_tool_resolved.recovery_read.v1@1.0.0` and the original Storage backup/restore owner | `RP-AUTHORITY-INDEFINITE@1.0.0` (DL-300 registry assignment), canonical original custody |
+| `ea_s2_approval_chat_tool_resolved_publication` | `ea_s2_approval_chat_tool_resolved.v1:{hex(storage_instance_id)}:{hex(scope_partition)}:{hex(owner_operation_id)}` | `Plans/event_payloads/s2/approval_chat_tool_resolved.v2.schema.json#/$defs/publication` (2.0.0); the kept 1.0.0 reader is `Plans/event_payloads/s2/approval_chat_tool_resolved.schema.json#/$defs/publication` | `storage.s2.approval_chat_tool_resolved.append.v1@1.0.0` via `ApprovalHost::resolve_chat_tool_request` | `storage.s2.approval_chat_tool_resolved.recovery_read.v1@1.0.0` and the original Storage backup/restore owner | `RP-AUTHORITY-INDEFINITE@1.0.0` (DL-300 registry assignment), canonical original custody |
 
 **Journal.** This is a new canonical non-rebuildable publication journal, not another domain record or event registry row. The owner's body transaction commits the approval record's terminal decision and resolution_ref (SP-353 or SP-2303) and the prepared journal together, or neither. The prepared journal holds the complete frozen original event with null receipt and null commitment. SP-286's durable append returns the exact first receipt and the CV-339 v2 full-value commitment; the journal advances prepared to appended to settled under exact whole-prior-value CAS without changing the prepared event or any copied field. Legal writes are absent to prepared, prepared to appended, appended to settled, and settled to absent only through an accepted cleanup; skips, regressions and same-key rewrites are refused, and a same-state write is a read-only resolution of the identical original. A lost response, stale CAS or restart resolves the same complete original and never repeats the owner effect. Missing dedupe, a contradictory receipt or value, missing pack bytes or an unresolved restore fence refuse instead of accepting a new event. The Storage key equals the table formula over the authentic instance, partition and original operation; the journal's `physical_key`, `storage_instance_id`, `owner_operation_id`, `source_record_ref` and `source_receipt_ref` each join their original custody, and Storage's issued `sequence_id`, `observed_at_utc` and `persisted_at_utc` (CV-253 `storage_utc_z`) are never caller copies.
 

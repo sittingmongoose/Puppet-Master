@@ -2,9 +2,9 @@
 
 Source: `Plans/usage-feature.md`
 
-Source lines: L7186-L7250
+Source lines: L7186-L7251
 
-Source SHA256: `183cc85ff1f1ff5620cbe72c01d6e438f02e0da329049745dddb56b07a88f237`
+Source SHA256: `9c557b0dfe9f245e20fdab3d4f1dc082360ce2aaac576b3f19937f8a9e5498fc`
 
 ---
 
@@ -12,7 +12,7 @@ Source SHA256: `183cc85ff1f1ff5620cbe72c01d6e438f02e0da329049745dddb56b07a88f237
 
 **Versioned run-start reader adoption.** For `run.started`, the current reader is `usage.run_start_attribution.v2@2.0.0` through `storage.run_started_index.v2@2.0.0` and the SP-265/SP-278 successor contract. The v1 identifiers in the following predecessor text are compatibility-only; its owner behavior and restrictions apply unchanged to v2. Current publication requires the actual admitted full rebuild and complete current index/source token. Substituting version strings or accepting an old stored digest does not upgrade a v1 reader.
 
-Newly define `usage.run_start_attribution.v1@1.0.0` under DL-045 as the existing runtime-attribution read consumer of SP-265's `storage.run_started_index.v1@1.0.0` and shared `run_started_index_checkpoint`. It obtains project/run/thread and requested/effective runtime context only after current index-to-source lookup, exact `payload.run_id` matching and immutable snapshot validation. It retains the source event/snapshot refs as correlation, with owner permission checks before account-sensitive disclosure. It does not copy snapshot content into a new Usage store or maintain an independent durable cursor.
+Newly define `usage.run_start_attribution.v1@1.0.0` under DL-045 as the existing runtime-attribution read consumer of SP-265's `storage.run_started_index.v1@1.0.0` and shared `run_started_index_checkpoint`. It obtains project/run/thread and requested/effective runtime context only after current index-to-source lookup, validation of the payload in the record's own edition (3.0.0, or the kept 2.0.0 and 1.0.0 readers, each by the form SP-265 names), exact `payload.run_id` matching and immutable snapshot validation. It retains the source event/snapshot refs as correlation, with owner permission checks before account-sensitive disclosure. It does not copy snapshot content into a new Usage store or maintain an independent durable cursor.
 
 The canonical analytics/UsageRecord pipeline is unchanged. A run-start event is neither `usage.event` nor `run.completed.usage`: consuming it cannot create a UsageRecord, token/request count, cost, quota, settlement, elapsed-time partition, rollup update or notification. Missing usage stays unknown, never zero; existing UsageRecord/usage_event_ref identity and attempt/provider accounting authority prevail over run context. Compatibility replay, duplicate delivery, checkpoint rebuild, restart and lost acknowledgement produce zero accounting effects. Do not relabel an existing UsageRecord's settled attribution from a later start or current Settings. A mismatch is incomplete/conflicting correlation under existing Usage trust semantics, not permission to guess or silently repair accounting.
 
@@ -26,7 +26,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/usage-feature.md
 canonical_text: Usage newly defines usage.run_start_attribution.v2@2.0.0 as a read-only correlation consumer
-  of SP-265. Verified run-start source and immutable snapshot joins supply project/run/thread and requested/effective
+  of SP-265. It reads a run start in its own edition, 3.0.0 or the kept 2.0.0 and 1.0.0, by the form SP-265 names.
+  Verified run-start source and immutable snapshot joins supply project/run/thread and requested/effective
   attribution context with owner permission checks, while UsageRecord and usage_event_ref remain accounting
   authority. Duplicate delivery, compatibility replay, checkpoint rebuild and restart produce no UsageRecord,
   token/request count, cost, quota, settlement, elapsed-time partition or rollup effect. Missing usage

@@ -2,23 +2,25 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L58680-L58747
+Source lines: L58690-L58759
 
-Source SHA256: `2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4`
+Source SHA256: `955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0`
 
 ---
 
 ## CV-2301 — `approval.chat_tool_requested` producer, identity and replay (newly authored, DL-411)
+
+The DL-2627 edition of `approval.chat_tool_requested` selects `Plans/chat_permission_audit_payloads.schema.json#/$defs/ChatToolApprovalRequest` at 2.0.0 under PS-076. Retain the earlier contract below for historical reads. The publication uses the matching 2.0.0 S2 journal. Resolve the audit fields from the authentic paired request. Only approved or declined outcomes carry them on resolution.
 
 ```yaml
 plan_unit_id: CV-2301
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Exactly approval.chat_tool_requested@1.0.0, registered by DL-300 with application and project editions
-  of pm.chat_tool_approval_request.v1, takes its producer, ordering, identity, replay and withdrawal from this unit
-  and its storage custody from SP-2301 (source record SP-353 or SP-2303). Payload schema and registry row are
-  unchanged; the native producer must adopt this contract first (requires_owner_adoption).
+canonical_text: Exactly approval.chat_tool_requested@2.0.0 of DL-2627, with application and project editions
+  of pm.chat_tool_approval_request.v2 (its 1.0.0 edition of DL-300, pm.chat_tool_approval_request.v1, is a kept reader), takes its producer, ordering, identity, replay and withdrawal from this unit
+  and its storage custody from SP-2301 (source record SP-353 or SP-2303). DL-2627 selects payload schema and
+  registry row; the native producer must adopt this contract first (requires_owner_adoption).
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; the approval host owns presentation.
 depends_on:
@@ -73,6 +75,6 @@ owner_hints:
 
 **Replay.** As CV-2300: the same scoped identity and producer digest returns the original receipt with no effect, a different digest is `identity_conflict`, a missing dedupe owner is `dedupe_unavailable`, and no retry opens a second ask or reprompts a person.
 
-**Compatibility and withdrawal.** 1.0.0 is the only edition in each scope, with no fallback between scope editions (`exact_scope_and_schema_id_no_fallback`), no alias and no extension. Withdrawal is as CV-2300; a withdrawn writer leaves pending asks to resolve through CV-2302.
+**Compatibility and withdrawal.** 2.0.0 is the only edition written in each scope (DL-2627, 2026-12-23) and 1.0.0 is a kept reader, with no fallback between scope editions (`exact_scope_and_schema_id_no_fallback`), no alias and no extension. Withdrawal is as CV-2300; a withdrawn writer leaves pending asks to resolve through CV-2302.
 
 ContractRef: ContractName:Plans/Permissions_System.md#PS-145, ContractName:Plans/human-in-the-loop.md#HITL-038, ContractName:Plans/storage-plan.md#SP-2301, ContractName:Plans/storage-plan.md#SP-2303

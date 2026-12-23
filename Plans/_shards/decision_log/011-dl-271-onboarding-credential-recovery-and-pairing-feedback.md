@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28749-L65198
+Source lines: L28749-L65467
 
-Source SHA256: `f2ccba9104660ad76a339f9288d05c0e3dd98adf230cc16acceadbab07613293`
+Source SHA256: `8f4f417595e876f7a5450194cd392af761e63bf85cefa8ef534965dc8296eb3d`
 
 ---
 
@@ -36317,6 +36317,275 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-036, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Scout_Competitive_Analysis.md#SCA-014
+
+### DL-2630: Event Authority revises safe_point.recovery_unavailable
+
+```yaml
+plan_unit_id: DL-2630
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: 'Jared on E21-6 and E21-7, including related editions, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). F1-18 follows Contracts_V0. A new blocked episode starts at 1. Both the 2.0.0 body and the 1.0.0 reader remain available for historical reads. safe_point.recovery_unavailable moves from 2.0.0 to 3.0.0. Registry 2026-11-19.145 (e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30) becomes 2026-12-19.1 (f1393611d799ee0b64334fe8433fae2a0d9416b86499a5413584af047a3413b5). Canonical row SHA-256 changes from 9769e31640c48120774e8c1390243c727e4052bd4ed42a8ed85062a8431757be to eab4400837ccc74be5c9db890cc6054e2771b962971b97501c4f19c4f21f2938. The assessment passes 12/12. Depth assessment: reports/event-authority-20261116/admission-merge-2/revisions/safe_point.recovery_unavailable.json (SHA-256 7b368fed1c2557a7d5f5a308547460cd1f4bbc059d8ebcc9a34836cc2be74adf). The registry retains 518 families. DL-078 checkpoint pins and the legacy golden track the draft. Each landing requires its own gates, review and checkpoint. Native execution remains NOT_RUN. No producer adoption, live switch or governance seal is granted.'
+gui_related: false
+gui_classification_reason: Persisted record contract only.
+depends_on:
+- DL-078
+- DL-400
+unblocks: []
+acceptance_criteria:
+- Each selected row matches its assessment and every historical reader retains its original contract.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm-implementation-readiness.py validate
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/event_family_registry.json
+- scripts/pm_pnc019_currentness.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- reports/event-authority-20261116/admission-merge-2/DL-2630-revision-input.json SHA-256 00d68e5df3a3643ef60a3ea288d75d137f9ce8452da63ab407a29c0bbbb60043
+preserved_exact_tokens:
+- safe_point.recovery_unavailable
+- 2026-12-19.1
+negative_constraints:
+- No live adoption or seal.
+```
+### DL-2631: Event Authority revises goal.continuation_evaluated
+
+```yaml
+plan_unit_id: DL-2631
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: 'Jared on E21-6 and E21-7, including related editions, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). F1-24 preserves the DL-619 payload and publication readers. Under GRS-1558 an application evaluation may have no chat. Project scope still requires a thread, both scopes require a Server, and continuing still requires an eligible thread. goal.continuation_evaluated moves from 1.0.0 to 2.0.0. Registry 2026-12-19.1 (f1393611d799ee0b64334fe8433fae2a0d9416b86499a5413584af047a3413b5) becomes 2026-12-19.2 (3cb315d3b88a58b23c37565cf512c0ade7b3e78c54b7c20a413f0d64e0a3f73e). Canonical row SHA-256 changes from f4b892b81882347033a04683da072bb559208d5e8d6f8c5c66977d19646bce7b to f364216198fc2f19fdec0bc6b7853ba19b9255117ec5bd8719954171ac8e1d86. The assessment passes 12/12. Depth assessment: reports/event-authority-20261116/admission-merge-2/revisions/goal.continuation_evaluated.json (SHA-256 23d6669f3fc2a3f49aa366ad7e7d57171ffdce0c9141dcceeec8902ab9e3aef2). Original DL-077 append for goal.continuation_evaluated remains 2026-11-15.99 (9b4af643fc268a075c2c351125b4bdf200e3c267b80ee3680ec2edab15f27755) to 2026-11-15.100 (3dec1a658cbfd91c56f3e205aa36021b867bd045def0842d3bdb4761bd528a81). The registry retains 518 families. DL-078 checkpoint pins and the legacy golden track the draft. Each landing requires its own gates, review and checkpoint. Native execution remains NOT_RUN. No producer adoption, live switch or governance seal is granted.'
+gui_related: false
+gui_classification_reason: Persisted record contract only.
+depends_on:
+- DL-078
+- DL-400
+unblocks: []
+acceptance_criteria:
+- Each selected row matches its assessment and every historical reader retains its original contract.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm-implementation-readiness.py validate
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/event_family_registry.json
+- scripts/pm_pnc019_currentness.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- reports/event-authority-20261116/admission-merge-2/DL-2631-revision-input.json SHA-256 5d1051fab086d9b47725d1fd1df82643a4b7efd0180548e3b22888bc224e036e
+preserved_exact_tokens:
+- goal.continuation_evaluated
+- 2026-12-19.2
+negative_constraints:
+- No live adoption or seal.
+```
+### DL-2625: Stored recovery records start at one
+
+```yaml
+plan_unit_id: DL-2625
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: 'Jared on E21-7 and E21-6, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). Storage registry SHA-256 changes from fff4f51f7f8f1753470b9720322ddb6033576ac8cb098b66c5dfc3b542717906 to 0fb151120668c05b371f7df7d9d7f0b641bc73f958b3eb5c2b003cb33df23f0a. The registry format remains 2.0.0. Both value families move from 1.0.0 to 2.0.0. New writers start blocked_sequence at 1. The count starts at 1, and no writer ever stored a 0. An anchor with 0 is damaged: it is shown as not recoverable and never resumed or renumbered. Preserve the exact 1.0.0 readers, physical keys, replay identities and lifetimes. The event checkpoint remains unchanged. Each landing requires gates, review and checkpoint. Native execution is NOT_RUN. recovery_anchor_record canonical row SHA-256 changes from 78560e9e4a612e898bc732cdf65c50f9ad28c338f1f704e7675f338150e9f7f7 to eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127. The assessment passes 12/12. Depth assessment: reports/event-authority-20261116/admission-merge-2/revisions/recovery_anchor_record.json (SHA-256 1cc615e3e31850b3b2f3b60558f6356ba1b6a3628538ff61f7c581562421116a). recovery_unavailable_resolution_receipt canonical row SHA-256 changes from 8df86040608b375a66c293e044dd62575a9408b529f28502294eda774b661733 to c2e2e631d82b16b7a94e2a2bb8f4d77476a3a2e368e913915ef656ff99462104. The assessment passes 12/12. Depth assessment: reports/event-authority-20261116/admission-merge-2/revisions/recovery_unavailable_resolution_receipt.json (SHA-256 62af52be42925cb68e7d412f8ab5d8c3bce7e5585e27cc53ccb349a535310dca).'
+gui_related: false
+gui_classification_reason: Stored recovery records only.
+depends_on:
+- DL-078
+- DL-2630
+unblocks: []
+acceptance_criteria:
+- Both stored values reject zero for new episodes and retain original readers.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm_ea_form_copies.py
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/storage_value_registry.json
+- scripts/pm_ea_payload_editions.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- Contracts_V0 blocked episode sequence
+- E21-7
+preserved_exact_tokens:
+- recovery_anchor_record
+- recovery_unavailable_resolution_receipt
+negative_constraints:
+- No episode renumbering or producer adoption.
+```
+### DL-2626: Run start retains the instruction bundle and rules provenance
+
+```yaml
+plan_unit_id: DL-2626
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: 'Jared on E21-6 and E21-7, including related editions, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). Synthesis selected A on E21-1. The Project-only `run.started` 3.0.0 payload records `instruction_bundle_ref`, `rules_application_sha256`, `rules_project_sha256`, `dry_method_effective_state` and `dry_method_reason` from the same frozen instruction bundle under ARC-003, CV-299 and PP-057. Both rule fingerprints are required. Each equals the `revision` of the same source in the frozen bundle''s `source_revisions[]`: the application rules record and `.puppet-master/project-rules.md`. That is a lowercase SHA-256, or exactly `absent` when the source does not exist. Retain the previous two readers. OPEN under ARC-003: a run without a Project would have a null Project fingerprint. This family cannot carry that case until application scope is admitted separately. run.started moves from 2.0.0 to 3.0.0. Registry 2026-12-19.2 (3cb315d3b88a58b23c37565cf512c0ade7b3e78c54b7c20a413f0d64e0a3f73e) becomes 2026-12-19.3 (d1293c72ae0864d0e76d7eda668360d74420f49c58ee99baa1f3ee73a5f6cc7f). Canonical row SHA-256 changes from 6acb12f590cb8176c604ffe276fb2690ebe955ce90b64b2b44fb60a530c59c00 to 4ad04e6f672dffb4a8bd4e3f86c0c64b5c92ebefac5a95a0577b5f5cbb866a90. The assessment passes 12/12. Depth assessment: reports/event-authority-20261116/admission-merge-2/revisions/run.started.json (SHA-256 7d81a1d2192618169bff5ff6a2fd66e8d5faa461ec264784ee2ff91cba995ce7). The registry retains 518 families. DL-078 checkpoint pins and the legacy golden track the draft. Each landing requires its own gates, review and checkpoint. Native execution remains NOT_RUN. No producer adoption, live switch or governance seal is granted.'
+gui_related: false
+gui_classification_reason: Persisted record contract only.
+depends_on:
+- DL-078
+- DL-400
+unblocks: []
+acceptance_criteria:
+- Each selected row matches its assessment and every historical reader retains its original contract.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm-implementation-readiness.py validate
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/event_family_registry.json
+- scripts/pm_pnc019_currentness.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- reports/event-authority-20261116/admission-merge-2/DL-2626-revision-input.json SHA-256 da68e503f79bca4d6417c6a0707a8d7ad0b91fb3ebd826be1e6a270974ff4e76
+preserved_exact_tokens:
+- run.started
+- 2026-12-19.3
+negative_constraints:
+- No live adoption or seal.
+```
+### DL-2627: Permission audit fields on the six applicable records
+
+```yaml
+plan_unit_id: DL-2627
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: 'Jared on E21-6 and E21-7, including related editions, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). Synthesis selected A on E21-2. PS-076 applies to actual permission prompts, grants and denials, including dispatcher refusals. PS-076 speaks of a permission grant, deny or prompt. A call that an existing rule allows is not a new decision and gets no approval record. The rule itself was recorded when it was created, with rule_id, tool_pattern, action, scope_key, created_at and created_by_thread_id (Plans/Permissions_System.md#PS-056). CV-603 records requested to timed_out and HITL maps that expiry to hitl_request_expired. Chat expiration and cancellation do not become decisions. The DL-300 landing appended three rows and changed eleven others. reports/event-authority-20261116/admission-merge-2/registry-landings/DL-300.json (SHA-256 c437399fd714da0053e88fda7a63084d074f03871b16aa3572da25c5612d798d) names each changed row with its hash before and after, and the admission records of the chat approval pair pin that record. It counts only with this path and this hash. OPEN: approval.requested, approval.granted, approval.denied, approval.timeout, tool.denied, node.blocked, node.unblocked, runtime_artifact.hitl_approval, permission_snapshot_record and executor_filesafe_invocation_binding still accept blocked_sequence 0. That follows with the next change of the stored approval and denial records, and Plans/ea_shared_value_rules.json carries these items. OPEN: tool_pattern and requesting_context have no length limit, because their owner text sets none. OPEN: tool.denied v2 still needs separate switch authority for five prepared source IDs. The v3 draft carries only the two audit additions to v1. Any later combined edition must retain both sets of fields. The six row revisions form one ordered draft with independent payload identities. approval.requested moves from 1.0.0 to 2.0.0. Registry 2026-12-19.3 (d1293c72ae0864d0e76d7eda668360d74420f49c58ee99baa1f3ee73a5f6cc7f) becomes 2026-12-19.4 (14d618147c9453ce08252dddb393f169e9de0ebb7c9f2e99ca5eb9c44684eabc). Canonical row SHA-256 changes from 8bb7728dfcb8172f2ff162a77a219e2429d47b0beea57e5e9a01511651c2fb45 to 389e7808be18156714828b9bcd5eef3808ce0dca9cfeea24055ad5cf40579cf6. The assessment passes 12/12. Depth assessment: reports/event-authority-20261116/admission-merge-2/revisions/approval.requested.json (SHA-256 6ff78d61c0907432b2da9fed9b07b736c3b0de3a9f78d5d266bc6ba23822d6c1). Original DL-077 append for approval.requested remains 2026-11-16.6 (a079144181bcfafa6c45738cc135e641957e63119c8b1d66c88f805e2fb026f3) to 2026-11-16.7 (6be7c6179462e600ef0e49744f61a2bbe3de7ec6b1772bbf5ca1c0c0a8a91384). approval.granted moves from 1.0.0 to 2.0.0. Registry 2026-12-19.4 (14d618147c9453ce08252dddb393f169e9de0ebb7c9f2e99ca5eb9c44684eabc) becomes 2026-12-19.5 (0f24398412e96862c095b5e51de6bace9e4b9e9280f9ad06fcb9cbebee9a90a0). Canonical row SHA-256 changes from dc1b28e29a2e74a6ee2cdd929795f083f73b66d4b757876450a2e9182c80f1c3 to b420d6ee5fa25c367870931dbfa70a651ae3dcfe90f06fefcc8bd6d83c0676ef. The assessment passes 12/12. Depth assessment: reports/event-authority-20261116/admission-merge-2/revisions/approval.granted.json (SHA-256 2387296771adf3856e9d68360441f27b244d5b79af29b4cd5df69b3457e7a9b0). Original DL-077 append for approval.granted remains 2026-11-16.5 (b355419159015fa6499e545ae460870b4be6a39d2bc044b8d7cf14341e4b773c) to 2026-11-16.6 (a079144181bcfafa6c45738cc135e641957e63119c8b1d66c88f805e2fb026f3). approval.denied moves from 1.0.0 to 2.0.0. Registry 2026-12-19.5 (0f24398412e96862c095b5e51de6bace9e4b9e9280f9ad06fcb9cbebee9a90a0) becomes 2026-12-19.6 (8802f33560cfa924fac600bbc1ee27ad88df441a64a4883ce0d7b1e86db2c67d). Canonical row SHA-256 changes from 35a2da011f49c011efa5fdcbf90a42623d2092c7c35b816ec6e4a7e61dd6e23d to 17f01dcf6c68f3078c01c4da0b7a7bbc8299aed8bb75fb92e0c4aeff466970ee. The assessment passes 12/12. Depth assessment: reports/event-authority-20261116/admission-merge-2/revisions/approval.denied.json (SHA-256 4da2a3124d9a50a4385ce6793295981ebbd9ee2b435a749f320de80b4b34fddd). Original DL-077 append for approval.denied remains 2026-11-16.4 (22ad70bc92a7f3e3f182910477eef56c918874f94eef031e3713cedcbd655c39) to 2026-11-16.5 (b355419159015fa6499e545ae460870b4be6a39d2bc044b8d7cf14341e4b773c). approval.chat_tool_requested moves from 1.0.0 to 2.0.0. Registry 2026-12-19.6 (8802f33560cfa924fac600bbc1ee27ad88df441a64a4883ce0d7b1e86db2c67d) becomes 2026-12-19.7 (848f7db9b350fbff78c4efe5df39bc1df9631260a90b4f07350dca6631d598ae). Canonical row SHA-256 changes from 378699b25be007f3491484166d7757f33d47668eee17b76277b93658399e573b to bb1d775d1ac804ebedf75013e1e3eecb2bdeee92db92a7e771b08f66e47fad64. The assessment passes 12/12. Depth assessment: reports/event-authority-20261116/admission-merge-2/revisions/approval.chat_tool_requested.json (SHA-256 cda240a2007cb1978511afc8064cc84f4ff560d67b26ad4e92f0777891f22024). Original DL-077 append for approval.chat_tool_requested remains 2026-10-09.1 (4ffde4e80c0671c7240c65b7903e6cabc0c6112bc88afc3fc2faca2a044370fe) to 2026-10-09.1 (65c9d2df4966d24ffb4baa700ac778a25ca6620a2866873c3359f66c0cd59a95). approval.chat_tool_resolved moves from 1.0.0 to 2.0.0. Registry 2026-12-19.7 (848f7db9b350fbff78c4efe5df39bc1df9631260a90b4f07350dca6631d598ae) becomes 2026-12-19.8 (946e39885dd54c1d27192f46dd6053ac984a72075438f6f4e0eabc799bef353f). Canonical row SHA-256 changes from 4f91ed5da384c9466f15945a5775888232a2cfe611da011d9d36b09cdf7b33c2 to 13437b318ad8908779bb78a6740b9c0b0eb79b63b991913b73e42654cfe0ad56. The assessment passes 12/12. Depth assessment: reports/event-authority-20261116/admission-merge-2/revisions/approval.chat_tool_resolved.json (SHA-256 e6b99bf074f5cb581889c03ad2ab37d6fe6458c24430d6c413ce8a93672f32a9). Original DL-077 append for approval.chat_tool_resolved remains 2026-10-09.1 (4ffde4e80c0671c7240c65b7903e6cabc0c6112bc88afc3fc2faca2a044370fe) to 2026-10-09.1 (65c9d2df4966d24ffb4baa700ac778a25ca6620a2866873c3359f66c0cd59a95). tool.denied moves from 1.0.0 to 3.0.0. Registry 2026-12-19.8 (946e39885dd54c1d27192f46dd6053ac984a72075438f6f4e0eabc799bef353f) becomes 2026-12-19.9 (daa4beeb9a6b86a5b82d27ab42dd1a81d520ad5bdce5192dcce7eaac99eadd1f). Canonical row SHA-256 changes from 89cba62d04987d23e2bf771d959863f9c273a01b36e75580f6a32d56dd34ed9c to 362730e24cdf1acd654cf327f81b4fe9c09d40231b269df048d25b889e1f42e6. The assessment passes 12/12. Depth assessment: reports/event-authority-20261116/admission-merge-2/revisions/tool.denied.json (SHA-256 60c8b066137b0389c48e80e85cf2793b20de71672b19353830036a7f194548fa). Original DL-077 append for tool.denied remains 2026-11-16.288 (2af0157daa2c66604012c1bc01dc4f9ce7402d6d731f17c7aaaaab7859577835) to 2026-11-16.289 (b70b778d811fc11bf541106f1e536da2240ab22e2f5cbddfa09ec2d8b2641611). For `tool.denied`, retain application `pm.event_payload.tool_denied.v3` (RP-RUNTIME-365D@1.0.0, producer requires_owner_adoption) and project `pm.event_payload.tool_denied.v3` (RP-RUNTIME-365D@1.0.0, producer requires_owner_adoption). The registry retains 518 families. DL-078 checkpoint pins and the legacy golden track the draft. Each landing requires its own gates, review and checkpoint. Native execution remains NOT_RUN. No producer adoption, live switch or governance seal is granted.'
+gui_related: false
+gui_classification_reason: Persisted record contract only.
+depends_on:
+- DL-078
+- DL-400
+unblocks: []
+acceptance_criteria:
+- Each selected row matches its assessment and every historical reader retains its original contract.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm-s2-dl300-event-contracts.py
+- python3 -B scripts/pm_ea_form_copies.py
+- python3 -B scripts/pm-implementation-readiness.py validate
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/event_family_registry.json
+- scripts/pm_pnc019_currentness.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- reports/event-authority-20261116/admission-merge-2/DL-2627-revision-input.json SHA-256 df8f9818c19c1943ccfb55c47105927da417dfe705ddd6a822edbafbb794d176
+preserved_exact_tokens:
+- approval.requested
+- approval.granted
+- approval.denied
+- approval.chat_tool_requested
+- approval.chat_tool_resolved
+- tool.denied
+- 2026-12-19.9
+negative_constraints:
+- No live adoption or seal.
+```
+### DL-2628: Web dispatch, comparison cache state and refused batches
+
+```yaml
+plan_unit_id: DL-2628
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: 'Jared on E21-6 and E21-7, including related editions, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). Synthesis selected A on E21-3, E21-4a and E21-4b. Use the owner-authenticated dispatch result. Record the actual execution_path on dispatch, including a failed attempt, or on a served cache hit. Otherwise require non_execution_reason. Use capability_unavailable for unavailable routing, invalid_input for pre-routing rejection, or batch_aggregate for a processed parent. provider_fallback_occurred is false when nothing ran, that is with capability_unavailable or invalid_input. The support tier alone proves none of these outcomes. expired_used_for_diff requires a fresh fetch and counts as a non-hit. A pre-routing rejection carries the error code invalid_input or unsupported_operation. Only an invalid batch refused before processing has zero children. Jared on E21-4c, “Fail if nothing was delivered” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). Keep success with a warning when another requested format was served. A successful read names at least one delivered format. A failed read and a batch parent name none. A read that delivered none of its requested formats is a failure. OPEN: Plans/evidence.schema.json does not know expired_used_for_diff yet, because the Goal and workflow resource lists pin its hash. Its label follows with the next Goal resource renewal. Plans/ea_shared_value_rules.json carries this item, and scripts/pm_ea_form_copies.py fails until form and item agree. tool.invoked moves from 1.0.0 to 2.0.0. Registry 2026-12-19.9 (daa4beeb9a6b86a5b82d27ab42dd1a81d520ad5bdce5192dcce7eaac99eadd1f) becomes 2026-12-19.10 (fcd748f9dab6c7b64016a9ebb9d59a3473dfa4932a140f8b70f4fe62f5b4a4b0). Canonical row SHA-256 changes from c94926c36b67ec83687fc29e4801ada77c08bcc961e9e978b4b1b5b4ba38167c to f84928843ed116e1048693aa4e1d8b479ad9d1410433de7cc7a4e39911887a90. The assessment passes 12/12. Depth assessment: reports/event-authority-20261116/admission-merge-2/revisions/tool.invoked.json (SHA-256 d13cbab85c44460cb4d75fed46a2e0d90e94f89c3eab68e6e3fc6d33d62234a7). Original DL-077 append for tool.invoked remains 2026-11-16.291 (c9be126046fa84f3a4b0e6c8b3f7481bc2effcc7b669c81ef7fcb218cb3dbb96) to 2026-11-16.292 (f6a6ab6aaca5acbee8ca025c3d1a4acdae45a9efaacab1ec25e2247a7a4dfacf). For `tool.invoked`, retain application `pm.event_payload.tool_invoked.v2` (RP-RUNTIME-365D@1.0.0, producer requires_owner_adoption) and project `pm.event_payload.tool_invoked.v2` (RP-RUNTIME-365D@1.0.0, producer requires_owner_adoption). The registry retains 518 families. DL-078 checkpoint pins and the legacy golden track the draft. Each landing requires its own gates, review and checkpoint. Native execution remains NOT_RUN. No producer adoption, live switch or governance seal is granted.'
+gui_related: false
+gui_classification_reason: Persisted record contract only.
+depends_on:
+- DL-078
+- DL-400
+unblocks: []
+acceptance_criteria:
+- Each selected row matches its assessment and every historical reader retains its original contract.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm_ea_form_copies.py
+- python3 -B scripts/pm-implementation-readiness.py validate
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/event_family_registry.json
+- scripts/pm_pnc019_currentness.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- reports/event-authority-20261116/admission-merge-2/DL-2628-revision-input.json SHA-256 3b0d921b308732b67553fb0cb810121622bb89b13c9a8fe5743f55ffb66c6893
+preserved_exact_tokens:
+- tool.invoked
+- 2026-12-19.10
+negative_constraints:
+- No live adoption or seal.
+```
+### DL-2629: Workspace cleanup has its own unbind reason
+
+```yaml
+plan_unit_id: DL-2629
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: 'Jared on E21-6 and E21-7, including related editions, “Yes, approve this set after checks” (relayed by codex-worknode-synthesis (D857), Dec 19 23:00:33Z). Synthesis selected A on E21-5. The 2.0.0 payload admits `cleanup_rule` in both Project and application scope. Keep both 1.0.0 readers for historical records. A mere trigger never removes the binding. The owner records cleanup_rule only after it has verified that the path no longer exists. chat.thread_worktree_unbound moves from 1.0.0 to 2.0.0. Registry 2026-12-19.10 (fcd748f9dab6c7b64016a9ebb9d59a3473dfa4932a140f8b70f4fe62f5b4a4b0) becomes 2026-12-19.11 (da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51). Canonical row SHA-256 changes from 99cee1a9498a8fc0856e015840e7aa13c80c61148e5e9701a523f6206aaf3fd1 to ce903d74f4ca9871fe1c4598b0004551b1684124d53056fe8e6942945b0c7c03. The assessment passes 12/12. Depth assessment: reports/event-authority-20261116/admission-merge-2/revisions/chat.thread_worktree_unbound.json (SHA-256 6abbc880897e6f1da5e945aa385600bd58725f0cdf82e3dc8fa08aa21b0d89f5). Original DL-077 append for chat.thread_worktree_unbound remains 2026-11-16.117 (d958488e8b810d0094c4c071d8e10ecbaaaff136a6ccebb85ad30a78fcd43934) to 2026-11-16.118 (7fabbcdb79da535eff7c88ba3cae7378a123d2f3beae3dc10263c21b64ccad7e). For `chat.thread_worktree_unbound`, retain application `pm.dch_event.chat_thread_worktree_unbound.application.v2` (RP-CHAT-THREAD-LIFETIME@1.0.0, producer requires_owner_adoption) and project `pm.dch_event.chat_thread_worktree_unbound.project.v2` (RP-CHAT-THREAD-LIFETIME@1.0.0, producer requires_owner_adoption). The registry retains 518 families. DL-078 checkpoint pins and the legacy golden track the draft. Each landing requires its own gates, review and checkpoint. Native execution remains NOT_RUN. No producer adoption, live switch or governance seal is granted.'
+gui_related: false
+gui_classification_reason: Persisted record contract only.
+depends_on:
+- DL-078
+- DL-400
+unblocks: []
+acceptance_criteria:
+- Each selected row matches its assessment and every historical reader retains its original contract.
+validation_surfaces:
+- python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm-implementation-readiness.py validate
+risk_class: event_authority_revision
+reasoning_tier: high
+context_scope: event_authority_pnc019
+implementation_surfaces:
+- Plans/event_family_registry.json
+- scripts/pm_pnc019_currentness.py
+node_compile_hint:
+  mode: owner_contract_only
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- reports/event-authority-20261116/admission-merge-2/DL-2629-revision-input.json SHA-256 7ad6deb2d94394b4c6fd405b9ab7d08d0c293e7362c6c04a6eaf67c5a2c6798b
+preserved_exact_tokens:
+- chat.thread_worktree_unbound
+- 2026-12-19.11
+negative_constraints:
+- No live adoption or seal.
+```
 
 ### DL-2640 - Every project Puppet Master builds starts with the engineering practices of 2026-12-15
 

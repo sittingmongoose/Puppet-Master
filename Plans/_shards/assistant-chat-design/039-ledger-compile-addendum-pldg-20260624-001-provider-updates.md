@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L3033-L3670
 
-Source SHA256: `5b21ac387768d09ca89346475bbd343a2f93abbd722545541fa460b2fae37b6f`
+Source SHA256: `253b2fc3c2e1743303cef660739a2c3d7664e24f001a674fedef5543d7071ae7`
 
 ---
 
@@ -296,7 +296,7 @@ ContractRef: ContractName:Plans/UI_Command_Catalog.md, ContractName:Plans/storag
    - Show only for uncommitted edits: `This workspace has uncommitted edits that will be lost if you remove it.`
    - Buttons: `Delete chat, keep workspace` and `Delete chat and workspace`.
 6. Only a person who chooses the destructive button after the dirty warning can force removal of that folder. Keep its branch and commits.
-7. Commit the unbinding and its `chat.thread_worktree_unbound` reason together. Policy-initiated removal under an enabled Workspace cleanup rule has no registered `reason` value yet (provenance: gap; gap_note: no registered unbind reason describes a policy-initiated removal; admitting one is an Event Authority request after S11).
+7. Commit the unbinding and its `chat.thread_worktree_unbound` reason together. Use `cleanup_rule` only when an enabled Workspace cleanup rule actually removes the workspace.
 
 Before any removal, WorktreeManager rechecks ownership, running work, open terminals, local edits (including untracked files) and commit reachability. Automatic cleanup skips protected folders. Manual removal of local edits requires a folder-specific loss warning and explicit confirmation. If HEAD is detached, retain the folder until its commits are reachable from a surviving branch or other durable ref. If protection or reachability cannot be verified, keep the folder.
 
@@ -508,7 +508,7 @@ ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/Executor_Pro
 | Event type | Fields | Description |
 |------------|--------|-------------|
 | `chat.thread_worktree_bound` | `thread_id`, `worktree_id`, `branch_name`, `worktree_path`, `binding_origin` (`manual` \| `auto_create`) | Thread bound to worktree |
-| `chat.thread_worktree_unbound` | `thread_id`, `worktree_id`, `reason` (`user_unbind`, `user_remove`, `thread_delete`, `path_missing`) | Thread unbound from worktree (policy-initiated removal: provenance: gap; gap_note: no registered unbind reason describes a policy-initiated removal; admitting one is an Event Authority request after S11) |
+| `chat.thread_worktree_unbound` | `thread_id`, `worktree_id`, `reason` (`user_unbind`, `user_remove`, `thread_delete`, `path_missing`, `cleanup_rule`) | Thread unbound from worktree. A removal by an enabled Workspace cleanup rule uses `cleanup_rule` |
 | `chat.thread_worktree_renamed` | `thread_id`, `worktree_id`, `old_branch_name`, `new_branch_name` | Branch renamed after title generation |
 | `chat.thread_worktree_create_failed` | `thread_id`, `error`, `binding_origin` | Worktree creation failed |
 | `chat.thread_worktree_merged` | `thread_id`, `worktree_id`, `branch_name`, `target_branch`, `strategy`, `result_commit_sha` | Worktree branch merged |

@@ -2,23 +2,25 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L58749-L58816
+Source lines: L58761-L58830
 
-Source SHA256: `2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4`
+Source SHA256: `955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0`
 
 ---
 
 ## CV-2302 — `approval.chat_tool_resolved` producer, pairing, identity and replay (newly authored, DL-411)
+
+The DL-2627 edition of `approval.chat_tool_resolved` selects `Plans/chat_permission_audit_payloads.schema.json#/$defs/ChatToolApprovalResult` at 2.0.0 under PS-076. Retain the earlier contract below for historical reads. The publication uses the matching 2.0.0 S2 journal. Resolve the audit fields from the authentic paired request. Only approved or declined outcomes carry them on resolution.
 
 ```yaml
 plan_unit_id: CV-2302
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Exactly approval.chat_tool_resolved@1.0.0, registered by DL-300 with application and project editions
-  of pm.chat_tool_approval_result.v1, takes its producer, request pairing, ordering, identity, replay and withdrawal
-  from this unit and its storage custody from SP-2302. request_sha256 is newly defined here. Payload schema and
-  registry row are unchanged; the native producer must adopt this contract first (requires_owner_adoption).
+canonical_text: Exactly approval.chat_tool_resolved@2.0.0 of DL-2627, with application and project editions
+  of pm.chat_tool_approval_result.v2 (its 1.0.0 edition of DL-300, pm.chat_tool_approval_result.v1, is a kept reader), takes its producer, request pairing, ordering, identity, replay and withdrawal
+  from this unit and its storage custody from SP-2302. request_sha256 is defined here. DL-2627 selects payload schema and
+  registry row; the native producer must adopt this contract first (requires_owner_adoption).
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; the approval host owns presentation.
 depends_on:
@@ -73,6 +75,6 @@ owner_hints:
 
 **Identity.** `owner_operation_id` is allocated from the resolution with the declared component `approval.chat_tool_resolved` and the exact `request_id`, so a second, different resolution of the same approval has the same scoped identity and a different producer digest and is refused as `identity_conflict`. Keys, `event_id`, partition, redaction, replay policy and migration follow CV-2301; the actor is the person for `approved` and `declined` and the approval host for `expired` and `cancelled`.
 
-**Replay, compatibility and withdrawal.** As CV-2301. A retry returns the original resolution; no retry re-dispatches the tool or re-answers the ask.
+**Replay, compatibility and withdrawal.** As CV-2301. A retry returns the original resolution; no retry re-dispatches the tool or re-answers the ask. Both records of the pair change edition together. The first writer writes 2.0.0. A waiting 1.0.0 request, if one is ever found, ends by expiry or cancellation and is asked again; it is never answered under 2.0.0, because its two missing details can't be made up.
 
 ContractRef: ContractName:Plans/Contracts_V0.md#CV-2301, ContractName:Plans/human-in-the-loop.md#HITL-038, ContractName:Plans/storage-plan.md#SP-2302, ContractName:Plans/storage-plan.md#SP-2303
