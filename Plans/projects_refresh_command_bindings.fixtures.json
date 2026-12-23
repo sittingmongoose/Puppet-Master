@@ -55069,6 +55069,60 @@
       "native_runtime_executed": false
     },
     {
+      "case_id": "fix-a-request-result-names-its-command-outcome",
+      "schema_ref": "Plans/application_workflow_contracts.schema.json#/$defs/ThreadRequestFacadeResultV2",
+      "record": {
+        "schema_id": "pm.thread.request.facade_result.v2",
+        "schema_version": "2.0.0",
+        "request_id": "request-project",
+        "command_outcome_ref": "command-outcome:operation-request-project",
+        "target_thread_id": "receiver-project",
+        "status": "queued",
+        "outbox_commit_evidence": null,
+        "continuity_ref": "continuity-request-project",
+        "reply_route_ref": "reply-route-project",
+        "return_context_ref": "return-a"
+      },
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "bindings.selected_result",
+          "expected": {
+            "command_id": "cmd.thread.request",
+            "schema_valid": true
+          }
+        }
+      ],
+      "native_runtime_executed": false
+    },
+    {
+      "case_id": "fix-a-spawn-result-names-its-command-outcome",
+      "schema_ref": "Plans/application_workflow_contracts.schema.json#/$defs/ThreadSpawnFacadeResultV2",
+      "record": {
+        "schema_id": "pm.thread.spawn.facade_result.v2",
+        "schema_version": "2.0.0",
+        "request_id": "spawn-project",
+        "command_outcome_ref": "command-outcome:operation-spawn-project",
+        "target_thread_id": "receiver-project",
+        "status": "queued",
+        "outbox_commit_evidence": null,
+        "continuity_ref": "continuity-spawn-project",
+        "reply_route_ref": "reply-route-project",
+        "return_context_ref": "return-a"
+      },
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "bindings.selected_result",
+          "expected": {
+            "command_id": "cmd.thread.spawn",
+            "schema_valid": true
+          }
+        }
+      ],
+      "native_runtime_executed": false
+    },
+    {
       "case_id": "fix-a-settings-owner-threadless-everywhere-preview",
       "schema_ref": "Plans/settings_system_contracts.schema.json#/$defs/settings_transaction_preview_request_v3",
       "record": {

@@ -210,7 +210,7 @@ canonical_text: >-
   protocol versions and compatibility range, consistency boundaries, included/excluded families, relative object paths,
   sizes and hashes, encryption/security metadata refs, source Host/Environment, source-code inclusion mode, verification,
   and parent/incremental relationship. Retention is a durable decision with protected/held generations never deleted.
-  BRS-032 extends only cmd.backup.policy.update with first-policy create-if-absent under absent-key CAS, exact Server/Project scope, destination/currentness and idempotency. Existing policy updates still compare the current revision; destination or policy acceptance alone is not a complete verified backup.
+  BRS-032 extends only cmd.backup.policy.update with first-policy create-if-absent under absent-key CAS, exact Server/Project scope, destination/currentness and idempotency. Existing policy updates still compare the current revision; destination or policy acceptance alone is not a complete verified backup. The other 41 commands use v2 with the fields of v1.
 gui_related: true
 gui_classification_reason: Destination, policy, schedule/retention, selected data, storage use, verification, protection, and history are visible manager behavior.
 depends_on: [BRS-002, BRS-003]

@@ -18,13 +18,12 @@ Usage: python3 scripts/pm-grr-mutation-proof.py --scratch <dir> [--json <file>] 
 """
 import argparse
 import json
-import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
-from pm_mutation_tree import linked_tree, map_in_trees
+from pm_mutation_tree import BROKEN_COPY, linked_tree, map_in_trees, own_folder
 
 ROOT = Path(__file__).resolve().parents[1]
 C = 'scripts/pm_goal_run_replan_oracles.py'
@@ -222,9 +221,11 @@ def main():
     ap.add_argument('--timeout', type=int, default=300)
     ap.add_argument('--jobs', type=int, default=3)
     args = ap.parse_args()
-    trees_dir = args.scratch / 'grr-mutation-trees'
-    if trees_dir.exists():
-        shutil.rmtree(trees_dir)
+    with own_folder(args.scratch, 'grr-mutation-trees') as trees_dir:
+        return prove(args, trees_dir)
+
+
+def prove(args, trees_dir):
     roots = [trees_dir / f'tree-{n}' for n in range(max(1, args.jobs))]
     copies = [C, *(str(p.relative_to(ROOT)) for p in sorted((ROOT / 'scripts').glob('pm_grr_table_*.py')))]
     for root in roots:
@@ -247,7 +248,7 @@ def main():
         changed = any(observed[c] != baseline.get(c, 'missing') for c in detectors)
         killed = bool(got) and changed and all(observed[c] == want for c, want in detectors.items())
         collateral = sorted(c for c in got if c not in detectors and got[c] != baseline.get(c))
-        results.append(dict(id=mid, what=what, status='killed' if killed else r.get('status', 'survived'),
+        results.append(dict(id=mid, what=what, status='killed' if killed else r.get('status', 'survived' if got else BROKEN_COPY),
                             detectors={c: dict(baseline=baseline.get(c), want=w, got=observed[c]) for c, w in detectors.items()},
                             collateral=len(collateral), collateral_sample=collateral[:6], seconds=r.get('seconds')))
         print(mid, results[-1]['status'], file=sys.stderr, flush=True)

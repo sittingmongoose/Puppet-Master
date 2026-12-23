@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pm_proof_catalog import NOT_A_PROOF, PROOFS, Proof, ProofError, unlisted_scripts
+from pm_proof_catalog import NO_ROW_YET, NOT_A_PROOF, PROOFS, Proof, ProofError, unlisted_scripts
 
 ROOT = Path(__file__).resolve().parents[1]
 MEMORY_SAMPLE_SECONDS = 1.0
@@ -101,7 +101,12 @@ class Watch:
 
     def _follow(self, group: int, memory_mb: int, deadline: float) -> None:
         while not self._ended.wait(MEMORY_SAMPLE_SECONDS):
-            self.peak_mb = max(self.peak_mb, group_memory_mb(group))
+            try:
+                self.peak_mb = max(self.peak_mb, group_memory_mb(group))
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                self.stopped_for = f"stopped: could not be watched ({type(error).__name__})"
+                stop_group(group)
+                return
             if self.peak_mb > memory_mb:
                 self.stopped_for = f"stopped: used {self.peak_mb} MB of its {memory_mb} MB"
             elif time.monotonic() > deadline:
@@ -138,6 +143,8 @@ def run_steps(proof: Proof, jobs: int, root: Path, scratch: Path, outcome: Outco
         outcome.memory_mb = max(outcome.memory_mb, watch.peak_mb, usage.ru_maxrss // 1024)
         if watch.stopped_for:
             raise ProofError(watch.stopped_for)
+        if outcome.memory_mb > proof.memory_mb:
+            raise ProofError(f"used {outcome.memory_mb} MB of its {proof.memory_mb} MB")
         if process.returncode != 0:
             raise ProofError(f"exit {process.returncode}")
 
@@ -154,6 +161,27 @@ def judge(proof: Proof, scratch: Path, outcome: Outcome) -> None:
         raise ProofError(f"{outcome.total - outcome.killed} planted faults were not caught")
     if outcome.total < proof.at_least:
         raise ProofError(f"only {outcome.total} planted faults, it had {proof.at_least}")
+
+
+def is_running(process: int) -> bool:
+    try:
+        os.kill(process, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def reports_folder(parent: Path, proof: Proof) -> Path:
+    return parent / f"pm-proof-red-{proof.name}-{os.getpid()}"
+
+
+def forget_ended_runs(own: Path) -> None:
+    for kept in own.parent.glob(f"{own.name.rpartition('-')[0]}-*"):
+        owner = kept.name.removeprefix(own.name.rpartition("-")[0] + "-")
+        if kept == own or owner.isdigit() and not is_running(int(owner)):
+            shutil.rmtree(kept, ignore_errors=True)
 
 
 def keep_reports(scratch: Path, kept: Path) -> None:
@@ -175,8 +203,8 @@ def prove(proof: Proof, root: Path, scratch_root: Path | None, reservations: Res
     with (reservations.held(proof) as jobs,
           tempfile.TemporaryDirectory(prefix=f"pm-proof-{proof.name}-", dir=scratch_root) as made):
         scratch = Path(made)
-        kept = (scratch_root or Path(tempfile.gettempdir())) / f"pm-proof-red-{proof.name}"
-        shutil.rmtree(kept, ignore_errors=True)
+        kept = reports_folder(scratch.parent, proof)
+        forget_ended_runs(kept)
         started = time.monotonic()
         outcome.ran = True
         failure = None
@@ -200,15 +228,17 @@ def prove(proof: Proof, root: Path, scratch_root: Path | None, reservations: Res
 
 
 def outcomes(args: argparse.Namespace, root: Path, proofs: tuple[Proof, ...], not_a_proof: dict[str, str],
-             record: Callable[[list[Outcome]], None]) -> list[Outcome]:
+             no_row_yet: tuple[str, ...], record: Callable[[list[Outcome]], None]) -> list[Outcome]:
     chosen = [proof for proof in proofs if not args.only or proof.name in args.only]
     reservations = Reservations(args.memory_mb, args.jobs)
     found = [Outcome(script, reason="a proof script that is not in the catalog")
-             for script in unlisted_scripts(root, proofs, not_a_proof)]
+             for script in unlisted_scripts(root, proofs, (*not_a_proof, *no_row_yet))]
+    found += [Outcome(script, reason="not run: has no row in the catalog yet") for script in no_row_yet]
     found += [Outcome(proof.name, reason="not run: not chosen") for proof in proofs if proof not in chosen]
     for outcome in found:
         print(outcome.line(), flush=True)
-    record(found)
+    waiting = {proof.name: Outcome(proof.name, reason="not run: this run has not come to its end") for proof in chosen}
+    record([*found, *waiting.values()])
     largest_first = sorted(chosen, key=lambda proof: -proof.memory_mb)
     with ThreadPoolExecutor(max_workers=max(1, len(largest_first))) as pool:
         runs = [pool.submit(prove, proof, root, args.scratch, reservations, args.limit_minutes * 60)
@@ -217,7 +247,8 @@ def outcomes(args: argparse.Namespace, root: Path, proofs: tuple[Proof, ...], no
             outcome = run.result()
             print(outcome.line(), flush=True)
             found.append(outcome)
-            record(found)
+            del waiting[outcome.name]
+            record([*found, *waiting.values()])
     return found
 
 
@@ -226,6 +257,7 @@ def main(
     root: Path = ROOT,
     proofs: tuple[Proof, ...] = PROOFS,
     not_a_proof: dict[str, str] = NOT_A_PROOF,
+    no_row_yet: tuple[str, ...] = NO_ROW_YET,
 ) -> int:
     parser = argparse.ArgumentParser(
         description="Run every proof that plants faults in a checker, side by side, and print one line for each. "
@@ -250,7 +282,7 @@ def main(
         if args.json:
             args.json.write_text(json.dumps([asdict(outcome) for outcome in results], indent=1) + "\n", encoding="utf-8")
 
-    results = outcomes(args, root, proofs, not_a_proof, record)
+    results = outcomes(args, root, proofs, not_a_proof, no_row_yet, record)
     red = [outcome for outcome in results if not outcome.green]
     print(f"{len(results) - len(red)} green, {len(red)} red, {sum(not outcome.ran for outcome in red)} of them not run")
     return 1 if red else 0

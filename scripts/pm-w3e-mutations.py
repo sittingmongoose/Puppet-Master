@@ -6,19 +6,19 @@ Each mutation is one exact source edit on a different row (a row's inputs, a gat
 component, the owner-schema keyword set the checker validates in full, or a shared-call site). For every mutation a
 scratch tree gets a mutated copy of the checker and a fresh copy of the lane's table generator; the shared modules
 and Plans/ are linked read-only. The suite is: regenerate the tables from the mutated spec, then run the complete
-checker, with --fail-fast for every mutation. A mutation is killed when the suite exits non-zero; the first failure is
-recorded.
+checker, with --fail-fast for every mutation. A mutation is killed when the checker refuses a row; the first failure is
+recorded. A copy whose tables cannot be made, or whose checker breaks instead of refusing a row, is a broken copy and
+makes the run red.
 
 Usage: python3 scripts/pm-w3e-mutations.py --scratch DIR [--json OUT] [--only ID ...] [--jobs N]
 """
 import argparse
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-from pm_mutation_tree import linked_tree, map_in_trees
+from pm_mutation_tree import BROKEN_COPY, CAUGHT, first_failure, linked_tree, map_in_trees, own_folder, verdict
 
 ROOT = Path(__file__).resolve().parents[1]
 ORACLE = 'scripts/pm_w3e_event_oracles.py'
@@ -173,14 +173,17 @@ OWN = ('pm_w3e_', 'pm-w3e-')
 
 
 def run_suite(scratch, *checker_options):
+    report = scratch / 'report.json'
+    report.unlink(missing_ok=True)
     gen = subprocess.run([sys.executable, '-B', 'scripts/pm-w3e-table-generate.py'], cwd=scratch,
                          capture_output=True, text=True)
     if gen.returncode != 0:
-        return gen.returncode, None, (gen.stderr or gen.stdout)[-400:]
-    chk = subprocess.run([sys.executable, '-B', ORACLE, *checker_options], cwd=scratch, capture_output=True,
+        return gen.returncode, None, (gen.stderr or gen.stdout)[-400:], None
+    chk = subprocess.run([sys.executable, '-B', ORACLE, '--json', str(report), *checker_options], cwd=scratch, capture_output=True,
                          text=True)
     detail = (chk.stdout or chk.stderr)[-600:]
-    return gen.returncode, chk.returncode, detail
+    said = report.read_text() if report.exists() else chk.stdout
+    return gen.returncode, chk.returncode, detail, first_failure(said)
 
 
 def main():
@@ -190,9 +193,14 @@ def main():
     parser.add_argument('--only', nargs='*')
     parser.add_argument('--jobs', type=int, default=3)
     args = parser.parse_args()
+    base = args.scratch.resolve()
+    assert ROOT not in base.parents and base != ROOT, 'scratch must be outside the repository'
+    with own_folder(base, 'w3e-mutation-trees') as scratch:
+        return prove(args, scratch)
+
+
+def prove(args, scratch):
     original = (ROOT / ORACLE).read_text()
-    scratch = args.scratch.resolve()
-    assert ROOT not in scratch.parents and scratch != ROOT, 'scratch must be outside the repository'
     selected = [m for m in MUTATIONS if not args.only or m[0] in args.only]
     trees = [scratch / f'tree-{n}' for n in range(max(1, args.jobs))]
 
@@ -206,13 +214,12 @@ def main():
                 'detail': baseline[2][-200:]}]
     print('baseline generator=%s checker=%s' % baseline[:2], flush=True)
     if baseline[0] != 0 or baseline[1] != 0:
-        shutil.rmtree(scratch)
         summary = {'baseline_clean': False, 'mutations': len(selected), 'mutations_run': 0, 'results': results}
         if args.json:
             args.json.write_text(json.dumps(summary, indent=1) + '\n')
         print(json.dumps(summary))
         return 1
-    killed = 0
+    killed = broken = 0
     runnable = [m for m in selected if original.count(m[3]) == 1]
     runs = map_in_trees(trees, [original.replace(m[3], m[4]) for m in runnable],
                         lambda tree, source: run_edited(tree, source, '--fail-fast'))
@@ -222,16 +229,16 @@ def main():
             results.append({'id': mid, 'row': row, 'words': words, 'error': 'anchor occurs %d times' % count})
             print('%-4s ANCHOR %d' % (mid, count), flush=True)
             continue
-        gen, chk, detail = next(runs)
-        dead = gen != 0 or chk != 0
-        killed += dead
+        gen, chk, detail, refusal = next(runs)
+        judged = verdict(gen, chk, refusal)
+        killed += judged == CAUGHT
+        broken += judged == BROKEN_COPY
         results.append({'id': mid, 'row': row, 'words': words, 'generator_exit': gen, 'checker_exit': chk,
-                        'killed': dead, 'first_failure': detail})
-        print('%-4s %-34s generator=%s checker=%s %s' % (mid, row, gen, chk, 'KILLED' if dead else 'SURVIVED'),
+                        'killed': judged == CAUGHT, 'verdict': judged, 'first_failure': detail})
+        print('%-4s %-34s generator=%s checker=%s %s' % (mid, row, gen, chk, judged),
               flush=True)
-    shutil.rmtree(scratch)
     summary = {'baseline_clean': True, 'mutations': len(selected),
-               'killed': killed, 'rows': sorted({m[2] for m in selected}), 'results': results}
+               'killed': killed, 'broken_copies': broken, 'rows': sorted({m[2] for m in selected}), 'results': results}
     if args.json:
         args.json.write_text(json.dumps(summary, indent=1) + '\n')
     print(json.dumps({k: v for k, v in summary.items() if k != 'results'}))

@@ -1,5 +1,7 @@
+import contextlib
 import copy
 import importlib.util
+import io
 import json
 import subprocess
 import sys
@@ -96,6 +98,20 @@ def check_ds15_part(test: unittest.TestCase, part: int) -> None:
     if part == DS15_PARTS:
         test.assertGreaterEqual(report["value_oracles"], 49)
         test.assertGreaterEqual(report["guard_proof_oracles"], 247)
+
+
+class SharedChecksOfTheWholeDs15RunTest(unittest.TestCase):
+    def test_the_last_share_and_the_whole_run_do_the_shared_checks_once(self) -> None:
+        spec = importlib.util.spec_from_file_location("ds15_whole_run", ROOT / "scripts/pm-ds15-event-contracts.py")
+        checker = importlib.util.module_from_spec(spec)
+        with mock.patch.dict(sys.modules, {"ds15_whole_run": checker}):
+            spec.loader.exec_module(checker)
+            for share, times in (((), 1), ((1, 3), 0), ((3, 3), 1)):
+                with self.subTest(share=share), mock.patch.object(checker, "share_of", return_value=[]), \
+                     mock.patch.object(checker, "check_shared_contracts", return_value={}) as shared, \
+                     contextlib.redirect_stdout(io.StringIO()):
+                    checker.main(*share)
+                    self.assertEqual(shared.call_count, times)
 
 
 def readiness_module(name):

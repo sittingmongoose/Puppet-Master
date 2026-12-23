@@ -19,6 +19,8 @@ import sys
 import time
 from pathlib import Path
 
+from pm_mutation_tree import own_folder
+
 ROOT = Path(__file__).resolve().parents[1]
 T = 'scripts/pm_w3b_table_'
 C = 'scripts/pm_w3b_event_oracles.py'
@@ -118,9 +120,7 @@ MUTATIONS = [m for m in MUTATIONS if m[0] != 'M23']
 def run_one(scratch, m, timeout):
     mid, path, old, new, row, words = m
     root = scratch / mid
-    if root.exists():
-        shutil.rmtree(root)
-    root.mkdir(parents=True)
+    root.mkdir()
     shutil.copytree(ROOT / 'scripts', root / 'scripts', ignore=shutil.ignore_patterns('__pycache__'))
     (root / 'Plans').symlink_to(ROOT / 'Plans')
     (root / 'reports').symlink_to(ROOT / 'reports')
@@ -159,11 +159,15 @@ def main():
     parser.add_argument('--only', action='append')
     parser.add_argument('--timeout', type=int, default=1500)
     args = parser.parse_args()
-    args.scratch.mkdir(parents=True, exist_ok=True)
+    with own_folder(args.scratch, 'w3b-mutation-trees') as scratch:
+        return prove(args, scratch)
+
+
+def prove(args, scratch):
     todo = [('BASE', None, None, None, '-', 'no edit (baseline)')] + [m for m in MUTATIONS if not args.only or m[0] in args.only]
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        for r in pool.map(lambda m: run_one(args.scratch, m, args.timeout), todo):
+        for r in pool.map(lambda m: run_one(scratch, m, args.timeout), todo):
             results.append(r)
             print(json.dumps({k: r.get(k) for k in ('id', 'status', 'row', 'seconds', 'first_finding')})[:400], flush=True)
     killed = sum(1 for r in results if r['status'] == 'killed')

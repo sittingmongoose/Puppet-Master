@@ -12,12 +12,11 @@ Usage: python3 scripts/pm-w3i-mutations.py --scratch DIR [--json OUT] [--jobs N]
 """
 import argparse
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-from pm_mutation_tree import linked_tree, map_in_trees
+from pm_mutation_tree import BROKEN_COPY, CAUGHT, first_failure, linked_tree, map_in_trees, own_folder, verdict
 
 ROOT = Path(__file__).resolve().parents[1]
 ORACLE = 'scripts/pm_w3i_continuity_oracles.py'
@@ -172,7 +171,7 @@ def run_suite(scratch):
         detail = '%d failures; first: %s' % (len(out['failures']), json.dumps(out['failures'][:1], default=str)[:300])
     except (ValueError, KeyError):
         detail = (chk.stderr or chk.stdout)[-300:]
-    return gen.returncode, chk.returncode, detail
+    return gen.returncode, chk.returncode, detail, first_failure(chk.stdout)
 
 
 def main():
@@ -181,9 +180,14 @@ def main():
     parser.add_argument('--json', type=Path)
     parser.add_argument('--jobs', type=int, default=3)
     args = parser.parse_args()
+    base = args.scratch.resolve()
+    assert ROOT not in base.parents and base != ROOT, 'scratch must be outside the repository'
+    with own_folder(base, 'w3i-mutation-trees') as scratch:
+        return prove(args, scratch)
+
+
+def prove(args, scratch):
     original = (ROOT / ORACLE).read_text()
-    scratch = args.scratch.resolve()
-    assert ROOT not in scratch.parents and scratch != ROOT, 'scratch must be outside the repository'
     trees = [scratch / f'tree-{n}' for n in range(max(1, args.jobs))]
 
     def run_edited(tree, source):
@@ -195,13 +199,12 @@ def main():
     results = [{'id': 'baseline', 'generator_exit': baseline[0], 'checker_exit': baseline[1], 'detail': baseline[2]}]
     print('baseline generator=%d checker=%d' % baseline[:2], flush=True)
     if baseline[0] != 0 or baseline[1] != 0:
-        shutil.rmtree(scratch)
         summary = {'baseline_clean': False, 'mutations': len(MUTATIONS), 'mutations_run': 0, 'results': results}
         if args.json:
             args.json.write_text(json.dumps(summary, indent=1) + '\n')
         print(json.dumps(summary))
         return 1
-    killed = 0
+    killed = broken = 0
     runnable = [m for m in MUTATIONS if original.count(m[3]) == 1]
     runs = map_in_trees(trees, [original.replace(m[3], m[4]) for m in runnable], run_edited)
     for mid, words, row, old, new in MUTATIONS:
@@ -210,15 +213,15 @@ def main():
             results.append({'id': mid, 'row': row, 'words': words, 'error': 'anchor occurs %d times' % count})
             print('%-4s ANCHOR %d' % (mid, count), flush=True)
             continue
-        gen, chk, detail = next(runs)
-        dead = gen != 0 or chk != 0
-        killed += dead
+        gen, chk, detail, refusal = next(runs)
+        judged = verdict(gen, chk, refusal)
+        killed += judged == CAUGHT
+        broken += judged == BROKEN_COPY
         results.append({'id': mid, 'row': row, 'words': words, 'generator_exit': gen, 'checker_exit': chk,
-                        'killed': dead, 'detail': detail})
-        print('%-4s %-38s generator=%d checker=%d %s' % (mid, row, gen, chk, 'KILLED' if dead else 'SURVIVED'),
+                        'killed': judged == CAUGHT, 'verdict': judged, 'detail': detail})
+        print('%-4s %-38s generator=%d checker=%d %s' % (mid, row, gen, chk, judged),
               flush=True)
-    shutil.rmtree(scratch)
-    summary = {'baseline_clean': True, 'mutations': len(MUTATIONS), 'killed': killed,
+    summary = {'baseline_clean': True, 'mutations': len(MUTATIONS), 'killed': killed, 'broken_copies': broken,
                'own_rows': sorted({m[2] for m in MUTATIONS if m[0].startswith('X')}),
                'recheck2_rows': sorted({m[2] for m in MUTATIONS if m[0].startswith('Y')}), 'results': results}
     if args.json:

@@ -11,10 +11,11 @@ stated cross-check (known_answers, agreement) now fails. Anything else is a surv
 """
 import argparse
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+from pm_mutation_tree import own_folder
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKER = 'scripts/pm_s4b_browser_events.py'
@@ -149,9 +150,7 @@ def run_probe(scripts_dir, row, families):
 
 def prepare(scratch, mutation):
     d = scratch / mutation[0]
-    if d.exists():
-        shutil.rmtree(d)
-    d.mkdir(parents=True)
+    d.mkdir()
     text = (ROOT / CHECKER).read_text()
     if mutation[2] not in text:
         return None, 'old_text_not_found'
@@ -204,8 +203,11 @@ def main(argv=None):
     parser.add_argument('--json')
     parser.add_argument('--only', action='append')
     args = parser.parse_args(argv)
-    scratch = Path(args.scratch)
-    scratch.mkdir(parents=True, exist_ok=True)
+    with own_folder(args.scratch, 's4b-mutation-copies') as scratch:
+        return prove(args, scratch)
+
+
+def prove(args, scratch):
     baselines = {}
     results = []
     for m in MUTATIONS:

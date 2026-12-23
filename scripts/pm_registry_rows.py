@@ -4,8 +4,11 @@ import json
 from functools import lru_cache
 from typing import Any, Iterator
 
-from jsonschema import Draft202012Validator, ValidationError
+from jsonschema import ValidationError
 from jsonschema.validators import extend
+
+from pm_contract_formats import keep_dialect
+from pm_home_layout_v2_slot_receipt import Home4Validator
 
 SCHEMAS_KEPT = 4
 
@@ -20,7 +23,7 @@ def registry_validator(encoded_schema: str) -> Any:
     families = schema.get("properties", {}).get("families")
     row_schema = families.get("items") if isinstance(families, dict) else None
     valid_rows: set[str] = set()
-    every_item = Draft202012Validator.VALIDATORS["items"]
+    every_item = Home4Validator.VALIDATORS["items"]
 
     def items(validator, item_schema, instance, parent):
         if item_schema is not row_schema or "prefixItems" in parent or not validator.is_type(instance, "array"):
@@ -35,4 +38,4 @@ def registry_validator(encoded_schema: str) -> Any:
                 valid_rows.add(written)
             yield from errors
 
-    return extend(Draft202012Validator, {"items": items})(schema)
+    return type(Home4Validator)(keep_dialect(extend(Home4Validator.cls, {"items": items})))(schema)

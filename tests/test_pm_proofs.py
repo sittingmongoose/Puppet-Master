@@ -5,6 +5,7 @@ import dataclasses
 import importlib.util
 import io
 import json
+import os
 import signal
 import subprocess
 import sys
@@ -14,6 +15,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -36,7 +38,7 @@ class ProofRunnerTests(unittest.TestCase):
         self.scratch.mkdir()
 
     def proof(self, name, body, **given):
-        path = self.root / "scripts" / f"pm-{name}-mutations.py"
+        path = self.root / "scripts" / given.pop("script", f"pm-{name}-mutations.py")
         path.write_text(textwrap.dedent('''
             import json, os, subprocess, sys, time
             def report(value): open(sys.argv[1], "w").write(json.dumps(value))
@@ -45,14 +47,14 @@ class ProofRunnerTests(unittest.TestCase):
         fixed = dict(at_least=3, memory_mb=400, tally=catalog.counted("killed", "total"))
         return catalog.Proof(name, f"scripts/{path.name}", (("{scratch}/report.json",),), **{**fixed, **given})
 
-    def run_all(self, *proofs, argv=(), not_a_proof=None):
+    def run_all(self, *proofs, argv=(), not_a_proof=None, no_row_yet=()):
         printed = io.StringIO()
         saved = self.root / "results.json"
         previous = {number: signal.getsignal(number) for number in (signal.SIGINT, signal.SIGTERM)}
         try:
             with contextlib.redirect_stdout(printed):
                 code = runner.main(["--scratch", str(self.scratch), "--json", str(saved), *argv],
-                                   root=self.root, proofs=proofs, not_a_proof=not_a_proof or {})
+                                   root=self.root, proofs=proofs, not_a_proof=not_a_proof or {}, no_row_yet=no_row_yet)
         finally:
             for number, handler in previous.items():
                 signal.signal(number, handler)
@@ -60,7 +62,7 @@ class ProofRunnerTests(unittest.TestCase):
         left = {path.name for path in self.scratch.iterdir()}
         self.assertEqual({name for name in left if not name.startswith("pm-proof-red-")}, set())
         for name, row in rows.items():
-            self.assertEqual(f"pm-proof-red-{name}" in left, row["ran"] and not row["green"], row)
+            self.assertEqual(f"pm-proof-red-{name}-{os.getpid()}" in left, row["ran"] and not row["green"], row)
         return code, rows, printed.getvalue()
 
     def assert_red(self, proof, reason, **given):
@@ -95,7 +97,7 @@ class ProofRunnerTests(unittest.TestCase):
         saved = self.root / "results.json"
         waits = f"""
             until = time.monotonic() + 20
-            while time.monotonic() < until and '"quick"' not in open({str(saved)!r}).read(): time.sleep(0.05)
+            while time.monotonic() < until and not any(row["green"] for row in json.load(open({str(saved)!r}))): time.sleep(0.05)
             report(dict(killed=int(time.monotonic() < until), total=1))
         """
         code, rows, _printed = self.run_all(self.proof("quick", PASSES), self.proof("long", waits, at_least=1))
@@ -120,6 +122,76 @@ class ProofRunnerTests(unittest.TestCase):
 
     def test_a_failing_exit_is_red_although_the_counts_agree(self):
         self.assert_red(self.proof("crash", PASSES + "\nprint('why')\nsys.exit(7)"), "exit 7: why")
+
+    def test_a_proof_that_is_killed_after_a_good_report_is_red(self):
+        self.assert_red(self.proof("killed", PASSES + "\nsys.stdout.flush()\nos.kill(os.getpid(), 9)"), "exit -9")
+
+    def test_a_short_use_of_too_much_memory_is_red_when_nobody_saw_it(self):
+        with mock.patch.object(runner, "MEMORY_SAMPLE_SECONDS", 60):
+            self.assert_red(self.proof("spike", "held = bytearray(300_000_000)\n" + PASSES, memory_mb=120), "of its 120 MB")
+
+    def test_a_proof_that_cannot_be_watched_is_stopped_and_red(self):
+        def unavailable(_group):
+            raise subprocess.CalledProcessError(1, "ps")
+
+        with mock.patch.object(runner, "MEMORY_SAMPLE_SECONDS", 0.05), mock.patch.object(runner, "group_memory_mb", unavailable):
+            _code, rows, _printed = self.run_all(self.proof("unseen", "time.sleep(60)"))
+        self.assertIn("could not be watched", rows["unseen"]["reason"])
+        self.assertLess(rows["unseen"]["seconds"], 30)
+
+    def start_run(self, folder, name, body):
+        here = self.root / folder
+        here.mkdir()
+        proof = self.proof(name, body)
+        program = here / "run.py"
+        program.write_text(textwrap.dedent(f"""
+            import importlib.util, pathlib, sys
+            sys.path.insert(0, {str(ROOT / "scripts")!r})
+            spec = importlib.util.spec_from_file_location("runner", {str(ROOT / "scripts/pm-proofs.py")!r})
+            runner = importlib.util.module_from_spec(spec); sys.modules["runner"] = runner; spec.loader.exec_module(runner)
+            import pm_proof_catalog as catalog
+            kinds = [catalog.Proof(name, script, (("{{scratch}}/report.json",),), catalog.counted("killed", "total"), 3, 400)
+                     for name, script in {[(proof.name, proof.script), ("good", self.proof("good", PASSES).script)]!r}]
+            sys.exit(runner.main(["--scratch", {str(self.scratch)!r}, "--json", {str(here / "results.json")!r}, "--jobs", "1"],
+                                 root=pathlib.Path({str(self.root)!r}), proofs=tuple(kinds), not_a_proof={{}}, no_row_yet=()))
+        """))
+        return subprocess.Popen([sys.executable, "-B", str(program)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT), here / "results.json"
+
+    def test_two_runs_at_once_with_the_same_red_proof_both_keep_their_results_and_reports(self):
+        meets = f"""
+            open({str(self.root)!r} + "/here-" + str(os.getpid()), "w").close()
+            while len([name for name in os.listdir({str(self.root)!r}) if name.startswith("here-")]) < 2: time.sleep(0.02)
+            report(dict(killed=2, total=3))
+        """
+        runs = [self.start_run(folder, "weak", meets) for folder in ("one", "two")]
+        kept = set()
+        for run, saved in runs:
+            printed = run.communicate(timeout=60)[0].decode()
+            rows = {row["name"]: row for row in json.loads(saved.read_text())}
+            self.assertEqual((run.returncode, rows["good"]["green"], rows["weak"]["green"]), (1, True, False), printed)
+            kept.add(rows["weak"]["reason"].rpartition(": ")[2])
+        self.assertEqual(len(kept), 2)
+
+    def test_a_stopped_run_ends_with_an_error_and_names_what_never_ran(self):
+        started = self.root / "started"
+        os.mkfifo(started)
+        run, saved = self.start_run("stopped", "long", f"open({str(started)!r}, 'w').close(); time.sleep(60)")
+        self.addCleanup(run.stdout.close)
+        started.read_text()
+        run.terminate()
+        self.assertEqual(run.wait(30), 128 + signal.SIGTERM)
+        rows = {row["name"]: row for row in json.loads(saved.read_text())}
+        self.assertEqual({name: row["green"] for name, row in rows.items() if not row["green"]}, {"long": False} | (
+            {} if rows["good"]["green"] else {"good": False}))
+        self.assertIn("not run", rows["long"]["reason"])
+
+    def test_a_proof_without_a_row_yet_is_named_and_never_counts(self):
+        self.proof("waiting", PASSES, script="pm-waiting-guard-tables.py")
+        code, rows, _printed = self.run_all(self.proof("good", PASSES))
+        self.assertIn("not in the catalog", rows["scripts/pm-waiting-guard-tables.py"]["reason"])
+        code, rows, printed = self.run_all(self.proof("good", PASSES), no_row_yet=("scripts/pm-waiting-guard-tables.py",))
+        self.assertEqual((code, rows["scripts/pm-waiting-guard-tables.py"]["green"]), (1, False))
+        self.assertIn("RED   scripts/pm-waiting-guard-tables.py", printed)
 
     def test_fewer_faults_than_before_is_red(self):
         self.assert_red(self.proof("thin", "report(dict(killed=2, total=2))"), "only 2 planted faults, it had 3")
@@ -204,10 +276,17 @@ class ProofRunnerTests(unittest.TestCase):
 
 class CatalogTests(unittest.TestCase):
     def test_every_proof_script_of_this_repository_is_listed_once(self):
-        self.assertEqual(catalog.unlisted_scripts(ROOT, catalog.PROOFS, catalog.NOT_A_PROOF), [])
+        self.assertEqual(catalog.unlisted_scripts(ROOT, catalog.PROOFS, (*catalog.NOT_A_PROOF, *catalog.NO_ROW_YET)), [])
         self.assertEqual([p.script for p in catalog.PROOFS if not (ROOT / p.script).is_file()], [])
         self.assertEqual([script for script in catalog.NOT_A_PROOF if not (ROOT / script).is_file()], [])
         self.assertEqual(len({p.name for p in catalog.PROOFS}), len(catalog.PROOFS))
+
+    def test_the_list_of_proofs_without_a_row_only_gets_shorter(self):
+        lanes = ("card2", "collab", "dch", "dcw", "dg6a", "dg6b", "ds", "ds15", "dt", "executor", "filemanager", "filesafe",
+                 "goal-gc", "grr", "memory", "runtime-artifact", "s2", "small-owner", "w3a", "w3b", "w3c", "w3f", "w3g", "w3h")
+        self.assertLessEqual(set(catalog.NO_ROW_YET), {f"scripts/pm-{lane}-guard-tables.py" for lane in lanes})
+        self.assertEqual(set(catalog.NO_ROW_YET) & {proof.script for proof in catalog.PROOFS}, set())
+        self.assertEqual([script for script in catalog.NO_ROW_YET if not (ROOT / script).is_file()], [])
 
     def test_every_reader_refuses_what_its_script_writes_for_a_failure(self):
         def tally(reader, name, value):
@@ -225,6 +304,8 @@ class CatalogTests(unittest.TestCase):
             tally(catalog.datetime_mutations, "report.json", {"intact_failures": ["x"], "intact_errors": [], "totals": {}})
         self.assertEqual(tally(catalog.certification_mutations, "mutations.json", {
             "killed": 3, "mutations": [1, 2, 3, 4, 5, 6], "expected_invalid_diagnostics": ["a", "b"]}), (3, 4))
+        self.assertEqual(tally(catalog.schema_mutations, "schema-mutations.json", {
+            "killed": 1, "invalid": 1, "mutations": [{"status": "killed"}, {"status": "INVALID"}]}), (1, 2))
         self.assertEqual(tally(catalog.certification_isolation, "guard-summary.json", {
             "tables": [{"proved": ["a"], "unproved": ["b"]}, {"proved": ["c"], "unproved": []}]}), (2, 3))
         self.assertEqual(tally(catalog.guard_rows, "summary.json", {
