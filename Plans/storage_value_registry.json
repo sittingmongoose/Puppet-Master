@@ -280040,6 +280040,230 @@
       "retention_policy_ref": "RP-AUTHORITY-INDEFINITE"
     },
     {
+      "family_id": "chat_draft_import_project",
+      "storage_kind": "redb",
+      "status": "materialized",
+      "tier": "later_gui_or_feature_projection",
+      "key_shape": "chat_draft_import.project.v1:{hex(storage_instance_id)}:{hex(project_id)}:{hex(draft_id)}",
+      "value_schema_id": "pm.storage_value.chat_draft_import.project.v1",
+      "value_schema_ref": "Plans/chat_draft_import.schema.json#/$defs/ChatDraftImportStorageProjectV1",
+      "owner_doc": "Plans/storage-plan.md#SP-3207",
+      "producer": [
+        "Plans/assistant-chat-design.md#ACD-665 Take over; the first-message commit of Plans/assistant-chat-design.md#ACD-614 sets thread_id once"
+      ],
+      "consumers": [
+        "Plans/assistant-chat-design.md#ACD-665",
+        "Plans/storage-plan.md#SP-3207"
+      ],
+      "schema_version": "1.0.0",
+      "encoding": "messagepack_canonical",
+      "required_fields": [
+        "schema_id",
+        "schema_version",
+        "storage_instance_id",
+        "project_id",
+        "scope",
+        "record"
+      ],
+      "optional_fields": [],
+      "nullable_fields": [],
+      "replay_behavior": "No event writes or rebuilds this row. At start a row whose thread_id is null gives back its draft; a repeated first-message commit finds thread_id set and changes nothing.",
+      "migration": "New family; nothing older holds such an import.",
+      "retention_compaction": "Kept until the person throws the draft away or deletes the thread it was joined to; then the row and the SP-337 texts only it refers to are removed within the deadline of a deleted thread. Never evicted as a cache.",
+      "redaction_no_secret_rule": "Keys and other secrets are taken out of every text before the first write; texts above 16 KiB are SP-337 references.",
+      "legacy_canonical_crosswalk_status": "Newly authored for Jared's choice 21 of 2026-12-22 (ACD-665).",
+      "value_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_id",
+          "schema_version",
+          "storage_instance_id",
+          "project_id",
+          "scope",
+          "record"
+        ],
+        "properties": {
+          "schema_id": {
+            "const": "pm.storage_value.chat_draft_import.project.v1"
+          },
+          "schema_version": {
+            "const": "1.0.0"
+          },
+          "storage_instance_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "project_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+              },
+              {
+                "properties": {
+                  "scope_kind": {
+                    "const": "project"
+                  }
+                }
+              }
+            ]
+          },
+          "record": {
+            "$ref": "https://puppetmaster.local/schemas/chat_draft_import/1.0.0/schema.json#/$defs/ChatDraftImportV1"
+          }
+        }
+      },
+      "compatibility_key_shapes": [],
+      "recovery_disposition": {
+        "authority_class": "canonical_non_rebuildable",
+        "strategy": "restore_from_mandatory_backup",
+        "source_family_ids": [],
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3207"
+        ],
+        "backup_required": true,
+        "data_loss_if_unavailable": true,
+        "user_disclosure_required": true
+      },
+      "migration_disposition": {
+        "mode": "current_schema",
+        "canonical_write_key_only": true,
+        "compatibility_keys_read_only": false,
+        "ambiguity_policy": "not_applicable",
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3207"
+        ]
+      },
+      "restore_disposition": {
+        "mode": "mandatory_backup",
+        "transaction_family_id": null,
+        "outcome_owner_ref": null,
+        "mutation_fence_on_unresolved": true,
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3207"
+        ]
+      },
+      "retention_policy_ref": "RP-CHAT-THREAD-LIFETIME"
+    },
+    {
+      "family_id": "chat_draft_import_application",
+      "storage_kind": "redb",
+      "status": "materialized",
+      "tier": "later_gui_or_feature_projection",
+      "key_shape": "chat_draft_import.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(draft_id)}",
+      "value_schema_id": "pm.storage_value.chat_draft_import.application.v1",
+      "value_schema_ref": "Plans/chat_draft_import.schema.json#/$defs/ChatDraftImportStorageApplicationV1",
+      "owner_doc": "Plans/storage-plan.md#SP-3207",
+      "producer": [
+        "Plans/assistant-chat-design.md#ACD-665 Take over; the first-message commit of Plans/assistant-chat-design.md#ACD-614 sets thread_id once"
+      ],
+      "consumers": [
+        "Plans/assistant-chat-design.md#ACD-665",
+        "Plans/storage-plan.md#SP-3207"
+      ],
+      "schema_version": "1.0.0",
+      "encoding": "messagepack_canonical",
+      "required_fields": [
+        "schema_id",
+        "schema_version",
+        "storage_instance_id",
+        "server_id",
+        "scope",
+        "record"
+      ],
+      "optional_fields": [],
+      "nullable_fields": [],
+      "replay_behavior": "No event writes or rebuilds this row. At start a row whose thread_id is null gives back its draft; a repeated first-message commit finds thread_id set and changes nothing.",
+      "migration": "New family; nothing older holds such an import.",
+      "retention_compaction": "Kept until the person throws the draft away or deletes the thread it was joined to; then the row and the SP-337 texts only it refers to are removed within the deadline of a deleted thread. Never evicted as a cache.",
+      "redaction_no_secret_rule": "Keys and other secrets are taken out of every text before the first write; texts above 16 KiB are SP-337 references.",
+      "legacy_canonical_crosswalk_status": "Newly authored for Jared's choice 21 of 2026-12-22 (ACD-665).",
+      "value_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_id",
+          "schema_version",
+          "storage_instance_id",
+          "server_id",
+          "scope",
+          "record"
+        ],
+        "properties": {
+          "schema_id": {
+            "const": "pm.storage_value.chat_draft_import.application.v1"
+          },
+          "schema_version": {
+            "const": "1.0.0"
+          },
+          "storage_instance_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "server_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+              },
+              {
+                "properties": {
+                  "scope_kind": {
+                    "const": "application"
+                  }
+                }
+              }
+            ]
+          },
+          "record": {
+            "$ref": "https://puppetmaster.local/schemas/chat_draft_import/1.0.0/schema.json#/$defs/ChatDraftImportV1"
+          }
+        }
+      },
+      "compatibility_key_shapes": [],
+      "recovery_disposition": {
+        "authority_class": "canonical_non_rebuildable",
+        "strategy": "restore_from_mandatory_backup",
+        "source_family_ids": [],
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3207"
+        ],
+        "backup_required": true,
+        "data_loss_if_unavailable": true,
+        "user_disclosure_required": true
+      },
+      "migration_disposition": {
+        "mode": "current_schema",
+        "canonical_write_key_only": true,
+        "compatibility_keys_read_only": false,
+        "ambiguity_policy": "not_applicable",
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3207"
+        ]
+      },
+      "restore_disposition": {
+        "mode": "mandatory_backup",
+        "transaction_family_id": null,
+        "outcome_owner_ref": null,
+        "mutation_fence_on_unresolved": true,
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3207"
+        ]
+      },
+      "retention_policy_ref": "RP-CHAT-THREAD-LIFETIME"
+    },
+    {
       "family_id": "restore_point_application_commit",
       "storage_kind": "redb",
       "status": "materialized",

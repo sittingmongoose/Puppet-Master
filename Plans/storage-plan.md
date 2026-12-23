@@ -532,7 +532,7 @@ For the exact `dch_bundle_selection_forward_blocked_checkpoint` family, SP-610 (
 - **SP-320 keyed value compositions.** For exactly `coordination_event_records` and `coordination_read_model_projections` (SP-320, 2026-09-25), the registry `value_schema_id`, `schema_version` and inline `value_schema` name a nonstored validation composition, not a stored header. The inline schema has only `$id`, `$comment`, `oneOf` and `$defs`, and its `$id` is the row's `value_schema_id`. `oneOf` holds one local `#/$defs` reference per key shape of the row, in key-shape order, each to a distinct closed object that requires `schema_version` with the row's version as its constant. A projection member requires its own literal `schema_id`, distinct from the other members and never the composition identity. An event-record member is an EventRecord payload: it carries `schema_version` and no `schema_id`, because the envelope's `payload_schema_id` names it. The row's `required_fields` are the fields every member requires, in the first member's order, and `required_fields` plus `optional_fields` are exactly the member properties. The members are copies of the definitions in the owner schema file that `value_schema_ref` names, with references made local; readiness checks the shape above, and the coordination static checker compares the copies with the owner file. Secret material and a stored `redb_snapshot_id` are rejected as for every inline value schema. Every other row keeps the single stored header, and readiness rejects this shape on any other row.
 - **MVP rows retired to import readers.** Exactly two MVP-required, non-launch families, `runtime_resource_admission` and `observable_work_projection`, keep their MVP membership at tier `migration_only`. Their owner retired their vocabulary to a one-time owner-boundary import under the Shared_Integration_Runtime full-thread addendum of 2026-08-31. This holds only while the row has no writer, its only consumer is the `StorageMigrationCoordinator one-time owner-boundary normalizer`, its `migration_disposition` is `compatibility_read_only` with read-only compatibility keys and fail-closed ambiguity, and its crosswalk names the successor as `legacy_reader_import_only_to_<successor>`. Every other MVP row keeps its required tier, whatever its shape; retiring another family this way needs the owner to name it here first.
 - **Retention-hold authority.** The family-level recovery authority of `retention_hold_record` is the SP-288 v2 `canonical_non_rebuildable` with `restore_from_mandatory_backup`. `canonical_dual_homed` belongs only to the separate v1 roles.
-- **Census.** Readiness pins the family count, the retention-policy count and the status and tier counts. It re-pins them only to landed, recorded registry changes. The 2026-11-05 pin is 344 families and 41 retention policies (DL-401 and DL-415 through DL-421 materialize the telemetry policy and six separate no-project count policies, and DL-454, DL-455, DL-457, DL-460, DL-463 and DL-464 add six further application count policies): 320 materialized, 23 deferred and 1 compatibility alias; 61 tier-0 launch-critical, 273 later GUI or feature projection and 10 migration-only. It moved from the 2026-09-25 pin (294 families and 27 policies; 274 materialized, 19 deferred; 40 tier-0, 251 later and 3 migration-only) through the family additions and re-tierings that `scripts/pm-implementation-readiness.py` records from 2026-09-27 to 2026-11-04, and when Case L-3 materialized the Chat content class as `RP-CHAT-THREAD-LIFETIME@1.0.0` after the DL-084 and DL-092 reuse check, the one policy added by that 2026-11-04 step; the seven Card 1 policies were added on 2026-11-05, and the six third-sitting application policies (DL-454, DL-455, DL-457, DL-460, DL-463, DL-464) were added the same day. The 2026-09-25 pin had moved from the 2026-09-23 pin (272 materialized, 21 deferred) when SP-320 materialized `coordination_event_records` and `coordination_read_model_projections` in place; the family count, the policies and the tiers did not change then. The batch-2 integration pin, taken once from the merged registry of that landing rather than from any lane, is 496 families and 41 retention policies: 465 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 407 later GUI or feature projection and 10 migration-only. Its 152 added families come from the batch's lanes (DO 1, DG6B 19, DC 9, DT 41, DCH 17, DMEM 8, DS15 17, DG6A 33, DFM 2, DCW 5), and DG6A also moves `concern_record` from deferred to materialized; no retention policy is added. The batch-3 integration pin, taken once from the merged registry of that landing, is 678 families and 41 retention policies: 647 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 589 later GUI or feature projection and 10 migration-only. Its 182 added families, all materialized later GUI or feature projection, come from the batch's items (DG-INT 6, W3A 70, W3E 66, W3F 2, W3H 32, W3I 6); W3E's 66 include the six `*_application` editions of its backup and restore values, split from their Project rows under DL-455 at integration. No retention policy is added.
+- **Census.** Readiness pins the family count, the retention-policy count and the status and tier counts. It re-pins them only to landed, recorded registry changes. The 2026-11-05 pin is 344 families and 41 retention policies (DL-401 and DL-415 through DL-421 materialize the telemetry policy and six separate no-project count policies, and DL-454, DL-455, DL-457, DL-460, DL-463 and DL-464 add six further application count policies): 320 materialized, 23 deferred and 1 compatibility alias; 61 tier-0 launch-critical, 273 later GUI or feature projection and 10 migration-only. It moved from the 2026-09-25 pin (294 families and 27 policies; 274 materialized, 19 deferred; 40 tier-0, 251 later and 3 migration-only) through the family additions and re-tierings that `scripts/pm-implementation-readiness.py` records from 2026-09-27 to 2026-11-04, and when Case L-3 materialized the Chat content class as `RP-CHAT-THREAD-LIFETIME@1.0.0` after the DL-084 and DL-092 reuse check, the one policy added by that 2026-11-04 step; the seven Card 1 policies were added on 2026-11-05, and the six third-sitting application policies (DL-454, DL-455, DL-457, DL-460, DL-463, DL-464) were added the same day. The 2026-09-25 pin had moved from the 2026-09-23 pin (272 materialized, 21 deferred) when SP-320 materialized `coordination_event_records` and `coordination_read_model_projections` in place; the family count, the policies and the tiers did not change then. The batch-2 integration pin, taken once from the merged registry of that landing rather than from any lane, is 496 families and 41 retention policies: 465 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 407 later GUI or feature projection and 10 migration-only. Its 152 added families come from the batch's lanes (DO 1, DG6B 19, DC 9, DT 41, DCH 17, DMEM 8, DS15 17, DG6A 33, DFM 2, DCW 5), and DG6A also moves `concern_record` from deferred to materialized; no retention policy is added. The batch-3 integration pin, taken once from the merged registry of that landing, is 678 families and 41 retention policies: 647 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 589 later GUI or feature projection and 10 migration-only. Its 182 added families, all materialized later GUI or feature projection, come from the batch's items (DG-INT 6, W3A 70, W3E 66, W3F 2, W3H 32, W3I 6); W3E's 66 include the six `*_application` editions of its backup and restore values, split from their Project rows under DL-455 at integration. No retention policy is added. `scripts/pm-implementation-readiness.py` records the pins after it up to 735 families. SP-3207 then adds `chat_draft_import_project` and `chat_draft_import_application`, both materialized later GUI or feature projection: 737 families and 41 retention policies; 706 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 648 later GUI or feature projection and 10 migration-only.
 
 These rules describe existing canon. They add no family, policy, field or stored identity, and they do not change the registry schema. The 2026-09-24 additions are owner decisions recorded as DL-076: the SP-310 member digest recipe, and the durable read token that removes `redb_snapshot_id` from four stored checkpoint values. Neither adds a family, policy or stored identity. On 2026-09-25 the `browser_workspace_created_index_checkpoint` v2 value, admitted under DL-046 as SP-266's same-family successor, became a fifth stored checkpoint value holding the same nine-field durable token; it adds no family or policy. The 2026-09-25 addition, SP-320 keyed value compositions, is a newly authored Storage owner contract under DL-045 for the two coordination rows. It adds no family or policy and does not change the registry schema; the stored schema IDs of the projection and checkpoint members are SP-320's newly authored values.
 
@@ -36362,6 +36362,7 @@ Every application key begins with its distinct versioned family prefix and actua
 |---|---|---|
 | `chat_place` → `chat_place_application` | `chat_place.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(thread_id)}` | canonical; `RP-GOAL-THREAD-LIFETIME` |
 | `chat_draft_place` → `chat_draft_place_application` | `chat_draft_place.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(client_id)}:{hex(draft_id)}` | canonical draft, adopted once; owner draft lifetime; `owner_draft_lifetime` |
+| `chat_draft_import_project` → `chat_draft_import_application` | `chat_draft_import.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(draft_id)}` | canonical import of a taken-over session, joined once to its thread (SP-3207); `RP-CHAT-THREAD-LIFETIME` |
 | `chat_folder_binding` → `chat_folder_binding_application` | `chat_folder_binding.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(thread_id)}` | canonical; no talk-only folder; `RP-GOAL-THREAD-LIFETIME` |
 | `thread_head` → `thread_head_application` | `thread_head.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(thread_id)}` | canonical head/source refs; renderer pages derived; `owner_thread_lifetime` |
 | `chat_render_page` → `chat_render_page_application` | `chat_render_page.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(thread_id)}:{hex(generation)}:{hex(page_id)}` | derived 50-item page; rebuilding is not lost history; `RP-PROJECTION-3GEN` |
@@ -80577,3 +80578,77 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-243, ContractName:Plans/storage-plan.md#SP-3205
+
+### SP-3207 - The Stored Import Of A Taken-Over Session
+
+```yaml
+plan_unit_id: SP-3207
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/storage-plan.md
+canonical_text: >-
+  The import of a session from another AI tool (ACD-665) has its own stored row from Take over on, because at that
+  time there is no thread that could hold it. This unit materializes two families in the form SP-231 sets:
+  chat_draft_import_project with the key
+  chat_draft_import.project.v1:{hex(storage_instance_id)}:{hex(project_id)}:{hex(draft_id)} for a chat of a Project, and
+  chat_draft_import_application with the key
+  chat_draft_import.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(draft_id)} for a chat without a
+  Project. Both hold the same record of Plans/chat_draft_import.schema.json.
+  The record holds the draft_id, what GRS-039 asks for, the messages and the transcript as text without keys and other
+  secrets, and the parts that could not be read. The secrets are taken out before the first write, so no earlier
+  version of the row holds one. When the row would be larger than 16 KiB, its texts are references of SP-337.
+  The row alone brings the draft back: at the start of the program every row without a thread_id gives its draft with
+  the import in it. A draft without an import has no row.
+  thread_id is null until the person's first own message commits (ACD-614). The same transaction that makes the thread
+  sets thread_id, once. A repeat of that commit finds it set and joins nothing a second time. From then on the thread
+  reads its imported messages from this row, and the row goes when the thread is deleted.
+  When the person throws the draft away, the row and the texts only it refers to are deleted, and no tombstone is made
+  (ACD-614). The rows write no event of their own.
+  A chat that moves takes its import along like its other conversation records (SP-350).
+gui_related: false
+gui_classification_reason: Defines a stored row; ACD-665 owns what a person sees.
+split_recommended: false
+depends_on: [SP-231, SP-337, SP-349, SP-350, GRS-039]
+unblocks: []
+acceptance_criteria:
+  - "The program is closed after Take over and before a message: the row is there with thread_id null, and at the next start the draft shows the same import. Wrong: the draft is there and empty."
+  - "The draft is thrown away: no row and no text of the import is left, and no event was written. Wrong: a row without a draft stays."
+  - "The first message is sent, and its commit is repeated after a crash: one thread, and the import is joined to it once. Wrong: the import stands in it twice, or thread_id changes."
+  - "A record with a key or a token in a message is refused by the schema before it is written."
+  - "An ordinary draft is opened and closed again without a message: neither family has a row for it."
+  - "The same draft_id in a Project and without one gives two different keys."
+validation_surfaces:
+  - python3 scripts/pm-implementation-readiness.py validate
+  - python3 scripts/pm-plan-index.py validate
+risk_class: outside_session_lost_or_kept_without_a_chat
+reasoning_tier: high
+context_scope: outside_session_take_over
+implementation_surfaces:
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+  - Plans/chat_draft_import.schema.json
+node_compile_hint:
+  mode: storage_value_row
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared, 2026-12-22, choice 21: A, it is only read and goes on in a new thread here"
+  - Plans/assistant-chat-design.md#ACD-665
+  - Plans/storage-plan.md#SP-231
+preserved_exact_tokens:
+  - "chat_draft_import_project"
+  - "chat_draft_import_application"
+  - "chat_draft_import.project.v1:{hex(storage_instance_id)}:{hex(project_id)}:{hex(draft_id)}"
+  - "chat_draft_import.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(draft_id)}"
+  - "RP-CHAT-THREAD-LIFETIME"
+negative_constraints:
+  - "Do not store a key or another secret of the imported session."
+  - "Do not write an event for an import."
+  - "Do not store a draft that holds no import."
+owner_hints:
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+  - Plans/assistant-chat-design.md
+```
+
+ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-337, ContractName:Plans/storage-plan.md#SP-349

@@ -1127,7 +1127,7 @@ No transition restores `deleted` to another lifecycle state. Deletion immediatel
 The content-free deletion tombstone remains indefinitely. Backups may retain deleted bytes for at most 30 days unless held and MUST replay the tombstone before exposing any restored thread projection. Delete confirmation and completion copy MUST NOT promise an undo window: deleted threads have no ordinary restore transition, and a separately retained conversation restore point can create only a new thread/branch under the restore-point contract below; it never resurrects the deleted source `thread_id`.
 
 Persistence behavior by state:
-- `creating`: keep only lightweight draft shell metadata; no durable transcript is required until the first user message commits
+- `creating`: keep only lightweight draft shell metadata, and the import of a taken-over session when the draft holds one (ACD-665, SP-3207); no durable transcript is required until the first user message commits
 - `active`: keep the full transcript, queue state, thread metadata, runtime references, and restorable UI state
 - `suspended`: keep the durable transcript and metadata, but drop ephemeral auto-follow, focus, and non-restorable streaming affordances
 - `archived`: keep transcript, lineage, citations, attachments, and audit metadata while pruning transient composer state, active queue state, and nonessential caches according to retention policy
@@ -32176,7 +32176,7 @@ owner_hints:
 
 ### ACD-614 — chat.thread_created
 
-Newly authored owner contract under DL-045 for `chat.thread_created` only, revision 1.0.0, prepared without admission before the 2026-11-18 registration. Exact producer: cmd.chat.thread.commit_first_message handler. Mint thr_{ulid} only when the first user message commits. creating to active occurs once; discard_empty_draft emits no durable creation and creates no tombstone. Commit the message and canonical thread together before append. For chat.thread_created, freeze operation_id from the original accepted operation before its effect (fresh entropy for a new operation, retained across retries). The semantic identity tuple is ["chat.thread_created", "1.0.0", storage_instance_id, scope, computer_id, thread_id, operation_id]; use RFC 8785 canonical JSON UTF-8, event_id = "evt_dch_" + SHA-256(tuple). Project idempotency_key = "dch:" + that same hex digest, with CV-365/Storage exact scope_partition = "project~" + unpadded base64url(UTF-8(project_id)); validate encoding and decoded exact Project identity before append or read. Application explicitly adopts CV-366: idempotency_key = "application@1:" + lowercase hex(UTF-8(scope.server_id)) + ":" + lowercase hex(UTF-8(operation_id)). Here owner_operation_id is exactly this family's original operation_id, frozen with the accepted source before any effect; no retry, timestamp, focus or result component is added. No additional optional effect component is defined for this family; distinct event types retain separate Storage lifetime tuples (scope_partition,event_type,idempotency_key). Exact original Server/Computer/thread/source joins remain mandatory, including on same-key retries. Same operation and semantic digest returns the original result and first receipt without a new effect; a different digest conflicts; missing authoritative dedupe yields dedupe_unavailable with zero new effect. Application must never use the Project dch: recipe. Capture original payload and EventRecord semantic digest; same identity with changed semantics is a conflict, never an overwrite. Adopt SP-286 and CV-339 full-value first-AppendReceipt custody by name: persist original intent/pending input before effect; commit and read back actual canonical outcome/body refs before appending; recover the first receipt before publishing terminal success. For started, append/receipt precedes test launch; for already completed external effects, reconcile original evidence after uncertain append, never rerun the effect. Admission refusal is checked before starting a new operation. This text defines no new user command or feature. The event cannot emit until its own admission and all required owner source graphs are complete. Semantic/payload route: CV-634; persistence/read route: SP-614.
+Newly authored owner contract under DL-045 for `chat.thread_created` only, revision 1.0.0, prepared without admission before the 2026-11-18 registration. Exact producer: cmd.chat.thread.commit_first_message handler. Mint thr_{ulid} only when the first user message commits. creating to active occurs once; discard_empty_draft emits no durable creation and creates no tombstone. Closing the program keeps an unsent draft that holds an import (ACD-665), throwing that draft away deletes the import, and a draft without an import stores nothing. Commit the message and canonical thread together before append. For chat.thread_created, freeze operation_id from the original accepted operation before its effect (fresh entropy for a new operation, retained across retries). The semantic identity tuple is ["chat.thread_created", "1.0.0", storage_instance_id, scope, computer_id, thread_id, operation_id]; use RFC 8785 canonical JSON UTF-8, event_id = "evt_dch_" + SHA-256(tuple). Project idempotency_key = "dch:" + that same hex digest, with CV-365/Storage exact scope_partition = "project~" + unpadded base64url(UTF-8(project_id)); validate encoding and decoded exact Project identity before append or read. Application explicitly adopts CV-366: idempotency_key = "application@1:" + lowercase hex(UTF-8(scope.server_id)) + ":" + lowercase hex(UTF-8(operation_id)). Here owner_operation_id is exactly this family's original operation_id, frozen with the accepted source before any effect; no retry, timestamp, focus or result component is added. No additional optional effect component is defined for this family; distinct event types retain separate Storage lifetime tuples (scope_partition,event_type,idempotency_key). Exact original Server/Computer/thread/source joins remain mandatory, including on same-key retries. Same operation and semantic digest returns the original result and first receipt without a new effect; a different digest conflicts; missing authoritative dedupe yields dedupe_unavailable with zero new effect. Application must never use the Project dch: recipe. Capture original payload and EventRecord semantic digest; same identity with changed semantics is a conflict, never an overwrite. Adopt SP-286 and CV-339 full-value first-AppendReceipt custody by name: persist original intent/pending input before effect; commit and read back actual canonical outcome/body refs before appending; recover the first receipt before publishing terminal success. For started, append/receipt precedes test launch; for already completed external effects, reconcile original evidence after uncertain append, never rerun the effect. Admission refusal is checked before starting a new operation. This text defines no new user command or feature. The event cannot emit until its own admission and all required owner source graphs are complete. Semantic/payload route: CV-634; persistence/read route: SP-614.
 
 Current membership (2026-11-18) — chat.thread_created@1.0.0 is individually registered in Plans/event_family_registry.json. Missing-registration refusal applies only if the exact current family/version/scope registration is absent; this registered family is not refused as missing_event_registration or family_not_admitted merely because it was prepared without admission. Append and checkpoint advance still require every existing schema, scope, retention, original-source, receipt, permission and withdrawal check specified here. Registry membership supplies no native execution proof or additional action authority.
 
@@ -32191,6 +32191,7 @@ canonical_text: '### ACD-614 — chat.thread_created
   Newly authored owner contract under DL-045 for `chat.thread_created` only, revision 1.0.0, prepared without admission before the 2026-11-18 registration.
   Exact producer: cmd.chat.thread.commit_first_message handler. Mint thr_{ulid} only when the first user message
   commits. creating to active occurs once; discard_empty_draft emits no durable creation and creates no tombstone.
+  Closing the program keeps an unsent draft that holds an import (ACD-665), throwing that draft away deletes the import, and a draft without an import stores nothing.
   Commit the message and canonical thread together before append. For chat.thread_created, freeze operation_id from
   the original accepted operation before its effect (fresh entropy for a new operation, retained across retries).
   The semantic identity tuple is ["chat.thread_created", "1.0.0", storage_instance_id, scope, computer_id, thread_id,
@@ -32221,7 +32222,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
-- "Send a first message. The chat, the message and one chat.thread_created appear together. Close an unsent draft, and in a second case name an unknown Project. Nothing is stored in either. Repeat the creation with changed content under the same operation number. It is refused and the first content stays."
+- "Send a first message. The chat, the message and one chat.thread_created appear together. Close an unsent draft without an import, and in a second case name an unknown Project. Nothing is stored in either. Repeat the creation with changed content under the same operation number. It is refused and the first content stays."
+- "Close the program while an unsent draft holds an import: at the next start the draft and the import are there, and no chat.thread_created was written. Throw that draft away: the import is deleted. Wrong: closing the program loses the import, or throwing the draft away leaves it stored."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -34079,10 +34081,11 @@ canonical_text: >-
   The person picks one and sees what will come over before anything is made. Take over then opens a new chat as a
   draft under the draft identity of cmd.chat.new (draft_id, ACD-637) and shows the import in it at once. The session
   in the other tool is only read.
-  The draft and its import are still there after a restart. The thread begins when the person's first own message
-  commits (ACD-614), and the import under that draft_id is joined to it then. No imported text is ever sent as the
-  person's: initial_message_ref never names any of it. A draft that is discarded unsent takes its import with it, so
-  nothing of it stays stored (ACD-614).
+  The import is stored under that draft_id in the row of SP-3207, so the draft and its import are still there after a
+  restart. The thread begins when the person's first own message commits (ACD-614), and the import is joined to it
+  then, once. No imported text is ever sent as the
+  person's: initial_message_ref never names any of it. A draft that is thrown away unsent takes its import with it, so
+  nothing of it stays stored. Closing the program throws no draft away that holds an import (ACD-614).
   The imported session has source tool and version, authority surface, context lineage, credential handling, working
   folder or worktree, terminal and session transcript, and continuation mode (GRS-039). The preview shows them, and
   the draft and the new thread keep them.
@@ -34098,7 +34101,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.
 split_recommended: false
-depends_on: [GRS-039, GRS-040, MI-032, ACD-444, ACD-637, ACD-614]
+depends_on: [GRS-039, GRS-040, MI-032, ACD-444, ACD-637, ACD-614, SP-3207]
 unblocks: []
 acceptance_criteria:
   - "A session with 30 messages and a terminal transcript in the folder of this Project: after Take over the new chat shows both at once, before any message is sent, with tool, version, working folder and continuation mode. Wrong: only a summary without its source, or nothing until a message is sent."
