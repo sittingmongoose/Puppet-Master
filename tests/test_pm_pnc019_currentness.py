@@ -17,8 +17,11 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import pm_pnc019_currentness as currentness  # noqa: E402
-
-RAW_CAPTURE_LINK = sys.modules["pm_tree_reads"].RAW_CAPTURE_LINK
+from pm_readiness_audit import (  # noqa: E402
+    AUDIT_REL, SNAPSHOT_ENV, SNAPSHOT_REPO_ENV, SNAPSHOT_WALK_ENV,
+)
+from pm_shared_runs import SHARED_RUNS_DIR_ENV, landing_shares_runs_of  # noqa: E402
+from pm_tree_reads import RAW_CAPTURE_LINK, changed_raw_captures, raw_capture_inputs  # noqa: E402
 
 
 def load_script(module_name: str, relative_path: str):
@@ -81,6 +84,26 @@ class Pnc019CurrentnessTests(unittest.TestCase):
             )
             for index, absent in enumerate(PRIOR_CONSUMER_GAP_PATHS)
         }
+        if not landing_shares_runs_of(ROOT, os.environ):
+            cls.name_this_tree_as_a_landing_does()
+
+    @classmethod
+    def name_this_tree_as_a_landing_does(cls) -> None:
+        shared_runs = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(shared_runs.cleanup)
+        edition = ROOT / AUDIT_REL
+        named = mock.patch.dict(os.environ, {
+            SHARED_RUNS_DIR_ENV: shared_runs.name, SNAPSHOT_REPO_ENV: str(ROOT), SNAPSHOT_ENV: str(edition),
+            SNAPSHOT_WALK_ENV: "1"})
+        named.start()
+        cls.addClassCleanup(named.stop)
+        cls.addClassCleanup(cls.require_unchanged_raw_captures, raw_capture_inputs(ROOT))
+
+    @classmethod
+    def require_unchanged_raw_captures(cls, before: dict) -> None:
+        changed = changed_raw_captures(before, ROOT)
+        if changed:
+            raise AssertionError(f"raw captures changed while one audit answered for every test: {changed[:20]}")
 
     @classmethod
     def written_receipt(cls, path: Path, source_hashes: dict[str, str]) -> Path:
