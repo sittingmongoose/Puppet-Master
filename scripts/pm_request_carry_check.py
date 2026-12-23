@@ -339,7 +339,8 @@ def shares(one: Record, other: Record) -> bool:
 
 def words_beside_the_texts(request: Record, pack: Record) -> list[str]:
     carried = request["carried"]
-    items = [*request["source_acceptance_unit_ids"], *(entry["what_ref"] for entry in carried["not_built_here"])]
+    kept = [entry["keeps_acceptance_item_ref"] for entry in carried["agreements"] if "keeps_acceptance_item_ref" in entry]
+    items = [*request["source_acceptance_unit_ids"], *(entry["what_ref"] for entry in carried["not_built_here"]), *kept]
     return [
         *(pack["acceptance_items"].get(ref, "") for ref in items),
         *(entry["because"] for field in ("not_built_here", "unit_splits") for entry in carried[field]),
@@ -391,14 +392,8 @@ def with_amendments(wanted: list[tuple[str, Record]], pack: Record) -> list[tupl
 
 
 def sentences_in(request: Record, pack: Record) -> list[Record]:
-    quoted, explained, elsewhere = printed_places(request, pack, QUOTED), printed_places(request, pack, ("terms",)), named_elsewhere(request)
-    return [
-        entry
-        for entry in sentences_near(printed_places(request, pack), pack)
-        if entry["sentence_id"] in elsewhere
-        or any(covers(place, entry["place"]) for place in quoted)
-        or ("defines" in entry and any(overlaps(place, entry["place"]) for place in explained))
-    ]
+    printed = printed_places(request, pack)
+    return [entry for entry in sentences_near(printed, pack) if any(overlaps(place, entry["place"]) for place in printed)]
 
 
 def units_and_decisions(pack: Record) -> list[tuple[str, Record]]:
@@ -411,14 +406,12 @@ def texts_with_a_name(pack: Record) -> list[tuple[str, Record]]:
 
 
 def later_texts(request: Record, pack: Record) -> list[tuple[str, Record]]:
-    printed, standing = printed_places(request, pack), sentences_in(request, pack)
-    told = [*printed_places(request, pack, QUOTED), *(entry["place"] for entry in standing)]
-    found = [(f"what replaced {entry['sentence_id']}", entry["taken_back_by"]) for entry in standing if "taken_back_by" in entry]
-    sentences = [(entry["sentence_id"], entry["place"], told) for entry in pack["sentences"]]
-    for name, first, read in [*sentences, *((name, place, printed) for name, place in units_and_decisions(pack))]:
+    printed = printed_places(request, pack)
+    found = [(f"what replaced {entry['sentence_id']}", entry["taken_back_by"]) for entry in sentences_in(request, pack) if "taken_back_by" in entry]
+    for name, first in texts_with_a_name(pack):
         if name in pack["amendments"]:
             texts = [first, *pack["amendments"][name]]
-            oldest = next((index for index, text in enumerate(texts) if any(overlaps(text, place) for place in read)), len(texts))
+            oldest = next((index for index, text in enumerate(texts) if any(overlaps(text, place) for place in printed)), len(texts))
             found += [(f"amendment of {name}", text) for text in texts[oldest + 1 :]]
     return found
 
@@ -841,14 +834,20 @@ def agreement_findings(own_name: str, request: Record, pack: Record, requests: d
     shown = {entry["shows_agreement_id"] for entry in for_agreements}
     looked_for = {text for entry in carried["check_looks_for"] for text in entry["looks_for"]}
     for agreement in carried["agreements"]:
-        name = agreement["agreement_id"]
-        partners = sorted({agreement["owner_request_id"], *agreement["used_by_request_ids"]} - {own_id})
+        name, shared_by = agreement["agreement_id"], {agreement["owner_request_id"], *agreement["used_by_request_ids"]}
+        partners = sorted(shared_by - {own_id})
         findings += [
             f"agreement_differs: {name} with {partner}"
             for partner in partners
             if partner not in requests or agreement not in requests[partner]["carried"]["agreements"]
         ]
-        shared = any(shares(request, requests[partner]) for partner in partners if partner in requests)
+        others = [requests[partner] for partner in partners if partner in requests]
+        shared = any(shares(request, other) for other in others)
+        kept = agreement.get("keeps_acceptance_item_ref")
+        if own_id not in shared_by:
+            findings.append(f"agreement_of_others: {name}")
+        if kept is not None and not any(kept in side["source_acceptance_unit_ids"] for side in [request, *others]):
+            findings.append(f"kept_item_not_held: {kept} in {name}")
         if by_writer(agreement) and not shared and not names_for_a_check(agreement, request, pack):
             findings.append(f"answer_without_hole: {name}")
         if not by_writer(agreement) and not stands_in_the_plan(agreement["value"], pack):

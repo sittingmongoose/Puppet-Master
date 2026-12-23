@@ -58,6 +58,7 @@ VOLUNTEER = "- Volunteer: somebody who stands at the counter."
 VOLUNTEER_ON_THE_PAGE = "Card 5, not asked. Should the page name the volunteer of the day? One: no. Two: yes. Suggested: one."
 NEXT_YEAR_MEANS = "- Next year: from January on."
 JANUARY_MEANS = "- January: the month in which the desk opens again."
+OLD_NUMBER = "- Old number: the one before the last save."
 PLUS_NUMBER = "A plus number starts with a plus."
 NO_PLUS_NUMBER_AT_THE_DESK = "The desk never types one."
 QUESTION = "Must a member have a phone number to save the page?"
@@ -85,7 +86,7 @@ SOURCES = {
     "ANSWER-2": LATER_ANSWER,
     "PLAN-members": "\n\n".join([PAGE_SECTION, IMPORT_SECTION, PHONE_DECISION, PACKAGES_RULE, PAGE_CHANGE]),
     "PLAN-money": f"{MONEY_RULE}\n\n{FRIENDLY_REFUSAL}",
-    "PLAN-words": f"{SHOWS_THE_VALUE}\n\n{VOLUNTEER}\n{VALUE_MEANS} {NO_VALUE}\n- Offer: a tool kept for the first in line.\n{QUIET_AT_THE_DESK}",
+    "PLAN-words": f"{SHOWS_THE_VALUE}\n\n{VOLUNTEER}\n{VALUE_MEANS} {NO_VALUE}\n- Offer: a tool kept for the first in line.\n{QUIET_AT_THE_DESK}\n{OLD_NUMBER}",
     "PLAN-later-words": VALUE_CHANGED,
     "PLAN-last-words": VALUE_CHANGED_AGAIN,
     "PLAN-setup": "PU-0 - The basic checks\n\nThe full run passes in a fresh copy, and each planted fault is refused.",
@@ -1289,6 +1290,25 @@ def new_definition(index: int, position: int, **account: Any) -> Change:
     return index, ("passages", position), {"passage_id": "P9", "kind": "amendment", "place": place_of("MSG-4", DEFINITION_CHANGED), "sentences": said}
 
 
+LATER_WISH_FOR_THE_DESK: list[PlanChange] = listed([sentence("S7", LATER_WISH, "MSG-2", requirement_refs=["REQ-2"])])
+WISH_BESIDE_A_DEFINITION_AMENDED: list[PlanChange] = [(("amendments", "S4"), [place_of("MSG-2", LATER_WISH)]), *LATER_WISH_FOR_THE_DESK]
+WISH_BESIDE_A_DEFINITION_REPLACED: list[PlanChange] = [
+    (of_sentence("S4"), {"sentence_id": "S4", "place": EXAMPLE_PACK["sentences"][3]["place"], "taken_back_by": place_of("MSG-2", LATER_WISH)}),
+    *LATER_WISH_FOR_THE_DESK,
+]
+WISH_BESIDE_A_DEFINITION_TAKEN_BACK: Change = (1, ("passages", 0, "sentences", 1), {"sentence_id": "S4", "taken_back_by": place_of("MSG-2", LATER_WISH)})
+
+OLD_NUMBER_DEFINED: list[PlanChange] = listed([sentence("W-5", OLD_NUMBER, "PLAN-words", defines="old number")])
+
+
+def old_number_explained(index: int) -> Change:
+    return index, ("terms", 1), {"term": "old number", "place": place_of("PLAN-words", OLD_NUMBER)}
+
+
+def shape_keeps(item_ref: str) -> list[Change]:
+    return [(index, ("agreements", 0), {**PHONE_SHAPE, "keeps_acceptance_item_ref": item_ref}) for index in (0, 1)]
+
+
 PARAGRAPH_FOR_BOTH: list[PlanChange] = [*WISH_OF_THE_SECOND_DAY, (("sentences", 1, "requirement_refs"), ["REQ-1", "REQ-2"])]
 PARAGRAPH_AT_THE_DESK: Change = (
     1,
@@ -1390,6 +1410,14 @@ VALUE_EXPLAINED: list[Change] = [
 
 def printed_later(index: int, position: int, kind: str, place: Record, *accounts: Record) -> Change:
     return index, ("passages", position), {"passage_id": "P8", "kind": kind, "place": place, "sentences": list(accounts)}
+
+
+def later_wish_built_at_the_desk(kind: str) -> Change:
+    return printed_later(1, 2, kind, place_of("MSG-2", LATER_WISH), {"sentence_id": "S7", "built_here": ["AI-3"]})
+
+
+def later_wish_of_the_desk_on_the_page(kind: str) -> Change:
+    return printed_later(0, 5, kind, place_of("MSG-2", LATER_WISH), {"sentence_id": "S7", "built_by_request_ids": ["WR-2"]})
 
 
 def printed_change(index: int, position: int, source_ref: str) -> Change:
@@ -1881,6 +1909,38 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         [new_definition(1, 2, built_here=["AI-3"]), new_definition(0, 5, built_by_request_ids=["WR-2"])],
         {},
     ),
+    (
+        "wish_beside_a_definition_without_its_later_amendment",
+        WISH_BESIDE_A_DEFINITION_AMENDED,
+        [later_wish_built_at_the_desk("amendment")],
+        {"WR-1": ["text_not_carried: amendment of S4"]},
+    ),
+    (
+        "wish_beside_a_definition_with_its_later_amendment",
+        WISH_BESIDE_A_DEFINITION_AMENDED,
+        [later_wish_built_at_the_desk("amendment"), later_wish_of_the_desk_on_the_page("amendment")],
+        {},
+    ),
+    (
+        "wish_beside_a_definition_without_the_words_that_took_it_back",
+        WISH_BESIDE_A_DEFINITION_REPLACED,
+        [WISH_BESIDE_A_DEFINITION_TAKEN_BACK, later_wish_built_at_the_desk("user_words")],
+        {"WR-1": ["text_not_carried: what replaced S4"]},
+    ),
+    (
+        "wish_beside_a_definition_with_the_words_that_took_it_back",
+        WISH_BESIDE_A_DEFINITION_REPLACED,
+        [WISH_BESIDE_A_DEFINITION_TAKEN_BACK, later_wish_built_at_the_desk("user_words"), later_wish_of_the_desk_on_the_page("user_words")],
+        {},
+    ),
+    (
+        "word_of_the_item_that_must_hold",
+        OLD_NUMBER_DEFINED,
+        [*shape_keeps("AI-1"), old_number_explained(0)],
+        {"WR-2": ["term_without_definition: old number"]},
+    ),
+    ("word_of_the_item_that_must_hold_explained", OLD_NUMBER_DEFINED, [*shape_keeps("AI-1"), old_number_explained(0), old_number_explained(1)], {}),
+    ("item_that_must_hold_unknown", [], shape_keeps("AI-99"), {name: ["kept_item_not_held: AI-99 in AG-1"] for name in ("WR-1", "WR-2")}),
     (
         "wish_of_another_part_without_its_later_amendment",
         PARAGRAPH_FOR_BOTH,
@@ -2474,8 +2534,23 @@ def split_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]
     del unnamed[0]["carried"]["not_built_here"][-1]
     cut = split_page(SPLIT_REASON, SPLIT_REASON)
     cut[2]["carried"]["passages"][1]["place"] = place_of("PLAN-members", PAGE_TITLE)
+    of_the_others = split_page(SPLIT_REASON, SPLIT_REASON)
+    of_the_others[1]["carried"]["agreements"].append(of_the_others[2]["carried"]["agreements"][0])
     return [
         ("one_unit_split_with_its_reason", EXAMPLE_PACK, split_page(SPLIT_REASON, SPLIT_REASON), {}),
+        ("agreement_two_other_requests_share", EXAMPLE_PACK, of_the_others, {"WR-2": ["agreement_of_others: AG-2"]}),
+        (
+            "item_that_must_hold_from_a_third_request",
+            EXAMPLE_PACK,
+            with_changes(split_page(SPLIT_REASON, SPLIT_REASON), shape_keeps("AI-2")),
+            {name: ["kept_item_not_held: AI-2 in AG-1"] for name in ("WR-1", "WR-2")},
+        ),
+        (
+            "item_that_must_hold_from_the_one_that_owns_the_shape",
+            EXAMPLE_PACK,
+            with_changes(split_page(SPLIT_REASON, SPLIT_REASON), shape_keeps("AI-1")),
+            {},
+        ),
         ("one_unit_split_without_a_reason", EXAMPLE_PACK, split_page(None, None), {"WR-1": open_split, "WR-3": open_split}),
         (
             "one_split_with_two_reasons",
