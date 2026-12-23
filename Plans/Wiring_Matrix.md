@@ -9274,6 +9274,7 @@ owner_hints:
 | Chat > More options > Duplicate thread | `cmd.chat.duplicate` | `catalog.chat_duplicate` | new | `Plans/assistant-chat-design.md#ACD-664` |
 | Settings > Providers & Accounts > Add a service | `cmd.integration.connection.add` | `catalog.integration_connection_add` | from before, place added | `Plans/Models_System.md#MS-221` |
 | Settings > Providers & Accounts > Check service | `cmd.integration.connection.test` | `catalog.integration_connection_test` | from before, place added | `Plans/Models_System.md#MS-221` |
+| Docker Manager > Registries > Add registry | `cmd.integration.connection.add` | `catalog.integration_connection_add` | from before, place added | `Plans/Containers_Registry_and_Unraid.md#CRAU-141` |
 | Docker Manager > Registries > Reconnect | `cmd.integration.connection.test` | `catalog.integration_connection_test` | from before, place added | `Plans/Containers_Registry_and_Unraid.md#CRAU-141` |
 | Docker Manager > Registries > Sign in again, for Docker Hub | `cmd.docker.browser_login` | `catalog.docker_browser_login` | from before, place added | `Plans/Containers_Registry_and_Unraid.md#CRAU-141` |
 | Docker Manager > Registries > Sign in again, for the others | `cmd.auth_profile.retry` | `catalog.auth_profile_retry` | from before, place added | `Plans/Containers_Registry_and_Unraid.md#CRAU-141` |

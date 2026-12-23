@@ -24,7 +24,7 @@ const O55_DEPTH = ((typeof O55S === 'object' && O55S && O55S.depth) || {}).level
 const o55DepthLevels = raw => (raw != null && Array.isArray(O55_DEPTH[String(raw)]) ? O55_DEPTH[String(raw)].slice() : []);
 /* the words for a choice that is not a model, by what it means (model_picker.inherit_from), where rows.d and the
    labels file have none */
-const O55_MODEL_WORDS = { smallest_available: 'Smallest available model', automatic_vision: 'The best one available', none: 'No model yet', normal_defaults: 'Use the normal defaults list' };
+const O55_MODEL_WORDS = { smallest_available: 'Smallest available model', none: 'No model yet', normal_defaults: 'Use the normal defaults list' };
 (function o55ModelLabels() {
   Object.entries(O55_MODEL_CANON).forEach(([id, c]) => {
     const per = O55L.bySetting[id] = Object.assign({}, O55L.bySetting[id] || {});
@@ -32,7 +32,7 @@ const O55_MODEL_WORDS = { smallest_available: 'Smallest available model', automa
     (c.options || []).forEach(tok => {
       if (Object.prototype.hasOwnProperty.call(own, tok)) return;
       if (tok === 'inherit' && c.inheritLabel) { per[tok] = c.inheritLabel; return; }
-      if (!Object.prototype.hasOwnProperty.call(per, tok)) per[tok] = O55_MODEL_WORDS[tok === 'None' ? 'none' : c.inheritFrom] || o55Humanize(tok);
+      if (!Object.prototype.hasOwnProperty.call(per, tok)) per[tok] = O55_MODEL_WORDS[tok === 'None' ? 'none' : c.inheritFrom] || (O55_OPTION_WORDS[id] || {})[tok] || o55Humanize(tok);
     });
   });
 })();

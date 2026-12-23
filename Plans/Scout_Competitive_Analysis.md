@@ -575,7 +575,7 @@ plan_unit_id: SCA-013
 unit_type: requirement
 status: draft
 owner_doc: Plans/Scout_Competitive_Analysis.md
-canonical_text: "A card's identity is a pair computed from the card alone: its finding identity, the base PlanUnit ids of its sections with any position suffix dropped, sorted, deduplicated and joined by '+'; and its question fingerprint, a SHA-256 over the whitespace-collapsed question (collapse-whitespace) and the ordered option labels, kept to a fixed number of hex digits, with the basis stored beside it. Option order is part of the fingerprint, so the same options in another order are another question. The card number and the render position are never the identity. A card whose identity repeats an earlier card in the same deck is not presented. Until a duplicate fix passes its line (Section 7), a deck may still hold two cards that ask the same choice under different identities; no stage merges them, drops one or rewrites one to hide the overlap, and the test blind check (SCA-022, Section 5) counts those pairs. After a fix passes that line, cards in one deck that are exact repeats of one choice, with the same authority, scope, consequences and options, may share one visible question only when it shows every affected row and its effect, and a hard one still takes one deliberate individual answer from the owner, never an automatic one; cards that are not certainly the same choice stay separate cards, and no grouping by likeness joins cards (synthesis D877, pm-mail 1219234150-e7b4). A card with no plan section has no identity and is not asked. How an identity that already carries a disposition is kept from being asked again is owned by Decision_Log and assistant-chat-design."
+canonical_text: "A card's identity is a pair computed from the card alone: its finding identity, the base PlanUnit ids of its sections with any position suffix dropped, sorted, deduplicated and joined by '+'; and its question fingerprint, a SHA-256 over the whitespace-collapsed question and the ordered option labels, kept to a fixed number of hex digits, with the basis stored beside it. The basis names its normalization, and that name is exactly collapse-whitespace-v1: every run of whitespace becomes one space and both ends are trimmed. A normalization that works in another way gets another name. Option order is part of the fingerprint, so the same options in another order are another question. The card number and the render position are never the identity. A card whose identity repeats an earlier card in the same deck is not presented. Until a duplicate fix passes its line (Section 7), a deck may still hold two cards that ask the same choice under different identities; no stage merges them, drops one or rewrites one to hide the overlap, and the test blind check (SCA-022, Section 5) counts those pairs. After a fix passes that line, cards in one deck that are exact repeats of one choice, with the same authority, scope, consequences and options, may share one visible question only when it shows every affected row and its effect, and a hard one still takes one deliberate individual answer from the owner, never an automatic one; cards that are not certainly the same choice stay separate cards, and no grouping by likeness joins cards (synthesis D877, pm-mail 1219234150-e7b4). A card with no plan section has no identity and is not asked. How an identity that already carries a disposition is kept from being asked again is owned by Decision_Log and assistant-chat-design."
 gui_related: false
 gui_classification_reason: Card identity is a data contract with no user-visible surface of its own.
 split_recommended: false
@@ -583,6 +583,7 @@ depends_on: [SCA-007, SCA-008]
 unblocks: [SCA-018, SCA-019]
 acceptance_criteria:
   - The finding identity and fingerprint are derived from the card alone, and the fingerprint's basis and normalization are stored beside it.
+  - "Every stored basis names collapse-whitespace-v1. The same question with a line break in place of a space has the same fingerprint. Wrong: a reader looks for collapse-whitespace, takes the stored name for another normalization and asks an answered card again."
   - Two cards in one deck with the same identity result in the second not being presented.
   - Until a duplicate fix passes its line (Section 7), two cards that ask the same choice under different identities are both kept as written; no merge, drop or rewrite hides them, and the count is a test measure only.
   - After a duplicate fix passes its line, exact repeats of one choice in one deck share one visible question only when it shows every affected row and its effect, a hard one still takes one deliberate individual answer from the owner, and cards that are not certainly the same choice stay separate.
@@ -599,7 +600,7 @@ implementation_surfaces:
 node_compile_hint: {mode: semantic_owner_spec, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - /mnt/Cursor/PM-Experiments/bsd-pilot-20261025/scout-v3/t10/answerloop/deck.py
-preserved_exact_tokens: ["finding identity", "question fingerprint", "collapse-whitespace"]
+preserved_exact_tokens: ["finding identity", "question fingerprint", "collapse-whitespace-v1"]
 negative_constraints:
   - Do not key a card on its card number or render position.
   - Do not present the same identity twice in one deck.
@@ -747,7 +748,7 @@ plan_unit_id: SCA-017
 unit_type: requirement
 status: draft
 owner_doc: Plans/Scout_Competitive_Analysis.md
-canonical_text: "For Scout, silence is never an answer: an unanswered Scout card is never treated as accepted. Dismissal, a timeout, an end of input, a reload or the end of a session settles nothing. A card is answered only by an explicit owner action: card by card, on the card itself, or through the one explicit Accept all suggested answers action of Typed decision cards (Plans/Planning_Wizard.md#PWIZ-133), which applies each eligible card's own suggested answer and records each card's own disposition. This owner defines no batch accept of its own; which cards Accept all suggested answers may answer, including whether a hard card (SCA-015) is one of them, and how its rows are recorded are PWIZ-133's rule, stated there once. A card the cap did not select is recorded as not_asked and is carried as a context record on the WorkNodes its sections touch (SCA-020); it is never applied as a change."
+canonical_text: "For Scout, silence is never an answer: an unanswered Scout card is never treated as accepted. Dismissal, a timeout, an end of input, a reload or the end of a session settles nothing. A card is answered only by an explicit owner action: card by card, on the card itself, or through the one explicit Accept all suggested answers action of Typed decision cards (Plans/Planning_Wizard.md#PWIZ-133), which applies each eligible card's own suggested answer and records each card's own disposition. This owner defines no batch accept of its own; which cards Accept all suggested answers may answer, including whether a hard card (SCA-015) is one of them, and how its rows are recorded are PWIZ-133's rule, stated there once. A card the cap did not select is recorded as not_asked and reaches WorkNode creation only as SCA-020 says; it is never applied as a change."
 gui_related: true
 gui_classification_reason: The owner's explicit answer is a user-visible action, and the panel that offers it is owned by Typed decision cards (PWIZ-133).
 split_recommended: false
@@ -829,7 +830,7 @@ plan_unit_id: SCA-019
 unit_type: requirement
 status: draft
 owner_doc: Plans/Scout_Competitive_Analysis.md
-canonical_text: "Scout's per-plan decision record is a pm export of the SP-258 dispositions, never a second store: pm export writes it on request (SP-339) as one JSONL file per plan at <converted plan dir>/<plan>.decisions.jsonl, with one row per card. Each row holds: decision_id, the record id; source, scout:<deck>/<card n>; plan_unit_ids and spans, from the card's sections plus the converted plan's unit sentence ids; answer_text; answered_by; answered_at; supersedes_text; recommended_option; followed_recommendation; evidence_claim_ids; finding_ref and fingerprint, the card's identity from SCA-013; scout_version; asked, true when the cap selected the card and it was presented; and disposition, the card's SP-258 disposition, absent when asked is false. A row is written for every card, asked or not."
+canonical_text: "Scout's per-plan decision record is a pm export of the SP-258 dispositions, never a second store: pm export writes it on request (SP-339) as one JSONL file per plan at <converted plan dir>/<plan>.decisions.jsonl, with one row per card. Each row holds: decision_id, the record id; source, scout:<deck>/<card n>; plan_unit_ids and spans, from the card's sections plus the converted plan's unit sentence ids; answer_text; answered_by; answered_at; supersedes_text; recommended_option; followed_recommendation; evidence_claim_ids; finding_ref and fingerprint, the card's identity from SCA-013; scout_version; asked, true when the cap selected the card and it was presented; disposition, the card's SP-258 disposition, absent when asked is false; not_asked_reason, the reason SCA-015 records for a card that could not be placed or was already settled; and settled_by, the exact binding source of an already settled card. Both are absent on every other row. A row is written for every card, asked or not."
 gui_related: false
 gui_classification_reason: The decision record is a data contract with no user-visible surface of its own.
 split_recommended: false
@@ -838,7 +839,8 @@ unblocks: [SCA-020]
 acceptance_criteria:
   - For every plan Scout ran on, pm export writes one decision record at <converted plan dir>/<plan>.decisions.jsonl on request.
   - Every card of the plan's deck has exactly one row, whether it was asked or not.
-  - Every row carries every field listed in the canonical text.
+  - Every row carries every field listed in the canonical text, except the ones the text calls absent for it.
+  - "A card recorded as already settled has a row with asked false, its reason and settled_by. A card past the soft allowance has a row with asked false and neither of the two."
   - source has the form scout:<deck>/<card n>, and plan_unit_ids and spans resolve to the converted plan's units and unit sentence ids.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -853,7 +855,7 @@ node_compile_hint: {mode: semantic_owner_spec, create_worknodes: false, create_n
 source_lineage:
   - /mnt/Cursor/PM-Experiments/bsd-pilot-20261025/scout-v3/STATE-SCOUT.md
   - /mnt/Cursor/PM-Experiments/bsd-pilot-20261025/scout-v3/t10/answerloop/deck.py
-preserved_exact_tokens: ["<converted plan dir>/<plan>.decisions.jsonl", "decision_id", "scout:<deck>/<card n>", "plan_unit_ids", "spans", "answer_text", "answered_by", "answered_at", "supersedes_text", "recommended_option", "followed_recommendation", "evidence_claim_ids", "finding_ref", "fingerprint", "scout_version", "asked", "disposition"]
+preserved_exact_tokens: ["<converted plan dir>/<plan>.decisions.jsonl", "decision_id", "scout:<deck>/<card n>", "plan_unit_ids", "spans", "answer_text", "answered_by", "answered_at", "supersedes_text", "recommended_option", "followed_recommendation", "evidence_claim_ids", "finding_ref", "fingerprint", "scout_version", "asked", "disposition", "not_asked_reason", "settled_by"]
 negative_constraints:
   - Do not omit a row for a card that was not asked.
   - Do not write more than one decision record file per plan.
@@ -871,7 +873,7 @@ plan_unit_id: SCA-020
 unit_type: requirement
 status: draft
 owner_doc: Plans/Scout_Competitive_Analysis.md
-canonical_text: "A decision record row records whether the card was asked and, if it was, its disposition. A card the cap did not select is recorded as not_asked: asked is false, and the row carries no disposition, no answer_text and no answered_by; the card is never re-asked or dispatched, and SP-258's closed disposition set is not widened for it. When asked is true, disposition is the card's SP-258 disposition: pending until the owner answers, then approved, denied or denied_with_changes, set only by an explicit owner action; how Accept all suggested answers is recorded belongs to Typed decision cards (PWIZ-133). A not_asked card is kept apart from an asked card whose disposition is still pending. A not_asked row leaves the plan text it cites standing as the owner's stated intent only where that text states it explicitly and completely; its suggestion supplies no default, creates no answer and clears no blocker, and intent the text leaves genuinely missing stays a required clarification whether or not the card was asked, as Plans/Planning_Wizard.md#PWIZ-133 states. WorkNode creation reads as changes only rows the owner answered by an explicit action, and carries not_asked rows as context records on the WorkNodes their plan_unit_ids touch. How WorkNodes are created and how a context record is carried on one is owned by Plans/Plan_To_Node_Compilation.md#PNC-041."
+canonical_text: "A decision record row records whether the card was asked and, if it was, its disposition. A card the cap did not select is recorded as not_asked: asked is false, and the row carries no disposition, no answer_text and no answered_by; the card is never re-asked or dispatched, and SP-258's closed disposition set is not widened for it. When asked is true, disposition is the card's SP-258 disposition: pending until the owner answers, then approved, denied or denied_with_changes, set only by an explicit owner action; how Accept all suggested answers is recorded belongs to Typed decision cards (PWIZ-133). A not_asked card is kept apart from an asked card whose disposition is still pending. A not_asked row leaves the plan text it cites standing as the owner's stated intent only where that text states it explicitly and completely; its suggestion supplies no default, creates no answer and clears no blocker, and intent the text leaves genuinely missing stays a required clarification whether or not the card was asked, as Plans/Planning_Wizard.md#PWIZ-133 states. WorkNode creation reads as changes only rows the owner answered by an explicit action, and carries not_asked rows as context records on the WorkNodes their plan_unit_ids touch. A row with settled_by is the one exception: its question is closed already, so WorkNode creation carries the words that settle it to those WorkNodes, as the decision they are, and not the card. How WorkNodes are created and how a context record is carried on one is owned by Plans/Plan_To_Node_Compilation.md#PNC-041."
 gui_related: false
 gui_classification_reason: Status semantics are a data contract; their display belongs to the UI owners.
 split_recommended: false
@@ -881,7 +883,8 @@ acceptance_criteria:
   - Every row has asked; every row with asked true has a disposition from SP-258's set (pending, approved, denied, denied_with_changes), and no row with asked false has one.
   - No not_asked row is merged with an asked card whose disposition is still pending.
   - A not_asked row carries no answer_text and no answered_by, and its card is never re-asked or dispatched.
-  - Only rows the owner answered by an explicit action are offered to WorkNode creation as changes; not_asked rows are offered as context records on the WorkNodes their plan_unit_ids touch (PNC-041), never as open findings, defaults or answers.
+  - Only rows the owner answered by an explicit action are offered to WorkNode creation as changes; not_asked rows without settled_by are offered as context records on the WorkNodes their plan_unit_ids touch (PNC-041), never as open findings, defaults or answers.
+  - A row with settled_by reaches no WorkNode as a card; the words that settle it reach every WorkNode its plan_unit_ids touch (PNC-041).
   - A not_asked row never supplies a default, creates an answer or clears a blocker, and genuinely missing intent in the text a card cites stays a required clarification whether or not the card was asked (PWIZ-133).
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -1123,7 +1126,7 @@ A card (SCA-008, SCA-009) holds: title; sections (PlanUnit ids with an optional 
 
 ### Card identity
 
-The pair (finding identity, question fingerprint) of SCA-013, with the fingerprint's basis (normalized question, normalized option labels in order, the normalization's name) stored beside it.
+The pair (finding identity, question fingerprint) of SCA-013, with the fingerprint's basis (normalized question, normalized option labels in order, the normalization's name `collapse-whitespace-v1`) stored beside it.
 
 ### Deck header
 
@@ -1155,6 +1158,8 @@ One JSONL row per card in `<converted plan dir>/<plan>.decisions.jsonl` (SCA-019
 | `scout_version` | The Scout version that produced the card. |
 | `asked` | True when the cap selected the card and it was presented; false for a `not_asked` card. |
 | `disposition` | The card's SP-258 disposition: `pending`, `approved`, `denied` or `denied_with_changes`; absent when `asked` is false. How Accept all suggested answers is recorded belongs to Typed decision cards (PWIZ-133). |
+| `not_asked_reason` | The reason SCA-015 records for a card that could not be placed or was already settled, from its label row; absent on every other row. |
+| `settled_by` | The exact binding source of an already settled card, from its label row; absent on every other row. |
 
 ### Run measurement
 

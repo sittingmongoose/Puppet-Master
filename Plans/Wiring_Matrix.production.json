@@ -43242,7 +43242,7 @@
       ],
       "ui_command_id": "cmd.integration.connection.add",
       "ui_element_id": "catalog.integration_connection_add",
-      "ui_location": "Doctor; Product Onboarding owner setup; Settings > Integrations; palette/API; Settings > Providers & Accounts > Add a service; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source"
+      "ui_location": "Doctor; Product Onboarding owner setup; Settings > Integrations; palette/API; Settings > Providers & Accounts > Add a service; Docker Manager > Registries > Add registry; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source"
     },
     "catalog.integration_connection_open_details": {
       "acceptance_checks": [

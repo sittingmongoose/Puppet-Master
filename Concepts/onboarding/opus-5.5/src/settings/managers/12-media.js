@@ -141,7 +141,7 @@
   }
   const keepText = () => { const v = PM51.value('media.io.artifact-retention'); return v === 'Unlimited' ? 'Kept until you delete them.' : `Kept for ${PM51.valueLabel('media.io.artifact-retention', v)}.`; };
   function fallbackText(r) {
-    if (r.id === 'image-understanding' && PM51.value(S.visionBackup) === 'auto') return 'The best model available at the time';
+    if (r.id === 'image-understanding' && PM51.value(S.visionBackup) === 'auto') return PM51.valueLabel(S.visionBackup, 'auto');
     const list = (r.fallbacks || []).filter(f => f.enabled !== false);
     if (!list.length) return 'Nothing. The ability stops and tells you.';
     return list.map(endpointText).join(', then ');
@@ -249,7 +249,7 @@
   function fallbackBody(r) {
     const fb = r.fallbacks || (r.fallbacks = []);
     const auto = r.id === 'image-understanding' && PM51.value(S.visionBackup) === 'auto';
-    const mode = r.id === 'image-understanding' ? PM51.panelSection('Which backup', PM51.segmented(auto ? 'auto' : 'choose a specific model', [['auto', 'The best one available'], ['choose a specific model', 'Models I pick']], { action: 'pm51-media-vision-mode', data: { route: r.id }, label: 'Which backup' }), 'Used when the main model cannot look at a picture.') : '';
+    const mode = r.id === 'image-understanding' ? PM51.panelSection('Which backup', PM51.segmented(auto ? 'auto' : 'choose a specific model', ['auto', 'choose a specific model'].map(v => [v, PM51.valueLabel(S.visionBackup, v)]), { action: 'pm51-media-vision-mode', data: { route: r.id }, label: 'Which backup' }), 'Used when the main model cannot look at a picture.') : '';
     /* FO-183: the automatic backup names the model it resolves to now */
     const now = auto && PM51.modelResolve ? PM51.modelResolve(S.visionBackup, 'auto') : null;
     if (auto) return mode + PM51.note(`Puppet Master picks a signed-in model that can see pictures, starting with the one you use most.${now && now.name ? ` Now: ${now.name}.` : ''}`);

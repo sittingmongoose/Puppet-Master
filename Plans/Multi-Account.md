@@ -23,7 +23,7 @@ These requirements are canonical live specification text for this owner document
 - **Scope:** Multi-account routing is shared provider-runtime behavior for every provider-using role, including assistant, interviewer, requirements builder, PRD builder, package/seam overseers, node workers, and overseer-spawned workers. It is not an Orchestrator-only feature.
 - **Provider/runtime scope:** Provider-touched `/web` work must map through the provider capability registry / adapter contract rather than a brittle provider-doc layout; shared runtime identity applies across Assistant, Interviewer, Requirements / PRD / document builders, package/seam workers, and `/governance/execution` actors while preserving their separate actor ontologies.
 - **Gemini scope:** Gemini Direct (`gemini`) remains the active direct API surface and is API-key-only. Gemini CLI (`gemini_cli`) is retired from active provider support and preserved only as stale/source-lineage vocabulary where compatibility or migration evidence requires the exact token. Antigravity CLI replaces Gemini CLI for the active CLI-wrapped Google-provider lane.
-- **Provider-entry count:** The current planning model is an open-ended Provider -> models catalog rather than a fixed count. Active entries include direct, CLI-runtime, and server-bridge routes such as Gemini Direct, Antigravity CLI, Cursor, Claude Code CLI, Codex/OpenAI, GitHub Copilot, OpenCode server, Kimi For Coding, MiniMax M Plan, Z.AI/Zhipu coding-plan routes, Alibaba/Qwen Coding Plan, and other disabled/unverified coding-plan families as evidence permits.
+- **Provider-entry count:** The current planning model is an open-ended Provider -> models catalog rather than a fixed count. Active entries include direct, CLI-runtime, and server-bridge routes such as Gemini Direct, Antigravity CLI, Cursor, Claude Code CLI, Codex, the OpenAI API with a key, GitHub Copilot, OpenCode server, Kimi For Coding, MiniMax M Plan, Z.AI/Zhipu coding-plan routes, Alibaba/Qwen Coding Plan, and other disabled/unverified coding-plan families as evidence permits.
 
 ContractRef: ContractName:Plans/rewrite-tie-in-memo.md, ContractName:Plans/storage-plan.md, ContractName:Plans/usage-feature.md
 
@@ -151,7 +151,7 @@ Current-canon correction for this inventory: sections `3. Assessment` and `3.2/3
 
 ### 3.5 Current Puppet Master context
 
-- **Stack:** Rust + Slint target; the planning model uses an open-ended Provider -> models catalog with direct, CLI-runtime, and server-bridge routes. Gemini CLI is retired/source-lineage only; Antigravity CLI replaces it in active CLI-runtime coverage. Codex/OpenAI, GitHub Copilot, Cursor API/SDK routes, Kimi For Coding, MiniMax M Plan, and Z.AI/Zhipu coding-plan routes are direct-provider/account-profile entries where verified. CLI-only text in this section is stale compatibility lineage unless reasserted by a later PlanUnit. **PlatformConfig** and `platform_specs.rs` are legacy vocabulary and must not be treated as the final account/provider registry.
+- **Stack:** Rust + Slint target; the planning model uses an open-ended Provider -> models catalog with direct, CLI-runtime, and server-bridge routes. Gemini CLI is retired/source-lineage only; Antigravity CLI replaces it in active CLI-runtime coverage. Codex, the OpenAI API with a key, GitHub Copilot, Cursor API/SDK routes, Kimi For Coding, MiniMax M Plan, and Z.AI/Zhipu coding-plan routes are direct-provider/account-profile entries where verified. CLI-only text in this section is stale compatibility lineage unless reasserted by a later PlanUnit. **PlatformConfig** and `platform_specs.rs` are legacy vocabulary and must not be treated as the final account/provider registry.
 - **Future:** When native auth for Codex, Copilot, Gemini lands, use OpenCode PR #11832 store + rotating-fetch + per-request context as the blueprint for in-process tokens and HTTP.
 
 ---
@@ -174,7 +174,8 @@ Examples:
 - `cursor_sdk` (`Cursor SDK`; direct entry, API key by default; DL-259)
 - `alibaba_token_plan` (`Alibaba Token Plan`; separate monthly-credit subscription and key; DL-259)
 - `claude_code_cli`
-- `codex`
+- `codex` (`ChatGPT / Codex`; direct entry, with a ChatGPT plan or an API key as the sign-in)
+- `openai` (`OpenAI API key`; direct entry for the OpenAI API itself, API key only)
 - `github_copilot`
 - `opencode`
 
@@ -198,6 +199,8 @@ Direct coding-plan provider entries keep their own provider-entry metadata. `Min
 Coding-plan provider identity must preserve vendor-specific API boundaries instead of collapsing them into a generic OpenAI-compatible or pay-as-you-go bucket. `MiniMax M Plan (minimax.io)` uses `https://api.minimax.io/anthropic/v1`, `MiniMax M Plan (minimaxi.com)` uses `https://api.minimaxi.com/anthropic/v1`, `Z.AI Coding Plan` uses `https://api.z.ai/api/coding/paas/v4`, and `Zhipu AI Coding Plan` uses `https://open.bigmodel.cn/api/coding/paas/v4`. `Alibaba Coding Plan` uses dedicated Coding Plan keys such as `sk-sp-...` and dedicated coding-plan base URLs distinct from the pay-as-you-go DashScope base URLs.
 
 DL-259, Jared 2026-10-31, D4/D6: cursor_sdk is the separate Cursor SDK direct-provider entry, with API key as its default auth surface. A user key bills that user’s plan and a service-account key its owning team; these remain distinct account/billing identities. cursor_cli keeps browser login as its default and an advanced optional CLI-key path; it does not rename or absorb the SDK entry. alibaba_token_plan is a separate direct-provider entry for Alibaba Token Plan, a monthly-credit subscription with its own key and Singapore route identity, distinct from Alibaba Coding Plan and DashScope pay-as-you-go. MiniMax M Plan is the current label, with MiniMax Coding Plan retained as a former-name/search alias; OpenCode Console replaces the Zen display name and is a pay-as-you-go gateway. A label change never changes a saved provider/account ID.
+
+`openai` and `codex` are two entries. `openai` calls the OpenAI API with an API key and is billed by use. `codex` runs Codex, and its accounts sign in with a ChatGPT plan or with an API key (section 4.2). Every list that offers services shows both, each under its own name: `OpenAI API key` and `ChatGPT / Codex`. Neither name stands for the other entry, and no account moves between them: a Codex account with an API key stays an account of `codex`.
 
 ContractRef: ContractName:Plans/CLI_Bridged_Providers.md, ContractName:Plans/Models_System.md, ContractName:Plans/usage-feature.md
 
@@ -1538,7 +1541,12 @@ canonical_text: 'Each provider entry represents one concrete runtime surface, no
   a former-name/search alias; OpenCode Console replaces the Zen display name and is a pay-as-you-go gateway. A label
   change never changes a saved provider/account ID. DL-259 P17: provider-entry identifiers are typed non-secret IDs;
   a Token Plan name or ID is not a credential field. Secret filtering acts on the declared credential fields and channels,
-  without rejecting a registered ID because its spelling contains token.'
+  without rejecting a registered ID because its spelling contains token.
+
+  openai and codex are two entries. openai (OpenAI API key) calls the OpenAI API with an API key and is billed by use;
+  codex (ChatGPT / Codex) runs Codex, and its accounts sign in with a ChatGPT plan or with an API key. Every list that
+  offers services shows both, each under its own name. Neither name stands for the other entry, and no account moves
+  between them: a Codex account with an API key stays an account of codex.'
 gui_related: true
 gui_classification_reason: Provider entries, current display names, setup choices and billing identity appear in Settings
   and onboarding.
@@ -1551,6 +1559,10 @@ acceptance_criteria:
 - Concrete provider_entry_id is not replaced by provider_family_id.
 - Provider entries declare supported auth_surface values.
 - transport_kind remains direct_api, cli_runtime, or server_bridge.
+- 'Open the two settings lists of services, ai.models.default-provider and ai.models.provider-priority. Both offer openai
+  as OpenAI API key and codex as ChatGPT / Codex, and a user with only a ChatGPT plan can put codex first in each. Wrong:
+  one list names openai ChatGPT / Codex and leaves codex out, so that user picks the entry that is billed by use. Valid
+  neighbor: a Codex account with an API key is still listed under codex.'
 - Coding-plan provider identities preserve vendor-specific API boundaries.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - 'DL-259, Jared 2026-10-31, D4/D6: cursor_sdk is the separate Cursor SDK direct-provider entry, with API key as its
@@ -1585,6 +1597,10 @@ preserved_exact_tokens:
 - gemini_cli
 - cursor_cli
 - claude_code_cli
+- codex
+- openai
+- OpenAI API key
+- ChatGPT / Codex
 - github_copilot
 - opencode
 - MiniMax Coding Plan
@@ -1595,6 +1611,7 @@ preserved_exact_tokens:
 negative_constraints:
 - provider_family_id is additive grouping metadata only and MUST NOT replace the concrete provider entry id.
 - Coding-plan provider identity must not collapse into a generic OpenAI-compatible or pay-as-you-go bucket.
+- The openai entry is never shown as ChatGPT / Codex, and codex never stands in for openai.
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:

@@ -1165,7 +1165,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Plan_To_Node_Compilation.md
 canonical_text: 'Define executable stage cards for preflight and currentness, scope selection, PlanUnit normalization, test and repository discovery, typed dependency analysis, implementation-surface mapping, work and risk classification, NodeSeed candidate drafting, split or merge sizing, independent candidate review, WorkGraph construction, WorkNodeRequest construction, check writing, check acceptance, final compile audit and repair, Executor handoff certification, activation transaction, and Orchestrator projection. Each stage card defines exact inputs, outputs, algorithms, bounded units, read/write authority, required parallelism, validators, retry and repair routes, currentness behavior, terminal states, and evidence/receipt requirements. For broad stages the controller computes a bounded worklist and mandatory minimum parallel assignments, launches read-only subagents, records assignment and completion receipts, and rejects certification when required parallel work is absent. A required broad stage may reduce scope or
-  block with a typed runtime-capability error, but it may not silently substitute one broad agent for mandatory parallel analysis or review. Plan Compile distinguishes owner_reference, consumer_reference, contract_dependency, validation_dependency, build_dependency, runtime_prerequisite, required-before-start, required-before-completion, and write-conflict serialization; only executable ordering edges participate in WorkGraph acyclicity. These names give the reason of an edge. ordering.dependency_type in the handoff schema gives its effect: hard and blocks_start let a request start only after the other one is complete, ordering_only and blocks_completion let it complete only after the other one is complete, and soft and parallel_ok set no order. The type holds for every request in depends_on. required_before_start and required_before_completion name requests with the first and the second effect, whatever the type. build_dependency, runtime_prerequisite, required-before-start and write-conflict serialization become hard. validation_dependency and required-before-completion become blocks_completion. contract_dependency becomes parallel_ok when both requests carry the agreement (PNC-042), and hard otherwise. owner_reference and consumer_reference become soft. Plan Compile may draft NodeSeed candidates as generated intermediate proposals with source PlanUnit coverage, objectives, surfaces, dependencies, capabilities, risks, tests, and sizing, but they are not runtime WorkNodes. A certified WorkNodeRequest has non-empty objective, source PlanUnits and acceptance units, bounded read/write/implementation surfaces, typed dependencies, authority, model/capability routing, test binding, repository currentness, evidence requirements, idempotency, cancellation, and no unsupported or placeholder
+  block with a typed runtime-capability error, but it may not silently substitute one broad agent for mandatory parallel analysis or review. Plan Compile distinguishes owner_reference, consumer_reference, contract_dependency, validation_dependency, build_dependency, runtime_prerequisite, required-before-start, required-before-completion, and write-conflict serialization; only executable ordering edges participate in WorkGraph acyclicity. These names give the reason of an edge. ordering.dependency_type in the handoff schema gives its effect: hard and blocks_start let a request start only after the other one is complete, ordering_only and blocks_completion let it complete only after the other one is complete, and soft and parallel_ok set no order. The type holds for every request in depends_on. required_before_start and required_before_completion name requests with the first and the second effect, whatever the type. build_dependency, runtime_prerequisite, required-before-start and write-conflict serialization become hard. validation_dependency and required-before-completion become blocks_completion. contract_dependency becomes parallel_ok when both requests carry the agreement (PNC-042), and hard otherwise. owner_reference and consumer_reference become soft. An edge that makes a request wait to start needs a cause of Plans/Planning_Wizard.md#PWIZ-156, and ordering.ordering_reason names it: the function and its file, which is an entry of its must-call list, the promise, which is an agreement both requests carry, the standing rule, or for write-conflict serialization the one file that cannot be divided. A shared file that the plan could have divided goes back to planning. Independent candidate review drops an edge whose reason names none of these or names a function the request does not call. A second file that the acceptor allows during the build (PNC-044) is put in order in the same way and never goes back to planning for that. Plan Compile may draft NodeSeed candidates as generated intermediate proposals with source PlanUnit coverage, objectives, surfaces, dependencies, capabilities, risks, tests, and sizing, but they are not runtime WorkNodes. A certified WorkNodeRequest has non-empty objective, source PlanUnits and acceptance units, bounded read/write/implementation surfaces, typed dependencies, authority, model/capability routing, test binding, repository currentness, evidence requirements, idempotency, cancellation, and no unsupported or placeholder
   content.'
 gui_related: false
 gui_classification_reason: Backend, planning, contract, governance, or workflow behavior rather than visual presentation.
@@ -1179,6 +1179,7 @@ acceptance_criteria:
 - "Before a mandatory parallel stage dispatches, its bounded worklist has at least the configured minimum of distinct non-parent read-only assignments, never fewer than two, each backed by its matching original assignment receipt. A wave has no completion receipt before it finishes, and its recorded completion receipt is the one actually issued for it."
 - "Absent required parallel analysis or review—including after genuine assignments dispatch but before every required successful completion receipt arrives—the stage rejects certification and cannot certify on a single broad agent's self-report. It may reduce scope or block with a typed runtime-capability error."
 - "Two requests change one file. With depends_on and parallel_ok alone they have no order and are refused, and they pass once the later one names the earlier one in required_before_start, whatever its dependency_type."
+- "A request that calls nothing of an earlier one and changes no promise of it, but waits for it because both would change one style sheet, goes back to planning, and the two become strands with a file each. A request that waits for the maker of a function it calls passes, and its ordering_reason names the function and its file. Wrong: both pass with the reason that one comes after the other."
 - "For a declared write conflict, Plan Compile distinguishes its serialization from an owner or consumer reference. A cycle made solely of references carrying no execution order does not by itself fail WorkGraph acyclicity."
 - "A certified WorkNodeRequest carries a non-empty objective, source PlanUnits and acceptance units, typed dependencies, authority, test binding, idempotency and cancellation, with no unsupported or placeholder content. A draft NodeSeed candidate is neither dispatched nor executed as a runtime WorkNode."
 validation_surfaces:
@@ -1238,6 +1239,7 @@ preserved_exact_tokens:
 - build_dependency
 - runtime_prerequisite
 - write_conflict_serialization
+- ordering_reason
 - intermediate
 - objective
 - acceptance units
@@ -2704,7 +2706,8 @@ canonical_text: >-
   6. Every file, also each one in implementation_surfaces, is an exact path, never a folder or a pattern. A surface
      there that is no file says its kind, as in "table: trips". A file lies in its unit's own place (PWIZ-118) or holds
      the builder's own tests. A file the plan names in that place is in the project already or in the list of a request.
-     Requests that may run at the same time change no file in common. PNC-016 says what sets an order.
+     Requests that may run at the same time change no file in common. PNC-016 says what sets an order, and
+     Plans/Planning_Wizard.md#PWIZ-156 what may be the cause of one.
   7. Every must-call name exists in its file, or an earlier request or this one makes it, may change that file and has
      the name in its own packet. Where the plan names the PlanUnit that makes it, the entry names the request that
      builds that unit.
@@ -2729,16 +2732,18 @@ canonical_text: >-
   with its reason in its answer. Both packets carry the unit whole, and each names the items the other one builds.
 
   A card nobody was asked about (PNC-041) goes along in context_records, as context only. No field of the request rests
-  on it: it is no decision, and no check and no done condition may look for a name that only the card has, not even
-  when an answer of the writer repeats it.
+  on it: it is no decision, and no check and no done condition may look for a name that only the card has, not even when
+  an answer of the writer repeats it. A card recorded as already settled does not go along; the words that settle it do,
+  among the decisions.
 
-  Not held by a program: that a stated meaning is right, that the item a sentence names really shows it, that a
-  sentence called context is no duty, that no used term lacks a definition, that two different fields agree, that no
-  decision demands something that no acceptance item shows, that one builder could not hold a feature that has a second
-  WorkNode, and that of two requests that may run at the same time neither changes what the other one does. The session
-  that accepts the checks reads for all eight (PNC-043). Held by nothing before the builds are joined: a name two
-  builders share and nobody listed. Nor does the program see whether user_sources has the messages in the right order;
-  plan review shows the user both sentences (PWIZ-113).
+  Not held by a program: that a stated meaning is right, that the item a sentence names really shows it, that a sentence
+  called context is no duty, that no used term lacks a definition, that two different fields agree, that no decision
+  demands something that no acceptance item shows, that one builder could not hold a feature that has a second WorkNode,
+  and that of two requests that may run at the same time neither changes what the other one does. The session that
+  accepts the checks reads for all eight (PNC-043). Nor does a program see that a wait has a cause; independent
+  candidate review reads for that (PNC-016). Held by nothing before the builds are joined: a name two builders share and
+  nobody listed. Nor does the program see whether user_sources has the messages in the right order; plan review shows
+  the user both sentences (PWIZ-113).
 
   The stored row of a request (worknode_request in Plans/storage_value_registry.json) has a closed list of fields and
   holds none of those under carried. Its next version names the request artifact and its SHA-256, and its migration
@@ -2754,7 +2759,7 @@ acceptance_criteria:
   - "The plan's list of words says under Value that a tool for which nobody has entered a value has none, which is not the same as a value of nothing. A request that carries a text with the word value is refused without this entry of the list, and also with its first sentence alone. A word the plan defines in two places needs both, and a text the plan does not mark as its definition is refused. A word in the reason why a sentence is only context or binds nothing needs its definition too."
   - "A packet with a PlanUnit another request builds is refused by that passage, also when it stands in one passage with a unit of its own, has its later amendment beside it, or defines a word nothing else in the packet uses. Without it the packet passes. Where a text of the packet uses a word that unit defines and the unit was amended later, the whole unit and its amendment stand in the packet, and it passes."
   - "A PlanUnit in two requests is refused until both give the same reason, carry it whole and name the acceptance items the other one builds."
-  - "A card nobody was asked about stands as context in every request that builds a unit it cites, and in no other. A request that carries it as a decision is refused. So is one with a name marked as the plan's that stands only in such a card or in words that were taken back; it passes when a text that still holds has the name."
+  - "A card nobody was asked about, unless it is recorded as already settled, stands as context in every request that builds a unit it cites, and in no other. A request that carries it as a decision is refused. So is one with a name marked as the plan's that stands only in such a card or in words that were taken back; it passes when a text that still holds has the name."
   - "A check that looks for a label only such a card has is refused, also when a must-call entry, a done condition or an agreement of the writer has the label too. So is a done condition whose expected result has the label in quotation or code marks. Both pass when the user's words, the plan or an acceptance item has it."
   - "Every field is filled by the program with the place it came from, or is an answer of the writer to a hole the program listed, marked and with its reason; an answer to no listed hole is refused."
   - "A decision that names no unit and no requirement, such as no packages from outside, stands in every packet. One that names only other units stands in none."
@@ -2826,20 +2831,21 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | `carried.passages` | Every PlanUnit it draws on, whole, the whole paragraphs of the user's words behind its requirements, the question to each answer among them and every later amendment to a text the packet prints, each with place and SHA-256; for each sentence, its account, for one that was taken back the place of what replaced it | Program, from the pack (PWIZ-113); the writer for a sentence of a PlanUnit that no acceptance item shows | `request_carry_check`; a duty called context: the acceptor | New plan version; the writer's accounts: the acceptor |
 | `carried.terms` | For each defined term that stands in the packet: the source's own full definition | Program, from the sentences the plan marks as definitions (PWIZ-113) | `request_carry_check`; a used term nobody defined: the acceptor | New plan version |
 | `source_acceptance_unit_ids`, `acceptance_criteria` | The acceptance items it holds, all four parts unchanged | Program, from the PlanUnit's `acceptance_item_refs` (PDS-003) | `request_carry_check` | New plan version |
-| `carried.decisions` | Decisions, recorded assumptions (PWIZ-012) and contracts (PWIZ-110) that name its units or requirements, or name none and bind the whole product, and each PlanUnit without an acceptance item that names one of its requirements (PDS-003), whole and in their own words | Program, from the pack | `request_carry_check` | New plan version |
+| `carried.decisions` | Decisions, recorded assumptions (PWIZ-012) and contracts (PWIZ-110) that name its units or requirements, or name none and bind the whole product, the words that settle a card about one of its units (PNC-041), and each PlanUnit without an acceptance item that names one of its requirements (PDS-003), whole and in their own words | Program, from the pack | `request_carry_check` | New plan version |
 | `carried.input_meanings` | For each input at each way in (form, import, call, file): what an empty, a missing and a repeated value mean | Program, from the operation's contract (PWIZ-110); the writer where the contract is silent | A missing row: `request_carry_check`. A wrong one: the acceptor | The contract's rows: new plan version. The writer's: the acceptor |
 | `carried.must_call` | The code it must call, there already, made by an earlier request or made here: name, file, what it handles and what it leaves to the caller | Program: name and file, from the PlanUnit's `must_call` (PDS-003, PWIZ-130). Writer: what it handles, read from that file where it is there already | `request_carry_check` finds the name in the file, or in the packet of the request that makes it; after the build the must-call check of PG-062 | As PWIZ-130 says |
 | `carried.agreements` | What it shares with another request, or only with its own check: the exact name, data shape or order of events, the one request that owns it and those that use it, none when only the check does. Over a file that a later request changes too, `keeps_acceptance_item_ref` names the item that has to keep holding | Program, word for word from interface bindings (PWIZ-110) and later units' must-call lists; the writer for what the plan leaves open, such as field names and element ids | Two sides that differ, a file changed later without that item, and words marked as the plan's that stand in no text that still holds: `request_carry_check`. A shared name nobody listed: only the joined build | The plan's: new plan version. The writer's: the acceptor, in every request that names it at once |
 | `write_set_candidates` | The files it may create or change, each by its exact path; no directory and no pattern | Program, from implementation_surface_mapping and the place in `feature_folder`; the writer for new files in a folder | A pattern: schema. A folder, a file outside the place, and one that two requests change side by side: `request_carry_check`. After the build H-010 | The acceptor (PNC-044); outside that place also a new plan version |
 | `implementation_surfaces` | What its work touches: each file it changes or proves, by its exact path, and any other surface it shares with another request, by its kind and its name, such as `table: trips` | Program, from implementation_surface_mapping | A folder or a pattern: schema and `request_carry_check`. A file outside the place: `request_carry_check`. A shared page or table nobody listed, or one of another part: only the joined build | As `write_set_candidates` |
 | `carried.new_files` | For each folder of its place: the exact path of each file it makes there that neither that place nor a must-call list names, besides its own tests; each also stands in `write_set_candidates`. None where it makes none. | Writer | `request_carry_check` | The acceptor |
+| `ordering` | The requests it waits for and with what effect (PNC-016), and in `ordering_reason` the function, the promise, the standing rule or the one old file that is the cause (PWIZ-156) | Program, from the plan and the WorkGraph | Two requests that change one file without an order: `request_carry_check`. A wait without a cause: independent candidate review | Follows the WorkGraph |
 | `read_set` | The files to read first: those of its must-call list that it does not make itself, and the ones it changes that exist already | Program | `request_carry_check` | Free: a builder may read more, and the run records it (PNC-044) |
 | `carried.own_tests` | The files for the builder's own tests, which also stand in `write_set_candidates`. A test never goes into a product file. | Program, from the project's test layout (test_repository_discovery); the writer when the project has none | `request_carry_check`, also for a file the plan names as the place of another unit or in a must-call list, and in a project without tests for every file that is there already. A test inside another product file: only a reviewer | The acceptor |
 | `carried.check_looks_for` | For the check of each item, every address, label, message, id, command and value it looks for | The check's writer (PNC-043) | An item without an entry once the checks are written, an entry for an item it does not hold, and a name that the packet does not contain or that only an unasked card has: `request_carry_check`. Something the check looks for and does not list: the acceptor | The acceptor, together with the check |
 | `carried.done_when` | Done conditions, each a command and its expected result: for what it makes for another request and none of its checks looks for, and for a sentence of a PlanUnit that no acceptance item shows | Writer | `request_carry_check` | The acceptor |
 | `carried.not_built_here` | The acceptance items of its PlanUnits and the journeys across them that another request holds, with that request's id, and each thing the plan excludes, with its reason, unless it names only other units or requirements | Program, from the WorkGraph | `request_carry_check` | Follows the WorkGraph |
 | `carried.unit_splits` | For each of its PlanUnits that another request builds too: the requests and why one builder cannot hold it | Program: the unit and the requests, from the WorkGraph. Writer: the reason | `request_carry_check`; a weak reason: the acceptor | The acceptor, in every request of the split at once |
-| `carried.context_records` | Each card nobody was asked about that cites one of its PlanUnits (PNC-041): decision id, card version, the cited units and the place of its question, options and suggested answer | Program, from the pack | `request_carry_check` | New plan version |
+| `carried.context_records` | Each card nobody was asked about that cites one of its PlanUnits, without the already settled ones (PNC-041): decision id, card version, the cited units and the place of its question, options and suggested answer | Program, from the pack | `request_carry_check` | New plan version |
 | `feature_folder`, `unit_stage_card` | The build rules of its unit: its place (PWIZ-118), which is its feature folder with the walls, or where no layout applies its files and its folders in `paths`, a folder with a slash at its end; driver and map entry (PWIZ-117), silencing switches (PWIZ-119), heavier tests (PWIZ-120), comment rule and documents (PWIZ-121) | Program, from the plan | A missing field: schema. An entry of the plan that is left out or changed, and a place, wall, document or heavier test the plan does not have: `request_carry_check`. A rule the plan forgot: the Auditor | New plan version; a switch added during the build: PWIZ-119 |
 | `document_rule_ref`, `recording_recipe_ref`, `rule_fixture_refs` and `reused_oracle_refs` in `unit_stage_card` | The document rule (PWIZ-121), the recording recipe of a unit with screen work (PWIZ-124), and the rule fixtures and the project's own tests that its `test_binding` lists (PNC-038) | Program, from the plan and from the test binding | A rule or a recipe that differs from the plan, and a fixture or test that the test binding does not list: `request_carry_check`. Whether the test binding lists the right ones: PNC-038 | New plan version; what the compile binds: PNC-038 |
 | `plan_versions` of the approved_plan_index, `plan_snapshot_ref` in `unit_stage_card` | The approved versions of the plan pack, the oldest first and the present one last (PNC-015), and the one of them the request was drafted from | Program, from the pack and the approval_cas_receipt of each version | A version the pack does not list: `request_carry_check`. A request that no longer says what the present version says: `request_carry_check`, by the text, item, decision or rule that differs | New plan version |
@@ -2973,9 +2979,9 @@ canonical_text: >-
   reason. Then come the writer's answers, marked as such and as giving way to the source, the build rules of the unit
   and the checks of PG-062 its change has to pass. A sentence whose account says taken back is printed apart, with the
   words that replaced it. The cards nobody was asked about (PNC-041) stand last and apart from all that is to be built,
-  under the words "Context only. Nobody was asked, and nothing here is to be built." Nobody writes or edits a packet by
-  hand, and the same request always gives the same packet. InstructionLoad (PP-082) records the packet's SHA-256 and its
-  size for the attempt.
+  under the words "Context only. Nobody was asked, and nothing here is to be built." No already settled card is among
+  them: its answer stands with the decisions (PNC-041). Nobody writes or edits a packet by hand, and the same request
+  always gives the same packet. InstructionLoad (PP-082) records the packet's SHA-256 and its size for the attempt.
 
   A builder gets the packet and the project at its base commit. It reads the files of read_set first and may open any
   other file of the project; the run records what it opened. It does not get the plan, the request itself, the packets of
@@ -3016,7 +3022,7 @@ depends_on: [PNC-015, PNC-016, PNC-042, PNC-043, PP-082, PWIZ-118, PWIZ-130, ATS
 unblocks: []
 acceptance_criteria:
   - "The same request gives the same packet byte for byte, every carried text stands in it unshortened, and InstructionLoad names its SHA-256 for the attempt."
-  - "A card nobody was asked about stands after everything that is to be built, under the words that say so, and no other part of the packet names it."
+  - "A card nobody was asked about stands after everything that is to be built, under the words that say so, and no other part of the packet names it. A card recorded as already settled is in no part of the packet, and the words that settle it stand among the decisions."
   - "A wish for next year that stands in one paragraph with a wish to build is printed with the words that it binds nothing and with the reason the plan recorded. The wish to build beside it has no such mark."
   - "A sentence the user took back stands apart with the words that replaced it, and those words stand among what is to be built. A sentence that a later one only adds to stays where it is."
   - "A builder's workspace holds none of the check files for its own open items, its packet names no command, first failure or broken copy of such a check, and a failed run still tells it the item, the action, the expected and the seen result."
@@ -3096,14 +3102,24 @@ canonical_text: >-
   approved plan carries reaches the compile as a PNC-038 recorded-gap record that keeps its PWIZ-012 gap class and is
   resolved under that class. The request lists its context records in carried.context_records (PNC-042): for each its
   decision id, its card version, the units it cites and the place of its words.
+
+  A card recorded as already settled is the one not-asked card that no WorkNodeRequest carries. The deck's preparation
+  records it with its reason and its exact binding source (Plans/Scout_Competitive_Analysis.md#SCA-015): nobody was
+  asked, because the answer was there. A builder who read such a card as an open question could build against that
+  answer. The card stays in the ApprovedPlanPack with its reason and its source, but the approved_plan_index does not
+  list it under context_records and has its words in none of its sources. The words that settle it, be they an answer
+  of the owner, a decision or a rule, stand there under decisions, whole and in force, and name every PlanUnit the card
+  cites. So each request that builds one of those units carries them in carried.decisions (PNC-042). Words that bind
+  the whole product name nothing and stand in every packet as before.
 gui_related: false
 gui_classification_reason: Defines how compile artifacts read decision records; no visual presentation.
 split_recommended: false
-depends_on: [PWIZ-133, PWIZ-010, PWIZ-012, PWIZ-027, PNC-013, PNC-015, PNC-038, SP-258, DP-032]
+depends_on: [PWIZ-133, PWIZ-010, PWIZ-012, PWIZ-027, PNC-013, PNC-015, PNC-038, SP-258, DP-032, SCA-015]
 unblocks: []
 acceptance_criteria:
   - "PlanCompile compiles the approved plan text and never applies a typed decision card record itself; a record with disposition approved, denied or denied_with_changes reached that text through PWIZ-027 before approval, and a pending record is never applied as a change."
-  - "A card that was not asked reaches each WorkNodeRequest whose source_plan_unit_ids include a unit it cites as a context record with its question, options and suggested answer, and never as a change, an acceptance criterion, a test, a recorded gap or a blocker; it is never re-asked or dispatched, supplies no default and creates no answer."
+  - "A card that was not asked, unless it is recorded as already settled, reaches each WorkNodeRequest whose source_plan_unit_ids include a unit it cites as a context record with its question, options and suggested answer, and never as a change, an acceptance criterion, a test, a recorded gap or a blocker; it is never re-asked or dispatched, supplies no default and creates no answer."
+  - "The owner has answered that orders close on Thursday. A later card asks when orders close, suggests Friday and is recorded as already settled by that answer. The packet of each unit the card cites has the answer among its decisions, and no packet has the card. Wrong: a packet prints the card under the words that nobody was asked, or a packet of a cited unit lacks the answer. A card that was not asked because the soft allowance was used up still stands in the packet as context."
   - "Neither PWIZ-012's zero-incomplete gate nor compile certification counts a context record as unresolved."
   - "A gap in the plan keeps its PWIZ-012 gap class whether or not a card points at it: genuinely missing owner intent never reaches PlanCompile unresolved, and any other gap reaches it as a PNC-038 recorded-gap record resolved under its class."
 validation_surfaces:
@@ -3117,15 +3133,18 @@ source_lineage:
   - Plans/Decision_Log.md#DL-2624
   - "worknode-lead, pm-mail 1219210700-d00d: not_asked cards travel in the ApprovedPlanPack and are context on each WorkNode their plan_unit_ids touch, never applied, re-asked or dispatched; Plan_To_Node_Compilation had no rule for these rows"
   - "codex-worknode-synthesis, D796, pm-mail 1219210810-1de9"
+  - "Program decision D2668, 2026-12-23: a card that repeats an answered question reached the builder under the words that nobody was asked (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/next-plan-change.md, point 2)"
 preserved_exact_tokens:
   - "context record"
   - "never applies a card itself"
+  - "already settled"
 negative_constraints:
   - Do not apply a typed decision card record as a change; only the approved plan text compiles.
   - Do not carry a not-asked card as a change, an acceptance criterion, a test, a recorded gap or a blocker, and do not count it as unresolved.
   - Do not turn a gap into a context record or a context record into a gap.
+  - Do not show a builder an already settled card as a question nobody was asked, and do not leave out the words that settle it.
   - Do not create WorkNodes, NodeSeeds or build tasks from this unit.
 owner_hints: [Plans/Plan_To_Node_Compilation.md, Plans/Planning_Wizard.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2624, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Planning_Wizard.md#PWIZ-010, ContractName:Plans/Planning_Wizard.md#PWIZ-012, ContractName:Plans/Planning_Wizard.md#PWIZ-027, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/Decision_Policy.md#DP-032, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038
+ContractRef: ContractName:Plans/Scout_Competitive_Analysis.md#SCA-015, ContractName:Plans/Scout_Competitive_Analysis.md#SCA-020, ContractName:Plans/Decision_Log.md#DL-2624, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Planning_Wizard.md#PWIZ-010, ContractName:Plans/Planning_Wizard.md#PWIZ-012, ContractName:Plans/Planning_Wizard.md#PWIZ-027, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/Decision_Policy.md#DP-032, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038

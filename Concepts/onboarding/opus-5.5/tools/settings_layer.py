@@ -79,6 +79,7 @@ def o55_data() -> dict:
             rows[rid], owner[rid] = meta, p.name
     data['rows'] = {'rows': rows}
     data['canonModels'] = canon_model_rows()
+    data['optionWords'] = {row['id']: row['option_labels'] for row in _inventory_doc().get('settings', []) if row.get('option_labels')}
     return data
 
 
