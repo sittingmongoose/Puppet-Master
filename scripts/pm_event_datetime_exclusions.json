@@ -142,7 +142,7 @@
   {
     "path": "Plans/jujutsu_integration_contract_fixtures.json",
     "origin": "json",
-    "sha256": "a3c1767a5c5adf573fe75f005742bda117a51c425f0b4bb5df5e324ee894064f",
+    "sha256": "eec084c02531b856f33338f7af56ee9a784f3dab460cc13a2c9f05a955aa2dce",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/jujutsu_integration_contract_fixtures.json#json"
   },
@@ -254,7 +254,7 @@
   {
     "path": "Plans/source_control_contract_fixtures.json",
     "origin": "json",
-    "sha256": "f3c0d92b27c1b0fc4cda96dbc3ac8d61b526acd76f9cd146b1023b329bd42245",
+    "sha256": "1646994e1bb43cfcea2e9f32b077b6230becbd9aacb24c1d521032c9ff0d733d",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/source_control_contract_fixtures.json#json"
   },
