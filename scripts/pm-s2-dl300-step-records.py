@@ -23,8 +23,9 @@ import pm_ea_admission_mode as admission
 
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR = ROOT / 'Plans/.audits/event-authority-2026-08-12/independent-validator/pm_event_authority_independent_validator.py'
-STEP_COMMIT = admission.DL300_COMMIT
-STEP = list(admission.DL300_STEP)
+LANDING = json.loads((ROOT / 'reports/event-authority-20261116/admission-merge-2/registry-landings/DL-300.json').read_text())
+STEP_COMMIT = LANDING['commit']
+STEP = sorted(LANDING['appended'])
 DEPTH = 'reports/event-authority-20261114/s2-depth-dl300.json'
 RECORDED_BY = 'claude-opus-5.5:ea-pnc-s2-20261114'
 

@@ -379,6 +379,10 @@ fx('RS03_approval_join', 'paired-request-other-approval', lambda w: (_request_pa
 fx('RS04_record_join', 'record-other-request', fact('record', 'request_id', 'req-9'), [RS])
 fx('RS05_request_digest', 'digest-not-request', setf('request_sha256', m.H('other-request')), [RS])
 fx('RS05_request_digest', 'digest-of-changed-request', lambda w: (_request_payload_change('tool_id', 'tool.other')(w)), [RS])
+for _field in ('tool_pattern', 'requesting_context'):
+    if _field in m.PAYLOAD_FIELDS[RS]:
+        for _decision in ('approved', 'declined'):
+            fx('RS05_request_digest', f'{_decision}-{_field}-not-request', setf(_field, 'other'), [RS], variant=_decision)
 fx('RS06_decision_terminal', 'record-still-pending', fact('record', 'decision', 'pending'), [RS])
 fx('RS06_decision_terminal', 'record-other-decision', fact('record', 'decision', 'declined'), [RS], variant='approved')
 fx('RS07_resolution_ref', 'record-resolution-other', fact('record', 'resolution_ref', 'resolution:req-9'), [RS])

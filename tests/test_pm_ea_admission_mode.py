@@ -845,18 +845,72 @@ def run_predecessor_scenarios(module, repo: Path = REPO) -> list[dict]:
 
 
 class EditionHistory(unittest.TestCase):
-    def test_dl300_checks_the_whole_historical_scope_transition(self):
-        from pm_ea_postfix_corrections import git_output
+    def landing_case(self, change=lambda landing: None, pinned=True, before=None, after=None, event="approval.chat_tool_requested"):
+        from pm_ea_postfix_corrections import git_bytes
 
-        commit = admission_mode.DL300_COMMIT
-        record = _read(REPO, RECORDS + "/settings.layer.changed.json")
-        before, after = [git_output(["-C", REPO, "show", rev + ":" + REGISTRY]) for rev in (commit + "^", commit)]
-        self.assertTrue(admission_mode.dl300_scope_step(record, REPO, before, after))
-        edited = json.loads(after)
-        edited["families"][0]["family_revision"] = "99.0.0"
-        self.assertFalse(admission_mode.dl300_scope_step(record, REPO, before, admission_mode.rendered(edited)))
-        self.assertFalse(admission_mode.dl300_scope_step(dict(record, decision_ref="Plans/Decision_Log.md#DL-412"),
-                                                       REPO, before, after))
+        record = _read(REPO, RECORDS + "/" + event + ".json")
+        path = record[admission_mode.LANDING_FIELD]["path"]
+        landing = _read(REPO, path)
+        raws = [git_bytes(REPO, landing[side], REGISTRY) for side in ("parent", "commit")]
+        change(landing)
+        raw = json.dumps(landing).encode()
+        original = dict(record, decision_ref=record["admission_landing"]["record"])
+        original[admission_mode.LANDING_FIELD] = {"path": path, "sha256": hashlib.sha256(raw).hexdigest()}
+        if not pinned:
+            original[admission_mode.LANDING_FIELD]["sha256"] = "0" * 64
+        read_bytes = Path.read_bytes
+        with mock.patch.object(Path, "read_bytes", lambda candidate: raw if candidate == REPO / path else read_bytes(candidate)):
+            return admission_mode.recorded_landing_problem(original, REPO, before or raws[0], after or raws[1])
+
+    def test_a_landing_is_accepted_exactly_as_its_record_names_it(self):
+        self.assertIsNone(self.landing_case())
+        self.assertIsNone(self.landing_case(event="approval.chat_tool_resolved"))
+
+        def one_name_less(landing):
+            landing["changed_rows"].pop()
+
+        def one_name_more(landing):
+            landing["changed_rows"].append({"event_type": "goal.paused", "before_sha256": "1" * 64, "after_sha256": "1" * 64})
+
+        def one_hash_off(landing):
+            landing["changed_rows"][0]["after_sha256"] = "0" * 64
+
+        def appended_differs(landing):
+            landing["appended"].pop()
+
+        def other_decision(landing):
+            landing["decision"]["section_sha256"] = "0" * 64
+
+        changed_rows, appended = "the landing changed other rows than its record names", "the landing appended other rows than its record names"
+        for change, reason in ((one_name_less, changed_rows), (one_name_more, changed_rows), (one_hash_off, changed_rows),
+                               (appended_differs, appended), (other_decision, "the decision of the landing differs from its pin")):
+            with self.subTest(change.__name__):
+                code, detail = self.landing_case(change)
+                self.assertEqual((code, detail["reason"]), ("registry_before_mismatch", reason))
+
+    def test_a_landing_record_counts_only_with_its_pin_and_its_own_bytes(self):
+        code, detail = self.landing_case(pinned=False)
+        self.assertEqual((code, detail["reason"]), ("registry_before_mismatch", "the landing record differs from its pin"))
+        code, detail = self.landing_case(after=b"{}")
+        self.assertEqual((code, detail["reason"]), ("registry_before_mismatch", "the landing holds other registry bytes"))
+
+    def test_a_landing_without_git_is_never_accepted(self):
+        import pm_ea_postfix_corrections as corrections
+
+        for condition, code in (("refused", "git_refused"), ("missing_revision", "registry_before_mismatch")):
+            with self.subTest(condition), mock.patch.object(corrections, "git_output", side_effect=corrections.GitUnavailable(condition, "no history")):
+                corrections.git_bytes.cache_clear()
+                record = _read(REPO, RECORDS + "/approval.chat_tool_requested.json")
+                original = dict(record, decision_ref=record["admission_landing"]["record"])
+                found, detail = admission_mode.recorded_landing_problem(original, REPO, b"", b"")
+                self.assertEqual((found, detail["git"]), (code, condition))
+        corrections.git_bytes.cache_clear()
+
+    def test_the_landing_record_admits_only_the_families_that_pin_it(self):
+        for event in ("approval.chat_tool_requested", "approval.chat_tool_resolved"):
+            self.assertEqual(admission_mode.verdict(event)["mode"], "admitted", event)
+        self.assertNotIn(admission_mode.LANDING_FIELD, _read(REPO, RECORDS + "/settings.layer.changed.json"))
+        self.assertEqual(admission_mode.verdict("settings.layer.changed")["code"], "registry_before_mismatch")
 
     def test_edition_admission_needs_the_exact_revision_manifest(self):
         family = "goal.continuation_evaluated"

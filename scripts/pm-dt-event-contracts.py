@@ -932,6 +932,12 @@ def resolved_request_mismatches(schema, payload, before, resolved_request):
             and web.get('batch_role') != 'parent' and payload['success'] is True):
         if ref != web['operation_input_ref'] or not delivered_a_requested_format(meta, request):
             yield 'formats_returned'
+    if 'tool_pattern' in fields and 'request_event_id' in before:
+        if ref != before['request_event_id']:
+            yield 'request_event_id'
+        for field in ('tool_pattern', 'requesting_context'):
+            if payload.get(field) != request.get(field):
+                yield 'requested_' + field
 
 
 def source_steps(c, prepared, completed, event, schemas, resolved_payload, payload_ref_verified, historical,
@@ -2796,12 +2802,21 @@ def audit_source_checks(contract, fixture, schemas, check):
             body[field] = payload[field]['const']
         completed['payload'] = body
         completed['prepared_sha256'] = source_digest(prepared)
-        check(source_valid(contract, prepared, completed, event, schemas) == 'accepted', name + ': audit source')
+        answers = 'request_event_id' in prepared['before']
+        original = dict(ref=prepared['before']['request_event_id'], body=dict(fields)) if answers else None
+        def result(request=original):
+            return source_valid(contract, prepared, completed, event, schemas, resolved_request=request)
+        check(result() == 'accepted', name + ': audit source')
         for field in fields:
             body[field] += '-different'
-            check(source_valid(contract, prepared, completed, event, schemas) == 'join_refused',
-                  name + ': audit source mismatch ' + field)
+            check(result() == 'join_refused', name + ': audit source mismatch ' + field)
             body[field] = fields[field]
+        if answers:
+            check(result(None) == 'join_refused', name + ': unresolved original request')
+            check(result(dict(original, ref=original['ref'] + '-other')) == 'join_refused', name + ': another original request')
+            for field in audit:
+                changed = dict(original, body=dict(fields, **{field: audit[field] + '-different'}))
+                check(result(changed) == 'join_refused', name + ': original request differs in ' + field)
 
 
 def family_checks(c, inputs, check):

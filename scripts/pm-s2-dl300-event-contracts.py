@@ -13,16 +13,37 @@ import argparse
 import json
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-import pm_s2_dl300_events as m  # noqa: E402
-from pm_s2_cases import all_cases, outcome  # noqa: E402
+import pm_s2_payload_edition as edition_binding  # noqa: E402
 
 
-def run_cases(cases):
+def selected_editions(m, registry):
+    refs = {row['family_id']: row['value_schema_ref'].split('#')[0] for row in registry['families'] if 'value_schema_ref' in row}
+    chosen = {f: refs[m.FAMILY_ROWS[f]['storage_family_id']] for f in m.FAMILIES}
+    return {f: path for f, path in chosen.items() if path != m.SCHEMA_PATHS[f]}
+
+
+def selected_edition_run(selected, skip_numbers):
+    with tempfile.TemporaryDirectory(prefix='pm-s2-edition-') as scratch:
+        output = Path(scratch) / 'result.json'
+        command = [sys.executable, '-B', str(Path(__file__).resolve()), '--json', str(output)]
+        for event_type, path in sorted(selected.items()):
+            command += ['--payload-edition', event_type + '=' + path]
+        child = subprocess.run(command + (['--skip-numbers'] if skip_numbers else []), capture_output=True, text=True)
+        got = json.loads(output.read_text()) if output.is_file() else {}
+    return dict(
+        editions=selected, exit_code=child.returncode,
+        status='pass' if child.returncode == 0 and got.get('status') == 'pass' else 'fail',
+        **{k: got.get(k) for k in ('cases', 'positives', 'negatives', 'per_family', 'failure_count', 'failures')},
+        stderr_tail=child.stderr[-2000:] if child.returncode else '')
+
+
+def run_cases(m, outcome, cases):
     failures, rows_hit, per_family = [], {}, {}
     for cid, f, boundary, value, expected in cases:
         try:
@@ -44,7 +65,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--json', type=Path)
     parser.add_argument('--skip-numbers', action='store_true')
+    parser.add_argument('--payload-edition', metavar='EVENT_TYPE=SCHEMA_PATH', action='append', default=[],
+                        help='check this publication edition in place of the 1.0.0 schema of its family; repeatable')
     args = parser.parse_args()
+    for item in args.payload_edition:
+        event_type, separator, schema_path = item.partition('=')
+        if not separator or not event_type or not schema_path:
+            parser.error('--payload-edition needs EVENT_TYPE=SCHEMA_PATH')
+        edition_binding.bind(event_type, schema_path)
+    import pm_s2_dl300_events as m
+    from pm_s2_cases import all_cases, outcome
     started = time.monotonic()
     refs = m.assert_schema_closure()
     m.assert_fields_unique()
@@ -53,7 +83,7 @@ def main():
                             capture_output=True, text=True)
     registry = json.loads((ROOT / 'Plans/storage_value_registry.json').read_text())
     cases = all_cases(registry)
-    failures, rows_hit, per_family = run_cases(cases)
+    failures, rows_hit, per_family = run_cases(m, outcome, cases)
     all_rows = [r[0] for phase, (_c, _t, rows) in m.ROWS.items() for r in rows]
     unwitnessed = [r for r in all_rows if r not in rows_hit and r not in m.ENTAILED]
     result = dict(
@@ -70,6 +100,11 @@ def main():
         import pm_s2_numbers as numbers
         result['numbers'] = numbers.run()
         if result['numbers']['status'] != 'pass':
+            result['status'] = 'fail'
+    selected = {} if args.payload_edition else selected_editions(m, registry)
+    if selected:
+        result['selected_editions'] = selected_edition_run(selected, args.skip_numbers)
+        if result['selected_editions']['status'] != 'pass':
             result['status'] = 'fail'
     result['seconds'] = round(time.monotonic() - started, 1)
     text = json.dumps(result, indent=1, sort_keys=True, default=str)

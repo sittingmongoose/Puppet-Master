@@ -43,5 +43,9 @@
  "edition_manifest": {
   "path": "reports/event-authority-20261116/admission-merge-2/DL-2627-revision-input.json",
   "sha256": "29ed364e6c6e9f375426966919fa4085eade110ab2432ac286334196a33ae6c6"
+ },
+ "registry_landing": {
+  "path": "reports/event-authority-20261116/admission-merge-2/registry-landings/DL-300.json",
+  "sha256": "c437399fd714da0053e88fda7a63084d074f03871b16aa3572da25c5612d798d"
  }
 }

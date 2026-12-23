@@ -18,6 +18,7 @@ DECISION_LOG = "Plans/Decision_Log.md"
 RECORD_DIR = "reports/event-authority-20260911/admission-records"
 FROZEN = "Plans/.audits/event-authority-2026-08-12/independent-validator/pm_event_authority_independent_validator.py"
 STEP_FIELD = "registry_step_event_types"
+LANDING_FIELD = "registry_landing"
 KNOWN37 = "Plans/.audits/event-authority-2026-08-12/known37_event_types.json"
 POST_AUGUST_RECEIPT = "reports/event-authority-20260911/step-10-post-august-admission-receipt.json"
 
@@ -112,18 +113,19 @@ def _record_dir_entries(root: Path) -> tuple:
     return tuple((path.name, _content_sha256(path) if path.is_file() else None) for path in paths)
 
 
-def _depth_assessment_inputs(root: Path) -> tuple:
-    depths = {}
+def _pinned_inputs(root: Path) -> tuple:
+    pinned = {}
     for path in sorted((root / RECORD_DIR).glob("*.json")):
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        depth = record.get("depth_assessment") if isinstance(record, dict) else None
-        relative = depth.get("path") if isinstance(depth, dict) else None
-        if isinstance(relative, str) and relative not in depths:
-            depths[relative] = _content_sha256(root / relative)
-    return tuple(sorted(depths.items()))
+        for field in ("depth_assessment", LANDING_FIELD):
+            pin = record.get(field) if isinstance(record, dict) else None
+            relative = pin.get("path") if isinstance(pin, dict) else None
+            if isinstance(relative, str) and relative not in pinned:
+                pinned[relative] = _content_sha256(root / relative)
+    return tuple(sorted(pinned.items()))
 
 
 def frozen_pass_key(root: Path, registry: dict) -> tuple:
@@ -131,9 +133,9 @@ def frozen_pass_key(root: Path, registry: dict) -> tuple:
     frozen = frozen_module(root)
     records = _record_dir_entries(root)
     decisions = _content_sha256(root / DECISION_LOG)
-    depths = _depth_assessment_inputs(root)
+    pinned = _pinned_inputs(root)
     inputs = tuple((rel, _content_sha256(root / rel)) for rel in frozen_pass_inputs(root, frozen))
-    return hashlib.sha256(rendered(registry)).hexdigest(), records, decisions, depths, inputs
+    return hashlib.sha256(rendered(registry)).hexdigest(), records, decisions, pinned, inputs
 
 
 def post_august_issues(root: Path, registry: dict) -> list:
@@ -254,37 +256,56 @@ def appended_rows(record: dict, root: Path) -> int | None:
     return len(step)
 
 
-DL300_COMMIT = "102a7e99e80aa159f98e685a6730b2245056a49b"
-DL300_STEP = ("approval.chat_tool_requested", "approval.chat_tool_resolved", "settings.layer.changed")
+def section_at(raw: bytes, number: str) -> bytes:
+    headings = list(re.finditer(rb"(?m)^### " + number.encode() + rb"\b", raw))
+    if len(headings) != 1:
+        raise ValueError(number + " is missing or ambiguous in the decision log of the landing")
+    start = headings[0].start()
+    body = raw.index(b"\n", start) + 1
+    following = re.search(rb"(?m)^#{1,3} ", raw[body:])
+    return raw[start:body + following.start() if following else len(raw)]
 
 
-def dl300_scope_step(record, root, before, after):
-    from pm_ea_postfix_corrections import GitUnavailable, git_context, git_output
+def check_recorded_landing(record: dict, root: Path, before_raw: bytes, after_raw: bytes) -> None:
+    from pm_ea_postfix_corrections import git_bytes, git_output
 
-    landing = record.get("admission_landing")
-    if (record.get(STEP_FIELD) != list(DL300_STEP) or record.get("decision_ref") != "Plans/Decision_Log.md#DL-300"
-            or not isinstance(landing, dict) or landing.get("commit") != DL300_COMMIT):
-        return False
+    pin = record[LANDING_FIELD]
+    raw = (Path(root) / pin["path"]).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != pin["sha256"]:
+        raise ValueError("the landing record differs from its pin")
+    landing = json.loads(raw)
+    decision = landing["decision"]
+    if landing["commit"] != record["admission_landing"]["commit"] or decision["ref"] != record["decision_ref"]:
+        raise ValueError("the landing record belongs to another admission")
+    parents = git_output(["-C", str(root), "rev-list", "--parents", "-n", "1", landing["commit"]]).decode().split()[1:]
+    if parents != [landing["parent"]]:
+        raise ValueError("the landing has another parent")
+    if git_bytes(root, landing["parent"], REGISTRY) != before_raw or git_bytes(root, landing["commit"], REGISTRY) != after_raw:
+        raise ValueError("the landing holds other registry bytes")
+    section = section_at(git_bytes(root, decision["commit"], DECISION_LOG), decision["ref"].split("#")[1])
+    if hashlib.sha256(section).hexdigest() != decision["section_sha256"]:
+        raise ValueError("the decision of the landing differs from its pin")
+    before, after = json.loads(before_raw)["families"], json.loads(after_raw)["families"]
+    if [row["event_type"] for row in after[len(before):]] != landing["appended"]:
+        raise ValueError("the landing appended other rows than its record names")
+    changed = [{"event_type": old["event_type"], "before_sha256": canonical_sha256(old), "after_sha256": canonical_sha256(new)}
+               for old, new in zip(before, after) if old != new]
+    if changed != landing["changed_rows"]:
+        raise ValueError("the landing changed other rows than its record names")
+
+
+def recorded_landing_problem(record: dict, root: Path, before_raw: bytes, after_raw: bytes) -> tuple[str, dict] | None:
+    from pm_ea_postfix_corrections import GitUnavailable
+
+    if LANDING_FIELD not in record:
+        return "registry_before_mismatch", {"before_is_after_less_its_last_row": False}
     try:
-        directory = git_context(root)
-        for revision, raw in ((DL300_COMMIT + "^", before), (DL300_COMMIT, after)):
-            if git_output(["-C", directory, "show", revision + ":" + REGISTRY]) != raw:
-                return False
-    except (GitUnavailable, ValueError):
-        return False
-    original, selected = json.loads(before)["families"], json.loads(after)["families"]
-    if sorted(row["event_type"] for row in selected[len(original):]) != list(DL300_STEP):
-        return False
-    changed = [(a, b) for a, b in zip(original, selected) if a != b]
-    allowed = {"scope_policy", "payload_versions", "payload_selection_policy"}
-    return len(changed) == 11 and all(
-        a["event_type"].startswith(("goal.", "goal_run."))
-        and {k for k in a.keys() | b.keys() if a.get(k) != b.get(k)} == allowed
-        and b["scope_policy"] == "application_or_project"
-        and b["payload_selection_policy"] == "exact_scope_and_schema_id_no_fallback"
-        and {v["scope_kind"]: v["producer_admission"] for v in b["payload_versions"]} == {
-            "application": "requires_owner_adoption", "project": "existing_project_policy"}
-        for a, b in changed)
+        check_recorded_landing(record, root, before_raw, after_raw)
+    except GitUnavailable as exc:
+        return exc.code or "registry_before_mismatch", {"route": LANDING_FIELD, "git": exc.condition, "reason": exc.message}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return "registry_before_mismatch", {"route": LANDING_FIELD, "reason": str(exc)}
+    return None
 
 
 def registry_history_problem(record: dict, registry: dict, index: int, root: Path) -> tuple[str, dict] | None:
@@ -375,9 +396,10 @@ def registry_history_problem(record: dict, registry: dict, index: int, root: Pat
     if not (tail and all(isinstance(row, dict) for row in tail)
             and any(canonical_sha256(row) == historical_row_sha for row in tail)):
         return "registry_after_mismatch", dict(detail, pinned=after, blob_found=after_doc is not None)
-    if (canonical_sha256(before_doc["families"]) != canonical_sha256(after_doc["families"][:-appended])
-            and not dl300_scope_step(record, root, found_before, found_after)):
-        return "registry_before_mismatch", dict(detail, pinned=before, before_is_after_less_its_last_row=False)
+    if canonical_sha256(before_doc["families"]) != canonical_sha256(after_doc["families"][:-appended]):
+        landing = recorded_landing_problem(record, root, found_before, found_after)
+        if landing is not None:
+            return landing[0], dict(detail, pinned=before, **landing[1])
     return None
 
 
@@ -402,7 +424,8 @@ def edition_predecessor(root, registry, record, row):
     if canonical_sha256(original) != item["predecessor_admission_canonical_sha256"]:
         raise ValueError("predecessor admission digest differs")
     expected = dict(original, **{k: record[k] for k in ("decision_ref", "decision_section_sha256",
-                    "registry_row_sha256", "depth_assessment", "edition_manifest")})
+                    "registry_row_sha256", "depth_assessment", "edition_manifest")},
+                    **{k: record[k] for k in (LANDING_FIELD,) if k in record})
     if record != expected or original["event_type"] != event:
         raise ValueError("edition changed original admission fields")
     problems = frozen_module(root).admission_record_problems(original, result["before_row"])
@@ -474,6 +497,8 @@ def verdict(event_type: str, *, root: Path = ROOT, registry: dict | None = None,
             original = edition_predecessor(root, registry, record, row)
         except (OSError, KeyError, AttributeError, TypeError, ValueError, StopIteration) as exc:
             return _refused(event_type, "admission_record_incomplete", str(exc))
+        if LANDING_FIELD in record:
+            original = dict(original, **{LANDING_FIELD: record[LANDING_FIELD]})
     if original.get("postfix_correction"):
         from pm_ea_postfix_corrections import problem as correction_problem
         correction_failure = correction_problem(original, root)
@@ -621,9 +646,10 @@ def inputs(event_types, root: Path = ROOT) -> list[str]:
             record = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:
             continue
-        depth = record.get("depth_assessment") if isinstance(record, dict) else None
-        if isinstance(depth, dict) and isinstance(depth.get("path"), str):
-            paths.add(depth["path"])
+        for field in ("depth_assessment", LANDING_FIELD):
+            pin = record.get(field) if isinstance(record, dict) else None
+            if isinstance(pin, dict) and isinstance(pin.get("path"), str):
+                paths.add(pin["path"])
         landing = record.get("admission_landing") if isinstance(record, dict) else None
         if isinstance(landing, dict) and isinstance(landing.get("record"), str):
             paths.add(landing["record"])
