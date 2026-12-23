@@ -2759,7 +2759,7 @@ Required disclosure behavior:
 
 Crew-mode disclosure:
 - the default crew confirmation surface shows each member as `model -> provider/runtime surface`.
-- the default crew editor may expose per-member model selectors and per-member provider/runtime surface selectors for non-Copilot surfaces.
+- the Crew sheet that opens at each start may expose per-member model selectors and per-member provider/runtime surface selectors for non-Copilot surfaces; the saved crew keeps no model and no route (`Plans/Models_System.md#MS-097`).
 - `Copilot` is not a per-member freely mixed provider in the default crew editor; when Copilot is selected for any member, the UI immediately normalizes the entire crew to Copilot and explains that Copilot is being treated as a crew-level provider selection constraint.
 
 ContractRef: ContractName:Plans/Models_System.md, ContractName:Plans/FinalGUISpec.md, ContractName:Plans/CLI_Bridged_Providers.md
@@ -17646,7 +17646,8 @@ status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Crew confirmation shows each member as `model -> provider/runtime surface`;
-  the crew editor may expose per-member selectors for non-Copilot surfaces,
+  the Crew sheet that opens at each start may expose per-member selectors for non-Copilot surfaces, and the saved
+  crew keeps no model and no route (Plans/Models_System.md#MS-097),
   while Copilot normalizes the whole crew to a crew-level provider constraint
   with explanation.
 gui_related: true
@@ -17671,6 +17672,7 @@ node_compile_hint:
   mode: crew_runtime_surface_disclosure
   create_worknodes: false
 source_lineage:
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 10 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a saved crew remembers no model route, models are chosen when it starts.'
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:assistant-chat-design-S0132
 preserved_exact_tokens:
   - "model -> provider/runtime surface"

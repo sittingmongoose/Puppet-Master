@@ -1334,6 +1334,8 @@ Default Crew configuration belongs under the model/runtime settings surface.
 Minimum Default Crew settings model:
 - enable or disable Default Crew
 - ordered list of crew members
+
+The settings hold no model and no route (MS-097). The Crew sheet, which opens at each start, offers:
 - per-member model selector
 - per-member provider/runtime surface selector
 - immediate normalization of the whole crew to `Copilot` when any member selects Copilot, because Copilot is a crew-level provider selection constraint and is not a per-member freely mixed provider in the default crew editor
@@ -7043,7 +7045,8 @@ status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: >-
   Default Crew Settings stores enablement and an ordered list of Personas only, without per-member
-  model/runtime defaults. Every invocation opens the Crew sheet; new Crew rows start from Everyday
+  model/runtime defaults. A saved Crew has no model route either, neither for a member nor for the whole Crew:
+  models are chosen in the Crew sheet when it starts. Every invocation opens the Crew sheet; new Crew rows start from Everyday
   building, new Review rows from Checking finished work, other new rows from Everyday model. Each
   resolves the named row through §2; no Persona contributes a model. The sheet may override model/depth
   for that invocation, freezes requested/effective identity, and preserves whole-crew Copilot
@@ -7061,6 +7064,7 @@ acceptance_criteria:
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - "Default Crew Settings stores enablement and an ordered list of Personas only, with no per-member model or runtime default."
+- "Release crew is saved with Planner, Builder and Tester and with Planner as lead. Its page has no field for a model or a route. Start opens the sheet with the usual models filled in, and a model changed there holds for this start only. Wrong: a field Model route on the saved crew."
 - "Every crew invocation opens the Crew sheet, with new Crew rows starting from Everyday building and new Review rows from Checking finished work."
 - "The sheet may override model/depth for that invocation and freezes the requested/effective identity for it."
 - "Copilot stays a crew-level provider constraint under whole-crew normalization, not a per-member freely mixed provider."
@@ -7076,6 +7080,7 @@ node_compile_hint:
   mode: default_crew_runtime_settings_copilot_normalization
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 10 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a saved crew remembers no model route, models are chosen when it starts.'
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Models_System-S0071
 preserved_exact_tokens:
 - Default Crew
