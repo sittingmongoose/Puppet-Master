@@ -2657,28 +2657,28 @@ canonical_text: >-
   worknode_request_construction and of check_writing (PNC-043), in final_compile_audit_repair and at Executor intake
   (H-006). It reads the plan's side from the ApprovedPlanPack itself, never from the request or its sender, in the form
   of approved_plan_index (Plans/plans_to_code_handoff.schema.json). It refuses a pack that leaves out a part of that
-  form, such as the build rules of a unit, the questions, the journeys or user_sources, an amendment that one of its
-  sources holds under an "Amendment to" title, or the text of a project file that a must-call list names as there
-  already. Of every other project file it needs only the name. Every PlanUnit, requirement and acceptance item that an entry of the pack
-  names stands in the pack, except what an exclusion leaves out. A program that cuts a pack down to one feature keeps
-  only the names that stand in the cut pack and leaves out an entry that has none left, because an empty list binds the
-  whole product. The field user_sources names the sources that hold the user's own words,
-  in the order they were said, and no text of the plan and no card can stand in it. In the same way it first holds each
-  request to its own form, worknode_request in the same file. A finding keeps the request in request_draft and goes to
-  the writer, or to planning when the plan itself lacks the answer. A request passes only when all of this holds, and
-  each point is asked of everything the packet prints and of everything the request builds, never of one kind of entry
-  alone:
+  form, such as the build rules of a unit, the questions, the journeys or user_sources, an amendment that a source of
+  the plan holds under an "Amendment to" title, or the text of a project file that a must-call list names as there
+  already. Of every other project file it needs only the name. Every PlanUnit, requirement and acceptance item that an
+  entry of the pack names stands in the pack, except what an exclusion leaves out. A program that cuts a pack down to
+  one feature keeps only the names that stand in the cut pack and leaves out an entry that has none left, because an
+  empty list binds the whole product. The field user_sources names the sources that hold the user's own words, in the
+  order they were said, and no other. It is refused with a source that holds a PlanUnit or a card. A message it names is
+  the user's, also when it begins with an "Amendment to" title. In the same way it first holds each request to its own
+  form, worknode_request in the same file. A finding keeps the request in request_draft and goes to the writer, or to
+  planning when the plan itself lacks the answer. A request passes only when all of this holds, and each point is asked
+  of everything the packet prints and of everything the request builds, never of one kind of entry alone:
   1. The text at every place that the pack or the request names still has its SHA-256, and the request was drafted from
      a version of the plan that the pack lists as approved. After a change of the plan (PNC-015) a request that the new
      version leaves as it was keeps its version and its accepted checks.
   2. Every PlanUnit the request draws on stands in it whole: title, reasons and every paragraph. It draws on each unit
-     it builds, each unit it quotes from, and the unit that an "Amendment to" title names. From the user's words it is
-     the whole paragraph, list or table around a sentence the plan ties to one of the request's requirements (PWIZ-113),
-     and no other paragraph. An answer comes with its question wherever it is quoted, because "No." alone tells a
-     builder nothing, and every text comes with its later amendments and with what replaced it, also where only a part
-     of it stands in the packet to explain a term, or where it is listed as not built here. What the request neither
-     builds nor needs for one of its own texts stands in no packet, be it a PlanUnit, an amendment, a question or a
-     paragraph beside one that it needs.
+     it builds, each unit it quotes from, and each unit that an amendment in it changes. From the user's words it is the
+     whole paragraph, list or table around a sentence the plan ties to one of the request's requirements (PWIZ-113), and
+     no other paragraph. An answer comes with its question wherever it is quoted, because "No." alone tells a builder
+     nothing, and every text comes with its later amendments and with what replaced it, also where only a part of it
+     stands in the packet to explain a term, or where it is listed as not built here. What the request neither builds
+     nor needs for one of its own texts stands in no packet, be it a PlanUnit, an amendment, a question or a paragraph
+     beside one that it needs.
      Each sentence of the user and of a PlanUnit that stands in the packet has one account, and no other sentence has
      one here. A sentence the plan never listed goes back to planning. A sentence of the user has the account the plan
      gives it: built here, with the acceptance item it ended in; built by another request, with that request's id; the
@@ -2767,13 +2767,13 @@ acceptance_criteria:
   - "A sentence that a later one replaced is refused while the request still builds it, and passes once its account says taken back and names the place of the new words. An amendment that only adds takes no sentence back."
   - "A sentence of a PlanUnit that a decision higher up in the same document replaced passes. Two sentences of the plan that replace each other are refused."
   - "A wish of the user whose account names itself, an earlier sentence, an older message, a PlanUnit, a decision or a list of words of the planner, a card or the question as the words that replaced it is refused, and so are two wishes that replace each other. One that names a later sentence, a later message or an answer of the user passes."
-  - "A pack is refused by the name of the source when user_sources leaves out one that holds a wish or an answer, or names one that nobody has or that holds a PlanUnit, an amendment of the plan or a card. With the user's own sources in it, and no others, it passes."
+  - "A pack is refused by the name of the source when user_sources leaves out one that holds a wish or an answer, or names one that nobody has or that holds a PlanUnit or a card. With the user's own sources in it, and no others, it passes."
   - "A pack whose decision names a PlanUnit the pack does not have is refused by that name, and passes once the decision names only what stands there. The same holds for the names in an exclusion, a journey, an input, a card, a must-call entry and a sentence."
   - "A request is refused when its card names a recording recipe the plan does not give the unit, leaves out the one the plan gives, or names a rule fixture or a reused test that its test_binding does not list. With the plan's recipe and the tests of its test_binding it passes. A pack that does not say whether a unit has a recording recipe is refused."
   - "A request drafted from a plan version the pack does not list is refused, also when every request of the WorkGraph names that version. After a change of the plan a request it leaves as it was passes under the earlier version, beside one drafted from the new version. One whose PlanUnit was amended is refused until it carries the amendment."
   - "A pack that has only the names of the project's files passes while no must-call list names one of them as there already. With such an entry it is refused by the name of that file until it holds the file's text."
   - "A request that explains a term with a definition the user amended later is refused without that amendment and passes with it. The same holds for a definition that is a part of an amended PlanUnit or decision, and for a wish listed as not built here that a later message changes or takes back."
-  - "A pack is refused when one of its sources holds an amendment of a PlanUnit under the title Amendment to PU-1 and its amendments leave it out. With the entry it passes."
+  - "A pack is refused when a source that user_sources does not name holds an amendment of a PlanUnit under the title Amendment to PU-1 and its amendments leave it out. With the entry it passes. So does a message of the user under the same title once user_sources names it and each of its sentences has an account."
   - "A pack without the build rules of a unit, the questions or the journeys is refused by the name of what it leaves out. A request that leaves out a field of its form, leaves one empty that needs content, or has one the form does not know is refused by the name of that field. Of two requests with one id both are read, and the double id is a finding of its own."
   - "One request that builds two units passes when one unit calls what the other makes: its must-call entry names the request itself, the file stands in its list and the name in its packet. A request that builds only the calling unit and names itself as the maker is refused."
   - "A request is refused when its own test is a file the plan names as the place of another unit or in a must-call list, and in a project without tests when it is any file that is there already. A new test file beside the code of another unit passes."

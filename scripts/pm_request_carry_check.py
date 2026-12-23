@@ -259,10 +259,6 @@ def named_folders(pack: Record, requests: dict[str, Record]) -> set[str]:
     return folders_of([*pack["project_files"], *planned_places(pack), *written])
 
 
-def amendment_title(text: Record, pack: Record) -> str:
-    return text_at(text, pack["sources"]).partition("\n")[0].partition("Amendment to ")[2]
-
-
 def amended_by(text: Record, pack: Record) -> set[str]:
     listed = {ref for ref, places in pack["amendments"].items() if any(overlaps(place, text) for place in places)}
     return listed & {unit["plan_unit_id"] for unit in pack["plan_units"]}
@@ -998,7 +994,8 @@ def rightly_replaced(sentence: Record, pack: Record) -> bool:
 
 def titled_amendments(pack: Record) -> list[tuple[str, Record]]:
     names = [name for name, _ in units_and_decisions(pack)]
-    titles = [(source, found) for source, text in pack["sources"].items() for found in TITLE_OF_AN_AMENDMENT.finditer(text)]
+    of_the_plan = [(source, text) for source, text in pack["sources"].items() if source not in pack["user_sources"]]
+    titles = [(source, found) for source, text in of_the_plan for found in TITLE_OF_AN_AMENDMENT.finditer(text)]
     return [
         (name, {"source_ref": source, "start_offset": found.start(), "end_offset": found.end()})
         for source, found in titles
@@ -1007,18 +1004,10 @@ def titled_amendments(pack: Record) -> list[tuple[str, Record]]:
     ]
 
 
-def sources_of_the_plan(pack: Record) -> set[str]:
-    places = [*(unit["section"] for unit in pack["plan_units"]), *(record["place"] for record in pack["context_records"])]
-    places += [title for _, title in titled_amendments(pack)]
-    for name, amended in texts_with_a_name(pack):
-        titled = [text for text in pack["amendments"].get(name, []) if amendment_title(text, pack)]
-        places += titled if titled and whose_words(amended, pack) != "user" else []
-    return {place["source_ref"] for place in places}
-
-
 def user_source_findings(pack: Record) -> list[str]:
     named = pack["user_sources"]
-    of_the_plan = sources_of_the_plan(pack)
+    units_and_cards = [*(unit["section"] for unit in pack["plan_units"]), *(record["place"] for record in pack["context_records"])]
+    of_the_plan = {place["source_ref"] for place in units_and_cards}
     said = {*pack["questions"], *(entry["place"]["source_ref"] for entry in pack["sentences"] if "requirement_refs" in entry)}
     findings = [f"user_source_unknown: {name}" for name in named if name not in pack["sources"]]
     findings += [f"plan_text_named_as_the_users: {name}" for name in named if name in of_the_plan]

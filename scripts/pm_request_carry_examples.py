@@ -49,6 +49,7 @@ NO_PLUS_AFTER_ALL = "No number with a plus after all."
 NO_TEXT_MESSAGES = "No text messages at all, the desk calls people."
 OWN_TITLE = "Amendment to my first message"
 WITH_ITS_SPACES = "The page shows the number with its spaces."
+TITLE_WITH_A_UNIT = "Amendment to PU-1"
 SECOND_BOX = "Call the second box Other phone."
 NEW_VALUE = "- Value: what the same tool costs new today."
 VALUE_CHANGED = f"Amendment to the words of this plan\n\n{NEW_VALUE}"
@@ -77,6 +78,7 @@ SOURCES = {
     "MSG-5": NO_PLUS_AFTER_ALL,
     "MSG-6": NO_TEXT_MESSAGES,
     "MSG-7": f"{OWN_TITLE}\n\n{WITH_ITS_SPACES}",
+    "MSG-8": f"{TITLE_WITH_A_UNIT}\n\n{WITH_ITS_SPACES}",
     "ASKED-1": QUESTION,
     "ANSWER-1": ANSWER,
     "ASKED-2": LATER_QUESTION,
@@ -154,7 +156,7 @@ def build_rules(*paths: str) -> Record:
 
 EXAMPLE_PACK: Record = {
     "plan_versions": ["PACK-1"],
-    "sources": {name: text for name, text in SOURCES.items() if name not in ("PLAN-refusal", "PLAN-dates", "MORE-CARDS")},
+    "sources": {name: text for name, text in SOURCES.items() if name not in ("MSG-8", "PLAN-refusal", "PLAN-dates", "MORE-CARDS")},
     "user_sources": ["MSG-1", "ANSWER-1", "MSG-2", "MSG-3", "MSG-4", "ANSWER-2", "MSG-5", "MSG-6", "MSG-7"],
     "sentences": [
         sentence("S1", "Members can change their phone number on their page.", requirement_refs=["REQ-1"]),
@@ -1333,6 +1335,12 @@ def user_source(name: str) -> PlanChange:
     return ("user_sources", len(EXAMPLE_PACK["user_sources"])), name
 
 
+MESSAGE_WITH_THE_TITLE: list[PlanChange] = [
+    (("sources", "MSG-8"), SOURCES["MSG-8"]),
+    *listed([sentence("S14", TITLE_WITH_A_UNIT, "MSG-8", binds_nothing_because=TITLE), sentence("S15", WITH_ITS_SPACES, "MSG-8", requirement_refs=["REQ-1"])]),
+]
+SPACES_BUILT: Record = {"sentence_id": "S15", "built_here": ["AI-1"]}
+
 STORE_IS_THERE: list[PlanChange] = [(("project_files", "src/member-store.ts"), "export function saveMember() {}")]
 FILES_WITHOUT_A_TEXT = {**EXAMPLE_PACK["project_files"], "src/session.ts": None, "docs/readme.txt": None}
 PAGE_READS_ITS_STORE: Change = (0, ("read_set",), ["src/session.ts", "src/member-store.ts"])
@@ -1961,13 +1969,16 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         "amendment_named_as_the_users_words",
         [*REFUSAL_REPLACED, user_source("PLAN-refusal")],
         refusal_replaced(["PU-2-change.2"], *TAKEN_BACK),
-        {"workgraph": ["plan_text_named_as_the_users: PLAN-refusal"]},
+        {
+            "WR-2": ["sentence_without_account: PU-2-change.2", "answer_without_hole: DW-1 for PU-2-change.2"],
+            "workgraph": ["sentence_without_account: PU-2-change.2"],
+        },
     ),
     (
         "amendment_of_a_decision_named_as_the_users_words",
         [*VALUE_IN_A_DECISION, VALUE_AMENDED, user_source("PLAN-later-words")],
-        VALUE_EXPLAINED,
-        {"workgraph": ["plan_text_named_as_the_users: PLAN-later-words"]},
+        [*VALUE_EXPLAINED, printed_change(0, 5, "PLAN-later-words"), printed_change(1, 2, "PLAN-later-words")],
+        {"workgraph": [f"sentence_not_listed: PLAN-later-words: {VALUE_CHANGED[:60]}"]},
     ),
     ("card_named_as_the_users_words", [user_source("CARDS")], [], {"workgraph": ["plan_text_named_as_the_users: CARDS"]}),
     ("user_source_nobody_has", [user_source("MSG-99")], [], {"workgraph": ["user_source_unknown: MSG-99"]}),
@@ -1990,6 +2001,24 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
             )
         ],
         {},
+    ),
+    (
+        "message_of_the_user_with_a_unit_in_its_title",
+        [*MESSAGE_WITH_THE_TITLE, user_source("MSG-8")],
+        [printed_later(0, 5, "user_words", place_of("MSG-8", WITH_ITS_SPACES), SPACES_BUILT)],
+        {},
+    ),
+    (
+        "message_of_the_user_that_changes_a_unit",
+        [*MESSAGE_WITH_THE_TITLE, user_source("MSG-8"), (("amendments", "PU-1", 1), place_of("MSG-8", SOURCES["MSG-8"]))],
+        [printed_later(0, 5, "amendment", place_of("MSG-8", SOURCES["MSG-8"]), {"sentence_id": "S14", "binds_nothing_because": TITLE}, SPACES_BUILT)],
+        {},
+    ),
+    (
+        "same_title_in_a_source_nobody_names_as_the_users",
+        MESSAGE_WITH_THE_TITLE,
+        [],
+        {"workgraph": ["amendment_left_out: PU-1 in MSG-8", "user_source_left_out: MSG-8"]},
     ),
     (
         "wish_taken_back_by_the_plans_list_of_words",
