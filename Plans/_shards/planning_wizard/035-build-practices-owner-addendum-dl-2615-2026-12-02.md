@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L5347-L6498
+Source lines: L5348-L6503
 
-Source SHA256: `dda4e8b148218c756c86b0fff90ae656236658a752b610106a720a381c3c00df`
+Source SHA256: `7dc348746ff114cbefc157dc41662a710d58441235340b545afe88b8f100ed08`
 
 ---
 
@@ -25,12 +25,13 @@ canonical_text: >-
   preserved text. The same text supplied by chat and by import has the same preserved text and hash. Only the source
   identity differs.
 
-  Each sentence of the user's words has a number and one account: the requirements it ended in, the term it defines, or
-  why it binds nothing. A program numbers the sentences; a list item or a table row counts as one. This covers
-  everything the user says until Approve And Build, in a request, an answer, a correction or beside an approval. An
-  answer is kept with the question it answers. Words said after the PRD is approved enter the plan as a planning answer
-  or an amendment under PWIZ-005. The program lists each sentence without an account, and such a sentence keeps the
-  plan from Approve And Build. Plan review shows the user the sentences that bind nothing, each with its reason.
+  Each sentence of the user's words has a number and one account: the requirements it ended in, the term it defines,
+  the later words that replaced it, or why it binds nothing. A program numbers the sentences; a list item or a table row
+  counts as one. This covers everything the user says until Approve And Build, in a request, an answer, a correction or
+  beside an approval. An answer is kept with the question it answers. Words said after the PRD is approved enter the
+  plan as a planning answer or an amendment under PWIZ-005. The program lists each sentence without an account, and such
+  a sentence keeps the plan from Approve And Build. Plan review shows the user the sentences that bind nothing, each
+  with its reason.
 
   The plan opens with the user's words. Just below them, one or two plain lines state what the PlanningRun takes the
   goal to be and how the user will know it is done. These lines are visible from the plan's first topic onward. They
@@ -68,7 +69,8 @@ depends_on: [DL-2615, PWIZ-001, PWIZ-004, PWIZ-005, PWIZ-006, PWIZ-110, PWIZ-111
 unblocks: [PWIZ-114, PWIZ-117, PWIZ-120, PWIZ-124]
 acceptance_criteria:
   - "Each request message, imported document and handoff seed is stored unchanged with its source identity and SHA-256, and the same text given by chat and by import has equal preserved text and hash, differing only in source identity."
-  - "A wish said in the chat, in an answer or beside an approval has one account: the requirements it ended in, the term it defines, or the reason why it binds nothing, which plan review shows. A program lists a sentence without an account, and the plan does not reach Approve And Build with one."
+  - "A wish said in the chat, in an answer or beside an approval has one account: the requirements it ended in, the term it defines, the later words that replaced it, or the reason why it binds nothing, which plan review shows. A program lists a sentence without an account, and the plan does not reach Approve And Build with one."
+  - "The user asks for a list the desk can read and later says that nobody reads it there. The first sentence names the later words as what replaced it and ends in no requirement. A later sentence that only adds a column leaves the first one's requirement as it is."
   - "The plan opens with the user's words followed by one or two lines restating the goal and how the user will know it is done; the lines ask nothing, and a user correction to them is recorded as a planning answer."
   - "Every acceptance item in a plan the Planning Wizard writes has an id and its Action, Result and Second look parts; a missing part is a PWIZ-110 finding that the planning agent repairs, reaching the user only when the expected result is a product-policy choice, and a missing Still works line is a non-blocking note."
   - "A bug item's Action is the report's steps and its Result names the symptom shown on the unfixed build; an item with no user-visible behaviour says so and names the behaviour that must stay the same."
@@ -558,10 +560,12 @@ canonical_text: >-
   a comparison only when both builds completed equal work; a run that completed less is reported as such, never as
   faster. Report the measures that stayed the same too.
 
-  Use a bounded model check or a deterministic replay for a promise about concurrency or retries that the plan names
-  as costly to get wrong, such as a retry that must never give two owners. Pair the model check or replay with a real
-  counterexample test on the code. Show a retry check failing on a variant broken on purpose and committing once on
-  the fix.
+  A promise about order, concurrency or retries that the plan names as costly to get wrong, such as a retry that
+  must never give two owners, gets the check that Plans/Automated_Testing_System.md#ATS-403 gives its kind: a
+  deterministic replay for one known order, and a bounded model check for every order or for something that must
+  always get finished. The plan records which kind the promise is and, for a model, its bounds, fairness and
+  assumptions. Pair the model check or replay with a real counterexample test on the code. Show a retry check
+  failing on a variant broken on purpose and committing once on the fix.
 
   A bug item needs proof on the same path before and after the fix. Show the symptom on the unfixed build with the
   failing input. Repeat that only if the symptom comes and goes or the first look was unclear. Add a failing
@@ -586,7 +590,7 @@ acceptance_criteria:
   - "Each requirement records the heavier testing kinds that apply, each with its trigger, and a requirement with no trigger records none."
   - "Generated inputs are planned for a requirement that adds or changes a parser or changes in any way the data the product saves or exchanges, including which records an existing surface returns or accepts, not only its format, its saved values or its translation."
   - "A speed claim's plan measures the unchanged build's own variation first, alternates the builds with completed work counted on both, accepts a comparison only when both completed equal work, and reports unchanged measures; a bug item's plan shows the symptom with its failing input before the fix, adds a failing regression test first and reruns the same input after."
-  - "A bounded model check or deterministic replay is planned only for a concurrency or retry promise the plan names as costly to get wrong."
+  - "A bounded model check or deterministic replay is planned only for a promise about order, concurrency or retries the plan names as costly to get wrong. A promise about every order gets a model with its bounds, fairness and assumptions, never one replay."
   - "Visual and motion proof names TestCaptureService with a producer ATS-035 allows for the surface."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate

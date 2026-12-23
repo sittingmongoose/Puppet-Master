@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L99-L1197
+Source lines: L99-L1198
 
-Source SHA256: `dda4e8b148218c756c86b0fff90ae656236658a752b610106a720a381c3c00df`
+Source SHA256: `7dc348746ff114cbefc157dc41662a710d58441235340b545afe88b8f100ed08`
 
 ---
 
@@ -666,7 +666,7 @@ plan_unit_id: PWIZ-010
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
-canonical_text: 'The Planning Wizard final approval button and command label is exactly Approve And Build. Approve And Build creates a versioned immutable ApprovedPlanPack containing canonical Plan docs, PlanUnit and acceptance-unit snapshots and hashes, source PRD Pack, project-context snapshot, amendments, policies, testing requirements, audit evidence, closure records, open findings, a context record for every typed decision card that was not asked and the pending record of every asked soft card not yet answered (PWIZ-133), readiness report, and planning-ledger lineage references. The ApprovedPlanPack and frozen canonical PlanUnit and acceptance-unit indexes are Plan Compile authority; the Planning Wizard ledger remains source and reasoning lineage rather than executable canon. In the finished-product native runtime contract, ordinary Approve And Build flow immediately creates or resumes exactly one PlanCompileRun and proceeds without a second Start Build confirmation; optional HITL checkpoints are policy exceptions, not the default. Planning Wizard consumes execution_unit_context only through the Executor-owned Plans/Executor_Protocol.md and Plans/execution_unit_context.schema.json contract. During the current bootstrap ledger-to-Plans lane, this remains a product contract and does not launch PlanCompile. After Approve And Build succeeds locally, the application automatically switches to the Orchestrator
+canonical_text: 'The Planning Wizard final approval button and command label is exactly Approve And Build. Approve And Build creates a versioned immutable ApprovedPlanPack containing canonical Plan docs, PlanUnit and acceptance-unit snapshots and hashes, source PRD Pack, project-context snapshot, amendments, policies, testing requirements, audit evidence, closure records, open findings, a context record for every typed decision card that was not asked and the pending record of every asked soft card not yet answered (PWIZ-133), readiness report, and planning-ledger lineage references. It also holds the approved_plan_index of Plans/plans_to_code_handoff.schema.json, which a program makes from these parts and from which every WorkNodeRequest is filled and proved complete (Plans/Plan_To_Node_Compilation.md#PNC-042). The ApprovedPlanPack and frozen canonical PlanUnit and acceptance-unit indexes are Plan Compile authority; the Planning Wizard ledger remains source and reasoning lineage rather than executable canon. In the finished-product native runtime contract, ordinary Approve And Build flow immediately creates or resumes exactly one PlanCompileRun and proceeds without a second Start Build confirmation; optional HITL checkpoints are policy exceptions, not the default. Planning Wizard consumes execution_unit_context only through the Executor-owned Plans/Executor_Protocol.md and Plans/execution_unit_context.schema.json contract. During the current bootstrap ledger-to-Plans lane, this remains a product contract and does not launch PlanCompile. After Approve And Build succeeds locally, the application automatically switches to the Orchestrator
   page and opens the Plan Compile tab so the user sees launch reconciliation and compilation starting.'
 gui_related: true
 gui_classification_reason: Includes user-visible GUI/workspace/command/projection behavior.
@@ -678,6 +678,7 @@ acceptance_criteria:
 - Planning Wizard references the Executor-owned execution_unit_context schema instead of redefining context fields.
 - The ApprovedPlanPack carries every typed decision card that was not asked as a context record (PWIZ-133), never as a disposition, an applied change, an open finding or an unresolved item, and WorkNode creation reads it under Plans/Plan_To_Node_Compilation.md#PNC-041.
 - Approve And Build applies PWIZ-133's rule for typed decision cards still pending and never approves, applies or hides one.
+- An ApprovedPlanPack whose approved_plan_index leaves out the questions, the journeys or the build rules of a PlanUnit is refused before a WorkNodeRequest is filled from it, and the same pack with them passes.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate

@@ -1,46 +1,46 @@
 # Shard Index: Plans/Progression_Gates.md
 
-Generated: 2026-12-23T07:31:00Z
+Generated: 2026-12-23T10:59:23Z
 
-Source SHA256: `065bd5a75e646b16fe5c3d28b7dc3d6d83addfabec1af660d5bee2bb15d2ee4c`
+Source SHA256: `e9a975cb993cf6334093cfbc9a1af2deda0a8a7fceec1cf6836651cf01f1aae4`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `08a58e7fa9a52e5b37024fd4435cc8af114cfd51bba5f648c1251131cbd4c3ba`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L20 `72d0df57a885043278ca34004d1485af4eb2097867ab6c4e760d8005bba00fa1`
-- [003 - 0. Scope](003-0.-scope.md) L22-L82 `b55a22456b00620cda0d62366d5673b30f73343008bb37748fab60a52a193787`
-- [004 - Route-aware progression and packet verification gates](004-route-aware-progression-and-packet-verification-gates.md) L84-L124 `ba93763a67008adee1be8add4528e175d37c2234ca1ab2ede65ffdb8f781178d`
-- [005 - 1. Verifier role (AI-only; deterministic)](005-1.-verifier-role-ai-only-deterministic.md) L126-L183 `eaead14fbdaa4eae2a421640c63c893b7f5a74ecf14a2c2247b77456950516ba`
-- [006 - Runtime node-model progression gate definitions](006-runtime-node-model-progression-gate-definitions.md) L185-L219 `34bac304ad1c1f05be1f221bc320e5158742c039fa859981b6282fa42b5b3376`
-- [007 - GATE-001 -- Schema validation (anti-drift core)](007-gate-001-schema-validation-anti-drift-core.md) L220-L235 `585dd9572b00b84ddd73e4fbc71480e74cb0ba203bc39c450b7beb55ed532b3a`
-- [008 - GATE-002 -- Spec Lock integrity](008-gate-002-spec-lock-integrity.md) L236-L251 `f4684c52a413a715b38fcf9ce834e4de199874ef8604303fab09c4ba58cbced1`
-- [009 - GATE-003 -- Architecture invariants](009-gate-003-architecture-invariants.md) L252-L269 `341809175b9060cf8f86e86a18f30eb7a133db6580e8f064c31bcc85d9c64f56`
-- [010 - GATE-004 -- Forbidden deps + drift phrases](010-gate-004-forbidden-deps-drift-phrases.md) L270-L283 `435a09243ddc66e062504c8eab00801e18bf02ec3b3e4f30ac044ee051bd1606`
-- [011 - GATE-005 -- Evidence required for completion](011-gate-005-evidence-required-for-completion.md) L284-L293 `5aa00b6969dd427375596099363e998256981621fb0f4ce85b1f103672737d63`
-- [012 - GATE-006 -- Change budget enforcement](012-gate-006-change-budget-enforcement.md) L294-L303 `08ae73def9306f66f68256516c82526c5d30a357e8f809d54226224f9cba0f96`
-- [013 - GATE-007 -- Reserved tombstone](013-gate-007-reserved-tombstone.md) L304-L319 `e41ea1a36c730c916184846f2a38efedffe4a369f9197aa63543dc549bb2a46f`
-- [014 - GATE-008 -- Reserved tombstone](014-gate-008-reserved-tombstone.md) L320-L335 `64141a4682304028c7da1b8c22b05aefd40a54cc7c67fae32cd0529e2db958e0`
-- [015 - GATE-009 -- ContractRef coverage](015-gate-009-contractref-coverage.md) L336-L349 `f1e9d52d7331e0b0a1ee4fd072105de274e0bed5eefc7c2a46e60afb1daabf06`
-- [016 - GATE-010 -- Wiring matrix validation](016-gate-010-wiring-matrix-validation.md) L350-L381 `02c6c756d4d25f9b9ec8687e069eb3183f9e0c05a8b196fdec04ffa9625cdc8e`
-- [017 - GATE-011 -- Requirements traceability coverage](017-gate-011-requirements-traceability-coverage.md) L382-L426 `f6d0d420ba36efb9f140ab67022a1b3de02f1400bd11f7e380d4869a9b77253e`
-- [018 - GATE-012 -- Requirements quality](018-gate-012-requirements-quality.md) L427-L481 `09f6022fe9ccbc8ef943b74e3b17750e63f5e114cf8b4760ee02407e79aec3ef`
-- [019 - GATE-013 -- Ambiguity marker resolution](019-gate-013-ambiguity-marker-resolution.md) L482-L524 `aebd38d7565f43de5a059ff793eb7102b4208c6c04625d1f06365276ad59c27f`
-- [020 - GATE-014 -- Document Set packaging verification](020-gate-014-document-set-packaging-verification.md) L525-L548 `6843ed8d1abb8703b0c917f98d02ed9b74be6172ecb23d7716671c52c711b5cc`
-- [021 - References](021-references.md) L549-L561 `d156a3c4d33d2730f3f43c394f96733f827d55b371909fc248af2e78f9f0bd56`
-- [022 - Runtime Integrity and Recovery Gates Addendum (2026-03-08)](022-runtime-integrity-and-recovery-gates-addendum-2026-03-08.md) L563-L605 `dc233b76432ba862a21e483af08bf1c12778b3d9024a9a583ee12b9916ed810c`
-- [023 - Post-Edit Verification Sweep Addendum (2026-03-08)](023-post-edit-verification-sweep-addendum-2026-03-08.md) L607-L623 `deae0b99f846617896689b3444993d0d9922b58e0ab35a0e881a267bf996d504`
-- [024 - Runtime Packet Verification Gate Addendum (2026-03-09)](024-runtime-packet-verification-gate-addendum-2026-03-09.md) L624-L638 `0202a85f83d6d62fa7755b4dcc9bf48229443a7bb26517241d369024d9a799c7`
-- [025 - Runtime Scheduler Packet Verification Canonical Alignment (2026-03-09)](025-runtime-scheduler-packet-verification-canonical-alignment-2026-0.md) L639-L648 `b4f65970199d6e8ece633beb8d079d956bd1d824f10db350e84a7777f3787c15`
-- [026 - Runtime Packet Contradiction-Fail Verification Consolidation Addendum (2026-03-09)](026-runtime-packet-contradiction-fail-verification-consolidation-add.md) L649-L659 `7b4cc25c8b6a0a22d80e86c2119cba6fbeca83c6c6baf10ba2526f84cddbf3bf`
-- [027 - Field Name Verification Gate Update Addendum](027-field-name-verification-gate-update-addendum.md) L661-L673 `e78bc0bec962ab800a2eb2c2884e84821413f552d8b90a61a150dab252b4af7a`
-- [028 - Runtime Recovery Canonicalization Gate Addendum](028-runtime-recovery-canonicalization-gate-addendum.md) L675-L685 `781b1fe3b470ca0bbee5e5b84623b223349def5779381fa3f23f70786c3d5de3`
-- [029 - Owner / Consumer Map](029-owner-consumer-map.md) L687-L691 `55f94872d4883a779d413c7c00a89d5e8804ec25fa5d2c0154597ecf582ee67c`
-- [030 - PlanUnits](030-planunits.md) L693-L3479 `2dfb8c9f44a7aeb31aa958f3f10885a0922db840301f2360d8108adca58818fe`
-- [031 - Migration Coverage](031-migration-coverage.md) L3481-L3491 `855690da4b3efc900a54f54a22132d1bb4fb9dcc1da8cc81514678fd6562e056`
-- [032 - Ledger Compile Addendum - pldg-20260614-002](032-ledger-compile-addendum-pldg-20260614-002.md) L3493-L3537 `e93addeccd956efd8395dde0d7b8ee7567018df5e574eb20ad4261900deae118`
-- [033 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](033-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L3540-L3626 `bfbbda02efce338eacc089c4a5e474c25c7f1cd6d66d4ce0e0f78567e921723e`
-- [034 - Implementation Readiness Gate Addendum - 2026-07-05](034-implementation-readiness-gate-addendum-2026-07-05.md) L3628-L3700 `b42ca34e82037dc98218aae55b197db9fbc7975b1c4e1c72dd229e07ea8f7d6b`
-- [035 - FABLE Gate Registry Repair Addendum - 2026-07-07](035-fable-gate-registry-repair-addendum-2026-07-07.md) L3702-L3764 `783054a2b9f2ec6beb5c51288a9ce66e2e3375a3342c14055700a9e74a51e1a7`
-- [036 - Build practices addendum (DL-2615, 2026-12-02)](036-build-practices-addendum-dl-2615-2026-12-02.md) L3766-L3985 `33679a55dbd3db619da87011c5e4189fed7097ebda7ac14ad9bd1d2c79155cbc`
+- [001 - Preamble](001-preamble.md) L1-L1 `f24f4b943d875fcccf192179ea07defed64bc03dca3f6f8aaf07bb81d8bad9fd`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L20 `b613c82787a5718ed0bc56d921e7d791159c46474a75f51cd23e9a067ec9853d`
+- [003 - 0. Scope](003-0.-scope.md) L22-L82 `f2e1705cfc90bf08930f2ac40d2eb54908bbec5cf89874fae5afbd634e6a131c`
+- [004 - Route-aware progression and packet verification gates](004-route-aware-progression-and-packet-verification-gates.md) L84-L124 `264ffee04287eb519b1beb1c56b62ace65e2d80d5e04e57c88dcb5d8a7e8677c`
+- [005 - 1. Verifier role (AI-only; deterministic)](005-1.-verifier-role-ai-only-deterministic.md) L126-L183 `5c88c4d26fb333fe53872d472fe33fbe36673001cf3d54eaf62816ccbf2feda3`
+- [006 - Runtime node-model progression gate definitions](006-runtime-node-model-progression-gate-definitions.md) L185-L219 `6ba3e398b9fb7611b44695595a13f5cb9abb99180896f714ea8eed043b91dbc4`
+- [007 - GATE-001 -- Schema validation (anti-drift core)](007-gate-001-schema-validation-anti-drift-core.md) L220-L235 `d50e28c0f10ae048b8990653c2f48b9b88e7522162d9626623d49690387f054a`
+- [008 - GATE-002 -- Spec Lock integrity](008-gate-002-spec-lock-integrity.md) L236-L251 `ea5f9ed83451b696b246a182fb13b289940f7ac00174eff12f8251308227880d`
+- [009 - GATE-003 -- Architecture invariants](009-gate-003-architecture-invariants.md) L252-L269 `2d449df4157dcdea8ef3ef70d579657d1973643264d04146e190628f9e9a0702`
+- [010 - GATE-004 -- Forbidden deps + drift phrases](010-gate-004-forbidden-deps-drift-phrases.md) L270-L283 `8a530c10d979768a195ca2f3ba83ed3cd32331c643b32c081477bada3c55efe7`
+- [011 - GATE-005 -- Evidence required for completion](011-gate-005-evidence-required-for-completion.md) L284-L293 `08d7a309440bfb89e403921a09c20302496bd3ea422794eb5f246567b1425fa0`
+- [012 - GATE-006 -- Change budget enforcement](012-gate-006-change-budget-enforcement.md) L294-L303 `f221b0ba75e8b5172fcb13a442cffd81d7a614a4e09f517acf3a4850114a40f4`
+- [013 - GATE-007 -- Reserved tombstone](013-gate-007-reserved-tombstone.md) L304-L319 `ad355e5296c12b400f5485bb3784c2af810fd5b7060a82006b6bf9bb55764fe8`
+- [014 - GATE-008 -- Reserved tombstone](014-gate-008-reserved-tombstone.md) L320-L335 `8301719badebf176224f396d50c4fcfd9278e809ae9634f931ef4fc9a72195fa`
+- [015 - GATE-009 -- ContractRef coverage](015-gate-009-contractref-coverage.md) L336-L349 `5c7115cd5c2512147080ac687ac82b149e51c21d6cfd730800632505ffeae198`
+- [016 - GATE-010 -- Wiring matrix validation](016-gate-010-wiring-matrix-validation.md) L350-L381 `7855e1d8951fd229b939811db1945ba3b3fbf4e2da3e57f0fa25d13894941900`
+- [017 - GATE-011 -- Requirements traceability coverage](017-gate-011-requirements-traceability-coverage.md) L382-L426 `d1a36f510af7c5127c9cb33a0b9936989ee8c51a35418f4dfb66cbd680689f87`
+- [018 - GATE-012 -- Requirements quality](018-gate-012-requirements-quality.md) L427-L481 `d4a9a9f4b1e666d8043077c8ae9e3c9874661cd9924551094bf2759deee21dc3`
+- [019 - GATE-013 -- Ambiguity marker resolution](019-gate-013-ambiguity-marker-resolution.md) L482-L524 `2c4999b3ec8f88ee7ed1ac6a1d76069e2ffcbe80b254fb8c96ea1435072a9f73`
+- [020 - GATE-014 -- Document Set packaging verification](020-gate-014-document-set-packaging-verification.md) L525-L548 `1c2adeb5d43f96a6aaba4a857c8baab09580a909da8c9a9b00e49ab66f90be49`
+- [021 - References](021-references.md) L549-L561 `abe64addc8864f7d68269bd65d7f682f2914003c8765553c92c4e5def761ad21`
+- [022 - Runtime Integrity and Recovery Gates Addendum (2026-03-08)](022-runtime-integrity-and-recovery-gates-addendum-2026-03-08.md) L563-L605 `bf3490b2ffd4b9594abd1d78cbab1e00cf93cd3d94489fe9ac639299714e6dca`
+- [023 - Post-Edit Verification Sweep Addendum (2026-03-08)](023-post-edit-verification-sweep-addendum-2026-03-08.md) L607-L623 `22b435ea4a0234e86d4824a45351076ca5a821f6a6d52ceb92db681ed22c1246`
+- [024 - Runtime Packet Verification Gate Addendum (2026-03-09)](024-runtime-packet-verification-gate-addendum-2026-03-09.md) L624-L638 `a97448ff0aa988448c9db8b2f4b115f13c1a845e32a9d8f0d9e71c8ed86975cd`
+- [025 - Runtime Scheduler Packet Verification Canonical Alignment (2026-03-09)](025-runtime-scheduler-packet-verification-canonical-alignment-2026-0.md) L639-L648 `7a03d5af45473f02e9482e3bcc77ca5e3a4b2fbd5ffb6004db9523095ff0453d`
+- [026 - Runtime Packet Contradiction-Fail Verification Consolidation Addendum (2026-03-09)](026-runtime-packet-contradiction-fail-verification-consolidation-add.md) L649-L659 `abe42ffe93fcb44e654a5ddb7b2126fd5119ce437868cbe99867b104882acaa1`
+- [027 - Field Name Verification Gate Update Addendum](027-field-name-verification-gate-update-addendum.md) L661-L673 `969d1b7a96bb4c590c628f0096cf9d786912dd06f57493bc2f896863b55b33ed`
+- [028 - Runtime Recovery Canonicalization Gate Addendum](028-runtime-recovery-canonicalization-gate-addendum.md) L675-L685 `54986e5c8cbd6b2581e4a88387227ec6f890f69a283ed10e64d77d7550b16314`
+- [029 - Owner / Consumer Map](029-owner-consumer-map.md) L687-L691 `9e80c091ce54f0983ca8d347270f8634601531bba47574d5bc592d849502403c`
+- [030 - PlanUnits](030-planunits.md) L693-L3479 `c1e44bef0d905f695c113b4945d7e1e90dbd7644356889c6fb8c8edd3b3e7117`
+- [031 - Migration Coverage](031-migration-coverage.md) L3481-L3491 `280dc4519aa0a07302826c99e90ebf3b452b75fc7212687bc02c212e2a00003a`
+- [032 - Ledger Compile Addendum - pldg-20260614-002](032-ledger-compile-addendum-pldg-20260614-002.md) L3493-L3537 `518209df94bea079a5ffa99b6f12eb09acd748f4d72a41372e8738b39ac10a18`
+- [033 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](033-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L3540-L3626 `4eca4a2b721b7abca8013eb02733f00dfb36d987eb69c06a59ec9623c841aaad`
+- [034 - Implementation Readiness Gate Addendum - 2026-07-05](034-implementation-readiness-gate-addendum-2026-07-05.md) L3628-L3700 `44da59bf8ef43a30c40d5d032c3370473f66d8c393e137225c41e89df20418cf`
+- [035 - FABLE Gate Registry Repair Addendum - 2026-07-07](035-fable-gate-registry-repair-addendum-2026-07-07.md) L3702-L3764 `41c71e878e73f9ac0a007abcfd6c1b8334769d33d2d4f90b6d2122c187c7aba5`
+- [036 - Build practices addendum (DL-2615, 2026-12-02)](036-build-practices-addendum-dl-2615-2026-12-02.md) L3766-L3991 `961ff46bc7b43b7ee6f0ca84315f2825dfe326c0b9977de372793298cc7ba547`

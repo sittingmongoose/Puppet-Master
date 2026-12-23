@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28656,
+    "depends_on_edge_count": 28658,
     "downstream_blocked_node_count": 0,
-    "edge_count": 32070,
-    "node_count": 9788,
+    "edge_count": 32072,
+    "node_count": 9789,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3414,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-23T08:19:56Z",
+  "generated_at_utc": "2026-12-23T11:02:08Z",
   "gui_related_units": {
     "count": 4004,
     "units": [
@@ -4147,8 +4147,8 @@
         "source_location": {
           "heading": "ACD-665 - Go On With A Session Of Another AI Tool",
           "heading_level": 3,
-          "heading_line": 34067,
-          "line": 34069,
+          "heading_line": 34074,
+          "line": 34076,
           "path": "Plans/assistant-chat-design.md"
         }
       },
@@ -4983,8 +4983,8 @@
         "source_location": {
           "heading": "ATS-009 - Visible Verification Sessions And Redaction",
           "heading_level": 3,
-          "heading_line": 676,
-          "line": 678,
+          "heading_line": 677,
+          "line": 679,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -4994,8 +4994,8 @@
         "source_location": {
           "heading": "ATS-011 - Discovery Testing And Consumer Conformance",
           "heading_level": 3,
-          "heading_line": 838,
-          "line": 840,
+          "heading_line": 839,
+          "line": 841,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5005,8 +5005,8 @@
         "source_location": {
           "heading": "ATS-012 - History MVP Acceptance Tests",
           "heading_level": 3,
-          "heading_line": 915,
-          "line": 917,
+          "heading_line": 916,
+          "line": 918,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5016,8 +5016,8 @@
         "source_location": {
           "heading": "ATS-013 - Vision Bridge MVP Acceptance Tests",
           "heading_level": 3,
-          "heading_line": 1000,
-          "line": 1002,
+          "heading_line": 1001,
+          "line": 1003,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5027,8 +5027,8 @@
         "source_location": {
           "heading": "ATS-014 - Teach Teacher End To End Acceptance Tests",
           "heading_level": 3,
-          "heading_line": 1082,
-          "line": 1084,
+          "heading_line": 1083,
+          "line": 1085,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5038,8 +5038,8 @@
         "source_location": {
           "heading": "ATS-015 - Inline Visualizer V2 Acceptance Tests",
           "heading_level": 3,
-          "heading_line": 1279,
-          "line": 1281,
+          "heading_line": 1280,
+          "line": 1282,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5049,8 +5049,8 @@
         "source_location": {
           "heading": "ATS-016 - Notification Sound Delivery Acceptance Tests",
           "heading_level": 3,
-          "heading_line": 1349,
-          "line": 1351,
+          "heading_line": 1350,
+          "line": 1352,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5060,8 +5060,8 @@
         "source_location": {
           "heading": "ATS-017 - Compact Now And Manual Compaction Acceptance Tests",
           "heading_level": 3,
-          "heading_line": 1422,
-          "line": 1424,
+          "heading_line": 1423,
+          "line": 1425,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5071,8 +5071,8 @@
         "source_location": {
           "heading": "ATS-018 - DRY Method Route Toggle Receipt And Visibility Tests",
           "heading_level": 3,
-          "heading_line": 1502,
-          "line": 1504,
+          "heading_line": 1503,
+          "line": 1505,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5082,8 +5082,8 @@
         "source_location": {
           "heading": "ATS-020 - Draft And Commit Product Onboarding, Three-Scene Guided Tour, And Doctor Acceptance Tests",
           "heading_level": 3,
-          "heading_line": 1677,
-          "line": 1679,
+          "heading_line": 1678,
+          "line": 1680,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5093,8 +5093,8 @@
         "source_location": {
           "heading": "ATS-021 - P2-TRANSPORT-SOAK-TESTS",
           "heading_level": 3,
-          "heading_line": 2076,
-          "line": 2078,
+          "heading_line": 2077,
+          "line": 2079,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5104,8 +5104,8 @@
         "source_location": {
           "heading": "ATS-022 - P1-TERMINAL-FUZZ-TRIPWIRE-CORPUS",
           "heading_level": 3,
-          "heading_line": 2138,
-          "line": 2140,
+          "heading_line": 2139,
+          "line": 2141,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5126,8 +5126,8 @@
         "source_location": {
           "heading": "ATS-025 - Testing Command Family Adjudication And Quarantine Consumption",
           "heading_level": 3,
-          "heading_line": 2959,
-          "line": 2961,
+          "heading_line": 2960,
+          "line": 2962,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5137,8 +5137,8 @@
         "source_location": {
           "heading": "ATS-027 - TestRunReceipt Status Enum Skipped And Blocked Adjudication",
           "heading_level": 3,
-          "heading_line": 3088,
-          "line": 3090,
+          "heading_line": 3089,
+          "line": 3091,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5148,8 +5148,8 @@
         "source_location": {
           "heading": "ATS-028 - Testing Rail Panel Presentation And Receipt Honesty Contract",
           "heading_level": 3,
-          "heading_line": 3145,
-          "line": 3147,
+          "heading_line": 3146,
+          "line": 3148,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5159,8 +5159,8 @@
         "source_location": {
           "heading": "ATS-029 - Home Workspace Executable Certification Matrix",
           "heading_level": 3,
-          "heading_line": 3291,
-          "line": 3293,
+          "heading_line": 3292,
+          "line": 3294,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5170,8 +5170,8 @@
         "source_location": {
           "heading": "ATS-033 - PM-Native Browser Program And Protected AuthBrowserSession Matrix",
           "heading_level": 3,
-          "heading_line": 3491,
-          "line": 3493,
+          "heading_line": 3492,
+          "line": 3494,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5181,8 +5181,8 @@
         "source_location": {
           "heading": "ATS-034 - Multi-Agent BrowserWorkspace Fencing Matrix",
           "heading_level": 3,
-          "heading_line": 3538,
-          "line": 3540,
+          "heading_line": 3539,
+          "line": 3541,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5192,8 +5192,8 @@
         "source_location": {
           "heading": "ATS-036 - Canonical Usage GUI Fixture Suite",
           "heading_level": 3,
-          "heading_line": 3644,
-          "line": 3646,
+          "heading_line": 3645,
+          "line": 3647,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5203,8 +5203,8 @@
         "source_location": {
           "heading": "ATS-037 - Shared PM7 Surface Interaction And Event Fixtures",
           "heading_level": 3,
-          "heading_line": 3707,
-          "line": 3709,
+          "heading_line": 3708,
+          "line": 3710,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5214,8 +5214,8 @@
         "source_location": {
           "heading": "ATS-038 - Exhaustive PM7 Static Visual Matrix",
           "heading_level": 3,
-          "heading_line": 3771,
-          "line": 3773,
+          "heading_line": 3772,
+          "line": 3774,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5225,8 +5225,8 @@
         "source_location": {
           "heading": "ATS-039 - Frame-By-Frame PM7 Motion And Transaction Audit",
           "heading_level": 3,
-          "heading_line": 3828,
-          "line": 3830,
+          "heading_line": 3829,
+          "line": 3831,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5236,8 +5236,8 @@
         "source_location": {
           "heading": "ATS-040 - Settled Command Event Receipt And Context Compaction Fixtures",
           "heading_level": 3,
-          "heading_line": 3909,
-          "line": 3911,
+          "heading_line": 3910,
+          "line": 3912,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5247,8 +5247,8 @@
         "source_location": {
           "heading": "ATS-042 - Touch And Server Command Gap Aggregate Gates",
           "heading_level": 3,
-          "heading_line": 4061,
-          "line": 4063,
+          "heading_line": 4062,
+          "line": 4064,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5258,8 +5258,8 @@
         "source_location": {
           "heading": "ATS-043 - Forgejo/Gitea, Independent Automation, And Event-Silent Forge Acceptance Matrix",
           "heading_level": 3,
-          "heading_line": 4123,
-          "line": 4125,
+          "heading_line": 4124,
+          "line": 4126,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5269,8 +5269,8 @@
         "source_location": {
           "heading": "ATS-044 - Exact Forge Backup And Connector Acceptance Custody",
           "heading_level": 3,
-          "heading_line": 4179,
-          "line": 4181,
+          "heading_line": 4180,
+          "line": 4182,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5280,8 +5280,8 @@
         "source_location": {
           "heading": "Working Notebook Contract Validation Registration (2026-09-05)",
           "heading_level": 2,
-          "heading_line": 4356,
-          "line": 4358,
+          "heading_line": 4357,
+          "line": 4359,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5291,8 +5291,8 @@
         "source_location": {
           "heading": "ATS-047 - Approved Terminal Research Protocol And Consumer Acceptance",
           "heading_level": 3,
-          "heading_line": 4425,
-          "line": 4427,
+          "heading_line": 4426,
+          "line": 4428,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5302,8 +5302,8 @@
         "source_location": {
           "heading": "ATS-054 - External Research Static Contract Family Registration",
           "heading_level": 3,
-          "heading_line": 5094,
-          "line": 5096,
+          "heading_line": 5095,
+          "line": 5097,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5313,8 +5313,8 @@
         "source_location": {
           "heading": "Platform assurance and Apple-native proof — 2026-09-27",
           "heading_level": 2,
-          "heading_line": 5608,
-          "line": 5614,
+          "heading_line": 5609,
+          "line": 5615,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5324,8 +5324,8 @@
         "source_location": {
           "heading": "ATS-061 - Chat Presentation And Sound Acceptance Checks",
           "heading_level": 3,
-          "heading_line": 5652,
-          "line": 5654,
+          "heading_line": 5653,
+          "line": 5655,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5335,8 +5335,8 @@
         "source_location": {
           "heading": "ATS-062 - Collaborative Workflows Static Contract Family Registration",
           "heading_level": 3,
-          "heading_line": 5714,
-          "line": 5716,
+          "heading_line": 5715,
+          "line": 5717,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5346,8 +5346,8 @@
         "source_location": {
           "heading": "ATS-063 - Live Helper Text Acceptance Checks",
           "heading_level": 3,
-          "heading_line": 5817,
-          "line": 5819,
+          "heading_line": 5818,
+          "line": 5820,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5357,8 +5357,8 @@
         "source_location": {
           "heading": "ATS-064 - Pause All Automations Acceptance Checks",
           "heading_level": 3,
-          "heading_line": 5885,
-          "line": 5891,
+          "heading_line": 5886,
+          "line": 5892,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5368,8 +5368,8 @@
         "source_location": {
           "heading": "ATS-065 - ELI5 Resolution Forward-Only Switching And Explain This Reply Simply Checks",
           "heading_level": 3,
-          "heading_line": 5969,
-          "line": 5971,
+          "heading_line": 5970,
+          "line": 5972,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5379,8 +5379,8 @@
         "source_location": {
           "heading": "ATS-066 - Closure-Wave Command Identity And Wiring Checks",
           "heading_level": 3,
-          "heading_line": 6036,
-          "line": 6040,
+          "heading_line": 6037,
+          "line": 6041,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5390,8 +5390,8 @@
         "source_location": {
           "heading": "ATS-067 - GUI Test-Build Observability",
           "heading_level": 3,
-          "heading_line": 6107,
-          "line": 6109,
+          "heading_line": 6108,
+          "line": 6110,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5401,8 +5401,8 @@
         "source_location": {
           "heading": "ATS-075 - Home Panels Certification",
           "heading_level": 3,
-          "heading_line": 6179,
-          "line": 6181,
+          "heading_line": 6180,
+          "line": 6182,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5412,8 +5412,8 @@
         "source_location": {
           "heading": "ATS-076 - Terminal Tab Certification",
           "heading_level": 3,
-          "heading_line": 6392,
-          "line": 6394,
+          "heading_line": 6393,
+          "line": 6395,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5423,8 +5423,8 @@
         "source_location": {
           "heading": "ATS-077 - Appearance And Shell Acceptance",
           "heading_level": 3,
-          "heading_line": 6527,
-          "line": 6529,
+          "heading_line": 6528,
+          "line": 6530,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5434,8 +5434,8 @@
         "source_location": {
           "heading": "ATS-078 - Wonderer Passes And Grilling Confirmation Obligations",
           "heading_level": 3,
-          "heading_line": 6674,
-          "line": 6676,
+          "heading_line": 6675,
+          "line": 6677,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5445,8 +5445,8 @@
         "source_location": {
           "heading": "ATS-079 - Chat Room Automatic Rounds And Pause Boundary Obligations",
           "heading_level": 3,
-          "heading_line": 6796,
-          "line": 6798,
+          "heading_line": 6797,
+          "line": 6799,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5456,8 +5456,8 @@
         "source_location": {
           "heading": "ATS-085 - Complete Touch GUI Motion And Truthful Evidence Boundaries",
           "heading_level": 3,
-          "heading_line": 7259,
-          "line": 7261,
+          "heading_line": 7260,
+          "line": 7262,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5467,8 +5467,8 @@
         "source_location": {
           "heading": "ATS-086 - Markdown Streaming, Provenance, Preview, And Benchmark Calibration Oracles",
           "heading_level": 3,
-          "heading_line": 16395,
-          "line": 16397,
+          "heading_line": 16396,
+          "line": 16398,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5478,8 +5478,8 @@
         "source_location": {
           "heading": "ATS-403 - Extra testing by risk and claim",
           "heading_level": 3,
-          "heading_line": 16755,
-          "line": 16757,
+          "heading_line": 16756,
+          "line": 16758,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5489,8 +5489,8 @@
         "source_location": {
           "heading": "ATS-406 - Eight practices a plan can call for, each with its trigger, check, cost and switch",
           "heading_level": 3,
-          "heading_line": 16945,
-          "line": 16947,
+          "heading_line": 16959,
+          "line": 16961,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5500,8 +5500,8 @@
         "source_location": {
           "heading": "ATS-407 - The basic checks every project gets with its first unit of work",
           "heading_level": 3,
-          "heading_line": 17049,
-          "line": 17051,
+          "heading_line": 17064,
+          "line": 17066,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -31108,8 +31108,8 @@
         "source_location": {
           "heading": "PNC-037 - Plan Compile Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 1794,
-          "line": 1796,
+          "heading_line": 1795,
+          "line": 1797,
           "path": "Plans/Plan_To_Node_Compilation.md"
         }
       },
@@ -32516,8 +32516,8 @@
         "source_location": {
           "heading": "PS-170 - What The Permissions Check Reports",
           "heading_level": 3,
-          "heading_line": 11695,
-          "line": 11697,
+          "heading_line": 11731,
+          "line": 11733,
           "path": "Plans/Permissions_System.md"
         }
       },
@@ -32681,8 +32681,8 @@
         "source_location": {
           "heading": "PWIZ-013 - Planning Run GUI, Topic Progress, And Attached Audits",
           "heading_level": 3,
-          "heading_line": 1120,
-          "line": 1123,
+          "heading_line": 1121,
+          "line": 1124,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32692,8 +32692,8 @@
         "source_location": {
           "heading": "PWIZ-014 - Approve And Build CAS, Currentness, And Approval Transaction Boundary",
           "heading_level": 3,
-          "heading_line": 844,
-          "line": 847,
+          "heading_line": 845,
+          "line": 848,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32703,8 +32703,8 @@
         "source_location": {
           "heading": "PWIZ-015 - Planning Wizard Source Picker Discovery Consumer",
           "heading_level": 3,
-          "heading_line": 1319,
-          "line": 1321,
+          "heading_line": 1320,
+          "line": 1322,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32714,8 +32714,8 @@
         "source_location": {
           "heading": "PWIZ-017 - Superseded Provider-First Handoff Source Lineage",
           "heading_level": 3,
-          "heading_line": 1525,
-          "line": 1527,
+          "heading_line": 1526,
+          "line": 1528,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32725,8 +32725,8 @@
         "source_location": {
           "heading": "PWIZ-018 - Approve And Build Buildability Gate",
           "heading_level": 3,
-          "heading_line": 1615,
-          "line": 1617,
+          "heading_line": 1616,
+          "line": 1618,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32736,8 +32736,8 @@
         "source_location": {
           "heading": "PWIZ-019 - Embedded Assistant Chat Instances In Wizard Workspace",
           "heading_level": 3,
-          "heading_line": 1712,
-          "line": 1714,
+          "heading_line": 1713,
+          "line": 1715,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32747,8 +32747,8 @@
         "source_location": {
           "heading": "PWIZ-020 - Replay Planning Flow Control",
           "heading_level": 3,
-          "heading_line": 1769,
-          "line": 1771,
+          "heading_line": 1770,
+          "line": 1772,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32758,8 +32758,8 @@
         "source_location": {
           "heading": "PWIZ-021 - Product Onboarding draft-first state machine and connect-existing shortcut",
           "heading_level": 3,
-          "heading_line": 1933,
-          "line": 1935,
+          "heading_line": 1934,
+          "line": 1936,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32769,8 +32769,8 @@
         "source_location": {
           "heading": "PWIZ-022 - Product Onboarding motion, accessibility, and migration",
           "heading_level": 3,
-          "heading_line": 2327,
-          "line": 2329,
+          "heading_line": 2328,
+          "line": 2330,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32780,8 +32780,8 @@
         "source_location": {
           "heading": "PWIZ-023 - Guided Tour newbie-first real-application practice",
           "heading_level": 3,
-          "heading_line": 2522,
-          "line": 2524,
+          "heading_line": 2523,
+          "line": 2525,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32791,8 +32791,8 @@
         "source_location": {
           "heading": "PWIZ-024 - Visible project routes, independent placement, and live reviewed setup draft",
           "heading_level": 3,
-          "heading_line": 2638,
-          "line": 2640,
+          "heading_line": 2639,
+          "line": 2641,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32802,8 +32802,8 @@
         "source_location": {
           "heading": "PWIZ-025 - Bootstrap recovery, connector phases, and forge parity",
           "heading_level": 3,
-          "heading_line": 2951,
-          "line": 2953,
+          "heading_line": 2952,
+          "line": 2954,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32813,8 +32813,8 @@
         "source_location": {
           "heading": "PWIZ-027 - Research Decision Dispositions Into Topics And Amendments",
           "heading_level": 3,
-          "heading_line": 3414,
-          "line": 3416,
+          "heading_line": 3415,
+          "line": 3417,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32824,8 +32824,8 @@
         "source_location": {
           "heading": "PWIZ-029 - Files reached through another Puppet Master",
           "heading_level": 3,
-          "heading_line": 3650,
-          "line": 3652,
+          "heading_line": 3651,
+          "line": 3653,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32835,8 +32835,8 @@
         "source_location": {
           "heading": "PWIZ-035 - The Tour's Workspace Chapter Teaches Panels",
           "heading_level": 3,
-          "heading_line": 3755,
-          "line": 3757,
+          "heading_line": 3756,
+          "line": 3758,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32846,8 +32846,8 @@
         "source_location": {
           "heading": "PWIZ-036 - The Chat Port Keeps The Accepted Tour Until Its Redo",
           "heading_level": 3,
-          "heading_line": 3924,
-          "line": 3926,
+          "heading_line": 3925,
+          "line": 3927,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32857,8 +32857,8 @@
         "source_location": {
           "heading": "PWIZ-037 - Shared New Project re-entry presentation",
           "heading_level": 3,
-          "heading_line": 3992,
-          "line": 3994,
+          "heading_line": 3993,
+          "line": 3995,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32868,8 +32868,8 @@
         "source_location": {
           "heading": "PWIZ-038 - Wizard Status And Blocked Lifecycle",
           "heading_level": 3,
-          "heading_line": 4127,
-          "line": 4129,
+          "heading_line": 4128,
+          "line": 4130,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32879,8 +32879,8 @@
         "source_location": {
           "heading": "PWIZ-109 - Planning Wizard Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 4216,
-          "line": 4218,
+          "heading_line": 4217,
+          "line": 4219,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32890,8 +32890,8 @@
         "source_location": {
           "heading": "PWIZ-129 - Review Limits And The Order Of A Feature Review",
           "heading_level": 3,
-          "heading_line": 6504,
-          "line": 6506,
+          "heading_line": 6509,
+          "line": 6511,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32901,8 +32901,8 @@
         "source_location": {
           "heading": "PWIZ-133 - Typed Decision Cards",
           "heading_level": 3,
-          "heading_line": 6922,
-          "line": 6924,
+          "heading_line": 6927,
+          "line": 6929,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32912,8 +32912,8 @@
         "source_location": {
           "heading": "PWIZ-155 - Open The Planning Wizard Page",
           "heading_level": 3,
-          "heading_line": 7136,
-          "line": 7138,
+          "heading_line": 7142,
+          "line": 7144,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -44068,10 +44068,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9788,
+  "plan_unit_count": 9789,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 5049,
+      "high": 5050,
       "low": 13,
       "medium": 61,
       "standard": 4665
@@ -44492,6 +44492,7 @@
       "busy_send_semantics_drift": 3,
       "button_reaches_no_handler": 1,
       "button_state_removal_safety": 1,
+      "button_waits_for_a_record_nobody_changes": 1,
       "button_without_a_registered_command": 1,
       "cache_correctness": 1,
       "cancellation_cleanup": 1,
@@ -48418,7 +48419,7 @@
     "source_preserving_units": [],
     "status_counts": {
       "accepted": 9480,
-      "draft": 72,
+      "draft": 73,
       "retired": 208,
       "superseded": 28
     },
@@ -48496,7 +48497,7 @@
       "runtime_contract": 22,
       "runtime_disclosure": 2,
       "runtime_policy": 5,
-      "schema_contract": 195,
+      "schema_contract": 196,
       "schema_mirror": 1,
       "security_constraint": 3,
       "security_contract": 18,
@@ -48548,8 +48549,8 @@
         "source_location": {
           "heading": "PNC-019 - Static Scenario Boundary And Executable Certification Requirement",
           "heading_level": 3,
-          "heading_line": 1412,
-          "line": 1414,
+          "heading_line": 1413,
+          "line": 1415,
           "path": "Plans/Plan_To_Node_Compilation.md"
         }
       }
@@ -48565,19 +48566,19 @@
       {
         "actual": "0f695282f412c5d4bddfde674b1b3c4dbd2320796572cf97ce79d0d18593a4cc",
         "error": "pnc019_source_hash_stale",
-        "expected": "4ef237b2015479dec6e33d589ff885b33341bdedce840ab1c4461ba0b2c1bf07",
+        "expected": "ccbdd860b346cd44aa2dd6743f6af5438854d86506f1699d7e1d3767d5c795ce",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "dda4e8b148218c756c86b0fff90ae656236658a752b610106a720a381c3c00df",
+        "expected": "7dc348746ff114cbefc157dc41662a710d58441235340b545afe88b8f100ed08",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
         "actual": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1",
         "error": "pnc019_source_hash_stale",
-        "expected": "c4d91a5d9ef2bbc5521e6ccf7670d4a246363f8763ad4d889e7d1f59c4877809",
+        "expected": "fff1b3c6a5d738bdea9b228ec14e90d5ab128c5b1224b4a94649bd72877e5bdc",
         "source_path": "Plans/Executor_Protocol.md"
       },
       {
@@ -48595,19 +48596,19 @@
       {
         "actual": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
         "error": "pnc019_source_hash_stale",
-        "expected": "87e53ec6d386e2bb387a7f9d57e916b9483f43be6affefc6a6c4fa0d878dc482",
+        "expected": "3c78641147e5421f76daa39b00391d867604c7cefeff5ce51848132bd6ef54bf",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
         "actual": "f0bb055ad4863239377cc5c91c6b007e2a3b525def8162ca1bd0342f2fc32f9e",
         "error": "pnc019_source_hash_stale",
-        "expected": "5f60d49edde990664bf94463c5e738f33c9c7dd56fafc7a67b909c15c86b3434",
+        "expected": "32961b4c168ed1e394f30a55a2fe6a5e53a5d53eb2a569fd8351fe24e22d8f69",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
         "actual": "e43c2372f00a18639738f0222c0fce56b27782529f4a9ddf5ef1b46ebd38bf99",
         "error": "pnc019_source_hash_stale",
-        "expected": "beeb7085175b6bfeeea9d28588007c59e4f3e8791437f8bfd4e468240a724cec",
+        "expected": "47da675d24e773f463c796481a6d6a619f9499a08ec0e4418a761de37afb61e4",
         "source_path": "Plans/Wiring_Matrix.production.json"
       },
       {
@@ -48619,7 +48620,7 @@
       {
         "actual": "741f79ab57b2277bae7cc1138ead91fdcb65c9f9579b350e93d303bc35ed349f",
         "error": "pnc019_source_hash_stale",
-        "expected": "065bd5a75e646b16fe5c3d28b7dc3d6d83addfabec1af660d5bee2bb15d2ee4c",
+        "expected": "e9a975cb993cf6334093cfbc9a1af2deda0a8a7fceec1cf6836651cf01f1aae4",
         "source_path": "Plans/Progression_Gates.md"
       },
       {
@@ -48893,7 +48894,7 @@
       {
         "edition_sha256": "e44a02791164aba67a9f7a3186476fba7eab883a1bbb391e1b36a1d911cc186c",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "231e5aa42b089c60a821d6e5b5fc7836eda76e7545d16e812e17991c6e0ff83a"
+        "recomputed_sha256": "7eb7cbe6e90e43ec46abb5433d9756108439e3549e7c4e6b60dce8f7b174807c"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

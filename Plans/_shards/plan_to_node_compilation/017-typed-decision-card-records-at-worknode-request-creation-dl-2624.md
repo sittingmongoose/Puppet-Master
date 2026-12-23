@@ -2,9 +2,9 @@
 
 Source: `Plans/Plan_To_Node_Compilation.md`
 
-Source lines: L2985-L3049
+Source lines: L3022-L3084
 
-Source SHA256: `4ef237b2015479dec6e33d589ff885b33341bdedce840ab1c4461ba0b2c1bf07`
+Source SHA256: `ccbdd860b346cd44aa2dd6743f6af5438854d86506f1699d7e1d3767d5c795ce`
 
 ---
 
@@ -36,10 +36,8 @@ canonical_text: >-
   Genuinely missing owner intent is a required clarification under Plans/Decision_Policy.md#DP-032 that blocks
   Approve And Build and Start Run (PWIZ-133), so it never reaches PlanCompile unresolved, and any other gap the
   approved plan carries reaches the compile as a PNC-038 recorded-gap record that keeps its PWIZ-012 gap class and is
-  resolved under that class. Carrying context records needs a companion change in
-  Plans/plans_to_code_handoff.schema.json, made with the one PNC-038 requires and before any compile uses this unit:
-  a worknode_request field that lists, for each context record, its decision id, its card version and the units it
-  cites.
+  resolved under that class. The request lists its context records in carried.context_records (PNC-042): for each its
+  decision id, its card version, the units it cites and the place of its words.
 gui_related: false
 gui_classification_reason: Defines how compile artifacts read decision records; no visual presentation.
 split_recommended: false

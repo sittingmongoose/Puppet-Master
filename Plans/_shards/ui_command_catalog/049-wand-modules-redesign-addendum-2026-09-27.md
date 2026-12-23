@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L17312-L18632
 
-Source SHA256: `5f60d49edde990664bf94463c5e738f33c9c7dd56fafc7a67b909c15c86b3434`
+Source SHA256: `32961b4c168ed1e394f30a55a2fe6a5e53a5d53eb2a569fd8351fe24e22d8f69`
 
 ---
 
@@ -285,7 +285,7 @@ A row may list several controls, and then it gives each its disposition. The Sur
 | Download transcript | Command, revised, `cmd.collaboration.export` with content_kind transcript (CWR-031). It renders disabled with its reason until wired (UCC-156). | `workflow_card`, `workflow_panel` |
 | Technical details | No producer. DL-149 removes it from run cards and run views; a collaboration sheet keeps it on its Advanced page. | — |
 | A lane or team row; "+N more · Show all" | Command, `cmd.collaboration.participant.open`. Show all is View. | `workflow_card`, `workflow_panel` |
-| Needs-you decision: Allow once, Don't allow, Details | Command, `cmd.runtime.approve`, `cmd.runtime.decline`, `cmd.permissions.review_request` | `workflow_card` only |
+| Needs-you decision: Allow once, Don't allow, Details | Command, `cmd.runtime.approve`, `cmd.runtime.decline`, `cmd.permissions.review_request` | `workflow_card`; the first two also `usage_alert` (UF-129); no other |
 | Helper timed out: Retry, Use another model, Continue without it | Command, revised, `cmd.collaboration.reconfigure` (retry, replacement, waiver) | `workflow_card` |
 | Coordinator stopped: Retry, Pick a new Coordinator, Cancel Crew. Moderator stopped: Pick a new Moderator, End discussion. | Command, revised, `cmd.collaboration.reconfigure`. Cancel Crew is `cmd.collaboration.cancel`, and End discussion is New, `cmd.chat_room.end`. The verb is "Retry" (DL-118). | `workflow_card` |
 | Limit reached: Run again with changes…, Open Panel | Command, the same as those controls above | `workflow_card` |

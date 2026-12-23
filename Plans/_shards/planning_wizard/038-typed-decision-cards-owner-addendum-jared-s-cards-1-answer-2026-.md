@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6918-L7132
+Source lines: L6923-L7138
 
-Source SHA256: `dda4e8b148218c756c86b0fff90ae656236658a752b610106a720a381c3c00df`
+Source SHA256: `7dc348746ff114cbefc157dc41662a710d58441235340b545afe88b8f100ed08`
 
 ---
 
@@ -172,10 +172,11 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  Plans/Automated_Testing_System.md#ATS-407 owns the seven basic checks. The planning run makes their setup the first
-  unit of the plan, and every unit that adds a feature depends on it. For a new product PWIZ-118 gives a layout, that
-  same unit also sets up the layout. A plan for a project whose checks are already set up records them and plans no
-  second setup. Plan review names each check that is turned off, and each old fault stays listed as ATS-407 says.
+  Plans/Automated_Testing_System.md#ATS-407 owns the seven basic checks. The planning run makes their setup the
+  first unit of the plan, and every unit that adds a feature depends on it. For a new product PWIZ-118 gives a
+  layout, that same unit also sets up the layout. A plan for a project whose checks are already set up records
+  them and plans no second setup. A language the plan brings in gets its setup in the unit that brings it. Plan
+  review names each check that is turned off, and each old fault stays listed as ATS-407 says.
 
   Plans/Automated_Testing_System.md#ATS-406 owns eight practices with their triggers, checks, times and switches. The
   planning run compares each requirement with those triggers and records every match beside the PWIZ-120 record of the
@@ -196,7 +197,7 @@ gui_classification_reason: The records appear in the existing Testing topic and 
 depends_on: [DL-2640, PWIZ-004, PWIZ-118, PWIZ-120, PWIZ-122, PWIZ-123, PWIZ-133, ATS-406, ATS-407]
 unblocks: []
 acceptance_criteria:
-  - "The first unit of a plan for a new project sets up the seven basic checks, and every feature unit depends on it. The next plan for the same project plans no second setup."
+  - "The first unit of a plan for a new project sets up the seven basic checks, and every feature unit depends on it. The next plan for the same project plans no second setup. When that plan adds a second language, the unit that brings it sets up the checks for it."
   - "A plan for a script with no trigger still sets up the basic checks, records none of the eight practices and asks no question about them."
   - "A plan that rewrites a price calculation behind an unchanged promise records the comparison of both versions with the requirement, the triggering fact, its check and its time."
   - "Adding a background job through a successor plan adds the matching record before the affected unit is built."

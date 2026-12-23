@@ -2,9 +2,9 @@
 
 Source: `Plans/Automated_Testing_System.md`
 
-Source lines: L403-L834
+Source lines: L403-L835
 
-Source SHA256: `87e53ec6d386e2bb387a7f9d57e916b9483f43be6affefc6a6c4fa0d878dc482`
+Source SHA256: `3c78641147e5421f76daa39b00391d867604c7cefeff5ce51848132bd6ef54bf`
 
 ---
 
@@ -217,7 +217,7 @@ plan_unit_id: ATS-008
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Automated_Testing_System.md
-canonical_text: 'Testing capability policy is configurable globally and per project, with project settings inheriting or overriding global values and the effective policy snapshot carried into Planning Wizard, Plan Compile, Executor, and Orchestrator. Each testing capability family supports Auto, On, and Off: Auto discovers and selects or installs within authority; On is required and blocks or asks for authority when unavailable; Off prohibits use and installation for that capability without implying a pass. Settings cover online capability research, automated installation, built-in browser, headed browser, visible browser automation, hot reload, live preview, desktop GUI testing, simulator or emulator, physical device, screenshot or visual comparison, accessibility, API or contract, database, console or network, performance, and security testing.'
+canonical_text: 'Testing capability policy is configurable globally and per project, with project settings inheriting or overriding global values and the effective policy snapshot carried into Planning Wizard, Plan Compile, Executor, and Orchestrator. Each testing capability family supports Auto, On, and Off: Auto discovers and selects or installs within authority; On is required and blocks or asks for authority when unavailable; Off prohibits use and installation for that capability without implying a pass. Settings cover online capability research, automated installation, built-in browser, headed browser, visible browser automation, hot reload, live preview, desktop GUI testing, simulator or emulator, physical device, screenshot or visual comparison, accessibility, API or contract, database, console or network, performance, and security testing. The seven basic checks of ATS-407 and the eight practices of ATS-406 are families here too. Every family has its own row in Plans/settings_inventory.json.'
 gui_related: true
 gui_classification_reason: Includes user-visible GUI/workspace/command/projection behavior.
 depends_on: []
@@ -230,6 +230,7 @@ acceptance_criteria:
 - "A capability family set to Off is neither used nor installed, and switching it Off earns no verification pass."
 - "When a required capability is set to On and is unavailable for the run, the run blocks on it or asks for authority."
 - "In Auto, any capability selected or installed through discovery falls within the authority of that run."
+- "The settings page offers Auto, On and Off for each of the seven basic checks of ATS-407 and the eight practices of ATS-406, and each choice belongs to that one family alone."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L28749-L65198
 
-Source SHA256: `f397e1b5d1cf69baed3a3ade8c5021d91170e86f2f2d5bf86c1e0a814d08ef10`
+Source SHA256: `db3e928b3d311335e956e8880ddd48dcc13adbbb89f5e1d8273529c7e9d145ab`
 
 ---
 
@@ -36379,7 +36379,7 @@ canonical_text: |-
 
   The hash for Plans/FinalGUISpec.md, 2dcca519db4e9b088c8648d7289fcb9e92858f7c37d9e83de04aef731ae1aa43, belongs to no known text. It stands in nine anchors of eight items: SET-012, SET-013, MGR-001, MGR-002, MGR-003, MGR-004, MGR-005 and MGR-026. The search covered 472 versions of the document in all branches, and about 4,600 texts made from the committed one by taking out the paragraphs of its wave 8 section and up to three further changes. None matches. The share's snapshots begin on 2026-12-09, so no copy of the working folder of that day is left. The conclusion is that the hash was taken from a text that was never committed.
 
-  This one hash is therefore accepted as uncheckable, for this document and in these eight items only. It stays in the register unchanged. Any other hash there, and this hash in any other place, is still refused. The document and each anchor must still exist in the current text.
+  This one hash is therefore accepted as uncheckable, for this document and in these eight items only. It stays in the register unchanged. Any other hash there, and this hash in any other place, is still refused. The document and each anchor must still exist in the current text. The exception ends when these nine anchors are read again from a committed text or the register is replaced. The same change then removes it from the validator.
 gui_related: false
 gui_classification_reason: Records which stored hash a validator may leave unchecked; no screen changes.
 split_recommended: false

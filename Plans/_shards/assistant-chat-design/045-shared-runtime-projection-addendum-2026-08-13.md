@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L3784-L23231
 
-Source SHA256: `92b9df06a95b83fb407632f8bd9a952594a0b841b74e3d6c89f4a375dc8b3665`
+Source SHA256: `5b21ac387768d09ca89346475bbd343a2f93abbd722545541fa460b2fae37b6f`
 
 ---
 
@@ -16945,7 +16945,7 @@ gui_classification_reason: Stale lock recovery includes a visible toast.
 depends_on: [ACD-354]
 unblocks: []
 acceptance_criteria:
-  - Startup lazily removes stale merge locks when PID is dead or lock is older than five minutes.
+  - Startup lazily removes stale merge locks when PID is dead or lock is older than five minutes, unless its merge or pre-merge test still runs in a live Puppet Master process.
   - "Let a pre-merge test run for longer than five minutes and ask for a second merge meanwhile. The lock stays and the second merge is refused. A lock of the same age whose process number now belongs to another program is removed and the merge starts."
   - Stale lock cleanup happens before new merge execution proceeds.
   - Cleanup toasts `Stale merge lock cleaned up.`

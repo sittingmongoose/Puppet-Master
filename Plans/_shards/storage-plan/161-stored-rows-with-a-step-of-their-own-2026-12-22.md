@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L80482-L80654
+Source lines: L80482-L80718
 
-Source SHA256: `a78735de02c6c4f4afdaacc0c2b771f12b916d395ef00f58b675fa7868adda7e`
+Source SHA256: `75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2`
 
 ---
 
@@ -181,3 +181,67 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-337, ContractName:Plans/storage-plan.md#SP-349
+
+### SP-3208 - Two Stored Records That Are Still Too Narrow (Open)
+
+```yaml
+plan_unit_id: SP-3208
+unit_type: schema_contract
+status: draft
+owner_doc: Plans/storage-plan.md
+canonical_text: >-
+  OPEN. Two buttons wait for a stored record that cannot hold what they need. The table below this unit has one row
+  for each. Both records change in one plan change of its own, after the seven new editions of stored records (DL-2625
+  to DL-2631), because the hashes of their files stand in other contracts and are renewed there in the same change. The
+  change of the two records is Jared's to allow.
+  Until a row is done, its buttons are greyed out with handler_unavailable and save nothing. The two units that own the
+  buttons say what a person sees before and after.
+gui_related: false
+gui_classification_reason: Holds two open stored records; RAP-150 and MS-221 own what a person sees.
+split_recommended: false
+depends_on: [SP-231]
+unblocks: []
+acceptance_criteria:
+  - "A hold of kind manual_keep on one artifact passes the schema, one named unit is its writer, and cleaning up after the artifact's last day leaves that artifact. Wrong: the pin stands on the run and keeps every artifact of it."
+  - "A legal hold on a run and a hold of kind recent_run read and write as before. Wrong: an old hold no longer passes the schema."
+  - "The kinds of ConnectionDraftRecord and of IntegrationConnectionCommandRequest are the same list, and a draft of each kind passes the schema. Wrong: a kind that the request takes and the draft refuses."
+  - "A draft of kind forge that was saved before the change is still read. Wrong: it must be typed again."
+  - "Every contract that names the hash of one of the two files names the new one. Wrong: a check passes on the old file."
+validation_surfaces:
+  - python3 scripts/pm-implementation-readiness.py validate
+  - python3 scripts/pm-plan-index.py validate
+risk_class: button_waits_for_a_record_nobody_changes
+reasoning_tier: high
+context_scope: open_stored_records
+implementation_surfaces:
+  - Plans/storage-plan.md
+  - Plans/storage_retention_hold_contracts.schema.json
+  - Plans/shared_integration_runtime.schema.json
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - Plans/Runtime_Artifacts_Panel.md#RAP-150
+  - Plans/Shared_Integration_Runtime.md#SIR-077
+  - Plans/Models_System.md#MS-221
+preserved_exact_tokens:
+  - "retention_hold_record"
+  - "manual_keep"
+  - "ConnectionDraftRecord"
+  - "connection_kind"
+  - "handler_unavailable"
+negative_constraints:
+  - "Do not give SP-288 this work; only legal_hold belongs to its producer."
+  - "Do not mark a row done while RAP-150, SIR-077 or MS-221 still says that its record cannot hold it."
+owner_hints:
+  - Plans/storage-plan.md
+  - Plans/Shared_Integration_Runtime.md
+```
+
+| Record | What is missing | Who is held up | What shows that it is done |
+|---|---|---|---|
+| `retention_hold_record` | A scope for one artifact with its artifact_id, and a unit that writes and clears `manual_keep` | Pin and Unpin, `Plans/Runtime_Artifacts_Panel.md#RAP-150` | A pinned artifact is there after its last day, and Unpin lets it go |
+| `ConnectionDraftRecord` | The kinds of `IntegrationConnectionCommandRequest` that it does not take yet, `provider_service` and `other_registered` among them | Add a service, `Plans/Models_System.md#MS-221`, and the first set-up of a container registry, `Plans/Shared_Integration_Runtime.md#SIR-077` | A draft of each kind is saved and read back with its kind |
+
+ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/Shared_Integration_Runtime.md#SIR-077, ContractName:Plans/Models_System.md#MS-221
