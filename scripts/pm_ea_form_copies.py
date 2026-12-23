@@ -89,9 +89,13 @@ class Forms:
                     named.setdefault(document['$id'], path)
         return named
 
+    def holder(self, base):
+        local = base.removeprefix(LOCAL)
+        return local if (self.root / local).is_file() else self.by_identity[base]
+
     def owner(self, reference):
-        path, _, pointer = reference.partition('#')
-        document = self.document(path)
+        base, _, pointer = reference.partition('#')
+        document = self.document(self.holder(base))
         return (document, document), step(document, '#' + pointer)
 
     def names_at(self, reference):
@@ -99,6 +103,10 @@ class Forms:
             return {without_edition(identity) for identity in identity_values(self.spelled_out(*self.owner(reference))[1])}
         except (FileNotFoundError, IndexError, KeyError, ValueError):
             return None
+
+    def same_names(self, left, right):
+        names = self.names_at(left)
+        return names is not None and names == self.names_at(right)
 
     def embedded(self, document):
         if id(document) not in self.resources:
@@ -123,8 +131,7 @@ class Forms:
             if base in self.embedded(document):
                 resource = self.embedded(document)[base]
             elif base:
-                local = base.removeprefix(LOCAL)
-                document = resource = self.document(local if (self.root / local).is_file() else self.by_identity[base])
+                document = resource = self.document(self.holder(base))
             self.targets[key] = (document, resource), step(resource, '#' + pointer)
         return self.targets[key]
 
@@ -183,9 +190,18 @@ def reference_text(reference):
     return reference
 
 
-def covers(selected, named):
-    named = named.rstrip('#')
-    return any(named in (reference.rstrip('#'), reference.partition('#')[0]) for reference in selected)
+def root_choices(forms, path):
+    root = forms.document(path)
+    choices = [root] if '$ref' in root else root.get('oneOf') or root.get('anyOf') or [root]
+    references = [choice.get('$ref', '') for choice in choices]
+    return {path + reference if reference.startswith('#') else reference for reference in references}
+
+
+def selects(forms, selected, named):
+    path, _, pointer = named.partition('#')
+    if pointer or path not in {reference.partition('#')[0] for reference in selected}:
+        return named in selected
+    return path in selected or root_choices(forms, path) == selected
 
 
 def index_rows(document):
@@ -211,7 +227,7 @@ def index_problems(forms, events, storage):
         rows += 1
         live = events[row['event_type']]
         named = reference_text(row['payload_schema_ref'])
-        if not covers({reference_text(item['payload_schema_ref']) for item in editions(live) if item.get('payload_schema_ref')}, named):
+        if not selects(forms, {reference_text(item['payload_schema_ref']).rstrip('#') for item in editions(live) if item.get('payload_schema_ref')}, named):
             problems.append(f'{where}: payload_schema_ref {named} is not selected by the registry')
         if 'payload_schema_id' in row and row['payload_schema_id'] not in {item.get('payload_schema_id') for item in editions(live)}:
             problems.append(f"{where}: payload_schema_id {row['payload_schema_id']} is not selected by the registry")
@@ -224,66 +240,123 @@ def index_problems(forms, events, storage):
                 family = family.removesuffix('_source') + '_application_source'
             if name in row and family in storage and row[name] != storage[family]['value_schema_ref']:
                 problems.append(f"{where}: {name} {row[name]} is not the stored form {storage[family]['value_schema_ref']}")
+        for reader in row.get('kept_readers', []):
+            for name in kept_references(reader):
+                if not forms.same_names(reader[name], row.get(name, '')):
+                    problems.append(f'{where}: kept reader {name} {reader[name]} is no edition of {row.get(name)}')
     return rows, problems
+
+
+def stored_origins(forms, storage):
+    origins = {}
+    problems = []
+    for name, row in storage.items():
+        reference = row['value_schema_ref']
+        if 'value_schema' not in row:
+            if row['status'] == 'materialized':
+                problems.append(f'{STORAGE} {name}: is materialized without a copy of {reference}')
+        elif reference.partition('#')[0] == STORAGE:
+            if reference != f'{STORAGE}#/families/{name}/value_schema':
+                problems.append(f'{STORAGE} {name}: {reference} is the form of another family')
+        else:
+            try:
+                origins[name] = reference, *forms.owner(reference)
+            except (FileNotFoundError, IndexError, KeyError):
+                problems.append(f'{STORAGE} {name}: {reference} names no form')
+    return origins, problems
+
+
+def home_of_copy(copied, origin_home):
+    return (copied, copied) if '$defs' in copied or '$id' in copied else origin_home
 
 
 def stored_copy_problems(forms, storage):
     copies = 0
     composed = forms.document(SHARED_VALUES)['stored_compositions']
-    problems = [f'{SHARED_VALUES}: composition {name} is no stored family' for name in composed if name not in storage]
-    for name, row in storage.items():
-        reference = row['value_schema_ref']
-        path = reference.partition('#')[0]
-        if 'value_schema' not in row or path == STORAGE or not (forms.root / path).is_file():
-            continue
-        home, origin = forms.owner(reference)
-        copied = row['value_schema']
-        copy_home = (copied, copied) if '$defs' in copied or '$id' in copied else home
+    origins, problems = stored_origins(forms, storage)
+    problems += [f'{SHARED_VALUES}: composition {name} is no stored family' for name in composed if name not in storage]
+    for name, (reference, home, origin) in origins.items():
+        copied = storage[name]['value_schema']
+        copy_home = home_of_copy(copied, home)
         found = list(forms.differences(home, origin, copy_home, copied))
         if name in composed:
             if not found:
                 problems.append(f'{STORAGE} {name}: equals {reference}, but is still listed as a composition')
             continue
         copies += 1
-        problems += [f'{STORAGE} {name}: copy of {reference}: {item}' for item in found]
+        owned = {**home[0].get('$defs', {}), **origin.get('$defs', {})}
+        for definition, form in copied.get('$defs', {}).items():
+            if definition in owned:
+                found += forms.differences(home, owned[definition], copy_home, form, below('#/$defs', definition))
+        problems += [f'{STORAGE} {name}: copy of {reference}: {item}' for item in dict.fromkeys(found)]
     return copies, composed, problems
 
 
-def named_forms(node, place='#'):
-    if isinstance(node, dict):
-        identity = (node.get('properties') or {}).get('schema_id') if isinstance(node.get('properties'), dict) else None
-        if isinstance(identity, dict) and isinstance(identity.get('const'), str) and node.get('additionalProperties') is False:
-            yield place, identity['const'], node
-        for key, value in node.items():
-            yield from named_forms(value, below(place, key))
-    elif isinstance(node, list):
-        for position, value in enumerate(node):
-            yield from named_forms(value, below(place, position))
+def kept_references(reader):
+    return [name for name in reader if name.endswith('_schema_ref')]
 
 
-def inner_copy_problems(forms, events, storage):
+def payload_origins(forms, events):
     origins = {}
     for row in events.values():
         for item in editions(row):
             if item.get('payload_schema_ref'):
-                origins.setdefault(item['payload_schema_id'], set()).add(reference_text(item['payload_schema_ref']))
-    files = {reference.partition('#')[0] for references in origins.values() for reference in references}
-    files |= {row['value_schema_ref'].partition('#')[0] for row in storage.values()} - {STORAGE}
+                origins.setdefault(item['payload_schema_id'], set()).add(reference_text(item['payload_schema_ref']).rstrip('#'))
+    for _, row in event_rows(forms, events):
+        for reader in row.get('kept_readers', []):
+            for reference in map(reader.get, kept_references(reader)):
+                if forms.names_at(reference):
+                    for identity in identity_values(forms.spelled_out(*forms.owner(reference))[1]):
+                        origins.setdefault(identity, set()).add(reference)
+    return origins
+
+
+def named_forms(node, identities, place='#'):
+    if isinstance(node, dict):
+        named = identities & set(identity_values(node))
+        if named:
+            yield place, named, node
+        for key, value in node.items():
+            yield from named_forms(value, identities - named if named else identities, below(place, key))
+    elif isinstance(node, list):
+        for position, value in enumerate(node):
+            yield from named_forms(value, identities, below(place, position))
+
+
+def compared_documents(forms, origins, stored, storage):
+    references = [*(reference for named in origins.values() for reference in named), *(reference for reference, _, _ in stored.values())]
+    for path in sorted({forms.holder(reference.partition('#')[0]) for reference in references}):
+        document = forms.document(path)
+        yield path, (document, document), document
+    for name, (_, home, _) in stored.items():
+        copied = storage[name]['value_schema']
+        yield f'{STORAGE} {name} ', home_of_copy(copied, home), copied
+
+
+def inner_copy_problems(forms, events, storage):
+    origins = payload_origins(forms, events)
+    stored = stored_origins(forms, storage)[0]
     copies = 0
     problems = []
-    for path in sorted(files):
-        if not (forms.root / path).is_file():
-            continue
-        document = forms.document(path)
-        for place, identity, node in named_forms(document):
-            references = origins.get(identity)
-            if not references or covers(references, path + place):
+    for where, home, document in compared_documents(forms, origins, stored, storage):
+        for place, identities, node in named_forms(document, origins.keys()):
+            references = set().union(*map(origins.get, identities))
+            if (where + place).rstrip('#') in references:
                 continue
-            copies += 1
-            reference = sorted(references)[0]
-            home, origin = forms.owner(reference)
-            problems += [f'{path}{place}: copy of {reference}: {item}' for item in forms.differences(home, origin, (document, document), node)]
-    return copies, problems
+            for reference in sorted(references):
+                origin_home, origin = forms.owner(reference)
+                fields = forms.spelled_out(origin_home, origin)[1].get('properties', {})
+                if node['properties'].keys() & fields.keys() - {'schema_id'}:
+                    copies += 1
+                    problems += [f'{where}{place}: copy of {reference}: {item}' for item in forms.differences(origin_home, origin, home, node)]
+    return copies, problems + unnamed_payload_problems(forms, stored, origins.keys())
+
+
+def unnamed_payload_problems(forms, stored, identities):
+    return [f'{reference} payload: spells out fields without a registered identity'
+            for reference, home, origin in stored.values()
+            for record_home, record in record_forms(forms, home, origin) if 'payload' in record['properties']
+            for _, payload in record_forms(forms, record_home, record['properties']['payload']) if not identities & set(identity_values(payload))]
 
 
 def record_forms(forms, home, form):
@@ -292,18 +365,14 @@ def record_forms(forms, home, form):
         return []
     if 'properties' in form:
         return [(home, form)]
-    return [found for choice in form.get('anyOf') or () for found in record_forms(forms, home, choice)]
+    return [found for choice in form.get('anyOf') or form.get('oneOf') or () for found in record_forms(forms, home, choice)]
 
 
 def reported_copy_problems(forms, storage):
     copies = 0
     problems = []
-    for name, row in storage.items():
-        reference = row['value_schema_ref']
-        path = reference.partition('#')[0]
-        if 'value_schema' not in row or path == STORAGE or not (forms.root / path).is_file():
-            continue
-        for home, form in record_forms(forms, *forms.owner(reference)):
+    for reference, origin_home, stored_form in stored_origins(forms, storage)[0].values():
+        for home, form in record_forms(forms, origin_home, stored_form):
             fields = form['properties']
             if 'payload' not in fields or 'owner_result' not in fields:
                 continue
@@ -466,10 +535,7 @@ def shared_value_problems(forms, storage):
     return values, problems
 
 
-def check(root=ROOT, changed=None, texts=None):
-    forms = Forms(root)
-    forms.documents.update(changed or {})
-    texts = forms.texts if texts is None else texts
+def compare(forms, texts):
     events = {row['event_type']: row for row in forms.document(EVENTS)['families']}
     storage = {row['family_id']: row for row in forms.document(STORAGE)['families']}
     rows, problems = index_problems(forms, events, storage)
@@ -480,9 +546,15 @@ def check(root=ROOT, changed=None, texts=None):
     editions_named, forms_named, misnamed = text_problems(forms, events, storage, texts)
     stated, misstated = stated_row_problems(forms, texts)
     problems += more + most + last + open_values + misnamed + misstated
-    return dict(status='fail' if problems else 'pass', index_rows=rows, stored_copies=stored, stored_compositions=composed,
+    return dict(status='fail' if problems else 'pass', index_rows=rows, stored_copies=stored, stored_compositions_not_compared=composed,
                 inner_copies=inner, reported_copies=reported, shared_values=values, editions_named_in_texts=editions_named,
                 forms_named_in_texts=forms_named, row_values_stated_in_texts=stated, problems=problems)
+
+
+def check(root=ROOT, changed=None, texts=None):
+    forms = Forms(root)
+    forms.documents.update(changed or {})
+    return compare(forms, forms.texts if texts is None else texts)
 
 
 def main():
