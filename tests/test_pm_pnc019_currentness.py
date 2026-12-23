@@ -16,6 +16,7 @@ SCRIPTS = ROOT / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
+import pm_event_authority_closure_fixture as closure_fixture  # noqa: E402
 import pm_pnc019_currentness as currentness  # noqa: E402
 from pm_readiness_audit import (  # noqa: E402
     AUDIT_REL, SNAPSHOT_ENV, SNAPSHOT_REPO_ENV, SNAPSHOT_WALK_ENV,
@@ -140,19 +141,18 @@ class Pnc019CurrentnessTests(unittest.TestCase):
         self.assertIs(pm_readiness.REQUIRED_PNC019_SOURCE_HASH_PATHS, required)
         self.assertIs(pm_harness.REQUIRED_PNC019_SOURCE_HASH_PATHS, required)
 
-    @unittest.skipIf(pm_plan_index is None, "PyYAML is unavailable to this Python interpreter")
-    def test_all_current_hashes_still_fail_closed_on_denominator_and_depth(self) -> None:
-        plan_status = self.plan_status(self.current_receipt)
-        plan_errors = {failure.get("error") for failure in plan_status["failures"]}
-        self.assertFalse(plan_status["complete"])
-        self.assertIn("event_denominator_unresolved", plan_errors)
-        self.assertIn("event_family_contract_depth_unresolved", plan_errors)
+    def judged_with_edition(self, edition: Path) -> tuple[dict[str, object], list[dict[str, object]], dict[str, object]]:
+        def clearance_of_the_edition(root: Path, **options) -> list[dict[str, object]]:
+            self.assertEqual(root, ROOT)
+            return currentness.pnc019_event_authority_clearance_failures(edition, **options)
 
-        readiness_failures = self.readiness_failures(self.current_receipt)
-        readiness_errors = {failure.get("error") for failure in readiness_failures}
-        self.assertIn("event_denominator_unresolved", readiness_errors)
-        self.assertIn("event_family_contract_depth_unresolved", readiness_errors)
-
+        with mock.patch.object(
+            pm_plan_index, "pnc019_event_authority_clearance_failures", clearance_of_the_edition,
+        ), mock.patch.object(
+            pm_readiness, "pnc019_event_authority_clearance_failures", clearance_of_the_edition,
+        ):
+            plan_status = self.plan_status(self.current_receipt)
+            readiness_failures = self.readiness_failures(self.current_receipt)
         blockers = [
             pm_readiness.fixture_blocker(family, index, status="closed")
             for index, family in enumerate(pm_readiness.REQUIRED_FAMILIES, start=1)
@@ -165,12 +165,39 @@ class Pnc019CurrentnessTests(unittest.TestCase):
             hash_map={"self-test": "a" * 64},
             generated_at_utc="2026-08-10T00:00:00Z",
         )
-        self.assertFalse(report["buildability_gate_passed"])
-        self.assertFalse(report["approve_and_build_gate"]["enabled"])
-        self.assertEqual(
-            [row["blocker_id"] for row in report["remaining_open_blockers"]],
-            ["IRB-005", "IRB-011"],
-        )
+        return plan_status, readiness_failures, report
+
+    @unittest.skipIf(pm_plan_index is None, "PyYAML is unavailable to this Python interpreter")
+    def test_all_current_hashes_still_fail_closed_on_denominator_and_depth(self) -> None:
+        unresolved = {"event_denominator_unresolved", "event_family_contract_depth_unresolved"}
+        with tempfile.TemporaryDirectory() as folder:
+            editions = {name: Path(folder) / name for name in ("open", "missing_part", "complete")}
+            closure_fixture.build(editions["open"], currentness, closed=False)
+            closure_fixture.build(editions["complete"], currentness, closed=True)
+            closure_fixture.copy_tree(editions["complete"], editions["missing_part"])
+            remove_a_depth_row, missing_part_error, _group = closure_fixture.TAMPERS["depth_row_missing"]
+            remove_a_depth_row(editions["missing_part"], currentness)
+
+            for name, expected in (("open", unresolved), ("missing_part", unresolved | {missing_part_error})):
+                with self.subTest(edition=name):
+                    plan_status, readiness_failures, report = self.judged_with_edition(editions[name])
+                    self.assertFalse(plan_status["complete"])
+                    self.assertEqual({failure["error"] for failure in plan_status["failures"]}, expected)
+                    self.assertEqual({failure["error"] for failure in readiness_failures}, expected)
+                    self.assertFalse(report["buildability_gate_passed"])
+                    self.assertFalse(report["approve_and_build_gate"]["enabled"])
+                    self.assertEqual(
+                        [row["blocker_id"] for row in report["remaining_open_blockers"]],
+                        ["IRB-005", "IRB-011"],
+                    )
+
+            with self.subTest(edition="complete"):
+                plan_status, readiness_failures, report = self.judged_with_edition(editions["complete"])
+                self.assertEqual((plan_status["complete"], plan_status["failures"]), (True, []))
+                self.assertEqual(readiness_failures, [])
+                self.assertTrue(report["buildability_gate_passed"])
+                self.assertTrue(report["approve_and_build_gate"]["enabled"])
+                self.assertEqual(report["remaining_open_blockers"], [])
 
     @unittest.skipIf(pm_plan_index is None, "PyYAML is unavailable to this Python interpreter")
     def test_prior_five_path_gap_is_enforced_by_both_consumers(self) -> None:
