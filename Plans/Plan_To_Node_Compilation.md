@@ -2665,8 +2665,9 @@ canonical_text: >-
   the plan holds under an "Amendment to" title, in whatever letters or marks, or the text of a project file that a
   must-call list names as there already. Of every other project file it needs only the name. Every PlanUnit,
   requirement, acceptance item and decision that an entry of the pack names stands in the pack, except what an exclusion
-  leaves out. The decision behind the place of a unit, behind the driver it goes without and behind a comment rule that
-  was changed names that unit, one of its requirements or nobody.
+  leaves out. No two of its sentences, PlanUnits and decisions share an id. The decision behind the place of a unit,
+  behind the driver it goes without and behind a comment rule that was changed names that unit, one of its requirements
+  or nobody.
 
   Nothing the user said is lost in a pack, and nothing is built that nobody asked for. The field user_sources names the
   sources that hold the user's own words, in the order they were said, and no other. It is refused with a source that
@@ -2727,8 +2728,9 @@ canonical_text: >-
      writer too. A term is explained by nothing else, and only where the packet uses it. The packet uses a term where
      its words stand as whole words behind each other, the last one with at most two more letters, such as "values" for
      Value; "page" does not use Age. A word in another form allows the definition and does not demand it, such as
-     "deliveries" for Delivery. Both have the same beginning then, of at least three letters or of the whole shorter
-     word, and at most three letters are left behind it on either side.
+     "deliveries" for Delivery. Both have the same beginning then, of at least three letters, and at most three letters
+     are left behind it on either side. A shorter term is that beginning as a whole. So is an abbreviation in capital
+     letters, such as "ID" for IDs.
   5. What requests share stands in each of them, and in no other, with the same value and one owner, and an input two
      of them read has the same meaning in both. When a later one changes a file of an earlier one, what they share also
      names the acceptance item of the earlier one that has to keep holding. The item it names is held by one of them,

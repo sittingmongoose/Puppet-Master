@@ -17,6 +17,7 @@ from pm_request_carry_check import (
     request_carry_check,
     sha256_text,
     stands_in,
+    titled_amendments,
 )
 
 FIRST_PARAGRAPH = (
@@ -1618,6 +1619,15 @@ def excluded_too(ref: str) -> tuple[list[PlanChange], list[Change]]:
     return plan, [(0, ("not_built_here", 2), {"what_ref": ref, "built_by_request_id": None, "because": SAID_LATER})]
 
 
+DOCUMENT_FOR_NEITHER: list[PlanChange] = [
+    (("exclusions", index + 1), {"what_ref": "DOC-9", "because": why, "names": [unit]}) for index, (why, unit) in enumerate(((SAID_LATER, "PU-1"), (NO_NUMBER_CHANGED, "PU-2")))
+]
+
+
+def document_left_out(index: int, position: int, because: str) -> Change:
+    return index, ("not_built_here", position), {"what_ref": "DOC-9", "built_by_request_id": None, "because": because}
+
+
 def wish_replaced_by(number: int, later: Record, *more: PlanChange) -> tuple[list[PlanChange], list[Change]]:
     name = f"S{number}"
     account = {"sentence_id": name, "taken_back_by": later}
@@ -2045,6 +2055,7 @@ DECISION_CHANGED_BY_A_PARAGRAPH: list[PlanChange] = [
 
 CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[str]]]] = [
     ("pack_with_a_remark", [(("remark",), "Add a search box too.")], [], {"workgraph": [f"pack_differs_from_its_form: {REMARK_REFUSED}"]}),
+    ("two_decisions_under_one_name", [(("decisions", 2), {**EXAMPLE_PACK["decisions"][0], "names": []})], [], {"workgraph": ["stated_twice: DEC-1 in the plan"]}),
     ("two_plan_units_under_one_name", [(("plan_units", 2), EXAMPLE_PACK["plan_units"][1])], [], {"workgraph": ["stated_twice: PU-2 in the plan"]}),
     (
         "document_the_plan_asks_for",
@@ -2390,6 +2401,13 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ),
     ("decision_that_names_another_unit_only", [(("decisions", 0, "names"), ["REQ-2"])], [], {"WR-1": ["decision_of_another_request: DEC-1"]}),
     ("exclusion_that_names_another_unit", [(("exclusions", 0, "names"), ["REQ-2"])], [(0, ("not_built_here", 0), None)], {}),
+    ("one_thing_two_units_leave_out_for_a_reason_each", DOCUMENT_FOR_NEITHER, [document_left_out(0, 2, SAID_LATER), document_left_out(1, 1, NO_NUMBER_CHANGED)], {}),
+    (
+        "one_thing_two_units_leave_out_with_the_reason_of_the_other",
+        DOCUMENT_FOR_NEITHER,
+        [document_left_out(0, 2, SAID_LATER), document_left_out(1, 1, SAID_LATER)],
+        {"WR-2": ["exclusion_differs_from_plan: DOC-9"]},
+    ),
     ("exclusion_of_another_unit_listed_here", [(("exclusions", 0, "names"), ["REQ-2"])], [], {"WR-1": ["exclusion_of_another_request: S5"]}),
     (
         "exclusion_that_names_this_unit",
@@ -3945,7 +3963,12 @@ WORD_FORMS = (
     ("Value", "values", True, True),
     ("Age", "page", False, False),
     ("Age", "a", False, False),
+    ("Age", "it follows AG-1", False, False),
+    ("AGE", "it follows AG-1", False, False),
+    ("IDs", "the ID of a member", False, True),
+    ("ID", "two ids", True, True),
     ("Step 1", "step 12", False, False),
+    ("Step 1234", "step 123", False, False),
     ("Deliveries", "delivery", False, True),
     ("Duties", "duty", False, True),
     ("Boxes", "box", False, True),
@@ -3985,12 +4008,31 @@ NAMES_IN_A_TEXT = (
 TWO_PLACES = (((0, 5), (4, 9), True), ((0, 9), (4, 5), True), ((0, 5), (5, 9), False), ((5, 9), (0, 5), False))
 
 
+UNITS_OF_THE_TITLES = ("Page", "Page rows")
+NAMES_IN_A_TITLE = (
+    ("Amendment to Page", ["Page"]),
+    ("Amendment to Page.", ["Page"]),
+    ("Amendment to Page rows", ["Page rows"]),
+    ("Amendment to Page rows and to Page", ["Page rows", "Page"]),
+    ("Amendment to Page-old", []),
+    ("Amendment to Old-Page", []),
+    ("Amendment to Page.2", []),
+    ("Amendment to Pages", []),
+    ("Amendment to Homepage", []),
+)
+
+
 def name_and_place_failures() -> list[Record]:
     def place(start: int, end: int) -> Record:
         return {"source_ref": "MSG-1", "start_offset": start, "end_offset": end}
 
+    def named_in(title: str) -> list[str]:
+        units = [{"plan_unit_id": name, "section": place(0, 1)} for name in UNITS_OF_THE_TITLES]
+        return [name for name, _ in titled_amendments({"sources": {"PLAN-1": title}, "user_sources": [], "plan_units": units, "decisions": []})]
+
     rows = [(f"{name} in {said}", expected, stands_in(said, name)) for name, said, expected in NAMES_IN_A_TEXT]
     rows += [(f"{one} and {other}", expected, overlaps(place(*one), place(*other))) for one, other, expected in TWO_PLACES]
+    rows += [(title, expected, named_in(title)) for title, expected in NAMES_IN_A_TITLE]
     return [{"error": "name_or_place_differs", "case": case, "expected": expected, "found": found} for case, expected, found in rows if found != expected]
 
 

@@ -258,13 +258,14 @@ def words_apart(text: str) -> str:
 
 
 def forms_of(word: str, fewer_letters: int, more_letters: int) -> str:
-    shortest = max(len(word) - fewer_letters, min(len(word), 3))
-    beginnings = [re.escape(word[:kept]) for kept in range(len(word), shortest - 1, -1)]
-    return rf"(?:{'|'.join(beginnings)})[^\W\d_]{{0,{more_letters}}}"
+    shorter = [word[:kept] for kept in range(len(word) - 1, 1, -1) if word[kept:].isalpha()][:fewer_letters]
+    beginnings = [rf"{re.escape(start.casefold())}[^\W\d_]{{0,{more_letters}}}" for start in [word, *shorter] if start == word or len(start) > 2]
+    abbreviations = [start.casefold() for start in shorter if start.isupper() and word.removeprefix(start).islower()]
+    return f"(?:{'|'.join([*beginnings, *abbreviations])})"
 
 
 def stands_in_a_form(term: str, text: str, of_each: tuple[int, int], of_the_last: tuple[int, int]) -> bool:
-    *others, last = [word for word in WORD_OR_SIGN.findall(term.casefold()) if word not in HOLDS_WORDS_TOGETHER] or [term]
+    *others, last = [word for word in WORD_OR_SIGN.findall(term) if word not in HOLDS_WORDS_TOGETHER] or [term]
     forms = [*(forms_of(word, *of_each) for word in others), forms_of(last, *of_the_last)]
     return re.search(f" {BETWEEN_TWO_WORDS.join(forms)} ", words_apart(text)) is not None
 
@@ -500,7 +501,6 @@ def version_findings(request: Record, pack: Record) -> list[str]:
 
 def changed_texts(request: Record, pack: Record) -> list[str]:
     places = [entry["place"] for name in ("passages", "terms", "decisions", "context_records") for entry in request["carried"][name]]
-    places += [account["taken_back_by"] for account in accounts_in(request) if "taken_back_by" in account]
     return [f"changed_text: {place['source_ref']}" for place in places if sha256_text(text_at(place, pack["sources"])) != place["text_sha256"]]
 
 
@@ -822,12 +822,13 @@ def elsewhere_finding(entry: Record, others: list[str], request: Record, pack: R
     if holder is not None or ref in others:
         held_there = ref in requests.get(holder, {}).get("source_acceptance_unit_ids", [])
         return None if held_there and ref not in built else f"item_not_where_said: {ref} in {holder or 'no request'}"
-    planned = next((exclusion for exclusion in pack["exclusions"] if exclusion["what_ref"] == ref), None)
-    if planned is None or ref in built:
+    planned = [exclusion for exclusion in pack["exclusions"] if exclusion["what_ref"] == ref]
+    if not planned or ref in built:
         return f"wrongly_not_built_here: {ref}"
-    if not binds(planned, request, pack):
+    reasons = [exclusion["because"] for exclusion in planned if binds(exclusion, request, pack)]
+    if not reasons:
         return f"exclusion_of_another_request: {ref}"
-    return None if entry["because"] == planned["because"] else f"exclusion_differs_from_plan: {ref}"
+    return None if entry["because"] in reasons else f"exclusion_differs_from_plan: {ref}"
 
 
 def item_findings(request: Record, pack: Record, requests: dict[str, Record]) -> list[str]:
@@ -1137,14 +1138,14 @@ def rightly_replaced(sentence: Record, pack: Record) -> bool:
 
 
 def titled_amendments(pack: Record) -> list[tuple[str, Record]]:
-    names = [name for name, _ in units_and_decisions(pack)]
+    names = {name.casefold(): name for name, _ in units_and_decisions(pack)}
+    a_name = re.compile("|".join(rf"(?<![\w-]){re.escape(name)}(?!\w|[-.]\w)" for name in sorted(names, key=len, reverse=True)))
     of_the_plan = {name: text for name, text in pack["sources"].items() if name not in pack["user_sources"]}
     titles = [(source, found) for source, text in of_the_plan.items() for found in TITLE_OF_AN_AMENDMENT.finditer(text)]
     return [
-        (name, {"source_ref": source, "start_offset": found.start(), "end_offset": found.end()})
+        (names[name], {"source_ref": source, "start_offset": found.start(), "end_offset": found.end()})
         for source, found in titles
-        for name in names
-        if stands_in(UNDERLINED.sub(" ", found[1]).casefold(), name.casefold())
+        for name in a_name.findall(UNDERLINED.sub(" ", found[1]).casefold())
     ]
 
 
@@ -1254,8 +1255,8 @@ def called_files_without_a_text(pack: Record) -> list[str]:
 
 
 def pack_findings(pack: Record) -> list[str]:
-    names = [*(entry["sentence_id"] for entry in pack["sentences"]), *(unit["plan_unit_id"] for unit in pack["plan_units"])]
-    findings = [f"stated_twice: {name} in the plan" for name, times in Counter(names).items() if times > 1]
+    names = Counter(name for name, _ in texts_with_a_name(pack))
+    findings = [f"stated_twice: {name} in the plan" for name, times in names.items() if times > 1]
     changed = [place["source_ref"] for place in places_of_the_pack(pack) if sha256_text(text_at(place, pack["sources"])) != place["text_sha256"]]
     findings += [f"changed_text: {name}" for name in dict.fromkeys(changed)]
     findings += [*names_not_in_the_pack(pack), *decisions_for_other_units(pack), *build_rules_that_differ(pack)]
