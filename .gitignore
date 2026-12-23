@@ -115,9 +115,6 @@ tests/
 !/tests/test_event_authority_live_validator.py
 !/tests/test_pm_coordination_browser_admission.py
 !/tests/test_pm_event_authority_readers.py
-!/tests/test_pm_schema_verdicts.py
-!/tests/test_pm_mutation_tree.py
-!/tests/test_pm_proofs.py
 !/tests/test_pm_browser_event_preservation.py
 !/tests/test_pm_browser_event_prepared.py
 !/tests/test_pm_browser_event_row_pins.py
