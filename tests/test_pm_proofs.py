@@ -73,8 +73,7 @@ class ProofRunnerTests(unittest.TestCase):
         return rows[proof.name]
 
     def test_a_complete_proof_is_green_with_its_cost(self):
-        code, rows, printed = self.run_all(self.proof("good", "held = bytearray(60_000_000)\nsum(range(9_000_000))\n"
-                                                              "time.sleep(1.5)\n" + PASSES))
+        code, rows, printed = self.run_all(self.proof("good", "held = bytearray(60_000_000)\nsum(range(9_000_000))\n" + PASSES))
         self.assertEqual(code, 0)
         self.assertEqual((rows["good"]["killed"], rows["good"]["total"]), (3, 3))
         self.assertGreater(rows["good"]["cpu_seconds"], 0.05)

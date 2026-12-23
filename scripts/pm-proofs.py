@@ -135,7 +135,7 @@ def run_steps(proof: Proof, jobs: int, root: Path, scratch: Path, outcome: Outco
                 RUNNING.discard(process.pid)
         process.returncode = os.waitstatus_to_exitcode(status)
         outcome.cpu_seconds += usage.ru_utime + usage.ru_stime
-        outcome.memory_mb = max(outcome.memory_mb, watch.peak_mb)
+        outcome.memory_mb = max(outcome.memory_mb, watch.peak_mb, usage.ru_maxrss // 1024)
         if watch.stopped_for:
             raise ProofError(watch.stopped_for)
         if process.returncode != 0:
