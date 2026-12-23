@@ -35079,7 +35079,7 @@ canonical_text: >-
   chip, transport enablement, bottom-tab chrome, status-bar color) derives from it,
   and no surface polls another. Transport enablement law: Continue is shown when
   paused, Pause when running; step commands are enabled only while paused; Stop and
-  Disconnect are enabled whenever a session exists; Disconnect replaces Stop for
+  Disconnect are enabled while a session has not ended; Disconnect replaces Stop for
   attach sessions.
   Amended 2026-10-09 (DL-162): in the rail, the bottom Debug tab and the session picker the session state draws as
   FinalGUISpec F3-619's glyph and word in place of the rail chip and status dots: initializing as pending, running
@@ -35089,6 +35089,8 @@ canonical_text: >-
   tab. The Debug tab is a tab of the Debug Console tool kind (debug_console, F3-635) in whichever panel holds it, placed
   beside the terminals by F3-634's tool affinity; the default Home layout's tools row is where it usually lands
   (F3-630).
+  Once a session has ended, Continue, Pause, the step commands, Stop and Disconnect are gone for it, and Restart is
+  what remains. F3-490 says where it stands. No Start takes the place of Continue.
 gui_related: true
 gui_classification_reason: This unit defines the visible session-state chips, transport enablement, and inspection clear/populate behavior driven by DAP events.
 split_recommended: false
@@ -35098,6 +35100,7 @@ acceptance_criteria:
 - "All six states (none, initializing, running, paused, terminated, adapter_crashed) and the stated DAP event-to-UI mapping hold on every debug surface."
 - "A continued event clears inspection values; no stale variables render while running."
 - "Transport enablement follows the stated law, including the Disconnect-for-attach swap and steps enabled only while paused."
+- "A session ends with exit code 0: Restart is offered, and Continue, Pause, Stop and Start are not. Wrong: Stop stays enabled because the session is still in the list."
 - "Every surface derives from the single debug-session store; no surface polls another surface."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
 validation_surfaces:
@@ -35112,6 +35115,7 @@ node_compile_hint:
   mode: debug_session_state_machine
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 6 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: after a session ends, Restart stands in its row and Clear above.'
 - "user-decision:2026-07-27-run-debug-revival"
 - "microsoft/vscode src/vs/workbench/contrib/debug (research lineage)"
 - "zed-industries/zed crates/debugger_ui (research lineage)"
@@ -35172,6 +35176,10 @@ canonical_text: >-
   Amended 2026-10-09 (DL-180): there is no bottom zone. "The bottom Debug tab" reads as the Debug tab. The Debug tab is
   a tab of the Debug Console tool kind (debug_console, F3-635) in whichever panel holds it, placed beside the terminals
   by F3-634's tool affinity; the default Home layout's tools row is where it usually lands (F3-630).
+  The close action of a row is an ×. On a session that is still running or paused it asks first, with the name of the
+  session: "End <name>? It is still running.", Keep it, End it. End it ends that session, as Stop or Disconnect would
+  (F3-483). On an ended session the × takes the row and its sub-tab away and asks nothing. The × acts on its own row,
+  whichever session is focused. There is no button that stops all sessions: each one is ended by its own × or by Stop.
 gui_related: true
 gui_classification_reason: This unit defines the visible session picker, focus model, and per-session sub-tab behavior.
 split_recommended: false
@@ -35180,7 +35188,10 @@ unblocks: []
 acceptance_criteria:
 - "Multiple concurrent sessions per project run simultaneously, with child sessions nested under parents in the picker."
 - "The picker shows the stated status-dot vocabulary and per-row close on hover."
-- "Exactly one focused session exists at a time and every control acts on it."
+- "Exactly one focused session exists at a time and every control acts on it, apart from the × of a row, which acts on that row."
+- "puppet-desktop is focused and cargo test runs beside it. The × of cargo test asks 'End cargo test? It is still running.' Keep it changes nothing; End it ends cargo test, and puppet-desktop goes on. Wrong: the focused session ends, or the session ends without a question."
+- "The × of an ended session takes its row away at once. Wrong: a question about a session that has already ended."
+- "Three sessions run: no control offers to stop all three. Wrong: a Stop all that ends a session the person had forgotten."
 - "Starting an already-running configuration prompts a duplicate-session confirm; closing a bottom-tab sub-tab offers terminate."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
 validation_surfaces:
@@ -35195,6 +35206,8 @@ node_compile_hint:
   mode: multi_session_debug_policy
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 7 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: the × ends a running session after asking and takes the row of an ended one away.'
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 9 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: no button stops all sessions, one is ended at a time.'
 - "user-decision:2026-07-27-run-debug-revival"
 - "zed-industries/zed crates/debugger_ui (research lineage; status-dot session picker)"
 - "microsoft/vscode src/vs/workbench/contrib/debug (research lineage)"
@@ -35206,7 +35219,8 @@ preserved_exact_tokens:
 - "terminated"
 negative_constraints:
 - "Do not enforce a one-session-per-project cap; that cap is retired and recorded as a stale disposition on F3-259."
-- "Do not let controls act on any session other than the focused session."
+- "Do not let controls act on any session other than the focused session; only the × of a row acts on its own row."
+- "Do not add a button that stops all debug sessions."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
 compatibility_only_notes:
 - "Slint portability: the picker dropdown renders via PopupWindow; status dots are precomputed color glyphs with no runtime color mixing."
@@ -35593,7 +35607,9 @@ canonical_text: >-
   history; and a PROCESS pane hosting the debuggee TTY when the launch profile's
   console routing is integrated_terminal per F3-489, absent otherwise. TERMINATED:
   the chrome row shows the exit code plus a Restart action, and console scrollback
-  is retained, never destroyed on session end. The Console pane is the Debug
+  is retained, never destroyed on session end. Restart stands in that row; above
+  the console only Clear is left, and it goes on working. Clear empties the log and
+  leaves the exit code where it is. There is no Start above an ended session. The Console pane is the Debug
   Console pane whose ownership boundaries (REPL/evaluation versus stdout
   separation) are owned by Plans/Section15_MVP_Promoted_Features_Spec.md —
   referenced, not restated. This unit resolves the bottom-zone enumeration
@@ -35648,7 +35664,8 @@ unblocks: []
 acceptance_criteria:
 - "The tab renders EMPTY, ATTACHED, and TERMINATED states exactly as specified; EMPTY names no rail panel."
 - "ATTACHED shows per-session sub-tabs per F3-484, the session chrome row (adapter identity, mirrored state chip, elapsed time, Terminate/Disconnect), the CONSOLE pane with stream tags and session-gated REPL input with per-session history, and the PROCESS pane only under integrated_terminal routing."
-- "TERMINATED shows exit code plus Restart and retains console scrollback."
+- "TERMINATED shows exit code plus Restart in the session's row and retains console scrollback."
+- "A session ended with exit code 0 and 12 lines of output. Clear above the console empties the log, and the row still says exit code 0 beside Restart. Wrong: the exit code was a line of the log and is gone, or a Start stands where Continue was."
 - "One Debug Console tab, debug-console, holds a sub-tab per debug session in its header row; choosing a sub-tab dispatches nothing; an older debug-console:<session> id opens the one tab with that session shown; the chosen sub-tab is shown by its own surface, never an edge stripe (each look's neutral chosen-row fill in Friendly, Glass and Basic, never an accent, Glass with its 1 px top rim; reverse video in Retro; the ink block in NieR Mode with or without the cursor part), and the sub-tabs follow the keys, sizes and narrow steps stated here."
 - "The §7.20.2 'Debug Console' entry and the locked-decision 'classical debugger surface' entry both resolve to this tab."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
@@ -35664,6 +35681,7 @@ node_compile_hint:
   mode: bottom_debug_tab_canon
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 6 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: after a session ends, Restart stands in its row and Clear above.'
 - "user-decision:2026-07-27-run-debug-revival"
 - "microsoft/vscode src/vs/workbench/contrib/debug (research lineage)"
 - "zed-industries/zed crates/debugger_ui (research lineage)"
@@ -35738,6 +35756,8 @@ unblocks: []
 acceptance_criteria:
 - "Reveal Output and Show in Run & Debug perform the stated focus moves, including bottom-zone un-collapse."
 - "Session start reveals the bottom Debug tab without stealing keyboard focus; pause reveals the top frame in the editor unless preserveFocusHint is set."
+- "The person types in import.rs and presses Start: the Debug Console opens, its tab shows the mark for new output, and the next letter lands in import.rs. Wrong: the letter lands in the console's input row."
+- "The program pauses at line 73 of import.rs: the editor shows that line without a click. When the debug adapter sends preserveFocusHint, the editor stays as it is and the Console links to the line. Wrong: every pause costs a click, or the window changes although the setup asked it not to."
 - "New output produces an unread-output badge on the bottom tab rather than a focus steal; frame/breakpoint clicks navigate the editor only."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
 validation_surfaces:
@@ -35752,6 +35772,8 @@ node_compile_hint:
   mode: panel_to_bottom_tab_handoff_contract
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 3 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: typing stays where it was when a session starts.'
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 4 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: the paused line opens by itself unless the debug setup asks to leave the window alone.'
 - "user-decision:2026-07-27-run-debug-revival"
 - "microsoft/vscode src/vs/workbench/contrib/debug (research lineage; preserveFocusHint semantics)"
 - "Plans/FinalGUISpec.md:691 (F3-044 Run & Debug side-panel owner boundary; extended)"
@@ -46749,8 +46771,8 @@ canonical_text: 'Every tab in the home centre is one of fifteen kinds (DL-180, D
   this channel") and More with Wrap long lines, Copy all, Open as a document (a read-only editor tab titled with the
   channel, through cmd.panel_tab.open, the route of the terminal''s Open output) and Open <channel> in new tab, or Show
   in the Output tab on a split-off tab; Problems has Filter (errors, warnings or notes) and Check again; Ports has Forward
-  a port; the Debug Console has Continue or Pause, Restart, Stop and Clear ("Clear this session''s console"), disabled
-  once its session has ended. Follow, Clear, Wrap, Copy all and Filter are view-local; Check again, Forward a port and
+  a port; the Debug Console has Continue or Pause, Restart, Stop and Clear ("Clear this session''s console"); once
+  its session has ended only Clear is left here, and Restart stands beside the exit code (F3-490). Follow, Clear, Wrap, Copy all and Filter are view-local; Check again, Forward a port and
   the Debug Console''s session controls dispatch their owners'' existing Problems, Ports and Run & Debug commands. Document
   kinds: a plan''s More holds Export as Markdown, Export as PDF, Send to Planning Wizard, Copy plan link (pm://plans/<id>@v<n>)
   and Cancel build, which confirms ("Cancel this build?", "Steps already done stay done.", Cancel the build or Keep building),
