@@ -1841,6 +1841,7 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Fin
 | `Ctrl+Shift+\` | Detach/re-dock the active detachable side panel; while focus is in the home centre, split the focused panel down (F3-635; terminal sections are retired, amended 2026-10-09, DL-180) |
 | `Alt+Up/Down` | Cycle through chat threads |
 | `Ctrl+Shift+C` | Compact current session |
+| `Ctrl+Alt+C` | Reserved for Copy as context (Jared, 2026-12-23). Unbound until an owner registers that action. |
 | `Ctrl+Shift+P` | Open project switcher |
 | `F5` | Start/Continue debug |
 | `F10` | Step Over (debug) |
@@ -1851,6 +1852,8 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Fin
 ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/GitHub_Integration.md, ContractName:Plans/UI_Command_Catalog.md
 
 Shortcut registry rule: A Rust-side registry maps (modifiers + key) to commands or route/open actions. Platform-specific modifier normalization (Cmd on macOS, Ctrl on Windows/Linux) remains mandatory, and the Keyboard Shortcuts help view is auto-generated from the registry.
+
+No two default shortcuts of one scope share keys, so nothing starts out with a clash; the keys of text fields are CS-086's. `Explain terms` (ELI5) has no keys until the user gives it some. While a terminal has focus, `Ctrl+Shift+E` and `Ctrl+Shift+C` keep the terminal's meaning, Quick select and Copy (F3-640).
 
 Scoped bindings (F3-568): a binding may be scoped to the composer or to an open dialog, and the same chord then means different things by scope. `Confirm dialog (primary action)` is a reserved, dialog-scoped binding that dispatches the command of the primary button it activates and mints no command of its own. `Escape` closes one layer per press in the order menu, dialog, panel, then stop agent, and a press consumed by a menu or dialog never falls through to stopping an agent. The help view says "Escape goes back one step".
 
@@ -8702,6 +8705,10 @@ canonical_text: >-
   chat/file/search/runtime/debug commands, and a Rust-side registry normalizes Cmd on macOS and
   Ctrl on Windows/Linux while auto-generating help.
   Amended 2026-10-29 (B2/B6; PM7): The project-switch shortcut opens F3-661’s secondary project-box menu; Ctrl/Cmd+Enter on its focused row opens that Project in a new workspace tab. Other editor/palette chords preserve their contexts.
+  Ctrl+Shift+, opens Settings, Ctrl+Shift+E the File Manager and Ctrl+Shift+C compacts the session. Ctrl+Alt+C is
+  kept for Copy as context. Explain terms (ELI5) has no keys until the user gives it some. No two default shortcuts
+  of one scope share keys; the keys of text fields are CS-086's. While a terminal has focus, Ctrl+Shift+E and
+  Ctrl+Shift+C keep the terminal's meaning (F3-640).
 gui_related: true
 gui_classification_reason: >-
   This unit defines user-visible GUI surface, shell, copy, control, or projection behavior.
@@ -8709,6 +8716,8 @@ split_recommended: true
 depends_on: []
 unblocks: []
 acceptance_criteria:
+- "On a fresh start the shortcut list shows no clash between two actions of the app: Settings has Ctrl+Shift+,, the File Manager Ctrl+Shift+E and Compact Ctrl+Shift+C. Wrong: Explain terms holds Ctrl+Shift+E too, or Compact and Copy as context share Ctrl+Alt+C."
+- "Ctrl+Shift+E with the focus in a terminal starts Quick select, and with the focus in the editor opens the File Manager. Wrong: the File Manager opens over the terminal, or one press does both."
 - "The covered source span remains losslessly available for exact-text audit."
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
@@ -8725,8 +8734,13 @@ node_compile_hint:
   mode: shortcut_tiers_and_platform_normalization
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 1 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: every action has its own keys.'
 - "Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:FinalGUISpec-S0043"
 preserved_exact_tokens:
+- "Ctrl+Shift+,"
+- "Ctrl+Shift+E"
+- "Ctrl+Shift+C"
+- "Ctrl+Alt+C"
 - "Ctrl+K"
 - "Ctrl+Shift+F"
 - "Ctrl+Shift+`"
