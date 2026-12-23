@@ -1178,6 +1178,7 @@ acceptance_criteria:
 - "For each compile stage, its card identifies the bounded unit of work, algorithm, inputs and outputs, read and write authority, required parallelism, validators, currentness checks, retry and repair routes, terminal states and required evidence or receipts."
 - "Before a mandatory parallel stage dispatches, its bounded worklist has at least the configured minimum of distinct non-parent read-only assignments, never fewer than two, each backed by its matching original assignment receipt. A wave has no completion receipt before it finishes, and its recorded completion receipt is the one actually issued for it."
 - "Absent required parallel analysis or review—including after genuine assignments dispatch but before every required successful completion receipt arrives—the stage rejects certification and cannot certify on a single broad agent's self-report. It may reduce scope or block with a typed runtime-capability error."
+- "Two requests change one file. With depends_on and parallel_ok alone they have no order and are refused, and they pass once the later one names the earlier one in required_before_start, whatever its dependency_type."
 - "For a declared write conflict, Plan Compile distinguishes its serialization from an owner or consumer reference. A cycle made solely of references carrying no execution order does not by itself fail WorkGraph acyclicity."
 - "A certified WorkNodeRequest carries a non-empty objective, source PlanUnits and acceptance units, typed dependencies, authority, test binding, idempotency and cancellation, with no unsupported or placeholder content. A draft NodeSeed candidate is neither dispatched nor executed as a runtime WorkNode."
 validation_surfaces:
@@ -2733,6 +2734,7 @@ acceptance_criteria:
   - "A wish of the user is not lost between two requests: one that says another builds it is refused unless that other one carries the wish's words and holds an item for its requirement."
   - "Two requests that change one file are refused while their order is soft or parallel_ok, and pass when the later one waits until the earlier one is complete and their agreement names the item that has to keep holding."
   - "A unit whose place is a folder gives a hole until the writer names each new file there by its exact path. A request that lists the folder itself, or a file outside the place, is refused, in a new product too."
+  - "A file the plan names in a unit's place that is not in the project and in no request is refused by its path. A unit that only proves something the project has passes with no file to change."
   - "The answer \"Yes.\" carried as a decision is refused without its question and passes with it."
   - "A sentence that a later one replaced is refused while the request still builds it, and passes once its account says taken back and names the place of the new words. An amendment that only adds takes no sentence back."
   - "A pack without the build rules of a unit, the questions or the journeys is refused by the name of what it leaves out. Of two requests with one id both are read, and the double id is a finding of its own."
@@ -2760,6 +2762,7 @@ source_lineage:
   - "Builds of two large plans, 2026-12-22: the friendly refusal came out right in 6 of 6 builds with the whole plan and in 0 of 11 with a packet, the tool without an entered value in 6 of 6 and in 1 of 7 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/large2022/lost-in-the-cut-W1.json and /mnt/Cursor/PM-Experiments/worknode-integration/handoff/large2022/lost-in-the-cut-F1.json, pm-mail 1222131600-5df0)"
   - "Ten rules from 36 builds of 2026-12-22, rules 1 to 8 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/lanes2022/WRITER-RULES.md)"
   - "Eight judged pairs of writers, 2026-12-22: no file for the builder's own tests, the empty search value, a draft that contradicts itself (pm-mail 1222093242-d0e6)"
+  - "First reading of the plan stack, 2026-12-23, points H1 to H5, M1, M3, M4, M7 and M8 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-1/RULINGS-worknode.md)"
 preserved_exact_tokens:
   - "request_carry_check"
   - "not_built_here"
@@ -2895,6 +2898,7 @@ source_lineage:
   - "Website rehearsal, gaps G-03, G-29 and G-30 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/website2016/gaps.json)"
   - "Ten rules from 36 builds of 2026-12-22: two of the four wrong builds came from a check that no right build can pass (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/lanes2022/WRITER-RULES.md)"
   - "Comparison with the unit on finished work that has not landed, 2026-12-22: a repaired unit that another was already built on (pm-mail 1222102016-bb33)"
+  - "First reading of the plan stack, 2026-12-23, points M1 and M2 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-1/RULINGS-worknode.md), and the rule tests of PNC-038 (pm-mail 1222154838-3399)"
 preserved_exact_tokens:
   - "check_writing"
   - "check_acceptance"
@@ -2967,6 +2971,7 @@ unblocks: []
 acceptance_criteria:
   - "The same request gives the same packet byte for byte, every carried text stands in it unshortened, and InstructionLoad names its SHA-256 for the attempt."
   - "A card nobody was asked about stands after everything that is to be built, under the words that say so, and no other part of the packet names it."
+  - "A sentence the user took back stands apart with the words that replaced it, and those words stand among what is to be built. A sentence that a later one only adds to stays where it is."
   - "A builder's workspace holds none of the check files for its own open items, its packet names no command, first failure or broken copy of such a check, and a failed run still tells it the item, the action, the expected and the seen result."
   - "A change outside write_set_candidates never starts before the acceptor's recorded yes, and reading another file needs no yes."
   - "The plan gets a new version only when the answer changes something the plan itself states."
@@ -2984,6 +2989,7 @@ source_lineage:
   - "Website rehearsal, gaps G-07, G-31 and G-35 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/website2016/gaps.json)"
   - "Sixteen small builds with the words above, 2026-12-22: all eight orders with a contradiction ended in the question, and the eight without one were built whole and nobody asked (pm-mail 1222124225-f34d)"
   - "Test builds of 2026-12-22: two builders saw a wrong check, said so and built the error in (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/lanes2022/READERS-3.md)"
+  - "First reading of the plan stack, 2026-12-23, points M2 and M8 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-1/RULINGS-worknode.md)"
 preserved_exact_tokens:
   - "builder packet"
   - "builder_request"

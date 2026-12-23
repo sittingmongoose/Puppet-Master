@@ -13374,11 +13374,11 @@ canonical_text: >-
   check-entry companion, that contract must carry the planned not-run disposition and reason under the same
   acceptance-item identity. For each runnable item, take the check accepted under
   Plans/Plan_To_Node_Compilation.md#PNC-043 before building the change. A done condition of the request runs in this
-  loop like such a check. A builder never edits, replaces or weakens an accepted check alone; such a change goes back through that
-  acceptance. The Executor runs the check for the builder from outside its workspace and returns the item, what was
-  done, what was expected and what was seen (Plans/Plan_To_Node_Compilation.md#PNC-044). For behaviour that
-  changes, run it on the unpatched build and show it failing for the reason the requirement names, subject to
-  the first-driver case below. For a surface that needs a first driver unit under PWIZ-117, accept that unit's own
+  loop like such a check, without a second look. A builder never edits, replaces or weakens an accepted check alone;
+  such a change goes back through that acceptance. The Executor runs the check for the builder from outside its
+  workspace and returns the item, what was done, what was expected and what was seen
+  (Plans/Plan_To_Node_Compilation.md#PNC-044). For behaviour that changes, run it on the unpatched build and show it
+  failing for the reason the requirement names, subject to the first-driver case below. For a surface that needs a first driver unit under PWIZ-117, accept that unit's own
   checks before building it and prove the driver inside it. When there is no prior build, record its absence and
   run the accepted driver-proof checks for the first time on the first build under ATS-402. For those driver-proof
   items only, the recorded absence and that proof replace the prior-build runs and receipts. Every other check
@@ -13414,6 +13414,7 @@ acceptance_criteria:
   - "In a product with both a CLI and a UI, create data through the CLI and check status, output and file effects. Read back the same data through the UI and show the cross-surface result in the run evidence."
   - "Check that cancelling keeps existing saved data. Record a pass on the unchanged build, a fail on a deliberately broken copy and a pass after the change, confirmed by a fresh read of the prior value."
   - "Run a bug fix and inspect its evidence. The same failing input shows the original symptom before the fix and passes the new regression check after it."
+  - "An item runs with the one check its check_acceptance_receipt names. A run with a second check that the Executor wrote for the same item completes nothing."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: unverified_execution_completion
@@ -13425,6 +13426,7 @@ source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A5"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
+  - "First reading of the plan stack, 2026-12-23, point M5 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-1/RULINGS-worknode.md)"
 preserved_exact_tokens:
   - "WorkNode"
   - "unpatched build"
