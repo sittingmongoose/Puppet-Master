@@ -17,7 +17,7 @@ def row_00(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard('run.started/run_started_v1_upgrade_unresolvable', g.Invariant('/run.started/run_started_v1_upgrade_unresolvable', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:259'), 'run.started/run_started_v1_upgrade_unresolvable', row_00),
+        g.Guard('run.started/run_started_v1_upgrade_unresolvable', g.Invariant('/run.started/run_started_v1_upgrade_unresolvable', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:265'), 'run.started/run_started_v1_upgrade_unresolvable', row_00),
     ])
 
     def check(value):

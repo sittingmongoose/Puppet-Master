@@ -8072,174 +8072,114 @@
     "table": "fdb0a6c79f3f2a12"
   },
   "run.started/checkpoint_key": {
+    "index": 1,
+    "phase": true,
+    "rows": 2,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        233
+      ]
+    ],
+    "table": "386c7312a78d83f2"
+  },
+  "run.started/checkpoint_scope": {
+    "index": 5,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        223
+      ]
+    ],
+    "table": "eb5ead51a64a7ff3"
+  },
+  "run.started/coverage": {
     "index": 7,
     "phase": true,
     "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        227
+        231
       ]
     ],
-    "table": "e1911e7aeaea5b7b"
+    "table": "ce5971261f08d91f"
   },
-  "run.started/checkpoint_scope": {
+  "run.started/dry_method_effective_state": {
     "index": 3,
     "phase": true,
-    "rows": 8,
+    "rows": 5,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        217
+        215
       ]
     ],
-    "table": "4cc8588f46fb4cdd"
+    "table": "7b5fe41f8d9e8755"
   },
-  "run.started/coverage": {
-    "index": 5,
-    "phase": true,
-    "rows": 8,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        225
-      ]
-    ],
-    "table": "e1911e7aeaea5b7b"
-  },
-  "run.started/full_index_checkpoint": {
+  "run.started/dry_method_reason": {
     "index": 4,
     "phase": true,
-    "rows": 8,
+    "rows": 5,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        224
+        215
       ]
     ],
-    "table": "e1911e7aeaea5b7b"
+    "table": "7b5fe41f8d9e8755"
   },
-  "run.started/index/causation_event_id": {
+  "run.started/full_index_checkpoint": {
     "index": 6,
     "phase": true,
     "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        212
+        230
       ]
     ],
-    "table": "8eaf00fe8095e4c1"
+    "table": "ce5971261f08d91f"
   },
-  "run.started/index/correlation_id": {
-    "index": 5,
-    "phase": true,
-    "rows": 8,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        212
-      ]
-    ],
-    "table": "8eaf00fe8095e4c1"
-  },
-  "run.started/index/event_id": {
+  "run.started/index/causation_event_id": {
     "index": 0,
     "phase": true,
     "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        212
+        218
       ]
     ],
-    "table": "8eaf00fe8095e4c1"
+    "table": "eb5ead51a64a7ff3"
   },
-  "run.started/index/event_type": {
+  "run.started/index/correlation_id": {
+    "index": 7,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        218
+      ]
+    ],
+    "table": "e337a0205eb2236c"
+  },
+  "run.started/index/event_id": {
     "index": 2,
     "phase": true,
     "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        212
+        218
       ]
     ],
-    "table": "8eaf00fe8095e4c1"
+    "table": "e337a0205eb2236c"
   },
-  "run.started/index/idempotency_key": {
-    "index": 4,
-    "phase": true,
-    "rows": 8,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        212
-      ]
-    ],
-    "table": "8eaf00fe8095e4c1"
-  },
-  "run.started/index/persisted_at_utc": {
-    "index": 7,
-    "phase": true,
-    "rows": 8,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        212
-      ]
-    ],
-    "table": "8eaf00fe8095e4c1"
-  },
-  "run.started/index/project_id": {
-    "index": 3,
-    "phase": true,
-    "rows": 8,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        212
-      ]
-    ],
-    "table": "8eaf00fe8095e4c1"
-  },
-  "run.started/index/redaction_profile": {
-    "index": 0,
-    "phase": true,
-    "rows": 8,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        212
-      ]
-    ],
-    "table": "4cc8588f46fb4cdd"
-  },
-  "run.started/index/sequence_id": {
-    "index": 1,
-    "phase": true,
-    "rows": 8,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        212
-      ]
-    ],
-    "table": "8eaf00fe8095e4c1"
-  },
-  "run.started/index_key": {
-    "index": 6,
-    "phase": true,
-    "rows": 8,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        226
-      ]
-    ],
-    "table": "e1911e7aeaea5b7b"
-  },
-  "run.started/index_partition": {
+  "run.started/index/event_type": {
     "index": 4,
     "phase": true,
     "rows": 8,
@@ -8249,139 +8189,235 @@
         218
       ]
     ],
-    "table": "4cc8588f46fb4cdd"
+    "table": "e337a0205eb2236c"
   },
-  "run.started/index_payload_digest": {
+  "run.started/index/idempotency_key": {
+    "index": 6,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        218
+      ]
+    ],
+    "table": "e337a0205eb2236c"
+  },
+  "run.started/index/persisted_at_utc": {
     "index": 1,
     "phase": true,
     "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        214
+        218
       ]
     ],
-    "table": "4cc8588f46fb4cdd"
+    "table": "eb5ead51a64a7ff3"
   },
-  "run.started/index_producer_digest": {
+  "run.started/index/project_id": {
+    "index": 5,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        218
+      ]
+    ],
+    "table": "e337a0205eb2236c"
+  },
+  "run.started/index/redaction_profile": {
     "index": 2,
     "phase": true,
     "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        216
+        218
       ]
     ],
-    "table": "4cc8588f46fb4cdd"
+    "table": "eb5ead51a64a7ff3"
+  },
+  "run.started/index/sequence_id": {
+    "index": 3,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        218
+      ]
+    ],
+    "table": "e337a0205eb2236c"
+  },
+  "run.started/index_key": {
+    "index": 0,
+    "phase": true,
+    "rows": 2,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        232
+      ]
+    ],
+    "table": "386c7312a78d83f2"
+  },
+  "run.started/index_partition": {
+    "index": 6,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        224
+      ]
+    ],
+    "table": "eb5ead51a64a7ff3"
+  },
+  "run.started/index_payload_digest": {
+    "index": 3,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        220
+      ]
+    ],
+    "table": "eb5ead51a64a7ff3"
+  },
+  "run.started/index_producer_digest": {
+    "index": 4,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        222
+      ]
+    ],
+    "table": "eb5ead51a64a7ff3"
   },
   "run.started/instruction_bundle_ref": {
     "index": 0,
     "phase": true,
-    "rows": 3,
+    "rows": 5,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        205
+        215
       ]
     ],
-    "table": "0ba75285871e38fe"
+    "table": "7b5fe41f8d9e8755"
   },
   "run.started/lookup/project_id": {
     "index": 0,
     "phase": true,
-    "rows": 6,
+    "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        191
+        200
       ]
     ],
-    "table": "fac03af827054c5a"
+    "table": "2d3984ec7ca7ffa9"
   },
   "run.started/lookup/run_id": {
-    "index": 3,
-    "phase": true,
-    "rows": 6,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        191
-      ]
-    ],
-    "table": "fac03af827054c5a"
-  },
-  "run.started/payload/project_id": {
     "index": 1,
     "phase": true,
-    "rows": 6,
+    "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        192
+        200
       ]
     ],
-    "table": "fac03af827054c5a"
+    "table": "2d3984ec7ca7ffa9"
   },
-  "run.started/payload/run_id": {
-    "index": 4,
+  "run.started/payload/project_id": {
+    "index": 2,
     "phase": true,
-    "rows": 6,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        192
-      ]
-    ],
-    "table": "fac03af827054c5a"
-  },
-  "run.started/payload_snapshot_ref": {
-    "index": 6,
-    "phase": true,
-    "rows": 7,
+    "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
         202
       ]
     ],
-    "table": "f982a9603d97db95"
+    "table": "2d3984ec7ca7ffa9"
   },
-  "run.started/publication/manifest_generation": {
+  "run.started/payload/run_id": {
+    "index": 4,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        202
+      ]
+    ],
+    "table": "2d3984ec7ca7ffa9"
+  },
+  "run.started/payload/thread_id": {
+    "index": 6,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        202
+      ]
+    ],
+    "table": "2d3984ec7ca7ffa9"
+  },
+  "run.started/payload_snapshot_ref": {
     "index": 1,
     "phase": true,
     "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        223
+        212
       ]
     ],
-    "table": "e1911e7aeaea5b7b"
+    "table": "e337a0205eb2236c"
   },
-  "run.started/publication/recovery_epoch": {
-    "index": 2,
-    "phase": true,
-    "rows": 8,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        223
-      ]
-    ],
-    "table": "e1911e7aeaea5b7b"
-  },
-  "run.started/publication/survivor_prefix_sha256": {
+  "run.started/publication/manifest_generation": {
     "index": 3,
     "phase": true,
     "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        223
+        229
       ]
     ],
-    "table": "e1911e7aeaea5b7b"
+    "table": "ce5971261f08d91f"
+  },
+  "run.started/publication/recovery_epoch": {
+    "index": 4,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        229
+      ]
+    ],
+    "table": "ce5971261f08d91f"
+  },
+  "run.started/publication/survivor_prefix_sha256": {
+    "index": 5,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        229
+      ]
+    ],
+    "table": "ce5971261f08d91f"
   },
   "run.started/retention/cleanup_current_core": {
     "index": 0,
@@ -8470,26 +8506,26 @@
   "run.started/rules_application_sha256": {
     "index": 1,
     "phase": true,
-    "rows": 3,
+    "rows": 5,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        208
+        215
       ]
     ],
-    "table": "0ba75285871e38fe"
+    "table": "7b5fe41f8d9e8755"
   },
   "run.started/rules_project_sha256": {
     "index": 2,
     "phase": true,
-    "rows": 3,
+    "rows": 5,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        208
+        215
       ]
     ],
-    "table": "0ba75285871e38fe"
+    "table": "7b5fe41f8d9e8755"
   },
   "run.started/run_started_v1_upgrade_unresolvable": {
     "index": 0,
@@ -8498,22 +8534,22 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        259
+        265
       ]
     ],
     "table": "0f2479c1824e1dd5"
   },
   "run.started/runtime/effective_account_id": {
-    "index": 1,
+    "index": 3,
     "phase": true,
     "rows": 7,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        195
+        205
       ]
     ],
-    "table": "f982a9603d97db95"
+    "table": "480b386d9db7fc96"
   },
   "run.started/runtime/effective_mode_overlay": {
     "index": 0,
@@ -8522,46 +8558,46 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        195
+        205
       ]
     ],
     "table": "d7bead004b45bdf5"
   },
   "run.started/runtime/effective_model": {
+    "index": 2,
+    "phase": true,
+    "rows": 7,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        205
+      ]
+    ],
+    "table": "480b386d9db7fc96"
+  },
+  "run.started/runtime/effective_persona": {
+    "index": 5,
+    "phase": true,
+    "rows": 7,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        205
+      ]
+    ],
+    "table": "480b386d9db7fc96"
+  },
+  "run.started/runtime/effective_platform": {
     "index": 0,
     "phase": true,
     "rows": 7,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        195
+        205
       ]
     ],
-    "table": "f982a9603d97db95"
-  },
-  "run.started/runtime/effective_persona": {
-    "index": 3,
-    "phase": true,
-    "rows": 7,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        195
-      ]
-    ],
-    "table": "f982a9603d97db95"
-  },
-  "run.started/runtime/effective_platform": {
-    "index": 2,
-    "phase": true,
-    "rows": 4,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        195
-      ]
-    ],
-    "table": "521a9333892caf80"
+    "table": "480b386d9db7fc96"
   },
   "run.started/runtime/requested_account_id": {
     "index": 0,
@@ -8570,7 +8606,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        195
+        205
       ]
     ],
     "table": "cdb568bfbba3a6a8"
@@ -8582,46 +8618,46 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        195
+        205
       ]
     ],
     "table": "b7b6f1c5cda0dd12"
   },
   "run.started/runtime/requested_model": {
-    "index": 3,
-    "phase": true,
-    "rows": 4,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        195
-      ]
-    ],
-    "table": "521a9333892caf80"
-  },
-  "run.started/runtime/requested_persona": {
-    "index": 2,
+    "index": 1,
     "phase": true,
     "rows": 7,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        195
+        205
       ]
     ],
-    "table": "f982a9603d97db95"
+    "table": "480b386d9db7fc96"
+  },
+  "run.started/runtime/requested_persona": {
+    "index": 4,
+    "phase": true,
+    "rows": 7,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        205
+      ]
+    ],
+    "table": "480b386d9db7fc96"
   },
   "run.started/runtime/requested_platform": {
     "index": 1,
     "phase": true,
-    "rows": 4,
+    "rows": 2,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        195
+        205
       ]
     ],
-    "table": "521a9333892caf80"
+    "table": "ad4b541d756fc01f"
   },
   "run.started/runtime/requested_runtime_mode": {
     "index": 0,
@@ -8630,7 +8666,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        195
+        205
       ]
     ],
     "table": "21ab4c5dea8e6846"
@@ -8638,14 +8674,14 @@
   "run.started/runtime/requested_strategy": {
     "index": 0,
     "phase": true,
-    "rows": 4,
+    "rows": 2,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        195
+        205
       ]
     ],
-    "table": "521a9333892caf80"
+    "table": "ad4b541d756fc01f"
   },
   "run.started/runtime/runtime_mode": {
     "index": 0,
@@ -8654,7 +8690,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        195
+        205
       ]
     ],
     "table": "9c7cc6d5754a9954"
@@ -8666,7 +8702,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        195
+        205
       ]
     ],
     "table": "e0041872b94246b3"
@@ -8678,7 +8714,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        195
+        205
       ]
     ],
     "table": "9c29ad37326530f9"
@@ -8690,106 +8726,118 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        86
+        91
       ]
     ],
     "table": "e4e974030947fe43"
   },
   "run.started/snapshot/project_id": {
-    "index": 2,
+    "index": 3,
     "phase": true,
-    "rows": 6,
+    "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        193
+        203
       ]
     ],
-    "table": "fac03af827054c5a"
+    "table": "2d3984ec7ca7ffa9"
   },
   "run.started/snapshot/run_id": {
     "index": 5,
     "phase": true,
-    "rows": 6,
+    "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        193
+        203
       ]
     ],
-    "table": "fac03af827054c5a"
+    "table": "2d3984ec7ca7ffa9"
   },
-  "run.started/snapshot_digest": {
-    "index": 4,
-    "phase": true,
-    "rows": 7,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        198
-      ]
-    ],
-    "table": "f982a9603d97db95"
-  },
-  "run.started/snapshot_ref": {
-    "index": 5,
-    "phase": true,
-    "rows": 7,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        201
-      ]
-    ],
-    "table": "f982a9603d97db95"
-  },
-  "run.started/source_cursor/byte_offset": {
+  "run.started/snapshot/thread_id": {
     "index": 7,
     "phase": true,
     "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        220
+        203
       ]
     ],
-    "table": "4cc8588f46fb4cdd"
+    "table": "2d3984ec7ca7ffa9"
   },
-  "run.started/source_cursor/segment_generation": {
-    "index": 5,
-    "phase": true,
-    "rows": 8,
-    "sites": [
-      [
-        "scripts/pm_goal_go_run_started.py",
-        220
-      ]
-    ],
-    "table": "4cc8588f46fb4cdd"
-  },
-  "run.started/source_cursor/segment_name": {
+  "run.started/snapshot_digest": {
     "index": 6,
     "phase": true,
-    "rows": 8,
+    "rows": 7,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        220
+        208
       ]
     ],
-    "table": "4cc8588f46fb4cdd"
+    "table": "480b386d9db7fc96"
   },
-  "run.started/source_cursor/sequence_id": {
+  "run.started/snapshot_ref": {
     "index": 0,
     "phase": true,
     "rows": 8,
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        221
+        211
       ]
     ],
-    "table": "e1911e7aeaea5b7b"
+    "table": "e337a0205eb2236c"
+  },
+  "run.started/source_cursor/byte_offset": {
+    "index": 1,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        226
+      ]
+    ],
+    "table": "ce5971261f08d91f"
+  },
+  "run.started/source_cursor/segment_generation": {
+    "index": 7,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        226
+      ]
+    ],
+    "table": "eb5ead51a64a7ff3"
+  },
+  "run.started/source_cursor/segment_name": {
+    "index": 0,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        226
+      ]
+    ],
+    "table": "ce5971261f08d91f"
+  },
+  "run.started/source_cursor/sequence_id": {
+    "index": 2,
+    "phase": true,
+    "rows": 8,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        227
+      ]
+    ],
+    "table": "ce5971261f08d91f"
   },
   "run.started/storage_sequence_uint64": {
     "index": 0,
@@ -8798,7 +8846,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        254
+        260
       ]
     ],
     "table": "7c4cf09de8da693e"
