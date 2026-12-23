@@ -9491,7 +9491,7 @@ canonical_text: >-
   other consumers route to Permissions through command refs instead of local approval dialogs.
 gui_related: true
 gui_classification_reason: Permission approval cards, remediation actions, and blocked invocation states are user-visible.
-depends_on: [PS-041, PS-042, PS-082, SS-035]
+depends_on: [PS-041, PS-042, PS-082]
 unblocks: [SS-035]
 acceptance_criteria:
   - Skill `Needs permission` states use the same blocked payload as tool permission prompts.

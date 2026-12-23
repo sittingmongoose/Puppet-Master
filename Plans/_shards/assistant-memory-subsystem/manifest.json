@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-04T15:21:27Z",
+  "generated_at_utc": "2026-12-22T12:48:14Z",
   "index_path": "Plans/_shards/assistant-memory-subsystem/00-index.md",
-  "index_sha256": "d6d7d68f560179139e83d1c497b76fabf3be2e7b1e33193235f80ca6bbe64466",
+  "index_sha256": "0fccd3a8dbbdebd57dc20e173f1fbc3a660dc3f16329beacdca9cfc69771d550",
   "manifest_path": "Plans/_shards/assistant-memory-subsystem/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/assistant-memory-subsystem/001-preamble.md",
-      "sha256": "e9a39ab7eeefe57fb52c53538bf19bb911699b8446a5d0e2a66b1d0cd29ff8e9",
+      "sha256": "077f366e98e869b525c6903b2d68aa7da7fd05654fc9ecaacf2b7ce1eab35b65",
       "shard_id": "001",
       "source_line_end": 4,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Change Summary",
       "path": "Plans/_shards/assistant-memory-subsystem/002-change-summary.md",
-      "sha256": "be77fe9ea8c08b1afe3b58edcb63ea7b7789309a92c106d1adbe88660d00b2c5",
+      "sha256": "141a35b1a258681082a12ee4a50ab37463353ef82f945cd5b1c692b845acb44f",
       "shard_id": "002",
       "source_line_end": 13,
       "source_line_start": 6,
@@ -26,7 +26,7 @@
     {
       "heading": "0. Scope and boundary",
       "path": "Plans/_shards/assistant-memory-subsystem/003-0.-scope-and-boundary.md",
-      "sha256": "fd3cc106b67672cf70ab09b32d762479a3b9d351b5afbb519620abed9940b617",
+      "sha256": "797f002cd6221826c9153ed1a34710f5368c3409c5f76815d88a77e4c1540c59",
       "shard_id": "003",
       "source_line_end": 29,
       "source_line_start": 15,
@@ -35,7 +35,7 @@
     {
       "heading": "1. Capability boundary (Assistant-only)",
       "path": "Plans/_shards/assistant-memory-subsystem/004-1.-capability-boundary-assistant-only.md",
-      "sha256": "46c3bd160a15227693128b7a0bb51c37976d2db16c492b75705deadb013eae2c",
+      "sha256": "d2ecfa2ccba49ce4a5667f2396c8db5f9b9e6c3cf3faada1a75b2bae74b70e74",
       "shard_id": "004",
       "source_line_end": 67,
       "source_line_start": 30,
@@ -44,7 +44,7 @@
     {
       "heading": "2. Physical storage layout (per project)",
       "path": "Plans/_shards/assistant-memory-subsystem/005-2.-physical-storage-layout-per-project.md",
-      "sha256": "01493782f807a18a2830696b425c13c2735779939ac4bbc71bef3250317132a1",
+      "sha256": "e8fe3e347e41adb01e02565ff5f45fa7e88facd225b8de174d7c0635b9e8f2c8",
       "shard_id": "005",
       "source_line_end": 91,
       "source_line_start": 68,
@@ -53,7 +53,7 @@
     {
       "heading": "3. Data model (Evidence-Backed Gists; GUI-first)",
       "path": "Plans/_shards/assistant-memory-subsystem/006-3.-data-model-evidence-backed-gists-gui-first.md",
-      "sha256": "2911d89faf274b09c08ffdfb39c54b54d6fed8fc5b0eda455562a6485630071b",
+      "sha256": "bb573151bd51e64f415b09b1b15fc012d414619a570ff41537df5f2638af36a4",
       "shard_id": "006",
       "source_line_end": 177,
       "source_line_start": 92,
@@ -62,7 +62,7 @@
     {
       "heading": "4. Retrieval + indexing contracts",
       "path": "Plans/_shards/assistant-memory-subsystem/007-4.-retrieval-indexing-contracts.md",
-      "sha256": "003578adc0cd3365dfce523b73f33cabe325583f66faab38728fe299d68ca09c",
+      "sha256": "17127139a4f9a82b6a5d3b8f0864a956677c75bd9002e4b8868f4f42c5e35617",
       "shard_id": "007",
       "source_line_end": 233,
       "source_line_start": 178,
@@ -71,7 +71,7 @@
     {
       "heading": "5. Verification + triggers (Evidence-Backed Gists)",
       "path": "Plans/_shards/assistant-memory-subsystem/008-5.-verification-triggers-evidence-backed-gists.md",
-      "sha256": "96c76d1035d63685245f43a771d3ae0b96e771205b6bddaca12524a518fdc3bb",
+      "sha256": "7609367328b30509aa3cf7e46fcc300e3a98148dc5f64587088b54d3d1fefcbc",
       "shard_id": "008",
       "source_line_end": 311,
       "source_line_start": 234,
@@ -80,7 +80,7 @@
     {
       "heading": "6. Prompt injection contract (token protection)",
       "path": "Plans/_shards/assistant-memory-subsystem/009-6.-prompt-injection-contract-token-protection.md",
-      "sha256": "1ecc0d39f8459471ffdfd6109817caeb0327371ac03f763b559d51fea6c2233b",
+      "sha256": "1be27034e62c4c4521499ba1f1528ee4c7f369e7157e5bf4d0d251ce6b6da27a",
       "shard_id": "009",
       "source_line_end": 366,
       "source_line_start": 312,
@@ -89,7 +89,7 @@
     {
       "heading": "7. GUI + maintenance operations",
       "path": "Plans/_shards/assistant-memory-subsystem/010-7.-gui-maintenance-operations.md",
-      "sha256": "a71818e2248b88ff8a48a681817eb6c3ff19e174b131795abc2e66297f5a9dcc",
+      "sha256": "edb1a94e7c2388fef6a9be3fca4a5dcd6713f452a77b2677279ebfefe5e1341a",
       "shard_id": "010",
       "source_line_end": 407,
       "source_line_start": 367,
@@ -98,7 +98,7 @@
     {
       "heading": "8. Integration points",
       "path": "Plans/_shards/assistant-memory-subsystem/011-8.-integration-points.md",
-      "sha256": "269c45e0a67a802ef1d8c3330c7e69b3b5102f5e39a984a1cfab3b9ce822c1cd",
+      "sha256": "21962497f4d73e9924f0be50a8b1a66aaa6bc4d7aa2eea95a10c643469204bbb",
       "shard_id": "011",
       "source_line_end": 440,
       "source_line_start": 408,
@@ -107,7 +107,7 @@
     {
       "heading": "9. Deterministic defaults",
       "path": "Plans/_shards/assistant-memory-subsystem/012-9.-deterministic-defaults.md",
-      "sha256": "29d51b2e10fb360393a56b54d18130140ddb212f2d4e05041bb513bd3478a229",
+      "sha256": "add3a16f73ddf76cdf03dd979cdc7d7da783c42953298f63184a37f0006a0536",
       "shard_id": "012",
       "source_line_end": 504,
       "source_line_start": 441,
@@ -116,7 +116,7 @@
     {
       "heading": "10. Acceptance criteria (testable)",
       "path": "Plans/_shards/assistant-memory-subsystem/013-10.-acceptance-criteria-testable.md",
-      "sha256": "a7c0a3e6cdf11e2a9e3191b586bf6fe3a5f447ec3ad7e6f9ebfa0a00a93b00c5",
+      "sha256": "f5bc85979385ec3b76b60c5a512fc3653b89a6ef4b336486cb53159836e64ee3",
       "shard_id": "013",
       "source_line_end": 519,
       "source_line_start": 505,
@@ -125,7 +125,7 @@
     {
       "heading": "11. Non-goals",
       "path": "Plans/_shards/assistant-memory-subsystem/014-11.-non-goals.md",
-      "sha256": "430d225ce2c096e2f09ea27d5d90687bea9dfe3b42ec61f82c57a4a356f7216a",
+      "sha256": "052d2cda2f96c9f18072655b258a8a2c9bdbb16bcd8d88812ae9faf469a793e6",
       "shard_id": "014",
       "source_line_end": 531,
       "source_line_start": 521,
@@ -134,7 +134,7 @@
     {
       "heading": "12. Runtime Owner Reference Map",
       "path": "Plans/_shards/assistant-memory-subsystem/015-12.-runtime-owner-reference-map.md",
-      "sha256": "65dbaf616cfc2c33823050a5a80d683f6185e56ac6490921823fc046b56fdd1d",
+      "sha256": "168afd2ed253bf48512c39db4763d277ad26608116bf4cb02c121085a43cb497",
       "shard_id": "015",
       "source_line_end": 548,
       "source_line_start": 532,
@@ -143,7 +143,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/assistant-memory-subsystem/016-owner-consumer-map.md",
-      "sha256": "58c89ed7e0baeb6cafb703724e51e1e66f1ae063f4096e00e5a5fbb695c0b6f7",
+      "sha256": "da32cb84bebfd46ee1d9ab7e5567ebd9e130e8b5bafc2f4118a80787bf4ce08b",
       "shard_id": "016",
       "source_line_end": 554,
       "source_line_start": 550,
@@ -152,7 +152,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/assistant-memory-subsystem/017-planunits.md",
-      "sha256": "61e8c00c946e9c01decdd29310d19de0a0d4ea35e0953aa54113c37cbfdf8aa0",
+      "sha256": "63bb6e4f845825fa8480766625f48e3d878aeeade324c9a7501147f0dcc13a4f",
       "shard_id": "017",
       "source_line_end": 2602,
       "source_line_start": 556,
@@ -161,7 +161,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/assistant-memory-subsystem/018-migration-coverage.md",
-      "sha256": "5289c05228737daee0fed59e955b318d939067b920b38a442804e9f7c9262d6e",
+      "sha256": "efbfb93b1c25abd948d5776b6bb3664c2cd202870048c4e3379762f7160afa1a",
       "shard_id": "018",
       "source_line_end": 2618,
       "source_line_start": 2604,
@@ -170,7 +170,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/assistant-memory-subsystem/019-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "29932e43584ecf25a1a0589f5e653b30a4a6ff0c4513c7a22a1c9160acfc066e",
+      "sha256": "c64910d21731c6aedd8b0df2ad35023d26c93052e60dd8370d82a719b5667e72",
       "shard_id": "019",
       "source_line_end": 2824,
       "source_line_start": 2620,
@@ -179,7 +179,7 @@
     {
       "heading": "Claim-Level Verification And Notebook Boundary Addendum (2026-09-05)",
       "path": "Plans/_shards/assistant-memory-subsystem/020-claim-level-verification-and-notebook-boundary-addendum-2026-09-.md",
-      "sha256": "260a332d409a56360c4812e17850ae6e5bde29ad0ac877457942a90b830cdf01",
+      "sha256": "0d930fc41510cabe4a8d65184e7cf6ff4a53d78426ca18506b9865c94ce25c90",
       "shard_id": "020",
       "source_line_end": 2961,
       "source_line_start": 2826,
@@ -188,7 +188,7 @@
     {
       "heading": "Wand Modules Redesign Addendum (2026-09-27)",
       "path": "Plans/_shards/assistant-memory-subsystem/021-wand-modules-redesign-addendum-2026-09-27.md",
-      "sha256": "41baad6386e75422f2f56d8d8f8cd1820b506e1dcfe76ebdd5154c4d9c328392",
+      "sha256": "127934766c49947b77cc31907d259b98560888c6ad12010ca08df3573db54657",
       "shard_id": "021",
       "source_line_end": 3423,
       "source_line_start": 2963,
@@ -197,25 +197,25 @@
     {
       "heading": "Command payload definitions (DL-333, 2026-11-05)",
       "path": "Plans/_shards/assistant-memory-subsystem/022-command-payload-definitions-dl-333-2026-11-05.md",
-      "sha256": "b18ef9144988043467d3b60db5fd6f360c9db684861784f1603f1b45a7b6df3d",
+      "sha256": "b3cfae576762e2d9095e8cfc25bace366115109f7cec657111fba403e0e61aa1",
       "shard_id": "022",
-      "source_line_end": 4955,
+      "source_line_end": 4957,
       "source_line_start": 3426,
       "split_rule": "heading-##"
     },
     {
       "heading": "Teach Capture, Confirm, and Cancel Schema Addendum (2026-11-28)",
       "path": "Plans/_shards/assistant-memory-subsystem/023-teach-capture-confirm-and-cancel-schema-addendum-2026-11-28.md",
-      "sha256": "9870d5bcd9de71ecb204e22eb606be694cd818946d56631eb5a3b32078a7f694",
+      "sha256": "079c2862379d7897c95e1363fefe1b057ee7f9b13b093c4512275907899f1cc6",
       "shard_id": "023",
-      "source_line_end": 4965,
-      "source_line_start": 4957,
+      "source_line_end": 4967,
+      "source_line_start": 4959,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 4966,
+    "line_count": 4968,
     "path": "Plans/assistant-memory-subsystem.md",
-    "sha256": "d34cf8b252646ee52895c4d7b300ea0eb9a895f2166b3567b4567830d4da937a"
+    "sha256": "cd1b5551d452b46a1a33e880bb940a0b55d14e4eec8d3214cee00a0d69cd5c52"
   }
 }

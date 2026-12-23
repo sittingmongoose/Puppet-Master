@@ -2,9 +2,9 @@
 
 Source: `Plans/Containers_Registry_and_Unraid.md`
 
-Source lines: L9965-L10032
+Source lines: L9968-L10035
 
-Source SHA256: `dbaf6a207b35f5a527dddcd010c1bbf5da6fe8aac7b1033d57077d9196cb1e4b`
+Source SHA256: `e2fe06b37751c462d707afe786c90a965b9961ecd51f10d87b2737099bd9221c`
 
 ---
 

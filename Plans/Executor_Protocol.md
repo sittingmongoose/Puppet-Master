@@ -9447,6 +9447,8 @@ negative_constraints:
   - Do not define a payload for an alias, retired, non-alias or source-lineage token.
   - Do not require attempt_id on a pre-attempt-admissible command or fabricate one on a pre-attempt blocked row.
   - Do not restate the overlay's baseline_ref or permission_carry_ref on a command until canon assigns them.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.approve, cmd.runtime.decline, cmd.runtime.restore_safe_point_then_retry: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
 ```

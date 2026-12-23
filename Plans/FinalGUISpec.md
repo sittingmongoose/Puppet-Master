@@ -27526,7 +27526,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: This unit governs GUI views, pages, anchors, layout, and user-visible navigation sections.
 depends_on: [PDS-003]
-unblocks: [F-067, OP-020]
+unblocks: [OP-020]
 acceptance_criteria:
   - References to Section 7.2 Dashboard and Sections 7.6 through 7.15 resolve to live view anchors or explicit compatibility dispositions.
   - Duplicate 7.4 and duplicate chapter 15 references no longer make cross-references such as Section 15.3 ambiguous.
@@ -29566,7 +29566,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: This PlanUnit defines first-run wizard screens, copy, actions, visible provider rows, Doctor/Health labels, and GUI presentation rules.
 depends_on: [F3-409, MA-040, MA-064, MS-120, MS-121, ACD-426, UCC-102, CS-053, T-088, MI-028, F2-155]
-unblocks: [MS-122, MA-066, ACD-431, UCC-106, CV-305, PWIZ-017, WM-041, ATS-020]
+unblocks: [UCC-106, PWIZ-017, WM-041, ATS-020]
 acceptance_criteria:
   - First-run setup is a separate modal/wizard before the full shell and is skippable.
   - The four accepted screens appear in order with the accepted titles, body copy, and actions.

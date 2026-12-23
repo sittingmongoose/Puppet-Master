@@ -5257,8 +5257,7 @@ gui_classification_reason: Usage and cost attribution are accounting/telemetry b
 depends_on:
 - MS-116
 - RAP-035
-unblocks:
-- CV-296
+unblocks: []
 acceptance_criteria:
 - Live PlanUnit exists in the adjudicated owner doc with reciprocal ledger source_lineage.
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.

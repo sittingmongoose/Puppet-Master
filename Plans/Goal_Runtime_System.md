@@ -8854,6 +8854,8 @@ negative_constraints:
   - Do not define a payload for an alias, retired, non-alias or source-lineage token.
   - Do not restate the envelope fields dispatch_id, command_id, source_surface or actor_ref as args; the owner request carries them at its own layer.
   - Do not build a Project identity for an app-thread Goal, send an application edition for a Project thread, or rebind a null Project to a Project (GRS-086).
+owner_boundary_notes:
+  - "Registration of cmd.chat.goal.start, cmd.chat.goal.update: Plans/UI_Command_Catalog.md#UCC-096. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md, Plans/Commands_System.md]
 ```
 

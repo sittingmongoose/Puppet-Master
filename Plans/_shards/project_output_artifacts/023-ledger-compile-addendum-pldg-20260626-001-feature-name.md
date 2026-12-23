@@ -2,9 +2,9 @@
 
 Source: `Plans/Project_Output_Artifacts.md`
 
-Source lines: L3457-L3565
+Source lines: L3457-L3564
 
-Source SHA256: `3fbbff79e6d4bf7b41520147350b011d376cf2202c8d39b6265f92036a701f58`
+Source SHA256: `a7999c6d9e7542828b97f449e8dba1b98fcb56302af7b470fa7ca175687e3886`
 
 ---
 
@@ -27,7 +27,6 @@ canonical_text: History export supports selected-row export, multi-select bundle
 gui_related: false
 gui_classification_reason: Export manifest and package identity are artifact/output contracts, not visual layout.
 depends_on:
-- OP-027
 - CV-295
 unblocks:
 - ATS-012

@@ -11280,6 +11280,8 @@ negative_constraints:
   - Do not route Usage by timestamp, run-only, thread-only, or tier-only filters when usage_event_ref is available.
   - Do not drop provider_attempt_ref, attempt_id, node_id, tool_call_id, trace_ref, receipt refs, or raw_payload_ref during artifact/usage drill-through.
   - Do not attach OpenSubject to either cmd.nav.open_usage_subject selector branch or remove the pre-existing artifact source-realization bridge from cmd.artifacts.show_in_usage/cmd.artifacts.show_in_ledger without a separately owned migration.
+owner_boundary_notes:
+  - "Registration of cmd.artifacts.show_in_ledger, cmd.artifacts.show_in_usage: Plans/UI_Command_Catalog.md#UCC-086. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Wiring_Matrix.md
@@ -12668,6 +12670,9 @@ negative_constraints:
 - Do not collapse Remove project from list into Delete Puppet Master project data or add message-level delete.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.chat.delete: Plans/UI_Command_Catalog.md#UCC-056. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.project.remove: Plans/UI_Command_Catalog.md#UCC-118. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```
@@ -12745,6 +12750,9 @@ negative_constraints:
   - Do not accept current or restore_point as baseline_target values.
   - Do not resolve abbreviated, branch, tag, remote, reflog, symbolic, moving, focused, latest, or substitute refs.
   - Do not expose a worktree as runnable before the durable baseline receipt exists.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.restore_safe_point_then_retry: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.orchestrator.safe_point_retry: Plans/UI_Command_Catalog.md#UCC-111. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
 ```
@@ -12865,6 +12873,8 @@ negative_constraints:
   state.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.chat.revert: Plans/UI_Command_Catalog.md#UCC-073. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```
@@ -15787,6 +15797,10 @@ preserved_exact_tokens: [cmd.auth_session.resume, cmd.auth_session.submit_code, 
 negative_constraints:
   - Do not create alias-specific controls, handlers, availability, persistence, EventRecords, secret projections, or protected-browser access.
   - Do not claim rendered, dispatched, authenticated, credential-mutated, or runtime evidence from static catalog closure.
+owner_boundary_notes:
+  - "Registration of cmd.authentication.resume: Plans/UI_Command_Catalog.md#UCC-145. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.auth_profile.submit_code, cmd.credential_source.add: Plans/UI_Command_Catalog.md#UCC-151. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.auth_session.resume, cmd.auth_session.submit_code, cmd.credential.add: none. These are source spellings that Plans/Shared_Integration_Runtime.md#SIR-033 normalizes, and no unit registers them."
 ```
 
 ## Neutral Source-Control Concrete Catalog Completion - 2026-09-02
@@ -16133,6 +16147,8 @@ negative_constraints:
   - Do not let a page-local action ID, alias, or toast stand in for an unregistered command.
 stale_retired_dispositions:
   - "Amended 2026-10-09 (DL-180): cmd.browser.devtools.open becomes an alias."
+owner_boundary_notes:
+  - "Registration of cmd.chat.goal.start, cmd.chat.goal.update: Plans/UI_Command_Catalog.md#UCC-096. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Commands_System.md
@@ -17101,6 +17117,7 @@ owner_hints:
 owner_boundary_notes:
 - Commands System owns the local-action census and file semantics; Settings owns transaction execution; this
   catalog owns the control-resolution reference only.
+- "Registration of cmd.settings.transaction.apply, cmd.settings.transaction.preview: Plans/UI_Command_Catalog.md#UCC-120. This unit refers to that registration and makes no second one."
 ```
 
 ContractRef: ContractName:Plans/Commands_System.md#CS-081, ContractName:Plans/DRY_Rules.md#DR-042, ContractName:Plans/touch_closure.json
@@ -17159,6 +17176,8 @@ negative_constraints:
   - Do not route whole-file Git staging through hunk commands or through Jujutsu.
   - Do not treat a catalog row, future handler string or planning receipt as runtime proof.
   - Do not infer a repository, remote, branch, stash or selected path from UI focus alone.
+owner_boundary_notes:
+  - "Registration of cmd.source_control.branch.create, cmd.source_control.stash.apply, cmd.source_control.stash.create: Plans/UI_Command_Catalog.md#UCC-131. This unit refers to that registration and makes no second one."
 ```
 
 ContractRef: ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/Commands_System.md#CS-083, ContractName:Plans/Wiring_Matrix.md#WM-060, ContractName:Plans/WorktreeGitImprovement.md#W-096
@@ -17258,6 +17277,9 @@ negative_constraints:
 - Do not let cmd.chat.queue.send_now stop the running answer or advance the rest of the queue.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.approve, cmd.runtime.decline: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.queue.remove: Plans/UI_Command_Catalog.md#UCC-119. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/assistant-chat-design.md
@@ -17446,6 +17468,10 @@ negative_constraints:
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
 - "Do not restore user-facing context source inspection or per-run inclusion receipts through a legacy title, preserved token, shared projection or saved view state."
+owner_boundary_notes:
+  - "Registration of cmd.chat.revert: Plans/UI_Command_Catalog.md#UCC-073. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.memory.preview_capsule: Plans/UI_Command_Catalog.md#UCC-084. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.runtime.approve, cmd.runtime.decline: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Wiring_Matrix.md
@@ -17883,6 +17909,10 @@ negative_constraints:
 - Do not treat the census's Surfaces column as adding producer surfaces beyond UCC-169, UCC-171, UCC-172, UCC-174, UCC-175,
   UCC-205, UCC-206 and UCC-207.
 - Do not give the wand's ELI5 row a command; it only opens the ELI5 sheet.
+owner_boundary_notes:
+  - "Registration of cmd.chat.eli5.set, cmd.chat_room.next_round: Plans/UI_Command_Catalog.md#UCC-156. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.brainstorm.research_lead, cmd.bsd.catch_up.release, cmd.bsd.finding.dismiss, cmd.chat.memory.export, cmd.chat.teach.revoke, cmd.chat.teach.set_lock, cmd.chat_room.end: Plans/UI_Command_Catalog.md#UCC-171. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.eli5.explain_reply, cmd.runtime.automation_pause.set: Plans/UI_Command_Catalog.md#UCC-174. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Commands_System.md
@@ -18026,6 +18056,8 @@ negative_constraints:
 - Do not fold End discussion into cmd.collaboration.cancel or Lock and Turn off into one update command.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.automation_pause.set: Plans/UI_Command_Catalog.md#UCC-174. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Commands_System.md
@@ -18565,6 +18597,9 @@ negative_constraints:
 - Do not give the wand's ELI5 row a command, or add Expert and ELI5 dual copy to every helper line.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.chat.eli5.set: Plans/UI_Command_Catalog.md#UCC-156. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.eli5.explain_reply: Plans/UI_Command_Catalog.md#UCC-174. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Wiring_Matrix.md
@@ -18684,6 +18719,9 @@ negative_constraints:
 - Do not mint a command for a view-state, draft-state or presentation control of the round.
 - Do not add a chat-local command or alias for opening a subagent.
 - Do not let a Subagents preview row open the live transcript.
+owner_boundary_notes:
+  - "Registration of cmd.chat.copy_message: Plans/UI_Command_Catalog.md#UCC-073. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.agents.open_thread: Plans/UI_Command_Catalog.md#UCC-129. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 - Plans/Wiring_Matrix.md
@@ -19295,6 +19333,11 @@ stale_retired_dispositions:
   - "Supersedes UCC-144 (2026-10-09, DL-180): four editor panels, Panel 1 to 4 routing, the singleton Dashboard, chat grab and in-canvas float, cmd.terminal.move_workgroup and Collapse Bottom Terminal retire; its leaf semantics carry forward here."
   - "Retired 2026-10-09 (DL-180): cmd.editor.open_panel, cmd.editor.close_panel and cmd.artifacts.open_panel, with their replacements in CS-101."
   - "Amended 2026-10-11 (wave 2, panels NUMBERS 51c316e18b): The existing dashboard Undo restores the captured revision after Start from or a changed Reset with the same command and guard."
+owner_boundary_notes:
+  - "Registration of cmd.browser.open_workspace_preview: Plans/UI_Command_Catalog.md#UCC-063. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.terminal.open: Plans/UI_Command_Catalog.md#UCC-067. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.editor.close_tab, cmd.file.open: Plans/UI_Command_Catalog.md#UCC-135. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.plan.open_version: Plans/UI_Command_Catalog.md#UCC-176. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Commands_System.md
@@ -19570,6 +19613,9 @@ stale_retired_dispositions:
   - "Amended 2026-10-09 (DL-181): cmd.terminal.reveal reveals the session's tab wherever it is, replacing UCC-115's bottom panel."
   - "Amended 2026-10-10 (lead ruling L16): the popover's All terminals is enabled and writes the project layer through the Settings transaction, so the cmd.terminal.appearance.set row says only the Settings transaction writes the project layer (it said only Settings)."
   - "Amended 2026-10-10 (DL-187; D34, D38, D39; lead ruling F5): Mute notifications is the typed local action ui.terminal.mute_notifications in the More menu, the tab menu and the permission notice; a notification's click brings its terminal forward; New terminal lists every installed shell and an SSH hosts submenu; no terminal tab colour or icon control exists."
+owner_boundary_notes:
+  - "Registration of cmd.terminal.clear_scrollback: Plans/UI_Command_Catalog.md#UCC-072. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.terminal.reveal: Plans/UI_Command_Catalog.md#UCC-115. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Commands_System.md
@@ -19773,6 +19819,8 @@ stale_retired_dispositions:
   - "Amended 2026-10-10 (lead ruling L9): Registers the History pin as ui.chat_column.pin_history, writing history_pinned as view state without a workspace.layout_changed event."
   - "Amended 2026-10-10 (DL-187; D32, D40, the planning thread's ruling under D4): the rail's Chat entry toggles the column on every page, the pop-out is never saved, and Keep the chat open in narrow windows becomes the typed local action ui.chat_column.keep_open instead of a Settings write."
   - "Retired 2026-10-09 (DL-180): the chat grab, the dock drop targets, the in-canvas float and its corner resize, and UCC-144's Pop Out generalization to editor panels, Chat and Dashboard."
+owner_boundary_notes:
+  - "Registration of cmd.panel.switch: Plans/UI_Command_Catalog.md#UCC-138. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Wiring_Matrix.md
@@ -19968,6 +20016,8 @@ preserved_exact_tokens:
 negative_constraints:
 - Do not admit an event or fabricate native handler availability.
 - Do not give the compatibility alias a peer operation or production row.
+owner_boundary_notes:
+  - "Registration of cmd.brainstorm.research_lead: Plans/UI_Command_Catalog.md#UCC-171. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```
@@ -20135,6 +20185,8 @@ preserved_exact_tokens:
 negative_constraints:
   - Do not dispatch a command for automatic round progression.
   - Do not expose Ask Everyone or a second switch command.
+owner_boundary_notes:
+  - "Registration of cmd.chat_room.next_round: Plans/UI_Command_Catalog.md#UCC-156. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
 ```
@@ -20268,6 +20320,10 @@ negative_constraints:
 - Do not add a chat-private route, close handler, terminal command or Settings writer.
 compatibility_only_notes: []
 stale_retired_dispositions: []
+owner_boundary_notes:
+  - "Registration of cmd.agents.open_thread: Plans/UI_Command_Catalog.md#UCC-129. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.editor.close_tab: Plans/UI_Command_Catalog.md#UCC-135. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.panel.switch: Plans/UI_Command_Catalog.md#UCC-138. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```
@@ -20589,6 +20645,9 @@ negative_constraints:
 - Do not add a second reclaim command or a local action for load-older.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.storage.open_value: Plans/UI_Command_Catalog.md#UCC-123. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.storage.compaction.request: Plans/UI_Command_Catalog.md#UCC-124. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```

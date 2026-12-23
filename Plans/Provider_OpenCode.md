@@ -3604,8 +3604,7 @@ canonical_text: 'https://github.com/alfaoz/opencode-see-image is preserved as so
   as product requirements.'
 gui_related: false
 gui_classification_reason: Provider lineage and dependency boundaries are provider integration semantics, not GUI.
-depends_on:
-- T-165
+depends_on: []
 unblocks:
 - MGAC-099
 acceptance_criteria:

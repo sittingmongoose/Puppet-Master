@@ -3385,6 +3385,8 @@ negative_constraints:
   - Do not add payload fields to UI_Command_Catalog command rows.
   - Do not define a payload for an alias, retired, non-alias or source-lineage token.
   - Do not define the other RAP-048 artifact bindings here; cmd.artifacts.sort, cmd.artifacts.play_recording, cmd.artifacts.watch_recording and cmd.artifacts.show_sources sit outside the UCC-230 routing for this unit.
+owner_boundary_notes:
+  - "Registration of cmd.artifacts.show_in_ledger, cmd.artifacts.show_in_usage: Plans/UI_Command_Catalog.md#UCC-086. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md]
 ```
 
