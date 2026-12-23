@@ -8053,7 +8053,8 @@ canonical_text: >-
   Manage on the service, such as Manage on GitHub, on Actions & Pipelines, Settings opens the service's own
   page for the secrets and variables of this repository. It sends cmd.forge.pipeline.open_in_browser with
   official_destination_kind hosted_service_settings and the hosted_setting_scope_ref of the secrets or the
-  variables. The button carries the name of the service in use.
+  variables. The button carries the name of the service in use. It stands under the list of secrets and under the
+  list of variables, and each sends the scope of its own list. A service with one page for both gets the same page.
   Puppet Master shows the names of secrets and variables and never a value, and takes nothing back from that
   page. When the person returns, the names are read again.
   Without a page for this on the service, the button is not offered and the line says: This service has no
@@ -8067,6 +8068,7 @@ depends_on: [FGI-021, F3-529]
 unblocks: []
 acceptance_criteria:
   - "On a GitHub repository the button opens the secrets page of that repository. Wrong: the front page of the repository."
+  - "On the same repository the button under the variables opens the variables page. Wrong: the secrets page opens because the button knows only one scope."
   - "On a GitLab project the button says Manage on GitLab. Wrong: it says GitHub."
   - "The request without hosted_setting_scope_ref is refused and no page is opened. Wrong: a general page is opened instead."
   - "The person adds a secret there and returns: its name is in the list. Wrong: the list still shows the names of before."

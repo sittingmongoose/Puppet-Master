@@ -7578,8 +7578,14 @@ canonical_text: >-
   installed with the program's name.
   A name that is taken, an empty program, a list without a file ending and a file ending without its dot save
   nothing and name the fault.
-  Find tools in this project sends cmd.tool.discover with a capability query for the languages of this
-  project. It lists the language servers and formatters it finds, with where each was found, and adds nothing.
+  Find tools in this project sends cmd.tool.discover with stage_limit installed and a capability query for the
+  languages of this project. Its handler looks on the computer where the project runs, in the project folder and on
+  that computer's program search path. It starts and adds nothing.
+  ToolDiscoverResult itself holds no hits. Its projection_ref names the list of hits, and each entry has the name,
+  the kind, which is language server or formatter, and the path on that computer. This unit owns the form of the
+  entry. An answer without projection_ref shows its reason.
+  Without the internet the search works. When the computer of the project is not reached, the button is greyed out
+  with topology_unavailable, and without permission to search there with policy_denied.
   The person picks from that list. A picked language server is added as above. A picked formatter becomes a
   custom formatter (FS-009) in code.editing.formatter-catalog in the same way, unless it is a built-in one,
   which is turned on.
@@ -7595,6 +7601,9 @@ acceptance_criteria:
   - "The program zls is not installed: the entry is there with Not installed. Wrong: saving downloads it."
   - "The ending zig without a dot is refused with that reason. Wrong: it is saved and no file ever matches."
   - "Find tools finds rust-analyzer and rustfmt and the person picks only rust-analyzer: one entry is added. Wrong: both are added when the list appears."
+  - "The project runs on another computer and zls is installed only there: zls is listed as a language server with its path there. Wrong: the list shows the programs of the computer with the window, or the abilities an agent can ask for."
+  - "An agent sends cmd.tool.discover for its own need: it gets its staged capabilities as before. Wrong: it gets the programs of the project's computer."
+  - "The computer of the project is not reached, and in a second case permission is missing: each reason is shown. Wrong: No tools found for this project."
   - "The project has no known language: the sentence is shown. Wrong: the list of all built-in servers."
   - "Remove on rust-analyzer, a built-in server, is not offered. Wrong: it is removed and returns after an update."
 validation_surfaces:
@@ -7620,9 +7629,13 @@ preserved_exact_tokens:
   - "code.editing.formatter-catalog"
   - "cmd.settings.transaction.apply"
   - "cmd.tool.discover"
+  - "projection_ref"
+  - "topology_unavailable"
+  - "policy_denied"
   - "lsp.servers.<id>"
 negative_constraints:
   - "Do not add a command for this button."
+  - "Do not put the hits into subject_ref or into a new field of ToolDiscoverResult."
   - "Do not install a program from it."
 owner_hints:
   - Plans/LSPSupport.md
