@@ -5558,14 +5558,14 @@ depends_on:
 - SP-320
 unblocks: []
 acceptance_criteria:
-- python3 scripts/pm_coordination_events.py exits 0 with no failures, and python3 -m unittest tests.test_pm_coordination_events tests.test_pm_coordination_browser_admission passes.
+- python3 scripts/pm_coordination_events.py exits 0 with no failures, and python3 -m unittest tests.test_pm_coordination_events tests/test_pm_coordination_browser_admission.py passes.
 - Each of the seven families has at least one positive payload case, one negative payload case that fails at its stated layer, a valid EventRecord of its own with occurred_at_join, payload_schema_id and identity_recipe negatives built on it, and one transition sequence of its own, and its ledger row names them.
 - Every transition sequence reproduces its stated results and its final agent, claim and operation state under the SP-320 admission order.
 - No coordination family is registered while its ledger row is prepared_not_admitted, and an admitted family's registry row equals its prepared row byte for byte in canonical JSON.
 - The thirteen native obligations stay NOT_RUN until executed natively, and no static result is reported as native proof, admission, readiness or a seal.
 validation_surfaces:
 - python3 scripts/pm_coordination_events.py
-- python3 -m unittest tests.test_pm_coordination_events tests.test_pm_coordination_browser_admission
+- python3 -m unittest tests.test_pm_coordination_events tests/test_pm_coordination_browser_admission.py
 - Plans/coordination_event_contract_fixtures.json
 - Plans/coordination_event_admission.json
 risk_class: coordination_oracle_gap_or_false_native_claim
@@ -17076,7 +17076,7 @@ canonical_text: |-
   - Tool. The tool that already does the job in the project stays, with its settings and its command. Only a missing job gets a tool, under ATS-007, with its version pinned. Which tool serves which language is a table the setup reads. No rule here depends on one language.
   - Result. Each check reports through ATS-026 and ATS-027 with the commit it ran on, or the fixed identity PWIZ-128 gives a project not under Git, the tool and its version, what it found, and its time. The settings, excuses and old faults it is judged by come from the base commit, with the two exceptions Plans/Progression_Gates.md#PG-063 pair 3 names: an approved edit, and what this setup adds. A tool that is missing or crashed, and a check over its time, did not pass.
   - Hold. A unit is complete only when every basic check it needs has passed on its final commit, or on the fixed identity PWIZ-128 gives a project not under Git. Otherwise ATS-004 holds it. A check that is off or not applicable holds nothing. A check whose tool is missing holds its unit, and ATS-004 and ATS-005 say how such a hold ends.
-  - Switch. Each check is a testing capability family under ATS-008 with Auto, On and Off, for all projects or for one. Auto runs it as described here. Off keeps it from running. With planning.testing.cap-check-setup off nothing is added, and a check the project has no tool for counts as turned off. A check that is off is named "turned off" in the plan review, in the project's settings and in every feature's summary, and never shows as passed. The switches are the rows planning.testing.cap-types, planning.testing.cap-lint, planning.testing.cap-format, planning.testing.cap-import-borders, planning.testing.cap-locked-packages, planning.testing.cap-fast-full-run and planning.testing.cap-check-setup of Plans/settings_inventory.json, in the order of the list below.
+  - Switch. Each check is a testing capability family under ATS-008 with Auto, On and Off, for all projects or for one. Auto runs it as described here. Off keeps it from running. With planning.testing.cap-check-setup off the setup adds no tool and no setting. It still lists the old faults that the project's own tools find. A check on Auto without a tool then counts as turned off, and one on On without a tool blocks or asks as ATS-008 says. A check that is turned on later lists its old faults before the next unit starts. A check that is off is named "turned off" in the plan review, in the project's settings and in every feature's summary, and never shows as passed. The switches are the rows planning.testing.cap-types, planning.testing.cap-lint, planning.testing.cap-format, planning.testing.cap-import-borders, planning.testing.cap-locked-packages, planning.testing.cap-fast-full-run and planning.testing.cap-check-setup of Plans/settings_inventory.json, in the order of the list below.
   - What the user sees. One line in each feature's summary with how many checks ran, what failed and what is off. Details open on request. A failure names the check, the file with its line, and what to do.
 
   1. Types. The language's own type check runs in its strict mode on new and changed code. In that code, a closed set of states, such as open, paid and sent, is one closed type, and code that acts on it handles every case. A value with limits, such as a percentage, is made in one place that checks the limits. What comes in from outside, such as a form, a file or another program's answer, is checked before it becomes such a value. The exact limit is accepted, and the first value beyond it is refused. The unit's tests try both. A script without such a state or value owes none of this.
@@ -17108,6 +17108,7 @@ acceptance_criteria:
   - "Change the lock file after a fast run. The next fast run reuses no result that depends on it."
   - "Turn lint off and take the format tool away. Lint holds nothing and format holds the unit. Bring in a second language with a later unit. That unit sets up the checks for it and is not complete before they pass."
   - "Turn setup off in a new project and leave lint on Auto: no tool is added, and lint shows as turned off and holds nothing. In a project with its own linter it still runs and holds the unit."
+  - "An existing project has its own linter and three old lint faults. With setup off and lint on Auto the three are listed, the first unit passes, and a fourth fault of the same kind fails. Later format goes from Off to Auto: its old faults are listed before the next unit, and no unit is held by them. Wrong: the linter holds a unit for a fault that was there before."
   - "On a project with a build server and the workflow switch off, no server file is written and the summary shows the server run as turned off. Turn the switch on: one job runs the full-run command on the exact commit, and its failure holds the unit. A project without a build server shows not applicable."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
