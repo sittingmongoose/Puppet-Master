@@ -7216,27 +7216,34 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  The plan says which unit of work waits for which. Every wait makes the build longer, so each one needs a cause.
+  The plan says which unit of work waits for which, and whether it waits to start or only to complete. Every wait makes
+  the build longer, so each one needs a cause.
 
-  A unit waits for another one only when it calls code that the other makes, or changes a result that the other
-  promised, never only because both change the same file. A unit also waits for one that a standing rule puts before
-  it, such as the setup of the basic checks (Plans/Automated_Testing_System.md#ATS-407) or a driver (PWIZ-117). Beside
-  every WorkNode that waits, the plan names the function or the promise it waits for, or that rule. A wait without such
-  a name comes out before the plan freezes.
+  A unit waits to start for another one only when it calls code that the other makes, or changes a result that the
+  other promised, never only because both change the same file. It also waits to start for one that a standing rule
+  puts before it, such as the setup of the basic checks (Plans/Automated_Testing_System.md#ATS-407) or a driver
+  (PWIZ-117). A unit that can be built beside another one, but has a check or a journey that needs the result of that
+  one, waits only to complete. Beside every WorkNode that waits, the plan names the cause: the function, the promise or
+  the rule for a wait to start, the check or the journey for a wait to complete. A wait without such a name comes out
+  before the plan freezes.
 
   Where two groups of units need nothing from each other beyond what already stands, the plan makes them two strands,
   gives each its own files and joins them in one later unit. A file that both strands would change, such as a style
   sheet or a list of packages, is planned away: what both need in it is made in one unit before them, what one strand
-  needs goes into a file of that strand, and what fits only into the common file goes into the unit that joins them. An
-  existing project can have a file that two units must change and that cannot be divided without moving old code, which
-  PWIZ-118 allows only for a failing example. Only then the two are put in order without another cause, and the plan
-  names that file as the reason.
+  needs goes into a file of that strand, and what fits only into the common file goes into the unit that joins them.
+
+  Two units that change one file are put in order without another cause only where that file cannot be divided. There
+  are two such files. One is an old file of an existing project that cannot be divided without moving old code, which
+  PWIZ-118 allows only for a failing example. The other is a file the user asked for as one file, such as a script:
+  there the file is the product. The plan names the file as the reason, and for the second kind the user's words too. A
+  file the product only happens to have, such as the style sheet of a website, is neither.
 
   Code that two parts need gets a file of its own, and the plan names the file, the exact function and the unit that
   makes it. That unit is built before both parts. They call the function and never change what it does, and each lists
   it on its must-call list (PWIZ-130). The file of one part's own rules is no place for it, because then the other part
   hangs on every change there. A later unit that needs the function to do something else changes a promise of the unit
-  that made it, so it waits for that unit and for every unit that calls the function, and the plan names the promise.
+  that made it, so it waits to start for that unit and for every other unit that calls the function as it was, and
+  the plan names the promise.
   A wall of PWIZ-118 stays a wall: the file lies where both parts may call it, and the place that holds only types and
   contracts holds no function. Where no such place exists, one side asks the other at run time.
 
@@ -7248,12 +7255,15 @@ split_recommended: false
 depends_on: [PWIZ-115, PWIZ-117, PWIZ-118, PWIZ-130]
 unblocks: []
 acceptance_criteria:
-  - "The list of goods stands. The rules for an order have one file and one page, the rules for the goods another file and page, and neither calls the other. The plan shows two strands that start together and one later unit that joins them. Wrong: a unit of the goods waits for a unit of the orders and calls nothing of it, because both change one style sheet."
-  - "A unit that calls another unit's function waits for it, and the plan names the function with its file beside it. A unit that changes a refusal another unit promised waits for that unit, and the plan names the promise. Wrong: the plan says only that the one comes after the other."
+  - "The list of goods stands. The rules for an order have one file and one page, the rules for the goods another file and page, and neither calls the other. The plan shows two strands that start together and one later unit that joins them. Wrong: a unit of the goods waits to start for a unit of the orders and calls nothing of it, because both change one style sheet."
+  - "The member page is built beside the list and the form, each in files of its own. Its journey goes through all three, so it completes after both, and the plan names that journey. Wrong: the page starts only after both, or its wait is struck because it calls none of their code."
+  - "A unit that calls another unit's function waits to start for it, and the plan names the function with its file beside it. A unit that changes a refusal another unit promised waits to start for that unit, and the plan names the promise. Wrong: the plan says only that the one comes after the other."
   - "Orders and goods both refuse a text of more than 80 characters. The plan names one file for this, the function and the unit that makes it, before both. Wrong: the function lies in the file with the rules for the goods, so the orders read a file that is being changed beside them, or each part writes its own."
-  - "Orders and goods each need one more package in the project's list of packages. One unit before them adds both, and they start together. Wrong: the second waits for the first because of the list."
+  - "Orders and goods each need one more package in the project's list of packages. One unit before them adds both, and they start together. Wrong: the second waits to start for the first because of the list."
   - "Two faults of an existing project sit in one old file. The two units are put in order and the plan names the file. Wrong: both change the file at the same time, or the file is divided for this without a failing example."
-  - "The first feature unit waits for the setup of the basic checks although it calls nothing of it, and the plan names that rule. Wrong: they start together."
+  - "The user asks for one script in one file, with two subcommands that need nothing from each other. The script stays one file, its two units stand in order, and the plan names the file and the user's words. Wrong: the plan makes more files that nobody asked for, or names a function as the reason that neither of them calls. The style sheet of a website is no such file, and each strand gets its own."
+  - "A later unit raises the limit of 80 characters in the shared function and calls that function itself. It waits to start for the unit that made it and for the orders and the goods, which call it too. Wrong: it waits for every unit that calls the function, itself included, and never starts."
+  - "The first feature unit waits to start for the setup of the basic checks although it calls nothing of it, and the plan names that rule. Wrong: they start together."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: needless_chain_or_shared_file_race
@@ -7268,7 +7278,8 @@ preserved_exact_tokens:
   - "strands"
   - "a file of its own"
 negative_constraints:
-  - Do not let a unit wait for another one without the name of the function, the promise, the standing rule or the one old file.
+  - Do not let a unit wait to start for another one without the name of the function, the promise, the standing rule or the one file that cannot be divided.
+  - Do not let a unit wait to complete for another one without the name of the check or the journey that needs its result.
   - Do not let two units that may run at the same time change one file.
   - Do not put code that two parts need into the file of one part's own rules.
   - Do not ask the user about strands or files.
