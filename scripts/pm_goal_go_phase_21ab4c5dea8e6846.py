@@ -17,7 +17,7 @@ def row_00(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard('run.started/runtime/requested_runtime_mode', g.Invariant('/run.started/runtime/requested_runtime_mode', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:189'), 'run.started/runtime/requested_runtime_mode', row_00),
+        g.Guard('run.started/runtime/requested_runtime_mode', g.Invariant('/run.started/runtime/requested_runtime_mode', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:195'), 'run.started/runtime/requested_runtime_mode', row_00),
     ])
 
     def check(value):

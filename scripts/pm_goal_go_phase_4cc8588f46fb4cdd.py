@@ -45,14 +45,14 @@ def row_07(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard('run.started/index/redaction_profile', g.Invariant('/run.started/index/redaction_profile', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:199'), 'run.started/index/redaction_profile', row_00),
-        g.Guard('run.started/index_payload_digest', g.Invariant('/run.started/index_payload_digest', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:201'), 'run.started/index_payload_digest', row_01),
-        g.Guard('run.started/index_producer_digest', g.Invariant('/run.started/index_producer_digest', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:203'), 'run.started/index_producer_digest', row_02),
-        g.Guard('run.started/checkpoint_scope', g.Invariant('/run.started/checkpoint_scope', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:204'), 'run.started/checkpoint_scope', row_03),
-        g.Guard('run.started/index_partition', g.Invariant('/run.started/index_partition', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:205'), 'run.started/index_partition', row_04),
-        g.Guard('run.started/source_cursor/segment_generation', g.Invariant('/run.started/source_cursor/segment_generation', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:207'), 'run.started/source_cursor/segment_generation', row_05),
-        g.Guard('run.started/source_cursor/segment_name', g.Invariant('/run.started/source_cursor/segment_name', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:207'), 'run.started/source_cursor/segment_name', row_06),
-        g.Guard('run.started/source_cursor/byte_offset', g.Invariant('/run.started/source_cursor/byte_offset', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:207'), 'run.started/source_cursor/byte_offset', row_07),
+        g.Guard('run.started/index/redaction_profile', g.Invariant('/run.started/index/redaction_profile', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:212'), 'run.started/index/redaction_profile', row_00),
+        g.Guard('run.started/index_payload_digest', g.Invariant('/run.started/index_payload_digest', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:214'), 'run.started/index_payload_digest', row_01),
+        g.Guard('run.started/index_producer_digest', g.Invariant('/run.started/index_producer_digest', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:216'), 'run.started/index_producer_digest', row_02),
+        g.Guard('run.started/checkpoint_scope', g.Invariant('/run.started/checkpoint_scope', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:217'), 'run.started/checkpoint_scope', row_03),
+        g.Guard('run.started/index_partition', g.Invariant('/run.started/index_partition', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:218'), 'run.started/index_partition', row_04),
+        g.Guard('run.started/source_cursor/segment_generation', g.Invariant('/run.started/source_cursor/segment_generation', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:220'), 'run.started/source_cursor/segment_generation', row_05),
+        g.Guard('run.started/source_cursor/segment_name', g.Invariant('/run.started/source_cursor/segment_name', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:220'), 'run.started/source_cursor/segment_name', row_06),
+        g.Guard('run.started/source_cursor/byte_offset', g.Invariant('/run.started/source_cursor/byte_offset', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:220'), 'run.started/source_cursor/byte_offset', row_07),
     ])
 
     def check(value):

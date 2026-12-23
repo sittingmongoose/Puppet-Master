@@ -45,14 +45,14 @@ def row_07(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard('run.started/index/event_id', g.Invariant('/run.started/index/event_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:199'), 'run.started/index/event_id', row_00),
-        g.Guard('run.started/index/sequence_id', g.Invariant('/run.started/index/sequence_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:199'), 'run.started/index/sequence_id', row_01),
-        g.Guard('run.started/index/event_type', g.Invariant('/run.started/index/event_type', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:199'), 'run.started/index/event_type', row_02),
-        g.Guard('run.started/index/project_id', g.Invariant('/run.started/index/project_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:199'), 'run.started/index/project_id', row_03),
-        g.Guard('run.started/index/idempotency_key', g.Invariant('/run.started/index/idempotency_key', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:199'), 'run.started/index/idempotency_key', row_04),
-        g.Guard('run.started/index/correlation_id', g.Invariant('/run.started/index/correlation_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:199'), 'run.started/index/correlation_id', row_05),
-        g.Guard('run.started/index/causation_event_id', g.Invariant('/run.started/index/causation_event_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:199'), 'run.started/index/causation_event_id', row_06),
-        g.Guard('run.started/index/persisted_at_utc', g.Invariant('/run.started/index/persisted_at_utc', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:199'), 'run.started/index/persisted_at_utc', row_07),
+        g.Guard('run.started/index/event_id', g.Invariant('/run.started/index/event_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:212'), 'run.started/index/event_id', row_00),
+        g.Guard('run.started/index/sequence_id', g.Invariant('/run.started/index/sequence_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:212'), 'run.started/index/sequence_id', row_01),
+        g.Guard('run.started/index/event_type', g.Invariant('/run.started/index/event_type', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:212'), 'run.started/index/event_type', row_02),
+        g.Guard('run.started/index/project_id', g.Invariant('/run.started/index/project_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:212'), 'run.started/index/project_id', row_03),
+        g.Guard('run.started/index/idempotency_key', g.Invariant('/run.started/index/idempotency_key', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:212'), 'run.started/index/idempotency_key', row_04),
+        g.Guard('run.started/index/correlation_id', g.Invariant('/run.started/index/correlation_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:212'), 'run.started/index/correlation_id', row_05),
+        g.Guard('run.started/index/causation_event_id', g.Invariant('/run.started/index/causation_event_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:212'), 'run.started/index/causation_event_id', row_06),
+        g.Guard('run.started/index/persisted_at_utc', g.Invariant('/run.started/index/persisted_at_utc', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:212'), 'run.started/index/persisted_at_utc', row_07),
     ])
 
     def check(value):

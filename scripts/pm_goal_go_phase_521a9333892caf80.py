@@ -29,10 +29,10 @@ def row_03(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard('run.started/runtime/requested_strategy', g.Invariant('/run.started/runtime/requested_strategy', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:189'), 'run.started/runtime/requested_strategy', row_00),
-        g.Guard('run.started/runtime/requested_platform', g.Invariant('/run.started/runtime/requested_platform', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:189'), 'run.started/runtime/requested_platform', row_01),
-        g.Guard('run.started/runtime/effective_platform', g.Invariant('/run.started/runtime/effective_platform', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:189'), 'run.started/runtime/effective_platform', row_02),
-        g.Guard('run.started/runtime/requested_model', g.Invariant('/run.started/runtime/requested_model', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:189'), 'run.started/runtime/requested_model', row_03),
+        g.Guard('run.started/runtime/requested_strategy', g.Invariant('/run.started/runtime/requested_strategy', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:195'), 'run.started/runtime/requested_strategy', row_00),
+        g.Guard('run.started/runtime/requested_platform', g.Invariant('/run.started/runtime/requested_platform', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:195'), 'run.started/runtime/requested_platform', row_01),
+        g.Guard('run.started/runtime/effective_platform', g.Invariant('/run.started/runtime/effective_platform', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:195'), 'run.started/runtime/effective_platform', row_02),
+        g.Guard('run.started/runtime/requested_model', g.Invariant('/run.started/runtime/requested_model', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:195'), 'run.started/runtime/requested_model', row_03),
     ])
 
     def check(value):

@@ -17,7 +17,7 @@ def row_00(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard('run.started/storage_sequence_uint64', g.Invariant('/run.started/storage_sequence_uint64', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:232'), 'run.started/storage_sequence_uint64', row_00),
+        g.Guard('run.started/storage_sequence_uint64', g.Invariant('/run.started/storage_sequence_uint64', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:254'), 'run.started/storage_sequence_uint64', row_00),
     ])
 
     def check(value):

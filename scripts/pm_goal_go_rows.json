@@ -11,6 +11,30 @@
     ],
     "table": "033c5b8c5a6f9575"
   },
+  "complete/owner_schema/Plans/event_payload_run_started.schema.json#/$defs/run_started_1_0_0_compatibility_reader": {
+    "index": 0,
+    "phase": true,
+    "rows": 1,
+    "sites": [
+      [
+        "scripts/pm_goal_go_schema.py",
+        57
+      ]
+    ],
+    "table": "6371b762adab188d"
+  },
+  "complete/owner_schema/Plans/event_payload_run_started.v3.schema.json#": {
+    "index": 0,
+    "phase": true,
+    "rows": 1,
+    "sites": [
+      [
+        "scripts/pm_goal_go_schema.py",
+        57
+      ]
+    ],
+    "table": "6edabd2bff4c765b"
+  },
   "complete/owner_schema/Plans/event_payloads/goal_runtime/goal_created.schema.json#": {
     "index": 0,
     "phase": true,
@@ -8054,7 +8078,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        214
+        227
       ]
     ],
     "table": "e1911e7aeaea5b7b"
@@ -8066,7 +8090,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        204
+        217
       ]
     ],
     "table": "4cc8588f46fb4cdd"
@@ -8078,7 +8102,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        212
+        225
       ]
     ],
     "table": "e1911e7aeaea5b7b"
@@ -8090,7 +8114,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        211
+        224
       ]
     ],
     "table": "e1911e7aeaea5b7b"
@@ -8102,7 +8126,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        199
+        212
       ]
     ],
     "table": "8eaf00fe8095e4c1"
@@ -8114,7 +8138,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        199
+        212
       ]
     ],
     "table": "8eaf00fe8095e4c1"
@@ -8126,7 +8150,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        199
+        212
       ]
     ],
     "table": "8eaf00fe8095e4c1"
@@ -8138,7 +8162,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        199
+        212
       ]
     ],
     "table": "8eaf00fe8095e4c1"
@@ -8150,7 +8174,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        199
+        212
       ]
     ],
     "table": "8eaf00fe8095e4c1"
@@ -8162,7 +8186,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        199
+        212
       ]
     ],
     "table": "8eaf00fe8095e4c1"
@@ -8174,7 +8198,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        199
+        212
       ]
     ],
     "table": "8eaf00fe8095e4c1"
@@ -8186,7 +8210,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        199
+        212
       ]
     ],
     "table": "4cc8588f46fb4cdd"
@@ -8198,7 +8222,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        199
+        212
       ]
     ],
     "table": "8eaf00fe8095e4c1"
@@ -8210,7 +8234,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        213
+        226
       ]
     ],
     "table": "e1911e7aeaea5b7b"
@@ -8222,7 +8246,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        205
+        218
       ]
     ],
     "table": "4cc8588f46fb4cdd"
@@ -8234,7 +8258,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        201
+        214
       ]
     ],
     "table": "4cc8588f46fb4cdd"
@@ -8246,10 +8270,22 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        203
+        216
       ]
     ],
     "table": "4cc8588f46fb4cdd"
+  },
+  "run.started/instruction_bundle_ref": {
+    "index": 0,
+    "phase": true,
+    "rows": 3,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        205
+      ]
+    ],
+    "table": "0ba75285871e38fe"
   },
   "run.started/lookup/project_id": {
     "index": 0,
@@ -8258,7 +8294,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        185
+        191
       ]
     ],
     "table": "fac03af827054c5a"
@@ -8270,7 +8306,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        185
+        191
       ]
     ],
     "table": "fac03af827054c5a"
@@ -8282,7 +8318,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        186
+        192
       ]
     ],
     "table": "fac03af827054c5a"
@@ -8294,7 +8330,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        186
+        192
       ]
     ],
     "table": "fac03af827054c5a"
@@ -8306,7 +8342,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        196
+        202
       ]
     ],
     "table": "f982a9603d97db95"
@@ -8318,7 +8354,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        210
+        223
       ]
     ],
     "table": "e1911e7aeaea5b7b"
@@ -8330,7 +8366,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        210
+        223
       ]
     ],
     "table": "e1911e7aeaea5b7b"
@@ -8342,7 +8378,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        210
+        223
       ]
     ],
     "table": "e1911e7aeaea5b7b"
@@ -8431,6 +8467,42 @@
     ],
     "table": "10f5e0712351791c"
   },
+  "run.started/rules_application_sha256": {
+    "index": 1,
+    "phase": true,
+    "rows": 3,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        208
+      ]
+    ],
+    "table": "0ba75285871e38fe"
+  },
+  "run.started/rules_project_sha256": {
+    "index": 2,
+    "phase": true,
+    "rows": 3,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        208
+      ]
+    ],
+    "table": "0ba75285871e38fe"
+  },
+  "run.started/run_started_v1_upgrade_unresolvable": {
+    "index": 0,
+    "phase": true,
+    "rows": 1,
+    "sites": [
+      [
+        "scripts/pm_goal_go_run_started.py",
+        259
+      ]
+    ],
+    "table": "0f2479c1824e1dd5"
+  },
   "run.started/runtime/effective_account_id": {
     "index": 1,
     "phase": true,
@@ -8438,7 +8510,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "f982a9603d97db95"
@@ -8450,7 +8522,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "d7bead004b45bdf5"
@@ -8462,7 +8534,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "f982a9603d97db95"
@@ -8474,7 +8546,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "f982a9603d97db95"
@@ -8486,7 +8558,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "521a9333892caf80"
@@ -8498,7 +8570,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "cdb568bfbba3a6a8"
@@ -8510,7 +8582,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "b7b6f1c5cda0dd12"
@@ -8522,7 +8594,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "521a9333892caf80"
@@ -8534,7 +8606,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "f982a9603d97db95"
@@ -8546,7 +8618,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "521a9333892caf80"
@@ -8558,7 +8630,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "21ab4c5dea8e6846"
@@ -8570,7 +8642,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "521a9333892caf80"
@@ -8582,7 +8654,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "9c7cc6d5754a9954"
@@ -8594,7 +8666,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "e0041872b94246b3"
@@ -8606,7 +8678,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        189
+        195
       ]
     ],
     "table": "9c29ad37326530f9"
@@ -8618,7 +8690,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        80
+        86
       ]
     ],
     "table": "e4e974030947fe43"
@@ -8630,7 +8702,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        187
+        193
       ]
     ],
     "table": "fac03af827054c5a"
@@ -8642,7 +8714,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        187
+        193
       ]
     ],
     "table": "fac03af827054c5a"
@@ -8654,7 +8726,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        192
+        198
       ]
     ],
     "table": "f982a9603d97db95"
@@ -8666,7 +8738,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        195
+        201
       ]
     ],
     "table": "f982a9603d97db95"
@@ -8678,7 +8750,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        207
+        220
       ]
     ],
     "table": "4cc8588f46fb4cdd"
@@ -8690,7 +8762,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        207
+        220
       ]
     ],
     "table": "4cc8588f46fb4cdd"
@@ -8702,7 +8774,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        207
+        220
       ]
     ],
     "table": "4cc8588f46fb4cdd"
@@ -8714,7 +8786,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        208
+        221
       ]
     ],
     "table": "e1911e7aeaea5b7b"
@@ -8726,7 +8798,7 @@
     "sites": [
       [
         "scripts/pm_goal_go_run_started.py",
-        232
+        254
       ]
     ],
     "table": "7c4cf09de8da693e"
