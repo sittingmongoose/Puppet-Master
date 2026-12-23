@@ -2743,7 +2743,7 @@ acceptance_criteria:
   - "Every field is filled by the program with the place it came from, or is an answer of the writer to a hole the program listed, marked and with its reason; an answer to no listed hole is refused."
   - "A decision that names no unit and no requirement, such as no packages from outside, stands in every packet. One that names only other units stands in none."
   - "A wish of the user is not lost between two requests: one that says another builds it is refused unless that other one carries the wish's words and holds an item for its requirement."
-  - "Two requests that change one file are refused while their order is soft or parallel_ok, and pass when the later one waits until the earlier one is complete and their agreement names the item that has to keep holding, where that file cannot be divided or another cause of PWIZ-156 sets the order. Without such a cause a file that can be divided goes back to planning (PNC-016)."
+  - "Two requests that change one file are refused while their order is soft or parallel_ok, and pass when the later one waits until the earlier one is complete and their agreement names the item that has to keep holding."
   - "A unit whose place is a folder gives a hole until the writer names each new file there by its exact path. A request that lists the folder itself, or a file outside the place, is refused, in a new product too."
   - "A file the plan names in a unit's place that is not in the project and in no request is refused by its path. A unit that only proves something the project has passes with no file to change."
   - "The answer \"Yes.\" carried as a decision is refused without its question and passes with it."
