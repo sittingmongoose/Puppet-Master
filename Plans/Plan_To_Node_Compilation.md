@@ -2751,7 +2751,7 @@ acceptance_criteria:
   - "A request that retells is refused: a changed carried text, a sentence of the user's words without an account, an answer without its question, a text without its later amendment, or a defined term without its definition each keeps it in request_draft, and the same request with only that fault mended passes."
   - "A plan section says in one sentence what a save does and in the next that the form sends the field \"phone_number\". A request that carries only the first sentence is refused and the lost name is listed; with the whole section it passes. An obligation that no request holds is listed by its id."
   - "A PlanUnit says that a household that owes more than 60 pounds orders nothing more, and in its next paragraph that the refusal is friendly and says that a coordinator can help. A request that quotes only the rule is refused, and the paragraph is named. With the whole unit it is refused until the second paragraph has a check or a reason why it is only context."
-  - "The plan's list of words says under Value that a tool for which nobody has entered a value has none, which is not the same as a value of nothing. A request that carries a text with the word value is refused without this entry of the list, and also with its first sentence alone. A word the plan defines in two places needs both, and a text the plan does not mark as its definition is refused."
+  - "The plan's list of words says under Value that a tool for which nobody has entered a value has none, which is not the same as a value of nothing. A request that carries a text with the word value is refused without this entry of the list, and also with its first sentence alone. A word the plan defines in two places needs both, and a text the plan does not mark as its definition is refused. A word in the reason why a sentence is only context or binds nothing needs its definition too."
   - "A packet with a PlanUnit another request builds is refused by that passage, also when it stands in one passage with a unit of its own, has its later amendment beside it, or defines a word nothing else in the packet uses. Without it the packet passes. Where a text of the packet uses a word that unit defines and the unit was amended later, the whole unit and its amendment stand in the packet, and it passes."
   - "A PlanUnit in two requests is refused until both give the same reason, carry it whole and name the acceptance items the other one builds."
   - "A card nobody was asked about stands as context in every request that builds a unit it cites, and in no other. A request that carries it as a decision is refused. So is one with a name marked as the plan's that stands only in such a card or in words that were taken back; it passes when a text that still holds has the name."
@@ -2969,13 +2969,13 @@ canonical_text: >-
   The builder packet is the task capsule of PP-082 for one WorkNode. A program makes it from the request (PNC-042). It
   prints each carried text in full under its field, a PlanUnit from its title to its last paragraph, and the words
   behind each id it names. A later amendment stands directly under the text it amends. A sentence that another request
-  builds is marked "not built here" where it stands, and one that is only context is marked so with its reason. Then
-  come the writer's answers, marked as such and as giving way to the source, the build rules of the unit and the checks
-  of PG-062 its change has to pass. A sentence whose account says taken back is printed apart, with the words that
-  replaced it. The cards nobody was asked about (PNC-041) stand last and apart from all that is to be built, under the
-  words "Context only. Nobody was asked, and nothing here is to be built." Nobody writes or edits a packet by hand, and
-  the same request always gives the same packet. InstructionLoad (PP-082) records the packet's SHA-256 and its size for the
-  attempt.
+  builds is marked "not built here" where it stands, and one that is only context or binds nothing is marked so with its
+  reason. Then come the writer's answers, marked as such and as giving way to the source, the build rules of the unit
+  and the checks of PG-062 its change has to pass. A sentence whose account says taken back is printed apart, with the
+  words that replaced it. The cards nobody was asked about (PNC-041) stand last and apart from all that is to be built,
+  under the words "Context only. Nobody was asked, and nothing here is to be built." Nobody writes or edits a packet by
+  hand, and the same request always gives the same packet. InstructionLoad (PP-082) records the packet's SHA-256 and its
+  size for the attempt.
 
   A builder gets the packet and the project at its base commit. It reads the files of read_set first and may open any
   other file of the project; the run records what it opened. It does not get the plan, the request itself, the packets of
@@ -3017,6 +3017,7 @@ unblocks: []
 acceptance_criteria:
   - "The same request gives the same packet byte for byte, every carried text stands in it unshortened, and InstructionLoad names its SHA-256 for the attempt."
   - "A card nobody was asked about stands after everything that is to be built, under the words that say so, and no other part of the packet names it."
+  - "A wish for next year that stands in one paragraph with a wish to build is printed with the words that it binds nothing and with the reason the plan recorded. The wish to build beside it has no such mark."
   - "A sentence the user took back stands apart with the words that replaced it, and those words stand among what is to be built. A sentence that a later one only adds to stays where it is."
   - "A builder's workspace holds none of the check files for its own open items, its packet names no command, first failure or broken copy of such a check, and a failed run still tells it the item, the action, the expected and the seen result."
   - "A change outside write_set_candidates never starts before the acceptor's recorded yes, and reading another file needs no yes."

@@ -343,7 +343,7 @@ def words_beside_the_texts(request: Record, pack: Record) -> list[str]:
     return [
         *(pack["acceptance_items"].get(ref, "") for ref in items),
         *(entry["because"] for field in ("not_built_here", "unit_splits") for entry in carried[field]),
-        *(account.get("context_because", "") for account in accounts_in(request)),
+        *(account[reason] for account in accounts_in(request) for reason in ("context_because", "binds_nothing_because") if reason in account),
         *(entry[name] for entry in carried["input_meanings"] for name in ("way_in", "input", *MEANINGS)),
         *(entry[name] for entry in carried["must_call"] for name in ("name", "file", "handles")),
         *(entry["value"] for entry in carried["agreements"]),

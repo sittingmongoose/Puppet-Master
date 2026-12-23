@@ -1445,6 +1445,9 @@ VOLUNTEER_IN_A_REASON: Change = (
     {"sentence_id": "PU-2.4", "context_because": "The volunteer at the desk is signed in before the page opens."},
 )
 VOLUNTEER_EXPLAINED: Change = (1, ("terms", 1), {"term": "Volunteer", "place": place_of("PLAN-words", VOLUNTEER)})
+TITLE_FOR_THE_VOLUNTEER = "the title, which the volunteer reads on the wall"
+VOLUNTEER_BESIDE_A_TITLE: list[PlanChange] = [*VOLUNTEER_DEFINED, (of_sentence("PU-2.1", "binds_nothing_because"), TITLE_FOR_THE_VOLUNTEER)]
+TITLE_BINDS_NOTHING: Change = (1, ("passages", 1, "sentences", 0, "binds_nothing_because"), TITLE_FOR_THE_VOLUNTEER)
 CARD_FIVE: Record = {"decision_id": "CARD-5", "card_version": 1, "cited_plan_unit_ids": ["PU-1"], "place": place_of("MORE-CARDS", VOLUNTEER_ON_THE_PAGE)}
 CARD_NAMES_A_VOLUNTEER: list[PlanChange] = [(("sources", "MORE-CARDS"), VOLUNTEER_ON_THE_PAGE), (("context_records", 1), CARD_FIVE)]
 
@@ -2177,6 +2180,8 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ),
     ("term_in_the_reason_of_a_context_sentence", VOLUNTEER_DEFINED, [VOLUNTEER_IN_A_REASON, (1, ("done_when", 0, "shows_sentence_ids"), ["PU-2.5"])], {"WR-2": ["term_without_definition: Volunteer"]}),
     ("term_in_the_reason_of_a_context_sentence_explained", VOLUNTEER_DEFINED, [VOLUNTEER_IN_A_REASON, (1, ("done_when", 0, "shows_sentence_ids"), ["PU-2.5"]), VOLUNTEER_EXPLAINED], {}),
+    ("term_in_the_reason_why_a_sentence_binds_nothing", VOLUNTEER_BESIDE_A_TITLE, [TITLE_BINDS_NOTHING], {"WR-2": ["term_without_definition: Volunteer"]}),
+    ("term_in_the_reason_why_a_sentence_binds_nothing_explained", VOLUNTEER_BESIDE_A_TITLE, [TITLE_BINDS_NOTHING, VOLUNTEER_EXPLAINED], {}),
     ("wish_for_later_without_the_words_that_changed_it", LATER_WISH_CHANGED, [], {name: ["text_not_carried: amendment of S5"] for name in ("WR-1", "WR-2")}),
     ("wish_for_later_with_the_words_that_changed_it", LATER_WISH_CHANGED, no_messages_in_both("amendment"), {}),
     ("wish_for_later_without_the_words_that_took_it_back", LATER_WISH_TAKEN_BACK, [], {name: ["text_not_carried: what replaced S5"] for name in ("WR-1", "WR-2")}),
