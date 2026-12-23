@@ -924,10 +924,29 @@ def delivered_a_requested_format(meta, request):
     return bool(set(requested) & set(meta.get('formats_returned') or ()))
 
 
-def resolved_request_mismatches(schema, payload, before, resolved_request):
+OWN_FIELDS_OF_EACH_RECORD = ('schema_id', 'schema_version', 'ts')
+
+
+def request_form(schemas, answer, before):
+    return schemas.get(answer.partition('_')[0] + '_' + before['episode_state'])
+
+
+def answer_mismatches(form, request, payload, payload_fields, captured, captured_fields):
+    if form is None or not schema_valid(lane_validator(form), request):
+        yield 'original_request'
+        return
+    for field in form['properties']:
+        if field in OWN_FIELDS_OF_EACH_RECORD:
+            continue
+        for role, fields, values in (('answered_', payload_fields, payload), ('captured_', captured_fields, captured)):
+            if field in fields and canonical(values.get(field)) != canonical(request.get(field)):
+                yield role + field
+
+
+def resolved_request_mismatches(schemas, slug, payload, before, resolved_request):
     ref = resolved_request['ref'] if resolved_request else None
     request = resolved_request['body'] if resolved_request else {}
-    fields, meta = schema['properties'], payload.get('meta') or {}
+    fields, meta = schemas[slug]['properties'], payload.get('meta') or {}
     web = before.get('web_request') or {}
     if ('non_execution_reason' in fields.get('meta', {}).get('properties', {}) and web.get('web_operation') == 'read'
             and web.get('batch_role') != 'parent' and payload['success'] is True):
@@ -936,9 +955,8 @@ def resolved_request_mismatches(schema, payload, before, resolved_request):
     if 'tool_pattern' in fields and 'request_event_id' in before:
         if ref != before['request_event_id']:
             yield 'request_event_id'
-        for field in ('tool_pattern', 'requesting_context'):
-            if payload.get(field) != request.get(field):
-                yield 'requested_' + field
+        yield from answer_mismatches(request_form(schemas, slug, before), request, payload, fields, before,
+                                     schemas[slug + '_source']['properties']['before']['properties'])
 
 
 def source_steps(c, prepared, completed, event, schemas, resolved_payload, payload_ref_verified, historical,
@@ -1004,7 +1022,7 @@ def source_steps(c, prepared, completed, event, schemas, resolved_payload, paylo
     for field in ('tool_pattern', 'requesting_context'):
         if p.get(field) != completed['before'].get(field):
             runtime_mismatches.append(field)
-    runtime_mismatches.extend(resolved_request_mismatches(schemas[slug], p, completed['before'], resolved_request))
+    runtime_mismatches.extend(resolved_request_mismatches(schemas, slug, p, completed['before'], resolved_request))
     if (child_request is not None and 'provider_attempt_ref' not in runtime_mismatches
             and not batch_child_provider_join(prepared, child_request, completed, verified_attempt_facts)):
         runtime_mismatches.append('provider_attempt_ref')
@@ -2779,45 +2797,84 @@ def dispatch_source_checks(contract, fixture, schemas, check):
             check(result() == 'transition_refused', variant['case'] + ': owner refusal differs')
 
 
-def audit_source_checks(contract, fixture, schemas, check):
+def changed_value(value):
+    if type(value) is list:
+        return value[::-1]
+    return value + 1 if type(value) is int else value + '-different'
+
+
+def requests_unlike(form, request, compared):
+    shared = [field for field in form['properties'] if field in compared and field not in OWN_FIELDS_OF_EACH_RECORD]
+    optional = [field for field in shared if field not in form['required']]
+    for field in shared:
+        if field in request:
+            yield field + ' differs', dict(request, **{field: changed_value(request[field])})
+        if type(request.get(field)) is list:
+            yield field + ' has one more', dict(request, **{field: request[field] + ['another']})
+            yield field + ' has one less', dict(request, **{field: request[field][1:]})
+    if any(field in request for field in optional):
+        yield 'without ' + ', '.join(optional), {k: v for k, v in request.items() if k not in optional}
+    else:
+        yield 'with ' + ', '.join(optional), dict(request, **{field: 'another' for field in optional})
+
+
+def in_edition(form, body, details):
+    return dict(body, **details, **{field: form['properties'][field]['const'] for field in ('schema_id', 'schema_version')})
+
+
+def audit_source_checks(contract, fixtures, schemas, check):
     name = contract['event_type']
+    fixture = fixtures[name]
     key = name.replace('.', '_')
-    payload = schemas[key]['properties']
-    contract = dict(contract, payload_schema_id=payload['schema_id']['const'])
+    contract = dict(contract, payload_schema_id=schemas[key]['properties']['schema_id']['const'])
     audit = dict(tool_pattern='tool.shell.*', requesting_context='context:run-1/turn-9')
-    examples = [dict(prepared=fixture['prepared_source'], completed=fixture['completed_source'],
-                     event=fixture['event_record'])] + fixture.get('positive_variants', [])
-    for item in examples:
+
+    def examples_of(family):
+        f = fixtures[family]
+        return [dict(prepared=f['prepared_source'], completed=f['completed_source'], event=f['event_record'])] + f.get('positive_variants', [])
+
+    def details_of(prepared):
+        return audit if prepared['before'].get('request_kind', 'tool') == 'tool' else {}
+
+    for item in examples_of(name):
         prepared, completed, event = [copy.deepcopy(item[k]) for k in ('prepared', 'completed', 'event')]
-        kind = '_application_source' if event['scope_kind'] == 'application' else '_source'
-        source = schemas[key + kind]['properties']
-        fields = audit if prepared['before'].get('request_kind', 'tool') == 'tool' else {}
+        source = schemas[key + ('_application_source' if event['scope_kind'] == 'application' else '_source')]
+        fields, before = details_of(prepared), prepared['before']
         for record in (prepared, completed):
+            record.update(in_edition(source, record, {}))
             record['before'].update(fields)
-            for field in ('schema_id', 'schema_version'):
-                record[field] = source[field]['const']
         event['payload_schema_id'] = contract['payload_schema_id']
-        body = event['payload']
-        body.update(fields)
-        for field in ('schema_id', 'schema_version'):
-            body[field] = payload[field]['const']
-        completed['payload'] = body
+        body = event['payload'] = completed['payload'] = in_edition(schemas[key], event['payload'], fields)
         completed['prepared_sha256'] = source_digest(prepared)
-        answers = 'request_event_id' in prepared['before']
-        original = dict(ref=prepared['before']['request_event_id'], body=dict(fields)) if answers else None
+        form = request_form(schemas, key, before) if 'request_event_id' in before else None
+        original = None
+        if form is not None:
+            asked, = [example for example in examples_of(name.partition('.')[0] + '.' + before['episode_state'])
+                      if example['prepared']['before']['request_kind'] == before['request_kind']]
+            original = dict(ref=before['request_event_id'], body=in_edition(form, asked['event']['payload'], fields))
+
         def result(request=original):
             return source_valid(contract, prepared, completed, event, schemas, resolved_request=request)
-        check(result() == 'accepted', name + ': audit source')
+        label = name + (': audit source' if fields else ': audit source of ' + str(before.get('request_kind')))
+        check(result() == 'accepted', label)
         for field in fields:
             body[field] += '-different'
-            check(result() == 'join_refused', name + ': audit source mismatch ' + field)
+            check(result() == 'join_refused', label + ' mismatch ' + field)
             body[field] = fields[field]
-        if answers:
-            check(result(None) == 'join_refused', name + ': unresolved original request')
-            check(result(dict(original, ref=original['ref'] + '-other')) == 'join_refused', name + ': another original request')
-            for field in audit:
-                changed = dict(original, body=dict(fields, **{field: audit[field] + '-different'}))
-                check(result(changed) == 'join_refused', name + ': original request differs in ' + field)
+        if form is not None:
+            check(result(None) == 'join_refused', label + ': unresolved original request')
+            check(result(dict(original, ref=original['ref'] + '-other')) == 'join_refused', label + ': another original request')
+            check(result(dict(original, body=body)) == 'join_refused', label + ': an answer is no request')
+            compared = set(schemas[key]['properties']) | set(source['properties']['before']['properties'])
+            for difference, changed in requests_unlike(form, original['body'], compared):
+                check(schema_accepts(lane_validator(form), changed), label + ': the changed request is a valid request, ' + difference)
+                check(result(dict(original, body=changed)) == 'join_refused', label + ': original request, ' + difference)
+            if 'allowed_action_id' in body:
+                others = [action for action in before['allowed_action_ids'] if action != body['allowed_action_id']]
+                prepared['before']['allowed_action_ids'] = completed['before']['allowed_action_ids'] = others
+                completed['prepared_sha256'] = source_digest(prepared)
+                check(result(dict(original, body=dict(original['body'], allowed_action_ids=others))) == 'transition_refused',
+                      label + ': the chosen action was never offered')
 
 
 def family_checks(c, inputs, check):
@@ -2835,7 +2892,7 @@ def family_checks(c, inputs, check):
         if 'non_execution_reason' in meta.get('properties', {}):
             dispatch_source_checks(c, f, definitions, check)
         if 'tool_pattern' in definitions.get(slug, {}).get('properties', {}):
-            audit_source_checks(c, f, definitions, check)
+            audit_source_checks(c, inputs['fixtures'], definitions, check)
     identifier_checks(c, f, schemas, check)
     technical_checks(c, f, schemas, check)
     round6_checks(c, f, schemas, check)
