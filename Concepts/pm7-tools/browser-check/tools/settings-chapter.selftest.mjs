@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, shortWheelVerdict, twoWheelVerdict, twoWheelFilm, wheelDistanceVerdict, wheelTravel, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, shortWheelVerdict, twoWheelVerdict, twoWheelFilm, wheelDistanceVerdict, neverOpenedVerdict, wheelTravel, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -1766,4 +1766,23 @@ const modeSpread = (img, rect) => {
 	assert.equal(wheelTravel({ y: { a: 4000, b: 4048, c: 4096 } }, { a: 10, b: 58, c: 106, z: 5 }), 3990, 'the distance is read from the rows both pages have');
 	assert.deepEqual([wheelTravel({ y: {}, max: 17000 }, {}, 'end', 0), wheelTravel({ y: {}, max: 17000 }, {}, 'end', 229)], [17000, 16771], 'past the end it is read from what is left below');
 	console.log('PASS FO-265 wheel distance: a fresh page is held to the finished page\'s distance, clamped at both ends');
+}
+{
+	const base = { ch: 'code', where: 5.5, late: false, wheel: 5000, full: 5000, fullTheme: 'basic-dark', went: 5000, waiting: 9, after: 60, from: 0, theme: 'basic-dark', opened: ['general', 'code'] }, v = (o) => neverOpenedVerdict([{ ...base, ...o }], 'basic-dark normal')[0];
+	assert.equal(v({}).ok, true, 'a first visit that goes the finished page\'s distance passes');
+	const short = v({ went: 3561 });
+	assert.equal(short.ok, false, 'one that stops 1,439 px early fails');
+	assert.match(short.detail, /went 3561 px, the finished page of another load 5000 px \(1439 px short\)/, 'and says by how much');
+	assert.equal(v({ after: 900 }).ok, true, 'a slow computer\'s wheel counts while lists still wait');
+	assert.match(v({ waiting: 0 }).detail, /nothing was left to draw when the wheel came/, 'a page already complete proves nothing');
+	const again = v({ opened: ['code', 'general', 'code'] });
+	assert.equal(again.ok, false, 'nor does a chapter opened before in the load');
+	assert.match(again.detail, /had been opened before in this load \(code, general, code\)/, 'and the visits are named');
+	assert.match(v({ opened: ['general'] }).detail, /code was not on screen at the wheel \(opened in this load: general\)/, 'nor a wheel over another chapter');
+	assert.match(v({ theme: 'glass-light' }).detail, /measured in glass-light, the finished page in basic-dark/, 'nor another look');
+	assert.match(v({ from: 240 }).detail, /stood at 240 px when the wheel came, not at its top/, 'nor a wheel from further down');
+	assert.equal(v({ late: true, waiting: 0, after: 4000 }).ok, true, 'the neighbour waits for the whole page');
+	assert.equal(v({ late: true, waiting: 2, after: 4000 }).ok, false, 'and is not judged while lists wait');
+	assert.equal(v({ went: null }).ok, false, 'no row in view, no pass');
+	console.log('PASS FO-265 never opened: a first visit is held to another load\'s finished page, and a second visit, a finished page or another look proves nothing');
 }

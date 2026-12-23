@@ -2379,6 +2379,89 @@ export async function wheelDistanceRoute(t, surface) {
 	}
 }
 
+async function restAtTop(t, f) { await f.evaluate(() => document.querySelector('#pm-settings-root #settings-document').scrollTo({ top: 0, behavior: 'instant' })); await t.page.waitForTimeout(200); }
+async function finishedDistances(t, f, cases) {
+	const map = await f.evaluate(wheelDistanceMap), box = await f.locator('#settings-document').boundingBox(), full = {};
+	const wheelFor = (where) => Math.round(box.height * (where === 'end' ? 200 : where));
+	await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+	for (const where of cases) {
+		await restAtTop(t, f);
+		await t.page.mouse.wheel(0, wheelFor(where)); await t.page.waitForTimeout(WHEEL_DISTANCE.built);
+		const at = await f.evaluate(wheelDistanceWhere); full[where] = wheelTravel(map, at.rows, where, at.rest);
+	}
+	return { map, box, full, wheelFor };
+}
+export const NEVER_OPENED = { cases: { code: [2, 5.5, 'end'], general: [4] } };
+export function neverOpenedVerdict(list, label) {
+	return list.map((c) => {
+		const size = c.where === 'end' ? 'past the end' : `of ${c.where} views`, visits = c.opened.join(', ');
+		const why = c.opened[c.opened.length - 1] !== c.ch ? `${c.ch} was not on screen at the wheel (opened in this load: ${visits})` : c.opened.indexOf(c.ch) !== c.opened.length - 1 ? `${c.ch} had been opened before in this load (${visits})`
+			: c.theme !== c.fullTheme ? `measured in ${c.theme}, the finished page in ${c.fullTheme}` : c.from > WHEEL_DISTANCE.tol ? `the page stood at ${c.from} px when the wheel came, not at its top` : c.full == null || c.went == null ? 'no row in view to measure from'
+				: c.late && c.waiting ? `${c.waiting} lists or pages still waited in the page that should be complete` : !c.late && !c.waiting ? 'nothing was left to draw when the wheel came, so this load proves nothing' : '';
+		return { name: `${label}: FO-265 a wheel ${size} into a ${c.ch} never opened in this load${c.late ? ', once it is complete,' : ''} goes as far as on another load's finished page`,
+			ok: !why && Math.abs(c.went - c.full) <= WHEEL_DISTANCE.tol,
+			detail: why || `went ${c.went} px, the finished page of another load ${c.full} px (${c.full - c.went} px short) for a ${c.wheel} px wheel, ${c.after} ms after the chapter was drawn, with ${c.waiting} lists or pages still to draw; chapters opened in this load: ${visits}` };
+	});
+}
+export function neverOpenedRecorder() {
+	const root = document.getElementById('pm-settings-root'), opened = [], R = window.__pscNever = { opened, at: null };
+	let shown = null, drawn = 0;
+	const seen = new MutationObserver(() => {
+		const now = root.querySelector('#settings-document') ? root.querySelector('.domain-link.active')?.dataset.domain : null;
+		if (!now || now === shown) return;
+		shown = now; opened.push(now); drawn = performance.now();
+	});
+	seen.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+	window.addEventListener('wheel', (e) => {
+		if (!e.isTrusted || R.at) return;
+		const waiting = [...root.querySelectorAll('#settings-document :is([data-o55-fill], [data-o55-fill-head], [data-workspace-mounted="false"])')].filter((n) => !n.closest('details:not([open])')).length;
+		R.at = { opened: [...opened], after: Math.round(performance.now() - drawn), from: Math.round(root.querySelector('#settings-document')?.scrollTop ?? 0), waiting, theme: document.documentElement.getAttribute('data-theme') };
+	}, { capture: true, passive: true });
+	return true;
+}
+const chapterLink = (f, ch) => f.locator(`#pm-settings-root .domain-link[data-domain="${ch}"]`).first();
+async function openSettingsLoad(t, surface, look) {
+	const f = await t.app.open({ sandbox: surface === 'sandbox' });
+	await t.app.look(look, { save: true });
+	await f.evaluate(neverOpenedRecorder);
+	await f.locator('#tab-settings').click();
+	await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
+	await t.settle();
+	return f;
+}
+async function openChapter(f, ch) {
+	await chapterLink(f, ch).click();
+	await f.waitForFunction((c) => { const o = window.__pscNever.opened; return o[o.length - 1] === c; }, ch, { timeout: 10000 });
+}
+export async function neverOpenedRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const list = [];
+		for (const [ch, cases] of Object.entries(NEVER_OPENED.cases)) {
+			const other = ch === 'code' ? 'general' : 'code';
+			const ref = await openSettingsLoad(t, surface, look);
+			await setLookBySetting(t, ref, look);
+			if (!(await guardPaintedLook(t, ref, look, `${look} ${surface}`))) return;
+			await openChapter(ref, other); await openChapter(ref, ch);
+			const { map, box, full, wheelFor } = await finishedDistances(t, ref, cases), fullTheme = await ref.evaluate(() => document.documentElement.getAttribute('data-theme'));
+			for (const [where, late] of [...cases.map((w) => [w, false]), [cases[0], true]]) {
+				const f = await openSettingsLoad(t, surface, look);
+				await openChapter(f, other);
+				if (late) { await openChapter(f, ch); await f.evaluate(wheelDistanceMap); await restAtTop(t, f); } else await chapterLink(f, ch).click();
+				await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+				await t.page.mouse.wheel(0, wheelFor(where)); await t.page.waitForTimeout(WHEEL_DISTANCE.settle);
+				const at = await f.evaluate(wheelDistanceWhere), wheel = await f.evaluate(() => window.__pscNever.at);
+				list.push({ ch, where, late, wheel: wheelFor(where), full: full[where], fullTheme, went: wheelTravel(map, at.rows, where, at.rest), ...wheel });
+			}
+		}
+		t.log(`${look} ${surface} never opened: ${JSON.stringify(list.map((c) => [c.ch, c.where, c.late ? 'complete' : 'at once', c.wheel, c.full, c.went, c.waiting, c.after, c.from, c.opened.join('>')]))}`);
+		for (const row of neverOpenedVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
 function wheelOwnershipTrace({ route, stall }) {
 	const sc = document.getElementById('settings-document');
 	const trace = window.__pscOwnership = { start: sc.scrollTop, view: sc.clientHeight, wheels: [], keys: [], scrolls: [], ends: [], holds: [], writes: [] };
@@ -2941,6 +3024,7 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 C2 a short wheel right after a long one moves the rows its own distance (${surface})`] = (t) => shortWheelRoute(t, surface);
 	tests[`FO-265 C2 two long wheels in a row keep content in view (${surface})`] = (t) => twoWheelRoute(t, surface);
 	tests[`FO-265 a long wheel into a fresh chapter goes as far as on the finished page (${surface})`] = (t) => wheelDistanceRoute(t, surface);
+	tests[`FO-265 a long wheel into a chapter never opened in this load goes as far as on another load's finished page (${surface})`] = (t) => neverOpenedRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
 		tests[`FO-265 scroll ownership: ${route} (${surface})`] = (t) => wheelOwnershipRoute(t, surface, route);
 	/* FO-245 round 3 (A245 high finding 1): the deep routes onto the chapter's unmounted last page */
