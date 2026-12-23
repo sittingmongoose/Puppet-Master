@@ -7060,6 +7060,33 @@
       "desc":
         "Used when several services could do a job.",
       "type": "list",
+      "options": [
+        "anthropic",
+        "openai",
+        "gemini-direct",
+        "antigravity-cli",
+        "cursor",
+        "github-copilot",
+        "codex",
+        "opencode",
+        "alibaba",
+        "minimax",
+        "zai"
+      ],
+      "option_labels": {
+        "anthropic": "Claude",
+        "codex": "ChatGPT / Codex",
+        "openai": "OpenAI API key",
+        "antigravity-cli": "Google Antigravity",
+        "github-copilot": "GitHub Copilot",
+        "alibaba": "Qwen Coding Plan",
+        "zai": "Z.AI Coding Plan",
+        "minimax": "MiniMax M Plan",
+        "gemini-direct": "Gemini API",
+        "cursor": "Cursor",
+        "opencode": "OpenCode on your computer"
+      },
+      "presentation_contract": "Same services and names as ai.models.default-provider. openai and codex are two services (Plans/Multi-Account.md#MA-012); both can stand in the order. The options name services and do not limit the order: any other service the user has set up can stand in it under its own name.",
       "default": [
         "anthropic",
         "openai",
