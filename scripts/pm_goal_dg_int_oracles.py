@@ -35,6 +35,7 @@ from pathlib import Path
 import pm_goal_test_numrule as NR
 import pm_goal_test_storage as S
 import pm_goal_test_owner_adapters as A
+import pm_goal_test_source as GS
 import pm_goal_dg_s_world as SW
 import pm_goal_dg_r_world as RW
 import pm_goal_dg_r_readers as RR
@@ -461,19 +462,21 @@ def p4_cases(run):
 
 def note_event(w):
     ev = unrelated_event(w)
-    ev.update(event_id='TEST_ONLY:note:' + w.sid[:8], event_type='run.started', payload_schema_id='https://puppetmaster.local/schemas/event_payloads/run_started/2.0.0',
-              idempotency_key='TEST_ONLY:note:' + w.sid[:8], project_id=w.scope['project_id'])
+    ev.update(event_id='TEST_ONLY:note:' + w.sid[:8], idempotency_key='TEST_ONLY:note:' + w.sid[:8],
+              project_id=w.scope['project_id'])
     return ev
 
 
 def unrelated_event(w):
+    registered, _unknown = GS.event_family_registration()
+    run_started, = (schema for event, scope, schema in registered if (event, scope) == ('run.started', 'project'))
     return dict(schema_id='pm.event.v0', schema_version='2.0.0', scope_kind='project',
                 event_id='TEST_ONLY:unrelated:' + w.sid[:8], event_type='run.started',
                 project_id='TEST_ONLY-project-unrelated', thread_id=None, run_id=None, node_id=None, attempt_id=None,
                 actor_ref='TEST_ONLY:actor:unrelated', requested_account_ref=None, effective_account_ref=None,
                 occurred_at_utc=w.clock.now(), producer_sequence_id=None, correlation_id='TEST_ONLY:correlation:unrelated',
                 causation_event_id=None, parent_event_id=None, idempotency_key='TEST_ONLY:unrelated:' + w.sid[:8],
-                payload_schema_id='https://puppetmaster.local/schemas/event_payloads/run_started/2.0.0', payload=dict(qualification=QUALIFICATION), payload_ref=None,
+                payload_schema_id=run_started, payload=dict(qualification=QUALIFICATION), payload_ref=None,
                 redaction_profile='no_secrets', replay_policy='dedupe_by_idempotency_key',
                 migration=dict(migrated_from_schema_id=None, migrated_from_schema_version=None, migration_id=None,
                                compatibility_event_type=None))

@@ -835,9 +835,11 @@ def test_guards(s, work):
 
 def test_registration(s, work):
     """Real Storage frames/custody; only registered rows may reach a reducer."""
-    ordinary = 'https://puppetmaster.local/schemas/event_payloads/run_started/2.0.0'
-    other_schema = 'pm.goal_runtime_event.goal_run_started.schema.v3'
-    app_schema = 'pm.goal_runtime_event.goal_updated.application.v1'
+    registered, _unknown = G.event_family_registration()
+    selected = {(event, scope): schema for event, scope, schema in registered}
+    ordinary = selected['run.started', 'project']
+    other_schema = selected['goal_run.started', 'project']
+    app_schema = selected['goal.updated', 'application']
     target_run = 'TEST_ONLY:registration-run'
 
     class Recorder:
