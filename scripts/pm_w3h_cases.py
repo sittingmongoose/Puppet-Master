@@ -6,6 +6,8 @@ payload and the source result). Every case names its boundary and expectation: (
 ('refuse', phase, row). Nothing here decides a checker result.
 """
 import copy
+import json
+import re
 
 import pm_w3h_events as m
 
@@ -494,15 +496,29 @@ def verify_positives():
     return out
 
 
+def threadless_application_admitted(f):
+    row, = [row for row in json.loads((m.ROOT / 'Plans/event_family_registry.json').read_text())['families'] if row['event_type'] == f]
+    if row['payload_schema_ref']['path'] != m.SCHEMA_PATHS[f]:
+        return False
+    owner = (m.ROOT / m.FAMILY_ROWS[f]['owner_document']).read_text()
+    unit, = re.findall(rf"(?ms)^## {m.FAMILY_ROWS[f]['owner_unit']} .*?(?=^## |\Z)", owner)
+    return 'A threadless application evaluation carries explicit null. The eligibility check for continuing still applies.' in unit
+
+
+def thread_needed(f, scope, variant):
+    if m.GROUP_OF[f] not in m.GROUPS_IN_A_THREAD:
+        return False
+    return scope != 'application' or variant == 'continue' or not threadless_application_admitted(f)
+
+
 def threadless_cases():
     out = []
     for f in F:
         for scope in m.SCOPES[f] if f not in m.THREADLESS else ():
             for variant in m.VARIANTS.get(f, ('base',)):
                 w = m.build_world(f, scope, variant, thread=None)
-                accepted = m.V_PAYLOAD[f].is_valid(_pe(w)['payload'])
                 out.append((f'verify/{f}/{scope}/{variant}/settled/without-thread', f, w,
-                            ('accept',) if accepted else ('refuse', 'lg', 'LG04_payload_schema')))
+                            ('refuse', 'lg', 'LG04_payload_schema') if thread_needed(f, scope, variant) else ('accept',)))
     return out
 
 

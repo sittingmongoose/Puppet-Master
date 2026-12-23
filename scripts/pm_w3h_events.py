@@ -767,6 +767,7 @@ VARIANTS = {
     'runtime.quota_resume_attempted': ('eligible', 'refused'),
 }
 THREADLESS = ('runtime.automation_pause_changed',)
+GROUPS_IN_A_THREAD = ('plan', 'dispatch', 'todo', 'goal')
 
 
 def family_result(f, variant):

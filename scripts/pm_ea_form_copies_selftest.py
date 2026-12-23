@@ -296,12 +296,13 @@ class Texts(unittest.TestCase):
 class SharedValues(unittest.TestCase):
     def setUp(self):
         self.rules = document(copies.SHARED_VALUES)
-        self.storage = {row['family_id']: row for row in document(copies.STORAGE)['families']}
+        self.label, self.number = self.rules['rules']
+        self.storage = dict(STORED_ROWS)
 
-    def problems(self, **changed):
-        forms = copies.Forms(ROOT)
-        forms.documents.update({copies.SHARED_VALUES: self.rules, **{path: value for path, value in changed.values()}})
-        return copies.shared_value_problems(forms, self.storage)[1]
+    def problems(self, decisions=TREE.decisions, **changed):
+        forms = with_changed({copies.SHARED_VALUES: self.rules, **dict(changed.values())})
+        forms.decisions = decisions
+        return copies.shared_value_problems(forms, EVENT_ROWS, self.storage)[2]
 
     def test_the_tree_agrees(self):
         self.assertEqual(self.problems(), [])
@@ -313,23 +314,61 @@ class SharedValues(unittest.TestCase):
         found = self.problems(form=(path, form))
         self.assertEqual(len(found), 1, found)
         self.assertIn('still listed as open', found[0])
-        self.rules['rules'][0]['open'] = []
-        self.assertEqual(self.problems(form=(path, form)), [])
+        self.label['open'] = []
+        self.assertEqual(self.problems(form=(path, form)), [f'{copies.SHARED_VALUES}: a decision keeps {path} open, but expired-cache-entry-label lists no item for it'])
 
     def test_an_open_item_removed_before_its_form_follows_is_reported(self):
         for rule in self.rules['rules']:
-            for position in range(len(rule['open'])):
-                with self.subTest(form=rule['open'][position]['form']):
-                    removed = rule['open'].pop(position)
+            for position, removed in enumerate(list(rule['open'])):
+                with self.subTest(form=removed['form']):
+                    rule['open'].pop(position)
                     found = self.problems()
                     rule['open'].insert(position, removed)
-                    self.assertTrue(found and all(item.startswith(removed['form'] + '/') for item in found), found)
+                    places = [item for item in found if item.startswith(removed['form'] + '/')]
+                    self.assertTrue(places, found)
+                    self.assertTrue(all('a decision keeps' in item for item in set(found) - set(places)), found)
 
     def test_an_open_item_without_a_form_or_a_step_is_reported(self):
-        self.rules['rules'][0]['open'] += [{'form': 'Plans/evidence.schema.json#/$defs/Nothing', 'step': 'the next renewal'}]
-        self.rules['rules'][1]['open'][0]['step'] = ''
+        self.label['open'] += [{'form': 'Plans/evidence.schema.json#/$defs/Nothing', 'step': 'the next renewal'}]
+        self.number['open'][0]['step'] = ''
         found = self.problems()
         self.assertEqual([item.rsplit(' ', 2)[1:] for item in found], [['no', 'form'], ['no', 'step']])
+
+    def test_a_file_taken_away_together_with_its_open_item_is_reported(self):
+        path = 'Plans/evidence.schema.json'
+        self.label['files'].remove(path)
+        waiting = self.label.pop('open')
+        self.label['open'] = []
+        kept_open = f'{copies.SHARED_VALUES}: a decision keeps {path} open, but expired-cache-entry-label lists no item for it'
+        self.assertEqual(self.problems(), [kept_open])
+        gone = path.replace('evidence', 'evidence_that_is_gone')
+        self.label['files'].append(gone)
+        self.label['open'] = [dict(item, form=item['form'].replace(path, gone)) for item in waiting]
+        self.assertEqual(self.problems(), [f'{copies.SHARED_VALUES}: {gone} of expired-cache-entry-label is no file',
+                                           f"{copies.SHARED_VALUES}: open item {self.label['open'][0]['form']} of expired-cache-entry-label names no form", kept_open])
+
+    def test_the_open_record_of_the_decision_and_the_list_name_the_same_records(self):
+        statement, = [found[0] for found in copies.OPEN_STATEMENT.finditer(TREE.decisions) if copies.names_value(found[0], self.number['value'])]
+        for name in ('node.blocked', 'node.unblocked', 'approval.timeout'):
+            with self.subTest(name=name):
+                self.assertIn(f' {name},', statement)
+                shorter = TREE.decisions.replace(statement, statement.replace(f' {name},', ''))
+                self.assertEqual(self.problems(shorter), [f'{copies.SHARED_VALUES}: {name} is open in first-blocked-episode-is-one, but no decision says so'])
+        longer = TREE.decisions.replace(statement, statement.replace('OPEN: ', 'OPEN: run.started, '))
+        self.assertEqual(self.problems(longer), [f'{copies.SHARED_VALUES}: a decision keeps run.started open, but first-blocked-episode-is-one lists no item for it'])
+
+    def test_the_owner_is_a_decision_that_names_the_value(self):
+        right = self.label['owner']
+        for owner, reason in ((copies.DATED_DECISIONS + '#DL-999999', 'is no decision'), ('Plans/Contracts_V0.md#CV-613', 'is no decision'),
+                              (self.number['owner'], "does not name 'expired_used_for_diff'")):
+            with self.subTest(owner=owner):
+                self.label['owner'] = owner
+                found, = self.problems()
+                self.assertTrue(found.endswith(reason) and owner in found, found)
+        self.label['owner'] = right
+        self.assertEqual(self.problems(), [])
+        self.assertFalse(copies.names_value('Both move from 1.0.0 to 2.0.0.', 0))
+        self.assertTrue(copies.names_value('No writer ever stored a 0.', 0))
 
     def test_a_stored_recovery_record_that_admits_episode_zero_is_reported(self):
         self.storage['recovery_anchor_record'] = copy.deepcopy(self.storage['recovery_anchor_record'])
@@ -337,6 +376,13 @@ class SharedValues(unittest.TestCase):
         found = self.problems()
         self.assertEqual(len(found), 1, found)
         self.assertIn('recovery_anchor_record', found[0])
+
+    def test_a_field_behind_a_reference_of_a_selected_record_is_found_without_a_list_of_files(self):
+        carriers, _ = copies.carrying_nodes(TREE, EVENT_ROWS, STORED_ROWS, {self.number['field']})
+        records = {path: set().union(*held.values()) for path, (_, held) in carriers[self.number['field']].items()}
+        self.assertEqual(self.number['files'], [])
+        self.assertLessEqual({'node.blocked', 'node.unblocked', 'recovery_anchor_record', 'executor_filesafe_invocation_binding'}, set().union(*records.values()))
+        self.assertEqual(records['Plans/dt_event_contracts.schema.json'], {'approval.timeout'})
 
 
 if __name__ == '__main__':

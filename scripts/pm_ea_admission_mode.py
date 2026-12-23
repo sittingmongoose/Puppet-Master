@@ -1054,6 +1054,53 @@ def revised_predecessor_rows(root: Path = ROOT, registry: dict | None = None) ->
     return rows
 
 
+STORED_REGISTRY = "Plans/storage_value_registry.json"
+STORED_KIND = "storage_value_twelve_criteria"
+
+
+def stored_revision_records(root: Path = ROOT) -> dict:
+    found = {}
+    for directory in sorted(Path(root).glob(REVISION_DIR_GLOB)):
+        for path in sorted(directory.glob("*.json")):
+            record = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(record, dict) and record.get("assessment_kind") == STORED_KIND:
+                found[path.stem] = str(path.relative_to(root))
+    return found
+
+
+def stored_registry_states(root: Path):
+    from pm_ea_postfix_corrections import git_output
+
+    yield (Path(root) / STORED_REGISTRY).read_bytes()
+    log = git_output(["-C", str(root), "log", "--format=", "--raw", "--no-abbrev", "--no-renames", "-m", "HEAD", "--", STORED_REGISTRY])
+    for blob in dict.fromkeys(line.split()[3] for line in log.decode().splitlines() if line.startswith(":")):
+        yield git_output(["-C", str(root), "cat-file", "blob", blob])
+
+
+def stored_revision_problems(path: str, root: Path = ROOT, states=None) -> list[str]:
+    root = Path(root)
+    raw = (root / path).read_bytes()
+    record = json.loads(raw)
+    family = Path(path).stem
+    before, after = (record[side]["sha256"] for side in ("registry_before", "registry_after"))
+    rows = {}
+    for state in stored_registry_states(root) if states is None else states:
+        sha256 = hashlib.sha256(state).hexdigest()
+        if sha256 in (before, after) and sha256 not in rows:
+            rows[sha256] = [canonical_sha256(row) for row in json.loads(state)["families"] if row["family_id"] == family]
+        if len(rows) == len({before, after}):
+            break
+    problems = [f"{path}: {side} {sha256} is no state of {STORED_REGISTRY}"
+                for side, sha256 in (("registry_before", before), ("registry_after", after)) if len(rows.get(sha256, ())) != 1]
+    if problems:
+        return problems
+    section = section_at((root / DECISION_LOG).read_bytes(), record["decision_ref"].split("#")[1]).decode()
+    named = (f"Storage registry SHA-256 changes from {before} to {after}.",
+             f"{family} canonical row SHA-256 changes from {rows[before][0]} to {rows[after][0]}.",
+             f"{path} (SHA-256 {hashlib.sha256(raw).hexdigest()})")
+    return [f"{record['decision_ref']} does not say: {sentence}" for sentence in named if sentence not in section]
+
+
 def main(argv=None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     out = None
@@ -1062,10 +1109,13 @@ def main(argv=None) -> int:
         out = Path(args[at + 1])
         del args[at:at + 2]
     registry = load_registry(ROOT)
-    names = args or sorted({p.stem for p in (ROOT / RECORD_DIR).glob("*.json")})
+    stored = {family: path for family, path in stored_revision_records(ROOT).items() if not args or family in args}
+    names = [name for name in args if name not in stored] if args else sorted({p.stem for p in (ROOT / RECORD_DIR).glob("*.json")})
     results = verdicts(names, registry=registry)
-    report = {"status": "pass" if not gate_failures(results) else "fail", "registry_revision": registry["registry_revision"],
-              "families": len(registry["families"]), **summary(results), "native_execution": "NOT_RUN"}
+    stored_problems = [problem for path in stored.values() for problem in stored_revision_problems(path)]
+    report = {"status": "pass" if not gate_failures(results) and not stored_problems else "fail",
+              "registry_revision": registry["registry_revision"], "families": len(registry["families"]), **summary(results),
+              "stored_revisions": sorted(stored), "stored_revision_problems": stored_problems, "native_execution": "NOT_RUN"}
     text = json.dumps(report, indent=1, ensure_ascii=False)
     if out is not None:
         out.write_text(text + "\n", encoding="utf-8")

@@ -894,6 +894,26 @@ class EditionHistory(unittest.TestCase):
         code, detail = self.landing_case(after=b"{}")
         self.assertEqual((code, detail["reason"]), ("registry_before_mismatch", "the landing holds other registry bytes"))
 
+    def test_a_stored_record_names_the_real_states_of_its_registry(self):
+        found = admission_mode.stored_revision_records(REPO)
+        self.assertEqual(sorted(found), ["recovery_anchor_record", "recovery_unavailable_resolution_receipt"])
+        read_bytes, log = Path.read_bytes, REPO / admission_mode.DECISION_LOG
+        for family, path in found.items():
+            self.assertEqual(admission_mode.stored_revision_problems(path, REPO), [])
+            pins = [_read(REPO, path)[side]["sha256"] for side in ("registry_before", "registry_after")]
+            states = {}
+            for raw in admission_mode.stored_registry_states(REPO):
+                states[hashlib.sha256(raw).hexdigest()] = raw
+                if states.keys() >= set(pins):
+                    break
+            for pin in pins:
+                wrong = ("0" if pin[0] != "0" else "1") + pin[1:]
+                for changed, reason in ((log, "does not say: Storage registry SHA-256 changes from"), (REPO / path, "is no state of " + admission_mode.STORED_REGISTRY)):
+                    with self.subTest(family=family, pin=pin[:8], changed=changed.name):
+                        with mock.patch.object(Path, "read_bytes", lambda candidate: read_bytes(candidate).replace(pin.encode(), wrong.encode()) if candidate == changed else read_bytes(candidate)):
+                            problem, = admission_mode.stored_revision_problems(path, REPO, states.values())
+                        self.assertIn(reason, problem)
+
     def test_a_landing_record_counts_only_when_its_decision_pins_it(self):
         read_text, read_bytes = Path.read_text, Path.read_bytes
         for event in ("approval.chat_tool_requested", "approval.chat_tool_resolved"):

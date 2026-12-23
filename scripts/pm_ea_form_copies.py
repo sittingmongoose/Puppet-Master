@@ -5,8 +5,11 @@ import re
 import sys
 from functools import cached_property
 from pathlib import Path
+from urllib.parse import urljoin
 
 from jsonschema import Draft202012Validator
+
+from pm_ea_admission_mode import section_at
 
 ROOT = Path(__file__).resolve().parents[1]
 EVENTS = 'Plans/event_family_registry.json'
@@ -24,7 +27,13 @@ NAMED_IDENTITY = re.compile(r'(?<![\w./-])(?:https://puppetmaster\.local/|pm\.)[
 EDITION_OF_IDENTITY = re.compile(r'(?:\.v\d+|/\d+\.\d+\.\d+)$')
 SENTENCE_END = re.compile(r'(?<=[.!?])[)"\'`]*\s+|\n\s*(?=[-|]\s|\d+\.\s|[a-z_]+:\s)|\s\|\s')
 STATED_ROW = re.compile(r'the\s+[\w.]+\s+family\s+row\s+of\s+(?P<row>Plans/[\w./-]+\.json#/\w+/\d+)')
+OPEN_STATEMENT = re.compile(r'OPEN: (?:(?!OPEN: ).)*?' + re.escape(SHARED_VALUES) + r' carries\b')
+NAME = re.compile(r'\w+(?:[./-]\w+)*')
 CALLED_KEPT = re.compile(r'\b(?:kept|retained)\s+(?:\S+\s+)?(?:reader|resource|root)')
+
+
+class NoDocument(KeyError):
+    pass
 
 
 def step(node, pointer):
@@ -80,6 +89,10 @@ class Forms:
         return {path: (self.root / path).read_text(encoding='utf-8') for path in self.files('*.md') if path != DATED_DECISIONS}
 
     @cached_property
+    def decisions(self):
+        return (self.root / DATED_DECISIONS).read_text(encoding='utf-8')
+
+    @cached_property
     def by_identity(self):
         named = {}
         for path in self.paths:
@@ -89,9 +102,14 @@ class Forms:
                     named.setdefault(document['$id'], path)
         return named
 
-    def holder(self, base):
-        local = base.removeprefix(LOCAL)
-        return local if (self.root / local).is_file() else self.by_identity[base]
+    def holder(self, base, beside=''):
+        for name in (base, urljoin(beside, base)):
+            local = name.removeprefix(LOCAL)
+            if (self.root / local).is_file():
+                return local
+            if name in self.by_identity:
+                return self.by_identity[name]
+        raise NoDocument(base)
 
     def owner(self, reference):
         base, _, pointer = reference.partition('#')
@@ -131,7 +149,7 @@ class Forms:
             if base in self.embedded(document):
                 resource = self.embedded(document)[base]
             elif base:
-                document = resource = self.document(self.holder(base))
+                document = resource = self.document(self.holder(base, resource.get('$id', '')))
             self.targets[key] = (document, resource), step(resource, '#' + pointer)
         return self.targets[key]
 
@@ -504,35 +522,128 @@ def current_places(node, field, place='#'):
             if key in CONDITIONS or key.endswith('_compatibility_reader'):
                 continue
             if key == 'properties' and isinstance(value, dict) and field in value:
-                yield below(below(place, key), field), value[field]
+                yield below(below(place, key), field), node, value[field]
             yield from current_places(value, field, below(place, key))
     elif isinstance(node, list):
         for position, value in enumerate(node):
             yield from current_places(value, field, below(place, position))
 
 
-def shared_value_problems(forms, storage):
+def selected_records(forms, events, storage):
+    origins = stored_origins(forms, storage)[0]
+    types = {}
+    for event_type, row in events.items():
+        for item in editions(row):
+            if item.get('payload_schema_ref'):
+                reference = reference_text(item['payload_schema_ref'])
+                types.setdefault(item['payload_schema_id'], set()).add(event_type)
+                yield reference, forms.owner(reference), {event_type}
+    for family, row in storage.items():
+        if family in origins:
+            reference, home, form = origins[family]
+        elif 'value_schema' in row:
+            reference, form = f'{STORAGE} {family} value_schema#', row['value_schema']
+            home = form, form
+        else:
+            continue
+        payloads = [payload for record_home, record in record_forms(forms, home, form) if 'payload' in record['properties']
+                    for _, payload in record_forms(forms, record_home, record['properties']['payload'])]
+        named = [types[identity] for payload in payloads for identity in identity_values(payload) if identity in types]
+        yield reference, (home, form), set().union(*named) or {family}
+
+
+def reached_nodes(forms, home, form, outside):
+    waiting = [(home, form)]
+    reached = {}
+    while waiting:
+        home, node = waiting.pop()
+        if isinstance(node, list):
+            waiting += [(home, item) for item in node]
+        elif isinstance(node, dict) and id(node) not in reached:
+            if isinstance(node.get('$id'), str):
+                home = home[0], node
+            reached[id(node)] = home[0], node
+            if isinstance(node.get('$ref'), str):
+                try:
+                    waiting.append(forms.target(home, node['$ref']))
+                except NoDocument:
+                    outside.add(node['$ref'])
+            waiting += [(home, value) for key, value in node.items() if key != '$defs']
+    return reached
+
+
+def names_value(text, value):
+    return re.search(rf'(?<![\w.]){re.escape(str(value))}(?![\w.]*\w)', text) is not None
+
+
+def open_names(forms, events, storage, value):
+    known = events.keys() | storage.keys()
+    said = [found[0] for found in OPEN_STATEMENT.finditer(forms.decisions) if names_value(found[0], value)]
+    return {name for text in said for name in NAME.findall(text)
+            if name != SHARED_VALUES and (name in known or name.startswith('Plans/') and name.endswith('.json'))}
+
+
+def owner_problems(forms, rule):
+    path, _, number = rule['owner'].partition('#')
+    try:
+        section = section_at(forms.decisions.encode(), number).decode()
+    except ValueError:
+        section = None
+    if path != DATED_DECISIONS or section is None:
+        return [f"{SHARED_VALUES}: the owner {rule['owner']} of {rule['rule_id']} is no decision"]
+    if not names_value(section, rule['value']):
+        return [f"{SHARED_VALUES}: the owner {rule['owner']} of {rule['rule_id']} does not name {rule['value']!r}"]
+    return []
+
+
+def carrying_nodes(forms, events, storage, fields):
+    paths = {}
+    carriers = {field: {} for field in fields}
+    outside = set()
+    for reference, (home, form), names in selected_records(forms, events, storage):
+        paths[id(home[0])] = reference.partition('#')[0]
+        for key, (document, node) in reached_nodes(forms, home, form, outside).items():
+            for field in fields & node['properties'].keys() if isinstance(node.get('properties'), dict) else ():
+                carriers[field].setdefault(id(document), (document, {}))[1].setdefault(key, set()).update(names)
+    paths.update((id(document), path) for path, document in forms.documents.items())
+    return {field: {paths[key]: held for key, held in found.items()} for field, found in carriers.items()}, outside
+
+
+def shared_value_problems(forms, events, storage):
     values = 0
     problems = []
-    for rule in forms.document(SHARED_VALUES)['rules']:
-        documents = [(path, forms.document(path)) for path in rule['files']]
-        documents += [(f'{STORAGE} {name} value_schema', storage[name]['value_schema']) for name in rule['stored_forms']]
+    rules = forms.document(SHARED_VALUES)['rules']
+    carriers, outside = carrying_nodes(forms, events, storage, {rule['field'] for rule in rules})
+    for rule in rules:
+        problems += owner_problems(forms, rule)
+        documents = dict(carriers[rule['field']])
+        for path in rule['files']:
+            if (forms.root / path).is_file():
+                documents[path] = forms.document(path), None
+            else:
+                problems.append(f"{SHARED_VALUES}: {path} of {rule['rule_id']} is no file")
         waiting = {item['form']: item['step'] for item in rule['open']}
-        reached = set()
-        for path, document in documents:
-            for place, form in current_places(document, rule['field']):
+        reached = {}
+        for path, (document, nodes) in documents.items():
+            for place, node, form in current_places(document, rule['field']):
+                if nodes is not None and id(node) not in nodes:
+                    continue
                 values += 1
                 accepted = Draft202012Validator(form).is_valid(rule['value'])
                 agrees = accepted == (rule['verdict'] == 'accepted')
                 covering = [form for form in waiting if (path + place).startswith(form + '/')]
-                reached.update(covering)
+                for form in covering:
+                    reached.setdefault(form, set()).update({path} if nodes is None else nodes[id(node)])
                 if agrees and covering:
                     problems.append(f"{path}{place}: follows {rule['rule_id']}, but {covering[0]} is still listed as open")
                 elif not agrees and not covering:
                     problems.append(f"{path}{place}: {rule['value']!r} is not {rule['verdict']} as {rule['rule_id']} says")
         problems += [f"{SHARED_VALUES}: open item {form} of {rule['rule_id']} names no form" for form in waiting if form not in reached]
         problems += [f"{SHARED_VALUES}: open item {form} of {rule['rule_id']} names no step" for form, step in waiting.items() if not step]
-    return values, problems
+        listed, decided = set().union(*reached.values()), open_names(forms, events, storage, rule['value'])
+        problems += [f"{SHARED_VALUES}: {name} is open in {rule['rule_id']}, but no decision says so" for name in sorted(listed - decided)]
+        problems += [f"{SHARED_VALUES}: a decision keeps {name} open, but {rule['rule_id']} lists no item for it" for name in sorted(decided - listed)]
+    return values, outside, problems
 
 
 def compare(forms, texts):
@@ -542,12 +653,12 @@ def compare(forms, texts):
     stored, composed, more = stored_copy_problems(forms, storage)
     inner, most = inner_copy_problems(forms, events, storage)
     reported, last = reported_copy_problems(forms, storage)
-    values, open_values = shared_value_problems(forms, storage)
+    values, outside, open_values = shared_value_problems(forms, events, storage)
     editions_named, forms_named, misnamed = text_problems(forms, events, storage, texts)
     stated, misstated = stated_row_problems(forms, texts)
     problems += more + most + last + open_values + misnamed + misstated
     return dict(status='fail' if problems else 'pass', index_rows=rows, stored_copies=stored, stored_compositions_not_compared=composed,
-                inner_copies=inner, reported_copies=reported, shared_values=values, editions_named_in_texts=editions_named,
+                inner_copies=inner, reported_copies=reported, shared_values=values, references_outside_the_plans=len(outside), editions_named_in_texts=editions_named,
                 forms_named_in_texts=forms_named, row_values_stated_in_texts=stated, problems=problems)
 
 

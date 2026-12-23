@@ -118,6 +118,22 @@
               "schema_version"
             ]
           }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
         }
       ]
     },
@@ -372,6 +388,22 @@
             }
           ],
           "expect": "accept"
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
         }
       ]
     },
@@ -465,6 +497,22 @@
             "instance_path": [
               "schema_version"
             ]
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
           }
         }
       ]
@@ -576,6 +624,22 @@
             "instance_path": [
               "schema_version"
             ]
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
           }
         }
       ]
@@ -1107,6 +1171,22 @@
               "rules_project_sha256"
             ]
           }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
         }
       ]
     },
@@ -1260,6 +1340,22 @@
           ],
           "expect": {
             "keyword": "not",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
             "instance_path": []
           }
         }
@@ -1417,6 +1513,22 @@
             "keyword": "not",
             "instance_path": []
           }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
         }
       ],
       "resources": []
@@ -1568,6 +1680,22 @@
           ],
           "expect": {
             "keyword": "not",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
             "instance_path": []
           }
         }
@@ -1826,6 +1954,123 @@
           "expect": {
             "keyword": "required",
             "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field-in-context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "context",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "context"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field-in-scope",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "context",
+                "scope",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "context",
+              "scope"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field-in-permission_evidence",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "context",
+                "permission_evidence",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "context",
+              "permission_evidence"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field-in-writer_evidence",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "context",
+                "writer_evidence",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "context",
+              "writer_evidence"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field-in-request_evidence",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "request_evidence",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "request_evidence"
+            ]
           }
         }
       ],
@@ -2111,6 +2356,60 @@
             "keyword": "required",
             "instance_path": []
           }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field-in-person_evidence",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "person_evidence",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "person_evidence"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field-in-result_evidence",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "result_evidence",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "result_evidence"
+            ]
+          }
         }
       ],
       "resources": [
@@ -2230,6 +2529,22 @@
             "instance_path": [
               "requesting_context"
             ]
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
           }
         }
       ],
@@ -3670,6 +3985,95 @@
             "keyword": "not",
             "instance_path": []
           }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "failed_attempt_is_counted_as_error",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field-in-meta",
+          "base": "web_map_edges_and_ref",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "fallback-without-a-route",
+          "base": "web_no_route_capability_unavailable",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "provider_fallback_occurred"
+              ],
+              "value": true
+            },
+            {
+              "path": [
+                "meta",
+                "provider_fallback_summary"
+              ],
+              "value": "another provider ran"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "meta",
+              "provider_fallback_occurred"
+            ]
+          }
+        },
+        {
+          "case_id": "fallback-before-routing",
+          "base": "refused_single",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "provider_fallback_occurred"
+              ],
+              "value": true
+            },
+            {
+              "path": [
+                "meta",
+                "provider_fallback_summary"
+              ],
+              "value": "another provider ran"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "meta",
+              "provider_fallback_occurred"
+            ]
+          }
         }
       ]
     },
@@ -3826,6 +4230,41 @@
               "schema_version"
             ]
           }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field-in-scope",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "scope",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "scope"
+            ]
+          }
         }
       ]
     },
@@ -3980,6 +4419,41 @@
             "keyword": "const",
             "instance_path": [
               "schema_version"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field-in-scope",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "scope",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "scope"
             ]
           }
         }
