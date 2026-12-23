@@ -10,6 +10,7 @@ remains NOT_RUN. The witness containers add no product field or numeric limit.
 import copy
 import json
 from pathlib import Path
+from pm_event_index import first_editions
 
 from pm_dch_formats import validator
 from pm_event_numbers import Refusal, full_value_commitment, storage_uint64
@@ -288,7 +289,7 @@ def branches():
 def checks(m):
     """Original controls are authored fixture inputs; never inferred from acceptance."""
     data = fixtures()
-    rows = {r['event_type']: r for r in json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']}
+    rows = {r['event_type']: r for r in first_editions(ROOT/'Plans/dch_event_contracts.json')}
     selected = getattr(m, 'SELECTED_FAMILY', None)
     for original_ref, values in data.items():
         family = values[0]['record']['event_type']
@@ -302,7 +303,7 @@ def checks(m):
 def publication_checks(m):
     """Compose the original operation and first receipt with the unchanged SP-278 publication graph."""
     data = fixtures()
-    rows = {r['event_type']: r for r in json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']}
+    rows = {r['event_type']: r for r in first_editions(ROOT/'Plans/dch_event_contracts.json')}
     selected = getattr(m, 'SELECTED_FAMILY', None)
     for cp in json.loads((ROOT/'Plans/dch_checkpoint_fixtures.json').read_text()):
         family = cp['event_type']

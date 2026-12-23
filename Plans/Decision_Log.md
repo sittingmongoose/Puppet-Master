@@ -65146,6 +65146,7 @@ acceptance_criteria:
 - Both stored values reject zero for new episodes and retain original readers.
 validation_surfaces:
 - python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm_ea_form_copies.py
 risk_class: event_authority_revision
 reasoning_tier: high
 context_scope: event_authority_pnc019
@@ -65264,6 +65265,7 @@ acceptance_criteria:
 - Each selected row matches its assessment and every historical reader retains its original contract.
 validation_surfaces:
 - python3 -B scripts/pm_ea_payload_editions.py
+- python3 -B scripts/pm_ea_form_copies.py
 - python3 -B scripts/pm-implementation-readiness.py validate
 risk_class: event_authority_revision
 reasoning_tier: high

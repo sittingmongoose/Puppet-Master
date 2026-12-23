@@ -16,6 +16,7 @@ import inspect
 import io
 import json
 from pathlib import Path
+from pm_event_index import first_editions
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,7 +106,7 @@ def _run(m, name, family, overrides, restore):
         # together with the families; the trial is judged on the family failures.
         families=sorted({failure.split(':',1)[0] for failure in report['failures']}-{'shared'})
         expected=(['chat.thread_worktree_pre_merge_test_failed','chat.thread_worktree_pre_merge_test_passed']
-                  if name=='C4-B3_terminal_source_identity' else sorted(r['event_type'] for r in json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']))
+                  if name=='C4-B3_terminal_source_identity' else sorted(r['event_type'] for r in first_editions(ROOT/'Plans/dch_event_contracts.json')))
         if family is not None:expected=[e for e in expected if e==family]
         return {'mutation':name,'pass':code==1 and report['status']=='fail' and families==expected,
                 'exit':code,'families':families,'checks':report['checks'],'failures':report['failures']}

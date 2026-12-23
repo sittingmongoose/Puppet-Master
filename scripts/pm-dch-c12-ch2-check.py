@@ -15,6 +15,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+from pm_event_index import first_editions
 
 import pm_dch_events as m
 import pm_dch_stop as stop
@@ -51,7 +52,7 @@ def manifest():
 
 
 def rows():
-    return {r['event_type']: r for r in json.loads((ROOT / 'Plans/dch_event_contracts.json').read_text())['rows']}
+    return {r['event_type']: r for r in first_editions(ROOT/'Plans/dch_event_contracts.json')}
 
 
 def _ledger_entry(run, world, expected, ident, family, clause, kind):

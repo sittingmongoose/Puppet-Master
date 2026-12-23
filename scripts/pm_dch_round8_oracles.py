@@ -11,6 +11,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from pm_event_index import first_editions
 from jsonschema import Draft202012Validator
 from pm_dch_formats import validator as current_validator
 from pm_dch_round5_oracles import Case, checkpoint_source, reference_storage, evaluate as evaluate5
@@ -55,7 +56,7 @@ def coherent_checkpoint(m, c, f, row, path, number):
 
 
 def cases(m, Case=Case):
-    rows = json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']
+    rows = first_editions(ROOT/'Plans/dch_event_contracts.json')
     fs = json.loads((ROOT/'Plans/dch_event_contract_fixtures.json').read_text())
     cs = json.loads((ROOT/'Plans/dch_checkpoint_fixtures.json').read_text())
     out = []

@@ -12,6 +12,7 @@ import gzip
 import io
 import json
 from pathlib import Path
+from pm_event_index import first_editions
 import sys
 
 import pm_dch_events as m
@@ -44,7 +45,7 @@ def manifest():
 
 
 def source_witnesses(out,family=None):
-    rows={r['event_type']:r for r in json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']}
+    rows={r['event_type']:r for r in first_editions(ROOT/'Plans/dch_event_contracts.json')}
     results=[];invalid=[]
     for c in cases(family):
         before=sha(c.originals)
@@ -84,7 +85,7 @@ def sealed_snapshot():
 
 def retained(out,family=None):
     from pm_dch_round7_oracles import OWNER_INVALID_ORIGINALS, OWNER_INVALID_CHECKPOINT_RETIRED
-    rows={r['event_type']:r for r in json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']}
+    rows={r['event_type']:r for r in first_editions(ROOT/'Plans/dch_event_contracts.json')}
     data=json.loads((ROOT/'Plans/dch_retained_history_fixtures.json').read_text())
     ev=validator(json.loads((ROOT/'Plans/event_record.schema.json').read_text()))
     results=[];worlds={}
@@ -158,7 +159,7 @@ def corpora(out,family=None):
     samples=[dict(id='battery/'+str(i),value=x['value']) for i,x in enumerate(samples)]
     # The independently authored direct corpus has explicit output/refusal oracles.
     for x in direct:samples.append(dict(id=x['id'],value=_value(x['value']),expected='error' not in x))
-    originals=fixtures();results=[];rows={r['event_type']:r for r in json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']}
+    originals=fixtures();results=[];rows={r['event_type']:r for r in first_editions(ROOT/'Plans/dch_event_contracts.json')}
     for f in FAMILIES:
         if family and f!=family:continue
         for edition in ('project','application'):
@@ -236,7 +237,7 @@ def corpora(out,family=None):
 def entailments(out,family=None):
     """Check concrete premises of the seven unchanged ordinary defensive rows."""
     import inspect
-    rows={r['event_type']:r for r in json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']}
+    rows={r['event_type']:r for r in first_editions(ROOT/'Plans/dch_event_contracts.json')}
     proofs={
         'SC13_decoded_bytes':dict(phase='sc_project_bytes',proof='SC12 has already strictly decoded the bytes as UTF-8 equal to project_id, whose own strict UTF-8 encoding is exact. Strict valid UTF-8 is injective and encode(decode(bytes))=bytes.'),
         'CP29_value_event_type':dict(phase='cp_family_entailed',proof='CP01 validates the selected complete checkpoint edition before any source family comparisons; every installed edition pins event_type to this exact family.'),

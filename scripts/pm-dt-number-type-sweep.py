@@ -35,7 +35,7 @@ def leaves(value, path=(), selector=False):
 
 def sweep(name):
     schemas = dt.load('Plans/dt_event_contracts.schema.json')['$defs']
-    contract = next(c for c in dt.load('Plans/dt_event_contracts.json')['families'] if c['event_type'] == name)
+    contract = next(c for c in dt.first_editions(dt.ROOT / 'Plans/dt_event_contracts.json', 'families') if c['event_type'] == name)
     fixture = next(f for f in dt.load('Plans/dt_event_contract_fixtures.json')['families'] if f['event_type'] == name)
     slug = name.replace('.', '_')
     rows = []; failures = []; selectors = []; numeric = boolean = checks = 0

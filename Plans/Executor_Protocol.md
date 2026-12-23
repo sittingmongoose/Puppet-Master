@@ -10523,7 +10523,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "LocateAndVerifyRecoveryRequest requires anchor_ref (Plans/Commands_System.md:4374; Plans/Contracts_V0.md:334); the safe_point.recovery_unavailable payload's anchor_ref is a non-empty string (Plans/event_payload_safe_point_recovery_unavailable.schema.json)"
+          source: "LocateAndVerifyRecoveryRequest requires anchor_ref (Plans/Commands_System.md:4374; Plans/Contracts_V0.md:334); the safe_point.recovery_unavailable payload's anchor_ref is a non-empty string (Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json)"
         expected_snapshot_refs:
           type: list
           item: {type: ref}
@@ -10531,7 +10531,7 @@ command_payload_definitions:
           default: none
           constraints: {min_items: 1, unique_items: true}
           provenance: canon
-          source: "LocateAndVerifyRecoveryRequest requires expected_snapshot_refs, the exact snapshot set (Plans/Commands_System.md:4374; Plans/Contracts_V0.md:334); the snapshot set is exact and non-empty, a mismatched set refuses (Plans/Commands_System.md:4372); it matches the event's snapshot_refs, minItems 1 and uniqueItems (Plans/event_payload_safe_point_recovery_unavailable.schema.json)"
+          source: "LocateAndVerifyRecoveryRequest requires expected_snapshot_refs, the exact snapshot set (Plans/Commands_System.md:4374; Plans/Contracts_V0.md:334); the snapshot set is exact and non-empty, a mismatched set refuses (Plans/Commands_System.md:4372); it matches the event's snapshot_refs, minItems 1 and uniqueItems (Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json)"
         expected_recovery_unavailable_reason_code:
           type: enum
           values: [snapshot_missing, snapshot_corrupt, snapshot_scope_unsupported, snapshot_identity_stale, snapshot_unanchored]
@@ -10654,7 +10654,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "common exact episode field (Plans/Commands_System.md:4376; Plans/Contracts_V0.md:334); the safe_point.recovery_unavailable payload's anchor_ref is a non-empty string (Plans/event_payload_safe_point_recovery_unavailable.schema.json)"
+          source: "common exact episode field (Plans/Commands_System.md:4376; Plans/Contracts_V0.md:334); the safe_point.recovery_unavailable payload's anchor_ref is a non-empty string (Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json)"
         expected_snapshot_refs:
           type: list
           item: {type: ref}
@@ -10662,7 +10662,7 @@ command_payload_definitions:
           default: none
           constraints: {min_items: 1, unique_items: true}
           provenance: canon
-          source: "common exact episode field, the exact snapshot set (Plans/Commands_System.md:4376; Plans/Contracts_V0.md:334); exact and non-empty, a mismatched set refuses (Plans/Commands_System.md:4372); matches the event's snapshot_refs, minItems 1 and uniqueItems (Plans/event_payload_safe_point_recovery_unavailable.schema.json)"
+          source: "common exact episode field, the exact snapshot set (Plans/Commands_System.md:4376; Plans/Contracts_V0.md:334); exact and non-empty, a mismatched set refuses (Plans/Commands_System.md:4372); matches the event's snapshot_refs, minItems 1 and uniqueItems (Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json)"
         expected_recovery_unavailable_reason_code:
           type: enum
           values: [snapshot_missing, snapshot_corrupt, snapshot_scope_unsupported, snapshot_identity_stale, snapshot_unanchored]
@@ -10875,7 +10875,7 @@ command_payload_definitions:
         anchor_state: {type: enum, values: [released, recovery_unavailable], required: true, default: none, provenance: canon, source: "successful locate requires anchor_state = released; every nonsuccess leaves anchor_state = recovery_unavailable (Plans/Contracts_V0.md:336)"}
         release_reason: {type: const, value: resolved, required: false, default: none, required_when: {field: anchor_state, in: [released]}, forbidden_when: {field: anchor_state, in: [recovery_unavailable]}, provenance: canon, source: "successful locate requires release_reason = resolved; every nonsuccess has no release claim (Plans/Contracts_V0.md:336); locate releases only as resolved (Plans/Commands_System.md:4378)"}
         cleanup_performed: {type: const, value: false, required: true, default: none, provenance: canon, source: "cleanup_performed is always false (Plans/Contracts_V0.md:336; Plans/Commands_System.md:4378)"}
-        receipt_ref: {type: ref, required: false, default: none, required_when: {field: receipt_state, in: [committed]}, provenance: gap, gap_note: "Canon requires a committed recovery_unavailable_resolution_receipt (pm.storage_value.recovery_unavailable_resolution_receipt.v1, not an EventRecord) for any release, and replay returns the original receipt (Plans/Contracts_V0.md:336-338; Plans/Commands_System.md:4378), but names no result field for it; receipt_ref names it, required when receipt_state is committed."}
+        receipt_ref: {type: ref, required: false, default: none, required_when: {field: receipt_state, in: [committed]}, provenance: gap, gap_note: "Canon requires a committed recovery_unavailable_resolution_receipt (pm.storage_value.recovery_unavailable_resolution_receipt.v2, not an EventRecord) for any release, and replay returns the original receipt (Plans/Contracts_V0.md:336-338; Plans/Commands_System.md:4378), but names no result field for it; receipt_ref names it, required when receipt_state is committed."}
         verified_snapshot_refs: {type: list, item: {type: ref}, required: false, default: none, constraints: {min_items: 1}, required_when: {field: anchor_state, in: [released]}, provenance: gap, gap_note: "Successful locate requires owner-verified refs (Plans/Contracts_V0.md:336); canon names no field and no item type."}
         manifest_sha256: {type: sha256, required: false, default: none, required_when: {field: anchor_state, in: [released]}, provenance: gap, gap_note: "Successful locate requires the owner-verified manifest hash (Plans/Contracts_V0.md:336); canon names no field; sha256 follows the request's expected_manifest_sha256 (Plans/Commands_System.md:4374)."}
         verification_evidence_ref: {type: ref, required: false, default: none, required_when: {field: anchor_state, in: [released]}, provenance: gap, gap_note: "Successful locate requires owner verification evidence (Plans/Contracts_V0.md:336; Plans/Commands_System.md:4378); canon names no field or form."}
@@ -10893,7 +10893,7 @@ command_payload_definitions:
         anchor_state: {type: enum, values: [released, recovery_unavailable], required: true, default: none, provenance: canon, source: "successful abandonment requires anchor_state = released; every nonsuccess leaves anchor_state = recovery_unavailable (Plans/Contracts_V0.md:336)"}
         release_reason: {type: const, value: abandoned_by_user, required: false, default: none, required_when: {field: anchor_state, in: [released]}, forbidden_when: {field: anchor_state, in: [recovery_unavailable]}, provenance: canon, source: "successful abandonment requires release_reason = abandoned_by_user; every nonsuccess has no release claim (Plans/Contracts_V0.md:336); abandonment releases only as abandoned_by_user (Plans/Commands_System.md:4378)"}
         cleanup_performed: {type: const, value: false, required: true, default: none, provenance: canon, source: "cleanup_performed is always false (Plans/Contracts_V0.md:336; Plans/Commands_System.md:4378)"}
-        receipt_ref: {type: ref, required: false, default: none, required_when: {field: receipt_state, in: [committed]}, provenance: gap, gap_note: "Canon requires the committed recovery_unavailable_resolution_receipt family for a release (pm.storage_value.recovery_unavailable_resolution_receipt.v1, Plans/Contracts_V0.md:336-338; Plans/Commands_System.md:4378), but names no result field for it; receipt_ref names it, required when receipt_state is committed."}
+        receipt_ref: {type: ref, required: false, default: none, required_when: {field: receipt_state, in: [committed]}, provenance: gap, gap_note: "Canon requires the committed recovery_unavailable_resolution_receipt family for a release (pm.storage_value.recovery_unavailable_resolution_receipt.v2, Plans/Contracts_V0.md:336-338; Plans/Commands_System.md:4378), but names no result field for it; receipt_ref names it, required when receipt_state is committed."}
         command_id: {type: const, value: cmd.runtime.abandon_recovery, required: true, default: none, provenance: gap, gap_note: "Both results require command identity (Plans/Commands_System.md:4378); canon names no result field."}
         idempotency_key: {type: string, required: true, default: none, constraints: {max_length: 256}, provenance: gap, gap_note: "Both results require idempotency identity (Plans/Commands_System.md:4378); canon names no result field; the request field name and its UCC-230 bound are reused."}
         run_id: {type: id, required: true, default: none, provenance: gap, gap_note: "Episode identity is required in the result (Plans/Commands_System.md:4378); canon names no result fields; the request's episode field names are reused."}

@@ -27,6 +27,7 @@ FAMILIES = (SRU,)
 REGISTRY = {f['family_id']: f for f in w.read_json('Plans/storage_value_registry.json')['families']}
 # The registry's inline value schemas carry no $id; a base URI naming their exact
 # registry pointer is added for the validator registry only (no keyword changes).
+FIRST_BLOCKED_SEQUENCE = 1
 ANCHOR_SCHEMA = dict(REGISTRY['recovery_anchor_record']['value_schema'],
                      **{'$id': 'https://puppetmaster.local/Plans/storage_value_registry.json/families/recovery_anchor_record/value_schema'})
 RECEIPT_SCHEMA = dict(REGISTRY['recovery_unavailable_resolution_receipt']['value_schema'],
@@ -384,9 +385,9 @@ def operands(case, put, common):
     receipts = [r['receipt'] for r in runs if isinstance(r.get('receipt'), dict)]
     numbers = []
     for receipt in receipts:
-        numbers += s.integer_errors(receipt, [('blocked_sequence', RECEIPT_SCHEMA['properties']['blocked_sequence']['minimum'], None)])
+        numbers += s.integer_errors(receipt, [('blocked_sequence', FIRST_BLOCKED_SEQUENCE, None)])
     for _name, value in anchors(sr):
-        numbers += s.integer_errors(value, [('blocked_sequence', ANCHOR_SCHEMA['properties']['blocked_sequence']['minimum'], None)])
+        numbers += s.integer_errors(value, [('blocked_sequence', FIRST_BLOCKED_SEQUENCE, None)])
     put('sr_sru_numbers', numbers)
     # An unadmitted integer is refused by the shared number row first.
     put('sr_sru_receipt_join', left if not numbers else [], right if not numbers else [], applies=not numbers)

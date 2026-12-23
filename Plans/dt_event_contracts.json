@@ -21,19 +21,19 @@
       "cv": "CV-600",
       "sp": "SP-580",
       "ats": "ATS-290",
-      "family_revision": "1.0.0",
+      "family_revision": "2.0.0",
       "definition_status": "newly_authored_owner_contract",
       "append_admission": "storage.dt.approval_requested.append.v1@1.0.0",
       "consumer_id": "storage.dt.approval_requested.reader.v1",
       "consumer_version": "1.0.0",
       "checkpoint_key": "projector.checkpoint.dt.approval_requested:{storage_instance_id}:{scope_partition}",
       "checkpoint_family_id": "dt_approval_requested_checkpoint",
-      "payload_schema_id": "pm.event_payload.approval_requested.v1",
+      "payload_schema_id": "pm.event_payload.approval_requested.v2",
       "checkpoint_schema_id": "pm.storage_value.dt_approval_requested_checkpoint.v1",
-      "payload_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_requested",
+      "payload_schema_ref": "Plans/permission_audit_payloads.schema.json#/$defs/approval_requested",
       "checkpoint_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_requested_checkpoint",
       "source_family_id": "dt_approval_requested_source",
-      "source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_requested_source",
+      "source_schema_ref": "Plans/permission_audit_payloads.schema.json#/$defs/approval_requested_source",
       "source_key": "storage/event-sources/dt/approval_requested/{event_id}/{stage}.json",
       "source_encoding": "pm.dt.source.json.v1",
       "source_max_bytes": 1048576,
@@ -42,7 +42,9 @@
         "episode_state",
         "request_kind",
         "allowed_action_ids",
-        "tool_use_id"
+        "tool_use_id",
+        "tool_pattern",
+        "requesting_context"
       ],
       "semantic_case_names": [
         "resolved_episode",
@@ -57,6 +59,20 @@
           "publication_barrier": "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication",
           "duplicate": "original full value/receipt; no transition or repeated external effect",
           "invalid": "refuse with no append/dependent publication"
+        }
+      ],
+      "kept_readers": [
+        {
+          "family_revision": "1.0.0",
+          "payload_schema_id": "pm.event_payload.approval_requested.v1",
+          "payload_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_requested",
+          "source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_requested_source",
+          "source_context_fields": [
+            "episode_state",
+            "request_kind",
+            "allowed_action_ids",
+            "tool_use_id"
+          ]
         }
       ]
     },
@@ -78,19 +94,19 @@
       "cv": "CV-601",
       "sp": "SP-581",
       "ats": "ATS-290",
-      "family_revision": "1.0.0",
+      "family_revision": "2.0.0",
       "definition_status": "newly_authored_owner_contract",
       "append_admission": "storage.dt.approval_granted.append.v1@1.0.0",
       "consumer_id": "storage.dt.approval_granted.reader.v1",
       "consumer_version": "1.0.0",
       "checkpoint_key": "projector.checkpoint.dt.approval_granted:{storage_instance_id}:{scope_partition}",
       "checkpoint_family_id": "dt_approval_granted_checkpoint",
-      "payload_schema_id": "pm.event_payload.approval_granted.v1",
+      "payload_schema_id": "pm.event_payload.approval_granted.v2",
       "checkpoint_schema_id": "pm.storage_value.dt_approval_granted_checkpoint.v1",
-      "payload_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_granted",
+      "payload_schema_ref": "Plans/permission_audit_payloads.schema.json#/$defs/approval_granted",
       "checkpoint_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_granted_checkpoint",
       "source_family_id": "dt_approval_granted_source",
-      "source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_granted_source",
+      "source_schema_ref": "Plans/permission_audit_payloads.schema.json#/$defs/approval_granted_source",
       "source_key": "storage/event-sources/dt/approval_granted/{event_id}/{stage}.json",
       "source_encoding": "pm.dt.source.json.v1",
       "source_max_bytes": 1048576,
@@ -103,7 +119,9 @@
         "tool_use_id",
         "human_authenticated",
         "paused",
-        "revoked"
+        "revoked",
+        "tool_pattern",
+        "requesting_context"
       ],
       "semantic_case_names": [
         "no_request",
@@ -121,6 +139,24 @@
           "publication_barrier": "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication",
           "duplicate": "original full value/receipt; no transition or repeated external effect",
           "invalid": "refuse with no append/dependent publication"
+        }
+      ],
+      "kept_readers": [
+        {
+          "family_revision": "1.0.0",
+          "payload_schema_id": "pm.event_payload.approval_granted.v1",
+          "payload_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_granted",
+          "source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_granted_source",
+          "source_context_fields": [
+            "episode_state",
+            "request_event_id",
+            "request_kind",
+            "allowed_action_ids",
+            "tool_use_id",
+            "human_authenticated",
+            "paused",
+            "revoked"
+          ]
         }
       ]
     },
@@ -142,19 +178,19 @@
       "cv": "CV-602",
       "sp": "SP-582",
       "ats": "ATS-291",
-      "family_revision": "1.0.0",
+      "family_revision": "2.0.0",
       "definition_status": "newly_authored_owner_contract",
       "append_admission": "storage.dt.approval_denied.append.v1@1.0.0",
       "consumer_id": "storage.dt.approval_denied.reader.v1",
       "consumer_version": "1.0.0",
       "checkpoint_key": "projector.checkpoint.dt.approval_denied:{storage_instance_id}:{scope_partition}",
       "checkpoint_family_id": "dt_approval_denied_checkpoint",
-      "payload_schema_id": "pm.event_payload.approval_denied.v1",
+      "payload_schema_id": "pm.event_payload.approval_denied.v2",
       "checkpoint_schema_id": "pm.storage_value.dt_approval_denied_checkpoint.v1",
-      "payload_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_denied",
+      "payload_schema_ref": "Plans/permission_audit_payloads.schema.json#/$defs/approval_denied",
       "checkpoint_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_denied_checkpoint",
       "source_family_id": "dt_approval_denied_source",
-      "source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_denied_source",
+      "source_schema_ref": "Plans/permission_audit_payloads.schema.json#/$defs/approval_denied_source",
       "source_key": "storage/event-sources/dt/approval_denied/{event_id}/{stage}.json",
       "source_encoding": "pm.dt.source.json.v1",
       "source_max_bytes": 1048576,
@@ -163,7 +199,9 @@
         "episode_state",
         "request_event_id",
         "request_kind",
-        "tool_use_id"
+        "tool_use_id",
+        "tool_pattern",
+        "requesting_context"
       ],
       "semantic_case_names": [
         "already_resolved"
@@ -177,6 +215,20 @@
           "publication_barrier": "original owner outcome -> completed source durable -> exact append -> SP-286/CV-339 barrier receipt -> dependent publication",
           "duplicate": "original full value/receipt; no transition or repeated external effect",
           "invalid": "refuse with no append/dependent publication"
+        }
+      ],
+      "kept_readers": [
+        {
+          "family_revision": "1.0.0",
+          "payload_schema_id": "pm.event_payload.approval_denied.v1",
+          "payload_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_denied",
+          "source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/approval_denied_source",
+          "source_context_fields": [
+            "episode_state",
+            "request_event_id",
+            "request_kind",
+            "tool_use_id"
+          ]
         }
       ]
     },
@@ -633,19 +685,19 @@
       "cv": "CV-610",
       "sp": "SP-590",
       "ats": "ATS-295",
-      "family_revision": "1.0.0",
+      "family_revision": "3.0.0",
       "definition_status": "newly_authored_owner_contract",
       "append_admission": "storage.dt.tool_denied.append.v1@1.0.0",
       "consumer_id": "storage.dt.tool_denied.reader.v1",
       "consumer_version": "1.0.0",
       "checkpoint_key": "projector.checkpoint.dt.tool_denied:{storage_instance_id}:{scope_partition}",
       "checkpoint_family_id": "dt_tool_denied_checkpoint",
-      "payload_schema_id": "pm.event_payload.tool_denied.v1",
+      "payload_schema_id": "pm.event_payload.tool_denied.v3",
       "checkpoint_schema_id": "pm.storage_value.dt_tool_denied_checkpoint.v1",
-      "payload_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_denied",
+      "payload_schema_ref": "Plans/permission_audit_payloads.schema.json#/$defs/tool_denied",
       "checkpoint_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_denied_checkpoint",
       "source_family_id": "dt_tool_denied_source",
-      "source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_denied_source",
+      "source_schema_ref": "Plans/permission_audit_payloads.schema.json#/$defs/tool_denied_source",
       "source_key": "storage/event-sources/dt/tool_denied/{event_id}/{stage}.json",
       "source_encoding": "pm.dt.source.json.v1",
       "source_max_bytes": 1048576,
@@ -662,14 +714,16 @@
         "executed_at_all",
         "blocked_sequence",
         "approval_scope_key",
-        "denial_origin"
+        "denial_origin",
+        "tool_pattern",
+        "requesting_context"
       ],
       "semantic_case_names": [
         "already_dispatched",
         "not_denied"
       ],
       "identity_integer_encoding": "unsigned_decimal_string",
-      "application_source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_denied_application_source",
+      "application_source_schema_ref": "Plans/permission_audit_payloads.schema.json#/$defs/tool_denied_application_source",
       "application_source_family_id": "dt_tool_denied_application_source",
       "application_source_key": "storage/event-sources/dt/tool_denied/application/{event_id}/{stage}.msgpack",
       "application_source_encoding": "pm.application.physical_messagepack.v1",
@@ -699,6 +753,29 @@
       },
       "decision_refs": [
         "Plans/Decision_Log.md#DL-430"
+      ],
+      "kept_readers": [
+        {
+          "family_revision": "1.0.0",
+          "payload_schema_id": "pm.event_payload.tool_denied.v1",
+          "payload_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_denied",
+          "source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_denied_source",
+          "application_source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_denied_application_source",
+          "source_context_fields": [
+            "policy_decision",
+            "dispatch_state",
+            "denial_reason_code",
+            "blocked_reason_code",
+            "failure_class",
+            "allowed_action_ids",
+            "headless_denied",
+            "permission_snapshot_id",
+            "executed_at_all",
+            "blocked_sequence",
+            "approval_scope_key",
+            "denial_origin"
+          ]
+        }
       ]
     },
     {
@@ -840,19 +917,19 @@
       "cv": "CV-613",
       "sp": "SP-593",
       "ats": "ATS-296",
-      "family_revision": "1.0.0",
+      "family_revision": "2.0.0",
       "definition_status": "newly_authored_owner_contract",
       "append_admission": "storage.dt.tool_invoked.append.v1@1.0.0",
       "consumer_id": "storage.dt.tool_invoked.reader.v1",
       "consumer_version": "1.0.0",
       "checkpoint_key": "projector.checkpoint.dt.tool_invoked:{storage_instance_id}:{scope_partition}",
       "checkpoint_family_id": "dt_tool_invoked_checkpoint",
-      "payload_schema_id": "pm.event_payload.tool_invoked.v1",
+      "payload_schema_id": "pm.event_payload.tool_invoked.v2",
       "checkpoint_schema_id": "pm.storage_value.dt_tool_invoked_checkpoint.v1",
-      "payload_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_invoked",
+      "payload_schema_ref": "Plans/tool_invoked.v2.schema.json#/$defs/tool_invoked",
       "checkpoint_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_invoked_checkpoint",
       "source_family_id": "dt_tool_invoked_source",
-      "source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_invoked_source",
+      "source_schema_ref": "Plans/tool_invoked.v2.schema.json#/$defs/tool_invoked_source",
       "source_key": "storage/event-sources/dt/tool_invoked/{event_id}/{stage}.json",
       "source_encoding": "pm.dt.source.json.v1",
       "source_max_bytes": 1048576,
@@ -870,7 +947,7 @@
         "wrong_latency"
       ],
       "identity_integer_encoding": "unsigned_decimal_string",
-      "application_source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_invoked_application_source",
+      "application_source_schema_ref": "Plans/tool_invoked.v2.schema.json#/$defs/tool_invoked_application_source",
       "application_source_family_id": "dt_tool_invoked_application_source",
       "application_source_key": "storage/event-sources/dt/tool_invoked/application/{event_id}/{stage}.msgpack",
       "application_source_encoding": "pm.application.physical_messagepack.v1",
@@ -897,7 +974,16 @@
         "anchor": "actual run completion",
         "ttl_seconds": 31536000,
         "holds": "all existing legal/recovery/recent-run/live-ref/backup/rollback/maintenance holds"
-      }
+      },
+      "kept_readers": [
+        {
+          "family_revision": "1.0.0",
+          "payload_schema_id": "pm.event_payload.tool_invoked.v1",
+          "payload_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_invoked",
+          "source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_invoked_source",
+          "application_source_schema_ref": "Plans/dt_event_contracts.schema.json#/$defs/tool_invoked_application_source"
+        }
+      ]
     },
     {
       "event_type": "usage.event",

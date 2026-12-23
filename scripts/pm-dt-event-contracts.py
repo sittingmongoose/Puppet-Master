@@ -26,6 +26,7 @@ from pm_event_numbers import (
     APP_PHYSICAL, EVENT_VALUE, UINT64_MAX, FrozenRecipe, JsonNumber, OriginalBinding, OriginalCustody, RecipeTuple,
     Refusal, RetainedDispatcher, current_integer, decode_storage_value, storage_uint64, storage_value_bytes)
 import pm_event_numbers
+from pm_event_index import first_editions
 from pm_event_datetime import EVENT_RECORD, STORAGE_UTC_Z, date_time, format_checker
 from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
@@ -2697,7 +2698,7 @@ def checker_inputs():
                     copy_drift.append('Inexact or duplicate DT compatibility reader: ' + ref)
                 storage_schemas[old_ref] = dict(row, value_schema=reader)
     event_schema = load('Plans/event_record.schema.json')
-    contracts = load('Plans/dt_event_contracts.json')['families']
+    contracts = first_editions(ROOT / 'Plans/dt_event_contracts.json', 'families')
     fixtures = {f['event_type']: f for f in load('Plans/dt_event_contract_fixtures.json')['families']}
     # SP-1101 composition happens here, before any read and outside request data.
     install_original_custody(contracts, fixtures, schema_document, event_schema)

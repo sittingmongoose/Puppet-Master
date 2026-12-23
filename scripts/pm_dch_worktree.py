@@ -8,6 +8,7 @@ redb transactions, receipt authentication and process execution remain NOT_RUN.
 import copy
 import json
 from pathlib import Path
+from pm_event_index import first_editions
 
 from pm_dch_formats import validator
 from pm_event_numbers import Refusal, full_value_commitment, storage_uint64
@@ -199,7 +200,7 @@ def fixtures():
 def checks(m):
     """Original controls are authored fixture inputs; never inferred from acceptance."""
     data = fixtures()
-    rows = {r['event_type']: r for r in json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']}
+    rows = {r['event_type']: r for r in first_editions(ROOT/'Plans/dch_event_contracts.json')}
     selected = getattr(m, 'SELECTED_FAMILY', None)
     for original_ref, values in data.items():
         o = values[0]
@@ -244,7 +245,7 @@ def cleanup_checks(m, original_ref, original, row):
 
 def publication_checks(m):
     data=fixtures()
-    rows={r['event_type']:r for r in json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']}
+    rows={r['event_type']:r for r in first_editions(ROOT/'Plans/dch_event_contracts.json')}
     selected=getattr(m,'SELECTED_FAMILY',None)
     for cp in json.loads((ROOT/'Plans/dch_checkpoint_fixtures.json').read_text()):
         family=cp['event_type']

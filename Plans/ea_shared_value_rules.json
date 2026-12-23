@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "stored_compositions": [
+    "boot_recovery_history_anchor",
+    "boot_recovery_history_floor",
+    "collaboration_prepared_source",
+    "coordination_event_records",
+    "coordination_read_model_projections",
+    "onboarding_state"
+  ],
+  "rules": [
+    {
+      "rule_id": "expired-cache-entry-label",
+      "field": "cache_state",
+      "value": "expired_used_for_diff",
+      "verdict": "accepted",
+      "owner": "Plans/Decision_Log.md#DL-2628",
+      "files": [
+        "Plans/evidence.schema.json",
+        "Plans/runtime_artifact_api_web_call.schema.json",
+        "Plans/tool_invoked.v2.schema.json",
+        "Plans/web_operation_contracts.schema.json"
+      ],
+      "stored_forms": [],
+      "open": [
+        {
+          "form": "Plans/evidence.schema.json#/$defs/CacheRecord",
+          "step": "the next Goal resource renewal"
+        }
+      ]
+    },
+    {
+      "rule_id": "first-blocked-episode-is-one",
+      "field": "blocked_sequence",
+      "value": 0,
+      "verdict": "refused",
+      "owner": "Plans/Decision_Log.md#DL-2625",
+      "files": [
+        "Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json",
+        "Plans/permission_audit_payloads.schema.json"
+      ],
+      "stored_forms": [
+        "recovery_anchor_record",
+        "recovery_unavailable_resolution_receipt"
+      ],
+      "open": [
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/approval_denied",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/approval_denied_source",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/approval_granted",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/approval_granted_source",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/approval_requested",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/approval_requested_source",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/tool_denied",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/tool_denied_application_source",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/tool_denied_source",
+          "step": "the next change of the stored approval and denial records"
+        }
+      ]
+    }
+  ]
+}

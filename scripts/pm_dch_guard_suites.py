@@ -19,6 +19,7 @@ import io
 import json
 import pickle
 from pathlib import Path
+from pm_event_index import first_editions
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -170,7 +171,7 @@ def collect(families=None):
     collector = Collector()
     collector.install()
     findings = []
-    contracts = json.loads((ROOT / 'Plans/dch_event_contracts.json').read_text())['rows']
+    contracts = first_editions(ROOT/'Plans/dch_event_contracts.json')
     names = [r['event_type'] for r in contracts]
     try:
         for name in names:
