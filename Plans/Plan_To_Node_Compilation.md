@@ -2671,10 +2671,12 @@ canonical_text: >-
   1. The text at every place that the pack or the request names still has its SHA-256.
   2. Every PlanUnit the request draws on stands in it whole: title, reasons and every paragraph. It draws on each unit
      it builds, each unit it quotes from, and the unit that an "Amendment to" title names. From the user's words it is
-     the whole paragraph, list or table around a sentence the plan ties to one of the request's requirements
-     (PWIZ-113), and no other paragraph. An answer comes with its question wherever it is quoted, because "No." alone
-     tells a builder nothing, and every text comes with its later amendments and with what replaced it, also where only
-     a part of it stands in the packet to explain a term, or where it is listed as not built here.
+     the whole paragraph, list or table around a sentence the plan ties to one of the request's requirements (PWIZ-113),
+     and no other paragraph. An answer comes with its question wherever it is quoted, because "No." alone tells a
+     builder nothing, and every text comes with its later amendments and with what replaced it, also where only a part
+     of it stands in the packet to explain a term, or where it is listed as not built here. What the request neither
+     builds nor needs for one of its own texts stands in no packet, be it a PlanUnit, an amendment, a question or a
+     paragraph beside one that it needs.
      Each sentence of the user and of a PlanUnit that stands in the packet has one account, and no other sentence has
      one here. A sentence the plan never listed goes back to planning. A sentence of the user has the account the plan
      gives it: built here, with the acceptance item it ended in; built by another request, with that request's id; the
@@ -2692,7 +2694,7 @@ canonical_text: >-
      paragraphs that stand in no packet.
   4. Every defined term that stands anywhere in the packet comes with its full definition: the whole paragraph, list
      entry or table row that defines it, from every place where the plan defines it. A term is explained by nothing
-     else.
+     else, and only where a text of the packet uses it.
   5. What two requests share stands in both with the same value and one owner, and an input both of them read has the
      same meaning in both. When the later one changes a file of the earlier one, what they share also names the
      acceptance item of the earlier one that has to keep holding. A PlanUnit in two requests stands in both with one
@@ -2748,6 +2750,7 @@ acceptance_criteria:
   - "A plan section says in one sentence what a save does and in the next that the form sends the field \"phone_number\". A request that carries only the first sentence is refused and the lost name is listed; with the whole section it passes. An obligation that no request holds is listed by its id."
   - "A PlanUnit says that a household that owes more than 60 pounds orders nothing more, and in its next paragraph that the refusal is friendly and says that a coordinator can help. A request that quotes only the rule is refused, and the paragraph is named. With the whole unit it is refused until the second paragraph has a check or a reason why it is only context."
   - "The plan's list of words says under Value that a tool for which nobody has entered a value has none, which is not the same as a value of nothing. A request that carries a text with the word value is refused without this entry of the list, and also with its first sentence alone. A word the plan defines in two places needs both, and a text the plan does not mark as its definition is refused."
+  - "A packet with a PlanUnit another request builds is refused by that passage, also when it stands in one passage with a unit of its own, has its later amendment beside it, or defines a word nothing else in the packet uses. Without it the packet passes. Where a text of the packet uses a word that unit defines and the unit was amended later, the whole unit and its amendment stand in the packet, and it passes."
   - "A PlanUnit in two requests is refused until both give the same reason, carry it whole and name the acceptance items the other one builds."
   - "A card nobody was asked about stands as context in every request that builds a unit it cites, and in no other. A request that carries it as a decision is refused. So is one with a name marked as the plan's that stands only in such a card or in words that were taken back; it passes when a text that still holds has the name."
   - "A check that looks for a label only such a card has is refused, also when a must-call entry, a done condition or an agreement of the writer has the label too. So is a done condition whose expected result has the label in quotation or code marks. Both pass when the user's words, the plan or an acceptance item has it."

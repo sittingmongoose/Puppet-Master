@@ -54,6 +54,9 @@ NEW_VALUE = "- Value: what the same tool costs new today."
 VALUE_CHANGED = f"Amendment to the words of this plan\n\n{NEW_VALUE}"
 VALUE_CHANGED_AGAIN = "Second amendment to the words of this plan\n\n- Value: what the tool cost when it was bought."
 VOLUNTEER = "- Volunteer: somebody who stands at the counter."
+VOLUNTEER_ON_THE_PAGE = "Card 5, not asked. Should the page name the volunteer of the day? One: no. Two: yes. Suggested: one."
+NEXT_YEAR_MEANS = "- Next year: from January on."
+JANUARY_MEANS = "- January: the month in which the desk opens again."
 PLUS_NUMBER = "A plus number starts with a plus."
 NO_PLUS_NUMBER_AT_THE_DESK = "The desk never types one."
 QUESTION = "Must a member have a phone number to save the page?"
@@ -85,7 +88,9 @@ SOURCES = {
     "PLAN-last-words": VALUE_CHANGED_AGAIN,
     "PLAN-setup": "PU-0 - The basic checks\n\nThe full run passes in a fresh copy, and each planted fault is refused.",
     "PLAN-refusal": f"Amendment to PU-2, made on the third day\n\n{REFUSAL_CHANGED}",
+    "PLAN-dates": f"{NEXT_YEAR_MEANS}\n{JANUARY_MEANS}",
     "CARDS": CARD,
+    "MORE-CARDS": VOLUNTEER_ON_THE_PAGE,
 }
 
 
@@ -148,7 +153,7 @@ def build_rules(*paths: str) -> Record:
 
 
 EXAMPLE_PACK: Record = {
-    "sources": {name: text for name, text in SOURCES.items() if name != "PLAN-refusal"},
+    "sources": {name: text for name, text in SOURCES.items() if name not in ("PLAN-refusal", "PLAN-dates", "MORE-CARDS")},
     "user_sources": ["MSG-1", "ANSWER-1", "MSG-2", "MSG-3", "MSG-4", "ANSWER-2", "MSG-5", "MSG-6", "MSG-7"],
     "sentences": [
         sentence("S1", "Members can change their phone number on their page.", requirement_refs=["REQ-1"]),
@@ -493,6 +498,17 @@ CHANGE_SEEN_FROM_THE_DESK: Record = {
     "place": place_of("PLAN-members", PAGE_CHANGE),
     "sentences": [{"sentence_id": "PU-1-change.1", "binds_nothing_because": TITLE}, {"sentence_id": "PU-1-change.2", "built_by_request_ids": ["WR-1"]}],
 }
+UNIT_SEEN_FROM_THE_DESK: Record = {
+    "passage_id": "P4",
+    "kind": "plan_unit_section",
+    "place": place_of("PLAN-members", PAGE_SECTION),
+    "sentences": [
+        {"sentence_id": "PU-1.1", "binds_nothing_because": TITLE},
+        *({"sentence_id": f"PU-1.{number}", "built_by_request_ids": ["WR-1"]} for number in (2, 3, 4, 5)),
+    ],
+}
+
+ANSWER_BUILT_BY_THE_PAGE: Record = {"sentence_id": "S6", "built_by_request_ids": ["WR-1"]}
 
 NOT_TOLD = "function_to_make_not_named: saveMember in src/member-store.ts for WR-2"
 ANSWER_FIRST = "The page says Saved only after the store has answered."
@@ -901,7 +917,53 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         [(0, ("terms", 0, "place"), place_of("MSG-1", "We call a member without a phone a quiet member."))],
         {"WR-1": ["term_cut_short: quiet member"]},
     ),
-    ("amendment_without_the_unit_it_changes", [(1, ("passages", 2), CHANGE_SEEN_FROM_THE_DESK)], {"WR-2": ["text_not_carried: PU-1"]}),
+    ("amendment_of_a_unit_another_request_builds", [(1, ("passages", 2), CHANGE_SEEN_FROM_THE_DESK)], {"WR-2": ["passage_of_another_request: P3"]}),
+    ("unit_another_request_builds", [(1, ("passages", 2), UNIT_SEEN_FROM_THE_DESK)], {"WR-2": ["passage_of_another_request: P4"]}),
+    (
+        "unit_another_request_builds_with_its_later_amendment",
+        [(1, ("passages", 2), CHANGE_SEEN_FROM_THE_DESK), (1, ("passages", 3), UNIT_SEEN_FROM_THE_DESK)],
+        {"WR-2": ["passage_of_another_request: P3", "passage_of_another_request: P4"]},
+    ),
+    (
+        "unit_another_request_builds_in_one_passage_with_its_own",
+        [
+            (1, ("passages", 1, "place"), place_of("PLAN-members", f"{PAGE_SECTION}\n\n{IMPORT_SECTION}")),
+            (1, ("passages", 1, "sentences"), [*UNIT_SEEN_FROM_THE_DESK["sentences"], *accounts_of(IMPORT_SENTENCES)]),
+        ],
+        {"WR-2": [f"paragraph_of_another_request: P2: {part[:60]}" for part in PAGE_SECTION.split("\n\n")]},
+    ),
+    (
+        "paragraph_of_another_part_in_one_passage_with_its_own",
+        [
+            (0, ("passages", 0, "place"), place_of("MSG-1", f"{FIRST_PARAGRAPH}\n\n{SECOND_PARAGRAPH}")),
+            (0, ("passages", 0, "sentences", 2), {"sentence_id": "S3", "defines": "quiet member"}),
+            (0, ("passages", 0, "sentences", 3), {"sentence_id": "S4", "built_by_request_ids": ["WR-2"]}),
+        ],
+        {"WR-1": [f"paragraph_of_another_request: P1: {SECOND_PARAGRAPH[:60]}"]},
+    ),
+    (
+        "question_without_any_answer",
+        [(1, ("passages", 2), {"passage_id": "P3", "kind": "question", "place": place_of("ASKED-1", QUESTION)})],
+        {"WR-2": ["passage_of_another_request: P3"]},
+    ),
+    (
+        "answer_of_another_part_without_its_question",
+        [(1, ("passages", 2), {"passage_id": "P3", "kind": "user_words", "place": place_of("ANSWER-1", ANSWER), "sentences": [ANSWER_BUILT_BY_THE_PAGE]})],
+        {"WR-2": ["passage_of_another_request: P3"]},
+    ),
+    (
+        "decision_with_a_paragraph_of_another_part",
+        [
+            (0, ("decisions", 0, "place"), place_of("PLAN-members", f"{DESK_ONLY}\n\n{PHONE_DECISION}")),
+            (0, ("decisions", 0, "sentences"), [{"sentence_id": name, "built_by_request_ids": ["WR-2"]} for name in ("PU-2.4", "PU-2.5")]),
+        ],
+        {"WR-1": [f"paragraph_of_another_request: DEC-1: {DESK_ONLY[:60]}"]},
+    ),
+    (
+        "definition_with_a_paragraph_that_defines_nothing",
+        [(1, ("terms", 0, "place"), place_of("MSG-1", f"{SECOND_PARAGRAPH}\n\n{THIRD_PARAGRAPH}"))],
+        {"WR-2": [f"term_defined_by_another_text: quiet member: {THIRD_PARAGRAPH}"]},
+    ),
     ("card_nobody_was_asked_left_out", [(0, ("context_records", 0), None)], {"WR-1": ["context_record_left_out: CARD-4"]}),
     ("card_of_another_part", [(1, ("context_records", 0), NOT_ASKED)], {"WR-2": ["context_record_of_another_request: CARD-4"]}),
     (
@@ -1157,7 +1219,7 @@ ANSWER_AS_A_DECISION: list[Change] = [
     (
         1,
         ("decisions", 2),
-        {"decision_ref": "DEC-5", "place": place_of("ANSWER-1", ANSWER), "sentences": [{"sentence_id": "S6", "built_by_request_ids": ["WR-1"]}]},
+        {"decision_ref": "DEC-5", "place": place_of("ANSWER-1", ANSWER), "sentences": [ANSWER_BUILT_BY_THE_PAGE]},
     ),
 ]
 QUESTION_BESIDE_IT: Change = (1, ("passages", 2), {"passage_id": "P3", "kind": "question", "place": place_of("ASKED-1", QUESTION)})
@@ -1280,19 +1342,11 @@ PAGE_NEVER_CHANGED: list[PlanChange] = [
     *((("sentences", -1), None) for _ in CHANGE_SENTENCES),
 ]
 WITHOUT_THE_CHANGE_OF_THE_PAGE: list[Change] = [(0, ("passages", 4), None), (0, ("done_when", 1), None)]
-PAGE_SEEN_FROM_THE_DESK: Change = (
-    1,
-    ("passages", 3),
-    {
-        "passage_id": "P4",
-        "kind": "plan_unit_section",
-        "place": place_of("PLAN-members", PAGE_SECTION),
-        "sentences": [
-            {"sentence_id": "PU-1.1", "binds_nothing_because": TITLE},
-            *({"sentence_id": f"PU-1.{number}", "built_by_request_ids": ["WR-1"]} for number in (2, 3, 4, 5)),
-        ],
-    },
-)
+BOTH_SEEN_FROM_THE_DESK: list[Change] = [(1, ("passages", 2), CHANGE_SEEN_FROM_THE_DESK), (1, ("passages", 3), UNIT_SEEN_FROM_THE_DESK)]
+FIELD_DEFINED_BY_THE_UNIT: list[PlanChange] = [(of_sentence("PU-1.4", "defines"), "phone_number")]
+FIELD_EXPLAINED_IN_BOTH: list[Change] = [
+    (index, ("terms", 1), {"term": "phone_number", "place": place_of("PLAN-members", LINE_ABOUT_THE_SEARCH)}) for index in (0, 1)
+]
 
 VALUE_IN_A_DECISION: list[PlanChange] = [
     *VALUE_SHOWN,
@@ -1347,14 +1401,21 @@ PLUS_NUMBER_DEFINED: list[PlanChange] = [
     user_source("MSG-8"),
     (("sentences", len(EXAMPLE_PACK["sentences"])), {**PLUS_NUMBER_PLACES[0], "defines": "plus number"}),
 ]
-PLUS_NUMBER_PRINTED: Change = (
-    0,
-    ("terms", 1),
-    {
-        "term": "plus number",
-        "place": {**PLUS_NUMBER_PLACES[0]["place"], "end_offset": len(PLUS_NUMBER_EXPLAINED), "text_sha256": sha256_text(PLUS_NUMBER_EXPLAINED)},
-    },
+SECOND_SENTENCE_NUMBERED: PlanChange = (
+    ("sentences", len(EXAMPLE_PACK["sentences"]) + 1),
+    {**PLUS_NUMBER_PLACES[1], "binds_nothing_because": "so it is today"},
 )
+PLUS_NUMBER_PRINTED: list[Change] = [
+    (
+        0,
+        ("terms", 1),
+        {
+            "term": "plus number",
+            "place": {**PLUS_NUMBER_PLACES[0]["place"], "end_offset": len(PLUS_NUMBER_EXPLAINED), "text_sha256": sha256_text(PLUS_NUMBER_EXPLAINED)},
+        },
+    ),
+    (0, ("input_meanings", 0, "repeated"), "the last plus number counts"),
+]
 
 VOLUNTEER_DEFINED: list[PlanChange] = listed([sentence("W-4", VOLUNTEER, "PLAN-words", defines="Volunteer")])
 VOLUNTEER_IN_A_REASON: Change = (
@@ -1363,6 +1424,19 @@ VOLUNTEER_IN_A_REASON: Change = (
     {"sentence_id": "PU-2.4", "context_because": "The volunteer at the desk is signed in before the page opens."},
 )
 VOLUNTEER_EXPLAINED: Change = (1, ("terms", 1), {"term": "Volunteer", "place": place_of("PLAN-words", VOLUNTEER)})
+CARD_FIVE: Record = {"decision_id": "CARD-5", "card_version": 1, "cited_plan_unit_ids": ["PU-1"], "place": place_of("MORE-CARDS", VOLUNTEER_ON_THE_PAGE)}
+CARD_NAMES_A_VOLUNTEER: list[PlanChange] = [(("sources", "MORE-CARDS"), VOLUNTEER_ON_THE_PAGE), (("context_records", 1), CARD_FIVE)]
+
+DATES_DEFINED = {"next year": NEXT_YEAR_MEANS, "January": JANUARY_MEANS}
+NEXT_YEAR_DEFINED: list[PlanChange] = [
+    (("sources", "PLAN-dates"), SOURCES["PLAN-dates"]),
+    *listed([sentence(f"W-{term}", text, "PLAN-dates", defines=term) for term, text in DATES_DEFINED.items()]),
+]
+NEXT_YEAR_EXPLAINED: list[Change] = [
+    (index, ("terms", number), {"term": term, "place": place_of("PLAN-dates", text)})
+    for index in (0, 1)
+    for number, (term, text) in enumerate(DATES_DEFINED.items(), start=1)
+]
 
 
 SAID_ON_THE_THIRD_DAY = place_of("MSG-6", NO_TEXT_MESSAGES)
@@ -1970,8 +2044,26 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     (
         "term_from_a_unit_with_the_later_amendment_of_the_unit",
         [SEARCH_DEFINED_BY_THE_UNIT],
-        [*BOTH_EXPLAIN_THE_SEARCH, (1, ("passages", 2), CHANGE_SEEN_FROM_THE_DESK), PAGE_SEEN_FROM_THE_DESK],
+        [*BOTH_EXPLAIN_THE_SEARCH, *BOTH_SEEN_FROM_THE_DESK],
         {},
+    ),
+    (
+        "unit_another_request_builds_beside_a_term_it_explains",
+        [SEARCH_DEFINED_BY_THE_UNIT, *PAGE_NEVER_CHANGED],
+        [*BOTH_EXPLAIN_THE_SEARCH, *WITHOUT_THE_CHANGE_OF_THE_PAGE, (1, ("passages", 2), UNIT_SEEN_FROM_THE_DESK)],
+        {"WR-2": ["passage_of_another_request: P4"]},
+    ),
+    (
+        "term_from_a_unit_with_its_later_amendment_and_without_the_unit",
+        [SEARCH_DEFINED_BY_THE_UNIT],
+        [*BOTH_EXPLAIN_THE_SEARCH, BOTH_SEEN_FROM_THE_DESK[0]],
+        {"WR-2": ["text_not_carried: PU-1"]},
+    ),
+    (
+        "unit_another_request_builds_that_explains_only_itself",
+        FIELD_DEFINED_BY_THE_UNIT,
+        [*FIELD_EXPLAINED_IN_BOTH, *BOTH_SEEN_FROM_THE_DESK],
+        {"WR-2": ["passage_of_another_request: P3", "passage_of_another_request: P4", "term_of_another_request: phone_number"]},
     ),
     ("term_from_a_unit_nobody_amended", [SEARCH_DEFINED_BY_THE_UNIT, *PAGE_NEVER_CHANGED], [*BOTH_EXPLAIN_THE_SEARCH, *WITHOUT_THE_CHANGE_OF_THE_PAGE], {}),
     (
@@ -1982,6 +2074,12 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ),
     ("term_from_a_decision_with_its_later_amendment", [*VALUE_IN_A_DECISION, VALUE_AMENDED], [*VALUE_EXPLAINED, printed_change(0, 5, "PLAN-later-words"), printed_change(1, 2, "PLAN-later-words")], {}),
     ("term_from_a_decision_nobody_amended", VALUE_IN_A_DECISION, VALUE_EXPLAINED, {}),
+    (
+        "amendment_of_a_decision_under_the_name_of_a_decision_nobody_made",
+        [*VALUE_IN_A_DECISION, VALUE_AMENDED],
+        [*VALUE_EXPLAINED, printed_change(0, 5, "PLAN-later-words"), (1, ("decisions", 4), {"decision_ref": "DEC-9", "place": place_of("PLAN-later-words", VALUE_CHANGED)})],
+        {"WR-2": ["decision_of_another_request: DEC-9"]},
+    ),
     (
         "term_from_a_first_amendment_without_the_second",
         FIRST_CHANGE_DEFINES_THE_VALUE,
@@ -1994,11 +2092,24 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         [*FIRST_CHANGE_PRINTED, printed_change(0, 5, "PLAN-last-words"), (1, ("passages", 3), {**printed_change(1, 3, "PLAN-last-words")[2], "passage_id": "P9"})],
         {},
     ),
-    ("sentence_without_a_number_beside_a_definition", PLUS_NUMBER_DEFINED, [PLUS_NUMBER_PRINTED], {"workgraph": [f"sentence_not_listed: MSG-8: {NO_PLUS_NUMBER_AT_THE_DESK}"]}),
+    (
+        "definition_of_a_word_the_packet_does_not_use",
+        [*PLUS_NUMBER_DEFINED, SECOND_SENTENCE_NUMBERED],
+        PLUS_NUMBER_PRINTED[:1],
+        {"WR-1": ["term_of_another_request: plus number"]},
+    ),
+    ("word_of_a_wish_for_later_and_a_word_of_its_definition", NEXT_YEAR_DEFINED, NEXT_YEAR_EXPLAINED, {}),
+    (
+        "word_of_a_card_nobody_was_asked_about",
+        [*VOLUNTEER_DEFINED, *CARD_NAMES_A_VOLUNTEER],
+        [(0, ("context_records", 1), CARD_FIVE), (0, *VOLUNTEER_EXPLAINED[1:])],
+        {},
+    ),
+    ("sentence_without_a_number_beside_a_definition", PLUS_NUMBER_DEFINED, PLUS_NUMBER_PRINTED, {"workgraph": [f"sentence_not_listed: MSG-8: {NO_PLUS_NUMBER_AT_THE_DESK}"]}),
     (
         "numbered_sentence_beside_a_definition",
-        [*PLUS_NUMBER_DEFINED, (("sentences", len(EXAMPLE_PACK["sentences"]) + 1), {**PLUS_NUMBER_PLACES[1], "binds_nothing_because": "so it is today"})],
-        [PLUS_NUMBER_PRINTED],
+        [*PLUS_NUMBER_DEFINED, SECOND_SENTENCE_NUMBERED],
+        PLUS_NUMBER_PRINTED,
         {},
     ),
     ("wish_for_later_that_no_longer_says_what_the_plan_recorded", [(of_sentence("S5", "place", "text_sha256"), sha256_text("old"))], [], {"workgraph": ["changed_text: MSG-1"]}),
