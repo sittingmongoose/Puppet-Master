@@ -170134,7 +170134,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-23T07:01:25Z",
+  "generated_at_utc": "2026-12-23T08:05:42Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -187418,8 +187418,8 @@
       "source_location": {
         "heading": "ATS-402 - Driver and feature map at project start",
         "heading_level": 3,
-        "heading_line": 16675,
-        "line": 16677,
+        "heading_line": 16673,
+        "line": 16675,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187435,8 +187435,8 @@
       "source_location": {
         "heading": "ATS-403 - Extra testing by risk and claim",
         "heading_level": 3,
-        "heading_line": 16758,
-        "line": 16760,
+        "heading_line": 16756,
+        "line": 16758,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187452,8 +187452,8 @@
       "source_location": {
         "heading": "ATS-404 - Honest results for what Puppet Master builds",
         "heading_level": 3,
-        "heading_line": 16827,
-        "line": 16829,
+        "heading_line": 16825,
+        "line": 16827,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187469,8 +187469,8 @@
       "source_location": {
         "heading": "ATS-405 - Heavy practices stay off by default",
         "heading_level": 3,
-        "heading_line": 16901,
-        "line": 16903,
+        "heading_line": 16899,
+        "line": 16901,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187486,8 +187486,8 @@
       "source_location": {
         "heading": "ATS-406 - Eight practices a plan can call for, each with its trigger, check, cost and switch",
         "heading_level": 3,
-        "heading_line": 16948,
-        "line": 16950,
+        "heading_line": 16946,
+        "line": 16948,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187503,8 +187503,8 @@
       "source_location": {
         "heading": "ATS-407 - The basic checks every project gets with its first unit of work",
         "heading_level": 3,
-        "heading_line": 17052,
-        "line": 17054,
+        "heading_line": 17050,
+        "line": 17052,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187520,8 +187520,8 @@
       "source_location": {
         "heading": "ATS-411 - Workspace test profile, test program layout and their check",
         "heading_level": 3,
-        "heading_line": 17121,
-        "line": 17123,
+        "heading_line": 17119,
+        "line": 17121,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187537,8 +187537,8 @@
       "source_location": {
         "heading": "ATS-412 - Slint border check over the crate graph",
         "heading_level": 3,
-        "heading_line": 17185,
-        "line": 17187,
+        "heading_line": 17183,
+        "line": 17185,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187554,8 +187554,8 @@
       "source_location": {
         "heading": "ATS-413 - Core clock and the workspace clock scan",
         "heading_level": 3,
-        "heading_line": 17236,
-        "line": 17238,
+        "heading_line": 17234,
+        "line": 17236,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187571,8 +187571,8 @@
       "source_location": {
         "heading": "ATS-414 - One speed check for each speed budget",
         "heading_level": 3,
-        "heading_line": 17309,
-        "line": 17311,
+        "heading_line": 17307,
+        "line": 17309,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -187588,8 +187588,8 @@
       "source_location": {
         "heading": "ATS-415 - One build route without host names",
         "heading_level": 3,
-        "heading_line": 17377,
-        "line": 17379,
+        "heading_line": 17375,
+        "line": 17377,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -295895,8 +295895,8 @@
       "source_location": {
         "heading": "PWIZ-021 - Product Onboarding draft-first state machine and connect-existing shortcut",
         "heading_level": 3,
-        "heading_line": 1991,
-        "line": 1993,
+        "heading_line": 1933,
+        "line": 1935,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -295912,8 +295912,8 @@
       "source_location": {
         "heading": "PWIZ-022 - Product Onboarding motion, accessibility, and migration",
         "heading_level": 3,
-        "heading_line": 2385,
-        "line": 2387,
+        "heading_line": 2327,
+        "line": 2329,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -295929,8 +295929,8 @@
       "source_location": {
         "heading": "PWIZ-023 - Guided Tour newbie-first real-application practice",
         "heading_level": 3,
-        "heading_line": 2580,
-        "line": 2582,
+        "heading_line": 2522,
+        "line": 2524,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -295946,8 +295946,8 @@
       "source_location": {
         "heading": "PWIZ-024 - Visible project routes, independent placement, and live reviewed setup draft",
         "heading_level": 3,
-        "heading_line": 2696,
-        "line": 2698,
+        "heading_line": 2638,
+        "line": 2640,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -295963,8 +295963,8 @@
       "source_location": {
         "heading": "PWIZ-025 - Bootstrap recovery, connector phases, and forge parity",
         "heading_level": 3,
-        "heading_line": 3009,
-        "line": 3011,
+        "heading_line": 2951,
+        "line": 2953,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -295980,8 +295980,8 @@
       "source_location": {
         "heading": "Notebook Topic Research Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 3426,
-        "line": 3430,
+        "heading_line": 3368,
+        "line": 3372,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -295997,8 +295997,8 @@
       "source_location": {
         "heading": "PWIZ-027 - Research Decision Dispositions Into Topics And Amendments",
         "heading_level": 3,
-        "heading_line": 3472,
-        "line": 3474,
+        "heading_line": 3414,
+        "line": 3416,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296014,8 +296014,8 @@
       "source_location": {
         "heading": "PWIZ-028 - Bounded Acceptance Of A Sealed Plan",
         "heading_level": 3,
-        "heading_line": 3600,
-        "line": 3602,
+        "heading_line": 3542,
+        "line": 3544,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296031,8 +296031,8 @@
       "source_location": {
         "heading": "PWIZ-029 - Files reached through another Puppet Master",
         "heading_level": 3,
-        "heading_line": 3708,
-        "line": 3710,
+        "heading_line": 3650,
+        "line": 3652,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296048,8 +296048,8 @@
       "source_location": {
         "heading": "PWIZ-035 - The Tour's Workspace Chapter Teaches Panels",
         "heading_level": 3,
-        "heading_line": 3813,
-        "line": 3815,
+        "heading_line": 3755,
+        "line": 3757,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296065,8 +296065,8 @@
       "source_location": {
         "heading": "PWIZ-036 - The Chat Port Keeps The Accepted Tour Until Its Redo",
         "heading_level": 3,
-        "heading_line": 3982,
-        "line": 3984,
+        "heading_line": 3924,
+        "line": 3926,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296082,8 +296082,8 @@
       "source_location": {
         "heading": "PWIZ-037 - Shared New Project re-entry presentation",
         "heading_level": 3,
-        "heading_line": 4050,
-        "line": 4052,
+        "heading_line": 3992,
+        "line": 3994,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296099,8 +296099,8 @@
       "source_location": {
         "heading": "PWIZ-038 - Wizard Status And Blocked Lifecycle",
         "heading_level": 3,
-        "heading_line": 4185,
-        "line": 4187,
+        "heading_line": 4127,
+        "line": 4129,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296116,8 +296116,8 @@
       "source_location": {
         "heading": "PWIZ-097 - Deferred Intake wizard.opened Observation",
         "heading_level": 3,
-        "heading_line": 4973,
-        "line": 4975,
+        "heading_line": 4915,
+        "line": 4917,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296133,8 +296133,8 @@
       "source_location": {
         "heading": "PWIZ-098 - Deferred Intake wizard.deferred_payload.loaded Observation",
         "heading_level": 3,
-        "heading_line": 5027,
-        "line": 5029,
+        "heading_line": 4969,
+        "line": 4971,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296150,8 +296150,8 @@
       "source_location": {
         "heading": "PWIZ-109 - Planning Wizard Command Payload Definitions",
         "heading_level": 3,
-        "heading_line": 4274,
-        "line": 4276,
+        "heading_line": 4216,
+        "line": 4218,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296167,8 +296167,8 @@
       "source_location": {
         "heading": "PWIZ-110 - Spec Completeness Check While Planning",
         "heading_level": 3,
-        "heading_line": 5086,
-        "line": 5088,
+        "heading_line": 5028,
+        "line": 5030,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296184,8 +296184,8 @@
       "source_location": {
         "heading": "PWIZ-111 - Referee Check For Risky Contracts While Planning",
         "heading_level": 3,
-        "heading_line": 5179,
-        "line": 5181,
+        "heading_line": 5121,
+        "line": 5123,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296201,8 +296201,8 @@
       "source_location": {
         "heading": "PWIZ-112 - Acceptance Criteria Deferred To WorkNode Creation",
         "heading_level": 3,
-        "heading_line": 5311,
-        "line": 5317,
+        "heading_line": 5253,
+        "line": 5259,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296218,8 +296218,8 @@
       "source_location": {
         "heading": "PWIZ-113 - The User's Words, The Restated Goal, And Acceptance Items Through The Real Surface",
         "heading_level": 3,
-        "heading_line": 5409,
-        "line": 5411,
+        "heading_line": 5351,
+        "line": 5353,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296235,8 +296235,8 @@
       "source_location": {
         "heading": "PWIZ-114 - One Journey Across The Units Of Work Of A Feature",
         "heading_level": 3,
-        "heading_line": 5496,
-        "line": 5498,
+        "heading_line": 5438,
+        "line": 5440,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296252,8 +296252,8 @@
       "source_location": {
         "heading": "PWIZ-115 - Technical Questions Stay Off The User's Cards, And A Small Trial Settles A Plan-Shaping Unknown",
         "heading_level": 3,
-        "heading_line": 5558,
-        "line": 5560,
+        "heading_line": 5500,
+        "line": 5502,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296269,8 +296269,8 @@
       "source_location": {
         "heading": "PWIZ-116 - Exploratory Output Never Becomes An Accepted Requirement By Itself",
         "heading_level": 3,
-        "heading_line": 5630,
-        "line": 5632,
+        "heading_line": 5572,
+        "line": 5574,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296286,8 +296286,8 @@
       "source_location": {
         "heading": "PWIZ-117 - Screen Checks Wait For The Capability Probe, And Unreachable Stays Unreachable",
         "heading_level": 3,
-        "heading_line": 5681,
-        "line": 5683,
+        "heading_line": 5623,
+        "line": 5625,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296303,8 +296303,8 @@
       "source_location": {
         "heading": "PWIZ-118 - Feature Folders And Walls, Only Where The Layout Applies",
         "heading_level": 3,
-        "heading_line": 5773,
-        "line": 5775,
+        "heading_line": 5715,
+        "line": 5717,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296320,8 +296320,8 @@
       "source_location": {
         "heading": "PWIZ-119 - The Frozen Plan Lists Every Required Silencing Switch, And Every Builder Change Is Audited Against It",
         "heading_level": 3,
-        "heading_line": 5856,
-        "line": 5858,
+        "heading_line": 5798,
+        "line": 5800,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296337,8 +296337,8 @@
       "source_location": {
         "heading": "PWIZ-120 - Test Depth Follows The Risk Sort And The Item's Claim, Never A Default",
         "heading_level": 3,
-        "heading_line": 5929,
-        "line": 5931,
+        "heading_line": 5871,
+        "line": 5873,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296354,8 +296354,8 @@
       "source_location": {
         "heading": "PWIZ-121 - No Comments And No Unasked Documents By Default, And Plans Kept In Puppet Master Storage",
         "heading_level": 3,
-        "heading_line": 6008,
-        "line": 6010,
+        "heading_line": 5950,
+        "line": 5952,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296371,8 +296371,8 @@
       "source_location": {
         "heading": "PWIZ-122 - Heavy Practices Stay Off By Default",
         "heading_level": 3,
-        "heading_line": 6105,
-        "line": 6107,
+        "heading_line": 6047,
+        "line": 6049,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296388,8 +296388,8 @@
       "source_location": {
         "heading": "PWIZ-123 - The Plan Says How The Project Will Be Checked, In Six Testing Stages",
         "heading_level": 3,
-        "heading_line": 6150,
-        "line": 6152,
+        "heading_line": 6092,
+        "line": 6094,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296405,8 +296405,8 @@
       "source_location": {
         "heading": "PWIZ-124 - One Check Per Item, Accepted Before The Build: Fail First, Build, Pass, Then The Second Look",
         "heading_level": 3,
-        "heading_line": 6221,
-        "line": 6223,
+        "heading_line": 6163,
+        "line": 6165,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296422,8 +296422,8 @@
       "source_location": {
         "heading": "PWIZ-125 - Someone Else Replays The Journey Before The Feature Is Done",
         "heading_level": 3,
-        "heading_line": 6333,
-        "line": 6335,
+        "heading_line": 6275,
+        "line": 6277,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296439,8 +296439,8 @@
       "source_location": {
         "heading": "PWIZ-126 - A Blocking Finding Carries Its Evidence",
         "heading_level": 3,
-        "heading_line": 6387,
-        "line": 6389,
+        "heading_line": 6329,
+        "line": 6331,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296456,8 +296456,8 @@
       "source_location": {
         "heading": "PWIZ-127 - A Repeated Mistake Climbs To A Stronger Guard",
         "heading_level": 3,
-        "heading_line": 6445,
-        "line": 6447,
+        "heading_line": 6387,
+        "line": 6389,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296473,8 +296473,8 @@
       "source_location": {
         "heading": "PWIZ-128 - Honest Results",
         "heading_level": 3,
-        "heading_line": 6492,
-        "line": 6494,
+        "heading_line": 6434,
+        "line": 6436,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296490,8 +296490,8 @@
       "source_location": {
         "heading": "PWIZ-129 - Review Limits And The Order Of A Feature Review",
         "heading_level": 3,
-        "heading_line": 6562,
-        "line": 6564,
+        "heading_line": 6504,
+        "line": 6506,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296507,8 +296507,8 @@
       "source_location": {
         "heading": "PWIZ-130 - Reuse Held By Two Checks: The Must-Call List And No Second Copy",
         "heading_level": 3,
-        "heading_line": 6761,
-        "line": 6763,
+        "heading_line": 6703,
+        "line": 6705,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296524,8 +296524,8 @@
       "source_location": {
         "heading": "PWIZ-131 - Nothing Asked For Is Dropped Without The User's Own Words",
         "heading_level": 3,
-        "heading_line": 6861,
-        "line": 6863,
+        "heading_line": 6803,
+        "line": 6805,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296541,8 +296541,8 @@
       "source_location": {
         "heading": "PWIZ-132 - After Two Failed Rounds On One Kind Of Mistake, The Next Round Questions The Premise",
         "heading_level": 3,
-        "heading_line": 6920,
-        "line": 6922,
+        "heading_line": 6862,
+        "line": 6864,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296558,8 +296558,8 @@
       "source_location": {
         "heading": "PWIZ-133 - Typed Decision Cards",
         "heading_level": 3,
-        "heading_line": 6980,
-        "line": 6982,
+        "heading_line": 6922,
+        "line": 6924,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296575,8 +296575,8 @@
       "source_location": {
         "heading": "PWIZ-134 - The Plan Sets Up The Basic Checks First And Records Which Further Practices Apply",
         "heading_level": 3,
-        "heading_line": 7112,
-        "line": 7114,
+        "heading_line": 7054,
+        "line": 7056,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296592,8 +296592,8 @@
       "source_location": {
         "heading": "PWIZ-155 - Open The Planning Wizard Page",
         "heading_level": 3,
-        "heading_line": 1825,
-        "line": 1827,
+        "heading_line": 7116,
+        "line": 7118,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -301420,8 +301420,8 @@
       "source_location": {
         "heading": "SCS-023 - One Gate List With A Source Column And An Enforcement Column",
         "heading_level": 3,
-        "heading_line": 1839,
-        "line": 1841,
+        "heading_line": 1837,
+        "line": 1839,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301437,8 +301437,8 @@
       "source_location": {
         "heading": "SCS-024 - Git Adapter Stage, Remote, Stash, And Branch Command Contracts",
         "heading_level": 3,
-        "heading_line": 1993,
-        "line": 1995,
+        "heading_line": 1991,
+        "line": 1993,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301454,8 +301454,8 @@
       "source_location": {
         "heading": "SCS-025 - Read-only source inspection and local remote addition",
         "heading_level": 3,
-        "heading_line": 2071,
-        "line": 2073,
+        "heading_line": 2069,
+        "line": 2071,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301471,8 +301471,8 @@
       "source_location": {
         "heading": "SCS-085 - Event Authority git.clone.completed 1.0.0 — newly authored owner contract under DL-045.",
         "heading_level": 3,
-        "heading_line": 2177,
-        "line": 2179,
+        "heading_line": 2175,
+        "line": 2177,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301488,8 +301488,8 @@
       "source_location": {
         "heading": "SCS-1250 — source_control.backend.detected prepared owner contract",
         "heading_level": 3,
-        "heading_line": 2235,
-        "line": 2237,
+        "heading_line": 2233,
+        "line": 2235,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301505,8 +301505,8 @@
       "source_location": {
         "heading": "SCS-1251 — source_control.backend.selected prepared owner contract",
         "heading_level": 3,
-        "heading_line": 2384,
-        "line": 2386,
+        "heading_line": 2382,
+        "line": 2384,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301522,8 +301522,8 @@
       "source_location": {
         "heading": "SCS-1252 — source_control.checkpoint.created prepared owner contract",
         "heading_level": 3,
-        "heading_line": 2534,
-        "line": 2536,
+        "heading_line": 2532,
+        "line": 2534,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301539,8 +301539,8 @@
       "source_location": {
         "heading": "SCS-1253 — source_control.checkpoint.restored prepared owner contract",
         "heading_level": 3,
-        "heading_line": 2684,
-        "line": 2686,
+        "heading_line": 2682,
+        "line": 2684,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301556,8 +301556,8 @@
       "source_location": {
         "heading": "SCS-1254 — source_control.remote.fetch_completed prepared owner contract",
         "heading_level": 3,
-        "heading_line": 2836,
-        "line": 2838,
+        "heading_line": 2834,
+        "line": 2836,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301573,8 +301573,8 @@
       "source_location": {
         "heading": "SCS-1255 — source_control.remote.fetch_started prepared owner contract",
         "heading_level": 3,
-        "heading_line": 2988,
-        "line": 2990,
+        "heading_line": 2986,
+        "line": 2988,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301590,8 +301590,8 @@
       "source_location": {
         "heading": "SCS-1256 — source_control.remote.publish_completed prepared owner contract",
         "heading_level": 3,
-        "heading_line": 3138,
-        "line": 3140,
+        "heading_line": 3136,
+        "line": 3138,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301607,8 +301607,8 @@
       "source_location": {
         "heading": "SCS-1257 — source_control.remote.publish_started prepared owner contract",
         "heading_level": 3,
-        "heading_line": 3292,
-        "line": 3294,
+        "heading_line": 3290,
+        "line": 3292,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301624,8 +301624,8 @@
       "source_location": {
         "heading": "SCS-1258 — source_control.remote.sync_completed prepared owner contract",
         "heading_level": 3,
-        "heading_line": 3445,
-        "line": 3447,
+        "heading_line": 3443,
+        "line": 3445,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301641,8 +301641,8 @@
       "source_location": {
         "heading": "SCS-1259 — source_control.remote.sync_started prepared owner contract",
         "heading_level": 3,
-        "heading_line": 3603,
-        "line": 3605,
+        "heading_line": 3601,
+        "line": 3603,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301658,8 +301658,8 @@
       "source_location": {
         "heading": "SCS-1260 — source_control.repository.bound prepared owner contract",
         "heading_level": 3,
-        "heading_line": 3759,
-        "line": 3761,
+        "heading_line": 3757,
+        "line": 3759,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301675,8 +301675,8 @@
       "source_location": {
         "heading": "SCS-1261 — source_control.repository.unbound prepared owner contract",
         "heading_level": 3,
-        "heading_line": 3909,
-        "line": 3911,
+        "heading_line": 3907,
+        "line": 3909,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301692,8 +301692,8 @@
       "source_location": {
         "heading": "SCS-1262 — source_control.status.refreshed prepared owner contract",
         "heading_level": 3,
-        "heading_line": 4059,
-        "line": 4061,
+        "heading_line": 4057,
+        "line": 4059,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301709,8 +301709,8 @@
       "source_location": {
         "heading": "SCS-1263 — source_control.workspace.created prepared owner contract",
         "heading_level": 3,
-        "heading_line": 4208,
-        "line": 4210,
+        "heading_line": 4206,
+        "line": 4208,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301726,8 +301726,8 @@
       "source_location": {
         "heading": "SCS-1264 — source_control.workspace.opened prepared owner contract",
         "heading_level": 3,
-        "heading_line": 4357,
-        "line": 4359,
+        "heading_line": 4355,
+        "line": 4357,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301743,8 +301743,8 @@
       "source_location": {
         "heading": "SCS-1265 — source_control.workspace.removed prepared owner contract",
         "heading_level": 3,
-        "heading_line": 4506,
-        "line": 4508,
+        "heading_line": 4504,
+        "line": 4506,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301760,8 +301760,8 @@
       "source_location": {
         "heading": "SCS-1266 — source_control.workspace.switched prepared owner contract",
         "heading_level": 3,
-        "heading_line": 4655,
-        "line": 4657,
+        "heading_line": 4653,
+        "line": 4655,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301777,8 +301777,8 @@
       "source_location": {
         "heading": "SCS-1267 — source_control.writer_lease.granted prepared owner contract",
         "heading_level": 3,
-        "heading_line": 4805,
-        "line": 4807,
+        "heading_line": 4803,
+        "line": 4805,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",
@@ -301794,8 +301794,8 @@
       "source_location": {
         "heading": "SCS-1268 — source_control.writer_lease.lost prepared owner contract",
         "heading_level": 3,
-        "heading_line": 4955,
-        "line": 4957,
+        "heading_line": 4953,
+        "line": 4955,
         "path": "Plans/Source_Control_System.md"
       },
       "status": "accepted",

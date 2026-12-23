@@ -1,10 +1,10 @@
-# Shard 083: Rust workspace build and test tooling addendum (2026-12-22)
+# Shard 082: Rust workspace build and test tooling addendum (2026-12-22)
 
 Source: `Plans/Automated_Testing_System.md`
 
-Source lines: L17115-L17434
+Source lines: L17113-L17432
 
-Source SHA256: `cd602ce73eded41a4c789e5dbe66b799772a7995e1fbf7eb20ba83a5bd75ef98`
+Source SHA256: `c967650a7746583e9cb7b92fd4b8cdb8c71a348045d312817f1f601f5d21cb7f`
 
 ---
 

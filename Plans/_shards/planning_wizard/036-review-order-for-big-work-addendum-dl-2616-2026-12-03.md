@@ -1,10 +1,10 @@
-# Shard 037: Review order for big work addendum (DL-2616, 2026-12-03)
+# Shard 036: Review order for big work addendum (DL-2616, 2026-12-03)
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6558-L6755
+Source lines: L6500-L6697
 
-Source SHA256: `4f9437909f8694b26cb748bb8b9c3dd810e9290c0a93cccac97804a8a0656a68`
+Source SHA256: `df516fef024a2d1c67d908dcb54da6428756555e06eb0c358878d4049c2b778d`
 
 ---
 

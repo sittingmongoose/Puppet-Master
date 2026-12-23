@@ -1,10 +1,10 @@
-# Shard 023: Named Plan consumer scope (2026-09-27)
+# Shard 022: Named Plan consumer scope (2026-09-27)
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L1885-L1889
+Source lines: L1827-L1831
 
-Source SHA256: `4f9437909f8694b26cb748bb8b9c3dd810e9290c0a93cccac97804a8a0656a68`
+Source SHA256: `df516fef024a2d1c67d908dcb54da6428756555e06eb0c358878d4049c2b778d`
 
 ---
 

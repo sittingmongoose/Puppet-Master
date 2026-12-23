@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3413,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-23T07:02:27Z",
+  "generated_at_utc": "2026-12-23T08:09:19Z",
   "gui_related_units": {
     "count": 4004,
     "units": [
@@ -5478,8 +5478,8 @@
         "source_location": {
           "heading": "ATS-403 - Extra testing by risk and claim",
           "heading_level": 3,
-          "heading_line": 16758,
-          "line": 16760,
+          "heading_line": 16756,
+          "line": 16758,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5489,8 +5489,8 @@
         "source_location": {
           "heading": "ATS-406 - Eight practices a plan can call for, each with its trigger, check, cost and switch",
           "heading_level": 3,
-          "heading_line": 16948,
-          "line": 16950,
+          "heading_line": 16946,
+          "line": 16948,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -5500,8 +5500,8 @@
         "source_location": {
           "heading": "ATS-407 - The basic checks every project gets with its first unit of work",
           "heading_level": 3,
-          "heading_line": 17052,
-          "line": 17054,
+          "heading_line": 17050,
+          "line": 17052,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -32758,8 +32758,8 @@
         "source_location": {
           "heading": "PWIZ-021 - Product Onboarding draft-first state machine and connect-existing shortcut",
           "heading_level": 3,
-          "heading_line": 1991,
-          "line": 1993,
+          "heading_line": 1933,
+          "line": 1935,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32769,8 +32769,8 @@
         "source_location": {
           "heading": "PWIZ-022 - Product Onboarding motion, accessibility, and migration",
           "heading_level": 3,
-          "heading_line": 2385,
-          "line": 2387,
+          "heading_line": 2327,
+          "line": 2329,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32780,8 +32780,8 @@
         "source_location": {
           "heading": "PWIZ-023 - Guided Tour newbie-first real-application practice",
           "heading_level": 3,
-          "heading_line": 2580,
-          "line": 2582,
+          "heading_line": 2522,
+          "line": 2524,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32791,8 +32791,8 @@
         "source_location": {
           "heading": "PWIZ-024 - Visible project routes, independent placement, and live reviewed setup draft",
           "heading_level": 3,
-          "heading_line": 2696,
-          "line": 2698,
+          "heading_line": 2638,
+          "line": 2640,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32802,8 +32802,8 @@
         "source_location": {
           "heading": "PWIZ-025 - Bootstrap recovery, connector phases, and forge parity",
           "heading_level": 3,
-          "heading_line": 3009,
-          "line": 3011,
+          "heading_line": 2951,
+          "line": 2953,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32813,8 +32813,8 @@
         "source_location": {
           "heading": "PWIZ-027 - Research Decision Dispositions Into Topics And Amendments",
           "heading_level": 3,
-          "heading_line": 3472,
-          "line": 3474,
+          "heading_line": 3414,
+          "line": 3416,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32824,8 +32824,8 @@
         "source_location": {
           "heading": "PWIZ-029 - Files reached through another Puppet Master",
           "heading_level": 3,
-          "heading_line": 3708,
-          "line": 3710,
+          "heading_line": 3650,
+          "line": 3652,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32835,8 +32835,8 @@
         "source_location": {
           "heading": "PWIZ-035 - The Tour's Workspace Chapter Teaches Panels",
           "heading_level": 3,
-          "heading_line": 3813,
-          "line": 3815,
+          "heading_line": 3755,
+          "line": 3757,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32846,8 +32846,8 @@
         "source_location": {
           "heading": "PWIZ-036 - The Chat Port Keeps The Accepted Tour Until Its Redo",
           "heading_level": 3,
-          "heading_line": 3982,
-          "line": 3984,
+          "heading_line": 3924,
+          "line": 3926,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32857,8 +32857,8 @@
         "source_location": {
           "heading": "PWIZ-037 - Shared New Project re-entry presentation",
           "heading_level": 3,
-          "heading_line": 4050,
-          "line": 4052,
+          "heading_line": 3992,
+          "line": 3994,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32868,8 +32868,8 @@
         "source_location": {
           "heading": "PWIZ-038 - Wizard Status And Blocked Lifecycle",
           "heading_level": 3,
-          "heading_line": 4185,
-          "line": 4187,
+          "heading_line": 4127,
+          "line": 4129,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32879,8 +32879,8 @@
         "source_location": {
           "heading": "PWIZ-109 - Planning Wizard Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 4274,
-          "line": 4276,
+          "heading_line": 4216,
+          "line": 4218,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32890,8 +32890,8 @@
         "source_location": {
           "heading": "PWIZ-129 - Review Limits And The Order Of A Feature Review",
           "heading_level": 3,
-          "heading_line": 6562,
-          "line": 6564,
+          "heading_line": 6504,
+          "line": 6506,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32901,8 +32901,8 @@
         "source_location": {
           "heading": "PWIZ-133 - Typed Decision Cards",
           "heading_level": 3,
-          "heading_line": 6980,
-          "line": 6982,
+          "heading_line": 6922,
+          "line": 6924,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -32912,8 +32912,8 @@
         "source_location": {
           "heading": "PWIZ-155 - Open The Planning Wizard Page",
           "heading_level": 3,
-          "heading_line": 1825,
-          "line": 1827,
+          "heading_line": 7116,
+          "line": 7118,
           "path": "Plans/Planning_Wizard.md"
         }
       },
@@ -34518,8 +34518,8 @@
         "source_location": {
           "heading": "SCS-023 - One Gate List With A Source Column And An Enforcement Column",
           "heading_level": 3,
-          "heading_line": 1839,
-          "line": 1841,
+          "heading_line": 1837,
+          "line": 1839,
           "path": "Plans/Source_Control_System.md"
         }
       },
@@ -34529,8 +34529,8 @@
         "source_location": {
           "heading": "SCS-024 - Git Adapter Stage, Remote, Stash, And Branch Command Contracts",
           "heading_level": 3,
-          "heading_line": 1993,
-          "line": 1995,
+          "heading_line": 1991,
+          "line": 1993,
           "path": "Plans/Source_Control_System.md"
         }
       },
@@ -34540,8 +34540,8 @@
         "source_location": {
           "heading": "SCS-025 - Read-only source inspection and local remote addition",
           "heading_level": 3,
-          "heading_line": 2071,
-          "line": 2073,
+          "heading_line": 2069,
+          "line": 2071,
           "path": "Plans/Source_Control_System.md"
         }
       },
@@ -48570,7 +48570,7 @@
       {
         "actual": "fc940f8b929f6665af77a3b5115d94b7f3692e4ddeb9aa2e33e8164810263184",
         "error": "pnc019_source_hash_stale",
-        "expected": "4f9437909f8694b26cb748bb8b9c3dd810e9290c0a93cccac97804a8a0656a68",
+        "expected": "df516fef024a2d1c67d908dcb54da6428756555e06eb0c358878d4049c2b778d",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
@@ -48594,7 +48594,7 @@
       {
         "actual": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
         "error": "pnc019_source_hash_stale",
-        "expected": "cd602ce73eded41a4c789e5dbe66b799772a7995e1fbf7eb20ba83a5bd75ef98",
+        "expected": "c967650a7746583e9cb7b92fd4b8cdb8c71a348045d312817f1f601f5d21cb7f",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
@@ -48771,10 +48771,6 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Release_Supply_Chain.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Runtime_Artifacts_Panel.md"
       },
       {
@@ -48872,7 +48868,7 @@
       {
         "edition_sha256": "e44a02791164aba67a9f7a3186476fba7eab883a1bbb391e1b36a1d911cc186c",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "adbd7902602b2c8e4990c44e377102cfb5dabe8b6fe8f1fd8b66fd965680e340"
+        "recomputed_sha256": "b4bf0a33a7819cc2035532fb0d23f2bd1b9ca32b9de33368f411335c7412c4bc"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -51041,7 +51037,7 @@
       },
       {
         "broken_pins": [],
-        "count": 4637,
+        "count": 4623,
         "error": "event_authority_closure_token_ledger_stale",
         "ledger": "reports/event-authority-20261124/s6-ledger/TOKEN_DISPOSITIONS.jsonl",
         "sample": [
@@ -52631,22 +52627,6 @@
           ],
           "Plans/Provider_OpenCode.md": [
             "pm.platform_capability_catalog"
-          ],
-          "Plans/Release_Supply_Chain.md": [
-            "cmd.update.app.open_details",
-            "cmd.update.app.open_logs",
-            "cmd.update.app.open_release_notes",
-            "pm.goal.created.reader_support_map",
-            "pm.goal.created.reader_support_map.v1",
-            "pm.platform.package_support_map",
-            "pm.platform.package_support_map.schema.v1",
-            "pm.platform.package_support_map.v1",
-            "pm.storage_value.platform_capability_decision.v1",
-            "ui.tool_package.open_provenance",
-            "ui.tool_package.review_license",
-            "ui.update.app.open_details",
-            "ui.update.app.open_logs",
-            "ui.update.app.open_release_notes"
           ],
           "Plans/Runtime_Artifacts_Panel.md": [
             "artifacts_project_state.v1",

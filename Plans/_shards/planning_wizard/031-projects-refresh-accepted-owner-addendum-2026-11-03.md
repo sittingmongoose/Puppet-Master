@@ -1,10 +1,10 @@
-# Shard 032: Projects refresh accepted owner addendum (2026-11-03)
+# Shard 031: Projects refresh accepted owner addendum (2026-11-03)
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L4048-L4179
+Source lines: L3990-L4121
 
-Source SHA256: `4f9437909f8694b26cb748bb8b9c3dd810e9290c0a93cccac97804a8a0656a68`
+Source SHA256: `df516fef024a2d1c67d908dcb54da6428756555e06eb0c358878d4049c2b778d`
 
 ---
 

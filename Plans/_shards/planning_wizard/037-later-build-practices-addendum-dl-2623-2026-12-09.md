@@ -1,10 +1,10 @@
-# Shard 038: Later build practices addendum (DL-2623, 2026-12-09)
+# Shard 037: Later build practices addendum (DL-2623, 2026-12-09)
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6757-L6974
+Source lines: L6699-L6916
 
-Source SHA256: `4f9437909f8694b26cb748bb8b9c3dd810e9290c0a93cccac97804a8a0656a68`
+Source SHA256: `df516fef024a2d1c67d908dcb54da6428756555e06eb0c358878d4049c2b778d`
 
 ---
 

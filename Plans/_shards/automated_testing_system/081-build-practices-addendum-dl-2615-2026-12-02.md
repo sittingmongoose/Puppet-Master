@@ -1,10 +1,10 @@
-# Shard 082: Build practices addendum (DL-2615, 2026-12-02)
+# Shard 081: Build practices addendum (DL-2615, 2026-12-02)
 
 Source: `Plans/Automated_Testing_System.md`
 
-Source lines: L16662-L17113
+Source lines: L16660-L17111
 
-Source SHA256: `cd602ce73eded41a4c789e5dbe66b799772a7995e1fbf7eb20ba83a5bd75ef98`
+Source SHA256: `c967650a7746583e9cb7b92fd4b8cdb8c71a348045d312817f1f601f5d21cb7f`
 
 ---
 
