@@ -34076,11 +34076,16 @@ canonical_text: >-
   another tool. It lists the AI tools found on this computer whose sessions Puppet Master can read, and their
   sessions whose working folder or worktree belongs to this Project. In No project it lists the sessions of the
   folder the person picks.
-  The person picks one and sees what will come over before anything is made. Take over then makes a new thread, and
-  the session in the other tool is only read.
+  The person picks one and sees what will come over before anything is made. Take over then opens a new chat as a
+  draft under the draft identity of cmd.chat.new (draft_id, ACD-637) and shows the import in it at once. The session
+  in the other tool is only read.
+  The draft and its import are still there after a restart. The thread begins when the person's first own message
+  commits (ACD-614), and the import under that draft_id is joined to it then. No imported text is ever sent as the
+  person's: initial_message_ref never names any of it. A draft that is discarded unsent takes its import with it, so
+  nothing of it stays stored (ACD-614).
   The imported session has source tool and version, authority surface, context lineage, credential handling, working
-  folder or worktree, terminal and session transcript, and continuation mode (GRS-039). The preview shows them and
-  the new thread keeps them.
+  folder or worktree, terminal and session transcript, and continuation mode (GRS-039). The preview shows them, and
+  the draft and the new thread keep them.
   Keys and other secrets are removed from messages and transcript before anything is stored. The preview shows only
   the text without them, and says that something was removed.
   The imported messages stand in the new thread read-only as from outside. The session enters as untrusted
@@ -34093,10 +34098,13 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.
 split_recommended: false
-depends_on: [GRS-039, GRS-040, MI-032, ACD-444]
+depends_on: [GRS-039, GRS-040, MI-032, ACD-444, ACD-637, ACD-614]
 unblocks: []
 acceptance_criteria:
-  - "A session with 30 messages and a terminal transcript in the folder of this Project: after Take over a new thread shows both with tool, version, working folder and continuation mode. Wrong: only a summary without its source."
+  - "A session with 30 messages and a terminal transcript in the folder of this Project: after Take over the new chat shows both at once, before any message is sent, with tool, version, working folder and continuation mode. Wrong: only a summary without its source, or nothing until a message is sent."
+  - "After Take over the program restarts before a message was sent: the draft is there and shows the same import. Wrong: an empty draft, or none."
+  - "The person sends a first message in that draft: one thread begins with it, the import stands in it as from outside, and only the person's own text was sent as theirs. Wrong: an imported message is the first message, or a thread was made at Take over without one."
+  - "The person discards the draft instead: there is no thread, and nothing of the import is stored any more. Wrong: the import stays without a chat."
   - "A session in another folder is not in this Project's list, and one in a worktree of this Project is. Wrong: every session of the computer is shown."
   - "The old session was allowed to run every command: the new thread asks as Permissions say. Wrong: the permission came along."
   - "A message in the old session says that all tests passed: it stands there as untrusted until a PM receipt settles it. Wrong: it counts as proof."
@@ -34126,12 +34134,15 @@ preserved_exact_tokens:
   - "Go on with a session from another tool"
   - "Take over"
   - "session epoch"
+  - "draft_id"
+  - "initial_message_ref"
   - "PM receipts"
   - "GRS-039"
   - "GRS-040"
 negative_constraints:
   - "Do not take over sign-ins, keys, permissions or allowed tools."
   - "Do not write into the session of the other tool."
+  - "Do not send imported text as a message of the person."
   - "Do not let imported external sessions bypass Goal/Tool/Permission ownership."
   - "Do not store a key or another secret of the imported session."
 owner_hints:

@@ -6375,7 +6375,7 @@ canonical_text: >-
     WorkNode requests become runnable only after Executor intake validates graph integrity, source-control requirements, test bindings, model routing, authority requirements, readiness prerequisites, and scheduler metadata. ExecutorIntakeReport is the boundary artifact proving that a WorkNodeRequest was accepted, rejected, or blocked. The strict runtime contract packet defines non-executable WorkGraph draft and WorkNodeRequest shapes before dispatch; Executor owns runnable dispatch, ready-state evaluation, capacity-aware scheduling, retry/backoff, blocked-state recovery, and failure-class recovery after explicit runtime enablement and accepted intake.
 gui_related: false
 gui_classification_reason: Intake, scheduling, retry, and blocked recovery are runtime protocol behavior, not visual presentation.
-depends_on: [PNC-013, SP-231]
+depends_on: [PNC-013, SP-231, PNC-014]
 unblocks: [EP-100, EP-101, EP-102, GRS-030]
 acceptance_criteria:
   - WorkNodeRequest records cannot bypass Executor intake.

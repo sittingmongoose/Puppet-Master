@@ -520,6 +520,7 @@ EVENT_FAMILY_REQUIRED_SCOPE_POLICIES = {
 STORAGE_VALUE_REGISTRY_SCHEMA_PATH = PLANS / "storage_value_registry.schema.json"
 STORAGE_VALUE_REGISTRY_PATH = PLANS / "storage_value_registry.json"
 STORAGE_VALUE_REGISTER_UNIT_ID = "SP-231"
+STORAGE_VALUE_REGISTER_CLOSING_UNIT_ID = "SP-3206"
 STORAGE_VALUE_ROW_OWNER_CRITERION = (
     "The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row."
 )
@@ -7084,6 +7085,12 @@ def storage_value_legacy_import_only_reader(family: dict[str, Any]) -> bool:
     )
 
 
+def storage_value_family_ids(registry: dict[str, Any], field: str) -> tuple[list[str], bool]:
+    listed = registry.get(field, [])
+    family_ids = [value for value in listed if isinstance(value, str)] if isinstance(listed, list) else []
+    return family_ids, family_ids == listed
+
+
 def storage_value_registry_data_failures(
     registry: Any,
     *,
@@ -7125,12 +7132,8 @@ def storage_value_registry_data_failures(
     if policy.get("ordinary_product_nodeseeds_allowed") is not False:
         failures.append({"path": path_label, "error": "storage_value_registry_nodeseeds_allowed_policy_invalid"})
 
-    critical_ids = registry.get("critical_family_ids", [])
-    if not isinstance(critical_ids, list):
-        failures.append({"path": path_label, "error": "storage_value_registry_critical_ids_invalid"})
-        critical_ids = []
-    critical_id_values = [value for value in critical_ids if isinstance(value, str)]
-    if len(critical_id_values) != len(critical_ids):
+    critical_id_values, critical_ids_valid = storage_value_family_ids(registry, "critical_family_ids")
+    if not critical_ids_valid:
         failures.append({"path": path_label, "error": "storage_value_registry_critical_ids_invalid"})
     duplicate_critical_ids = sorted(
         {family_id for family_id in critical_id_values if critical_id_values.count(family_id) > 1}
@@ -7149,16 +7152,12 @@ def storage_value_registry_data_failures(
                 "path": path_label,
                 "error": "storage_value_registry_critical_family_membership_mismatch",
                 "expected": required_launch_families,
-                "actual": critical_ids,
+                "actual": registry.get("critical_family_ids", []),
             }
         )
 
-    mvp_ids = registry.get("mvp_required_family_ids", [])
-    if not isinstance(mvp_ids, list):
-        failures.append({"path": path_label, "error": "storage_value_registry_mvp_required_ids_invalid"})
-        mvp_ids = []
-    mvp_id_values = [value for value in mvp_ids if isinstance(value, str)]
-    if len(mvp_id_values) != len(mvp_ids):
+    mvp_id_values, mvp_ids_valid = storage_value_family_ids(registry, "mvp_required_family_ids")
+    if not mvp_ids_valid:
         failures.append({"path": path_label, "error": "storage_value_registry_mvp_required_ids_invalid"})
     duplicate_mvp_ids = sorted({family_id for family_id in mvp_id_values if mvp_id_values.count(family_id) > 1})
     if duplicate_mvp_ids:
@@ -7175,7 +7174,7 @@ def storage_value_registry_data_failures(
                 "path": path_label,
                 "error": "storage_value_registry_mvp_required_family_membership_mismatch",
                 "expected": required_mvp_families,
-                "actual": mvp_ids,
+                "actual": registry.get("mvp_required_family_ids", []),
             }
         )
 
@@ -7960,15 +7959,29 @@ def live_plan_units(plan_units: list[dict[str, Any]]) -> dict[str, dict[str, Any
     return {str(unit.get("plan_unit_id")): unit for unit in plan_units if unit.get("status") not in {"retired", "superseded"}}
 
 
+def plan_units_before(units: dict[str, dict[str, Any]], unit_id: str) -> set[str]:
+    before: set[str] = set()
+    waiting = [unit_id]
+    while waiting:
+        needed = set(units.get(waiting.pop(), {}).get("depends_on") or []) & units.keys()
+        waiting.extend(needed - before)
+        before |= needed
+    return before
+
+
 def storage_value_required_row_owners(
     registry: dict[str, Any], units: dict[str, dict[str, Any]], headings: Callable[[str], set[str]]
 ) -> tuple[dict[str, list[str]], list[dict[str, str]]]:
-    listed = [*(registry.get("critical_family_ids") or []), *(registry.get("mvp_required_family_ids") or [])]
-    required = {family_id for family_id in listed if isinstance(family_id, str)}
+    required = {
+        family_id
+        for field in ("critical_family_ids", "mvp_required_family_ids")
+        for family_id in storage_value_family_ids(registry, field)[0]
+    }
     owners: dict[str, list[str]] = {}
     lost: list[dict[str, str]] = []
     known_headings: dict[str, set[str]] = {}
-    for family in registry.get("families") or []:
+    families = registry.get("families")
+    for family in families if isinstance(families, list) else []:
         if not isinstance(family, dict) or str(family.get("family_id")) not in required:
             continue
         owner_doc = str(family.get("owner_doc", ""))
@@ -8006,10 +8019,14 @@ def storage_value_row_owner_failures(
 ) -> list[dict[str, Any]]:
     units = live_plan_units(plan_units)
     owed, lost = storage_value_required_row_owners(registry, units, headings)
+    after_closing = sorted(owed.keys() - plan_units_before(units, STORAGE_VALUE_REGISTER_CLOSING_UNIT_ID))
     owed.pop(STORAGE_VALUE_REGISTER_UNIT_ID, None)
     carrying = {key for key, unit in units.items() if STORAGE_VALUE_ROW_OWNER_CRITERION in unit.get("acceptance_criteria", [])}
     failures: list[dict[str, Any]] = [
         {"path": path_label, "error": "storage_value_registry_row_owner_unknown", **row} for row in lost
+    ] + [
+        {"path": path_label, "error": "storage_value_registry_row_owner_not_before_closing", "plan_unit_id": unit_id}
+        for unit_id in after_closing
     ]
     for unit_id in sorted({*owed, *carrying}):
         if unit_id not in owed:
@@ -8033,6 +8050,10 @@ def storage_value_row_owner_self_test_checks() -> dict[str, bool]:
             "acceptance_criteria": [STORAGE_VALUE_ROW_OWNER_CRITERION] if owns else ["Another criterion."],
             "depends_on": [STORAGE_VALUE_REGISTER_UNIT_ID] if first else [],
         }
+
+    def closing(*needed: str) -> dict[str, Any]:
+        row = unit(STORAGE_VALUE_REGISTER_CLOSING_UNIT_ID, "Plans/storage-plan.md", owns=False)
+        return {**row, "depends_on": list(needed)}
 
     def register(needed: tuple[str, ...] = ("first", "second", "third"), **moved: str) -> dict[str, Any]:
         owner_docs = {
@@ -8059,6 +8080,7 @@ def storage_value_row_owner_self_test_checks() -> dict[str, bool]:
             "bystander": unit("TWO-002", "Plans/Two.md", owns=False, first=False),
             **changed,
         }
+        units.setdefault("closing", closing(*(row["plan_unit_id"] for row in units.values() if row)))
         failures = storage_value_row_owner_failures(
             registry, [row for row in units.values() if row], path_label="self-test:row_owner", headings=headings
         )
@@ -8095,6 +8117,31 @@ def storage_value_row_owner_self_test_checks() -> dict[str, bool]:
         == [("criterion_without_row", "TWO-002")],
         "row_owner_register_not_needed_first_rejected": found(register(), one=unit("ONE-001", "Plans/One.md", first=False))
         == [("before_register", "ONE-001")],
+        "row_owner_not_before_closing_rejected": found(register(), closing=closing(STORAGE_VALUE_REGISTER_UNIT_ID, "ONE-001"))
+        == [("not_before_closing", "TWO-001")],
+        "row_owner_register_not_before_closing_rejected": found(
+            register(),
+            one=unit("ONE-001", "Plans/One.md", first=False),
+            two=unit("TWO-001", "Plans/Two.md", first=False),
+            closing=closing("ONE-001", "TWO-001"),
+        )
+        == [("not_before_closing", STORAGE_VALUE_REGISTER_UNIT_ID), ("before_register", "ONE-001"), ("before_register", "TWO-001")],
+        "row_owner_before_closing_through_others_allowed": not found(
+            register(), between=closing("ONE-001", "TWO-001") | {"plan_unit_id": "TWO-003"}, closing=closing("TWO-003")
+        ),
+        "row_owner_without_closing_unit_rejected": {error for error, _ in found(register(), closing=None)} == {"not_before_closing"},
+        "row_owner_later_row_not_before_closing_allowed": not found(
+            register(), closing=closing(STORAGE_VALUE_REGISTER_UNIT_ID, "ONE-001", "TWO-001")
+        ),
+        **{
+            f"row_owner_broken_list_keeps_other_list:{field}:{type(value).__name__}": ("criterion_without_row", lost_owner)
+            in found({**register(), field: value})
+            for field, lost_owner in (("critical_family_ids", "ONE-001"), ("mvp_required_family_ids", "TWO-001"))
+            for value in (1, "first", None, {"first": 1}, [1])
+        },
+        "row_owner_broken_families_allowed": not [
+            error for error, _ in found({**register(), "families": 1}) if error != "criterion_without_row"
+        ],
         "row_owner_later_row_allowed_without_criterion": not found(register()),
         "row_owner_later_row_joined_rejected": found(joined) == [("criterion_missing", "TWO-002")],
         "row_owner_later_row_joined_with_criterion_allowed": not found(joined, bystander=unit("TWO-002", "Plans/Two.md")),
@@ -8211,7 +8258,7 @@ def storage_value_registry_contract_failures(actual_report: dict[str, Any], *, p
         )
     )
     failures.extend(storage_value_registry_data_failures(registry, path_label=rel(STORAGE_VALUE_REGISTRY_PATH)))
-    if PLAN_UNITS_INDEX_PATH.exists():
+    if isinstance(registry, dict) and PLAN_UNITS_INDEX_PATH.exists():
         failures.extend(
             storage_value_row_owner_failures(
                 registry, load_jsonl(PLAN_UNITS_INDEX_PATH), path_label=rel(STORAGE_VALUE_REGISTRY_PATH)
@@ -10036,6 +10083,15 @@ def run_self_tests() -> dict[str, Any]:
     mvp_membership_fixture = clone_storage_registry_fixture()
     mvp_membership_fixture["mvp_required_family_ids"].remove("storage_deletion_record")
 
+    broken_list_fixtures = {
+        (field, error, type(value).__name__): {**clone_storage_registry_fixture(), field: value}
+        for field, error in (
+            ("critical_family_ids", "storage_value_registry_critical_ids_invalid"),
+            ("mvp_required_family_ids", "storage_value_registry_mvp_required_ids_invalid"),
+        )
+        for value in (1, None, [1])
+    }
+
     reordered_membership_fixture = clone_storage_registry_fixture()
     reordered_membership_fixture["critical_family_ids"].reverse()
     reordered_membership_fixture["mvp_required_family_ids"].reverse()
@@ -10179,6 +10235,13 @@ def run_self_tests() -> dict[str, Any]:
                 path_label="self-test:mvp_membership",
             )
         ),
+        **{
+            f"broken_list_rejected:{field}:{kind}": any(
+                failure.get("error") == error
+                for failure in storage_value_registry_data_failures(fixture, path_label=f"self-test:broken_list:{field}:{kind}")
+            )
+            for (field, error, kind), fixture in broken_list_fixtures.items()
+        },
         "membership_is_order_independent": not storage_value_registry_data_failures(
             reordered_membership_fixture,
             path_label="self-test:reordered_membership",

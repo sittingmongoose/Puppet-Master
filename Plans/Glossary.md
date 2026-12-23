@@ -1088,8 +1088,8 @@ canonical_text: >-
   Six more clusters come from DL-025: Feature Seam, Work Package, Weak Integration and Seam Complete; Promotion,
   Revoked and Reopened; Corroboration, Concern and Review; Graph Patch, Generation Updated and Historical Path;
   Lane, Worktree, Cleanup Eligible and Archived/Removed; Requested, Effective and Skipped/Clamped.
-  The entries of a cluster are siblings, so each of them links to all others of its cluster. Archived/Removed and
-  Skipped/Clamped are one entry each. Such an entry explains both words and makes no single state of them (M-077).
+  A cluster is joined when every entry can be reached from every other one by the links inside the cluster. A chain
+  is enough. Archived/Removed and Skipped/Clamped are one entry each. Such an entry explains both words and makes no single state of them (M-077).
   /Removed and /Clamped are aliases only where an entry says so.
 gui_related: false
 gui_classification_reason: This unit defines canonical terminology, runtime/storage/search/evidence/security semantics, or owner boundaries, not GUI presentation.
@@ -1100,7 +1100,7 @@ acceptance_criteria:
 - The covered source span remains losslessly available for exact-text audit.
 - The behavior is addressable through this fine-grained PlanUnit instead of broad G-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
-- "Weak Integration links to Feature Seam, Work Package and Seam Complete. Wrong: it links only to the term beside it in the list."
+- "Feature Seam, Work Package, Weak Integration and Seam Complete link to and fro as a chain: from each of them a person reaches the other three. Wrong: Seam Complete links to none of them, so nobody gets back from it."
 - "Archived/Removed is one entry in the cluster of Lane and says what each word means. Wrong: two entries, or Removed as another word for Archived."
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:

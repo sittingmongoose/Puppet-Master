@@ -1419,7 +1419,7 @@ owner_doc: Plans/Plan_To_Node_Compilation.md
 canonical_text: 'The clean-room positive and negative scenarios in Plans/prd_planning_runtime_contracts.json are contract fixtures and certification targets, not proof that Approve And Build, Plan Compile, Executor intake, activation, Orchestrator projection, testing, or source-control behavior has executed. Runtime readiness after explicit enablement requires an executable certification harness that drives the full lifecycle from immutable ApprovedPlanPack and PlanApproved through currentness preflight, mandatory parallel stage execution, WorkGraph and WorkNodeRequest certification, Executor intake, atomic activation, queued entrypoint, visible Orchestrator projection, testing evidence, cancellation/restart cases, and negative-case rejection. Static JSON parse, required-file existence, schema validation, and contract-scenario presence are necessary preconditions only; they cannot by themselves mark the native pipeline ready. The node-readiness report must remain blocked until either runtime is intentionally disabled or the executable certification harness has passed and recorded evidence for the enabled runtime boundary.'
 gui_related: false
 gui_classification_reason: Certification harness and readiness gates are runtime/governance contracts, not visual presentation.
-depends_on: [PNC-017, PNC-018]
+depends_on: [PNC-017, PNC-018, PWIZ-014]
 unblocks: []
 acceptance_criteria:
 - Contract scenarios are labeled as static certification targets rather than executable proof.
@@ -2580,7 +2580,7 @@ canonical_text: >-
   compile-run rule that certifies a compile whose only open requests are deferral-blocked.
 gui_related: false
 gui_classification_reason: Defines how compile artifacts gate WorkNode requests; no visual presentation.
-depends_on: [PWIZ-112, PWIZ-110, PWIZ-111, PNC-013, PNC-015, PNC-038]
+depends_on: [PWIZ-112, PWIZ-110, PWIZ-111, PNC-013, PNC-015, PNC-038, PNC-014]
 unblocks: []
 acceptance_criteria:
   - "A WorkNodeRequest whose source units include a requirement with a current approved deferral item is drafted with status blocked naming the item, is not accepted by Executor intake and materializes no WorkNodeRecord until its criteria are written from the canonical_text, pass PWIZ-110 (and PWIZ-111 when a risk property applies), are added by a successor ApprovedPlanPack version with its own approval receipt (issued without a new user approval only when its diff adds criteria to deferred units and nothing else), and have their tests bound by PNC-038; the item closes only when every request drafted from its requirement has bound its tests, and a request redrafted from the successor version, after a restart included, stays blocked until it."
@@ -2707,7 +2707,7 @@ canonical_text: >-
   rule keeps Executor intake from accepting a request before that version exists.
 gui_related: false
 gui_classification_reason: Defines what a compile artifact carries to its builder; no visual presentation.
-depends_on: [PNC-012, PNC-013, PNC-015, PNC-016, PWIZ-110, PWIZ-113, PWIZ-118, PWIZ-130, PNC-014]
+depends_on: [PNC-012, PNC-013, PNC-015, PNC-016, PWIZ-110, PWIZ-113, PWIZ-118, PWIZ-130, PNC-014, PWIZ-014]
 unblocks: [PNC-043, PNC-044]
 acceptance_criteria:
   - "A request that retells is refused: a changed carried text, a sentence of the user's words without an account, an answer without its question, a text without its later amendment, or a defined term without its definition each keeps it in request_draft, and the same request with only that fault mended passes."

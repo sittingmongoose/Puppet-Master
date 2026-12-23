@@ -17882,6 +17882,7 @@ acceptance_criteria:
     and a row that joins critical_family_ids or mvp_required_family_ids asks for it on its owner unit in the same change.
   - An owner_doc counts only when its anchor is a unit of that document that is neither retired nor superseded, or an existing heading of that document; any other owner_doc of a required row fails.
   - The checks for a single row read that row alone. Whether every required row is there is asked by SP-3206 and holds no owner unit back.
+  - Every unit that owes a required row comes before SP-3206, directly or through others; the check takes both from owner_doc and depends_on and fails when one does not.
   - >-
     The required rows whose owner_doc names no unit stay with SP-231, and the report of the check names them as its open point.
     event_record_index, event_id_dedupe_index, event_idempotency_dedupe_index, event_dedupe_checkpoint and blocked_projection

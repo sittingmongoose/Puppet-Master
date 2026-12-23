@@ -2530,7 +2530,7 @@ canonical_text: >-
   (see the acceptance criteria); a blocked or skipped run cannot satisfy them.
 gui_related: false
 gui_classification_reason: This unit owns automated backend durability, compatibility, fault-injection, and receipt evidence rather than presentation.
-depends_on: [ATS-001, ATS-003, ATS-004]
+depends_on: [ATS-001, ATS-003, ATS-004, SP-3206]
 unblocks: [RSC-009]
 acceptance_criteria:
   - FX-L001-*, FX-L002-*, FX-L003-*, FX-L016-*, FX-L025-*, and FX-L032-* prove exact refusal, migration, receipt, backup, restore, compatibility, and disk/progress outcomes with byte-digest evidence.

@@ -26802,7 +26802,7 @@
       "compatibility_key_shapes": [],
       "value_schema_id": "pm.shared_runtime.prompt_runtime_projection.v1",
       "value_schema_ref": "Plans/shared_runtime_contracts.schema.json#/$defs/prompt_runtime_projection",
-      "owner_doc": "Plans/Shared_Integration_Runtime.md#3-canonical-shared-identities",
+      "owner_doc": "Plans/Contracts_V0.md#shared-integration-runtime-typed-envelope-addendum-2026-08-13",
       "producer": [
         "Prompt runtime projection builder"
       ],
@@ -26841,7 +26841,7 @@
         "compatibility_keys_read_only": false,
         "ambiguity_policy": "not_applicable",
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#3-canonical-shared-identities",
+          "Plans/Contracts_V0.md#shared-integration-runtime-typed-envelope-addendum-2026-08-13",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/prompt_runtime_projection"
         ]
@@ -26852,7 +26852,7 @@
         "outcome_owner_ref": "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
         "mutation_fence_on_unresolved": true,
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#3-canonical-shared-identities",
+          "Plans/Contracts_V0.md#shared-integration-runtime-typed-envelope-addendum-2026-08-13",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/prompt_runtime_projection"
         ]
@@ -26862,7 +26862,7 @@
         "strategy": "rebuild_from_canonical_events_and_snapshot",
         "source_family_ids": [],
         "source_refs": [
-          "Plans/Shared_Integration_Runtime.md#3-canonical-shared-identities",
+          "Plans/Contracts_V0.md#shared-integration-runtime-typed-envelope-addendum-2026-08-13",
           "Plans/storage-plan.md#shared-integration-runtime-persistence-and-migration-addendum-2026-08-13",
           "Plans/shared_runtime_contracts.schema.json#/$defs/prompt_runtime_projection"
         ],
