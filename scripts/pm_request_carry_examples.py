@@ -581,7 +581,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         },
     ),
     ("file_outside_the_place_of_its_unit", [(0, ("write_set_candidates", 3), "src/session.ts")], {"WR-1": ["file_outside_its_place: src/session.ts"]}),
-    ("folder_named_as_file", [(1, ("write_set_candidates",), ["src", "tests/import-page.test.ts"])], {"WR-2": ["folder_instead_of_file: src"]}),
+    ("folder_named_as_file", [(1, ("write_set_candidates", 2), "src")], {"WR-2": ["folder_instead_of_file: src"]}),
     (
         "item_held_twice",
         [(1, ("source_acceptance_unit_ids",), ["AI-3", "J-1", "AI-1"]), (1, ("acceptance_criteria", 2), EXAMPLE_PACK["acceptance_items"]["AI-1"])],
@@ -1011,7 +1011,7 @@ DESK_BUILT_BESIDE_THE_PAGE: list[Change] = [
     (1, ("agreements", 0), None),
     (0, ("done_when", 0), None),
 ]
-FINISHES_AFTER_THE_PAGE: list[Change] = [(1, ("ordering", "dependency_type"), "parallel_ok"), (1, ("ordering", "required_before_start"), []), (1, ("ordering", "required_before_completion"), ["WR-1"])]
+FINISHES_AFTER_THE_PAGE: list[Change] = [*NO_ORDER, (1, ("ordering", "required_before_completion"), ["WR-1"])]
 
 PAGE_TEXTS: Record = {
     "agreement_id": "AG-1",
@@ -1040,7 +1040,8 @@ BOTH_WRITE_THE_FILE: list[Change] = [
 
 
 def written_side_by_side(dependency_type: str) -> list[Change]:
-    return [*BOTH_WRITE_THE_FILE, *FINISHES_AFTER_THE_PAGE, (1, ("ordering", "dependency_type"), dependency_type)]
+    ordering = {"dependency_type": dependency_type, "required_before_start": [], "required_before_completion": ["WR-1"]}
+    return [*BOTH_WRITE_THE_FILE, *((1, ("ordering", field), value) for field, value in ordering.items())]
 
 
 IMPORT_FOLDER: list[PlanChange] = [place_given(1, "src/import/")]
@@ -1108,6 +1109,18 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
                 "{'kind': 'not_applicable', 'decision_ref': 'DEC-layout', 'paths': ['src/**']} is not valid under any"
             ]
         },
+    ),
+    (
+        "planned_file_that_nobody_makes",
+        [],
+        [(1, ("write_set_candidates",), []), (1, ("own_tests",), [])],
+        {"workgraph": ["planned_file_nobody_makes: src/import-page.ts"]},
+    ),
+    (
+        "unit_that_changes_no_file_of_the_project",
+        [place_given(1, "src/rows.ts")],
+        [place_carried(1, "src/rows.ts"), (1, ("write_set_candidates",), []), (1, ("own_tests",), [])],
+        {},
     ),
     ("one_file_written_side_by_side", ONE_FILE_FOR_BOTH, written_side_by_side("parallel_ok"), {"workgraph": ["file_changed_side_by_side: src/texts.ts"]}),
     ("one_file_written_after_a_soft_reference", ONE_FILE_FOR_BOTH, written_side_by_side("soft"), {"workgraph": ["file_changed_side_by_side: src/texts.ts"]}),

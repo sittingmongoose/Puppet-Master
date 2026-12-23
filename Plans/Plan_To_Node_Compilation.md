@@ -2655,8 +2655,9 @@ canonical_text: >-
   worknode_request_construction and of check_writing (PNC-043), in final_compile_audit_repair and at Executor intake
   (H-006). It reads the plan's side from the ApprovedPlanPack itself, never from the request or its sender, in the form
   of approved_plan_index (Plans/plans_to_code_handoff.schema.json). It refuses a pack that leaves out a part of that
-  form, such as the build rules of a unit, the questions or the journeys. A finding keeps the request in request_draft and goes to the writer, or to planning when the plan itself lacks the answer. A
-  request passes only when all of this holds:
+  form, such as the build rules of a unit, the questions or the journeys. A finding keeps the request in request_draft
+  and goes to the writer, or to planning when the plan itself lacks the answer. A request passes only when all of this
+  holds:
   1. The text at every carried place still has its SHA-256.
   2. Every PlanUnit the request draws on stands in it whole: title, reasons and every paragraph. It draws on each unit
      it builds, each unit it quotes from, and the unit that an "Amendment to" title names. From the user's words it is
@@ -2683,8 +2684,8 @@ canonical_text: >-
      acceptance item of the earlier one that has to keep holding. A PlanUnit in two requests stands in both with one
      reason.
   6. Every file is an exact path, never a folder or a pattern. It lies in the place its unit owns (PWIZ-118) or holds
-     the builder's own tests. Requests that may run at the same time change no file in common. PNC-016 says what sets an
-     order.
+     the builder's own tests. A file the plan names in that place is in the project already or in the list of a request.
+     Requests that may run at the same time change no file in common. PNC-016 says what sets an order.
   7. Every must-call name exists in its file, or an earlier request makes it, may change that file and has the name in
      its own packet.
   8. Nothing is stated twice: the request has one id that no other request has, each input has one row for each way in,
@@ -2782,7 +2783,7 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | `carried.decisions` | Decisions, recorded assumptions (PWIZ-012) and contracts (PWIZ-110) that name its units or requirements, or name none and bind the whole product, and each PlanUnit without an acceptance item that names one of its requirements (PDS-003), whole and in their own words | Program, from the pack | `request_carry_check` | New plan version |
 | `carried.input_meanings` | For each input at each way in (form, import, call, file): what an empty, a missing and a repeated value mean | Program, from the operation's contract (PWIZ-110); the writer where the contract is silent | A missing row: `request_carry_check`. A wrong one: the acceptor | The contract's rows: new plan version. The writer's: the acceptor |
 | `carried.must_call` | Existing code it must call: name, file, what it handles and what it leaves to the caller | Program: name and file, from the PlanUnit's `must_call` (PDS-003, PWIZ-130). Writer: what it handles, read from that file | `request_carry_check` finds the name in the file; after the build the must-call check of PG-062 | As PWIZ-130 says |
-| `carried.agreements` | What it shares with another request, or only with its own check: the exact name, data shape or order of events, the one request that owns it and those that use it, none when only the check does. Over a file that a later request changes too, `keeps_acceptance_item_ref` names the item that has to keep holding | Program, from interface bindings (PWIZ-110) and later units' must-call lists; the writer for what the plan leaves open, such as field names and element ids | Two sides that differ, and a file changed later without that item: `request_carry_check`. A shared name nobody listed: only the joined build | The plan's: new plan version. The writer's: the acceptor, in every request that names it at once |
+| `carried.agreements` | What it shares with another request, or only with its own check: the exact name, data shape or order of events, the one request that owns it and those that use it, none when only the check does. Over a file that a later request changes too, `keeps_acceptance_item_ref` names the item that has to keep holding | Program, word for word from interface bindings (PWIZ-110) and later units' must-call lists; the writer for what the plan leaves open, such as field names and element ids | Two sides that differ, and a file changed later without that item: `request_carry_check`. A shared name nobody listed: only the joined build | The plan's: new plan version. The writer's: the acceptor, in every request that names it at once |
 | `write_set_candidates` | The files it may create or change, each by its exact path; no directory and no pattern | Program, from implementation_surface_mapping and the place in `feature_folder`; the writer for new files in a folder | A pattern: schema. A folder, a file outside the place, and one that two requests change side by side: `request_carry_check`. After the build H-010 | The acceptor (PNC-044); outside that place also a new plan version |
 | `carried.new_files` | For each folder of its place: the exact path of each file it makes there, which also stands in `write_set_candidates`, or none | Writer | `request_carry_check` | The acceptor |
 | `read_set` | The files to read first: those of its must-call list and the ones it changes that exist already | Program | `request_carry_check` | Free: a builder may read more, and the run records it (PNC-044) |
@@ -2810,9 +2811,9 @@ canonical_text: >-
   Two compile stages stand between worknode_request_construction and final_compile_audit_repair (PNC-011).
 
   check_writing. One session writes the one check of each acceptance item the requests hold, journeys included
-  (PWIZ-124), and the one of each done condition (PNC-042). It works from the packets (PNC-044) and never takes an expected result from code or from an observed
-  outcome. It lists in check_looks_for everything a check looks for. It may be the session that wrote the requests. It
-  never builds one of them.
+  (PWIZ-124), and the one of each done condition (PNC-042). It works from the packets (PNC-044) and never takes an
+  expected result from code or from an observed outcome. It lists in check_looks_for everything a check looks for. It
+  may be the session that wrote the requests. It never builds one of them.
 
   check_acceptance. Another session, the acceptor, reads the checks of a feature together with their requests. It wrote
   none of them and builds none of the feature's units. For each check it answers five questions with yes or no and a
@@ -2848,19 +2849,20 @@ canonical_text: >-
   PWIZ-110 finding. Only what was refused goes back. After two refusals for one kind of mistake PWIZ-132 applies.
 
   The check_acceptance_receipt records, for each check, the acceptance item, the done condition or the rule test it is
-  for, the SHA-256 of the check and of its request, the answers with their reasons, who wrote the check, who accepted it and when, and later its first run. Executor intake (H-006)
-  refuses a request when a check has no yes for the present SHA-256 values. Dispatch (H-009) refuses it while a first
-  run is missing, and it refuses a builder who wrote or accepted a check of the feature. A check or a request that
-  changes needs a new yes, and the acceptor's yes to that change writes it.
+  for, the SHA-256 of the check and of its request, the answers with their reasons, who wrote the check, who accepted it
+  and when, and later its first run. Executor intake (H-006) refuses a request when a check has no yes for the present
+  SHA-256 values. Dispatch (H-009) refuses it while a first run is missing, and it refuses a builder who wrote or
+  accepted a check of the feature. A check or a request that changes needs a new yes, and the acceptor's yes to that
+  change writes it.
 
   A journey is carried by the request that finishes last among those it crosses, the one that waits for all the
   others, and request_carry_check refuses it anywhere else. When none waits for all the others, WorkGraph construction
-  adds them to the holder's required_before_completion. A feature in more than one request without a journey that crosses
-  them is refused too. The journey counts only on the joined build (PWIZ-114). When it fails there, the Verifier who replayed it (PWIZ-125) names one request in the finding: the one that holds the item
-  of the failing step, or, when both sides keep their items and still do not fit together, the owner of the agreement
-  between them. When the Verifier cannot tell, the Overseer names it from the evidence. That WorkNode is opened again
-  for a repair attempt (H-015) with the finding as its brief. Then the build is joined again, and the journey is
-  replayed from its first step.
+  adds them to the holder's required_before_completion. A feature in more than one request without a journey that
+  crosses them is refused too. The journey counts only on the joined build (PWIZ-114). When it fails there, the Verifier
+  who replayed it (PWIZ-125) names one request in the finding: the one that holds the item of the failing step, or, when
+  both sides keep their items and still do not fit together, the owner of the agreement between them. When the Verifier
+  cannot tell, the Overseer names it from the evidence. That WorkNode is opened again for a repair attempt (H-015) with
+  the finding as its brief. Then the build is joined again, and the journey is replayed from its first step.
 
   In every repair the accepted checks of the repaired WorkNode run again, and so do those of each WorkNode already built
   on it. A WorkNode whose checks pass stays as it is, and that run is the record that the repair left it whole. A
@@ -2920,9 +2922,9 @@ canonical_text: >-
   builds is marked "not built here" where it stands, and one that is only context is marked so with its reason. Then
   come the writer's answers, marked as such and as giving way to the source, the build rules of the unit and the checks
   of PG-062 its change has to pass. A sentence whose account says taken back is printed apart, with the words that
-  replaced it. The cards nobody was asked about (PNC-041) stand last and apart from all that is to be built, under the words
-  "Context only. Nobody was asked, and nothing here is to be built." Nobody writes or edits a packet by hand, and the
-  same request always gives the same packet. InstructionLoad (PP-082) records the packet's SHA-256 and its size for the
+  replaced it. The cards nobody was asked about (PNC-041) stand last and apart from all that is to be built, under the
+  words "Context only. Nobody was asked, and nothing here is to be built." Nobody writes or edits a packet by hand, and
+  the same request always gives the same packet. InstructionLoad (PP-082) records the packet's SHA-256 and its size for the
   attempt.
 
   A builder gets the packet and the project at its base commit. It reads the files of read_set first and may open any
@@ -2932,8 +2934,8 @@ canonical_text: >-
   A builder does not see the source of a check for its own items, because a check it could read would fill the holes
   of the packet and hide them. It sees what each check looks for. It runs a check by its id and gets back which item
   failed, what was done, what was expected and what was seen. Of a done condition the packet prints the expected
-  result, and its command stays with the request. How a check is run, how it failed on the unchanged build
-  and on which broken copy it failed stay in the request and its check_acceptance_receipt. Provisioning Preflight
+  result, and its command stays with the request. How a check is run, how it failed on the unchanged build and on which
+  broken copy it failed stay in the request and its check_acceptance_receipt. Provisioning Preflight
   (EP-104) leaves the files of those checks out of the builder's workspace, and the Executor runs them from outside
   it. They join the project when the unit is done. A rule fixture (PNC-038) is no such check: it is data taken from
   the contract, the packet prints it, and the builder reports one that contradicts its source under ATS-401. The own

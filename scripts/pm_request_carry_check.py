@@ -181,6 +181,10 @@ def owned_places(request: Record, pack: Record) -> list[str]:
     return [place for unit in units_of(request, pack) if "build_rules" in unit for place in places_of(unit["build_rules"]["feature_folder"])]
 
 
+def planned_places(pack: Record) -> set[str]:
+    return {place for unit in pack["plan_units"] if "build_rules" in unit for place in places_of(unit["build_rules"]["feature_folder"])}
+
+
 def lies_in(path: str, places: list[str]) -> bool:
     return any(path.startswith(place) if place.endswith("/") else path == place for place in places)
 
@@ -190,9 +194,8 @@ def own_test_paths(request: Record) -> set[str]:
 
 
 def named_folders(pack: Record, requests: dict[str, Record]) -> set[str]:
-    planned = [place for unit in pack["plan_units"] if "build_rules" in unit for place in places_of(unit["build_rules"]["feature_folder"])]
     written = [path for request in requests.values() for path in request["write_set_candidates"]]
-    return {path[: cut.start()] for path in [*pack["project_files"], *planned, *written] for cut in re.finditer("/", path)}
+    return {path[: cut.start()] for path in [*pack["project_files"], *planned_places(pack), *written] for cut in re.finditer("/", path)}
 
 
 def amended_by(text: Record, pack: Record) -> set[str]:
@@ -841,6 +844,11 @@ def features_without_a_journey(pack: Record, requests: dict[str, Record]) -> lis
     return findings
 
 
+def planned_files_nobody_makes(pack: Record, requests: dict[str, Record]) -> list[str]:
+    there = {*pack["project_files"], *(path for request in requests.values() for path in request["write_set_candidates"])}
+    return [f"planned_file_nobody_makes: {path}" for path in sorted(planned_places(pack) - there) if not path.endswith("/")]
+
+
 def order_findings(requests: dict[str, Record]) -> list[str]:
     waits = [(name, ref) for name, request in requests.items() for ref in dict.fromkeys([*request["ordering"]["depends_on"], *needed_to_finish(request)])]
     findings = [f"waits_for_no_request: {ref} in {name}" for name, ref in waits if ref not in requests]
@@ -875,6 +883,7 @@ def graph_findings(pack: Record, requests: dict[str, Record]) -> list[str]:
         *meanings_that_differ(requests),
         *journeys_held_too_early(pack, requests),
         *features_without_a_journey(pack, requests),
+        *planned_files_nobody_makes(pack, requests),
     ]
     holders = [ref for request in requests.values() for ref in request["source_acceptance_unit_ids"]]
     findings += [f"item_held_{holders.count(ref)}_times: {ref}" for ref in pack["acceptance_items"] if holders.count(ref) != 1]
