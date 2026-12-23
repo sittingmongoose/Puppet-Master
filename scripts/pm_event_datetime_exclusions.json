@@ -58,7 +58,7 @@
   {
     "path": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
     "origin": "json",
-    "sha256": "77449c406e54f1a0a8207fc66bc6d4c3e28f9601bf33c55d67ceec362a591e15",
+    "sha256": "1e33a18660a804570754f49d5bffa70cc01669274c40d2b85b37bfc1a7b035db",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/.implementation_readiness/pnc019_certification_receipt.json#json"
   },
