@@ -7097,7 +7097,7 @@
         "False": 780,
         "True": 250
       },
-      "heading_count": 1270,
+      "heading_count": 1271,
       "implementation_surfaces": [
         ".claude/CLAUDE.md",
         ".gitignore",
@@ -7255,7 +7255,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 65069,
+      "line_count": 65073,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1030,
       "plan_unit_ids": [
@@ -8502,7 +8502,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "6ca55199324dc00a563063860a37a5d346f21814cbb26ced281c93cf2ae4defb",
+      "sha256": "4575c801b0ee88ead1f7ed191a62b189923e788172eb458b31740856988aece8",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1030
@@ -25467,7 +25467,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-22T18:59:55Z",
+  "generated_at_utc": "2026-12-23T03:47:21Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

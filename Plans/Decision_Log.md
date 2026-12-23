@@ -65067,3 +65067,7 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/runtime_integration_disposition.json, ContractName:Plans/FinalGUISpec.md
+
+## End of the decisions
+
+A new decision goes in directly before this heading, after one empty line. The shard check refuses a document whose last decision has no heading behind it.

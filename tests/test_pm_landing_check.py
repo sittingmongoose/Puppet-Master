@@ -35,6 +35,7 @@ def load_module():
 
 
 M = load_module()
+RAW_CAPTURE_LINK = sys.modules["pm_tree_reads"].RAW_CAPTURE_LINK
 
 
 def key_of(failure, check="run-gates", subcheck="verify_spec_lock", root=CHECKOUT):
@@ -2287,7 +2288,18 @@ def summary_row(*names, total=None, line=700):
             "rows": [{"closure_id": name, "line": line + n} for n, name in enumerate(names)]}
 
 
-class SwappedFaults(LandingRun):
+def two_samples_row(missing, extra, missing_count, extra_count):
+    return {"path": "Plans/Touched.md", "error": "denominator_mismatch",
+            "missing_count": missing_count, "missing_sample": list(missing),
+            "extra_count": extra_count, "extra_sample": list(extra)}
+
+
+def open_findings(*findings):
+    rows = [{"finding_key": key, "closure_id": record, "line": 700} for key, record in findings]
+    return {"error": "closed_rows_reopened", "path": "Plans/Touched.md", "row_count": len(rows), "rows": rows}
+
+
+class OneSubcheckLanding(LandingRun):
     SUBCHECK = "lint_path_refs"
 
     def landing(self, before, after, touched="Plans/Touched.md", record=()):
@@ -2310,6 +2322,8 @@ class SwappedFaults(LandingRun):
         self.assertEqual({item["standing"] for item in report["on_branch"]}, {standing})
         return report
 
+
+class SwappedFaults(OneSubcheckLanding):
     def test_a_new_fault_blocks_when_an_old_one_of_the_same_file_and_kind_disappears(self):
         code, report, new = self.landing(
             [missing_link("Plans/Old.md"), missing_link("Plans/Kept.md", 30)],
@@ -2341,6 +2355,17 @@ class SwappedFaults(LandingRun):
     def test_the_same_fault_twice_on_both_sides_is_old(self):
         self.assert_old("pre-existing", [missing_link("Plans/Old.md"), missing_link("Plans/Old.md", 40)],
                         [missing_link("Plans/Old.md", 12), missing_link("Plans/Old.md", 42)])
+
+    def test_an_old_finding_that_a_later_record_judges_open_again_is_old(self):
+        self.assert_old("pre-existing", [open_findings(("sfk-1", "audit-1"), ("sfk-2", "audit-2"))],
+                        [open_findings(("sfk-1", "reaudit--audit-1"))])
+
+    def test_a_new_finding_among_findings_that_later_records_judge_blocks(self):
+        self.assert_blocks([open_findings(("sfk-1", "audit-1"), ("sfk-2", "audit-2"))],
+                           [open_findings(("sfk-1", "reaudit--audit-1"), ("sfk-3", "audit-2"))])
+
+    def test_two_records_without_a_finding_key_are_two_faults(self):
+        self.assert_blocks([missing_link("-", closure_id="audit-1")], [missing_link("-", closure_id="reaudit--audit-1")])
 
     def test_an_unchanged_old_fault_on_the_branch_is_old(self):
         self.assert_old("pre-existing", [missing_link("Plans/Old.md")], [missing_link("Plans/Old.md")])
@@ -2383,6 +2408,69 @@ class SwappedFaults(LandingRun):
         self.assertEqual([(row["baseline_total"], row["baseline_sampled"], row["unprinted_rows"], row["unmatched_rows"])
                           for row in report["unknown_pre_existing"]], [(9, 2, 7, 1)])
 
+    def test_what_one_list_left_unprinted_does_not_excuse_another_list(self):
+        self.assert_blocks([two_samples_row("ab", "x", 10, 1)], [two_samples_row("ab", "y", 10, 1)])
+
+    def test_a_list_without_a_name_of_its_own_is_not_excused_by_a_plain_count(self):
+        row = {"path": "Plans/Touched.md", "error": "stale"}
+        self.assert_blocks([{**row, "count": 9, "sample": ["a", "b"]}], [{**row, "count": 8, "sample": ["a", "c"]}])
+
+    def test_a_summary_row_that_no_longer_says_its_total_is_not_excused_by_the_recorded_one(self):
+        now = summary_row("a", "c")
+        del now["row_count"]
+        self.assert_blocks([summary_row("a", "b", total=9)], [now])
+
+    def self_test(self, **checks):
+        return missing_link("Plans/Old.md", failures=[{"scenario": "one", "checks": checks}])
+
+    def test_a_self_test_that_prints_every_check_is_old_when_fewer_of_them_fail(self):
+        self.assert_old("pre-existing", [self.self_test(a=False, b=False, c=True)], [self.self_test(a=False, b=True, c=True)])
+
+    def test_a_self_test_with_one_more_check_that_passes_is_old(self):
+        self.assert_old("pre-existing", [self.self_test(a=False)], [self.self_test(a=False, added=True)])
+
+    def test_a_self_test_with_one_more_check_that_fails_is_new(self):
+        self.assert_blocks([self.self_test(a=False)], [self.self_test(a=False, added=False)])
+
+    def test_a_self_test_whose_other_check_fails_now_is_new(self):
+        self.assert_blocks([self.self_test(a=False, b=False, c=True)], [self.self_test(a=False, b=True, c=False)])
+
+    def test_a_fault_that_no_longer_says_all_that_was_recorded_is_new(self):
+        self.assert_blocks([missing_link("Plans/Old.md", symbol="OldName")], [missing_link("Plans/Old.md")])
+
+    def test_a_fault_with_a_listed_part_that_says_less_than_was_recorded_is_new(self):
+        self.assert_blocks([missing_link("Plans/Old.md", at=[{"name": "one", "symbol": "OldName"}])],
+                           [missing_link("Plans/Old.md", at=[{"name": "one"}])])
+
+    def test_what_a_list_itself_left_unprinted_still_excuses_it(self):
+        self.assert_old("unknown-pre-existing", [two_samples_row("ab", "x", 10, 1)], [two_samples_row("ac", "x", 10, 1)])
+
+    def test_a_list_whose_total_nobody_wrote_down_is_not_excused_by_another_number(self):
+        row = {"path": "Plans/Touched.md", "error": "quarantined", "quarantined_row_count": 9}
+        self.assert_blocks([{**row, "evidence_refs": ["a"]}], [{**row, "evidence_refs": ["b"]}])
+
+    def test_two_shrunk_rows_are_both_old_when_each_has_a_row_it_shrank_from(self):
+        for order in (1, -1):
+            with self.subTest(order=order):
+                self.setUp()
+                self.assert_old("pre-existing", [summary_row(*"ab"), summary_row(*"bcd")],
+                                [summary_row("b"), summary_row("a")][::order])
+
+    def test_two_shrunk_rows_that_only_one_old_row_explains_are_one_old_and_one_new(self):
+        code, report, _new = self.landing([summary_row(*"ab"), summary_row(*"bcd")],
+                                          [summary_row("a"), summary_row("a", line=900)])
+        self.assertEqual((code, report["blocking"], len(report["new"])), (2, 1, 1), report["on_branch"])
+
+    def test_a_shrunk_row_leaves_the_row_that_a_turned_over_sample_needs(self):
+        for order in (1, -1):
+            with self.subTest(order=order):
+                self.setUp()
+                code, report, _new = self.landing([summary_row(*"abq", total=7), summary_row(*"abefghiz")],
+                                                  [summary_row("a"), summary_row(*"abc", total=6)][::order])
+                self.assertEqual((code, report["blocking"], report["new"]), (1, 0, []), report["on_branch"])
+                self.assertEqual(sorted(item["standing"] for item in report["on_branch"]),
+                                 ["pre-existing", "unknown-pre-existing"])
+
     def test_a_summary_row_whose_sample_stands_for_more_faults_than_before_blocks(self):
         self.assert_blocks([summary_row("a", "b", total=9)], [summary_row("a", "b", total=10)])
 
@@ -2406,6 +2494,77 @@ class SwappedFaults(LandingRun):
     def test_a_baseline_without_recorded_findings_calls_a_changed_fault_new(self):
         code, report, new = self.landing_on_a_baseline_without_findings(missing_link("Plans/New.md"))
         self.assertEqual((code, new, report["baseline_records_findings"]), (2, ["Plans/New.md"], False))
+
+
+def stale_ledger(ledger="reports/tokens.jsonl", broken=(), **tokens_by_document):
+    pins = {f"Plans/{name}.md": sorted(tokens) for name, tokens in tokens_by_document.items()}
+    said = {row["exact_token"]: row["detail"] for row in broken}
+    said.update({token: f"stale pin: {document}" for document, listed in pins.items() for token in listed})
+    return {"error": "event_authority_closure_token_ledger_stale", "count": len(said),
+            "sample": [{"exact_token": token, "detail": said[token]} for token in sorted(said)[:20]],
+            "ledger": ledger, "stale_pins": pins, "broken_pins": list(broken)}
+
+
+def frozen_pin(path):
+    return {"error": "event_authority_closure_frozen_pin_stale", "pin": "registry_sha256", "path": path}
+
+
+class StaleLedgerPins(OneSubcheckLanding):
+    SUBCHECK = "validate_implementation_readiness"
+
+    def assert_stale(self, before, after, **how):
+        code, report, _new = self.landing(before, after, **how)
+        self.assertEqual((code, report["blocking"], [item["stale"] for item in report["on_branch"]]), (1, 0, [True]))
+
+    def test_stale_pins_on_edited_documents_do_not_stop_the_landing(self):
+        self.assert_stale([], [stale_ledger(Touched="ab")])
+
+    def test_a_stale_pin_on_an_untouched_document_stops_the_landing(self):
+        self.assert_blocks([], [stale_ledger(Touched="ab", Base="c")])
+
+    def test_a_stale_pin_on_an_untouched_document_past_the_printed_sample_stops_the_landing(self):
+        many = [f"a.{n:03}" for n in range(40)]
+        self.assert_stale([], [stale_ledger(Touched=many)])
+        (self.repo / "baseline.json").unlink()
+        self.assert_blocks([], [stale_ledger(Touched=many, Base=["z.last"])])
+
+    def test_a_branch_that_edits_the_ledger_and_pins_an_untouched_document_wrongly_is_stopped(self):
+        self.assert_blocks([], [stale_ledger(Base="a")], touched="reports/tokens.jsonl")
+
+    def test_new_pins_on_untouched_documents_that_no_edit_of_the_branch_explains_are_reported_and_do_not_stop(self):
+        code, report, _new = self.landing([], [stale_ledger(Base="a")])
+        self.assertEqual((code, report["blocking"], len(report["new"]), report["on_branch"]), (1, 0, 1, []))
+
+    def test_old_stale_pins_on_untouched_documents_stay_old_while_edited_documents_add_theirs(self):
+        self.assert_old("pre-existing", [stale_ledger(Base="ab")], [stale_ledger(Base="ab", Touched="cde")])
+
+    def test_an_untouched_document_with_fewer_stale_pins_is_old(self):
+        self.assert_old("pre-existing", [stale_ledger(Base="ab")],
+                        [stale_ledger(Base="b", Touched="c", ledger="reports/tokens-2.jsonl")])
+
+    def test_an_untouched_document_without_stale_pins_any_more_is_old(self):
+        self.assert_old("pre-existing", [stale_ledger(Base="ab", Other="c")], [stale_ledger(Base="ab", Touched="d")])
+
+    def test_a_swapped_stale_pin_on_an_untouched_document_stops_the_landing(self):
+        self.assert_blocks([stale_ledger(Base="ab", Touched="c")], [stale_ledger(Base="ad", Touched="c")])
+
+    def test_a_pin_that_is_wrong_and_not_stale_stops_the_landing_though_its_document_was_edited(self):
+        wrong = {"exact_token": "b", "detail": "pinned row changed: Plans/Touched.md/0"}
+        self.assert_blocks([], [stale_ledger(Touched="a", broken=[wrong])])
+
+    def test_a_row_that_does_not_list_its_pins_by_document_stops_the_landing(self):
+        row = stale_ledger(Touched="ab")
+        del row["stale_pins"]
+        self.assert_blocks([], [row])
+
+    def test_a_row_that_counts_pins_and_lists_none_stops_the_landing(self):
+        self.assert_blocks([], [{**stale_ledger(Touched="ab"), "stale_pins": {}}])
+
+    def test_a_stale_frozen_pin_stops_the_landing_though_its_document_was_edited(self):
+        self.assert_blocks([], [frozen_pin("Plans/Touched.md")])
+
+    def test_an_old_stale_frozen_pin_is_old(self):
+        self.assert_old("pre-existing", [frozen_pin("Plans/Touched.md")], [frozen_pin("Plans/Touched.md")])
 
 
 class RuleTwoNeedsACurrentBaseline(LandingRun):
@@ -3219,16 +3378,23 @@ class ValidatorCostReport(LandingRun):
             {"check": "plan-migration-validate", "subcheck": "", **measured},
         ])
 
-    def test_a_check_that_reports_no_cost_gets_the_cost_of_its_process(self):
+    def cost_of_a_check_that_holds(self, held_mb):
         script = self.repo / "scripts/pm-plan-migration.py"
-        script.parent.mkdir()
-        script.write_text('print(\'{"status": "pass", "failures": []}\')\n', encoding="utf-8")
-        report = M.run_check("plan-migration-validate", self.repo, "Plans/.plan_migration/run-017", 30)
+        script.parent.mkdir(exist_ok=True)
+        script.write_text(f"held = bytearray(b'x') * ({held_mb} * 2**20)\n"
+                          'print(\'{"status": "pass", "failures": []}\')\n', encoding="utf-8")
+        return M.run_check("plan-migration-validate", self.repo, "Plans/.plan_migration/run-017", 30)
+
+    def test_a_check_that_reports_no_cost_gets_the_cost_of_its_process(self):
+        report = self.cost_of_a_check_that_holds(600)
         self.assertEqual((report["status"], report["failures"], report["reused_run"]), ("pass", [], False))
         self.assertGreater(report["elapsed_seconds"], 0)
         if hasattr(os, "wait4"):
-            self.assertGreater(report["peak_memory_mb"], 0)
+            self.assertGreater(report["peak_memory_mb"], 600)
             self.assertGreaterEqual(report["cpu_seconds"], 0)
+
+    def test_a_check_smaller_than_the_program_that_starts_it_gets_no_peak_of_its_own(self):
+        self.assertIsNone(self.cost_of_a_check_that_holds(0)["peak_memory_mb"])
 
 
 class ExportKeyedSubchecks(LandingRun):
@@ -3275,6 +3441,28 @@ class ExportKeyedSubchecks(LandingRun):
         self.stub(gates={"validate_plan_graph": (rows, len(rows))}, audit={"plan_graph": (rows, len(rows))})
         self.exports["validate-plan-graph"] = rows if export is None else export
         return self.compare(*argv)
+
+    def land_readiness(self, rows, export="unreadable"):
+        before = [registry_row(n) for n in range(124)]
+        self.stub(gates={self.RG_READINESS: before}, audit={self.AG_READINESS: before})
+        self.exports["validate-implementation-readiness"] = before
+        self.record()
+        for touched in ("Plans/Touched.md", "Plans/storage_value_registry.json"):
+            self.touch(touched)
+        after = [drift("Plans/Touched.md"), *rows]
+        self.stub(gates={self.RG_READINESS: after}, audit={self.AG_READINESS: after})
+        self.exports["validate-implementation-readiness"] = after if export == "read" else export
+        return self.compare()
+
+    def test_a_readiness_sample_that_turned_over_is_judged_row_by_row_from_the_export(self):
+        turned_over = [registry_row(n) for n in reversed(range(124))]
+        for rows, export, expected in ((turned_over, "read", 1),
+                                       ([*turned_over[:-1], registry_row(999)], "read", 2),
+                                       (turned_over, "unreadable", 2)):
+            with self.subTest(export=export, last=rows[-1]):
+                self.setUp()
+                code, out = self.land_readiness(rows, export)
+                self.assertEqual(code, expected, out)
 
     def record_contracts(self, rows):
         """A baseline in which both copies of the contracts validator print a sample of `rows` and are keyed
@@ -4174,6 +4362,10 @@ class RunExport(unittest.TestCase):
         self.assertEqual((result["timed_out"], result["error"]), (False, None))
         self.assertEqual(events, [("start", "validate-evidence"), ("end", "validate-evidence")])
 
+    def landing_that_shares_runs_in(self, folder):
+        return {**os.environ, "PM_LANDING_CHECK_SHARED_RUNS_DIR": str(folder),
+                "PM_LANDING_READINESS_REPO": str(self.root), "PM_LANDING_READINESS_SNAPSHOT": f"{folder}/no-edition"}
+
     def test_an_export_reads_the_run_that_already_answered_until_an_input_changes(self):
         with tempfile.TemporaryDirectory() as outside:
             starts, shared = Path(outside) / "starts", Path(outside) / "shared"
@@ -4186,7 +4378,7 @@ class RunExport(unittest.TestCase):
                     {{"check": args[0], "status": "fail", "failures": [open("watched.txt").read()]}}))
             """)
             watched = self.root / "watched.txt"
-            environment = {**os.environ, "PM_LANDING_CHECK_SHARED_RUNS_DIR": str(shared)}
+            environment = self.landing_that_shares_runs_in(shared)
 
             def export():
                 return M.run_export(self.root, ["validate-evidence"], 30, environment)
@@ -4202,7 +4394,7 @@ class RunExport(unittest.TestCase):
 
     def test_an_export_that_cannot_be_read_is_never_kept(self):
         with tempfile.TemporaryDirectory() as shared:
-            environment = {**os.environ, "PM_LANDING_CHECK_SHARED_RUNS_DIR": shared}
+            environment = self.landing_that_shares_runs_in(shared)
             self.fake("print('not a report')")
             for _use in range(2):
                 self.assertIn("its report is not JSON",
@@ -5124,11 +5316,121 @@ class SharedWorkerBudget(LandingRun):
                 with self.subTest(option=option, value=value):
                     self.assertIn(f"{option} must be finite", self.refused("--jobs", "4", f"{option}={value}"))
 
+    def runs_are_shared(self, *argv, current_target=True):
+        self.capture()
+        self.module.target_readiness_snapshot_support = lambda root: current_target
+        shared = []
+        check = self.module.run_check
+
+        def seen(name, root, run_dir, timeout, jobs, env, supports_jobs):
+            shared.append(M.SHARED_RUNS_DIR_ENV in env)
+            return check(name, root, run_dir, timeout, jobs, env, supports_jobs)
+
+        with patch.object(self.module, "run_check", seen):
+            code, out = self.run_main(*argv, "--baseline", "baseline.json")
+        self.assertEqual((code, len(shared), len(set(shared))), (0, len(M.CHECKS), 1), out + self.stderr)
+        return shared[0]
+
+    def test_a_comparison_of_a_current_target_shares_runs_whatever_the_number_of_jobs(self):
+        self.runs_are_shared("--record-baseline")
+        for jobs in ("1", "4"):
+            with self.subTest(jobs=jobs):
+                self.assertTrue(self.runs_are_shared("--base", self.base, "--jobs", jobs))
+
+    def test_a_baseline_recording_and_a_historical_target_run_every_copy_on_its_own(self):
+        for jobs in ("1", "4"):
+            with self.subTest(jobs=jobs):
+                self.assertFalse(self.runs_are_shared("--record-baseline", "--jobs", jobs))
+                self.assertFalse(self.runs_are_shared("--base", self.base, "--jobs", jobs, current_target=False))
+
+    def link_the_raw_captures(self):
+        captures = self.repo.parent / f"{self.repo.name}-captures"
+        captures.mkdir()
+        self.addCleanup(shutil.rmtree, captures)
+        for name in ("a.json", "b.json"):
+            (captures / name).write_text("{}", encoding="utf-8")
+        link = self.repo / RAW_CAPTURE_LINK
+        link.parent.mkdir(parents=True)
+        link.symlink_to(captures, target_is_directory=True)
+        return captures
+
+    def landing_while(self, change, *, at, argv=()):
+        self.capture()
+        check, export = self.module.run_check, self.module.key_from_exports
+
+        def checking(name, *how):
+            if name == at:
+                change()
+            return check(name, *how)
+
+        def exporting(*how, **more):
+            exported = export(*how, **more)
+            if at == "exports":
+                change()
+            return exported
+
+        with patch.object(self.module, "run_check", checking), \
+                patch.object(self.module, "key_from_exports", exporting):
+            code, _out = self.run_main(*(argv or ("--base", self.base)), "--baseline", "baseline.json")
+        return code
+
+    def test_a_raw_capture_that_changed_during_the_checks_stops_the_landing_by_name(self):
+        captures = self.link_the_raw_captures()
+        self.capture()
+        self.record()
+        for at in (*M.CHECKS, "exports"):
+            with self.subTest(at=at):
+                code = self.landing_while(lambda: (captures / "b.json").write_text(f"[{at!r}]"), at=at)
+                self.assertEqual(code, 3, self.stderr)
+                self.assertIn(f"{RAW_CAPTURE_LINK}/b.json", self.stderr)
+                self.assertNotIn("a.json", self.stderr)
+                self.assertIn("run the check again", self.stderr)
+
+    def test_a_landing_whose_raw_captures_stand_still_goes_on(self):
+        captures = self.link_the_raw_captures()
+        self.capture()
+        self.record()
+        for at in (*M.CHECKS, "exports"):
+            with self.subTest(at=at):
+                self.assertEqual(self.landing_while(lambda: (captures / "b.json").read_text(), at=at), 0, self.stderr)
+
+    def test_a_baseline_recording_reads_the_raw_captures_anew_for_every_use_and_goes_on(self):
+        captures = self.link_the_raw_captures()
+        self.assertEqual(self.landing_while(lambda: (captures / "b.json").write_text("[1]"), at="exports",
+                                            argv=("--record-baseline",)), 0, self.stderr)
+
+    def test_many_changed_raw_captures_are_counted_past_the_first_five(self):
+        captures = self.link_the_raw_captures()
+        self.capture()
+        self.record()
+
+        def add_twelve():
+            for index in range(12):
+                (captures / f"new-{index:02}.json").write_text("{}", encoding="utf-8")
+
+        self.assertEqual(self.landing_while(add_twelve, at="run-gates"), 3)
+        self.assertIn("new-04.json and 7 more", self.stderr)
+        self.assertNotIn("new-05.json", self.stderr)
+
+    def test_the_children_learn_what_the_branch_is_measured_against(self):
+        self.capture()
+        self.record()
+        seen = []
+        check = self.module.run_check
+
+        def noting(name, root, run_dir, timeout, jobs, env, supports_jobs):
+            seen.append(env.get("PM_LANDING_CHECK_BASE"))
+            return check(name, root, run_dir, timeout, jobs, env, supports_jobs)
+
+        with patch.object(self.module, "run_check", noting):
+            self.compare()
+        self.assertEqual(seen, [self.base] * len(M.CHECKS))
+
     def test_inherited_budget_and_child_flag_never_reach_children(self):
         seen = self.capture()
         inherited = {name: "inherited" for name in (
             M.SLOTS_DIR_ENV, M.SLOTS_COUNT_ENV, M.MEMORY_FLOOR_MB_ENV, M.MEMORY_HEADROOM_MB_ENV,
-            M.START_SETTLE_SECONDS_ENV, M.AGGREGATE_CHILD_ENV,
+            M.START_SETTLE_SECONDS_ENV, M.AGGREGATE_CHILD_ENV, M.SHARED_RUNS_DIR_ENV, "PM_LANDING_CHECK_BASE",
         )}
         check = self.module.run_check
 
@@ -5400,6 +5702,43 @@ class TargetJobsNegotiation(unittest.TestCase):
 
         self.assertTrue(report["forwarded"])
         self.assertEqual(stderr.getvalue(), "[pm-plans-verify] holding back validate-evidence\n")
+
+    def test_a_check_that_outgrew_its_reservation_is_named_to_the_person(self):
+        import contextlib
+        import io
+
+        spec = importlib.util.spec_from_file_location("reservation_test", ROOT / "scripts/pm-plans-verify.py")
+        verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verifier)
+        reserved = verifier.reserved_memory_mb("lint-path-refs", 0)
+        printed, forwarded = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stderr(printed):
+            print("[pm-plans-verify] start lint-path-refs", file=sys.stderr)
+            verifier.report_outgrown_reservation("lint-path-refs", {"peak_memory_mb": 2 * reserved})
+        with contextlib.redirect_stderr(forwarded):
+            M.stream_check_stderr(io.StringIO(printed.getvalue()))
+        self.assertIn(f"lint-path-refs used {2 * reserved} MB", forwarded.getvalue())
+        self.assertEqual(len(forwarded.getvalue().splitlines()), 1)
+
+    def test_what_a_full_temporary_disk_cost_is_named_to_the_person(self):
+        import contextlib
+        import errno
+        import io
+
+        printed, forwarded = io.StringIO(), io.StringIO()
+        problem = OSError(errno.ENOSPC, "No space left on device")
+        slot = unittest.mock.Mock(**{"truncate.side_effect": problem})
+        spec = importlib.util.spec_from_file_location("full_disk_test", ROOT / "scripts/pm-plans-verify.py")
+        verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verifier)
+        with contextlib.redirect_stderr(printed):
+            print("[pm-plans-verify] start lint-path-refs", file=sys.stderr)
+            sys.modules["pm_shared_runs"].say_not_shared(["python3", "lint-path-refs"], problem)
+            verifier.ValidatorSlots(ROOT, 1, fcntl_module=None)._note_reservation(slot, "lint-path-refs", 40)
+        with contextlib.redirect_stderr(forwarded):
+            M.stream_check_stderr(io.StringIO(printed.getvalue()))
+        self.assertEqual(forwarded.getvalue().splitlines(), printed.getvalue().splitlines()[1:])
+        self.assertEqual(len(forwarded.getvalue().splitlines()), 2)
 
     def test_the_base_verifier_really_predates_the_option(self):
         """Two real versions of the same path: the base commit's verifier and this tree's."""

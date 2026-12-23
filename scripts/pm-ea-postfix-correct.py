@@ -219,8 +219,8 @@ def apply_one(plan, event, decision):
     source = run('git','rev-parse','HEAD')
     changed_owners = set()
     number = 'DL-'+str(decision)
-    if decision < 2451 or re.search(r'(?m)^plan_unit_id: '+number+r'$', read(DL)):
-        raise ValueError('decision id reserved or already used')
+    if decision < 2451:
+        raise ValueError('decision id reserved')
     registry_raw = (ROOT/REGISTRY).read_bytes()
     registry = json.loads(registry_raw)
     at = next(i for i,x in enumerate(registry['families']) if x['event_type'] == event)
@@ -239,6 +239,8 @@ def apply_one(plan, event, decision):
     depth_path = record['depth_assessment']['path']
     old_depth = (ROOT/depth_path).read_bytes()
     depth = json.loads(old_depth)
+    revision_path = DIRECTORY+'/'+event+'.json'
+    writer().extended_decision_log(decision_entry(number,event,row,before,after,record,depth_path,writer().UNWRITTEN_SHA256,revision_path,family['findings'],plan['review']))
     if 3 in family['findings'] or 6 in family['findings']:
         # Correct the two incomplete current summaries in their own existing
         # owners. The producer contract and adoption fence are unchanged.
@@ -330,14 +332,11 @@ def apply_one(plan, event, decision):
     depth['registry'] = dict(path=REGISTRY, **after, row_pointer='#/families/'+str(at))
     depth['evidence_maintenance'] = dict(authority=AUTHORITY, source_commit=source, source_assessment_sha256=sha(old_depth), native_execution='NOT_RUN')
     write(depth_path, depth)
-    revision_path = DIRECTORY+'/'+event+'.json'
     entry = decision_entry(number,event,row,before,after,record,depth_path,sha((ROOT/depth_path).read_bytes()),revision_path,family['findings'],plan['review'])
-    old_log = read(DL)
-    (ROOT/DL).write_text(old_log+entry)
+    (ROOT/DL).write_text(writer().extended_decision_log(entry))
     (ROOT/REGISTRY).write_bytes(after_raw)
     record['original_admission_decision_ref'] = record.get('original_admission_decision_ref',record['decision_ref'])
     record['decision_ref'] = DL+'#'+number
-    record['decision_section_sha256'] = sha(entry.lstrip('\n').encode())
     record['registry_row_sha256'] = canonical(row)
     record['depth_assessment']['sha256'] = sha((ROOT/depth_path).read_bytes())
     record['postfix_correction'] = revision_path

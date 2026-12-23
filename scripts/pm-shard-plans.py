@@ -20,6 +20,9 @@ from pm_tree_reads import exact_path_in
 ROOT = Path(__file__).resolve().parents[1]
 SHARD_BODY_DELIMITER = b"---\n\n"
 SHARD_BODY_MARKER = b"\n---\n\n"
+DECISION_LOG = "Plans/Decision_Log.md"
+DECISION_LOG_END = "## End of the decisions"
+SECTION_HEADING = re.compile(r"^#{1,3} ", re.M)
 
 
 def utc_now() -> str:
@@ -112,6 +115,42 @@ def normalize_generated_markdown(text: str) -> str:
     while lines and not lines[-1]:
         lines.pop()
     return "\n".join(lines) + "\n"
+
+
+def decision_log_failure(log: str) -> str | None:
+    if "\r" in log:
+        return "the decision log has CR line ends; it is written with LF only"
+    closing = [match.start() for match in re.finditer(rf"^{re.escape(DECISION_LOG_END)}$", log, re.M)]
+    if len(closing) != 1:
+        return f"the decision log needs exactly one {DECISION_LOG_END!r} heading, found {len(closing)}"
+    decisions, end = log[: closing[0]], log[closing[0] :]
+    behind = re.search(r"^### (DL-\d+)", end, re.M)
+    if behind:
+        line = decisions.count("\n") + end.count("\n", 0, behind.start()) + 1
+        return f"{behind.group(1)} at line {line} stands behind {DECISION_LOG_END!r}"
+    if not decisions.endswith("\n\n"):
+        return f"the decision log needs an empty line before {DECISION_LOG_END!r}"
+    return None
+
+
+def insert_decision(log: str, entry: str) -> str:
+    failure = decision_log_failure(log)
+    if failure:
+        raise ValueError(failure)
+    if "\r" in entry:
+        raise ValueError("the decision entry has CR line ends; the decision log is written with LF only")
+    heading = re.match(r"### (DL-\d+)\b", entry)
+    if not heading:
+        raise ValueError("a decision entry starts with its '### DL-NNN' heading")
+    number = heading.group(1)
+    if re.search(rf"^(### {number}\b|plan_unit_id: {number}$)", log, re.M):
+        raise ValueError(f"{number} already exists in the decision log")
+    second = SECTION_HEADING.search(entry, heading.end())
+    if second:
+        line = entry[second.start() :].split("\n", 1)[0]
+        raise ValueError(f"{number} would end early, at its own line {line!r}")
+    end = re.search(rf"^{re.escape(DECISION_LOG_END)}$", log, re.M).start()
+    return log[:end] + entry.rstrip("\n") + "\n\n" + log[end:]
 
 
 def split_markdown(lines: list[str], line_chunk_end_pins: list[int] | None = None) -> list[dict[str, Any]]:
@@ -371,6 +410,10 @@ def check(config_path: Path, report_path: Path | None) -> dict[str, Any]:
 
         source_hash = sha256_file(source)
         source_line_bytes = source.read_bytes().splitlines(keepends=True)
+        if source_ref == DECISION_LOG:
+            layout_failure = decision_log_failure(source.read_bytes().decode("utf-8"))
+            if layout_failure:
+                doc_result["failures"].append({"path": source_ref, "error": "decision_log_layout", "message": layout_failure})
         if manifest.get("schema_id") != "pm.plan_shards.manifest.v1":
             doc_result["failures"].append({"path": rel(manifest_path), "error": "invalid_schema_id"})
         if manifest.get("source", {}).get("path") != source_ref:

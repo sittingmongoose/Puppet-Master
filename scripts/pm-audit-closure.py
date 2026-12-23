@@ -1754,8 +1754,6 @@ class ReceiptLedger:
         return proc.stdout if proc.returncode == 0 else None
 
     def _adders_in(self, folder: str, head: str) -> dict[str, list[str]]:
-        """The ordinary (non-merge) commits that add each path of `folder`. A merge never counts as the
-        adding commit; what a merge does to a receipt shows up as differing bytes."""
         key = (str(self.root), head, folder)
         if key not in _PATH_ADDERS:
             found: dict[str, list[str]] = {}

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -16,7 +17,8 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import pm_pnc019_currentness as currentness  # noqa: E402
-from pm_shared_runs import SHARED_RUNS_DIR_ENV  # noqa: E402
+
+RAW_CAPTURE_LINK = sys.modules["pm_tree_reads"].RAW_CAPTURE_LINK
 
 
 def load_script(module_name: str, relative_path: str):
@@ -366,55 +368,140 @@ class EventAuthorityRepeatedWorkTests(unittest.TestCase):
         )
         self.assertLess(len(searches), 10)
 
-    def test_processes_that_share_a_folder_audit_one_tree_once(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir, tempfile.TemporaryDirectory() as shared_dir:
-            root = Path(temp_dir)
-            (root / "Plans").mkdir()
-            (root / "Plans/A.md").write_text("a", encoding="utf-8")
+    DRIFT = {"error": "event_authority_currentness_artifact_drift", "artifact_path": "Plans/A.md"}
 
-            def another_process() -> list[dict[str, object]]:
-                currentness._AUDITED_TREES.pop((root, None), None)
-                return currentness.event_authority_audit_failures(root)
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name) / "tree"
+        for relative in (
+            currentness.EVENT_AUTHORITY_RECEIPT_REL_PATH, currentness.EVENT_AUTHORITY_STATUS_REL_PATH,
+            currentness.EVENT_AUTHORITY_GROUP_MANIFEST_REL_PATH, currentness.EVENT_AUTHORITY_SOURCE_INVENTORY_REL_PATH,
+            currentness.EVENT_AUTHORITY_QUARANTINE_LEDGER_REL_PATH,
+        ):
+            (self.root / relative).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / relative).write_text("{}", encoding="utf-8")
+        (self.root / "Plans/A.md").write_text("a", encoding="utf-8")
+        self.pin("Plans/A.md", "0" * 64)
 
-            with mock.patch.object(currentness, "HELPER_REPO_ROOT", root), mock.patch.object(
-                    currentness, "rederived_event_authority_audit_failures",
-                    side_effect=lambda _root: [{"error": "drift", "text": (root / "Plans/A.md").read_text(encoding="utf-8")}],
-            ) as derived:
-                with mock.patch.dict(currentness.os.environ, {SHARED_RUNS_DIR_ENV: shared_dir}):
-                    self.assertEqual(another_process(), another_process())
-                    self.assertEqual(derived.call_count, 1)
-                    (root / "Plans/A.md").write_text("b", encoding="utf-8")
-                    self.assertEqual(another_process(), [{"error": "drift", "text": "b"}])
-                    self.assertEqual(derived.call_count, 2)
-                with mock.patch.dict(currentness.os.environ):
-                    currentness.os.environ.pop(SHARED_RUNS_DIR_ENV, None)
-                    another_process()
-                    self.assertEqual(derived.call_count, 3)
+    def pin(self, name: str, sha256: str) -> None:
+        (self.root / currentness.EVENT_AUTHORITY_RECEIPT_REL_PATH).write_text(
+            json.dumps({"artifact_hashes": {name: sha256}}), encoding="utf-8")
 
-    def test_an_unchanged_tree_is_audited_once_and_a_changed_one_again(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            root = Path(temp_dir)
-            receipt = root / currentness.EVENT_AUTHORITY_RECEIPT_REL_PATH
-            for relative in (
-                currentness.EVENT_AUTHORITY_RECEIPT_REL_PATH, currentness.EVENT_AUTHORITY_STATUS_REL_PATH,
-                currentness.EVENT_AUTHORITY_GROUP_MANIFEST_REL_PATH, currentness.EVENT_AUTHORITY_SOURCE_INVENTORY_REL_PATH,
-                currentness.EVENT_AUTHORITY_QUARANTINE_LEDGER_REL_PATH,
-            ):
-                (root / relative).parent.mkdir(parents=True, exist_ok=True)
-                (root / relative).write_text("{}", encoding="utf-8")
-            (root / "Plans/A.md").write_text("a", encoding="utf-8")
-            receipt.write_text(json.dumps({"artifact_hashes": {"Plans/A.md": "0" * 64}}), encoding="utf-8")
-            with mock.patch.object(currentness, "sha256_file", wraps=currentness.sha256_file) as hashed:
-                first = currentness.event_authority_audit_failures(root)
-                hashed_once = hashed.call_count
-                first.clear()
-                second = currentness.event_authority_audit_failures(root)
-                self.assertEqual(hashed.call_count, hashed_once)
-                drift = {"error": "event_authority_currentness_artifact_drift", "artifact_path": "Plans/A.md"}
-                self.assertIn(drift, second)
-                receipt.write_text(json.dumps(
-                    {"artifact_hashes": {"Plans/A.md": currentness.sha256_file(root / "Plans/A.md")}}), encoding="utf-8")
-                self.assertNotIn(drift, currentness.event_authority_audit_failures(root))
+    def audited_and_hashed(self) -> tuple[list, int]:
+        with mock.patch.object(currentness, "sha256_file", wraps=currentness.sha256_file) as hashed:
+            return currentness.event_authority_audit_failures(self.root), hashed.call_count
+
+    def in_a_landing_of(self, root: Path):
+        edition = self.root / currentness.AUDIT_REL
+        return mock.patch.dict(os.environ, {
+            "PM_LANDING_CHECK_SHARED_RUNS_DIR": str(self.root.parent), "PM_LANDING_READINESS_REPO": str(root),
+            "PM_LANDING_READINESS_SNAPSHOT": str(edition)})
+
+    def test_an_unchanged_tree_is_audited_once_in_a_landing_and_a_changed_one_again(self) -> None:
+        with self.in_a_landing_of(self.root):
+            first, hashed_first = self.audited_and_hashed()
+            first.clear()
+            second, hashed_second = self.audited_and_hashed()
+            self.assertEqual((hashed_first > 0, hashed_second), (True, 0))
+            self.assertIn(self.DRIFT, second)
+            self.pin("Plans/A.md", currentness.sha256_file(self.root / "Plans/A.md"))
+            self.assertNotIn(self.DRIFT, self.audited_and_hashed()[0])
+
+    def test_processes_of_one_landing_audit_an_unchanged_tree_once(self) -> None:
+        def another_process() -> tuple[list, int]:
+            currentness._AUDITED_TREES.clear()
+            return self.audited_and_hashed()
+
+        with self.in_a_landing_of(self.root):
+            first, hashed_first = another_process()
+            second, hashed_second = another_process()
+            self.assertEqual((hashed_first > 0, hashed_second), (True, 0))
+            self.assertEqual(first, second)
+            self.pin("Plans/A.md", currentness.sha256_file(self.root / "Plans/A.md"))
+            self.assertNotIn(self.DRIFT, another_process()[0])
+        self.assertGreater(another_process()[1], 0)
+
+    def test_a_changed_raw_capture_that_no_landing_compares_is_audited_again(self) -> None:
+        self.assert_audits_a_changed_raw_capture_again()
+
+    def test_a_changed_raw_capture_of_a_tree_other_than_the_landed_one_is_audited_again(self) -> None:
+        with self.in_a_landing_of(self.root.parent / "landed"):
+            self.assert_audits_a_changed_raw_capture_again()
+
+    def assert_audits_a_changed_raw_capture_again(self) -> None:
+        captures, link = self.root.parent / "captures", self.root / RAW_CAPTURE_LINK
+        captures.mkdir()
+        (captures / "case.json").write_text("{}", encoding="utf-8")
+        link.parent.mkdir(parents=True)
+        link.symlink_to(captures, target_is_directory=True)
+        name = f"{RAW_CAPTURE_LINK}/case.json"
+        drift = {**self.DRIFT, "artifact_path": name}
+        self.pin(name, currentness.sha256_file(captures / "case.json"))
+        self.assertNotIn(drift, self.audited_and_hashed()[0])
+        (captures / "case.json").write_text("[]", encoding="utf-8")
+        self.assertIn(drift, self.audited_and_hashed()[0])
+
+
+class TokenLedgerPinTests(unittest.TestCase):
+    LEDGER = "reports/tokens.jsonl"
+
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.tokens = [f"cmd.run.{n:03}" for n in range(30)]
+        for name in ("Plans/A.md", "Plans/B.md"):
+            self.write(name, "".join(f"{token}\n" for token in self.tokens))
+        self.pinned = {token: [self.window("Plans/A.md", token)] for token in self.tokens}
+
+    def write(self, name: str, text: str) -> None:
+        (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / name).write_text(text, encoding="utf-8")
+
+    def window(self, name: str, token: str) -> dict:
+        line = self.tokens.index(token) + 1
+        return {"path": name, "sha256": currentness.sha256_file(self.root / name), "excerpt": token,
+                "window_start_line": line, "window_end_line": line}
+
+    def edit(self, name: str) -> None:
+        self.write(name, (self.root / name).read_text(encoding="utf-8") + "A later edit.\n")
+
+    def ledger_failures(self) -> list[dict]:
+        self.write(self.LEDGER, "".join(json.dumps({
+            "exact_token": token, "disposition": "NON_EVENT_COMMAND_REFERENCE", "resolution_state": "mechanical",
+            "rule_id": "command_namespace", "source_rows": pins}) + "\n" for token, pins in self.pinned.items()))
+        seen = "".join(json.dumps({"exact_token": token}) + "\n" for token in self.tokens)
+        failures: list[dict] = []
+        currentness._closure_token_ledger(self.root, self.LEDGER, seen.encode(), {}, [], set(), failures)
+        return failures
+
+    def test_current_pins_are_no_failure(self) -> None:
+        self.assertEqual(self.ledger_failures(), [])
+
+    def test_the_row_lists_every_stale_pin_by_document_though_it_prints_twenty(self) -> None:
+        self.edit("Plans/A.md")
+        self.assertEqual(self.ledger_failures(), [{
+            "error": "event_authority_closure_token_ledger_stale", "count": 30,
+            "sample": [{"exact_token": token, "detail": "stale pin: Plans/A.md"} for token in self.tokens[:20]],
+            "ledger": self.LEDGER, "stale_pins": {"Plans/A.md": self.tokens}, "broken_pins": []}])
+
+    def test_a_token_with_two_stale_pins_is_listed_under_both_documents(self) -> None:
+        first = self.tokens[0]
+        self.pinned[first].append(self.window("Plans/B.md", first))
+        self.edit("Plans/A.md")
+        self.edit("Plans/B.md")
+        [row] = self.ledger_failures()
+        self.assertEqual((row["count"], row["stale_pins"]), (30, {"Plans/A.md": self.tokens, "Plans/B.md": [first]}))
+
+    def test_a_wrong_pin_behind_a_stale_one_is_listed_apart(self) -> None:
+        first = self.tokens[0]
+        self.pinned[first].append({**self.window("Plans/B.md", first), "excerpt": "another text"})
+        self.edit("Plans/A.md")
+        [row] = self.ledger_failures()
+        self.assertEqual(row["broken_pins"], [
+            {"exact_token": first, "detail": "window does not show the token: Plans/B.md"}])
+        self.assertEqual(row["stale_pins"], {"Plans/A.md": self.tokens})
 
 
 class Pnc019HarnessOutputPathTests(unittest.TestCase):

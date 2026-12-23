@@ -119,6 +119,18 @@ class UniqueKeySafeLoaderTests(unittest.TestCase):
                     self.assertEqual(
                         yaml_outcome(text[:cut], pm_plan_migration.UniqueKeySafeLoader), yaml_outcome(text[:cut], plain))
 
+    def test_a_stream_of_any_length_reads_like_its_text(self) -> None:
+        import io
+
+        plain = self.pyyaml_with_unique_keys()
+        for lines in (3, 2000):
+            text = "".join(f"key{n}: value {n} of 'many'\nquoted{n}: 'some words {n}'\n" for n in range(lines))
+            for given in (text, text + "key1: again\n", text + "broken: [\n"):
+                with self.subTest(lines=lines, ends_with=given[-12:]):
+                    for opened in (lambda: io.StringIO(given), lambda: io.BytesIO(given.encode())):
+                        self.assertEqual(yaml_outcome(opened(), pm_plan_migration.UniqueKeySafeLoader),
+                                         yaml_outcome(opened(), plain))
+
     def test_it_reads_words_instead_of_single_characters(self) -> None:
         yaml = pm_plan_migration.yaml
         peeks = []

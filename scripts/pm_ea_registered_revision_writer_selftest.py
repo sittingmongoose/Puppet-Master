@@ -35,7 +35,8 @@ class RegisteredRevisionSubjectTests(unittest.TestCase):
                  for field in WRITER.w.EVIDENCE_FIELDS}
         grade = {"rows": [dict(event_type=EVENT, cells=cells)]}
         item = dict(event_type=EVENT, registry_row=row, before_row_sha256=WRITER.w.canonical_sha256(row),
-                    grade_source=dict(path=ASSESSMENT, sha256=WRITER.w.sha256_file(ROOT / ASSESSMENT)))
+                    grade_source=dict(path=ASSESSMENT, sha256=WRITER.w.sha256_file(ROOT / ASSESSMENT)),
+                    authority="DL-045", reason="Test fixture.")
         citation = wrong if wrong_subject else correct
         if activate:
             item["activate"] = {"scope_identity": dict(

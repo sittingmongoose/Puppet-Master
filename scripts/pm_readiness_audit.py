@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Iterator
+from typing import Iterator, Mapping
 
 AUDIT_REL = "Plans/.audits/event-authority-2026-08-13-currentness"
 SNAPSHOT_CAPABILITY = "landing-readiness-snapshot-v1"
@@ -14,10 +14,10 @@ SNAPSHOT_WALK_ENV = "PM_LANDING_READINESS_WALK"
 SNAPSHOT_ENV_NAMES = (SNAPSHOT_ENV, SNAPSHOT_REPO_ENV, SNAPSHOT_WALK_ENV)
 
 
-def snapshot_for(root: Path) -> Path | None:
+def snapshot_for(root: Path, env: Mapping[str, str] = os.environ) -> Path | None:
     # Some validators exercise an independent tree in a self-test. They must read their fixture.
-    path = os.environ.get(SNAPSHOT_ENV)
-    if path is not None and str(root) == os.environ.get(SNAPSHOT_REPO_ENV):
+    path = env.get(SNAPSHOT_ENV)
+    if path is not None and str(root) == env.get(SNAPSHOT_REPO_ENV):
         return Path(path)
     return None
 

@@ -22,7 +22,7 @@ spec=importlib.util.spec_from_file_location('revision_admission_writer',ROOT/'sc
 w=importlib.util.module_from_spec(spec);spec.loader.exec_module(w)
 
 def load(path):return json.loads((ROOT/path).read_text())
-def dump(path,value):w.write_text(path,json.dumps(value,indent=1,ensure_ascii=False)+'\n')
+def json_text(value):return json.dumps(value,indent=1,ensure_ascii=False)+'\n'
 def require(ok,message):
     if not ok:raise SystemExit(message)
 
@@ -191,7 +191,7 @@ def refresh_gc_main(argv):
         for path,original in originals.items():w.write_text(path,original)
         w.write_text(w.DECISION_LOG,original_log)
         raise
-    dump(report_path,report)
+    w.write_text(report_path,json_text(report))
     if a.commit:
         w.git('add','--',*producer_paths,*updates,w.DECISION_LOG,report_path)
         w.git('commit','-q','-m','reports: refresh applied own_a citations through the GC writer pass')
@@ -233,7 +233,6 @@ def main():
         folder='definition-confirmations' if confirmation else 'revisions'
         depth_path='reports/event-authority-20261116/admission-merge-2/'+folder+'/'+event+'.json'
         require(not (ROOT/depth_path).exists(),'assessment already exists: '+depth_path)
-        require(not re.search(r'(?m)^plan_unit_id: '+dl+r'$',w.read_raw(w.DECISION_LOG)),dl+' is already used')
         activated=item.get('activate',{})
         # All technical criteria other than a pending selector must already PASS.
         for field in w.EVIDENCE_FIELDS[1:]:
@@ -285,17 +284,10 @@ def main():
                 cells[field]=dict(status='PASS',representation=source.get('representation'),finding=source['finding'],
                     evidence=[w.refresh_evidence(e, event_type=event, criterion=field) for e in source['evidence']],
                     carried_from=dict(grade_source,field=field,status=source['status']))
-        if a.check_only:
-            print(json.dumps(dict(event_type=event,action=action,validated_only=True,row_sha256=w.canonical_sha256(row))),flush=True)
-            continue
-        w.write_text(w.REGISTRY,rendered)
-        if readiness_text is not None:
-            w.write_text('scripts/pm-implementation-readiness.py',readiness_text)
         ctx=dict(after=after,row_index=index,row_lines=w.row_lines(rendered,row['family_id']),row_sha256=w.canonical_sha256(row))
         cells['membership_version']=w.membership_cell(dict(event_type=event),ctx)
         selection='retains its exact selected v3 row and confirms the completed definition' if confirmation else 'now selects the pinned successor'
         cells['membership_version']['finding']=f"Existing family at #/families/{index} {selection}; canonical row SHA-256 {ctx['row_sha256']}."
-        (ROOT/depth_path).parent.mkdir(parents=True,exist_ok=True)
         depth=dict(schema_id=('pm.assurance.event_authority.definition_confirmation_depth.v1' if confirmation else 'pm.assurance.event_authority.registered_revision_depth.v1'),
             assessment_kind=('selected_definition_twelve_criteria' if confirmation else 'registered_family_twelve_criteria'),
             native_execution='NOT_RUN',registry_before=before,registry_after=after,decision_ref='Plans/Decision_Log.md#'+dl,
@@ -303,12 +295,12 @@ def main():
             rows=[dict(event_type=event,family_id=row['family_id'],family_revision=row['family_revision'],cells={f:cells[f] for f in w.EVIDENCE_FIELDS})])
         if confirmation:
             depth.update(selector_map=item['selector_map'],owner_clauses=clauses,row_bytes_changed=False)
-        dump(depth_path,depth)
+        depth_text=json_text(depth);depth_sha256=w.sha256_bytes(depth_text.encode())
         text=(f"Under Jared's EA-P3 A standing rule and {item['authority']}, Event Authority updates the existing `{event}` row "
               f"at #/families/{index}. {item['reason']} Registry revision {before['revision']} (SHA-256 {before['sha256']}) becomes "
               f"{after['revision']} (SHA-256 {after['sha256']}); the count remains {after['family_count']}. "
               f"The successor row's canonical SHA-256 is {ctx['row_sha256']}. "
-              f"The 12/12 assessment {depth_path} (SHA-256 {w.sha256_file(ROOT/depth_path)}) carries the reviewed PASS cells and "
+              f"The 12/12 assessment {depth_path} (SHA-256 {depth_sha256}) carries the reviewed PASS cells and "
               'records the exact selector predicates completing pending schema/scope cells. Source grade verdicts are unchanged. '
               'DL-078 checkpoint pins and the legacy golden revision move in this commit. '
               'Historical resource bytes and dormant application editions remain as specified by the pinned row. '
@@ -319,7 +311,7 @@ def main():
                   f"family revision stays {row['family_revision']}. Its pinned selector map is {item['selector_map']['path']} "
                   f"(SHA-256 {item['selector_map']['sha256']}); all owner clauses are re-read within their declared units. "
                   f"The source grade {grade_source['path']} (SHA-256 {grade_source['sha256']}) already has twelve PASS cells. "
-                  f"The fresh assessment {depth_path} (SHA-256 {w.sha256_file(ROOT/depth_path)}) re-reads membership and carries the other eleven PASS cells. "
+                  f"The fresh assessment {depth_path} (SHA-256 {depth_sha256}) re-reads membership and carries the other eleven PASS cells. "
                   f"Registry checkpoint {before['revision']} ({before['sha256']}) becomes {after['revision']} ({after['sha256']}) with {after['family_count']} families. "
                   'DL-078 pins and the legacy golden revision move in the same commit. Native execution stays NOT_RUN; source installation and producer adoption retain their own requirements.')
         metadata=dict(plan_unit_id=dl,unit_type='decision',status='accepted',owner_doc=w.DECISION_LOG,
@@ -338,10 +330,16 @@ def main():
         import yaml
         verb='confirms selected definition for' if confirmation else 'revises'
         entry=f"### {dl}: Event Authority {verb} {event} (S5b)\n\n```yaml\n"+yaml.safe_dump(metadata,sort_keys=False,allow_unicode=True,width=110)+'```\n\n'
-        log=w.read_raw(w.DECISION_LOG)
-        require(not re.search(r'(?m)^plan_unit_id: '+dl+r'$',log),dl+' is already used')
-        require(log.endswith('\n\n'),'Decision Log lacks pinned append boundary')
-        w.write_text(w.DECISION_LOG,log+entry)
+        decision_log=w.extended_decision_log(entry)
+        if a.check_only:
+            print(json.dumps(dict(event_type=event,action=action,validated_only=True,row_sha256=w.canonical_sha256(row))),flush=True)
+            continue
+        w.write_text(w.REGISTRY,rendered)
+        if readiness_text is not None:
+            w.write_text('scripts/pm-implementation-readiness.py',readiness_text)
+        (ROOT/depth_path).parent.mkdir(parents=True,exist_ok=True)
+        w.write_text(depth_path,depth_text)
+        w.write_text(w.DECISION_LOG,decision_log)
         checkpoint(before,after,event,dl,confirmation)
         if a.commit:
             w.git('add','--',w.REGISTRY,w.DECISION_LOG,w.CURRENTNESS,w.LEGACY_GOLDEN,depth_path,'scripts/pm-implementation-readiness.py')

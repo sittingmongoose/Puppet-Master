@@ -38,14 +38,23 @@ from __future__ import annotations
 
 import argparse
 import ast
+from collections import deque
+from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
+import copy
+from functools import lru_cache, partial
 import hashlib
+from itertools import groupby
 import json
+import multiprocessing
+import os
 from pathlib import Path
 import re
 import sys
+import tempfile
 import time
 import types
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 MUTATION_SET = "scripts/pm_event_datetime_mutations.json"
@@ -359,6 +368,11 @@ def mutation_points(source, module):
     name or predicate text and an ordinal, never a line number, so unrelated
     edits keep them stable.
     """
+    return copy.deepcopy(_enumerated_points(source, module))
+
+
+@lru_cache(maxsize=None)
+def _enumerated_points(source, module):
     tree = ast.parse(source)
     nodes = list(ast.walk(tree))
     index = {id(node): i for i, node in enumerate(nodes)}
@@ -866,6 +880,29 @@ def _clear_corpus_caches():
             cached.cache_clear()
 
 
+def _use(modules, code):
+    import pm_event_datetime_selfcheck as selfcheck
+    selfcheck.CODE.clear()
+    selfcheck.CODE.update(code)
+    _clear_corpus_caches()
+    for name, module in modules.items():
+        if module is None:
+            sys.modules.pop(name, None)
+        else:
+            sys.modules[name] = module
+
+
+@contextmanager
+def _in_use(modules, code):
+    import pm_event_datetime_selfcheck as selfcheck
+    replaced, replaced_code = {name: sys.modules.get(name) for name in modules}, dict(selfcheck.CODE)
+    _use(modules, code)
+    try:
+        yield
+    finally:
+        _use(replaced, replaced_code)
+
+
 @contextmanager
 def installed(target, code, sources):
     """Fresh module objects for all date-time modules, the target built from code.
@@ -880,12 +917,6 @@ def installed(target, code, sources):
         for name in ("pm_event_datetime_inventory", "pm_event_datetime_value_probe", "pm_event_datetime"):
             text, file = sources[name]
             _load_module(name, code if name == target else compile(text, file, "exec"), file)
-        # T71 (REVIEW-numrule-tb3-opus finding 7): under a mutant whose inventory fails validation, resource_selections()
-        # raises, nothing is cached, and every validator build re-validated the whole inventory (a --all rerun of DT16
-        # hit 3,000 s). Its outcome for the committed inventory, a result or the raised error, is computed once per
-        # installed mutant: it reads only the committed files and the mutant's code, which do not change while the
-        # mutant is installed. A call against any other root (a self-check's scratch inventory) goes to the module's own
-        # lru_cache unchanged, and cache_clear() clears both, so the checks that clear or redirect it behave as before.
         inventory = sys.modules["pm_event_datetime_inventory"]
         original, memo, committed = inventory.resource_selections, {}, (inventory.ROOT, inventory.INVENTORY)
         def selections():
@@ -902,19 +933,18 @@ def installed(target, code, sources):
         def cache_clear():
             memo.clear()
             original.cache_clear()
+        def forget_failure():
+            if "error" in memo:
+                cache_clear()
         selections.cache_clear = cache_clear
+        selections.forget_failure = forget_failure
+        selections.answered = lambda: bool(memo)
         selections.__wrapped__ = original
         inventory.resource_selections = selections
         selfcheck.CODE[target] = code
-        yield
+        yield partial(_in_use, saved, {})
     finally:
-        selfcheck.CODE.clear()
-        _clear_corpus_caches()
-        for name, module in saved.items():
-            if module is None:
-                sys.modules.pop(name, None)
-            else:
-                sys.modules[name] = module
+        _use(saved, {})
 
 
 def _corpus():
@@ -946,10 +976,20 @@ def run_case(case_id):
     return not corpus_module.case_failures(m, case, _corpus())[1]
 
 
+WITNESS_FAMILIES = ("check", "case", "regression", "integration")
+
+
+def _family(witness):
+    kind = witness.partition(":")[0]
+    if kind not in WITNESS_FAMILIES:
+        raise ValueError("unknown witness kind: " + witness)
+    return kind
+
+
 def run_witness(witness, context):
     """True when the witness passes; False (or an exception name) when the mutant breaks it."""
     import pm_event_datetime_selfcheck as selfcheck
-    kind, _, name = witness.partition(":")
+    kind, name = _family(witness), witness.partition(":")[2]
     if kind == "check":
         if name not in selfcheck.CHECKS:
             raise ValueError("unknown self-check: " + name)
@@ -966,11 +1006,7 @@ def run_witness(witness, context):
         if name not in regression_names():
             raise ValueError("unknown regression check: " + name)
         if not hasattr(context, "regression"):
-            import pm_event_datetime_admission_checks as admission
-            try:
-                context.regression = admission.regression_checks(ROOT)
-            except Exception as error:  # noqa: BLE001
-                context.regression = {"__exception__": "exception:" + type(error).__name__}
+            context.regression = _regression_outcomes()
         if "__exception__" in context.regression:
             return context.regression["__exception__"]
         return context.regression.get(name, False) is True
@@ -980,39 +1016,184 @@ def run_witness(witness, context):
         if name not in integration_names():
             raise ValueError("unknown integration check: " + name)
         if not hasattr(context, "integration"):
-            import pm_event_numbers as m
-            import pm_event_numbers_corpus as corpus
-            from pm_event_datetime_inventory import check_inventory
-            try:
-                context.integration = corpus.datetime_integration_checks(
-                    m, ROOT, check_inventory(ROOT), include_regression=False)
-            except Exception as error:  # noqa: BLE001
-                context.integration = {"__exception__": "exception:" + type(error).__name__}
+            context.integration = _integration_outcomes()
         if "__exception__" in context.integration:
             return context.integration["__exception__"]
         return context.integration.get(name, False) is True
-    raise ValueError("unknown witness kind: " + witness)
+
+
+def _regression_outcomes(piece=None, names=None):
+    import pm_event_datetime_admission_checks as admission
+    try:
+        return dict(admission.regression_piece(ROOT, piece, names) if piece else admission.regression_checks(ROOT))
+    except Exception as error:
+        return {"__exception__": "exception:" + type(error).__name__}
+
+
+def _integration_outcomes():
+    import pm_event_numbers as m
+    import pm_event_numbers_corpus as corpus
+    from pm_event_datetime_inventory import check_inventory
+    try:
+        return dict(corpus.datetime_integration_checks(m, ROOT, check_inventory(ROOT), include_regression=False))
+    except Exception as error:
+        return {"__exception__": "exception:" + type(error).__name__}
+
+
+def _committed_selection_answered():
+    return sys.modules["pm_event_datetime_inventory"].resource_selections.answered()
+
+
+def _first_failure(witnesses, context):
+    return next(([witness] for witness in witnesses if run_witness(witness, context) is not True), [])
+
+
+def _failed_witnesses(witnesses):
+    import pm_event_datetime_selfcheck as selfcheck
+    context, workers = selfcheck.Context(), _STATE.get("workers", 1)
+    try:
+        remaining = deque(witnesses)
+        while remaining and workers > 1 and not _committed_selection_answered():
+            failed = _first_failure([remaining.popleft()], context)
+            if failed:
+                return failed
+        if remaining and workers > 1:
+            return _failed_in_copies(list(remaining), context, workers)
+        return _first_failure(remaining, context)
+    finally:
+        context.close()
+
+
+_COPY = {}
+
+
+def _become_copy(directory):
+    import pm_event_datetime_selfcheck as selfcheck
+    os.environ["TMPDIR"] = tempfile.tempdir = directory
+    _COPY["context"] = selfcheck.Context()
+
+
+@contextmanager
+def _forked_copies(workers, directory):
+    others = set(multiprocessing.active_children())
+    pool = ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork"),
+                               initializer=_become_copy, initargs=(directory,))
+    try:
+        yield pool
+    finally:
+        for process in set(multiprocessing.active_children()) - others:
+            process.kill()
+        pool.shutdown(cancel_futures=True)
+
+
+class _Part(NamedTuple):
+    witnesses: tuple = ()
+    family: str = ""
+    piece: str = ""
+    names: tuple = ()
+
+
+def _shares(names, count):
+    size = -(-len(names) // count) or 1
+    return [names[start:start + size] for start in range(0, len(names), size)]
+
+
+def _plan(witnesses, shares):
+    from pm_event_datetime_admission_checks import REGRESSION_PIECES
+    import pm_event_datetime_selfcheck as selfcheck
+    listed = {kind: tuple(group) for kind, group in groupby(witnesses, key=_family)}
+    plan = {kind: [] for kind in listed}
+    repeated = ("regression", "self_checks") if "regression" in listed else ()
+    for names in _shares(tuple(selfcheck.CHECKS), shares):
+        checks = tuple(w for w in listed.get("check", ()) if w.partition(":")[2] in names)
+        if checks or repeated:
+            plan["check" if "check" in listed else "regression"].append(
+                _Part(checks, *repeated, names) if repeated else _Part(checks))
+    for cases in _shares(listed.get("case", ()), shares):
+        plan["case"].append(_Part(cases))
+    for piece in REGRESSION_PIECES if repeated else ():
+        if piece not in repeated:
+            plan["regression"].append(_Part((), "regression", piece))
+    if "integration" in listed:
+        plan["integration"].append(_Part((), "integration"))
+    if [w for parts in plan.values() for part in parts for w in part.witnesses] != [
+            w for w in witnesses if _family(w) in ("check", "case")]:
+        raise ValueError("the witnesses do not follow the order of their families")
+    return plan
+
+
+def _play_part(part):
+    failed = _first_failure(part.witnesses, _COPY["context"])
+    if failed or not part.family:
+        return failed, {}
+    return failed, (_integration_outcomes() if part.family == "integration" else
+                    _regression_outcomes(part.piece, part.names or None))
+
+
+def _whole_family(pieces):
+    whole = {}
+    for piece in pieces:
+        if "__exception__" in piece:
+            return piece
+        whole.update(piece)
+    return whole
+
+
+def _failed_in_copies(witnesses, context, workers):
+    plan = _plan(witnesses, 8 * workers)
+    parts = [part for parts in plan.values() for part in parts]
+    pieces = {}
+    with _forked_copies(workers, context.directory_for_copies()) as pool:
+        answers = {part: pool.submit(_play_part, part) for part in sorted(parts, key=lambda p: bool(p.witnesses))}
+        for kind, group in groupby(witnesses, key=_family):
+            for part in plan[kind]:
+                failed, results = answers[part].result()
+                if failed:
+                    return failed
+                pieces.setdefault(part.family, []).append(results)
+            if kind in pieces:
+                setattr(context, kind, _whole_family(pieces[kind]))
+                failed = _first_failure(group, context)
+                if failed:
+                    return failed
+    return []
+
+
+def _outcome_alone(witness, time_limit):
+    import pm_event_datetime_selfcheck as selfcheck
+    context = selfcheck.Context()
+    try:
+        with _time_limit(time_limit):
+            return run_witness(witness, context)
+    finally:
+        context.close()
+
+
+def _require_the_change_to_blame(witness, unchanged_program, time_limit):
+    with unchanged_program():
+        outcome = _outcome_alone(witness, time_limit)
+    if outcome is not True:
+        raise ValueError("%s does not pass on the unchanged program either: %s" % (witness, outcome))
+    sys.modules["pm_event_datetime_inventory"].resource_selections.forget_failure()
+    if _outcome_alone(witness, time_limit) is True:
+        raise ValueError("%s failed once and passed when it was repeated" % witness)
 
 
 def run_mutant(target, build, sources, witnesses, *, time_limit=180):
     """Build and install one mutant and run its witnesses; never counts a harness error as caught."""
-    import pm_event_datetime_selfcheck as selfcheck
     started = time.monotonic()
     try:
         code = build()
     except Exception as error:  # noqa: BLE001
         return {"result": "build_error", "error": type(error).__name__ + ": " + str(error)[:200]}
     try:
-        with installed(target, code, sources), _time_limit(time_limit):
-            context = selfcheck.Context()
-            try:
-                failed = []
-                for witness in witnesses:
-                    if run_witness(witness, context) is not True:
-                        failed.append(witness)
-                        break
-            finally:
-                context.close()
+        for witness in witnesses:
+            _family(witness)
+        with installed(target, code, sources) as unchanged_program:
+            with _time_limit(time_limit):
+                failed = _failed_witnesses(witnesses)
+            for witness in failed:
+                _require_the_change_to_blame(witness, unchanged_program, time_limit)
     except (Exception, MutantTimeout) as error:  # noqa: BLE001
         return {"result": "runner_exception", "error": type(error).__name__ + ": " + str(error)[:200]}
     return {"result": "caught" if failed else "survives", "failed": failed,
@@ -1588,9 +1769,12 @@ def main(argv=None):
     mode.add_argument("--self-test", action="store_true")
     mode.add_argument("--mutations", action="store_true")
     parser.add_argument("--only", nargs="*", help="replay only mutations whose key or id contains one of these")
+    parser.add_argument("--workers", type=int, default=1,
+                        help="forked processes that share the witnesses of one declared survivor (default 1)")
     parser.add_argument("--out", type=Path, help="also write the full JSON result here")
     args = parser.parse_args(argv)
     if args.mutations:
+        _STATE["workers"] = args.workers
         result = run_mutations(only=args.only, progress=lambda r: print(
             "%-8s %s" % (r.get("result"), r.get("key") or r.get("id")), file=sys.stderr, flush=True),
             self_check_progress=_print_self_check_progress)

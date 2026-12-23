@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import re
 from typing import Any
 
@@ -17,8 +18,9 @@ SPACES = re.compile(" +")
 
 
 class UniqueKeySafeLoader(yaml.SafeLoader):
-    def __init__(self, text: str):
-        super().__init__(text)
+    def __init__(self, stream: Any):
+        super().__init__(stream)
+        self.update(math.inf)
         self._next_token_known = False
 
     def _take(self, words: re.Pattern[str]) -> str:

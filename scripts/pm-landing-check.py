@@ -53,19 +53,23 @@ readiness rows and their growth counter, and the stale plan-migration snapshot. 
 landing. The readiness validator's total is that growth counter: its rise is staleness, not a
 truncated rise, when the rows it printed show stale readiness rows growing on the branch's own files
 and nothing else new.
+A stale pin of the Event Authority token ledger is staleness when the branch edited the pinned document;
+one on another document is not.
 
-A failure that is not staleness is pre-existing when its baseline bucket's count has not risen and the
-baseline recorded a failure of that bucket that says the same or more, as often: it never stops a
-landing, and it is reported as "pre-existing" or "improved" with the baseline's count and the branch's.
-One that says anything else is new, even when an old one of the same path and error disappeared in the
-same change. A failure that only moved says the same: line numbers, offsets and indexes are not compared,
-nor are hashes, times and measured numbers. A summary row that lists fewer failures, or a smaller count,
-than its recorded row says less; one that lists another failure than the recorded row listed is
-`unknown-pre-existing` when the recorded row counted more failures than it listed. That is rule 2, and
-it compares with the baseline's commit, not with main, so it applies only while the baseline is current: its commit is an ancestor of the base, the branch's rebase target, and no more than seven
-days older than it by commit time. Otherwise rule 2 is off for the landing, such a failure is judged
-as it was before rule 2, and the report's first lines say that the baseline is stale and must be
-re-recorded before the next landing, never to make this one pass.
+A failure that is not staleness is pre-existing when its baseline bucket's count has not risen and
+the baseline recorded a failure of that bucket that says the same or more, as often: it never stops
+a landing, and it is reported as "pre-existing" or "improved" with the baseline's count and the
+branch's. One that says anything else is new, even when an old one of the same path and error
+disappeared in the same change. A failure that only moved says the same: line numbers, offsets and
+indexes are not compared, nor are hashes, times and measured numbers, nor the registry record
+(`closure_id`) that last judged a finding with its own `finding_key`. A summary row that lists fewer
+failures, or a smaller count, than its recorded row says less; one that lists another failure than
+the recorded row listed is `unknown-pre-existing` when the recorded row counted more failures than
+it listed. That is rule 2, and it compares with the baseline's commit, not with main, so it applies
+only while the baseline is current: its commit is an ancestor of the base, the branch's rebase
+target, and no more than seven days older than it by commit time. Otherwise rule 2 is off for the
+landing, such a failure is judged as it was before rule 2, and the report's first lines say that the
+baseline is stale and must be re-recorded before the next landing, never to make this one pass.
 
 A row in a subcheck the baseline only sampled is not in `baseline.json` at all when it sat above the
 print cap. When a branch cuts the subcheck's total under that cap the row is printed for the first
@@ -157,8 +161,9 @@ import textwrap
 import time
 from collections import Counter
 from datetime import datetime, timezone
+from functools import cache
 from pathlib import Path
-from typing import Any, Callable, Iterator
+from typing import Any, Callable, Collection, Iterator
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -170,7 +175,10 @@ try:
         AUDIT_REL as READINESS_AUDIT_REL,
         SNAPSHOT_CAPABILITY, SNAPSHOT_ENV, SNAPSHOT_ENV_NAMES, SNAPSHOT_REPO_ENV, SNAPSHOT_WALK_ENV,
     )
-    from pm_shared_runs import SHARED_RUNS_DIR_ENV, SharedRuns
+    from pm_shared_runs import (
+        NOT_SHARED_LINE, RUN_COST_FIELDS, SHARED_RUNS_DIR_ENV, SharedRuns, peak_memory_mb, peak_since_the_program_began_mb,
+    )
+    from pm_tree_reads import LANDING_BASE_ENV, RAW_CAPTURE_LINK, changed_raw_captures, raw_capture_inputs
 finally:
     sys.dont_write_bytecode = _saved_bytecode
 
@@ -188,6 +196,7 @@ READINESS_AUDIT_DIRECT_INPUTS = (
     "adjudication/GROUP_ARTIFACT_MANIFEST.json",
     "adjudication/QUARANTINED_EVENT_DISPOSITIONS.jsonl",
 )
+NAMED_CAPTURES = 5
 READINESS_AUDIT_INPUTS_SCHEMA_ID = "pm.landing_check.readiness_audit_inputs.v1"
 SHARED_CHECKOUT = Path("/mnt/Cursor/PuppetMaster")
 SHARED_READINESS_AUDIT_ROOT = SHARED_CHECKOUT / READINESS_AUDIT_REL
@@ -206,6 +215,7 @@ TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]
 POSITION_KEY_RE = re.compile(r"(?:\w+_)?(?:line|column|offset|index|ordinal)(?:_start|_end)?$|byte_(?:start|end)$")
 POSITION_TEXT_RE = re.compile(
     r"(\.(?:md|json|ya?ml|toml|html|css|py|rs|sh|m?js|ts|txt)):\d+\b|\b(line|column|char|offset) \d+\b")
+NAME_THAT_OUTLIVES_THE_RECORD = {"closure_id": "finding_key"}
 SPAN_ID_RE_CACHE: dict[str, re.Pattern[str]] = {}
 
 # Error kinds that a canon edit is expected to produce until the next reseal Jared assigns.
@@ -235,6 +245,8 @@ STALENESS_ERRORS = {
     "event_authority_currentness_validator_drift",
 }
 STALENESS_ERROR_PREFIXES = ("current_snapshot_",)
+STALE_WHERE_THE_BRANCH_EDITED = {"event_authority_closure_token_ledger_stale": ("stale_pins", "broken_pins")}
+FAULTS_BY_NAME = frozenset({"checks", *(by_document for by_document, _never_stale in STALE_WHERE_THE_BRANCH_EDITED.values())})
 CURRENT_SNAPSHOT_EXACT_RE = re.compile(r"\Acurrent_snapshot_.+_exact_mismatch\Z")
 # The readiness validator checks the Spec Lock hash of every file it certifies, one kind per family:
 # event_record_, execution_unit_context_, non_executable_closure_ and storage_value_registry_ so far.
@@ -257,7 +269,8 @@ READINESS_SUBCHECKS = {
 }
 
 CHECKS = ("run-gates", "audit-governance", "plan-migration-validate")
-RUN_COST_FIELDS = ("elapsed_seconds", "cpu_seconds", "peak_memory_mb", "reused_run")
+SAID_TO_THE_PERSON = ("[pm-plans-verify] holding back ", "[pm-plans-verify] outgrown reservation: ",
+                      "[pm-plans-verify] unknown reservation: ", NOT_SHARED_LINE)
 
 # The exports brief of 2026-09-24: the commands whose report is a complete export of the rows the
 # aggregates count. Read in scripts/pm-plans-verify.py at bc1d99c11e: both aggregates re-invoke every
@@ -303,14 +316,6 @@ LEGACY_AUDIT_CLOSURE_NO_EXPORT = (
 # run the same way.
 AGGREGATE_CHILD_ENV = "PM_PLANS_VERIFY_AGGREGATE_CHILD"
 
-# One worker budget for the whole check (review N-F). --jobs counts every validator running at once
-# across the three checks, not N per aggregate: this script creates that many slot files and passes
-# them to the aggregates and exports, which take one for each validator's lifetime (the same names
-# are read by scripts/pm-plans-verify.py). The memory floor limits concurrency, never progress (deep
-# review 2, D2-1/D2-2): with no validator of the run running, one always starts whatever MemAvailable
-# reads, and a second or later one starts only above the floor plus a headroom per validator already
-# running, after a settle time. --jobs 1 is today's serial run: no budget, no floor, nothing to wait
-# for.
 SLOTS_DIR_ENV = "PM_LANDING_CHECK_SLOTS_DIR"
 SLOTS_COUNT_ENV = "PM_LANDING_CHECK_SLOTS"
 MEMORY_FLOOR_MB_ENV = "PM_LANDING_CHECK_MEMORY_FLOOR_MB"
@@ -543,6 +548,17 @@ def require_same_readiness_audit_inputs(recorded: Any, current: dict[str, Any], 
                            ". Restore the recorded inputs; do not re-record a baseline to make this landing pass")
 
 
+def require_same_raw_captures(before: dict[str, Any], root: Path) -> None:
+    changed = [Path(path).relative_to(root).as_posix() for path in changed_raw_captures(before, root)]
+    if changed:
+        named, unnamed = changed[:NAMED_CAPTURES], len(changed) - NAMED_CAPTURES
+        raise RuntimeError(
+            f"the raw captures behind {RAW_CAPTURE_LINK} changed during the checks: {', '.join(named)}"
+            + (f" and {unnamed} more" if unnamed > 0 else "")
+            + ". One run of a validator answers for every check, so some answers may be about the old captures. "
+              "This says nothing about the branch: when the writer is done, run the check again")
+
+
 # ---------------------------------------------------------------------------- running the checks
 
 
@@ -693,10 +709,9 @@ def check_argv(name: str, report_file: Path | None, timeout_seconds: int, jobs: 
 
 
 def stream_check_stderr(stream) -> str:
-    """Forward memory hold messages and retain the diagnostic tail for unreadable reports."""
     tail = ""
     for line in stream:
-        if line.startswith("[pm-plans-verify] holding back "):
+        if line.startswith(SAID_TO_THE_PERSON):
             print(line, end="", file=sys.stderr, flush=True)
         tail = (tail + line)[-400:]
     return tail
@@ -710,12 +725,12 @@ def wait_with_usage(proc: subprocess.Popen) -> tuple[int, Any]:
     return proc.returncode, usage
 
 
-def run_cost(elapsed_seconds: float, usage: Any) -> dict[str, Any]:
-    units_per_mb = 1024 * 1024 if sys.platform == "darwin" else 1024
+def run_cost(elapsed_seconds: float, usage: Any, starter_mb: int) -> dict[str, Any]:
+    peak_mb = 0 if usage is None else peak_memory_mb(usage)
     return {
         "elapsed_seconds": round(elapsed_seconds, 2),
         "cpu_seconds": None if usage is None else round(usage.ru_utime + usage.ru_stime, 2),
-        "peak_memory_mb": None if usage is None else usage.ru_maxrss // units_per_mb,
+        "peak_memory_mb": peak_mb if peak_mb > starter_mb else None,
         "reused_run": False,
     }
 
@@ -740,7 +755,7 @@ def run_check(name: str, root: Path, run_dir: str, timeout_seconds: int,
             if supports_jobs is None:
                 supports_jobs = target_accepts_jobs(root)
             argv = check_argv(name, report_file, timeout_seconds, jobs, supports_jobs)
-        started = time.monotonic()
+        starter_mb, started = peak_since_the_program_began_mb() or 0, time.monotonic()
         with subprocess.Popen(argv, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                               text=True, env=target_environment(env)) as proc:
             # Drain stderr while reading stdout so a held-back start is visible during the wait.
@@ -764,7 +779,7 @@ def run_check(name: str, root: Path, run_dir: str, timeout_seconds: int,
             ) from exc
     if not isinstance(report, dict):
         raise RuntimeError(f"{name}: the check's JSON output is not an object")
-    return {**run_cost(elapsed_seconds, usage), **report}
+    return {**run_cost(elapsed_seconds, usage, starter_mb), **report}
 
 
 # ------------------------------------------------------------------------------- normalizing keys
@@ -901,6 +916,10 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
         if prefixes and path.startswith(prefixes):
             stale = False
     stale = stale or renamed_shard_ref(error, raw, root, context)
+    said = {name: value for name, value in raw.items() if name not in {"error", "path"}}
+    unexplained = faults_no_edit_explains(error, raw, context.touched if context else frozenset())
+    if unexplained is not None:
+        said, stale = unexplained, not any(unexplained.values())
     return {
         "key": f"{check}|{subcheck}|{error}|{path}|{fingerprint}",
         "check": check,
@@ -909,13 +928,22 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
         "path": path,
         "fields": rest,
         "stale": stale,
-        "_said": None if stale else what_is_said({k: v for k, v in raw.items() if k not in {"error", "path"}}, root),
+        "_said": None if stale else what_is_said(said, root),
         # The unscrubbed failure, for the branch-path match only. Scrubbing replaces the measured
         # `actual`/`expected` with a type tag, and some failures name a document only inside those
         # lists, so matching against the scrubbed fields would miss them. Keys starting with an
         # underscore are dropped before anything is printed.
         "_raw": raw,
     }
+
+
+def faults_no_edit_explains(error: str, raw: dict[str, Any], edited: Collection[str]) -> dict[str, Any] | None:
+    by_document, never_stale = STALE_WHERE_THE_BRANCH_EDITED.get(error, ("", ""))
+    listed, wrong = raw.get(by_document), raw.get(never_stale)
+    if not (listed and isinstance(listed, dict) and isinstance(wrong, list)):
+        return None
+    return {by_document: {document: faults for document, faults in listed.items() if document not in edited},
+            never_stale: wrong}
 
 
 def is_staleness_kind(error: str) -> bool:
@@ -1275,10 +1303,13 @@ def is_tally(name: str, value: Any) -> bool:
     return (name == "count" or name.endswith("_count")) and is_whole_number(value)
 
 
+def only_says_where(name: str, value: Any, said: dict[str, Any]) -> bool:
+    return (is_whole_number(value) and bool(POSITION_KEY_RE.match(name))) or NAME_THAT_OUTLIVES_THE_RECORD.get(name) in said
+
+
 def without_positions(said: Any) -> Any:
     if isinstance(said, dict):
-        return {name: without_positions(value) for name, value in said.items()
-                if not (POSITION_KEY_RE.match(name) and is_whole_number(value))}
+        return {name: without_positions(value) for name, value in said.items() if not only_says_where(name, value, said)}
     if isinstance(said, list):
         return [without_positions(value) for value in said]
     if isinstance(said, str):
@@ -1286,17 +1317,25 @@ def without_positions(said: Any) -> Any:
     return said
 
 
+def field_says_no_more(name: str, now: Any, recorded: Any) -> bool:
+    if is_tally(name, now) and is_tally(name, recorded):
+        return now <= recorded
+    if name in FAULTS_BY_NAME and isinstance(now, dict) and isinstance(recorded, dict):
+        return all(fault in recorded and says_no_more(said, recorded[fault])
+                   for fault, said in now.items() if said is not True)
+    return says_no_more(now, recorded)
+
+
 def says_no_more(now: Any, recorded: Any) -> bool:
     if isinstance(now, dict) and isinstance(recorded, dict):
-        return all(name in recorded and (
-            value <= recorded[name] if is_tally(name, value) and is_tally(name, recorded[name])
-            else says_no_more(value, recorded[name])) for name, value in now.items())
+        return now.keys() == recorded.keys() and all(
+            field_says_no_more(name, value, recorded[name]) for name, value in now.items())
     if isinstance(now, list) and isinstance(recorded, list):
-        return not said_anew(now, recorded)[0]
+        return not said_anew(now, recorded)
     return type(now) is type(recorded) and now == recorded
 
 
-def said_anew(now: list[Any], recorded: list[Any]) -> tuple[list[int], list[Any]]:
+def changed_rows(now: list[Any], recorded: list[Any]) -> tuple[list[int], list[Any]]:
     unclaimed: dict[str, list[Any]] = {}
     for old in recorded:
         unclaimed.setdefault(canonical(old), []).append(old)
@@ -1307,27 +1346,62 @@ def said_anew(now: list[Any], recorded: list[Any]) -> tuple[list[int], list[Any]
             same.pop()
         else:
             changed.append(index)
-    left = [old for same in unclaimed.values() for old in same]
-    anew = []
-    for index in changed:
-        shrunk_from = next((place for place, old in enumerate(left) if says_no_more(now[index], old)), None)
-        if shrunk_from is None:
-            anew.append(index)
-        else:
-            del left[shrunk_from]
-    return anew, left
+    return changed, [old for same in unclaimed.values() for old in same]
+
+
+def row_that_reaches_a_free_place(row: int, places: range, taken: dict[int, int],
+                                  fits: Callable[[int, int], Any]) -> tuple[int | None, dict[int, int]]:
+    asked_by: dict[int, int] = {}
+    asking = [row]
+    while asking:
+        asker = asking.pop()
+        for place in places:
+            if place in asked_by or not fits(asker, place):
+                continue
+            asked_by[place] = asker
+            if place not in taken:
+                return place, asked_by
+            asking.append(taken[place])
+    return None, asked_by
+
+
+def pair_up(rows: list[int], places: range, fits: Callable[[int, int], Any],
+            paired: dict[int, int] | None = None) -> dict[int, int]:
+    paired = dict(paired or {})
+    taken = {place: row for row, place in paired.items()}
+    fits = cache(fits)
+    for row in rows:
+        place, asked_by = row_that_reaches_a_free_place(row, places, taken, fits)
+        while place is not None:
+            mover = asked_by[place]
+            left = paired.get(mover)
+            paired[mover], taken[place] = place, mover
+            place = left
+    return paired
+
+
+def said_anew(now: list[Any], recorded: list[Any]) -> list[int]:
+    changed, left = changed_rows(now, recorded)
+    shrunk = pair_up(changed, range(len(left)), lambda row, place: says_no_more(now[row], left[place]))
+    return [row for row in changed if row not in shrunk]
+
+
+def total_of_the_list(name: str, said: dict[str, Any]) -> int:
+    listed = name.removesuffix("sample").removesuffix("_")
+    tallies = [f"{noun}_count" for noun in (listed, listed.removesuffix("s")) if noun]
+    return next((said[tally] for tally in tallies if is_tally(tally, said.get(tally))), 0)
 
 
 def unlisted_faults(now: Any, recorded: Any) -> dict[str, int] | None:
     if not (isinstance(now, dict) and isinstance(recorded, dict)):
         return None
-    total = max((value for name, value in recorded.items() if is_tally(name, value)), default=0)
     for name, listed in recorded.items():
         if not (isinstance(listed, list) and isinstance(now.get(name), list)):
             continue
-        anew = len(said_anew(now[name], listed)[0])
+        total = total_of_the_list(name, recorded)
+        anew = len(said_anew(now[name], listed))
         rest = [{key: value for key, value in said.items() if key != name} for said in (now, recorded)]
-        if anew <= total - len(listed) and says_no_more(*rest):
+        if total_of_the_list(name, now) and anew <= total - len(listed) and says_no_more(*rest):
             return {"baseline_total": total, "baseline_sampled": len(listed),
                     "unprinted_rows": total - len(listed), "unmatched_rows": anew}
     return None
@@ -1348,15 +1422,14 @@ def findings_on_record(items: list[dict[str, Any]],
                              if fingerprints is None or fingerprint_of(row) in fingerprints)
             continue
         now = [row["_said"] for row in rows]
-        anew, left = said_anew(now, old["findings"])
-        on_record.update((id(row), ON_RECORD) for index, row in enumerate(rows) if index not in anew)
-        for index in anew:
-            for place, listed in enumerate(left):
-                unlisted = unlisted_faults(now[index], listed)
-                if unlisted is not None:
-                    on_record[id(rows[index])] = unlisted
-                    del left[place]
-                    break
+        changed, left = changed_rows(now, old["findings"])
+        shrunk = pair_up(changed, range(len(left)), lambda row, place: says_no_more(now[row], left[place]))
+        paired = pair_up([row for row in changed if row not in shrunk], range(len(left)), lambda row, place: (
+            says_no_more if row in shrunk else unlisted_faults)(now[row], left[place]), shrunk)
+        unchanged = set(range(len(rows))).difference(changed)
+        on_record.update((id(rows[row]), ON_RECORD) for row in unchanged)
+        on_record.update((id(rows[row]), ON_RECORD if row in shrunk else unlisted_faults(now[row], left[place]))
+                         for row, place in paired.items())
     return on_record
 
 
@@ -2681,7 +2754,7 @@ def main() -> int:
     parser.add_argument("--memory-floor-gb", type=float, default=DEFAULT_MEMORY_FLOOR_GB,
                         help="with --jobs above 1, the first validator of the run always starts, and a "
                              "second or later one only while MemAvailable is at least this many GiB plus "
-                             "the memory reserved for each validator already running (default: "
+                             "the memory reserved for it and for each validator already running (default: "
                              f"{DEFAULT_MEMORY_FLOOR_GB:g})")
     parser.add_argument("--memory-headroom-gb", type=float, default=DEFAULT_MEMORY_HEADROOM_GB,
                         help="with --jobs above 1, memory reserved for a running validator that has no "
@@ -2879,10 +2952,11 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     # Only this run sets the worker budget and the aggregate-child flag; inherited copies would let a --jobs 1 run
     # honour another run's slots or switch off subcheck timeouts (cheap review r2 N2).
     for name in (SLOTS_DIR_ENV, SLOTS_COUNT_ENV, MEMORY_FLOOR_MB_ENV, MEMORY_HEADROOM_MB_ENV,
-                 START_SETTLE_SECONDS_ENV, AGGREGATE_CHILD_ENV, SHARED_RUNS_DIR_ENV):
+                 START_SETTLE_SECONDS_ENV, AGGREGATE_CHILD_ENV, SHARED_RUNS_DIR_ENV, LANDING_BASE_ENV):
         child_env.pop(name, None)
-    if args.slots_root is not None:
+    if args.slots_root is not None and supports_snapshot and not args.record_baseline:
         child_env[SHARED_RUNS_DIR_ENV] = str(args.slots_root)
+        child_env[LANDING_BASE_ENV] = args.base
 
     snapshot = None
     if supports_snapshot:
@@ -2900,6 +2974,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         child_env[SNAPSHOT_REPO_ENV] = str(root)
         child_env[SNAPSHOT_WALK_ENV] = "1" if live_edition.is_dir() and not live_edition.is_symlink() else "0"
     require_live_edition("before dispatch")
+    captures = raw_capture_inputs(root) if SHARED_RUNS_DIR_ENV in child_env else None
 
     export_pool = None
     if jobs > 1:
@@ -3002,6 +3077,9 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         snapshot_run_dir=snapshot_run_dir)
     require_same_readiness_audit_inputs(audit_inputs, readiness_audit_inputs(root),
                                       "changed during the exports")
+    if captures is not None:
+        require_same_raw_captures(captures, root)
+
     def require_final_edition() -> None:
         if snapshot is not None and (snapshot_hashes != readiness_edition_hashes(snapshot)
                                      or snapshot_stamp != readiness_edition_stamp(snapshot)):
