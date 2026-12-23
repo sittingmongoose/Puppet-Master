@@ -168,6 +168,24 @@
         "quote": "\"const\": \"1.0.0\"",
         "file_sha256": "fdc41cfb966a54c21cf17533080f9a9d7a42a3806cadcd102f5cce5aab976daa"
        }
+      },
+      {
+       "path": "Plans/ds15_doctor_custom_headless_checked.schema.json",
+       "unit": "#/$id",
+       "line_start": 33,
+       "line_end": 33,
+       "quote": "\"$id\": \"pm.ds15.doctor_custom_headless_checked.payload.v1\"",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "fdc41cfb966a54c21cf17533080f9a9d7a42a3806cadcd102f5cce5aab976daa",
+       "source_citation": {
+        "path": "Plans/ds15_doctor_custom_headless_checked.schema.json",
+        "unit": "#/$id",
+        "line_start": 33,
+        "line_end": 33,
+        "quote": "\"$id\": \"pm.ds15.doctor_custom_headless_checked.payload.v1\"",
+        "file_sha256": "fdc41cfb966a54c21cf17533080f9a9d7a42a3806cadcd102f5cce5aab976daa"
+       }
       }
      ],
      "carried_from": {
@@ -265,12 +283,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-640",
-       "line_start": 50004,
-       "line_end": 50014,
+       "line_start": 50021,
+       "line_end": 50031,
        "quote": "  Current selected assignment (2026-11-19): doctor.custom_headless.checked@1.0.0 is registered for project_only\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2294. Its event history selects RP-OPERATIONAL-2555D@1.0.0;\n  Plans/storage-plan.md#SP-640 owns the event policy''s existing anchors, counts, holds and deletion rules. Separate\n  stored-value assignment: ds15_doctor_custom_headless_checked_checkpoint uses RP-PROJECTION-3GEN@1.0.0 under Plans/Decision_Log.md#DL-500;\n  this assigns that stored value, not event history. Separate checkpoint assignment: ds15_doctor_custom_headless_checked_checkpoint\n  uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-640 contract; checkpoint retention grants\n  no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event\n  lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope,\n  original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved\n  required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance\n  seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit SP-640, Plans/storage-plan.md:49707-49813",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-640",

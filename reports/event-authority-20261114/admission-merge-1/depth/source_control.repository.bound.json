@@ -179,11 +179,11 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1260",
-       "line_start": 67177,
-       "line_end": 67177,
+       "line_start": 67194,
+       "line_end": 67194,
        "quote": "Retention of the original source fact source_control_repository_bound_fact is the same as its saved event history (DL-510",
        "quote_check": "exact",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_scope": "unit SP-1260, Plans/storage-plan.md:66886-66998"
       },
       {

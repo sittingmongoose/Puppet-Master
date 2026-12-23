@@ -4,7 +4,7 @@ Source: `Plans/Wiring_Matrix.md`
 
 Source lines: L145-L204
 
-Source SHA256: `98b6b80f79c5c06e87dd5c1d363ce7e5a9d237c296d1bf29b2191e9fb1beae46`
+Source SHA256: `e8493536d6763cdee51527687d7c950feef1af4ecdfefaa1b2ddb6e002b324d1`
 
 ---
 

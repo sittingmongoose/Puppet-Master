@@ -248,22 +248,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1202",
-       "line_start": 59772,
-       "line_end": 59772,
+       "line_start": 59789,
+       "line_end": 59789,
        "quote": "Generation invariants for forge.connection.reauthorized: correct ID recipes, actual seed-issuance",
        "quote_check": "exact",
        "quote_scope": "unit SP-1202, Plans/storage-plan.md:59425-59616",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1202",
-       "line_start": 59717,
-       "line_end": 59717,
+       "line_start": 59734,
+       "line_end": 59734,
        "quote": "The forge.connection.reauthorized count-equality oracle uses a completely covered prefix with one exact",
        "quote_check": "exact",
        "quote_scope": "unit SP-1202, Plans/storage-plan.md:59425-59616",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       }
      ],
      "carried_from": {

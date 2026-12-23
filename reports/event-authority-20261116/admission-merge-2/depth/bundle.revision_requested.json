@@ -56,12 +56,12 @@
       {
        "path": "Plans/assistant-chat-design.md",
        "unit": "ACD-571",
-       "line_start": 33371,
-       "line_end": 33372,
+       "line_start": 33384,
+       "line_end": 33385,
        "quote": "bundle.revision_requested` has current semantic ownership here under ACD-049/050, not retired\n  Chain Wizard ownership. The document review owner accepts Resubmit with Annotations for o",
        "quote_check": "exact",
        "quote_scope": "unit ACD-571, Plans/assistant-chat-design.md:33324-33374",
-       "file_sha256": "b7c1863b8b705adfe50c2cbbc68c93724b821844bdc103b0ba7aa48f3c65a29d",
+       "file_sha256": "ce453d7ca0acafc79622d7c6a86207b6573ad9950b0ce9f817374c9fd1ea0aec",
        "source_citation": {
         "path": "Plans/assistant-chat-design.md",
         "unit": "ACD-571",
@@ -74,12 +74,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-590",
-       "line_start": 45450,
-       "line_end": 45451,
+       "line_start": 45542,
+       "line_end": 45543,
        "quote": "bundle.revision_requested` has payload schema Plans/event_payloads/bundle_revision/revision_requested.schema.json,\n  schema_id pm.event_payload.bundle.revision_requested.v1, schema_vers",
        "quote_check": "exact",
        "quote_scope": "unit CV-590, Plans/Contracts_V0.md:44800-44915",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-590",
@@ -105,12 +105,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-590",
-       "line_start": 45461,
-       "line_end": 45464,
+       "line_start": 45553,
+       "line_end": 45556,
        "quote": "replay_policy=dedupe_by_idempotency_key.\n\n\n  NEW technical identity contract under DL-045: identity bytes are UTF-8 of the compact JSON array [\"bundle.revision_requested\",project_id,thr",
        "quote_check": "exact",
        "quote_scope": "unit CV-590, Plans/Contracts_V0.md:44800-44915",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-590",
@@ -123,10 +123,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-575",
-       "line_start": 55741,
-       "line_end": 55743,
+       "line_start": 55758,
+       "line_end": 55760,
        "quote": "SP-286 and CV-339 including strict full-value v2\n  resolution, SP-336/SP-347 durability classes, and Case L-2/SP-026/SP-236 SeglogFrameV2 bytes. NEW owner contract\n  under DL-045: produ",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-575, Plans/storage-plan.md:55511-55649",
        "source_citation": {
@@ -154,12 +154,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-579",
-       "line_start": 56356,
-       "line_end": 56357,
+       "line_start": 56373,
+       "line_end": 56374,
        "quote": "SP-340 places revision_run in the canonical redb file, runs_and_goals storage group with its existing\n  4 GiB advisory canonical budget, and max_value_bytes=16384.",
        "quote_check": "exact",
        "quote_scope": "unit SP-579, Plans/storage-plan.md:56067-56205",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-579",
@@ -172,12 +172,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-590",
-       "line_start": 45488,
-       "line_end": 45489,
+       "line_start": 45580,
+       "line_end": 45581,
        "quote": "NEW SP-337 event-body binding for bundle.revision_requested under DL-045: measure the complete logical body using\n  the exact SP-026 canonical MessagePack bytes Storage stores, never JSON character or s",
        "quote_check": "exact",
        "quote_scope": "unit CV-590, Plans/Contracts_V0.md:44800-44915",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-590",
@@ -190,12 +190,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-590",
-       "line_start": 45488,
-       "line_end": 45489,
+       "line_start": 45580,
+       "line_end": 45581,
        "quote": "NEW SP-337 event-body binding for bundle.revision_requested under DL-045: measure the complete logical body using\n  the exact SP-026 canonical MessagePack bytes Storage stores, never",
        "quote_check": "exact",
        "quote_scope": "unit CV-590, Plans/Contracts_V0.md:44800-44915",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-590",
@@ -256,7 +256,7 @@
       },
       {
        "path": "Plans/event_payloads/bundle_revision/revision_requested.schema.json",
-       "unit": "schema identity",
+       "unit": "#/properties/schema_id/const",
        "line_start": 56,
        "line_end": 63,
        "quote": "\"const\": \"pm.event_payload.bundle.revision_requested.v1\"\n    },\n    \"schema_version\": {\n      \"const\": \"1.0.0\"\n    },\n    \"event_type\": {\n      \"const\": \"bundle.revision_requested\"\n",
@@ -265,7 +265,7 @@
        "file_sha256": "7b5015d68c743687ece09d3dad2bd88d7fca311b7afd373eb0eeebd2f18b6dbe",
        "source_citation": {
         "path": "Plans/event_payloads/bundle_revision/revision_requested.schema.json",
-        "unit": "schema identity",
+        "unit": "#/properties/schema_id/const",
         "line_start": 56,
         "line_end": 63,
         "quote": "\"const\": \"pm.event_payload.bundle.revision_requested.v1\"\n    },\n    \"schema_version\": {\n      \"const\": \"1.0.0\"\n    },\n    \"event_type\": {\n      \"const\": \"bundle.revision_requested\"\n    ",
@@ -306,12 +306,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-590",
-       "line_start": 45464,
-       "line_end": 45465,
+       "line_start": 45556,
+       "line_end": 45557,
        "quote": "NEW technical identity contract under DL-045: identity bytes are UTF-8 of the compact JSON array [\"bundle.revision_requested\",project_id,thread_id,bundle_id,revision_id,phase_sequence]\n",
        "quote_check": "exact",
        "quote_scope": "unit CV-590, Plans/Contracts_V0.md:44800-44915",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-590",
@@ -324,12 +324,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-590",
-       "line_start": 45458,
-       "line_end": 45459,
+       "line_start": 45550,
+       "line_end": 45551,
        "quote": "scope_kind=project, project_id and thread_id equal payload values, run_id/attempt_id are null; application or\n  focus fallback is refused. actor_ref names the authenticated review owner",
        "quote_check": "exact",
        "quote_scope": "unit CV-590, Plans/Contracts_V0.md:44800-44915",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-590",
@@ -355,12 +355,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-590",
-       "line_start": 45461,
-       "line_end": 45464,
+       "line_start": 45553,
+       "line_end": 45556,
        "quote": "replay_policy=dedupe_by_idempotency_key.\n\n\n  NEW technical identity contract under DL-045: identity bytes are UTF-8 of the compact JSON array [\"bundle.revision_requested\",project_id,thr",
        "quote_check": "exact",
        "quote_scope": "unit CV-590, Plans/Contracts_V0.md:44800-44915",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-590",
@@ -373,12 +373,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-590",
-       "line_start": 45478,
-       "line_end": 45480,
+       "line_start": 45570,
+       "line_end": 45572,
        "quote": "replay_only_not_appendable;\n  compatibility history remains passive and cannot select the writer. EventRecord follows Contracts_V0.md#EventRecord\n  and Plans/event_record.schema.json, w",
        "quote_check": "exact",
        "quote_scope": "unit CV-590, Plans/Contracts_V0.md:44800-44915",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-590",
@@ -404,12 +404,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-575",
-       "line_start": 55829,
-       "line_end": 55837,
+       "line_start": 55846,
+       "line_end": 55854,
        "quote": "  Current selected assignment (2026-11-19): bundle.revision_requested@1.0.0 is registered for project_only in Plans/event_family_registry.json,\n  as recorded by Plans/Decision_Log.md#DL-2229. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-575\n  owns the event policy''s existing anchors, counts, holds and deletion rules. Separate stored-value assignment:\n  revision_run uses RP-CHAT-THREAD-LIFETIME@1.0.0 under Plans/Decision_Log.md#DL-508; this assigns that stored value,\n  not event history. Original sources and coherent backups retain their independent owner policies; the event lifetime\n  is not transferred to them. Current append/publication still requires the exact selected schema/scope, original\n  custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved\n  required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance\n  seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit SP-575, Plans/storage-plan.md:55503-55641",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-575",
@@ -461,12 +461,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-579",
-       "line_start": 56344,
-       "line_end": 56345,
+       "line_start": 56361,
+       "line_end": 56362,
        "quote": "mandatory coherent backup authority with original documents, annotations,\n  FileSafe results, immutable intent/results, seglog identity/dedupe and SP-286 custody. Restore admits one ver",
        "quote_check": "exact",
        "quote_scope": "unit SP-579, Plans/storage-plan.md:56067-56205",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-579",
@@ -497,12 +497,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-579",
-       "line_start": 56356,
-       "line_end": 56357,
+       "line_start": 56373,
+       "line_end": 56374,
        "quote": "SP-340 places revision_run in the canonical redb file, runs_and_goals storage group with its existing\n  4 GiB advisory canonical budget, and max_value_bytes=16384.",
        "quote_check": "exact",
        "quote_scope": "unit SP-579, Plans/storage-plan.md:56067-56205",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-579",
@@ -546,12 +546,12 @@
       {
        "path": "Plans/assistant-chat-design.md",
        "unit": "ACD-571",
-       "line_start": 33374,
-       "line_end": 33376,
+       "line_start": 33387,
+       "line_end": 33389,
        "quote": "predecessor_event_id\n  is null. Source references resolve the exact immutable request/result/interruption recovery evidence, without\n  embedding document or annotation bodies. Existing ",
        "quote_check": "exact",
        "quote_scope": "unit ACD-571, Plans/assistant-chat-design.md:33324-33374",
-       "file_sha256": "b7c1863b8b705adfe50c2cbbc68c93724b821844bdc103b0ba7aa48f3c65a29d",
+       "file_sha256": "ce453d7ca0acafc79622d7c6a86207b6573ad9950b0ce9f817374c9fd1ea0aec",
        "source_citation": {
         "path": "Plans/assistant-chat-design.md",
         "unit": "ACD-571",
@@ -577,10 +577,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-575",
-       "line_start": 55756,
-       "line_end": 55758,
+       "line_start": 55773,
+       "line_end": 55775,
        "quote": "SP-278 and reuses the existing\n  projector.storage.event_record_index@1.0.0 and reader.storage.event_record_index@1.0.0; their physical checkpoint\n  is event_record_index_checkpoint.v1:",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-575, Plans/storage-plan.md:55511-55649",
        "source_citation": {
@@ -608,10 +608,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-575",
-       "line_start": 55758,
-       "line_end": 55759,
+       "line_start": 55775,
+       "line_end": 55776,
        "quote": "event_record_index_checkpoint.v1:{storage_instance_id}, value pm.storage_value.event_record_index_checkpoint.v1@1.0.0,\n  and lookup rows are event_record_index.v2 in the current selecte",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-575, Plans/storage-plan.md:55511-55649",
        "source_citation": {
@@ -670,10 +670,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-575",
-       "line_start": 55784,
-       "line_end": 55785,
+       "line_start": 55801,
+       "line_end": 55802,
        "quote": "Withdrawal first cuts off new writer admission for bundle.revision_requested; drain or fence its pending append\n  work under the original receipt gate, then withdraw reader.bundle_revis",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-575, Plans/storage-plan.md:55511-55649",
        "source_citation": {
@@ -701,10 +701,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-575",
-       "line_start": 55786,
-       "line_end": 55788,
+       "line_start": 55803,
+       "line_end": 55805,
        "quote": "replacement reader must explicitly\n  support retained schemas and authenticate complete SP-278 rebuild/currentness before publication. Cutoff does\n  not delete original events or reset",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-575, Plans/storage-plan.md:55511-55649",
        "source_citation": {
@@ -750,12 +750,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-253",
-       "line_start": 21069,
-       "line_end": 21069,
+       "line_start": 21070,
+       "line_end": 21070,
        "quote": "persisted timestamps are UTC ISO-8601 values with Z",
        "quote_check": "exact",
        "quote_scope": "unit CV-253, Plans/Contracts_V0.md:21060-21109",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-253",
@@ -1048,6 +1048,24 @@
         "line_end": 197,
         "quote": "yield witness('O133', 'bundle.revision_requested', requested, control(requested, 'read'), index_key, 'index_currentness', 'read')",
         "file_sha256": "c86a50adbde2a1e924d71d3cb62ba0b6a26d589331e267099fe5728d71adf39c"
+       }
+      },
+      {
+       "path": "Plans/dcw_event_contract_fixtures.json",
+       "unit": "#/families/0",
+       "line_start": 7,
+       "line_end": 7,
+       "quote": "\"event_type\": \"bundle.revision_requested\",",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "023cd93e89db608a526fc61cba2960da593330068648681f25bfb5c6bac1a8b3",
+       "source_citation": {
+        "path": "Plans/dcw_event_contract_fixtures.json",
+        "unit": "#/families/0",
+        "line_start": 7,
+        "line_end": 7,
+        "quote": "\"event_type\": \"bundle.revision_requested\",",
+        "file_sha256": "023cd93e89db608a526fc61cba2960da593330068648681f25bfb5c6bac1a8b3"
        }
       }
      ],

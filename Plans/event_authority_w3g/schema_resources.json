@@ -27,7 +27,7 @@
         "https://puppetmaster.local/schemas/external_research/1.0.0/external_research_contracts.schema.json",
         "https://puppetmaster.local/Plans/external_research_contracts.schema.json"
       ],
-      "sha256": "a0f9d164f319747f8ec07c971b64da51b98ce93f2a6a1571baf3d880446bf4ce"
+      "sha256": "252e6e523a7dd3132e2bdc6e1930f6a29f147c4fa4c902ac885fe022fd6367b9"
     },
     {
       "path": "Plans/event_authority_w3g/payloads/assistant_plan_build_started.schema.json",

@@ -4,7 +4,7 @@
  "family_id": "event-family-testing-capture-health-degraded",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-671",
- "decision_section_sha256": "7cd6a8778d2f70bfacd797408e668b30ed584b198f74637a564b3589e3a6149c",
+ "decision_section_sha256": "10a13cd78ac4bdab077240ae558d6657a5b417057c26631c45155bda493540ef",
  "registry_before": {
   "revision": "2026-11-15.151",
   "sha256": "e5d10929b8c0cbdf6c7bcc48954bf86a986c37041304a6ce9ee0c71bff4efde7",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "d30a1571aa6e68ed5c565fd7c22d3a7e97a1f1944ca548eae4611598bccdf593",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/testing.capture.health_degraded.json",
-  "sha256": "d0ef616e9b25e8af1ccfe8ce7b612018507ec5ad0915898425c5f4f6bab7b1d8"
+  "sha256": "319e93cf171cedf317880686aaadd9b347b50f04c4b4401924593b312c8ae0d6"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

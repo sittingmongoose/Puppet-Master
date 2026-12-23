@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-repository-created",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-599",
- "decision_section_sha256": "300ab4b30e893348b5dc4bc73f7b5e4eedeb12f829f5813cc8bfcb187803c7e3",
+ "decision_section_sha256": "b71865280fd543550705b4d379b8236a7510bb58f74b3882db71ea403b756678",
  "registry_before": {
   "revision": "2026-11-15.79",
   "sha256": "8b59ae63bd8d7aecda018d6a99d8ce5717f2b1ba0df8cbc13cb09c6dca5478b9",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "ada9cac3c2a08650bebce906fd3f5333a33ebca0add2c4ea11665cdcce4475b7",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/forge.repository.created.json",
-  "sha256": "06b81938f3f78a041e14b06a3c068791d13148862e141673db09243b8752a71e"
+  "sha256": "65752cefed65a8139413a0f1322d9d70c742505a4c0e3de6ef842ff8945e7740"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

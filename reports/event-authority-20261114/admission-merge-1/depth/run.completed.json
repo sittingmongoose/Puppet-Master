@@ -44,12 +44,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-509",
-       "line_start": 40975,
-       "line_end": 40975,
+       "line_start": 41067,
+       "line_end": 41067,
        "quote": "run.completed@1.0.0` uses the independently closed schema `Plans/event_payload_run_completed.schema.json` (schema id `https://puppetmaster.local/schemas/event_payloads/run_completed/1.0.0`).",
        "quote_check": "exact",
        "quote_scope": "unit CV-509, Plans/Contracts_V0.md:40338-40391",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0"
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
       }
      ],
      "carried_from": {
@@ -72,7 +72,7 @@
        "quote": "Sequence is owner admission -> immutable dependency/body commit -> validate/append -> first receipt -> terminal publication and dependent dispatch. This exact family explicitly adopts SP-286",
        "quote_check": "exact",
        "quote_scope": "unit EP-219, Plans/Executor_Protocol.md:11871-11968",
-       "file_sha256": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1"
+       "file_sha256": "d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64"
       }
      ],
      "carried_from": {
@@ -90,12 +90,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-509",
-       "line_start": 40975,
-       "line_end": 40975,
+       "line_start": 41067,
+       "line_end": 41067,
        "quote": "independently closed schema `Plans/event_payload_run_completed.schema.json` (schema id `https://puppetmaster.local/schemas/event_payloads/run_completed/1.0.0`). It is a proposed payload vers",
        "quote_check": "exact",
        "quote_scope": "unit CV-509, Plans/Contracts_V0.md:40338-40391",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0"
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
       }
      ],
      "carried_from": {
@@ -118,7 +118,7 @@
        "quote": "Every payload field below has this independently bound source read. Dot paths name normalized observations of those owners, not new physical keys:",
        "quote_check": "exact",
        "quote_scope": "unit EP-219, Plans/Executor_Protocol.md:11871-11968",
-       "file_sha256": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1"
+       "file_sha256": "d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64"
       },
       {
        "path": "Plans/Executor_Protocol.md",
@@ -128,17 +128,17 @@
        "quote": "The original reserved observation determines conditional **presence as well as value**: where the selected closed payload schema carries the field, schema optionality never permits omitting a real verification/reviewer, auth realm/missing scope, time",
        "quote_check": "exact",
        "quote_scope": "unit EP-219, Plans/Executor_Protocol.md:11871-11968",
-       "file_sha256": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1"
+       "file_sha256": "d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-509",
-       "line_start": 48670,
-       "line_end": 48670,
+       "line_start": 48687,
+       "line_end": 48687,
        "quote": "For `run.completed` independently, select numeric and format rules from authenticated write-time Storage custody, per retained original and per stored source/dependency record. New writes an",
        "quote_check": "exact",
        "quote_scope": "unit SP-509, Plans/storage-plan.md:48432-48496",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       }
      ],
      "carried_from": {
@@ -156,12 +156,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-509",
-       "line_start": 48651,
-       "line_end": 48651,
+       "line_start": 48668,
+       "line_end": 48668,
        "quote": "Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedup",
        "quote_check": "exact",
        "quote_scope": "unit SP-509, Plans/storage-plan.md:48432-48496",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       }
      ],
      "carried_from": {
@@ -179,12 +179,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-509",
-       "line_start": 48662,
-       "line_end": 48662,
+       "line_start": 48679,
+       "line_end": 48679,
        "quote": "Source event retention_policy_ref = `{\"policy_id\": \"RP-RUNTIME-365D\", \"policy_version\": \"1.0.0\", \"registry_schema_id\": \"pm.storage_value_registry.v2\"}`. Case L-3 explicitly names Runtime/run",
        "quote_check": "exact",
        "quote_scope": "unit SP-509, Plans/storage-plan.md:48432-48496",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       }
      ],
      "carried_from": {
@@ -202,12 +202,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-509",
-       "line_start": 48664,
-       "line_end": 48664,
+       "line_start": 48681,
+       "line_end": 48681,
        "quote": "Storage holds the immutable EventRecord and exact original first receipt under SP-286 full-value v2 custody; referenced bodies remain with their existing owners and policies. Settled coheren",
        "quote_check": "exact",
        "quote_scope": "unit SP-509, Plans/storage-plan.md:48432-48496",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       }
      ],
      "carried_from": {
@@ -230,7 +230,7 @@
        "quote": "The lifecycle table for `run.completed` is exhaustive for this prepared version. States are normalized reads of the existing owner lifecycle, not a new canonical enum. Every row additionally",
        "quote_check": "exact",
        "quote_scope": "unit EP-219, Plans/Executor_Protocol.md:11871-11968",
-       "file_sha256": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1"
+       "file_sha256": "d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64"
       },
       {
        "path": "Plans/Executor_Protocol.md",
@@ -240,7 +240,7 @@
        "quote": "Ordering barrier for `run.completed`: admission -> immutable dependency commit -> immutable body commit -> append -> original first receipt -> owner revision CAS/post-state -> publication/de",
        "quote_check": "exact",
        "quote_scope": "unit EP-219, Plans/Executor_Protocol.md:11871-11968",
-       "file_sha256": "71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1"
+       "file_sha256": "d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64"
       }
      ],
      "carried_from": {
@@ -258,12 +258,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-509",
-       "line_start": 48658,
-       "line_end": 48658,
+       "line_start": 48675,
+       "line_end": 48675,
        "quote": "The exact operating consumer is `executor.run_completed.history_reader.v1@1.0.0`: an on-demand read-only history/recovery-evidence view for this family, never a command dispatcher. It adopts",
        "quote_check": "exact",
        "quote_scope": "unit SP-509, Plans/storage-plan.md:48432-48496",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       }
      ],
      "carried_from": {
@@ -281,22 +281,22 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-509",
-       "line_start": 48666,
-       "line_end": 48666,
+       "line_start": 48683,
+       "line_end": 48683,
        "quote": "Withdrawal closes this family's emitter admission under the writer fence, drains/reconciles existing original operations and retains their original receipts, then fences `executor.run_comple",
        "quote_check": "exact",
        "quote_scope": "unit SP-509, Plans/storage-plan.md:48432-48496",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-509",
-       "line_start": 48670,
-       "line_end": 48670,
+       "line_start": 48687,
+       "line_end": 48687,
        "quote": "For `run.completed` independently, select numeric and format rules from authenticated write-time Storage custody, per retained original and per stored source/dependency record. New writes an",
        "quote_check": "exact",
        "quote_scope": "unit SP-509, Plans/storage-plan.md:48432-48496",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       }
      ],
      "carried_from": {
@@ -314,42 +314,42 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-509",
-       "line_start": 48651,
-       "line_end": 48651,
+       "line_start": 48668,
+       "line_end": 48668,
        "quote": "Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer.",
        "quote_check": "exact",
        "quote_scope": "unit SP-509, Plans/storage-plan.md:48432-48496",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-509",
-       "line_start": 48655,
-       "line_end": 48655,
+       "line_start": 48672,
+       "line_end": 48672,
        "quote": "For `run.completed` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may b",
        "quote_check": "exact",
        "quote_scope": "unit SP-509, Plans/storage-plan.md:48432-48496",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-509",
-       "line_start": 40977,
-       "line_end": 40977,
+       "line_start": 41069,
+       "line_end": 41069,
        "quote": "For `run.completed` independently, every timestamp (including nested score observations) must consume its entire RFC3339 UTC string through the final Z,",
        "quote_check": "exact",
        "quote_scope": "unit CV-509, Plans/Contracts_V0.md:40338-40391",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0"
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-509",
-       "line_start": 48664,
-       "line_end": 48664,
+       "line_start": 48681,
+       "line_end": 48681,
        "quote": "At every read/disclosure/export recheck viewer access, Project/scope, lawful deletion, holds and source availability. Event retention grants no linked-body access or extra body lifetime.",
        "quote_check": "exact",
        "quote_scope": "unit SP-509, Plans/storage-plan.md:48432-48496",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       },
       {
        "path": "scripts/pm_executor_event_semantics.py",
@@ -384,12 +384,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-509",
-       "line_start": 48670,
-       "line_end": 48670,
+       "line_start": 48687,
+       "line_end": 48687,
        "quote": "For `run.completed` independently, select numeric and format rules from authenticated write-time Storage custody, per retained original and per stored source/dependency record. New writes an",
        "quote_check": "exact",
        "quote_scope": "unit SP-509, Plans/storage-plan.md:48432-48496",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       },
       {
        "path": "scripts/pm_executor_table_post_effects.py",
@@ -414,22 +414,22 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-254",
-       "line_start": 9939,
-       "line_end": 9939,
+       "line_start": 9965,
+       "line_end": 9965,
        "quote": "`run.completed` sweep acceptance independently runs every refusal of the DX checkers for this family through named rows of the Method B guard tables (`scripts/pm_executor_table_*.p",
        "quote_check": "exact",
        "quote_scope": "unit ATS-254, Plans/Automated_Testing_System.md:9927-9973",
-       "file_sha256": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95"
+       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-509",
-       "line_start": 48670,
-       "line_end": 48670,
+       "line_start": 48687,
+       "line_end": 48687,
        "quote": "writes and current identity inputs use `executor-jcs-binary64-v1`: RFC8785 bytes qualified under CV-1100 (each integer's binary64 value and its emitted JCS decimal must both equal the original integer",
        "quote_check": "exact",
        "quote_scope": "unit SP-509, Plans/storage-plan.md:48432-48496",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       },
       {
        "path": "scripts/pm_executor_event_semantics.py",

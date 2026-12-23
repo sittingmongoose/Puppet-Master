@@ -4,7 +4,7 @@
  "family_id": "event-family-runtime-quota-wait-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-638",
- "decision_section_sha256": "91cac4aad333beb65ae58281434ba4694b17956f108357546d0c34d483d5c654",
+ "decision_section_sha256": "a0f91fd40ef96d07a89a340558d98cbdf0c358cc6ce9629c150dbcb6d9c4fbf2",
  "registry_before": {
   "revision": "2026-11-15.118",
   "sha256": "a380ae39f92027c19a555a93d20e8815b7b787755032a52af3a71eadfab7240a",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "d86016498d4dde912f37814887b4fd0701e2718408d23400871bab1d5cef32e3",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/runtime.quota_wait_started.json",
-  "sha256": "ff65ca11e4ae83f58a56ada9f201ae533df4db7637a50f02cea127ab7d6a7362"
+  "sha256": "c003f3bbd6e3539823b4dc2b9931e770eb76294f1841abc20d34154acd1cc745"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

@@ -4,7 +4,7 @@ Source: `Plans/Progression_Gates.md`
 
 Source lines: L3766-L3978
 
-Source SHA256: `e9eb49558ebf8049610bce0a1789e1d0446f9f0d9414b184a6c9208b12421154`
+Source SHA256: `7c51b2a795393320994ae239d98dd40b848b2fe2b277e2935abc189bfa9d2547`
 
 ---
 
@@ -64,7 +64,7 @@ canonical_text: >-
   built none of the feature's units runs it on that WorkNode's final build after the builders finish and the
   completed outputs of all sibling WorkNodes of that feature are joined. It runs before the final review's reviewers
   read and again after any later change to that build. The TestRunReceipt identifies the journey check, the final build by its commit, or by the fixed identity PWIZ-128 gives a project not under Git, and every joined sibling
-  output. A replay of an earlier build or an earlier review supplies no pass. Cover the plan's relevant roles, failure paths, retries
+  output. A replay of an earlier build supplies no pass. Cover the plan's relevant roles, failure paths, retries
   and timing, or the journey's own action, result and second look when the plan names none. The feature summary records when the fresh session used the same model because only one model was
   available. Author self-checks and green unit checks alone cannot pass. If a required capability is truly absent,
   record ATS-004's test capability blocker and the non-terminal blocked result under ATS-027, and keep both for

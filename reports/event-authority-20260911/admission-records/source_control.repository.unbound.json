@@ -4,7 +4,7 @@
  "family_id": "event-family-source-control-repository-unbound",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-660",
- "decision_section_sha256": "97fc106cac9490f66e8f17548dc6f2fb5cf3d1a0967ca167a9f91eb6ec9432e9",
+ "decision_section_sha256": "ea5c082f4d455c1109c341a003bd9529a9cca748ccf276bef896fd45e1ec4a17",
  "registry_before": {
   "revision": "2026-11-15.140",
   "sha256": "7d301d0f1cc177113145a682c250de62ae9873f626a10d827988b2ddc03242c3",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "9b856bfe3869b9bdbcb5115b84608746813c46f22d56fc97c4502310d7e4a8f1",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/source_control.repository.unbound.json",
-  "sha256": "abcf1dd7d8d79034eed714f029d501ac03a9e1d98c2b99fe7dcea91610ce657e"
+  "sha256": "32665da8f36b8d26ededcade713914f041f3a5038ad2c2e64372840442225146"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

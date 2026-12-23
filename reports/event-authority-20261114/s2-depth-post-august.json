@@ -48,7 +48,7 @@
  "method": {
   "grading": "Implementation-lane regrade for PNC-019 S2. Every quote re-checked at the worktree; moved lines re-anchored (tools/reanchor.py in the lane evidence); only the five DS oracle cells change status.",
   "checks_run": "drafts/PNC019/s2/checks/ds-checks.tsv in the lane evidence (18 checks, all exit 0).",
-  "evidence_items": 419
+  "evidence_items": 409
  },
  "status_counts": {
   "PASS": 72,
@@ -789,15 +789,6 @@
        "quote_check": "exact"
       },
       {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 18,
-       "line_end": 18,
-       "quote": "\"compaction_identifier_LF_fields\": [",
-       "excerpt_sha256": "007197c8ba34ea7273ce2d6fa14f53d82d41e8c67bc16f1f5f724251094eff1a",
-       "quote_check": "exact"
-      },
-      {
        "path": "Plans/event_payload_context_compaction_completed.schema.json",
        "unit": null,
        "line_start": 42,
@@ -1077,15 +1068,6 @@
        "line_end": 1043,
        "quote": "The BLAKE3 domain is the entire uncompressed canonical payload byte string",
        "excerpt_sha256": "24b7e8577b42f2a1ec9d403adc30b2e2c96e9eb2a19774074231b66122f9892e",
-       "quote_check": "exact"
-      },
-      {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
        "quote_check": "exact"
       },
       {
@@ -1683,24 +1665,6 @@
        "quote_check": "exact"
       },
       {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
-       "quote_check": "exact"
-      },
-      {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 24,
-       "line_end": 24,
-       "quote": "\"browser_identifier_LF_fields\": [",
-       "excerpt_sha256": "466ee304b80b07fadee0f030852a852c770e3c15c9a9a719b6b367fe127352d2",
-       "quote_check": "exact"
-      },
-      {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-2300",
        "line_start": 14156,
@@ -1971,15 +1935,6 @@
        "line_end": 1043,
        "quote": "The BLAKE3 domain is the entire uncompressed canonical payload byte string",
        "excerpt_sha256": "24b7e8577b42f2a1ec9d403adc30b2e2c96e9eb2a19774074231b66122f9892e",
-       "quote_check": "exact"
-      },
-      {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
        "quote_check": "exact"
       },
       {
@@ -2541,24 +2496,6 @@
        "quote_check": "exact"
       },
       {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
-       "quote_check": "exact"
-      },
-      {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 24,
-       "line_end": 24,
-       "quote": "\"browser_identifier_LF_fields\": [",
-       "excerpt_sha256": "466ee304b80b07fadee0f030852a852c770e3c15c9a9a719b6b367fe127352d2",
-       "quote_check": "exact"
-      },
-      {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-2300",
        "line_start": 14156,
@@ -2640,7 +2577,7 @@
        "quote": "\"event_type\": \"workspace.layout_changed\",",
        "excerpt_sha256": "823078c66122dfbb670e848d5becd9541904aa9398f05e48969b25e147d3935b",
        "quote_check": "exact",
-       "unit": null
+       "unit": "#/families/37"
       },
       {
        "path": "Plans/event_family_registry.json",
@@ -2741,30 +2678,12 @@
        "quote_check": "exact"
       },
       {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
-       "quote_check": "exact"
-      },
-      {
        "path": "Plans/storage-plan.md",
        "unit": null,
        "line_start": 22223,
        "line_end": 22223,
        "quote": "### DL-270 SP-273/Home4 EventRecord body amendment",
        "excerpt_sha256": "5b7f46915503d1146ee4d698df653c57a4acf6f1fb1432efbfccdfe55aac5b7b",
-       "quote_check": "exact"
-      },
-      {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 16,
-       "line_end": 16,
-       "quote": "\"large_layout_tab_count\": 1200",
-       "excerpt_sha256": "3800044f36bf07380a7f200222b73043b9b9f2687a078ee55ac019adaabdff2e",
        "quote_check": "exact"
       }
      ],
@@ -3227,24 +3146,6 @@
        "quote_check": "exact"
       },
       {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
-       "quote_check": "exact"
-      },
-      {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 16,
-       "line_end": 16,
-       "quote": "\"large_layout_tab_count\": 1200",
-       "excerpt_sha256": "3800044f36bf07380a7f200222b73043b9b9f2687a078ee55ac019adaabdff2e",
-       "quote_check": "exact"
-      },
-      {
        "path": "Plans/storage-plan.md",
        "unit": null,
        "line_start": 22223,
@@ -3334,7 +3235,7 @@
        "quote": "\"event_type\": \"terminal.workgroup_moved\",",
        "excerpt_sha256": "9549a316363ef38cdd6a5c7ab25ba711eb141f305ae09304e5bd876a71e02d24",
        "quote_check": "exact",
-       "unit": null
+       "unit": "#/families/38"
       },
       {
        "path": "Plans/event_payloads/terminal_workgroup_moved.schema.json",
@@ -3419,6 +3320,15 @@
        "excerpt_sha256": "caf6261bd51214e3f0e1f79bb4be170af948f47d47080f04b366668a8b5af3bd",
        "quote_check": "exact",
        "unit": null
+      },
+      {
+       "path": "Plans/event_payloads/terminal_workgroup_moved.schema.json",
+       "unit": "#/$id",
+       "line_start": 3,
+       "line_end": 3,
+       "quote": "\"$id\": \"https://puppetmaster.local/schemas/event_payloads/terminal_workgroup_moved/1.0.0\",",
+       "excerpt_sha256": "e77eba14920a3efb2bbbf4ad044b51b8389991a0436d30ca8832be176e21b421",
+       "quote_check": "exact"
       }
      ],
      "prior": {
@@ -3943,12 +3853,13 @@
       {
        "path": "Plans/orchestrator-subagent-integration.md",
        "unit": "OSI-438 section (Coordination event authority, DL-045, 2026-09-25)",
-       "line_start": 3801,
+       "line_start": 3802,
        "line_end": 3802,
-       "quote": "<a id=\"coordination-event-authority-dl-045-2026-09-25\"></a>",
-       "excerpt_sha256": "016a88c4233a3ac93ec2d678d4c1ed1acceead8c21001134672cedecec3c5ffd",
+       "quote": "#### Coordination event authority (DL-045, 2026-09-25)",
+       "excerpt_sha256": "e196d7da8b649d06f0ed220a7936cab9ce7caf284c97103fa38b2df6368e3f63",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
@@ -3958,7 +3869,8 @@
        "quote": "It is the semantic owner text for exactly seven families: `coordination.agent_registered`",
        "excerpt_sha256": "7c7db3c29735ba3165904ef3bfdc9b9384627affad4eb070014c23014dbc5668",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
@@ -3968,7 +3880,8 @@
        "quote": "`coordination.agent_registered`: \"records agent registration before execution\" in the canonical records list",
        "excerpt_sha256": "da421c46a34007c795fbc725593bf88e3ce0ab15aae081e99e1121cc32370804",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -4011,7 +3924,8 @@
        "quote": "Every coordination event is appended by `AgentCoordinator` through Storage's coordination append admission, `storage.coordination_append.v1@1.0.0` (SP-320).",
        "excerpt_sha256": "3fa17301a7351c9b706e1c7426086b9575504ed8d825716461033837498878e0",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
@@ -4021,7 +3935,8 @@
        "quote": "| `coordination.agent_registered` | `register_agent(RegisterAgent)` | the Orchestrator | once, before node execution; execution starts only after its first receipt returns |",
        "excerpt_sha256": "c62c840ff0ccc6fb02740a77895b1d794232c22d0b324d7e5d5b58446188b952",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
@@ -4031,7 +3946,8 @@
        "quote": "Coordination has no owner body apart from the event: the EventRecord is the coordination fact, so no body commit precedes the append.",
        "excerpt_sha256": "b1fe87125f35e6d5e1ce351713183466c837a0cad85d316858d2d39cf9ce4488",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
@@ -4041,7 +3957,8 @@
        "quote": "Storage admits the event, appends it and issues its first AppendReceipt. The coordinator returns that receipt, and only then does the caller continue.",
        "excerpt_sha256": "b1fe87125f35e6d5e1ce351713183466c837a0cad85d316858d2d39cf9ce4488",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
@@ -4051,7 +3968,8 @@
        "quote": "the coordinator resolves the original append only through the explicitly adopted SP-286/CV-339 `storage.first_append_receipt.resolve.v2`, as SP-320 binds it, and never asks for a first mint",
        "excerpt_sha256": "b1fe87125f35e6d5e1ce351713183466c837a0cad85d316858d2d39cf9ce4488",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -4204,7 +4122,8 @@
        "quote": "Registration carries no operation, because the Contracts row for `coordination.agent_registered` has no operation field, and no field is added.",
        "excerpt_sha256": "664b9b0a70895fb9f433d55d57c7028abcc7a9b0becf69f89e6d1ba53d1f0906",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       }
      ],
      "prior": {
@@ -4297,7 +4216,8 @@
        "quote": "A registered `agent_id` is never registered again, even after its terminal event.",
        "excerpt_sha256": "2a95792fba12e3c3eb4e85b8a1418036d345c79b1bb578086301b334e48654b0",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -4370,7 +4290,8 @@
        "quote": "The coordinator keeps the prepared payload for its retries, so a retry carries the same bytes. After a restart it does not rebuild a lost request; it reloads the agent's projection.",
        "excerpt_sha256": "b1fe87125f35e6d5e1ce351713183466c837a0cad85d316858d2d39cf9ce4488",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -4523,7 +4444,8 @@
        "quote": "This is an event contract, not a retention choice.",
        "excerpt_sha256": "f466211cd7f5c99e1893f4513e97a9cb8ae7a5b35f055af57ef847b5179c6139",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       }
      ],
      "prior": {
@@ -4626,7 +4548,8 @@
        "quote": "| `worktree_path` | the `RegisterAgent` example and the projection JSON example | `worktree_id`; no path is stored |",
        "excerpt_sha256": "f6eeae346d4d41e7c1d1aa10fde8e985e20680fb8473fb84d5ee40b76f4289a9",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       }
      ],
      "prior": {
@@ -4689,7 +4612,8 @@
        "quote": "it appends it as `coordination.agent_operation_updated` right after registration returns its first receipt, at `agent_revision` 2.",
        "excerpt_sha256": "664b9b0a70895fb9f433d55d57c7028abcc7a9b0becf69f89e6d1ba53d1f0906",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/orchestrator-subagent-integration.md",
@@ -4699,7 +4623,8 @@
        "quote": "a caller that must read it back waits until checkpoint coverage reaches the receipt's sequence (SP-320)",
        "excerpt_sha256": "b1fe87125f35e6d5e1ce351713183466c837a0cad85d316858d2d39cf9ce4488",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -4875,7 +4800,8 @@
        "quote": "**Legacy sketch fields.** These do not govern:",
        "excerpt_sha256": "3892357277090e8d58d4014bb9e041c859faf4c07a23b545e3d1814a8c1cb1e3",
        "file_sha256": "8a7325bdfbe0f9c91b72df8c3cc24fa3f0ee6ea8a5c5d209d251b120e4742902",
-       "quote_check": "exact"
+       "quote_check": "exact",
+       "commit": "8ed4c93faf5531e4335384a7aa7c23a3a04f4e44"
       },
       {
        "path": "Plans/storage_value_registry.json",

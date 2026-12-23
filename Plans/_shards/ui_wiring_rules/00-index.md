@@ -1,43 +1,43 @@
 # Shard Index: Plans/UI_Wiring_Rules.md
 
-Generated: 2026-11-28T21:40:04Z
+Generated: 2026-12-19T22:20:51Z
 
-Source SHA256: `adf1c208b3847ab7ee8c73b52e417e76c3d26b4346ceee58303100a98dac4f71`
+Source SHA256: `fbdb53c2882ed9e8771a4bc34a14e030acf5863c871ff9774e4b8f68ce1879f8`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L15 `38af3c585525c96f1345794d57703d8526affb64c228785f9c4a65d9a4f57765`
-- [002 - 0. Scope](002-0.-scope.md) L16-L62 `40388b6c67b334e4c6e2cd595fde7303272d6c7c2160a8aec466ba2877927c56`
-- [003 - Owner / Consumer Map](003-owner-consumer-map.md) L64-L70 `86a8fb28ed7e524a8157c62dc09e17b80100328ca68d1953d9bf4eabfca5d81f`
-- [004 - PlanUnits](004-planunits.md) L72-L450 `a7ad103f735d1c47dd47897e652021d0d2036b8ba33d63fc644ed61bf06751d3`
-- [005 - 1. Rule 1 — UI Command Dispatch Only](005-1.-rule-1-ui-command-dispatch-only.md) L451-L464 `5aba5207c74bcd24b356df3397904dc98ad1d05fd7b89ee1d04916f9262e5d34`
-- [006 - 2. Rule 2 — One Element, One Command](006-2.-rule-2-one-element-one-command.md) L465-L479 `dd0e48014e9c6f5df25554d1a9fda19594f622fb2fcb09aeaf0dd4f9ce7434b7`
-- [007 - 3. UI Command Dispatcher Boundary](007-3.-ui-command-dispatcher-boundary.md) L480-L515 `6152beeb1ab0faab44f6ecf457d1f84cb76c99128b5ab17942a0a025e0724b97`
-- [008 - 4. Wiring Matrix Concept](008-4.-wiring-matrix-concept.md) L516-L553 `1a4889cfa6e2a4772360ce268c7f5be95b0156efcb001fc1bfc51e9e2e4d00ca`
-- [009 - 5. Autonomous Verification Strategy](009-5.-autonomous-verification-strategy.md) L554-L581 `5fd69a915a1417846c92f1a7c479a0f5d409e85786e1b4534941146638b84ad6`
-- [010 - 6. References](010-6.-references.md) L582-L594 `1febc5c085180cb4c24bafeda7bcdc903d325cd8d986ea898562bde5c04c3d75`
-- [011 - Migration Coverage](011-migration-coverage.md) L596-L617 `662a664eb8cd975e6e80173a41e74053338966d2289186c2e5271ae7130c2400`
-- [012 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](012-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L619-L623 `6e7017eae8645c734620016c62e8ce1c34bed0a95a0774ba9dcc57d8f92c3442`
-- [013 - PMConcept7 Home Workspace wiring rules — 2026-08-04](013-pmconcept7-home-workspace-wiring-rules-2026-08-04.md) L625-L709 `05faaf1a900bf58f20a4bcdb37c0e4a1f3db7262a94a6ff7f126c5c69e72a0dd`
-- [014 - PMConcept7 Cozy Shelves Integration Addendum - 2026-07-28](014-pmconcept7-cozy-shelves-integration-addendum-2026-07-28.md) L711-L717 `96a4f9b8c39bed91072dad89e2d3e51249420c322003f82499fad2fa5f5594ed`
-- [015 - Shared Runtime receipt/projection wiring addendum - 2026-08-13](015-shared-runtime-receipt-projection-wiring-addendum-2026-08-13.md) L719-L770 `c51001a5ed74aca839478ac34bb10b8793dbf768f9671a90e268b8768043fbf6`
-- [016 - PMConcept7 transactional interaction and shared-seat wiring addendum - 2026-08-27](016-pmconcept7-transactional-interaction-and-shared-seat-wiring-adde.md) L772-L901 `d7998d56979d7603edfeaf90fa1cb14bc9b13ccb6be16224b309f874f0093c8a`
-- [017 - Typed controls, exact owner routes, and shared hover-overlay addendum - 2026-08-31](017-typed-controls-exact-owner-routes-and-shared-hover-overlay-adden.md) L903-L953 `984e029718ebc5424af43f6a31584def3b6eb99ebc596ffa8de3e48aa2f11d58`
-- [018 - Settings command and route-only action wiring addendum - 2026-08-31](018-settings-command-and-route-only-action-wiring-addendum-2026-08-3.md) L955-L1023 `fb3f491fab80792e14912e316fc784bfce02279e15d2395d0bba3ccfb0ace9ca`
-- [019 - Product Onboarding typed-local action wiring addendum - 2026-09-01](019-product-onboarding-typed-local-action-wiring-addendum-2026-09-01.md) L1025-L1380 `46924bf4d90a86142cd846b8d3defdc679c779a708e9c7fddae4e71d0833d78d`
-- [020 - Server/Egolite Alias, Local-Action, And Handler-Truth Rules - 2026-09-01](020-server-egolite-alias-local-action-and-handler-truth-rules-2026-0.md) L1381-L1422 `70e857e506f8b8a5c6c6f0861970c15a101b93627aa9e787ae13422eef302237`
-- [021 - Central Touch Command/GUI Closure Rule Addendum - 2026-09-01](021-central-touch-command-gui-closure-rule-addendum-2026-09-01.md) L1424-L1486 `3709285aa88a517d56021c6d9fa147a23cd85b6cac5e464dbf1d606697bdb435`
-- [022 - Puppet Master Assistant Redesign Wiring Rules - 2026-09-03](022-puppet-master-assistant-redesign-wiring-rules-2026-09-03.md) L1488-L1555 `7c4305f214dddb8fac4a9b4300eec1e0631b42716d27d06af9e53dda5ed98e3e`
-- [023 - Assistant redesign: what belongs in the production wiring matrix (2026-09-03)](023-assistant-redesign-what-belongs-in-the-production-wiring-matrix-.md) L1557-L1644 `4706c1b9dcb5ed4f3fa159354bc1104100af0bd0705bfae8b2f059b63f38ced1`
-- [024 - Additive Correction v4: wiring coverage and the internal-producer register (2026-09-03)](024-additive-correction-v4-wiring-coverage-and-the-internal-producer.md) L1646-L1765 `58ce3ec3bf7522381010c2ce7b531c44624501fcf4d2e687a336c12122aaa235`
-- [025 - Working Notebook Wiring Disposition Addendum (2026-09-05)](025-working-notebook-wiring-disposition-addendum-2026-09-05.md) L1767-L1800 `31be08875531c3c818f02e87a5f26dcef32dad24253a4e09c801e58568cc6c3c`
-- [026 - Cumulative v3 Production Wiring and Action Chaining Specification (2026-09-07)](026-cumulative-v3-production-wiring-and-action-chaining-specificatio.md) L1802-L1883 `7909dda4369720887f153897b41abf58b7811ed1ec5936aeff76f927a0dc4492`
-- [027 - Terminal Research Dispatch Rules — DL-035 (2026-09-09)](027-terminal-research-dispatch-rules-dl-035-2026-09-09.md) L1886-L1961 `7bc7656edf019ae9b72f67c932c9779d5360e86cf4296e6d29f8828eb4b40338`
-- [028 - Research Decision Review Dispatch and Resume — DL-036 (2026-09-09)](028-research-decision-review-dispatch-and-resume-dl-036-2026-09-09.md) L1963-L2070 `10094db393a3d5fe1ff6079592a72094e41d970b06c9035212135731e1b2846f`
-- [029 - Chat presentation teardown — 2026-09-27](029-chat-presentation-teardown-2026-09-27.md) L2072-L2120 `be89a6e541f35025dea0042c77a9594fc2f4818985d7f3acad73cbb6bf80c19e`
-- [030 - Wand module sheet wiring — 2026-09-27](030-wand-module-sheet-wiring-2026-09-27.md) L2122-L2196 `34d5708b0e098306b222ea282177ecdf641f6579cdbb6df588d904117504079c`
-- [031 - 5.6 Pro chat round wiring — 2026-10-09](031-5.6-pro-chat-round-wiring-2026-10-09.md) L2198-L2371 `8137d560eaaf3c82d38195acc83de95afadd668ce276ebf52691b56fc797ad2b`
-- [032 - DL-180 to DL-183 — Wiring Rules For The Universal Panels And The Terminal Tab (2026-10-09)](032-dl-180-to-dl-183-wiring-rules-for-the-universal-panels-and-the-t.md) L2374-L2933 `89ec2360e8f6f4552dcbfd4ec76d174a304800a4c924de0abf41520bd43b3c4e`
-- [033 - DL-270 storage, paging and backup surfaces (2026-10-31)](033-dl-270-storage-paging-and-backup-surfaces-2026-10-31.md) L2935-L3403 `5579faf9c084140fb4e26a47f9c5587ec4c2542b966c5e76c695e79dc3c61563`
+- [001 - Preamble](001-preamble.md) L1-L15 `ace5d2b1438d26cb9e85edad9c954461a912300aa4769d65e2cf824aeeff0a44`
+- [002 - 0. Scope](002-0.-scope.md) L16-L62 `ccc11cc9fb042405e48e20b6453226cb52e90984d7ec367e329f3c66e1ab91a5`
+- [003 - Owner / Consumer Map](003-owner-consumer-map.md) L64-L70 `8bfc26f575ed08cc9b529c2cc0c70ce47c96eed4f12f8ea7394817f5a5bf0e34`
+- [004 - PlanUnits](004-planunits.md) L72-L450 `3ea4068b70ede46e4b1566a11a13da26d071dc6467ba693af21f9b76b839cd64`
+- [005 - 1. Rule 1 — UI Command Dispatch Only](005-1.-rule-1-ui-command-dispatch-only.md) L451-L464 `dcde3954ba38d08152b8f70231dda2b84d8ac1850bc5e7b92954bf8935e9fe34`
+- [006 - 2. Rule 2 — One Element, One Command](006-2.-rule-2-one-element-one-command.md) L465-L479 `f82e18a33ce0ba465d8b60fee26211e0923c341ab414ff7f7fbb8168bd9e97a9`
+- [007 - 3. UI Command Dispatcher Boundary](007-3.-ui-command-dispatcher-boundary.md) L480-L515 `1b69de16e2fc7eb95d5fe1c85c049112e4d3aa5a8e6d7c78db4c7008f52c53f0`
+- [008 - 4. Wiring Matrix Concept](008-4.-wiring-matrix-concept.md) L516-L553 `982a0f4cf28de23cc8e3d0036e8d5ab3d7260cee6988a0d8d9775441ddda708c`
+- [009 - 5. Autonomous Verification Strategy](009-5.-autonomous-verification-strategy.md) L554-L581 `98d0d1250c33ddfefdc0ffd2b12573f66d15b5d61c59d3e00bab0772e2eb6afe`
+- [010 - 6. References](010-6.-references.md) L582-L594 `5dc6b0b2d34739dce5fdf6d9d8ce20f51f4122d28f6c7a800d6dbc18a711e96e`
+- [011 - Migration Coverage](011-migration-coverage.md) L596-L617 `5a8d334dea718c5b4a73f1878ce3a6dd28a146943fe99127631f7b5d2a0260a4`
+- [012 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](012-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L619-L623 `08f9d2c715b794f5088e5ef75d5a73d85ea9fe1b0850c17566610526b9e7ba99`
+- [013 - PMConcept7 Home Workspace wiring rules — 2026-08-04](013-pmconcept7-home-workspace-wiring-rules-2026-08-04.md) L625-L709 `860af306943356f17fa4797048724433d6c1b3a84ae7d5bd63033d863af7610e`
+- [014 - PMConcept7 Cozy Shelves Integration Addendum - 2026-07-28](014-pmconcept7-cozy-shelves-integration-addendum-2026-07-28.md) L711-L717 `81d0c9a5064c33276d515d0629982a4aef50b86b0848eb62c0214c0328ba77a7`
+- [015 - Shared Runtime receipt/projection wiring addendum - 2026-08-13](015-shared-runtime-receipt-projection-wiring-addendum-2026-08-13.md) L719-L770 `566a90319ab1b10a5e4012677434aea893994526cb34aea3673a21e352a146c4`
+- [016 - PMConcept7 transactional interaction and shared-seat wiring addendum - 2026-08-27](016-pmconcept7-transactional-interaction-and-shared-seat-wiring-adde.md) L772-L901 `3ca140e3f8bccf419249480a22c0504aecbd22cb03998a307a729bff8c6b2a90`
+- [017 - Typed controls, exact owner routes, and shared hover-overlay addendum - 2026-08-31](017-typed-controls-exact-owner-routes-and-shared-hover-overlay-adden.md) L903-L953 `b5256a7993cbca87309579b462883b87a4d4534c3a394a0676a376e159a27a22`
+- [018 - Settings command and route-only action wiring addendum - 2026-08-31](018-settings-command-and-route-only-action-wiring-addendum-2026-08-3.md) L955-L1023 `84a39799b9353598364771ec40ef624dffb8fff74a89de62031f2638a13bcf56`
+- [019 - Product Onboarding typed-local action wiring addendum - 2026-09-01](019-product-onboarding-typed-local-action-wiring-addendum-2026-09-01.md) L1025-L1380 `8e39fcaed11090002dea6bfd088dd895542e345b4d1d9032e279df06bc18516b`
+- [020 - Server/Egolite Alias, Local-Action, And Handler-Truth Rules - 2026-09-01](020-server-egolite-alias-local-action-and-handler-truth-rules-2026-0.md) L1381-L1422 `48dda61f0a8473ed4b3054e96fa1939a95cb41837f8b29e0d5a086e76629c9da`
+- [021 - Central Touch Command/GUI Closure Rule Addendum - 2026-09-01](021-central-touch-command-gui-closure-rule-addendum-2026-09-01.md) L1424-L1486 `a5727c6e0cdb687f5fc9e4a0a58447537d1b02c3268a227e83f8101fc378716b`
+- [022 - Puppet Master Assistant Redesign Wiring Rules - 2026-09-03](022-puppet-master-assistant-redesign-wiring-rules-2026-09-03.md) L1488-L1555 `f97f6bd0fbd7f2450aac4203f6682f39645cb89321ac95bfd8888645dd90d099`
+- [023 - Assistant redesign: what belongs in the production wiring matrix (2026-09-03)](023-assistant-redesign-what-belongs-in-the-production-wiring-matrix-.md) L1557-L1644 `9bab1506f25d4fdd19059369fd8b3973abd9c66c2abe1387f5d9a1375e460192`
+- [024 - Additive Correction v4: wiring coverage and the internal-producer register (2026-09-03)](024-additive-correction-v4-wiring-coverage-and-the-internal-producer.md) L1646-L1765 `43b0c0ff603b0f94a52de1d18e132c34bec5203a68e25135abe88aa576ccded3`
+- [025 - Working Notebook Wiring Disposition Addendum (2026-09-05)](025-working-notebook-wiring-disposition-addendum-2026-09-05.md) L1767-L1800 `f46726c00c7bca02b1acb97a3ea01ddd0ba895df51e4e293f52a5e7ca1a43a63`
+- [026 - Cumulative v3 Production Wiring and Action Chaining Specification (2026-09-07)](026-cumulative-v3-production-wiring-and-action-chaining-specificatio.md) L1802-L1883 `3bd52587a63c09226ef68281e6defa46fddba049bffa764933f1212342f79d3d`
+- [027 - Terminal Research Dispatch Rules — DL-035 (2026-09-09)](027-terminal-research-dispatch-rules-dl-035-2026-09-09.md) L1886-L1961 `ad047b4b3940678da57b24a33a10616793c9d3c764426f3f74d4b0a16ba25cd1`
+- [028 - Research Decision Review Dispatch and Resume — DL-036 (2026-09-09)](028-research-decision-review-dispatch-and-resume-dl-036-2026-09-09.md) L1963-L2083 `296604ab55cb3615faa4e52d15e838d0d059c28409e78fb8d38a0f68e4483435`
+- [029 - Chat presentation teardown — 2026-09-27](029-chat-presentation-teardown-2026-09-27.md) L2085-L2133 `6bba4ee7b6c9d2afea7fa8ac7c474937d8e42c656d5540875f9c9889bac21833`
+- [030 - Wand module sheet wiring — 2026-09-27](030-wand-module-sheet-wiring-2026-09-27.md) L2135-L2209 `e31bc057e0cf8fa9544f0b55677929346aa975957dbb116b38578f93638cb7d7`
+- [031 - 5.6 Pro chat round wiring — 2026-10-09](031-5.6-pro-chat-round-wiring-2026-10-09.md) L2211-L2384 `dac499c3396ead6fa0d588c85e1a04335cad169bee8afa1ee35281bf6e3eab2a`
+- [032 - DL-180 to DL-183 — Wiring Rules For The Universal Panels And The Terminal Tab (2026-10-09)](032-dl-180-to-dl-183-wiring-rules-for-the-universal-panels-and-the-t.md) L2387-L2946 `534ed12afd1335af60df4bbf70d4d6d87ae7f57eb27e3bb341c1a89b5093eb30`
+- [033 - DL-270 storage, paging and backup surfaces (2026-10-31)](033-dl-270-storage-paging-and-backup-surfaces-2026-10-31.md) L2948-L3416 `fb6b514d1b5335e450ec4c7df02c5a90f1a175b28b535cda5debd2c425d34799`

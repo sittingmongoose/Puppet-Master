@@ -77,22 +77,22 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1558",
-       "line_start": 56098,
-       "line_end": 56098,
+       "line_start": 56190,
+       "line_end": 56190,
        "quote": "`goal.continuation_evaluated` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1558, Plans/Contracts_V0.md:55403-55462",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0"
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1558",
-       "line_start": 56098,
-       "line_end": 56098,
+       "line_start": 56190,
+       "line_end": 56190,
        "quote": "`goal.continuation_evaluated` has closed required fields",
        "quote_check": "exact",
        "quote_scope": "unit CV-1558, Plans/Contracts_V0.md:55403-55462",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0"
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
       }
      ],
      "carried_from": {
@@ -199,42 +199,42 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1558",
-       "line_start": 76716,
-       "line_end": 76716,
+       "line_start": 76733,
+       "line_end": 76733,
        "quote": "Bind this exact event to `RP-GOAL-THREAD-LIFETIME@1.0.0`, approved deck-1 Card 1 `G29` (DL-401).",
        "quote_check": "exact",
        "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1558",
-       "line_start": 76710,
-       "line_end": 76710,
+       "line_start": 76727,
+       "line_end": 76727,
        "quote": "| `ea_w3h_goal_continuation_evaluated_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1558",
-       "line_start": 76716,
-       "line_end": 76716,
+       "line_start": 76733,
+       "line_end": 76733,
        "quote": "Bind this exact event to `RP-GOAL-THREAD-LIFETIME@1.0.0`, approved deck-1 Card 1 `G29` (DL-401).",
        "quote_check": "exact",
        "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1558",
-       "line_start": 76710,
-       "line_end": 76710,
+       "line_start": 76727,
+       "line_end": 76727,
        "quote": "| `ea_w3h_goal_continuation_evaluated_publication` |",
        "quote_check": "exact",
        "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0"
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
       }
      ],
      "carried_from": {
@@ -344,12 +344,12 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-1270",
-       "line_start": 15117,
-       "line_end": 15117,
+       "line_start": 15143,
+       "line_end": 15143,
        "quote": "Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (pub",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:14998-15118",
-       "file_sha256": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95"
+       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1"
       },
       {
        "path": "scripts/pm_w3h_events.py",

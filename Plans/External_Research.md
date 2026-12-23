@@ -2,7 +2,7 @@
 
 > **Compliance:** This document follows `Plans/DRY_Rules.md` and references SSOT contracts in `Plans/Contracts_V0.md`. Naming: "Puppet Master" only. No open questions; deterministic defaults per `Plans/Decision_Policy.md`.
 > **PlanProfile:** New Plan Authoring Profile
-> **Authority:** Canonical sole owner of the external research capability: the research pipeline stages and their admitted inputs, the finding classes and the adjudicated union, how research results reach the user as decisions, the landing path for corrections and the wait for capabilities and product choices, research budget accounting and the limits the user sets, review configuration, per-topic latency, adjudication truthfulness, and run provenance. It does not own the chat artifact and decision-card surface (`Plans/assistant-chat-design.md`), the decision record itself (`Plans/Decision_Log.md`), ledger mechanics (`Plans/Planning_Ledger_System.md`), settings storage and inventory (`Plans/Settings_System.md`), usage accounting for ordinary model calls (`Plans/usage-feature.md`), provider routing (`Plans/Models_System.md`, `Plans/CLI_Bridged_Providers.md`), or any owner document the research subject matter happens to touch.
+> **Authority:** Canonical sole owner of the external research capability: the research pipeline stages and their admitted inputs, the finding classes and the adjudicated union, how research results reach the user as decisions, the landing path for corrections and the wait for capabilities and product choices, research budget accounting and the limits the user sets, review configuration, per-topic latency, adjudication truthfulness, and run provenance. It does not own the chat artifact (`Plans/assistant-chat-design.md`), the typed decision card, its panel and its answers (`Plans/Planning_Wizard.md#PWIZ-133`), the decision record itself (`Plans/Decision_Log.md`), ledger mechanics (`Plans/Planning_Ledger_System.md`), settings storage and inventory (`Plans/Settings_System.md`), usage accounting for ordinary model calls (`Plans/usage-feature.md`), provider routing (`Plans/Models_System.md`, `Plans/CLI_Bridged_Providers.md`), or any owner document the research subject matter happens to touch.
 
 ## 0. Scope
 
@@ -17,7 +17,7 @@ External Research owns:
 - the pipeline stages, their order, and what each stage is allowed to read;
 - the frozen-plans snapshot, the product brief, and the rule that no decision, answer or packet may enter a research input;
 - the four finding classes, the adjudicated union, and the rule that an adjudicator never adds to the union;
-- how a research result becomes a decision packet, delegating the surface to `Plans/assistant-chat-design.md` and the disposition record to `Plans/Decision_Log.md`;
+- how a research result becomes a decision packet, delegating the typed decision card to `Plans/Planning_Wizard.md#PWIZ-133`, the packet artifact to `Plans/assistant-chat-design.md` and the disposition record to `Plans/Decision_Log.md`;
 - the landing path for corrections and the wait for capabilities and product choices;
 - research budget accounting: captured usage, bounded in-flight allowance, job-end reconciliation from native records, per-job limits as the live bound, unresolved usage kept visible, lifetime caps per arm;
 - the limits the user sets on a research topic and where they are stored;
@@ -28,7 +28,8 @@ External Research owns:
 
 It does not own:
 
-- the chat artifact, the decision card, its four responses or the questionnaire reuse (`Plans/assistant-chat-design.md`);
+- the chat artifact or the questionnaire reuse (`Plans/assistant-chat-design.md`);
+- the typed decision card, its panel, how its four response types are given and what each answer records (`Plans/Planning_Wizard.md#PWIZ-133`, `DL-2624`);
 - the recorded decision and its disposition (`Plans/Decision_Log.md`);
 - ledger records, registry and validation (`Plans/Planning_Ledger_System.md`);
 - settings values, inventory rows and their surfaces (`Plans/Settings_System.md`);
@@ -50,7 +51,8 @@ ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/Setting
 | Responsibility | Owner |
 |---|---|
 | Pipeline stages, admitted inputs, finding classes, union discipline, landing path, budget accounting, review configuration, latency, adjudication truthfulness, provenance | `Plans/External_Research.md` (this doc) |
-| Decision artifact, one-at-a-time decision cards, the four responses, questionnaire reuse | `Plans/assistant-chat-design.md` |
+| Decision artifact, questionnaire reuse | `Plans/assistant-chat-design.md` |
+| Typed decision card, its panel, how the four response types are given, Accept all suggested answers, not asked kept apart from pending | `Plans/Planning_Wizard.md` (`PWIZ-133`, `DL-2624`) |
 | The recorded decision, its disposition and its re-ask suppression | `Plans/Decision_Log.md` (`DL-036`, `DL-043`) |
 | Ledger records, registry, compile queue and ledger validation for a research landing | `Plans/Planning_Ledger_System.md` |
 | Where a research flow sits in a planning run, topics, amendments, Approve And Build | `Plans/Planning_Wizard.md` |
@@ -67,7 +69,7 @@ ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/Setting
 
 ### Consumers
 
-Consumers that read research state through this owner's contracts: `Plans/assistant-chat-design.md` (packet artifact and decision cards), `Plans/Planning_Ledger_System.md` (the landing ledger for a research wave), `Plans/Settings_System.md` (the limits the user sets), `Plans/Planning_Wizard.md` (placement in a planning run), `Plans/Decision_Log.md` (dispositions), `Plans/usage-feature.md` (research spend within overall usage), `Plans/Automated_Testing_System.md` (static contract validation), and each subject-matter owner a finding names, which receives the finding and keeps its own gate.
+Consumers that read research state through this owner's contracts: `Plans/assistant-chat-design.md` (packet artifact), `Plans/Planning_Ledger_System.md` (the landing ledger for a research wave), `Plans/Settings_System.md` (the limits the user sets), `Plans/Planning_Wizard.md` (placement in a planning run, and the typed decision cards of `PWIZ-133`), `Plans/Decision_Log.md` (dispositions), `Plans/usage-feature.md` (research spend within overall usage), `Plans/Automated_Testing_System.md` (static contract validation), and each subject-matter owner a finding names, which receives the finding and keeps its own gate.
 
 ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Decision_Log.md, ContractName:Plans/Planning_Ledger_System.md, ContractName:Plans/Planning_Wizard.md, ContractName:Plans/Settings_System.md, ContractName:Plans/usage-feature.md, ContractName:Plans/Automated_Testing_System.md, ContractName:Plans/Contracts_V0.md
 
@@ -80,7 +82,7 @@ plan_unit_id: ERS-001
 unit_type: requirement
 status: accepted
 owner_doc: Plans/External_Research.md
-canonical_text: "Plans/External_Research.md is the sole semantic owner of the external research capability: pipeline stages and admitted inputs, finding classes and the adjudicated union, how findings reach the user, the landing path for corrections and the wait for capabilities and product choices, budget accounting and user-set limits, review configuration, latency, adjudication truthfulness and run provenance. Research is a capability, never an authority: it cannot approve, verify, complete, schedule or land anything, and a finding changes canon only through a correction landing or an approved user decision. The decision surface is owned by assistant-chat-design, the recorded decision by Decision_Log, ledger mechanics by Planning_Ledger_System, limit values by Settings_System, usage semantics by usage-feature, and every subject-matter obligation by the owner the finding names."
+canonical_text: "Plans/External_Research.md is the sole semantic owner of the external research capability: pipeline stages and admitted inputs, finding classes and the adjudicated union, how findings reach the user, the landing path for corrections and the wait for capabilities and product choices, budget accounting and user-set limits, review configuration, latency, adjudication truthfulness and run provenance. Research topics stay with this owner; decisions about borrowing from other products are Scout's (Plans/Scout_Competitive_Analysis.md). Research is a capability, never an authority: it cannot approve, verify, complete, schedule or land anything, and a finding changes canon only through a correction landing or an approved user decision. The typed decision card, its panel and its answers are owned by Plans/Planning_Wizard.md#PWIZ-133 under DL-2624, the decision artifact by assistant-chat-design, the recorded decision by Decision_Log, ledger mechanics by Planning_Ledger_System, limit values by Settings_System, usage semantics by usage-feature, and every subject-matter obligation by the owner the finding names."
 gui_related: false
 gui_classification_reason: Ownership and authority boundaries are runtime-agnostic specification; the user-visible research surfaces are specified in their UI owners.
 split_recommended: false
@@ -116,7 +118,7 @@ negative_constraints:
 owner_hints: [Plans/External_Research.md]
 ```
 
-ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Decision_Log.md, ContractName:Plans/Planning_Ledger_System.md
+ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Scout_Competitive_Analysis.md, ContractName:Plans/Decision_Log.md, ContractName:Plans/Planning_Ledger_System.md
 
 ### ERS-002 - Pipeline Stages And Their Order
 
@@ -253,16 +255,17 @@ plan_unit_id: ERS-005
 unit_type: requirement
 status: accepted
 owner_doc: Plans/External_Research.md
-canonical_text: "Research findings that need the user's answer are delivered as a decision packet under DL-036. This owner fills in DL-036's plain-language decision form for each item and adds what is research-specific: the union finding the item derives from, that finding's class, and the passages the finding cites. The form itself, the card contract, the response set, the artifact behaviour and the questionnaire reuse are owned by Decision_Log DL-036 and assistant-chat-design and are referenced here, never restated; the disposition record is owned by Decision_Log. A packet item is derived from exactly one union finding of class capability or product_choice."
+canonical_text: "Research findings that need the user's answer are delivered as a decision packet under DL-036, and each packet item is a typed decision card under DL-2624 (Plans/Planning_Wizard.md#PWIZ-133). This owner fills in each card's content and adds what is research-specific: the union finding the item derives from, that finding's class, and the passages the finding cites, which are items of the card's evidence block. As the card's producing owner it sets each card hard or soft by the categories PWIZ-133 names, and it gives a suggested answer only when it has one, never inventing one. The card fields, the panel, how the four response types are given, Accept all suggested answers and what each answer records are owned by PWIZ-133; the artifact and the questionnaire reuse are owned by assistant-chat-design; the disposition record is owned by Decision_Log. They are referenced here, never restated. A packet item is derived from exactly one union finding of class capability or product_choice."
 gui_related: true
-gui_classification_reason: The packet and its cards are user-visible chat content produced by this owner, even though the surface contract is owned elsewhere.
+gui_classification_reason: The packet and its typed decision cards are user-visible content produced by this owner, even though the card and its panel are owned by PWIZ-133 and the artifact by assistant-chat-design.
 split_recommended: false
-depends_on: [ERS-004, DL-036]
+depends_on: [ERS-004, DL-036, DL-2624, PWIZ-133]
 unblocks: [ERS-007]
 acceptance_criteria:
-  - Each packet item carries DL-036's decision form, filled in by this owner, plus its finding reference, class and cited passages.
+  - Each packet item is a typed decision card whose content this owner fills in, plus its finding reference, class and cited passages, the passages as items of the card's evidence block.
   - Each packet item derives from exactly one union finding classed capability or product_choice.
-  - The decision form, the card contract, the four responses, the artifact behaviour and the questionnaire reuse are referenced to DL-036 and assistant-chat-design, and no field list of theirs is reproduced here.
+  - This owner sets each card hard or soft by the categories PWIZ-133 names, and a card carries a suggested answer only when this owner has one.
+  - The card fields, the panel, how the four response types are given, Accept all suggested answers and what each answer records are referenced to PWIZ-133, and the artifact and the questionnaire reuse to assistant-chat-design; no field list of theirs is reproduced here.
   - Status and disposition use text labels; no colored border bars or stripes and no emoji glyphs are produced by this owner.
 validation_surfaces:
   - python3 scripts/pm-new-contracts-verify.py
@@ -272,23 +275,26 @@ reasoning_tier: high
 context_scope: external_research
 implementation_surfaces:
   - Plans/External_Research.md
+  - Plans/Planning_Wizard.md
   - Plans/assistant-chat-design.md
   - Plans/external_research_contracts.schema.json
 node_compile_hint: {mode: semantic_owner_spec, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md:DL-036
   - Plans/Decision_Log.md:DL-043
+  - Plans/Decision_Log.md:DL-2624
   - reports/jujutsu-research-2026-09-11/d5/README.md
 preserved_exact_tokens: ["decision packet", "product_choice", "text labels"]
 negative_constraints:
-  - Do not restate or vary the decision-card contract, its response set or the questionnaire reuse.
+  - Do not restate or vary the typed decision card contract of PWIZ-133, its four response types or the questionnaire reuse.
   - Do not auto-approve, auto-deny or answer a card on the user's behalf.
+  - Do not invent a suggested answer this owner does not have.
   - Do not use colored border bars, stripes or emoji glyphs in packet content.
   - Do not put a correction-class finding in a decision packet.
-owner_hints: [Plans/External_Research.md, Plans/assistant-chat-design.md]
+owner_hints: [Plans/External_Research.md, Plans/Planning_Wizard.md, Plans/assistant-chat-design.md]
 ```
 
-ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Decision_Log.md
+ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Decision_Log.md
 
 ### ERS-006 - Correction Landing Under Standing Repair Authorization
 
@@ -341,16 +347,16 @@ plan_unit_id: ERS-007
 unit_type: requirement
 status: accepted
 owner_doc: Plans/External_Research.md
-canonical_text: "A finding classed capability or product_choice never lands under the repair authorization. It waits in a decision packet until the user answers it, and an approved answer makes the item accepted for planning as PlanUnits under the owners the finding names; execution follows the existing Approve And Build path. A denied or unanswered item changes no canon and is recorded so the same question is not asked again. An out-of-union candidate is not a packet item until the union owner admits it as a finding. A capability that the user has not approved may be described in an owner document only as a deferred or unapproved optional capability, never as a promise."
+canonical_text: "A finding classed capability or product_choice never lands under the repair authorization. It waits in a decision packet until the user answers its card by an explicit action, as Plans/Planning_Wizard.md#PWIZ-133 defines; silence never answers it. An approved answer makes the option the user chose accepted for planning as PlanUnits under the owners the finding names; execution follows the existing Approve And Build path. A denied or still pending item changes no canon, and its disposition is recorded so the same question is not asked again. A card that was not asked changes no canon either; it carries no disposition and is kept apart from a pending card. An out-of-union candidate is not a packet item until the union owner admits it as a finding. A capability that the user has not approved may be described in an owner document only as a deferred or unapproved optional capability, never as a promise."
 gui_related: false
-gui_classification_reason: The wait rule is a process obligation; its user-visible expression is the decision card owned by assistant-chat-design.
+gui_classification_reason: The wait rule is a process obligation; its user-visible expression is the typed decision card owned by Plans/Planning_Wizard.md#PWIZ-133.
 split_recommended: false
-depends_on: [ERS-004, ERS-005, ERS-006]
+depends_on: [ERS-004, ERS-005, ERS-006, DL-2624, PWIZ-133]
 unblocks: []
 acceptance_criteria:
-  - No capability or product-choice finding changes canon before the user answers it.
-  - An approved item authorizes planning under the named owners only; execution follows Approve And Build.
-  - Denied and unanswered dispositions are recorded and suppress re-asking.
+  - No capability or product-choice finding changes canon before the user answers it by an explicit action on its card or by Accept all suggested answers, as PWIZ-133 defines; silence, dismissal and the end of a session answer nothing.
+  - An approved item authorizes planning for the chosen option under the named owners only; execution follows Approve And Build.
+  - Denied and pending dispositions are recorded and suppress re-asking; a card that was not asked carries no disposition and is kept apart from pending.
   - An out-of-union candidate is not presented as a packet item until the union owner admits it.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -365,6 +371,7 @@ implementation_surfaces:
 node_compile_hint: {mode: semantic_owner_spec, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md:DL-043
+  - Plans/Decision_Log.md:DL-2624
   - reports/jujutsu-research-2026-09-11/continuation3-landing/README.md
   - reports/jujutsu-research-2026-09-11/continuation4/adjudication/consolidated-candidates.json
 preserved_exact_tokens: ["accepted for planning", "unapproved optional capability", "Approve And Build"]
@@ -372,10 +379,11 @@ negative_constraints:
   - Do not land a capability or product choice under the repair authorization.
   - Do not describe an unapproved capability as a product promise.
   - Do not re-ask an item that already carries a disposition.
+  - Do not treat silence or a card that was not asked as an answer.
 owner_hints: [Plans/External_Research.md, Plans/Decision_Log.md]
 ```
 
-ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/Decision_Log.md, ContractName:Plans/Planning_Wizard.md
+ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/Decision_Log.md, ContractName:Plans/Planning_Wizard.md, ContractName:Plans/Planning_Wizard.md#PWIZ-133
 
 ### ERS-008 - Research Budget Accounting
 
@@ -700,7 +708,7 @@ Strict schema: `Plans/external_research_contracts.schema.json` (`$defs.research_
 
 ### Decision packet and decision card
 
-`$defs.research_decision_packet` and `$defs.research_decision_card`. A packet requires `schema_id`, `schema_version`, `decision_packet_id`, `topic_id`, `project_id`, `artifact_ref`, `card_refs[]` (at least one), `presentation` (`one_at_a_time`), `status_label_mode` (`text_only`), `created_at_utc`. A card requires `schema_id`, `schema_version`, `decision_card_id`, `decision_packet_id`, `finding_ref`, `finding_class` (`capability|product_choice` only), `plain_name`, `question`, `why_it_came_up`, `what_you_get`, `what_it_costs`, `options[]` (at least two), `recommendation` (nullable), `allowed_responses` (exactly `["approve", "deny", "deny_with_changes", "ask_a_question"]`, in that order), `disposition` (`pending|approve|deny|deny_with_changes|ask_a_question`), `disposition_recorded_at_utc` (nullable). The response set, the artifact behaviour and the questionnaire reuse are `DL-036` and `Plans/assistant-chat-design.md`; this schema binds packet content to a union finding and forbids a correction-class item.
+`$defs.research_decision_packet` and `$defs.research_decision_card`. A packet requires `schema_id`, `schema_version`, `decision_packet_id`, `topic_id`, `project_id`, `artifact_ref`, `card_refs[]` (at least one), `presentation` (`one_at_a_time`: one detailed, individually answerable card at a time; the overview of waiting cards is not answerable), `status_label_mode` (`text_only`), `created_at_utc`. A card is a typed decision card (`Plans/Planning_Wizard.md#PWIZ-133`, `DL-2624`) at `schema_version` 2.0.0. It requires `schema_id`, `schema_version`, `decision_card_id`, `card_version`, `decision_packet_id`, `finding_ref`, `finding_class` (`capability|product_choice` only), `plain_name`, `question`, `why_it_came_up`, `options[]` (at least two, each an `option_id`, `label`, `what_you_get`, `what_it_costs` and the flags `keeps_plan`, `suggested` and `chosen`), `suggestion_reason` (nullable), `evidence[]` (at least one, each a `text` and a `source_ref`), `hard`, `allowed_responses` (exactly `["approve", "deny", "deny_with_changes", "ask_a_question"]`, in that order) and `asked`. When `asked` is true it also requires `disposition` (`pending|approve|deny|deny_with_changes|ask_a_question`), `disposition_recorded_at_utc` (nullable), `answer_route` (`card|accept_all`, null while pending) and `change_text` (nullable); when `asked` is false it carries none of them and chooses no option. Exactly one option keeps the plan; at most one is suggested, and `suggestion_reason` is set exactly when one is; at most one is chosen. `approve` chooses an option that changes the plan and `deny` the option that keeps it; `deny_with_changes` and `ask_a_question` choose none, `deny_with_changes` with the owner's exact `change_text`; `answer_route: accept_all` requires the chosen option to be the suggested one. The card, its panel and how its answers are given and recorded are `PWIZ-133`'s; the artifact and the questionnaire reuse are `Plans/assistant-chat-design.md`'s; this schema binds packet content to a union finding and forbids a correction-class item.
 
 ### Budget receipt
 
@@ -913,13 +921,16 @@ canonical_text: Newly authored owner contract for external_research.packet_deliv
   prepared without admission. A delivered packet references its exact artifact and nonempty cards. Each card derives
   from one capability or product_choice union finding. Text-only labels, one-at-a-time presentation and the DL-036
   response set remain. Delivery approves nothing, lands no capability, writes no answer and performs no subject-owner
-  action.
+  action. Accept all suggested answers is a separate owner action after delivery that records, per card, one of the
+  four existing response types through the answer path of Plans/Planning_Wizard.md#PWIZ-133.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
 - CV-317
 - SP-278
 - SP-286
+- DL-2624
+- PWIZ-133
 unblocks: []
 acceptance_criteria:
 - The complete original source satisfies the exact family transition and admission predicate.
@@ -941,11 +952,13 @@ node_compile_hint:
 source_lineage:
 - W3G phase 1; deck-2 answer 9.a A (DL-450), 2026-11-05
 - reports/event-authority-20261105/W3G.md
+- Plans/Decision_Log.md#DL-2624
 preserved_exact_tokens:
 - external_research.packet_delivered
 negative_constraints:
 - No admission, current writer enablement, registry family append, Decision Log entry or governance seal.
 - No native proof, WorkNode, NodeSeed, new product behavior or chosen pending retention rule.
+- No new event, event family or response type for Accept all suggested answers, and no answer written by delivery.
 ```
 
 **Producer and original source.** ExternalResearch packet owner after the chat artifact/decision-card owner confirms original delivery. Reuse ERS-005/007, research_decision_packet/research_decision_card and actual destination thread delivery receipt under DL-036. Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache or supplied success boolean. Resolve the full named native source using its selected exact schema/codec; independently compare all copied identities, state, version, revision, refs and hashes at entry and after returning helpers, immediately before append/release. Source bodies remain with their existing owners and lifetimes. A valid retained original is inspected against its authenticated original edition without reacquiring mutable current source state; current access/deletion/withdrawal checks still apply.
@@ -1023,10 +1036,10 @@ ContractRef: ContractName:Plans/Contracts_V0.md#CV-1511, ContractName:Plans/stor
 
 | Surface | Integration | Owner of surface |
 |---|---|---|
-| Assistant Chat | Decision packet artifact and one-at-a-time decision cards with the four responses, per `DL-036` | `Plans/assistant-chat-design.md` |
+| Assistant Chat | Decision packet artifact containing every item, openable throughout, per `DL-036` | `Plans/assistant-chat-design.md` |
 | Decision Log | Recorded dispositions, re-ask suppression, the standing repair authorization's scope | `Plans/Decision_Log.md` |
 | Planning Ledger | The landing ledger for a research wave: atoms, decisions, corrections, questions, compile queue | `Plans/Planning_Ledger_System.md` |
-| Planning Wizard | Where a research flow sits in a planning run; approved items feed topics, amendments and Approve And Build | `Plans/Planning_Wizard.md` |
+| Planning Wizard | Where a research flow sits in a planning run; each packet item as a typed decision card in the decision cards panel, one detailed card answered at a time with the four response types, per `DL-2624` (`PWIZ-133`); approved items feed topics, amendments and Approve And Build | `Plans/Planning_Wizard.md` |
 | Settings | Project-scoped research limits: per-topic cost cap, per-job response and time limits, lifetime cap per arm, unresolved-usage disposition | `Plans/Settings_System.md` + `Plans/settings_inventory.json` |
 | Usage | Research spend inside overall usage: captured, unresolved, occupancy versus cumulative, helper attribution | `Plans/usage-feature.md` |
 | Models and providers | Review-model selection, effort, capability resolution, one effective controller, honest unsupported states | `Plans/Models_System.md`, `Plans/CLI_Bridged_Providers.md` |
@@ -1037,11 +1050,11 @@ ContractRef: ContractName:Plans/Contracts_V0.md#CV-1511, ContractName:Plans/stor
 
 Subject-matter owners are recipients, not integration points: a finding is delivered to the owner it names, and that owner keeps its own gate, its own acceptance criteria and its own validation surfaces. This owner never edits another owner's canon.
 
-ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Settings_System.md, ContractName:Plans/Planning_Ledger_System.md, ContractName:Plans/usage-feature.md
+ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Settings_System.md, ContractName:Plans/Planning_Ledger_System.md, ContractName:Plans/usage-feature.md
 
 ## 5. Validation And Acceptance
 
-Static contract validation is materialized as `Plans/external_research_contracts.schema.json` plus 13 positive and 31 negative fixtures in `Plans/external_research_contract_fixtures.json`, the 12 and 30 this compile registered plus one of each added under question `q-005` for the declared other-arm input class, registered as a pack pair in the closed `CONTRACT_PAIRS` manifest of `scripts/pm-new-contracts-verify.py`, which owns and reports that manifest's authored cardinality (named subcheck `validate-new-contracts` in `scripts/pm-plans-verify.py run-gates`) and registered as `ATS-054` in `Plans/Automated_Testing_System.md`. Static validation covers schema shape and explicitly encoded invariants only. Each negative fixture is a single mutation of a named positive, names the constraint it must fail in `rejects_for`, and says in `reason` why the product forbids it; the six record families carry 7, 7, 3, 5, 4 and 5 negatives respectively.
+Static contract validation is materialized as `Plans/external_research_contracts.schema.json` plus 17 positive and 45 negative fixtures in `Plans/external_research_contract_fixtures.json`, the 12 and 30 this compile registered plus one of each added under question `q-005` for the declared other-arm input class and four positives and fourteen negatives added under `DL-2624` for the typed decision card, registered as a pack pair in the closed `CONTRACT_PAIRS` manifest of `scripts/pm-new-contracts-verify.py`, which owns and reports that manifest's authored cardinality (named subcheck `validate-new-contracts` in `scripts/pm-plans-verify.py run-gates`) and registered as `ATS-054` in `Plans/Automated_Testing_System.md`. Static validation covers schema shape and explicitly encoded invariants only. Each negative fixture is a single mutation of a named positive, names the constraint it must fail in `rejects_for`, and says in `reason` why the product forbids it; the six record families carry 7, 7, 3, 19, 4 and 5 negatives respectively.
 
 Runtime proof remains NOT_RUN: no research job, adjudication, packet delivery, budget denial or provenance check is executed by this owner's validation. The measured figures quoted in `ERS-010`, `ERS-011` and `ERS-012` are results of the September 2026 Jujutsu research continuations on one frozen case; they are the basis for the promises here, not a general performance claim, and are cited by path and SHA-256 in Section 8.
 
@@ -1088,7 +1101,7 @@ Source lineage for this owner is the September 2026 external research campaign a
 | `PM-Experiments/research-audit-native-20260907/process-pilot-20260908/BRIEF_GOAL3_RESEARCH_CANON_20260917.md` | `15f8004b938040ee34bf0c02ce600c18f098e713a7315ad0ac092bf88d006169` |
 | `PM-Experiments/research-audit-native-20260907/process-pilot-20260908/DECISIONS_PLAIN_20260909.md` | `98c7c005b490904a33f1ec0ec88c6402db48f33ec7ce0cb82ee3d01cf87e7847` |
 
-Paths beginning `PM-Experiments/` are rooted at `/mnt/Cursor/` and are experiment records outside this repository, kept there per the repository's evidence rules. The decision behaviour this owner delegates is recorded in `Plans/Decision_Log.md` as `DL-036` and `DL-043`; nothing in this document re-decides either.
+Paths beginning `PM-Experiments/` are rooted at `/mnt/Cursor/` and are experiment records outside this repository, kept there per the repository's evidence rules. The decision behaviour this owner delegates is recorded in `Plans/Decision_Log.md` as `DL-036` and `DL-043`, and `DL-2624` changes how `DL-036`'s cards are presented and answered; nothing in this document re-decides any of them.
 
 Planning lineage is the ledger `Plans/ledgers/v2/pldg-20260917-002-external-research-canon/`, registered in `Plans/ledgers/v2/ledger_registry.json`. Continuation 5 had not reported when this document was written; its review-configuration and latency results are open ledger questions there, not placeholders here. Governance seal (Spec Lock, evidence bundles, plan graph, readiness artifacts) is a separate phase owned by the designated Plans agent, after canonical inputs stabilize.
 

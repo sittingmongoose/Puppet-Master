@@ -23,7 +23,7 @@
   "registry_row_sha256": "4f91ed5da384c9466f15945a5775888232a2cfe611da011d9d36b09cdf7b33c2",
   "depth_assessment": {
     "path": "reports/event-authority-20261114/s2-depth-dl300.json",
-    "sha256": "4ced5463d3f9ae083c3a7dc0ca8c211203e0ce8f76811999c9c45562f3c3c5ac"
+    "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f"
   },
   "admission_landing": {
     "commit": "102a7e99e80aa159f98e685a6730b2245056a49b",

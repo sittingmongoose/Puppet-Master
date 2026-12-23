@@ -83,12 +83,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-594",
-       "line_start": 45908,
-       "line_end": 45916,
+       "line_start": 46000,
+       "line_end": 46008,
        "quote": "wizard.opened Payload And Identity\n\n```yaml\nplan_unit_id: CV-594\nunit_type: requirement\nstatus: accepted\nowner_doc: Plans/Contracts_V0.md\ncanonical_text: |-\n  wizard.opened has the closed p",
        "quote_check": "exact",
        "quote_scope": "unit CV-594, Plans/Contracts_V0.md:45265-45312",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-594",
@@ -123,12 +123,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-594",
-       "line_start": 45922,
-       "line_end": 45922,
+       "line_start": 46014,
+       "line_end": 46014,
        "quote": "NEW SP-337 event-body binding for wizard.opened under DL-045: measure the complete logical body using the exact SP-026 canonical MessagePack bytes Storage stores, never JSON character or serialized JS",
        "quote_check": "exact",
        "quote_scope": "unit CV-594, Plans/Contracts_V0.md:45265-45312",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-594",
@@ -141,12 +141,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "heading:Wizard Opened Original Custody",
-       "line_start": 56435,
-       "line_end": 56435,
+       "line_start": 56452,
+       "line_end": 56452,
        "quote": "SP-286/CV-339 full-value v2 receipt resolution, SP-336/SP-347 durability and Case L-2/SP-026/SP-236 SeglogFrameV2 bytes. Order is exact-family admission/current owner guards, original s",
        "quote_check": "exact",
        "quote_scope": "unit heading:Wizard Opened Original Custody, Plans/storage-plan.md:56206-56226",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Opened Original Custody",
@@ -163,12 +163,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "heading:Wizard Opened Original Custody",
-       "line_start": 56431,
-       "line_end": 56431,
+       "line_start": 56448,
+       "line_end": 56448,
        "quote": "For this exact source family, SP-340 binds the canonical redb file, runs_and_goals storage group and its existing 4 GiB advisory canonical budget, with max_value_bytes=16384.",
        "quote_check": "exact",
        "quote_scope": "unit heading:Wizard Opened Original Custody, Plans/storage-plan.md:56206-56226",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Opened Original Custody",
@@ -185,12 +185,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-594",
-       "line_start": 45922,
-       "line_end": 45922,
+       "line_start": 46014,
+       "line_end": 46014,
        "quote": "NEW SP-337 event-body binding for wizard.opened under DL-045: measure the complete logical body using the exact SP-026 canonical MessagePack bytes Storage stores, never JSON character or serialized JS",
        "quote_check": "exact",
        "quote_scope": "unit CV-594, Plans/Contracts_V0.md:45265-45312",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-594",
@@ -203,12 +203,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-594",
-       "line_start": 45922,
-       "line_end": 45922,
+       "line_start": 46014,
+       "line_end": 46014,
        "quote": "NEW SP-337 event-body binding for wizard.opened under DL-045: measure the complete logical body using the exact SP-026 canonical MessagePack bytes Storage stores, never JSON charac",
        "quote_check": "exact",
        "quote_scope": "unit CV-594, Plans/Contracts_V0.md:45265-45312",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-594",
@@ -269,7 +269,7 @@
       },
       {
        "path": "Plans/event_payloads/planning_wizard/wizard_opened.schema.json",
-       "unit": "schema identity",
+       "unit": "#/properties/schema_id/const",
        "line_start": 30,
        "line_end": 39,
        "quote": "\"const\": \"pm.event_payload.wizard.opened.v1\"\n    },\n    \"schema_version\": {\n      \"const\": \"1.0.0\"\n    },\n    \"event_type\": {\n      \"const\": \"wizard.opened\"\n    },\n    \"project_id\": {\n",
@@ -278,7 +278,7 @@
        "file_sha256": "36b0e73708c70ee5b36138dc13dc14c0118a6648d58736adc9cda7e1626c76b7",
        "source_citation": {
         "path": "Plans/event_payloads/planning_wizard/wizard_opened.schema.json",
-        "unit": "schema identity",
+        "unit": "#/properties/schema_id/const",
         "line_start": 30,
         "line_end": 39,
         "quote": "\"const\": \"pm.event_payload.wizard.opened.v1\"\n    },\n    \"schema_version\": {\n      \"const\": \"1.0.0\"\n    },\n    \"event_type\": {\n      \"const\": \"wizard.opened\"\n    },\n    \"project_id\": {\n ",
@@ -337,12 +337,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-594",
-       "line_start": 45918,
-       "line_end": 45918,
+       "line_start": 46010,
+       "line_end": 46010,
        "quote": "NEW identity recipe for this exact family: digest is lowercase SHA-256 of UTF-8 compact JSON [\"wizard.opened\",project_id,planning_run_id,thread_id,request_id] with ensure_ascii=false",
        "quote_check": "exact",
        "quote_scope": "unit CV-594, Plans/Contracts_V0.md:45265-45312",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-594",
@@ -355,12 +355,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-594",
-       "line_start": 45916,
-       "line_end": 45916,
+       "line_start": 46008,
+       "line_end": 46008,
        "quote": "scope_kind=project; envelope project_id/thread_id equal the actual source child and payload; run_id/node_id/attempt_id and requested/effective account refs are null because this obs",
        "quote_check": "exact",
        "quote_scope": "unit CV-594, Plans/Contracts_V0.md:45265-45312",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-594",
@@ -386,12 +386,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-594",
-       "line_start": 45922,
-       "line_end": 45922,
+       "line_start": 46014,
+       "line_end": 46014,
        "quote": "NEW SP-337 event-body binding for wizard.opened under DL-045: measure the complete logical body using the exact SP-026 canonical MessagePack bytes Storage stores, never JSON character or serialized JS",
        "quote_check": "exact",
        "quote_scope": "unit CV-594, Plans/Contracts_V0.md:45265-45312",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-594",
@@ -404,12 +404,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-594",
-       "line_start": 45918,
-       "line_end": 45918,
+       "line_start": 46010,
+       "line_end": 46010,
        "quote": "replay_only_not_appendable. Passive readers cannot emit. Observe the existing successful open result for the real Project and actual current PlanningRun intake child, after owner rout",
        "quote_check": "exact",
        "quote_scope": "unit CV-594, Plans/Contracts_V0.md:45265-45312",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-594",
@@ -478,12 +478,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "heading:Wizard Opened Original Custody",
-       "line_start": 56437,
-       "line_end": 56437,
+       "line_start": 56454,
+       "line_end": 56454,
        "quote": "Mandatory coherent backup includes this non-rebuildable source, original command/child/seed/context evidence, seglog permanent identities and SP-286 original full-value receipt custody ",
        "quote_check": "exact",
        "quote_scope": "unit heading:Wizard Opened Original Custody, Plans/storage-plan.md:56206-56226",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Opened Original Custody",
@@ -518,12 +518,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "heading:Wizard Opened Original Custody",
-       "line_start": 56431,
-       "line_end": 56431,
+       "line_start": 56448,
+       "line_end": 56448,
        "quote": "For this exact source family, SP-340 binds the canonical redb file, runs_and_goals storage group and its existing 4 GiB advisory canonical budget, with max_value_bytes=16384.",
        "quote_check": "exact",
        "quote_scope": "unit heading:Wizard Opened Original Custody, Plans/storage-plan.md:56206-56226",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Opened Original Custody",
@@ -615,12 +615,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "heading:Wizard Opened Original Custody",
-       "line_start": 56439,
-       "line_end": 56439,
+       "line_start": 56456,
+       "line_end": 56456,
        "quote": "SP-278, `projector.storage.event_record_index@1.0.0`, `reader.storage.event_record_index@1.0.0`, `event_record_index_checkpoint.v1:{storage_instance_id}` and `pm.storage_value.event_rec",
        "quote_check": "exact",
        "quote_scope": "unit heading:Wizard Opened Original Custody, Plans/storage-plan.md:56206-56226",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Opened Original Custody",
@@ -637,12 +637,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "heading:Wizard Opened Original Custody",
-       "line_start": 56439,
-       "line_end": 56439,
+       "line_start": 56456,
+       "line_end": 56456,
        "quote": "event_record_index_checkpoint.v1:{storage_instance_id}` and `pm.storage_value.event_record_index_checkpoint.v1@1.0.0`. The generic projector atomically commits index rows and its prior-",
        "quote_check": "exact",
        "quote_scope": "unit heading:Wizard Opened Original Custody, Plans/storage-plan.md:56206-56226",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Opened Original Custody",
@@ -690,12 +690,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "Wizard Opened Original Custody",
-       "line_start": 56441,
-       "line_end": 56441,
+       "line_start": 56458,
+       "line_end": 56458,
        "quote": "Withdrawal cuts off this exact writer admission first, drains or fences pending original slots under their original receipt gates, then withdraws `reader.wizard_opened_history@1.0.0` fr",
        "quote_check": "exact",
        "quote_scope": "unit Wizard Opened Original Custody, Plans/storage-plan.md:56206-56226",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Opened Original Custody",
@@ -708,12 +708,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "heading:Wizard Opened Original Custody",
-       "line_start": 56441,
-       "line_end": 56441,
+       "line_start": 56458,
+       "line_end": 56458,
        "quote": "replacement reader explicitly supports retained schemas and authenticates complete SP-278 coverage/current root/generation/frontier before publication; gaps, stale CAS/tokens, unsupport",
        "quote_check": "exact",
        "quote_scope": "unit heading:Wizard Opened Original Custody, Plans/storage-plan.md:56206-56226",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "Wizard Opened Original Custody",
@@ -748,12 +748,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-253",
-       "line_start": 21069,
-       "line_end": 21069,
+       "line_start": 21070,
+       "line_end": 21070,
        "quote": "persisted timestamps are UTC ISO-8601 values with Z",
        "quote_check": "exact",
        "quote_scope": "unit CV-253, Plans/Contracts_V0.md:21060-21109",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-253",
@@ -1046,6 +1046,24 @@
         "line_end": 158,
         "quote": "yield witness('O020', 'wizard.opened', opened, control(opened, 'append'),",
         "file_sha256": "c86a50adbde2a1e924d71d3cb62ba0b6a26d589331e267099fe5728d71adf39c"
+       }
+      },
+      {
+       "path": "Plans/dcw_event_contract_fixtures.json",
+       "unit": "#/families/4",
+       "line_start": 46393,
+       "line_end": 46393,
+       "quote": "\"event_type\": \"wizard.opened\",",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "023cd93e89db608a526fc61cba2960da593330068648681f25bfb5c6bac1a8b3",
+       "source_citation": {
+        "path": "Plans/dcw_event_contract_fixtures.json",
+        "unit": "#/families/4",
+        "line_start": 46393,
+        "line_end": 46393,
+        "quote": "\"event_type\": \"wizard.opened\",",
+        "file_sha256": "023cd93e89db608a526fc61cba2960da593330068648681f25bfb5c6bac1a8b3"
        }
       }
      ],

@@ -4,7 +4,7 @@
  "family_id": "event-family-external-research-finding-classified",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-580",
- "decision_section_sha256": "3ea324528abcc80123bbc65e60a1a4fc40f5287ae99369b4d61e6e03cbfdc9c8",
+ "decision_section_sha256": "d42ba5fc62e6f3318bcd48d5d8353e19439f0f5cf15da0263e8df9b09422ab0d",
  "registry_before": {
   "revision": "2026-11-15.60",
   "sha256": "e6ecce6a82fdabe66a763e76a38d43db7f14bba272973888f0cc1d419ca48475",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "79ba1321183ef382ce5f8423f61fc784ece84ebccbbfd36d1007e74b76b2b1c8",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/external_research.finding_classified.json",
-  "sha256": "55051a71057671c000a749799617d816cde968054d38d73eafbd76b0a17c6b46"
+  "sha256": "eaa07246c4ded4ad030f06447757abefac0dd02760444fe51335a7d4bb4e9a1f"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

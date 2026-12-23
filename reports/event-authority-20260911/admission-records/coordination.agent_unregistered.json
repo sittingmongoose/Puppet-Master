@@ -4,7 +4,7 @@
  "family_id": "event-family-coordination-agent-unregistered",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-532",
- "decision_section_sha256": "961df3bf44a2d62800fe6ae09b4386c00b2d274113aa8abb4b322610d4d647b5",
+ "decision_section_sha256": "d705639e20d62decde61b5b362294f729540c259e87c563e62d06fe4b9917f1f",
  "registry_before": {
   "revision": "2026-11-15.12",
   "sha256": "c028fffce4f01384230420554e42966f57c438d6fb3808c8ac2afcf8779c28d9",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "6785c377f6c3b54c08f0c56e3cb309fb8c55bd81605bf27fbd5166c8ef7f4859",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/coordination.agent_unregistered.json",
-  "sha256": "ee15782b2a6a8a5f2f5cf16e74bc112e28c14a44f3532ab18034acd5f66cad17"
+  "sha256": "e7f75ad48c84ad05b0a4a359cead8e37dbfb1510bdbf21374fcf3c4f5340322f"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

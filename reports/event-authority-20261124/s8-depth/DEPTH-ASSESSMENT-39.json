@@ -82,7 +82,8 @@
         "line_end": 8527,
         "quote": "Newly authored",
         "excerpt_sha256": "953ea3ff89cb4ad6ee7f69b8b44b899bb2b8fb75e3e764382201095457ac5c9d",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-203",
        "locator_maintenance": {
@@ -126,7 +127,8 @@
         "line_end": 9489,
         "quote": "admission. GRS-203 adopts owner.goal.lifecycle.blocked.v1@1.0.0, source edition pm.goal.host.blocked_source.v1",
         "excerpt_sha256": "51da0c9c64c14368e3b73f6d670630c1496b8181be5720e76fad7c0b2c61c5d1",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-1120",
        "locator_maintenance": {
@@ -157,7 +159,8 @@
         "line_end": 9490,
         "quote": "and method bank Plans/goal_lifecycle_host_contracts/methods.json#/goal.blocked. Its capture, reserve, commit_body,",
         "excerpt_sha256": "586a9553a5130378688ed3cf1bca4d29ea95dd0989c190d507623952c71d6786",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-1120",
        "locator_maintenance": {
@@ -252,7 +255,8 @@
         "line_end": 8671,
         "quote": "owner.goal.body.mutation@1.0.0",
         "excerpt_sha256": "2c7941315ac1c78f2079e50a9bf084d2f0862384d9f564c49a0c4ba9b6ad60fb",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-086",
        "locator_maintenance": {
@@ -295,7 +299,8 @@
         "line_start": 9175,
         "line_end": 9175,
         "quote": "**Newly authored owner contract under DL-045; prepared Project successor, no admission (2026-11-04).** This unit applies only to `goal.blocked` and `pm.goal_runtime_event.goal_blocked.schema.v3`. The existing whole `goal_blocked.schema.json` v2 resource, original envelope/identity, D-R01 predicates and legacy v1 reader retain their historical meaning. There is no v2-to-v3 cast and no app adoption; the unused app sibling remains governed by CV-366 until its separate owner adoption. The registry still selects v2 pending review and integration.",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX3 item 2",
@@ -324,7 +329,8 @@
         "line_start": 9179,
         "line_end": 9179,
         "quote": "**Envelope and lifecycle custody.** Adopt `Plans/Contracts_V0.md#EventRecord` pm.event.v0@2.0.0 and CV-422, not a local envelope. Explicit Project/thread/Goal/Storage identity must match the actual canonical body and original host caller. Outer event_type is `goal.blocked`, payload_schema_id is `pm.goal_runtime_event.goal_blocked.schema.v3`, Project and thread equal payload values, run_id equals the owning continuation run, and actor/correlation/causation/account facts come from that original caller. No focus/main/null-Project fallback. The immutable event has no objective text, retired Goal topology or provider/tool output. Raw secrets reject before reservation/append. The body remains exactly GRS-048's four states active|paused|blocked|completed, with cancellation outside the enum.",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX3 item 2",
@@ -368,7 +374,8 @@
         "line_start": 9175,
         "line_end": 9175,
         "quote": "**Newly authored owner contract under DL-045; prepared Project successor, no admission (2026-11-04).** This unit applies only to `goal.blocked` and `pm.goal_runtime_event.goal_blocked.schema.v3`. The existing whole `goal_blocked.schema.json` v2 resource, original envelope/identity, D-R01 predicates and legacy v1 reader retain their historical meaning. There is no v2-to-v3 cast and no app adoption; the unused app sibling remains governed by CV-366 until its separate owner adoption. The registry still selects v2 pending review and integration.",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "reanchor": {
         "method": "unchanged",
@@ -393,7 +400,8 @@
         "line_start": 9179,
         "line_end": 9179,
         "quote": "**Envelope and lifecycle custody.** Adopt `Plans/Contracts_V0.md#EventRecord` pm.event.v0@2.0.0 and CV-422, not a local envelope. Explicit Project/thread/Goal/Storage identity must match the actual canonical body and original host caller. Outer event_type is `goal.blocked`, payload_schema_id is `pm.goal_runtime_event.goal_blocked.schema.v3`, Project and thread equal payload values, run_id equals the owning continuation run, and actor/correlation/causation/account facts come from that original caller. No focus/main/null-Project fallback. The immutable event has no objective text, retired Goal topology or provider/tool output. Raw secrets reject before reservation/append. The body remains exactly GRS-048's four states active|paused|blocked|completed, with cancellation outside the enum.",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "reanchor": {
         "method": "unchanged",
@@ -554,7 +562,8 @@
         "line_end": 9186,
         "quote": "Exact blocked predicates",
         "excerpt_sha256": "1a1c884d20218d119006fbe26ed1374aa8697a0da588df6da727444dc43b41b2",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-203",
        "locator_maintenance": {
@@ -1049,7 +1058,8 @@
         "quote": "Newly authored",
         "excerpt_sha256": "953ea3ff89cb4ad6ee7f69b8b44b899bb2b8fb75e3e764382201095457ac5c9d",
         "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
-        "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
+        "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged.",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-203",
        "locator_maintenance": {
@@ -1142,7 +1152,8 @@
         "line_end": 8527,
         "quote": "Newly authored",
         "excerpt_sha256": "953ea3ff89cb4ad6ee7f69b8b44b899bb2b8fb75e3e764382201095457ac5c9d",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-204",
        "locator_maintenance": {
@@ -1186,7 +1197,8 @@
         "line_end": 9594,
         "quote": "prepared without admission. GRS-204 adopts owner.goal.lifecycle.completed.v1@1.0.0, pm.goal.host.completed_source.v1",
         "excerpt_sha256": "82ed927c4c6ef7e9422345f530656e28c5cad06f7582c058ba633dbad8ea2f63",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-1121",
        "locator_maintenance": {
@@ -1217,7 +1229,8 @@
         "line_end": 9596,
         "quote": "SP-287 body transaction and SP-286 first receipt/full-value v2 resolution. It is not authorized by the blocked",
         "excerpt_sha256": "ed1f556ae8a67416f23d77673e94492edfe80411ec811944f5616a99abc0c94b",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-1121",
        "locator_maintenance": {
@@ -1248,7 +1261,8 @@
         "line_end": 9704,
         "quote": "completion route, prepared without admission. GRS-065 and GRS-204 adopt owner.goal.lifecycle.approved_exception.v1@1.0.0,",
         "excerpt_sha256": "b84465843672f234f72f3d2b0a331d1b78c3bade8c11c3890ecbb03aef05edf6",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-1122",
        "locator_maintenance": {
@@ -1279,7 +1293,8 @@
         "line_end": 8725,
         "quote": "owner.goal.body.mutation@1.0.0",
         "excerpt_sha256": "75ad56367b9ec79fbc062968c2f6293ae70749bcf20fc1f104366fa15480f0f1",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-086",
        "locator_maintenance": {
@@ -1322,7 +1337,8 @@
         "line_start": 9237,
         "line_end": 9237,
         "quote": "**Newly authored owner contract under DL-045; prepared Project successor, no admission (2026-11-04).** This unit applies only to `goal.completed` and `pm.goal_runtime_event.goal_completed.schema.v3`. The existing whole `goal_completed.schema.json` v2 resource, original envelope/identity, D-R04 predicates and legacy v1 reader retain their historical meaning. There is no v2-to-v3 cast and no app adoption; the unused app sibling remains governed by CV-366 until its separate owner adoption. The registry still selects v2 pending review and integration.",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX3 item 2",
@@ -1351,7 +1367,8 @@
         "line_start": 9241,
         "line_end": 9241,
         "quote": "**Envelope and lifecycle custody.** Adopt `Plans/Contracts_V0.md#EventRecord` pm.event.v0@2.0.0 and CV-423, not a local envelope. Explicit Project/thread/Goal/Storage identity must match the actual canonical body and original host caller. Outer event_type is `goal.completed`, payload_schema_id is `pm.goal_runtime_event.goal_completed.schema.v3`, Project and thread equal payload values, run_id equals the owning continuation run, and actor/correlation/causation/account facts come from that original caller. No focus/main/null-Project fallback. The immutable event has no objective text, retired Goal topology or provider/tool output. Raw secrets reject before reservation/append. The body remains exactly GRS-048's four states active|paused|blocked|completed, with cancellation outside the enum.",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX3 item 2",
@@ -1395,7 +1412,8 @@
         "line_start": 9237,
         "line_end": 9237,
         "quote": "**Newly authored owner contract under DL-045; prepared Project successor, no admission (2026-11-04).** This unit applies only to `goal.completed` and `pm.goal_runtime_event.goal_completed.schema.v3`. The existing whole `goal_completed.schema.json` v2 resource, original envelope/identity, D-R04 predicates and legacy v1 reader retain their historical meaning. There is no v2-to-v3 cast and no app adoption; the unused app sibling remains governed by CV-366 until its separate owner adoption. The registry still selects v2 pending review and integration.",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "reanchor": {
         "method": "unchanged",
@@ -1420,7 +1438,8 @@
         "line_start": 9241,
         "line_end": 9241,
         "quote": "**Envelope and lifecycle custody.** Adopt `Plans/Contracts_V0.md#EventRecord` pm.event.v0@2.0.0 and CV-423, not a local envelope. Explicit Project/thread/Goal/Storage identity must match the actual canonical body and original host caller. Outer event_type is `goal.completed`, payload_schema_id is `pm.goal_runtime_event.goal_completed.schema.v3`, Project and thread equal payload values, run_id equals the owning continuation run, and actor/correlation/causation/account facts come from that original caller. No focus/main/null-Project fallback. The immutable event has no objective text, retired Goal topology or provider/tool output. Raw secrets reject before reservation/append. The body remains exactly GRS-048's four states active|paused|blocked|completed, with cancellation outside the enum.",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "reanchor": {
         "method": "unchanged",
@@ -1581,7 +1600,8 @@
         "line_end": 9248,
         "quote": "Exact ordinary completion predicates",
         "excerpt_sha256": "e81e7a6fae48dc868fd6c1ae832729548e50c3a425272facb3fd6a324d1534f4",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-204",
        "locator_maintenance": {
@@ -2076,7 +2096,8 @@
         "quote": "Newly authored",
         "excerpt_sha256": "953ea3ff89cb4ad6ee7f69b8b44b899bb2b8fb75e3e764382201095457ac5c9d",
         "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
-        "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
+        "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged.",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-204",
        "locator_maintenance": {
@@ -2169,7 +2190,8 @@
         "line_end": 2908,
         "quote": "Current v3 (prepared, DL-080): GRS-201",
         "excerpt_sha256": "a1c6b4f45c12ac5633e2687fc8c9fdfa646b5fc37556856f915fcad462e98ca5",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "heading:Goal and GoalRun payload minima",
        "locator_maintenance": {
@@ -2241,7 +2263,8 @@
         "line_end": 12351,
         "quote": "and that edition is now authored by EP-1110",
         "excerpt_sha256": "abb4b47fb413b0327f201c1c7d7066ef1ae914c6b8d99d0b6c2f5dc2854c56bd",
-        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732"
+        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "EP-200",
        "locator_maintenance": {
@@ -2272,7 +2295,8 @@
         "line_end": 12381,
         "quote": "The distinct pm.executor.workflow_source.all_writers.stop_block.v1 descriptor incorporates every EP-124",
         "excerpt_sha256": "dbb6d8e885816fdef9f206ced78fe57a32a374208782c39db335015171e51d0f",
-        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732"
+        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "EP-1110",
        "locator_maintenance": {
@@ -2303,7 +2327,8 @@
         "line_end": 12509,
         "quote": "obtain actual SP-286 first eleven-field",
         "excerpt_sha256": "4284b79b97564bb098d57514814be9265e29bb45c38b461df0169e1120679a9c",
-        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732"
+        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "EP-1112",
        "locator_maintenance": {
@@ -2319,29 +2344,44 @@
        }
       },
       {
-       "path": "Plans/goal_run_stop_block_contracts/profile.json",
-       "line_start": 5,
-       "line_end": 5,
+       "path": "Plans/goal_run_stop_block_contracts/methods.json",
+       "line_start": 3,
+       "line_end": 3,
        "quote": "\"status\": \"PREPARED_WITHOUT_ADMISSION_NATIVE_NOT_RUN\"",
        "excerpt_sha256": "939a9794391b3900b345c28378f1a1fdc38b2751cf52954f94ac414b9840dc6f",
-       "file_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
+       "file_sha256": "4c60ce56a12b3c9f87135b3bf0689c137f77112669c907a941f54f51ee12a331",
        "quote_check": "exact_at_head",
        "quote_scope": "document",
        "excerpt_digest_convention": "whole_line",
        "source_citation": {
+        "path": "Plans/goal_run_stop_block_contracts/methods.json",
+        "line_start": 3,
+        "line_end": 3,
+        "quote": "\"status\": \"PREPARED_WITHOUT_ADMISSION_NATIVE_NOT_RUN\"",
+        "excerpt_sha256": "939a9794391b3900b345c28378f1a1fdc38b2751cf52954f94ac414b9840dc6f",
+        "file_sha256": "4c60ce56a12b3c9f87135b3bf0689c137f77112669c907a941f54f51ee12a331"
+       },
+       "superseded_citation": {
         "path": "Plans/goal_run_stop_block_contracts/profile.json",
         "line_start": 5,
         "line_end": 5,
         "quote": "\"status\": \"PREPARED_WITHOUT_ADMISSION_NATIVE_NOT_RUN\"",
         "excerpt_sha256": "939a9794391b3900b345c28378f1a1fdc38b2751cf52954f94ac414b9840dc6f",
-        "file_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15"
+        "file_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
+        "quote_check": "exact_at_head",
+        "quote_scope": "document",
+        "excerpt_digest_convention": "whole_line",
+        "reanchor": {
+         "method": "unchanged",
+         "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+         "graded_blob_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
+         "graded_line_start": 5,
+         "graded_line_end": 5
+        }
        },
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
-        "graded_line_start": 5,
-        "graded_line_end": 5
+       "locator_maintenance": {
+        "authority": "pm-ea-lead W3 step 2 rulings R1-R2 (2026-12-19)",
+        "reason": "Plans/goal_run_stop_block_contracts/profile.json never names this family; the same quoted line is at Plans/goal_run_stop_block_contracts/methods.json:3, which names goal_run.blocked and goal_run.stopped."
        }
       },
       {
@@ -2404,7 +2444,8 @@
         "line_end": 8527,
         "quote": "Payload: pm.goal_runtime_event.goal_run_blocked.schema.v3 (CV-421) on the GoalRun envelope grammar that CV-288 keeps for Event Authority custody after DL-478",
         "excerpt_sha256": "953ea3ff89cb4ad6ee7f69b8b44b899bb2b8fb75e3e764382201095457ac5c9d",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-201",
        "locator_maintenance": {
@@ -2930,7 +2971,8 @@
         "line_end": 8527,
         "quote": "Transitions adopt D-R16 over the native Workflow status set",
         "excerpt_sha256": "953ea3ff89cb4ad6ee7f69b8b44b899bb2b8fb75e3e764382201095457ac5c9d",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-201",
        "locator_maintenance": {
@@ -2974,7 +3016,8 @@
         "line_end": 8596,
         "quote": "Revision relation (amended 2026-11-14 under DL-045, PNC-019 lane s3a",
         "excerpt_sha256": "7f5f186e811e28a5044c9f5b74031e2172d3c80aae714ff7c6f0721ccd9268c1",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-202",
        "locator_maintenance": {
@@ -3005,7 +3048,8 @@
         "line_end": 8596,
         "quote": "The expected revision may exceed the last projected revision only when the original D01/native chronology authenticates every intervening body revision as a supported non-emitting native step",
         "excerpt_sha256": "7f5f186e811e28a5044c9f5b74031e2172d3c80aae714ff7c6f0721ccd9268c1",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-202",
        "locator_maintenance": {
@@ -3346,7 +3390,8 @@
         "line_end": 9426,
         "quote": "consumer-resource-bank.json and the typed methods.json consumer methods",
         "excerpt_sha256": "d0ef0ee50a0558ab54bb3785a45210e188290845c2d126238be06f94a34c6760",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-1110",
        "locator_maintenance": {
@@ -3801,7 +3846,8 @@
         "quote": "Current v3 (prepared, DL-080): GRS-201",
         "excerpt_sha256": "a1c6b4f45c12ac5633e2687fc8c9fdfa646b5fc37556856f915fcad462e98ca5",
         "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
-        "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
+        "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged.",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "heading:Goal and GoalRun payload minima",
        "locator_maintenance": {
@@ -3929,7 +3975,8 @@
         "line_end": 2907,
         "quote": "Current v3 (prepared, DL-080 option 1): GRS-3100 with CV-3100, SP-3100 and EP-3101 on `all_writers.v8` births",
         "excerpt_sha256": "f8ca58f0aab1bfaab577528ed261107f530ecc0e034f10c16b7c94842343e715",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "c31f0166a56dec0a506d62c061b3a506be345ec4"
        },
        "reanchor": {
         "method": "unchanged",
@@ -4036,7 +4083,8 @@
         "line_end": 12964,
         "quote": "One writer is named: owner.executor.workflow_run.replan.v1, whose entrypoints are exactly the frozen v8 methods draft.replan.prepare.v3",
         "excerpt_sha256": "74679d50529b27cc4460f217fbdbac5f2a09a1415d3080fde7e640ca221222f8",
-        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732"
+        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
+        "commit": "c31f0166a56dec0a506d62c061b3a506be345ec4"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -4064,7 +4112,8 @@
         "line_end": 12964,
         "quote": "append through ordinary Storage with SP-286 first-AppendReceipt and CV-339 custody under SP-336/SP-347 durability (C4)",
         "excerpt_sha256": "74679d50529b27cc4460f217fbdbac5f2a09a1415d3080fde7e640ca221222f8",
-        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732"
+        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
+        "commit": "c31f0166a56dec0a506d62c061b3a506be345ec4"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -4092,7 +4141,8 @@
         "line_end": 12964,
         "quote": "The command result (RuntimeReplanResult, EP-236) is published only after the first receipt; receipt_ref names it.",
         "excerpt_sha256": "74679d50529b27cc4460f217fbdbac5f2a09a1415d3080fde7e640ca221222f8",
-        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732"
+        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
+        "commit": "c31f0166a56dec0a506d62c061b3a506be345ec4"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -4120,7 +4170,8 @@
         "line_end": 12896,
         "quote": "only a genuine original Workflow birth installs v8, with WorkflowBirth.installed_contract_digest and the combined Enrollment equal to the adoption digest",
         "excerpt_sha256": "15adceef89241f2a7cd5621bce4fcf3500e8b3cf05c76db3e7ebaf15e949f322",
-        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732"
+        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
+        "commit": "c31f0166a56dec0a506d62c061b3a506be345ec4"
        },
        "reanchor": {
         "method": "diff_hunk",
@@ -4148,7 +4199,8 @@
         "line_end": 7733,
         "quote": "the Workflow writer list also names `owner.executor.workflow_run.replan.v1` (EP-3101), the optional/replanned materialization route this adoption excludes",
         "excerpt_sha256": "5316b112c8dd3e881121e89174a0752a599f89cdb71d22544be6936d57765e7e",
-        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732"
+        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
+        "commit": "c31f0166a56dec0a506d62c061b3a506be345ec4"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
@@ -4420,7 +4472,8 @@
         "line_end": 12964,
         "quote": "a lost acknowledgement resolves from SP-286 retained receipt custody; nothing re-dispatches, re-applies or mints a new event value",
         "excerpt_sha256": "74679d50529b27cc4460f217fbdbac5f2a09a1415d3080fde7e640ca221222f8",
-        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732"
+        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
+        "commit": "c31f0166a56dec0a506d62c061b3a506be345ec4"
        },
        "reanchor": {
         "method": "diff_mapped",
@@ -4690,7 +4743,8 @@
         "line_end": 10317,
         "quote": "Transitions adopt D-R19 over the native Workflow status set: running|provisional_success|verifying|failed_verification|repairing|blocked|stopped -> successor by action",
         "excerpt_sha256": "971c1eb16db884860d1acf4abb3ec81162376fca4c18776cbe500048e0c5e3c1",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "c31f0166a56dec0a506d62c061b3a506be345ec4"
        },
        "reanchor": {
         "method": "unchanged",
@@ -4718,7 +4772,8 @@
         "line_end": 10317,
         "quote": "The cancel action is never published by a replan: the manager",
         "excerpt_sha256": "971c1eb16db884860d1acf4abb3ec81162376fca4c18776cbe500048e0c5e3c1",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "c31f0166a56dec0a506d62c061b3a506be345ec4"
        },
        "reanchor": {
         "method": "unchanged",
@@ -4746,7 +4801,8 @@
         "line_end": 3726,
         "quote": "A run born under a profile without that writer keeps the fence: its blocked or stopped status leaves only by D06 cancellation (GRS-080, GRS-200, GRS-201).",
         "excerpt_sha256": "8a47896dfff7a0f7c65d9aefcf2470e78d05f0a53762499c3a4621ce9282c97d",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "c31f0166a56dec0a506d62c061b3a506be345ec4"
        },
        "locator_maintenance": {
         "authority": "MERGE2-FIX2 / R1 Astra real-input lineage evidence",
@@ -4778,7 +4834,8 @@
         "line_end": 10390,
         "quote": "Rule table: started -> replanned; replanned -> replanned; started or replanned -> cancelled",
         "excerpt_sha256": "4ca0046c28f3d826a62779364c5dd631f6f3c3c72b21b193cfa2a7a10d0b5acf",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "c31f0166a56dec0a506d62c061b3a506be345ec4"
        },
        "reanchor": {
         "method": "unchanged",
@@ -4819,7 +4876,8 @@
         "line_end": 10390,
         "quote": "selects each run",
         "excerpt_sha256": "4ca0046c28f3d826a62779364c5dd631f6f3c3c72b21b193cfa2a7a10d0b5acf",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "c31f0166a56dec0a506d62c061b3a506be345ec4"
        },
        "reanchor": {
         "method": "unchanged",
@@ -4885,35 +4943,6 @@
         "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
         "graded_line_start": 79053,
         "graded_line_end": 79053
-       }
-      },
-      {
-       "path": "Plans/goal_run_replan_contracts/projection.schema.json",
-       "unit": "#/$defs/checkpoint",
-       "line_start": 322,
-       "line_end": 322,
-       "quote": "\"const\": \"pm.storage_value.goal_run_history_v8_checkpoint.v1\"",
-       "excerpt_sha256": "f0acc187b14aa8cddb84267276a10e9e2bb79e66533af3fa255be31392ff266a",
-       "file_sha256": "cfab45ff17d4bb84bd006eb68211b94e1fb6e97c6759b2aab077c7f673a3f4e1",
-       "quote_check": "exact_at_head",
-       "quote_scope": "unit #/$defs/checkpoint, Plans/goal_run_replan_contracts/projection.schema.json:306-356",
-       "excerpt_digest_convention": "whole_line",
-       "source_citation": {
-        "path": "Plans/goal_run_replan_contracts/projection.schema.json",
-        "unit": "#/$defs/checkpoint",
-        "line_start": 322,
-        "line_end": 322,
-        "quote": "\"const\": \"pm.storage_value.goal_run_history_v8_checkpoint.v1\"",
-        "excerpt_sha256": "f0acc187b14aa8cddb84267276a10e9e2bb79e66533af3fa255be31392ff266a",
-        "file_sha256": "cfab45ff17d4bb84bd006eb68211b94e1fb6e97c6759b2aab077c7f673a3f4e1"
-       },
-       "json_pointer": "#/$defs/checkpoint",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "cfab45ff17d4bb84bd006eb68211b94e1fb6e97c6759b2aab077c7f673a3f4e1",
-        "graded_line_start": 322,
-        "graded_line_end": 322
        }
       }
      ],
@@ -5255,7 +5284,8 @@
         "line_end": 2911,
         "quote": "Current v3 (prepared, DL-080): GRS-200",
         "excerpt_sha256": "e0dd4ea235bfa5bdfed6949c89c389692ba680a7b73bde05f32df3e024bb69c5",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "heading:Goal and GoalRun payload minima",
        "locator_maintenance": {
@@ -5327,7 +5357,8 @@
         "line_end": 12351,
         "quote": "and that edition is now authored by EP-1110",
         "excerpt_sha256": "abb4b47fb413b0327f201c1c7d7066ef1ae914c6b8d99d0b6c2f5dc2854c56bd",
-        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732"
+        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "EP-200",
        "locator_maintenance": {
@@ -5358,7 +5389,8 @@
         "line_end": 12381,
         "quote": "The distinct pm.executor.workflow_source.all_writers.stop_block.v1 descriptor incorporates every EP-124",
         "excerpt_sha256": "dbb6d8e885816fdef9f206ced78fe57a32a374208782c39db335015171e51d0f",
-        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732"
+        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "EP-1110",
        "locator_maintenance": {
@@ -5389,7 +5421,8 @@
         "line_end": 12448,
         "quote": "Append only the frozen own-family Event, resolve SP-286 original eleven-field receipt plus",
         "excerpt_sha256": "4eebdab7125cd7c3054ba85fafd7bfb914f1fd9a18bed8413bc135095668a156",
-        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732"
+        "file_sha256": "5dc6a7b9a34f3fc8ced31230011f055a8db503f3b85c5b7ec2d370dbb2401732",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "EP-1111",
        "locator_maintenance": {
@@ -5405,29 +5438,44 @@
        }
       },
       {
-       "path": "Plans/goal_run_stop_block_contracts/profile.json",
-       "line_start": 5,
-       "line_end": 5,
+       "path": "Plans/goal_run_stop_block_contracts/methods.json",
+       "line_start": 3,
+       "line_end": 3,
        "quote": "\"status\": \"PREPARED_WITHOUT_ADMISSION_NATIVE_NOT_RUN\"",
        "excerpt_sha256": "939a9794391b3900b345c28378f1a1fdc38b2751cf52954f94ac414b9840dc6f",
-       "file_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
+       "file_sha256": "4c60ce56a12b3c9f87135b3bf0689c137f77112669c907a941f54f51ee12a331",
        "quote_check": "exact_at_head",
        "quote_scope": "document",
        "excerpt_digest_convention": "whole_line",
        "source_citation": {
+        "path": "Plans/goal_run_stop_block_contracts/methods.json",
+        "line_start": 3,
+        "line_end": 3,
+        "quote": "\"status\": \"PREPARED_WITHOUT_ADMISSION_NATIVE_NOT_RUN\"",
+        "excerpt_sha256": "939a9794391b3900b345c28378f1a1fdc38b2751cf52954f94ac414b9840dc6f",
+        "file_sha256": "4c60ce56a12b3c9f87135b3bf0689c137f77112669c907a941f54f51ee12a331"
+       },
+       "superseded_citation": {
         "path": "Plans/goal_run_stop_block_contracts/profile.json",
         "line_start": 5,
         "line_end": 5,
         "quote": "\"status\": \"PREPARED_WITHOUT_ADMISSION_NATIVE_NOT_RUN\"",
         "excerpt_sha256": "939a9794391b3900b345c28378f1a1fdc38b2751cf52954f94ac414b9840dc6f",
-        "file_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15"
+        "file_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
+        "quote_check": "exact_at_head",
+        "quote_scope": "document",
+        "excerpt_digest_convention": "whole_line",
+        "reanchor": {
+         "method": "unchanged",
+         "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+         "graded_blob_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
+         "graded_line_start": 5,
+         "graded_line_end": 5
+        }
        },
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "86d7ffed4ccc688f7c9f5cf4a4e2a1ee02cddd1b2611671d9d65b7d5a1f0ba15",
-        "graded_line_start": 5,
-        "graded_line_end": 5
+       "locator_maintenance": {
+        "authority": "pm-ea-lead W3 step 2 rulings R1-R2 (2026-12-19)",
+        "reason": "Plans/goal_run_stop_block_contracts/profile.json never names this family; the same quoted line is at Plans/goal_run_stop_block_contracts/methods.json:3, which names goal_run.blocked and goal_run.stopped."
        }
       },
       {
@@ -5490,7 +5538,8 @@
         "line_end": 8458,
         "quote": "Payload: pm.goal_runtime_event.goal_run_stopped.schema.v3 (CV-420) on the GoalRun envelope grammar that CV-288 keeps for Event Authority custody after DL-478",
         "excerpt_sha256": "102065b1f33221981125ab399f6f6c61307be2f2a2b5fa1e8e22a3a20e9369db",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-200",
        "locator_maintenance": {
@@ -6050,7 +6099,8 @@
         "line_end": 8458,
         "quote": "Transitions adopt D-R21 over the native Workflow status set",
         "excerpt_sha256": "102065b1f33221981125ab399f6f6c61307be2f2a2b5fa1e8e22a3a20e9369db",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-200",
        "locator_maintenance": {
@@ -6094,7 +6144,8 @@
         "line_end": 8596,
         "quote": "Revision relation (amended 2026-11-14 under DL-045, PNC-019 lane s3a",
         "excerpt_sha256": "7f5f186e811e28a5044c9f5b74031e2172d3c80aae714ff7c6f0721ccd9268c1",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-202",
        "locator_maintenance": {
@@ -6125,7 +6176,8 @@
         "line_end": 8596,
         "quote": "The expected revision may exceed the last projected revision only when the original D01/native chronology authenticates every intervening body revision as a supported non-emitting native step",
         "excerpt_sha256": "7f5f186e811e28a5044c9f5b74031e2172d3c80aae714ff7c6f0721ccd9268c1",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-202",
        "locator_maintenance": {
@@ -6466,7 +6518,8 @@
         "line_end": 9426,
         "quote": "consumer-resource-bank.json and the typed methods.json consumer methods",
         "excerpt_sha256": "d0ef0ee50a0558ab54bb3785a45210e188290845c2d126238be06f94a34c6760",
-        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e"
+        "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "GRS-1110",
        "locator_maintenance": {
@@ -6921,7 +6974,8 @@
         "quote": "Current v3 (prepared, DL-080): GRS-200",
         "excerpt_sha256": "e0dd4ea235bfa5bdfed6949c89c389692ba680a7b73bde05f32df3e024bb69c5",
         "file_sha256": "122f980eb82a138dc71713eede5caa472a2d2d9ce404fab798698f8a38f5ca3e",
-        "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged."
+        "role": "Canonical subject of the existing executable oracle proof; checker evidence and verdict are unchanged.",
+        "commit": "4010894119165afc73d2f7ef273154fd572ee59a"
        },
        "unit": "heading:Goal and GoalRun payload minima",
        "locator_maintenance": {
@@ -10977,23 +11031,6 @@
        "file_sha256": "ea2ceff9451617d178277325c7648ba747d18e31597ad54108f6e859c8adb7f4"
       },
       {
-       "path": "Plans/platform_capability_consumer_contracts.schema.json",
-       "unit": "#/$defs/run_context_result",
-       "line_start": 102,
-       "line_end": 102,
-       "quote": "\"const\": \"none_required\"",
-       "excerpt_sha256": "d41ffd67ed28adccdc3d8c2d509c1671a526d4ed5f1855a0414e98e1bb0aacb9",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "e446289715d77c5fc068df3e7bdc12a99b930b28558b090f5160d1b687ebe3c5",
-        "graded_line_start": 102,
-        "graded_line_end": 102
-       },
-       "file_sha256": "e446289715d77c5fc068df3e7bdc12a99b930b28558b090f5160d1b687ebe3c5"
-      },
-      {
        "path": "Plans/storage-plan.md",
        "unit": "Passive read and complete source coverage",
        "line_start": 28991,
@@ -12312,23 +12349,6 @@
         "graded_line_end": 25889
        },
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
-      },
-      {
-       "path": "Plans/seglog_append_observability_contracts.schema.json",
-       "unit": "#/$defs/reader_checkpoint/properties/index_read_token",
-       "line_start": 977,
-       "line_end": 977,
-       "quote": "\"index_read_token\": {",
-       "excerpt_sha256": "c78bc57c10930f2fcbe0093764b90d5a8411a2e865435b8cdfa1305a8abac2ac",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "7e4c65c3dbe4fb3a35028ed89d4f83c60fbd6a8292421d10fe1592980fe54dc9",
-        "graded_line_start": 977,
-        "graded_line_end": 977
-       },
-       "file_sha256": "7e4c65c3dbe4fb3a35028ed89d4f83c60fbd6a8292421d10fe1592980fe54dc9"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -16400,23 +16420,6 @@
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
       },
       {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "#/retention_policies RP-RESTOREPOINT-90D-AFTER-RELEASE",
-       "line_start": 496,
-       "line_end": 496,
-       "quote": "\"anchor_kind\": \"reference_release\"",
-       "excerpt_sha256": "f0e92e35a12104b235575c3e8a4ac4586046dca501909402427259bbf07650f0",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "a49585ef77c22b5b8eeb4930b646097dfeb782a7260b60fb0834ff02dc275c37",
-        "graded_line_start": 496,
-        "graded_line_end": 496
-       },
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940"
-      },
-      {
        "path": "Plans/assistant-chat-design.md",
        "unit": "Immutable conversation restore-point lifecycle",
        "line_start": 1242,
@@ -19369,23 +19372,6 @@
      "representation": "exact_normative_owner",
      "finding": "Anchor and receipt custody unchanged and now with read-time access, scope and deletion checks at every disclosure.",
      "evidence": [
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "recovery_anchor_record",
-       "line_start": 23056,
-       "line_end": 23056,
-       "quote": "\"key_shape\": \"recovery_anchor_record.v1:{project_id}:{anchor_id}\"",
-       "excerpt_sha256": "3d953d9a0f03344bea7719fbac374fa69cf268a8c9e9875d40fa2075df9c6075",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "a49585ef77c22b5b8eeb4930b646097dfeb782a7260b60fb0834ff02dc275c37",
-        "graded_line_start": 23048,
-        "graded_line_end": 23048
-       },
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940"
-      },
       {
        "path": "Plans/storage-plan.md",
        "unit": "Recovery-unavailable event, receipt, and release",
@@ -24968,7 +24954,7 @@
        "quote": "\"event_type\": \"workspace.layout_changed\",",
        "excerpt_sha256": "823078c66122dfbb670e848d5becd9541904aa9398f05e48969b25e147d3935b",
        "quote_check": "exact_at_head",
-       "unit": null,
+       "unit": "#/families/37",
        "reanchor": {
         "method": "diff_mapped",
         "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
@@ -24976,7 +24962,11 @@
         "graded_line_start": 2795,
         "graded_line_end": 2795
        },
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30"
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "locator_maintenance": {
+        "authority": "pm-ea-lead W3 step 4 (2026-12-19): re-cite the cells the non-.md depth rule refuses",
+        "reason": "The quoted line is the event_type of the registry membership row #/families/37 (workspace.layout_changed); the unit names that row."
+       }
       },
       {
        "path": "Plans/event_family_registry.json",
@@ -25141,23 +25131,6 @@
        "file_sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc"
       },
       {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "b7a116f7f9d21198c8eef83cc13ce423c1721c893b62faf628e7b8304ca445d8",
-        "graded_line_start": 381,
-        "graded_line_end": 381
-       },
-       "file_sha256": "b7a116f7f9d21198c8eef83cc13ce423c1721c893b62faf628e7b8304ca445d8"
-      },
-      {
        "path": "Plans/storage-plan.md",
        "unit": null,
        "line_start": 26538,
@@ -25173,23 +25146,6 @@
         "graded_line_end": 26522
        },
        "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
-      },
-      {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 16,
-       "line_end": 16,
-       "quote": "\"large_layout_tab_count\": 1200",
-       "excerpt_sha256": "3800044f36bf07380a7f200222b73043b9b9f2687a078ee55ac019adaabdff2e",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "f96e8aa79ed22834dd061ace0722aa916fcfb2f1712399fe881c1871407c1426",
-        "graded_line_start": 16,
-        "graded_line_end": 16
-       },
-       "file_sha256": "f96e8aa79ed22834dd061ace0722aa916fcfb2f1712399fe881c1871407c1426"
       }
      ],
      "prior": {
@@ -25955,40 +25911,6 @@
        "file_sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc"
       },
       {
-       "path": "Plans/event_record_v3.schema.json",
-       "unit": null,
-       "line_start": 381,
-       "line_end": 381,
-       "quote": "\"payload_store_ref\": {",
-       "excerpt_sha256": "f1e1f44ef157d3f07368396c0a499bbed224ef3edb5211b5238ec5aaf97d373b",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "b7a116f7f9d21198c8eef83cc13ce423c1721c893b62faf628e7b8304ca445d8",
-        "graded_line_start": 381,
-        "graded_line_end": 381
-       },
-       "file_sha256": "b7a116f7f9d21198c8eef83cc13ce423c1721c893b62faf628e7b8304ca445d8"
-      },
-      {
-       "path": "Plans/event_authority_ds_round2_fixtures.json",
-       "unit": null,
-       "line_start": 16,
-       "line_end": 16,
-       "quote": "\"large_layout_tab_count\": 1200",
-       "excerpt_sha256": "3800044f36bf07380a7f200222b73043b9b9f2687a078ee55ac019adaabdff2e",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "f96e8aa79ed22834dd061ace0722aa916fcfb2f1712399fe881c1871407c1426",
-        "graded_line_start": 16,
-        "graded_line_end": 16
-       },
-       "file_sha256": "f96e8aa79ed22834dd061ace0722aa916fcfb2f1712399fe881c1871407c1426"
-      },
-      {
        "path": "Plans/storage-plan.md",
        "unit": null,
        "line_start": 26538,
@@ -26125,7 +26047,7 @@
        "quote": "\"event_type\": \"terminal.workgroup_moved\",",
        "excerpt_sha256": "9549a316363ef38cdd6a5c7ab25ba711eb141f305ae09304e5bd876a71e02d24",
        "quote_check": "exact_at_head",
-       "unit": null,
+       "unit": "#/families/38",
        "reanchor": {
         "method": "diff_mapped",
         "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
@@ -26133,7 +26055,11 @@
         "graded_line_start": 2839,
         "graded_line_end": 2839
        },
-       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30"
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+       "locator_maintenance": {
+        "authority": "pm-ea-lead W3 step 4 (2026-12-19): re-cite the cells the non-.md depth rule refuses",
+        "reason": "The quoted line is the event_type of the registry membership row #/families/38 (terminal.workgroup_moved); the unit names that row."
+       }
       },
       {
        "path": "Plans/event_payloads/terminal_workgroup_moved.schema.json",
@@ -26258,6 +26184,21 @@
         "graded_line_end": 6
        },
        "file_sha256": "bba8fdd8aa0e8bd15e4358930e236c41ecb8c0972977826e0d9f71c81b9386d4"
+      },
+      {
+       "path": "Plans/event_payloads/terminal_workgroup_moved.schema.json",
+       "unit": "#/$id",
+       "line_start": 3,
+       "line_end": 3,
+       "quote": "\"$id\": \"https://puppetmaster.local/schemas/event_payloads/terminal_workgroup_moved/1.0.0\",",
+       "excerpt_sha256": "e77eba14920a3efb2bbbf4ad044b51b8389991a0436d30ca8832be176e21b421",
+       "file_sha256": "bba8fdd8aa0e8bd15e4358930e236c41ecb8c0972977826e0d9f71c81b9386d4",
+       "quote_check": "exact_at_head",
+       "added_by": "The closed schema cited by this cell is the family's registered payload schema: its $id equals the registry payload_schema_ref.schema_id https://puppetmaster.local/schemas/event_payloads/terminal_workgroup_moved/1.0.0.",
+       "locator_maintenance": {
+        "authority": "pm-ea-lead W3 step 4 (2026-12-19): re-cite the cells the non-.md depth rule refuses",
+        "reason": "The closed schema cited by this cell is the family's registered payload schema: its $id equals the registry payload_schema_ref.schema_id https://puppetmaster.local/schemas/event_payloads/terminal_workgroup_moved/1.0.0."
+       }
       }
      ],
      "prior": {
@@ -30690,23 +30631,6 @@
        }
       },
       {
-       "path": "Plans/goal_run_cancelled_consumer_contracts/physical-families.json",
-       "unit": "families",
-       "line_start": 26,
-       "line_end": 26,
-       "quote": "\"key\": \"goal_run_started_cancelled_checkpoint.v1:K(storage_instance_id):K(project_id):K(goal_id):K(goal_run_id)\",",
-       "excerpt_sha256": "e72209d54319e4b0c9d06eb115badca8aaf2c6b5448f568a285b460ea3fb3d5c",
-       "file_sha256": "b41e2a8bfdea13cea278e7ef16c965efcbd94b172d1778b2ad81a86dc9c90ad8",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "4bf6d720d6885e12bd0667eb1b545ee444690f6c",
-        "graded_blob_sha256": "b41e2a8bfdea13cea278e7ef16c965efcbd94b172d1778b2ad81a86dc9c90ad8",
-        "graded_line_start": 26,
-        "graded_line_end": 26
-       }
-      },
-      {
        "path": "Plans/storage-plan.md",
        "unit": "SP-312 Exact delta registration",
        "line_start": 32100,
@@ -31273,6 +31197,21 @@
         "graded_line_start": 860,
         "graded_line_end": 860
        }
+      },
+      {
+       "path": "Plans/workflow_standard_source_contracts/schemas/goal-run-certified.v3.schema.json",
+       "unit": "#/$id",
+       "line_start": 824,
+       "line_end": 824,
+       "quote": "\"$id\": \"pm.goal_runtime_event.goal_run_certified.schema.v3\",",
+       "excerpt_sha256": "f2d7d3710e077ecbe9d4151d4825a899ffe08064fae887b3329c81e610520294",
+       "file_sha256": "cc89ad280b70f4f3895569c177af1d6a50b17205efcf88ffd7416e25fa4a8895",
+       "quote_check": "exact_at_head",
+       "added_by": "The closed schema cited by this cell is the family's registered payload schema: its $id equals the registry payload_schema_ref.schema_id pm.goal_runtime_event.goal_run_certified.schema.v3.",
+       "locator_maintenance": {
+        "authority": "pm-ea-lead W3 step 4 (2026-12-19): re-cite the cells the non-.md depth rule refuses",
+        "reason": "The closed schema cited by this cell is the family's registered payload schema: its $id equals the registry payload_schema_ref.schema_id pm.goal_runtime_event.goal_run_certified.schema.v3."
+       }
       }
      ],
      "prior": {
@@ -31724,23 +31663,6 @@
         "graded_blob_sha256": "a9d2717ada5b5c131d3613f44035b145fc8b2f69a9e79e44b1a0d9e23f3da8c4",
         "graded_line_start": 65,
         "graded_line_end": 65
-       }
-      },
-      {
-       "path": "Plans/goal_run_certified_consumer_contracts/physical-retention-install.json",
-       "unit": "families[1]",
-       "line_start": 19,
-       "line_end": 19,
-       "quote": "\"schema_id\": \"pm.goal_run_started_cancelled_certified_checkpoint.v1\",",
-       "excerpt_sha256": "9874175cafd33427b69a5493135a7b6fddf2b5030854aa26a8487faab640ba01",
-       "file_sha256": "8f5bfb1e0348ecb4d0e119bdc84d2a74bd54a1d34345ff8a47f8a017c16bf129",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "unchanged",
-        "head": "4bf6d720d6885e12bd0667eb1b545ee444690f6c",
-        "graded_blob_sha256": "8f5bfb1e0348ecb4d0e119bdc84d2a74bd54a1d34345ff8a47f8a017c16bf129",
-        "graded_line_start": 19,
-        "graded_line_end": 19
        }
       },
       {
@@ -32518,23 +32440,6 @@
         "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
         "graded_line_start": 611,
         "graded_line_end": 611
-       }
-      },
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
        }
       },
       {
@@ -33385,23 +33290,6 @@
         "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
         "graded_line_start": 820,
         "graded_line_end": 820
-       }
-      },
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
        }
       },
       {
@@ -34261,23 +34149,6 @@
         "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
         "graded_line_start": 945,
         "graded_line_end": 945
-       }
-      },
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
        }
       },
       {
@@ -35167,23 +35038,6 @@
        }
       },
       {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
-       }
-      },
-      {
        "path": "Plans/storage-plan.md",
        "unit": "Known-37 retention assignment",
        "line_start": 19004,
@@ -36044,23 +35898,6 @@
         "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
         "graded_line_start": 1112,
         "graded_line_end": 1112
-       }
-      },
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
        }
       },
       {
@@ -36943,23 +36780,6 @@
         "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
         "graded_line_start": 1154,
         "graded_line_end": 1154
-       }
-      },
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
        }
       },
       {
@@ -37916,23 +37736,6 @@
         "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
         "graded_line_start": 1366,
         "graded_line_end": 1366
-       }
-      },
-      {
-       "path": "Plans/storage_value_registry.json",
-       "unit": "retention_policies RP-AUTHORITY-INDEFINITE",
-       "line_start": 99,
-       "line_end": 99,
-       "quote": "\"retain_indefinitely\": true,",
-       "excerpt_sha256": "c93cb61f52d51efe15b9150e1fba6d609a78981e514e252b99f63d1328939b18",
-       "file_sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
-       "quote_check": "exact_at_head",
-       "reanchor": {
-        "method": "diff_mapped",
-        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
-        "graded_blob_sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
-        "graded_line_start": 99,
-        "graded_line_end": 99
        }
       },
       {

@@ -4,7 +4,7 @@
  "family_id": "event-family-forge-webhook-received",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-616",
- "decision_section_sha256": "4f29718fc31b4ad009a5189b586623980d5ae5685bdd3b57aa7535f699aed8dd",
+ "decision_section_sha256": "ead034928bb3af295121f78feac5bf55123ff4fe8a5a63740cd145fcc6e82fcd",
  "registry_before": {
   "revision": "2026-11-15.96",
   "sha256": "6de8948ccaa821fe9e0dab06253b03d6a066675a30082e9d1b88f67357494bf4",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "e0489ffacb9513c1b53dab34bf1ef61a15e12e23525310bd98b130defee08a66",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/forge.webhook.received.json",
-  "sha256": "22dd382adf2946e4aefb7a721d67318896061d566dd59e7ef73c68c9b3297924"
+  "sha256": "8e900588c9b1392e59e2f19f9882089eb4ef6e191cf4b793aede1c93009476d5"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

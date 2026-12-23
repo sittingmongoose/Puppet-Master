@@ -2783,3 +2783,22 @@ owner_hints:
 12. **Oracles.** `assistant_plan.schedule_invalidated` has its own positive, schema, source, identity, retry, receipt, retention/access, transition, token and withdrawal plan in `reports/event-authority-20261105/W3H-oracle-plan.json`. Every planned negative starts from a valid case and changes one input invariant, with all unrelated derived values recomputed. The phase-1 plan recorded criterion 12 **PARTIAL** before executable cases and guard-removal proof. The phase-2 static oracle in ATS-1270 uses the reviewed shared numeric/time and guard-isolation tools. Native execution remains **NOT_RUN**.
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1550, ContractName:Plans/storage-plan.md#SP-1550, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
+
+## Scout cards on the question counter (2026-12-19)
+
+### QMAX-021 — Scout's asked cards are an additive extension of the counter
+
+Scout's must-ask cards (`Plans/Scout_Competitive_Analysis.md#SCA-015`) follow the Grill Me precedent: they are an
+additive extension of the run's one counter, and QMAX's other rules stay as they are. On 2026-12-05 Jared chose to be
+asked every hard card and gave soft cards their own allowance of up to 10 per plan or plan part, which the counter
+never takes (pm-build-coord, pm-mail 1205195922-a2ce, 1205205529-e44d and 1205213103-f98f). A Scout card the cap
+selects is charged under QMAX-005..007 exactly once, when its stable card identity is first durably presented in the
+typed decision cards panel (`Plans/Planning_Wizard.md#PWIZ-133`), and the run's durable question record keeps it
+under that identity. It is tallied apart from `questions_asked`: it never lowers `questions_remaining`, and
+`effective_limit` stays QMAX-001..004's arithmetic. `question_budget_exhausted` (QMAX-014..015) still applies to every
+other question, and it never stops a hard Scout card, or a soft Scout card within its allowance, from being asked. A
+Scout card the cap did not select is never charged; it is recorded as not asked (PWIZ-133). Puppet Master's own plan
+conversion runs no Grill Me and keeps no counter, so there SCA-015 is Scout's only limit. QMAX-016's projection keeps
+its fields; each card's asked state lives in Scout's decision record (`Plans/Scout_Competitive_Analysis.md#SCA-020`).
+
+ContractRef: ContractName:Plans/Scout_Competitive_Analysis.md#SCA-015, ContractName:Plans/Planning_Wizard.md#PWIZ-133

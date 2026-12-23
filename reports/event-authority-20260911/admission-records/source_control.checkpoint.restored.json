@@ -4,7 +4,7 @@
  "family_id": "event-family-source-control-checkpoint-restored",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-652",
- "decision_section_sha256": "55618f94195cab348a5b5445d763b393a72b99a233fe0518a839d43131714ae8",
+ "decision_section_sha256": "d960e523cc975879c9cf9f47c58455ca0e8ddb0e993db457531b9e4a1c186d37",
  "registry_before": {
   "revision": "2026-11-15.132",
   "sha256": "1f60f4c3e7084d61838b8ab0017e498051cd80eddb3ae46dd7c3e144270cd9fb",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "041d26882d2a06a7e0a46ebd55a617b0abeb39d2b668592721b704001b134755",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/source_control.checkpoint.restored.json",
-  "sha256": "b0c67085ac521b1ebaf53e9af756c4ee80e3477006c18e6fcc3f0600ee3b9768"
+  "sha256": "86c8a29ce558784c2b5e7084484d6e19030e4f18749a527cec2e02b615932558"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

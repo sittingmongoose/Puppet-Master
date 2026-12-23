@@ -4,7 +4,7 @@
  "family_id": "event-family-memory-gist-state-changed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-535",
- "decision_section_sha256": "34870878474f24795c16cc65550223d1b87f1596acc5329fc5704a63ca40754b",
+ "decision_section_sha256": "ca4a0010bde218cacd67545cfa024086dc08deb1ff653b1b1c25f42f0c916bf0",
  "registry_before": {
   "revision": "2026-11-15.15",
   "sha256": "3937a9c5a55368a070446181832f1e141545cf43ee78eb01ce1ea8c8cf71c27f",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "bf1a4a89813e3bac942db4b12d1102f8beb354a5ff804d39c4b7454677d6dde6",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/memory.gist_state_changed.json",
-  "sha256": "4dda074f36a2ea838e914560f95ee280a725aa7c48dc1fabde77d1afa6c7b49e"
+  "sha256": "825d5215bbc8dba0e79c94bc43cce72c0353e5a6338d3b099e7ff3c944108851"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

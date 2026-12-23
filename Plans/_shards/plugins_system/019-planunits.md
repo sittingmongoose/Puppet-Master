@@ -2,9 +2,9 @@
 
 Source: `Plans/Plugins_System.md`
 
-Source lines: L658-L4192
+Source lines: L660-L4195
 
-Source SHA256: `e6e34ba493c7d7bafd039907f5513749337f1097174b9c3d732520decdf59070`
+Source SHA256: `8e5847ed47922288810b373777a73179f28f56489527c20509cdbd22f5cd988f`
 
 ---
 
@@ -1196,7 +1196,8 @@ acceptance_criteria:
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
 - "permission.ask fires when the permission engine resolves an invocation to ask, before the ask is presented to the user."
 - "The handler can Continue to present the ask UI, Allow, or Deny(reason)."
-- "A plugin permission override persists a typed override receipt with a redacted projection."
+- "A plugin permission override persists a typed override receipt with a redacted projection. The receipt has exactly the fields section 4.2 lists."
+- "An Allow whose receipt cannot be saved, or that answers another invocation, plugin or revision, does not run the tool and the ask is shown. An Allow for the open ask with a saved receipt runs it, and Continue shows the ask and writes no receipt."
 - "plugin.permission.override is an admitted event family at scope application_or_project whose producer requires_owner_adoption, so an override still persists its typed override receipt with a redacted projection and publishes no plugin.permission.override EventRecord until that adoption lands."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

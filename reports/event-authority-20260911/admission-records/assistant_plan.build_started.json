@@ -4,7 +4,7 @@
  "family_id": "event-family-assistant-plan-build-started",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-555",
- "decision_section_sha256": "b8c00436c013723205a36788c34ca365e0aa1eb0c568999229e93b972e46e10f",
+ "decision_section_sha256": "ebe210d30e2868e65f190bc28d9467d9137daa51ec82d6cef4229b57b1b90917",
  "registry_before": {
   "revision": "2026-11-15.35",
   "sha256": "cf299a17916cde923214d18bcdbe94b49199d3ea855561846aa72ae0734b85fc",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "1aeb855343797f2c1db1d5449c24cd1d93aa4e5ab011c69232e86e6692bfbf41",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/assistant_plan.build_started.json",
-  "sha256": "fcb6503917a5058d51f0caa73f666d43270f9162984903953ceb342f57f034dd"
+  "sha256": "95132e53bdaff7f8263d09195a6fb8c5411946a8662fba8e5939012959927716"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

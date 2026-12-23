@@ -74,10 +74,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1600",
-       "line_start": 25803,
-       "line_end": 25803,
+       "line_start": 25804,
+       "line_end": 25804,
        "quote": "Exact payload schema:",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "quote_check": "exact",
        "quote_scope": "unit CV-1600, Plans/Contracts_V0.md:25801-25854",
        "source_citation": {
@@ -123,10 +123,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78388,
-       "line_end": 78388,
+       "line_start": 78405,
+       "line_end": 78405,
        "quote": "SP-286/CV-339 full-value v2",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-1600, Plans/storage-plan.md:78161-78231",
        "source_citation": {
@@ -154,10 +154,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1600",
-       "line_start": 25803,
-       "line_end": 25803,
+       "line_start": 25804,
+       "line_end": 25804,
        "quote": "The root is closed.",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "quote_check": "exact",
        "quote_scope": "unit CV-1600, Plans/Contracts_V0.md:25801-25854",
        "source_citation": {
@@ -185,10 +185,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1600",
-       "line_start": 25805,
-       "line_end": 25805,
+       "line_start": 25806,
+       "line_end": 25806,
        "quote": "scope_kind=project",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "quote_check": "exact",
        "quote_scope": "unit CV-1600, Plans/Contracts_V0.md:25801-25854",
        "source_citation": {
@@ -203,10 +203,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1600",
-       "line_start": 25807,
-       "line_end": 25807,
+       "line_start": 25808,
+       "line_end": 25808,
        "quote": "identity bytes are",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "quote_check": "exact",
        "quote_scope": "unit CV-1600, Plans/Contracts_V0.md:25801-25854",
        "source_citation": {
@@ -234,10 +234,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1600",
-       "line_start": 25807,
-       "line_end": 25807,
+       "line_start": 25808,
+       "line_end": 25808,
        "quote": "Same tuple and body return the original full result",
-       "file_sha256": "ef58b8ef9d22165c1c7b81ebac776c70733570abe89656398e54cdcd790956d0",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
        "quote_check": "exact",
        "quote_scope": "unit CV-1600, Plans/Contracts_V0.md:25801-25854",
        "source_citation": {
@@ -252,10 +252,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78396,
-       "line_end": 78396,
+       "line_start": 78413,
+       "line_end": 78413,
        "quote": "Rebuild reads retained authentic originals",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-1600, Plans/storage-plan.md:78161-78231",
        "source_citation": {
@@ -283,10 +283,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78454,
-       "line_end": 78454,
+       "line_start": 78471,
+       "line_end": 78471,
        "quote": "Current selected assignment (2026-11-19): continuity.actor_identified@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2276. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-1600, Plans/storage-plan.md:78153-78223",
        "source_citation": {
@@ -305,10 +305,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78454,
-       "line_end": 78454,
+       "line_start": 78471,
+       "line_end": 78471,
        "quote": "Current selected assignment (2026-11-19): continuity.actor_identified@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2276. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-1600, Plans/storage-plan.md:78153-78223",
        "source_citation": {
@@ -340,10 +340,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78398,
-       "line_end": 78398,
+       "line_start": 78415,
+       "line_end": 78415,
        "quote": "mandatory coherent backup/restore",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-1600, Plans/storage-plan.md:78161-78231",
        "source_citation": {
@@ -358,10 +358,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78398,
-       "line_end": 78398,
+       "line_start": 78415,
+       "line_end": 78415,
        "quote": "Raw secrets, prompts, outputs",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-1600, Plans/storage-plan.md:78161-78231",
        "source_citation": {
@@ -407,10 +407,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78392,
-       "line_end": 78392,
+       "line_start": 78409,
+       "line_end": 78409,
        "quote": "Replay of the same event is a no-op",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-1600, Plans/storage-plan.md:78161-78231",
        "source_citation": {
@@ -438,10 +438,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78386,
-       "line_end": 78386,
+       "line_start": 78403,
+       "line_end": 78403,
        "quote": "operating audit-only reader",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-1600, Plans/storage-plan.md:78161-78231",
        "source_citation": {
@@ -456,10 +456,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78394,
-       "line_end": 78394,
+       "line_start": 78411,
+       "line_end": 78411,
        "quote": "explicitly adopt SP-278",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-1600, Plans/storage-plan.md:78161-78231",
        "source_citation": {
@@ -474,10 +474,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78394,
-       "line_end": 78394,
+       "line_start": 78411,
+       "line_end": 78411,
        "quote": "Persist only SP-278",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-1600, Plans/storage-plan.md:78161-78231",
        "source_citation": {
@@ -505,10 +505,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78400,
-       "line_end": 78400,
+       "line_start": 78417,
+       "line_end": 78417,
        "quote": "Unknown versions are unavailable",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-1600, Plans/storage-plan.md:78161-78231",
        "source_citation": {
@@ -523,10 +523,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1600",
-       "line_start": 78400,
-       "line_end": 78400,
+       "line_start": 78417,
+       "line_end": 78417,
        "quote": "Withdrawal first cuts off",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "quote_check": "exact",
        "quote_scope": "unit SP-1600, Plans/storage-plan.md:78161-78231",
        "source_citation": {
@@ -554,10 +554,10 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-1280",
-       "line_start": 15125,
-       "line_end": 15125,
+       "line_start": 15151,
+       "line_end": 15151,
        "quote": "source-frame relocation through authenticated translation, held retention/restore",
-       "file_sha256": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
+       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1280, Plans/Automated_Testing_System.md:15121-15173",
        "source_citation": {
@@ -572,10 +572,10 @@
       {
        "path": "Plans/Automated_Testing_System.md",
        "unit": "ATS-1280",
-       "line_start": 15127,
-       "line_end": 15127,
+       "line_start": 15153,
+       "line_end": 15153,
        "quote": "Guards include separate checks for every required property/type/const/ref/length",
-       "file_sha256": "c7a236e75bbfa440689249be7468d86f7d81da6c47cbfc818e3f0277d959fc95",
+       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1280, Plans/Automated_Testing_System.md:15121-15173",
        "source_citation": {

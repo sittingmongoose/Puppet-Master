@@ -4,7 +4,7 @@
  "family_id": "event-family-goal-continuation-evaluated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-619",
- "decision_section_sha256": "db585292811acbea7b4ac41ba404423b0ebb16a2000e16dcd3192c0dcf55e17a",
+ "decision_section_sha256": "fbfe4af68423dc2edc5f0cd7e7d7823447d3a8c2e1e13282d53c31a07cd88e6b",
  "registry_before": {
   "revision": "2026-11-15.99",
   "sha256": "9b4af643fc268a075c2c351125b4bdf200e3c267b80ee3680ec2edab15f27755",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "f4b892b81882347033a04683da072bb559208d5e8d6f8c5c66977d19646bce7b",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
-  "sha256": "56a827ba3301544c175ed0f50ff10a85800e590e861f27b63d34dd0d3b3a5976"
+  "sha256": "f94dc94597f93547f02ba95aea05d7dec082926836758bf0b2f489ded575ed45"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

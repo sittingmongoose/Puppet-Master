@@ -168,6 +168,24 @@
         "quote": "\"const\": \"1.0.0\"",
         "file_sha256": "aa6956b5164cc52186fd53845d153b82df7c6e13743f15c799bf9d379b2dbe47"
        }
+      },
+      {
+       "path": "Plans/ds15_live_session_completed.schema.json",
+       "unit": "#/$id",
+       "line_start": 62,
+       "line_end": 62,
+       "quote": "\"$id\": \"pm.ds15.live_session_completed.payload.v1\",",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "aa6956b5164cc52186fd53845d153b82df7c6e13743f15c799bf9d379b2dbe47",
+       "source_citation": {
+        "path": "Plans/ds15_live_session_completed.schema.json",
+        "unit": "#/$id",
+        "line_start": 62,
+        "line_end": 62,
+        "quote": "\"$id\": \"pm.ds15.live_session_completed.payload.v1\",",
+        "file_sha256": "aa6956b5164cc52186fd53845d153b82df7c6e13743f15c799bf9d379b2dbe47"
+       }
       }
      ],
      "carried_from": {
@@ -265,12 +283,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-645",
-       "line_start": 50478,
-       "line_end": 50488,
+       "line_start": 50495,
+       "line_end": 50505,
        "quote": "  Current selected assignment (2026-11-19): live.session.completed@1.0.0 is registered for project_only in Plans/event_family_registry.json,\n  as recorded by Plans/Decision_Log.md#DL-2320. Its event history selects RP-RUNTIME-365D@1.0.0; Plans/storage-plan.md#SP-645\n  owns the event policy''s existing anchors, counts, holds and deletion rules. Separate stored-value assignment:\n  ds15_live_session_completed_checkpoint uses RP-PROJECTION-3GEN@1.0.0 under Plans/Decision_Log.md#DL-500; this\n  assigns that stored value, not event history. Separate checkpoint assignment: ds15_live_session_completed_checkpoint\n  uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-645 contract; checkpoint retention grants\n  no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event\n  lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope,\n  original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved\n  required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance\n  seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit SP-645, Plans/storage-plan.md:50181-50287",
-       "file_sha256": "08c9129c8fa35cb9ce130425a7a435b672fc3c9cdd4b3be7c2774e0a093fc3e0",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-645",

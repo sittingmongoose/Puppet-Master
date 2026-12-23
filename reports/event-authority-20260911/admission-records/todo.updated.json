@@ -4,7 +4,7 @@
  "family_id": "event-family-todo-updated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-691",
- "decision_section_sha256": "c171068cd069ab741f539992c59162e2349f9c99f51df5d44b94258ac5ae54e0",
+ "decision_section_sha256": "f951dd75ed5f9930b0e3ae0e43eb41439bc76fe90e908fc3018e85ed082c5658",
  "registry_before": {
   "revision": "2026-11-15.171",
   "sha256": "eb72050567431fcf320227e1d7e4b4056bf9c74ea14344ab42d987ab54219ea8",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "d35013b209e5061996e3619155b1734d8746ded63b4040a27d055f5e825e924e",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/todo.updated.json",
-  "sha256": "eee8ea4ca349bcd3034bc774bd472f8444d23395e1d147dd79b9739494436dd6"
+  "sha256": "084329cc85ecf1a976b65a677fcfcfa2758a3312fcba4c49db157ba95c44d294"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

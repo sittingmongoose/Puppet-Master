@@ -4,7 +4,7 @@ Source: `Plans/Commands_System.md`
 
 Source lines: L8577-L9205
 
-Source SHA256: `b5f0663969fcad80caf47eb1fcb37f55e84ab29adb51257ca1c23fa5a1f344d2`
+Source SHA256: `629961a0bfb44cf1fb920f07e3f10a925cb64726d9c956239db675ca34442e45`
 
 ---
 
@@ -15,8 +15,8 @@ The census and alias ruling are UCC-205 and UCC-206. Shared CV-333 command respo
 | Command | Sole future handler | Request → Result | Owner | Source surfaces |
 |---|---|---|---|---|
 | `cmd.collaboration.research_lead` | `handlers::collaboration::research_lead` | `CollaborationLeadResearchRequest` → `CollaborationLeadResearchResult` | `Plans/Collaborative_Workflows.md` | `workflow_card`, `workflow_panel`, `wonderer_workspace` |
-| `cmd.questionnaire.draft_update` | `handlers::questionnaire::draft_update` | Existing section 7.4 questionnaire draft operation | `Plans/assistant-chat-design.md` | `questionnaire_card`, existing decision-review origins |
-| `cmd.questionnaire.submit` | `handlers::questionnaire::submit` | Existing section 7.4 questionnaire round operation | `Plans/assistant-chat-design.md` | `questionnaire_card`, existing decision-review origins |
+| `cmd.questionnaire.draft_update` | `handlers::questionnaire::draft_update` | Existing section 7.4 questionnaire draft operation | `Plans/assistant-chat-design.md` | `questionnaire_card`, the detailed typed decision card in the decision cards panel (DL-2624, PWIZ-133, UCC-161) |
+| `cmd.questionnaire.submit` | `handlers::questionnaire::submit` | Existing section 7.4 questionnaire round operation | `Plans/assistant-chat-design.md` | `questionnaire_card`, the detailed typed decision card in the decision cards panel (DL-2624, PWIZ-133, UCC-161) |
 | `cmd.questionnaire.grill_me.wrap_up` | `handlers::questionnaire::grill_me_wrap_up` | `QuestionnaireGrillWrapUpRequest` → `QuestionnaireGrillWrapUpResult` | `Plans/assistant-chat-design.md` | `questionnaire_card` |
 | `cmd.questionnaire.grill_me.confirm` | `handlers::questionnaire::grill_me_confirm` | `QuestionnaireGrillConfirmRequest` → `QuestionnaireGrillConfirmResult` | `Plans/assistant-chat-design.md` | `questionnaire_card` |
 | `cmd.questionnaire.grill_me.keep_going` | `handlers::questionnaire::grill_me_keep_going` | `QuestionnaireGrillKeepGoingRequest` → `QuestionnaireGrillKeepGoingResult` | `Plans/assistant-chat-design.md` | `questionnaire_card` |

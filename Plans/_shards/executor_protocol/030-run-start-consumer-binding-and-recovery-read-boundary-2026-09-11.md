@@ -4,7 +4,7 @@ Source: `Plans/Executor_Protocol.md`
 
 Source lines: L7576-L8774
 
-Source SHA256: `71496f5b95831596bf05c544daab847172ec934f60209a37e21a52a3735788c1`
+Source SHA256: `d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64`
 
 ---
 
@@ -612,7 +612,7 @@ Full original start PublicationResult exists only inside the actual held origina
 
 #### Original FileSafe effect resolution
 
-The bounded `local_safe_point_exact_replace_v1` role covers only the original FileSafe invocation of `cmd.runtime.restore_safe_point_then_retry` with its exact nine canonical payload fields. It does not cover arbitrary writes, Git/provider effects or every invocation labelled FileSafe. Use the complete original source grammar and mandatory `filesafe_original_injective_keys.v1` installation. This role result alone is not whole-run D05 success.
+The bounded `local_safe_point_exact_replace_v1` role covers only the original FileSafe invocation of `cmd.runtime.restore_safe_point_then_retry` and binds the nine effect fields of its admitted payload (`OriginalRestorePayload`). The admitted command also carries `allowed_action_id` and `idempotency_key`. Those two decide admission and replay, not file content, so the binding leaves them out and reaches them through `original_dispatch_admission`. Before preparation FileSafe requires both on the admitted command and requires the nine bound values to equal the admitted ones. A missing key, or a key already used with different effect fields, is refused with no file change. The role does not cover arbitrary writes, Git/provider effects or every invocation labelled FileSafe. Use the complete original source grammar and mandatory `filesafe_original_injective_keys.v1` installation. This role result alone is not whole-run D05 success.
 
 #### Original ownership and admission
 
