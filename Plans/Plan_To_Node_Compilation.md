@@ -2792,7 +2792,7 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | `carried.new_files` | For each folder of its place: the exact path of each file it makes there besides its own tests, which also stands in `write_set_candidates`, or none | Writer | `request_carry_check` | The acceptor |
 | `read_set` | The files to read first: those of its must-call list and the ones it changes that exist already | Program | `request_carry_check` | Free: a builder may read more, and the run records it (PNC-044) |
 | `carried.own_tests` | The files for the builder's own tests, which also stand in `write_set_candidates`. A test never goes into a product file. | Program, from the project's test layout (test_repository_discovery); the writer when the project has none | `request_carry_check`. A test inside a product file: only a reviewer | The acceptor |
-| `carried.check_looks_for` | For each check, every address, label, message, id, command and value it looks for | The check's writer (PNC-043) | An item without an entry once the checks are written, an entry for an item it does not hold, and a name the packet does not contain: `request_carry_check`. Something the check looks for and does not list: the acceptor | The acceptor, together with the check |
+| `carried.check_looks_for` | For the check of each item, every address, label, message, id, command and value it looks for | The check's writer (PNC-043) | An item without an entry once the checks are written, an entry for an item it does not hold, and a name the packet does not contain: `request_carry_check`. Something the check looks for and does not list: the acceptor | The acceptor, together with the check |
 | `carried.done_when` | Done conditions, each a command and its expected result: for what it makes for another request and none of its checks looks for, and for a sentence of a PlanUnit that no acceptance item shows | Writer | `request_carry_check` | The acceptor |
 | `carried.not_built_here` | The acceptance items of its PlanUnits and the journeys across them that another request holds, with that request's id, and each thing the plan excludes, with its reason, unless it names only other units or requirements | Program, from the WorkGraph | `request_carry_check` | Follows the WorkGraph |
 | `carried.unit_splits` | For each of its PlanUnits that another request builds too: the requests and why one builder cannot hold it | Program: the unit and the requests, from the WorkGraph. Writer: the reason | `request_carry_check`; a weak reason: the acceptor | The acceptor, in every request of the split at once |
@@ -2843,9 +2843,9 @@ canonical_text: >-
   driver unit and before the first unit it crosses.
 
   A done condition is a check in all of this. It is written, accepted, run once before its unit is built and again on
-  the final build, and one that fails keeps the WorkNode open. Its expected result stands in for the item. It has no
-  Second look, so the second question falls away. A rule test (PNC-038) gets the same yes, and the receipt keeps the one
-  command that runs it.
+  the final build, and one that fails keeps the WorkNode open. Its expected result stands in for the item and names
+  everything the condition looks for. It has no Second look, so the second question falls away. A rule test (PNC-038)
+  gets the same yes, and the receipt keeps the one command that runs it.
 
   A refusal says which question failed and what the check must do instead, in the item's words. It goes to the one
   stage that can mend it: a wrong check to check_writing, a missing or wrong answer in a request to
