@@ -656,10 +656,6 @@
    "recent-os": "Recent screenshots",
    "manual-picker": "Ask me to pick"
   },
-  "media.io.vision-fallback-model": {
-   "auto": "Automatic (best available)",
-   "choose a specific model": "A model I choose"
-  },
   "media.capabilities.enabled-types": {
    "image": "Images",
    "screenshot": "Screenshots",

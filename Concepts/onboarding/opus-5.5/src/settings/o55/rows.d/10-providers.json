@@ -313,7 +313,6 @@
    "options": {
     "anthropic": "Claude",
     "codex": "ChatGPT / Codex",
-    "openai": "ChatGPT / Codex",
     "antigravity-cli": "Google Antigravity",
     "grok": "Grok Build",
     "muse": "Muse Code",

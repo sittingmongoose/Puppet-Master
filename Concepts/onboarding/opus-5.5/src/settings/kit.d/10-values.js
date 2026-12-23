@@ -31,6 +31,7 @@ Object.assign(iconPaths, {
 
 const O55L = Object.assign({ global: {}, bySetting: {}, hints: {} }, (typeof O55S === 'object' && O55S && O55S.labels) || {});
 const O55R = (typeof O55S === 'object' && O55S && O55S.rows && O55S.rows.rows) || {};
+const O55_OPTION_WORDS = (typeof O55S === 'object' && O55S && O55S.optionWords) || {};
 PM51.rowMeta = id => O55R[id] || {};
 const o55Has = (obj, k) => !!obj && Object.prototype.hasOwnProperty.call(obj, k);
 /* An identifier-looking token ("os_keychain", "round-robin", "meta_only") becomes words; anything already written for
@@ -46,6 +47,7 @@ PM51.valueLabel = (id, raw) => {
   if (row && o55Has(row.options, k)) return row.options[k];
   const per = O55L.bySetting[id];
   if (o55Has(per, k)) return per[k];
+  if (o55Has(O55_OPTION_WORDS[id], k)) return O55_OPTION_WORDS[id][k];
   if (o55Has(O55L.global, k)) return O55L.global[k];
   if (o55Has(o55MoreLabels, k)) return o55MoreLabels[k];
   if (k === '') return (row && row.empty) || 'Not set';

@@ -47,7 +47,6 @@
     "512px": "Small (512 px)",
     "1024px": "Medium (1024 px)",
     "2048px": "Large (2048 px)",
-    "2K": "Large (2048 px)",
     "4K": "4K",
     "8K": "8K"
    },
@@ -130,8 +129,7 @@
     "720p": "720p",
     "1080p": "1080p (Full HD)",
     "1440p": "1440p",
-    "2160p": "4K (2160p)",
-    "4k": "4K (2160p)"
+    "2160p": "4K (2160p)"
    },
    "choices": [
     "720p",
@@ -225,7 +223,6 @@
   "media.io.vision-fallback-model": {
    "label": "Backup for looking at pictures",
    "options": {
-    "auto": "The best one available",
     "choose a specific model": "Models I pick"
    }
   },
