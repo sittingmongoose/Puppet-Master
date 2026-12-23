@@ -9806,7 +9806,7 @@
       "label":
         "Always Ask Before Publishing",
       "desc":
-        "Regular uses the existing explicit publication confirmation, also for withdrawing or deleting what others can already download. Task/destination YOLO may push and publish within PS-146; retained FileSafe, trust, secrets, root, capability, lease and Stop guards still apply.",
+        "Regular uses the existing explicit publication confirmation. Task/destination YOLO may push and publish within PS-146. Withdrawing or deleting what others can already download asks in both; retained FileSafe, trust, secrets, root, capability, lease and Stop guards still apply.",
       "type": "toggle",
       "default": "on",
       "scope": [
