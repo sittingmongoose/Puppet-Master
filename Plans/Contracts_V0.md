@@ -59080,16 +59080,18 @@ canonical_text: >-
   Every Save that lets a person name the place resolves that text in one way, in the backend. C-007 calls the text
   a route_target string. It is the place where something is written, and it is not the route_target of CV-163, which
   opens a view.
-  The answer is one of three: resolved with the exact destination, needs_choice, or refused with a code. Nothing is
-  written before the answer is resolved and the usual write permission holds.
+  The answer is one of three: resolved with the exact destination, needs_choice, or refused with a code. One text has one
+  answer, whether somebody is watching or not. Nothing is written before the answer is resolved and the usual write
+  permission holds.
   file://... is the local file system of the computer the thread works on. It needs file permission there. The codes
   are permission_denied and path_not_found.
   github://owner/repo/path is a file in a GitHub repository. It needs a signed-in account and access to the branch.
-  The codes are auth_required, permission_denied and path_not_found. The text names no branch, so it
-  means the default branch of that repository. Jared decided this on 2026-12-22. The person sees owner, repository,
-  branch and path before anything is written, and can pick another branch there. A repository without a default
-  branch gives needs_choice. Output that nobody is watching has nobody who sees the branch, so there the answer is
-  needs_choice too.
+  The codes are auth_required, permission_denied and path_not_found. The text names no branch, so the answer is
+  needs_choice, and it holds the proposed_destination: owner, repository, the default branch of that repository, and
+  path. Jared decided on 2026-12-22 that it is the default branch, shown before it saves. The person confirms the
+  proposed place or picks another branch, and the answer to that is resolved with exactly the place they saw. In a
+  repository without a default branch the proposed_destination has no branch, and the person has to pick one. Output
+  that nobody is watching has nobody who confirms, so its needs_choice goes to the fallback route below.
   workspace://project/concern is the internal workspace of an existing Project. It is always allowed and creates
   the place inside that Project when it is absent. It never creates a Project (PJCT-007): an unknown Project is
   refused with path_not_found.
@@ -59114,9 +59116,9 @@ depends_on: [C-007, P-010, CV-163, F-039, GRRC-028, PJCT-007]
 unblocks: []
 acceptance_criteria:
   - "file:///home/a/note.md with permission: resolved to that file. Without permission: refused with permission_denied, and nothing is written. Wrong: it lands in the workspace instead."
-  - "github://o/r/docs/a.md while signed in, and the default branch of o/r is main: the person sees o/r, main and docs/a.md, nothing is written yet, and after they go on the file is on main. They pick docs-next there instead: it is on docs-next and main is unchanged. Signed out: auth_required. Wrong: a branch nobody saw before the write."
-  - "The repository o/r is empty and has no default branch: needs_choice. Wrong: a branch called main is made up."
-  - "A run saves its report to github://o/r/docs/a.md and nobody is watching: nothing is written to o/r, and the report is in the fallback route. Wrong: it is written to a default branch nobody saw."
+  - "github://o/r/docs/a.md while signed in, and the default branch of o/r is main: needs_choice with o, r, main and docs/a.md as the proposed place, and nothing is written. The person confirms: resolved, and the file is on main. They pick docs-next there instead: resolved, it is on docs-next and main is unchanged. Signed out: auth_required. Wrong: resolved at once, so that a branch is written to that nobody saw."
+  - "The repository o/r is empty and has no default branch: needs_choice with o, r and docs/a.md and no proposed branch. Wrong: a branch called main is made up."
+  - "A run saves its report to github://o/r/docs/a.md and nobody is watching: the answer is the same needs_choice with the same proposed place as when a person saves there. Nothing is written to o/r, and the report is in the fallback route. Wrong: the answer depends on who is watching, or it is written to a default branch nobody saw."
   - "workspace://shop/checkout with the Project shop and no such place in it: the place is created. Without a Project shop: path_not_found. Wrong: a new Project shop."
   - "notion://page without a connected integration, saved by hand: refused with integration_unavailable. Wrong: saved somewhere else without a word."
   - "A run saves its report to notion://page while that integration is gone and nobody is watching: the report is in the fallback route, and the concern record holds a reference to the failed route and one to the fallback. Wrong: the report is lost, or nothing says where it went."
@@ -59155,6 +59157,7 @@ preserved_exact_tokens:
   - "notion://..."
   - "default_save_route"
   - "needs_choice"
+  - "proposed_destination"
   - "integration_unavailable"
   - "auth_required"
   - "permission_denied"
