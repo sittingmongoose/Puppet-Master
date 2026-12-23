@@ -207,7 +207,9 @@
             "source_ref": ".puppet-master/project-rules.md",
             "revision": "absent"
           }
-        ]
+        ],
+        "dry_method_effective_state": "applied",
+        "dry_method_reason": "fixture:dry-method-applied"
       }
     },
     "https://puppetmaster.local/schemas/event_payloads/run_started/1.0.0": {

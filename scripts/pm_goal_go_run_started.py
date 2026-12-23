@@ -71,8 +71,13 @@ SHAPES = {('successor_handoff', 'run_generation_admission'): 'run generation adm
 
 FORMS = editions.payload_forms(ROOT, FAMILY)
 SELECTED = next(iter(FORMS))
-RULE_SOURCES = {'rules_application_sha256': 'app.agent_rules.application_markdown',
-                'rules_project_sha256': '.puppet-master/project-rules.md'}
+IDENTITY_FIELDS = ('project_id', 'run_id', 'thread_id')
+OWN_FIELDS = ('schema_version', 'ts')
+BUNDLE_FIELDS = {'instruction_bundle_ref': None,
+                 'rules_application_sha256': 'app.agent_rules.application_markdown',
+                 'rules_project_sha256': '.puppet-master/project-rules.md',
+                 'dry_method_effective_state': None,
+                 'dry_method_reason': None}
 
 
 def consumer_checks(registry):
@@ -181,15 +186,20 @@ def digest_or_none(fn, value):
         return None
 
 
+def frozen_values(instruction, field):
+    source = BUNDLE_FIELDS[field]
+    if source is None:
+        return [instruction[field]] if field in instruction else []
+    return [entry['revision'] for entry in instruction.get('source_revisions', []) if entry['source_ref'] == source]
+
+
 def run_joins(bundle, payload):
-    """s3ao's run.started consumer joins (scripts/pm_goal_complete_oracles.py run_joins), unchanged row for row,
-    except that its two digests are total (GH1 defect class 6): an event whose payload or producer
-    semantic digest the producer could not form refuses at that digest row instead of raising."""
     g = c.Gates()
     ev, snapshot, index, checkpoint, lookup = (bundle[k] for k in ('event', 'snapshot', 'index', 'checkpoint', 'lookup'))
     for key in ('project_id', 'run_id'):
         g.require('run.started/lookup/' + key, lookup['requested_' + key] == ev[key])
-        g.require('run.started/payload/' + key, payload[key] == ev[key])
+    for key in IDENTITY_FIELDS:
+        g.require('run.started/payload/' + key, payload.get(key) == ev[key])
         g.require('run.started/snapshot/' + key, snapshot[key] == ev[key])
     for key in RUNTIME:
         g.require('run.started/runtime/' + key, snapshot[key] == payload[key])
@@ -200,13 +210,9 @@ def run_joins(bundle, payload):
     ref = 'requested_effective_runtime.v1:' + part + ':' + snapshot['snapshot_id'] + ':' + str(digest)
     g.require('run.started/snapshot_ref', snapshot['snapshot_ref'] == ref)
     g.require('run.started/payload_snapshot_ref', payload.get('requested_effective_snapshot_ref') == snapshot['snapshot_ref'])
-    instruction = bundle.get('instruction_bundle') or {'instruction_bundle_ref': None, 'source_revisions': []}
-    if 'instruction_bundle_ref' in payload:
-        g.require('run.started/instruction_bundle_ref', payload['instruction_bundle_ref'] == instruction['instruction_bundle_ref'])
-    for field, source in RULE_SOURCES.items():
+    for field in BUNDLE_FIELDS:
         if field in payload:
-            g.require('run.started/' + field, [payload[field]] == [entry['revision'] for entry in instruction['source_revisions']
-                                                                  if entry['source_ref'] == source])
+            g.require('run.started/' + field, frozen_values(bundle.get('instruction_bundle') or {}, field) == [payload[field]])
     for key in ('event_id', 'sequence_id', 'event_type', 'project_id', 'idempotency_key', 'correlation_id',
                 'causation_event_id', 'persisted_at_utc', 'redaction_profile'):
         g.require('run.started/index/' + key, c.same_json_value(index[key], ev[key]))
@@ -384,17 +390,23 @@ def edition_checks(collector, run):
     bundles = dict(edition_bundles(run))
     if set(bundles) != set(FORMS):
         collector.failures.append(dict(kind='run_start_edition_without_example', editions=sorted(set(bundles) ^ set(FORMS))))
+    form = c.load(ROOT / FORMS[SELECTED][0])['properties']
+    compared = {*IDENTITY_FIELDS, *RUNTIME, *BUNDLE_FIELDS, 'requested_effective_snapshot_ref'}
+    if set(form) != compared | set(OWN_FIELDS):
+        collector.failures.append(dict(kind='run_start_field_without_comparison', fields=sorted(set(form) ^ (compared | set(OWN_FIELDS)))))
 
     def case(label, bundle, target=None):
         collector.invoke('run.started/edition/' + label, bundle_boundary, bundle, target is None, target=target, family=FAMILY)
 
-    def changed(identity, payload=(), revisions=None, **event):
+    def changed(identity, payload=(), instruction=None, snapshot=(), **event):
         bundle = copy.deepcopy(bundles[identity])
         bundle['event'].update(event)
         bundle['event']['payload'].update(payload)
-        if revisions is not None:
-            bundle['instruction_bundle']['source_revisions'] = revisions
+        bundle['snapshot'].update(snapshot)
+        if instruction is not None:
+            bundle['instruction_bundle'] = instruction
         return coherent(bundle)
+    here, there = dict(thread_id='fixture-thread'), dict(thread_id='fixture-other-thread')
     for identity, bundle in bundles.items():
         name = identity.rsplit('/', 1)[1]
         case('read/' + name, bundle)
@@ -402,6 +414,10 @@ def edition_checks(collector, run):
             if other != identity:
                 case('payload-of-another-edition/' + other.rsplit('/', 1)[1] + '-as-' + name,
                      changed(other, payload_schema_id=identity), CHECKS['payloads'][identity].row)
+        case('thread/in-every-copy/' + name, changed(identity, here, snapshot=here, **here))
+        case('thread/another-in-the-payload/' + name, changed(identity, there, snapshot=here, **here), 'run.started/payload/thread_id')
+        case('thread/not-in-the-payload/' + name, changed(identity, snapshot=here, **here), 'run.started/payload/thread_id')
+        case('thread/another-in-the-snapshot/' + name, changed(identity, here, snapshot=there, **here), 'run.started/snapshot/thread_id')
         if FORMS[identity][1] != '#':
             unresolved = 'run.started/run_started_v1_upgrade_unresolvable'
             case('upgrade/no-time/' + name, changed(identity, dict(ts='yesterday')), unresolved)
@@ -409,18 +425,25 @@ def edition_checks(collector, run):
             del bundle['event']['payload']['requested_effective_snapshot_ref']
             case('upgrade/no-snapshot/' + name, bundle, unresolved)
     case('unknown', changed(SELECTED, payload_schema_id=SELECTED + '-unknown'), 'run.started/selected_payload_schema')
-    case('instruction_bundle_ref/another', changed(SELECTED, dict(instruction_bundle_ref='fixture:another-bundle')),
-         'run.started/instruction_bundle_ref')
-    revision, frozen = 'c' * 64, bundles[SELECTED]['instruction_bundle']['source_revisions']
-    for field, source in RULE_SOURCES.items():
-        others = [entry for entry in frozen if entry['source_ref'] != source]
+    revision, frozen = 'c' * 64, bundles[SELECTED]['instruction_bundle']
+    case('without-its-instruction-bundle', changed(SELECTED, instruction={}), tuple(sorted('run.started/' + field for field in BUNDLE_FIELDS)))
+    for field, source in BUNDLE_FIELDS.items():
+        target = 'run.started/' + field
+        if source is None:
+            for value in choices(form[field]) or [frozen[field], frozen[field] + '-other']:
+                case(field + '/equal/' + value, changed(SELECTED, {field: value}, dict(frozen, **{field: value})))
+                if value != frozen[field]:
+                    case(field + '/another/' + value, changed(SELECTED, {field: value}), target)
+            case(field + '/not-frozen', changed(SELECTED, instruction={key: value for key, value in frozen.items() if key != field}), target)
+            continue
+        others = [entry for entry in frozen['source_revisions'] if entry['source_ref'] != source]
         for label, written, revisions in (('equal', revision, [revision]), ('absent', 'absent', ['absent']),
                                           ('one-digit-off', revision[:-1] + 'd', [revision]), ('written-absent', 'absent', [revision]),
                                           ('frozen-absent', revision, ['absent']), ('not-frozen', revision, []),
                                           ('frozen-twice', revision, [revision, revision])):
-            case(field + '/' + label, changed(SELECTED, {field: written},
-                                              others + [dict(source_ref=source, revision=value) for value in revisions]),
-                 None if [written] == revisions else 'run.started/' + field)
+            entries = others + [dict(source_ref=source, revision=value) for value in revisions]
+            case(field + '/' + label, changed(SELECTED, {field: written}, dict(frozen, source_revisions=entries)),
+                 None if [written] == revisions else target)
 
 
 def consumer(collector, checks):
