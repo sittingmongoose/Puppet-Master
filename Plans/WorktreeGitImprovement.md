@@ -6043,7 +6043,7 @@ canonical_text: >-
   cmd.git.worktree.merge (UCC-132), cmd.git.worktree.open_topology and cmd.git.worktree.repair
   (UCC-231). Merge retains W-081/W-082/W-084 exact-result, lease and independent protection fences.
   The topology view is decided by DL-471 Q-ID6; DL-471 Q-ID7b decides to keep repair unavailable until its exact operation is defined. An undefined repair returns handler_unavailable without mutation, never an inferred destructive action.
-  cmd.git.worktree.lock and cmd.git.worktree.unlock take one of two forms (DL-2641): the Git form names a worktree_id and its worktree_lifecycle_state, the Jujutsu form says scm_backend: jujutsu and names a workspace_id, and a mixture is refused.
+  cmd.git.worktree.lock and cmd.git.worktree.unlock take one of two forms (DL-2642): the Git form names a worktree_id and its worktree_lifecycle_state, the Jujutsu form says scm_backend: jujutsu and names a workspace_id, and a mixture is refused.
   Plans/Decision_Log.md#DL-471, Q-ID5d decided by the owner: [cmd.git.worktree.merge], owner_request = "none". the typed UI args cross the owner boundary directly.
   Plans/Decision_Log.md#DL-471, Q-ID6 decided by the owner: [cmd.git.worktree.open_topology], command_kind = "shell_view". reveal this repository's existing topology projection.
   Plans/Decision_Log.md#DL-471, Q-ID6 decided by the owner: [cmd.git.worktree.open_topology], response_kind = "local_projection". existing topology projection and dispatch receipt only.
@@ -6054,7 +6054,7 @@ canonical_text: >-
   Amended 2026-12-01 (DL-2612): manual cmd.git.worktree.remove admits explicit folder-specific confirmed-loss removal (dirty_loss_confirmed = true after the W-078 dirty-path preview for the exact target_worktree_id, expected_path, and expected_branch), so dirty_worktree and untracked_files are not unconditional disabled states for manual remove; unconfirmed dirty dispatch, automatic dirty removal, changed targets (stale_projection), detached-HEAD reachability failures, and unresolved ownership or activity remain refused. The same block defines cmd.git.worktree.cleanup_assistant (UCC-054, UCC-055; command_kind = domain_action, response_kind = owner_operation, owner_request = none, disabled_reason_codes = [not_configured, permission_required, blocked_state_required, stale_projection]) for Settings Clean up now (branching.worktrees.cleanup-now), sweeping eligible assistant worktrees after rechecking enabled rules, W.7 protections, W.8 archive/ancestry evidence, and detached-HEAD reachability, keeping branches and commits, and returning WorktreeCleanupAssistantResultV1 {removed, kept, unlinked, receipt_ref}.
 gui_related: true
 gui_classification_reason: Defines the arguments of user-visible project-scope worktree commands (Worktrees rows, Review mode, destructive confirmations, lock actions).
-depends_on: [UCC-230, UCC-054, UCC-055, UCC-058, GI-041, W-007, W-075, W-077, W-078, W-082, W-084, CV-160, CS-066, UCC-145, DL-333, DL-341, DL-2641]
+depends_on: [UCC-230, UCC-054, UCC-055, UCC-058, GI-041, W-007, W-075, W-077, W-078, W-082, W-084, CV-160, CS-066, UCC-145, DL-333, DL-341, DL-2642]
 unblocks: []
 acceptance_criteria:
   - Every command that UCC-230 routes to W-095 has exactly one definition in the block below.
@@ -7861,7 +7861,7 @@ command_payload_definitions:
           default: git
           values: [git, jujutsu]
           provenance: gap
-          gap_note: "which of the two forms this request takes. The two values are those of Plans/source_control_contracts.schema.json#/$defs/scm_backend, but canon names no such argument on a worktree command. Left out means git, so a Git request stays as it was (DL-2641)"
+          gap_note: "which of the two forms this request takes. The two values are those of Plans/source_control_contracts.schema.json#/$defs/scm_backend, but canon names no such argument on a worktree command. Left out means git, so a Git request stays as it was (DL-2642)"
         worktree_id:
           type: id
           required: false
@@ -7896,7 +7896,7 @@ command_payload_definitions:
           source: "W-077 canonical_text: 'Lock requires a reason string, stored and displayed with the lock' (WorktreeGitImprovement.md:5414); a required reason is non-empty"
       identity_exemptions:
         - field: worktree_lifecycle_state
-          decision: DL-2641
+          decision: DL-2642
           reason: "a Jujutsu workspace has no Git worktree lifecycle state (W-077)"
       owner_request: none
       result:
@@ -7949,7 +7949,7 @@ command_payload_definitions:
           default: git
           values: [git, jujutsu]
           provenance: gap
-          gap_note: "which of the two forms this request takes. The two values are those of Plans/source_control_contracts.schema.json#/$defs/scm_backend, but canon names no such argument on a worktree command. Left out means git, so a Git request stays as it was (DL-2641)"
+          gap_note: "which of the two forms this request takes. The two values are those of Plans/source_control_contracts.schema.json#/$defs/scm_backend, but canon names no such argument on a worktree command. Left out means git, so a Git request stays as it was (DL-2642)"
         worktree_id:
           type: id
           required: false
@@ -7977,7 +7977,7 @@ command_payload_definitions:
           source: "overlay UCC-054..UCC-055 required identity worktree_lifecycle_state when mutating; UCC-230 lists cmd.git.worktree.unlock as mutating (DL-341). Values: WorktreeGitImprovement.md:299 spelled as W-075 spells them (:5304)"
       identity_exemptions:
         - field: worktree_lifecycle_state
-          decision: DL-2641
+          decision: DL-2642
           reason: "a Jujutsu workspace has no Git worktree lifecycle state (W-077)"
       owner_request: none
       result:

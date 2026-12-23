@@ -9163,7 +9163,7 @@ canonical_text: >-
   value is not canon, so the definition marks approval_kind a gap. A request may leave branch_field out only when the
   field has a default and that default is a branch that requires the exempted field: cmd.git.worktree.lock and
   cmd.git.worktree.unlock take scm_backend with the default git, so a Git request stays as it was, and
-  worktree_lifecycle_state is required for git and forbidden for jujutsu (DL-2641). A definition may list in owner_state_codes each
+  worktree_lifecycle_state is required for git and forbidden for jujutsu (DL-2642). A definition may list in owner_state_codes each
   owner state it shows as a disabled reason, with the closed code owner_state_code_map gives it, which must be one
   of its disabled_reason_codes. Owner states maintenance_cutoffs_pending (DL-403, DL-446, DL-447) and
   dedup_hold_pending (DL-444, DL-445) map to not_configured, and the thirteen CRAU-095 local-runtime reason codes map to the closed codes the
@@ -11146,19 +11146,19 @@ command_payload_definition_map:
       binding, enabled Workspace cleanup rules, W.7 protections, and detached-HEAD reachability before removing it.'
   - command_id: cmd.git.worktree.lock
     field: worktree_lifecycle_state
-    decision: DL-2641
+    decision: DL-2642
     condition: required_when
     branch_field: scm_backend
     exempt_branch: jujutsu
-    reason: 'DL-2641: a Jujutsu workspace is named by its workspace_id and has no Git worktree lifecycle state. The git
+    reason: 'DL-2642: a Jujutsu workspace is named by its workspace_id and has no Git worktree lifecycle state. The git
       branch keeps the overlay''s worktree_lifecycle_state as it was; the jujutsu branch forbids it.'
   - command_id: cmd.git.worktree.unlock
     field: worktree_lifecycle_state
-    decision: DL-2641
+    decision: DL-2642
     condition: required_when
     branch_field: scm_backend
     exempt_branch: jujutsu
-    reason: 'DL-2641: a Jujutsu workspace is named by its workspace_id and has no Git worktree lifecycle state. The git
+    reason: 'DL-2642: a Jujutsu workspace is named by its workspace_id and has no Git worktree lifecycle state. The git
       branch keeps the overlay''s worktree_lifecycle_state as it was; the jujutsu branch forbids it.'
   - command_id: cmd.runtime.approve
     field: allowed_action_id
