@@ -5002,7 +5002,7 @@ acceptance_criteria:
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - "blocked_sequence is canonical per run_id/node_id blocked episode, so one episode of a node carries one blocked_sequence and no second one is minted for it."
-- "An unresolved blocked episode restores on restart without reminting, so its blocked_sequence after restart is the one it had before."
+- "An unresolved blocked episode restores on restart without reminting, so its blocked_sequence after restart is the one it had before. The count starts at 1, and no writer ever stored a 0. An anchor with 0 is damaged: it is shown as not recoverable and never resumed or renumbered."
 - "request_id is kept only as subordinate compatibility lookup metadata and does not identify the episode, which blocked_sequence does."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

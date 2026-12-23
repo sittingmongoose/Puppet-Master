@@ -71,7 +71,8 @@ ENVELOPE = _read('Plans/event_record.schema.json')
 RECEIPTS = _read('Plans/event_append_receipt_contracts.schema.json')
 if not set(BOUND) <= set(FAMILIES):
     raise ValueError('bound payload edition for a non-S2 family: ' + ', '.join(sorted(set(BOUND) - set(FAMILIES))))
-SCHEMA_PATHS = {f: BOUND.get(f, 'Plans/event_payloads/s2/%s.schema.json' % FAMILY_ROWS[f]['slug']) for f in FAMILIES}
+FIRST_SCHEMA_PATHS = {f: 'Plans/event_payloads/s2/%s.schema.json' % FAMILY_ROWS[f]['slug'] for f in FAMILIES}
+SCHEMA_PATHS = {f: BOUND.get(f, FIRST_SCHEMA_PATHS[f]) for f in FAMILIES}
 SCHEMAS = {f: _read(SCHEMA_PATHS[f]) for f in FAMILIES}
 for _family in BOUND:
     _selected, = SCHEMAS[_family]['$defs']['logical_event']['allOf'][1]['properties']['payload_schema_id']['enum']
@@ -155,6 +156,12 @@ def _resolve(node, base):
 PAYLOAD_FIELDS = {f: _resolve({'$ref': SCHEMAS[f]['$id'] + '#/$defs/payload'}, SCHEMAS[f]['$id'])[0]['properties']
                   for f in FAMILIES}
 PAYLOAD_EDITION = {f: {k: PAYLOAD_FIELDS[f][k]['const'] for k in ('schema_id', 'schema_version')} for f in FAMILIES}
+
+
+def in_first_edition(f, payload):
+    first = _read(FIRST_SCHEMA_PATHS[f])
+    fields = _resolve(first['$defs']['payload'], first['$id'])[0]['properties']
+    return {k: fields[k].get('const', v) for k, v in payload.items() if k in fields}
 
 
 def assert_schema_closure():
