@@ -894,6 +894,27 @@ class EditionHistory(unittest.TestCase):
         code, detail = self.landing_case(after=b"{}")
         self.assertEqual((code, detail["reason"]), ("registry_before_mismatch", "the landing holds other registry bytes"))
 
+    def test_a_landing_record_counts_only_when_its_decision_pins_it(self):
+        read_text, read_bytes = Path.read_text, Path.read_bytes
+        for event in ("approval.chat_tool_requested", "approval.chat_tool_resolved"):
+            record_path = REPO / RECORDS / (event + ".json")
+            record = json.loads(record_path.read_text())
+            pin = record[admission_mode.LANDING_FIELD]
+            raw = (REPO / pin["path"]).read_bytes()
+            other_path = str(Path(pin["path"]).with_name("no-decision-names-this.json"))
+            for path, held, missing in ((pin["path"], raw, None), (other_path, raw, other_path), (pin["path"], raw + b"\n", "its hash")):
+                sha256 = hashlib.sha256(held).hexdigest()
+                text = json.dumps(dict(record, **{admission_mode.LANDING_FIELD: {"path": path, "sha256": sha256}}))
+                with self.subTest(event=event, missing=missing), \
+                        mock.patch.object(Path, "read_text", lambda candidate, *args, **kwargs: text if candidate == record_path else read_text(candidate, *args, **kwargs)), \
+                        mock.patch.object(Path, "read_bytes", lambda candidate: held if candidate == REPO / path else read_bytes(candidate)):
+                    result = admission_mode.verdict(event)
+                    if missing is None:
+                        self.assertEqual(result["mode"], "admitted", result)
+                    else:
+                        self.assertEqual(result["code"], "decision_entry_does_not_pin_admission", result)
+                        self.assertEqual(result["detail"]["missing"], [other_path if missing == other_path else sha256])
+
     def test_a_landing_without_git_is_never_accepted(self):
         import pm_ea_postfix_corrections as corrections
 

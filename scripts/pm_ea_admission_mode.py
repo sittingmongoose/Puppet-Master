@@ -521,6 +521,8 @@ def verdict(event_type: str, *, root: Path = ROOT, registry: dict | None = None,
     section = frozen.decision_section_bytes(root / DECISION_LOG, number)
     before, after = record["registry_before"], record["registry_after"]
     tokens = [record["registry_row_sha256"], before["revision"], before["sha256"], after["revision"], after["sha256"]]
+    if LANDING_FIELD in record:
+        tokens += [record[LANDING_FIELD]["path"], record[LANDING_FIELD]["sha256"]]
     missing = [token for token in tokens if token.encode("utf-8") not in section]
     if missing:
         return _refused(event_type, "decision_entry_does_not_pin_admission", {"decision": number, "missing": missing})
