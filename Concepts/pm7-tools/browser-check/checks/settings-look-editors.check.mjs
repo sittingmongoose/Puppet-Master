@@ -79,6 +79,11 @@ const stillShot = async (loc, { gap = 150, tries = 40 } = {}) => {
 	return { png: prev, still: false, tries };
 };
 const differ = (a, b) => { if (a.width !== b.width || a.height !== b.height) return Infinity; let n = 0; for (let i = 0; i < a.data.length; i += 4) if (Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]) > 24) n++; return n; };
+const restedShot = async (t, loc, picture) => {
+	const s = await stillShot(loc);
+	const settled = await t.check(`${picture} came to rest`, s.still, s.still ? `${s.tries} tries` : `still moving after ${s.tries} tries`);
+	return settled ? s.png : null;
+};
 const pipSheet = async (t, f) => {
 	await go(t, f, 'general', 'app-input');
 	const b = f.locator('#setting-general\\.visual\\.pip-parts button').first();
@@ -227,12 +232,12 @@ for (const surface of ['normal', 'sandbox']) {
 		for (const [key, name] of [['particles', 'Particles'], ['sweep', 'Sweep line'], ['ground', 'Ground']]) {
 			const chip = f.locator(`.o55nc-chip[data-o55nc-key="${key}"]`).first();
 			if (!(await t.check(`${name}: its chip is in the editor`, (await chip.count()) > 0))) continue;
-			const before = (await stillShot(pv)).png;
+			const before = await restedShot(t, pv, `${name}: the picture before the click`);
 			await chip.click();
 			await t.page.waitForTimeout(500);
-			const after = (await stillShot(pv)).png;
-			const n = differ(before, after);
-			await t.check(`${name}: installing or removing it changes the preview`, n >= 40 + noise, `${n} pixels changed (noise ${noise})`);
+			const after = await restedShot(t, pv, `${name}: the picture after the click`);
+			const n = before && after ? differ(before, after) : null;
+			await t.check(`${name}: installing or removing it changes the preview`, n !== null && n >= 40 + noise, n === null ? 'a picture did not come to rest, so the preview change was not measured' : `${n} pixels changed (noise ${noise})`);
 			// the tile draws it itself (the app's own World layer can show through a NieR sheet, which is not the preview)
 			if (key !== 'ground') {
 				const own = await f.evaluate((k) => {
