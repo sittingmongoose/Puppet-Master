@@ -20535,7 +20535,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
-  safe_point.created and safe_point.restored preserve safe point, run, node, and
+  safe_point.created and safe_point.restored together preserve safe point, run, node, and
   attempt identity, workspace or worktree reference, replan generation, reason,
   and restore result; worktree-bound attempts capture worktree_id,
   worktree_path, branch_name, and HEAD_sha and report blocked/stale baseline
@@ -20547,10 +20547,10 @@ canonical_text: >-
 gui_related: false
 gui_classification_reason: This unit defines safe-point runtime recovery safeguards.
 split_recommended: false
-depends_on: [CV-224, CV-226, CV-248]
+depends_on: [CV-224, CV-226, CV-248, CV-558]
 unblocks: []
 acceptance_criteria:
-  - "safe_point.created and safe_point.restored preserve safe_point_id, run_id, node_id, attempt_id, workspace/worktree reference, replan_generation, reason, and result."
+  - "safe_point.created and safe_point.restored both hold safe_point_id, run_id, node_id and attempt_id. safe_point.created also holds the workspace/worktree reference, the replan_generation and the reason it was made for, and safe_point.restored holds the result."
   - "A safe point holds a worktree and replan generation 3, and the run is at generation 4 when it is restored: read from safe_point.restored through its safe_point_id, the worktree and generation 3 are there. Wrong: the current generation, or a field of its own in safe_point.restored."
   - "A node was blocked with worktree_conflict and its safe point is restored: the reason read for the restore is worktree_conflict, found through the blocked_sequence of the command. Wrong: conflict_reason_code stands in for it, which says why a restore could not be done."
   - "Worktree-bound attempts capture worktree_id, worktree_path, branch_name, and HEAD_sha."
@@ -26080,6 +26080,7 @@ Shared envelope fields for every record family:
 | `evidence_refs` | array<string> | no | Canonical evidence refs. |
 | `artifact_refs` | array<string> | no | Artifact refs when the record points to rendered or generated material. |
 | `source_refs` | array<string> | no | Source/doc/event refs used to form the record. |
+| `supersedes_record_id` | string | no | Names the earlier record that this one takes the place of, such as the `escalated` claim that a person answers. |
 | `superseded_by_record_id` | string | no | Present only after lineage-changing supersession. |
 | `schema_version` | string | yes | `pm.governance_runtime_record.v1`. |
 

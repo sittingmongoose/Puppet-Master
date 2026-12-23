@@ -6025,7 +6025,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: A person sees and changes the three rows in Settings, and they shape the view of a run.
 split_recommended: false
-depends_on: [FL-021, SSYS-002, SSYS-004, SSYS-009, SSYS-059, SSYS-060]
+depends_on: [FL-021, SSYS-002, SSYS-004, SSYS-009, SSYS-059, SSYS-060, SSYS-005]
 unblocks: []
 acceptance_criteria:
   - "A project where nobody chose anything: the three values read full, all five kinds and on, and the view of a run has the same links as without the rows. Wrong: a link is hidden or gone and nobody asked for it."
