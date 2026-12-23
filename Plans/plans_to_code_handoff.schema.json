@@ -1470,10 +1470,12 @@
         "built_here": {"$ref": "#/$defs/non_empty_ref_list"},
         "built_by_request_ids": {"$ref": "#/$defs/non_empty_ref_list"},
         "defines": {"type": "string", "minLength": 1},
-        "binds_nothing_because": {"type": "string", "minLength": 1}
+        "binds_nothing_because": {"type": "string", "minLength": 1},
+        "context_because": {"type": "string", "minLength": 1}
       },
       "oneOf": [
         {"required": ["binds_nothing_because"]},
+        {"required": ["context_because"]},
         {"anyOf": [{"required": ["built_here"]}, {"required": ["built_by_request_ids"]}, {"required": ["defines"]}]}
       ]
     },
@@ -1500,7 +1502,11 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["decision_ref", "place"],
-      "properties": {"decision_ref": {"$ref": "#/$defs/ref"}, "place": {"$ref": "#/$defs/text_place"}}
+      "properties": {
+        "decision_ref": {"$ref": "#/$defs/ref"},
+        "place": {"$ref": "#/$defs/text_place"},
+        "sentences": {"type": "array", "items": {"$ref": "#/$defs/sentence_account"}, "minItems": 1}
+      }
     },
     "input_meaning": {
       "type": "object",
@@ -1555,10 +1561,12 @@
     "done_condition": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["condition_id", "shows_agreement_id", "command", "expected_result", "filled"],
+      "required": ["condition_id", "command", "expected_result", "filled"],
+      "oneOf": [{"required": ["shows_agreement_id"]}, {"required": ["shows_sentence_ids"]}],
       "properties": {
         "condition_id": {"$ref": "#/$defs/ref"},
         "shows_agreement_id": {"$ref": "#/$defs/ref"},
+        "shows_sentence_ids": {"$ref": "#/$defs/non_empty_ref_list"},
         "command": {"type": "string", "minLength": 1},
         "expected_result": {"type": "string", "minLength": 1},
         "filled": {"$ref": "#/$defs/filled_by"}
@@ -1574,10 +1582,33 @@
         "because": {"type": "string", "minLength": 1}
       }
     },
+    "context_record": {
+      "description": "A card nobody was asked about. The packet prints it as context only (PNC-041, PNC-044).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision_id", "card_version", "cited_plan_unit_ids", "place"],
+      "properties": {
+        "decision_id": {"$ref": "#/$defs/ref"},
+        "card_version": {"type": "integer", "minimum": 1},
+        "cited_plan_unit_ids": {"$ref": "#/$defs/non_empty_ref_list"},
+        "place": {"$ref": "#/$defs/text_place"}
+      }
+    },
+    "unit_split": {
+      "description": "A PlanUnit that more than one request builds, and why one builder cannot (PNC-042).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan_unit_id", "request_ids", "because"],
+      "properties": {
+        "plan_unit_id": {"$ref": "#/$defs/ref"},
+        "request_ids": {"type": "array", "items": {"$ref": "#/$defs/ref"}, "minItems": 2, "uniqueItems": true},
+        "because": {"type": "string", "minLength": 1}
+      }
+    },
     "worknode_carried": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["passages", "terms", "decisions", "input_meanings", "must_call", "agreements", "own_tests", "check_looks_for", "done_when", "not_built_here"],
+      "required": ["passages", "terms", "decisions", "input_meanings", "must_call", "agreements", "own_tests", "check_looks_for", "done_when", "not_built_here", "context_records", "unit_splits"],
       "properties": {
         "passages": {"type": "array", "items": {"$ref": "#/$defs/carried_passage"}, "minItems": 1},
         "terms": {"type": "array", "items": {"$ref": "#/$defs/carried_term"}},
@@ -1588,7 +1619,9 @@
         "own_tests": {"type": "array", "items": {"$ref": "#/$defs/own_test_file"}},
         "check_looks_for": {"type": "array", "items": {"$ref": "#/$defs/check_looks_for"}},
         "done_when": {"type": "array", "items": {"$ref": "#/$defs/done_condition"}},
-        "not_built_here": {"type": "array", "items": {"$ref": "#/$defs/not_built_here_entry"}}
+        "not_built_here": {"type": "array", "items": {"$ref": "#/$defs/not_built_here_entry"}},
+        "context_records": {"type": "array", "items": {"$ref": "#/$defs/context_record"}},
+        "unit_splits": {"type": "array", "items": {"$ref": "#/$defs/unit_split"}}
       }
     },
     "check_answer": {

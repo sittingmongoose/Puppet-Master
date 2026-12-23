@@ -1015,7 +1015,7 @@ status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: 'Before Approve And Build, active first-party Plans and the ApprovedPlanPack contain zero unresolved stubs, TODOs, TBDs, FIXMEs used as deferred work, placeholders, empty required sections, fake acceptance criteria, mock production behavior, or deferred implementation details. A context-aware incomplete-content validator runs at Planning Wizard approval, Plan Compile certification, and WorkNode completion (Goal completion carries no check, DL-478) across active Plans, compile artifacts, first-party code, tests, generated outputs, and delivery artifacts. Historical quotations, compatibility notes, vendor or third-party sources, generated lockfiles, and rules that mention TODO or stub terminology are not false positives, while empty functions, panic or unimplemented paths, placeholder returns, fake tests, and implement-later prose are blockers. The only permitted incomplete item is a user_approved_incomplete_item naming the exact artifact and span, reason,
   risk, approver, downstream disposition, expiration or reopen condition, and evidence; broad permission to leave TODOs is invalid. A requirement whose acceptance criteria the user deferred to WorkNode creation is such an item only as PWIZ-112 states, and a WorkNodeRequest drafted from it stays blocked until its criteria are written and checked (Plans/Plan_To_Node_Compilation.md#PNC-039). Planning is compile-ready only when all required topics are Ready or explicitly excluded, ledgers are synchronized, topic plans compiled and audited, invalidations resolved, final integration and final audit completed, testing requirements captured, project context current, source lineage complete, zero-incomplete gate passed, and immutable ApprovedPlanPack can be created. Implementation readiness requires behavior, actors and identity, data and state transitions, edge and failure cases, permissions, currentness and idempotency, UI commands and states where applicable, adapters and side effects, validation surfaces, acceptance evidence, dependencies, and handoff contracts. Every material plan and compile claim must trace to an Approved PRD Pack, user planning answer, accepted Planning Amendment, repository fact, reference artifact,
-  explicit system policy, or recorded assumption; unsupported invented claims are audit defects. Classify gaps as auto_resolvable, safe_default_with_assumption, defer_to_plan_compile, defer_to_worknode_system, requires_user_policy_decision, requires_user_risk_acceptance, requires_external_credential, or true infrastructure/runtime blocker. Only product policy with no safe inference, material risk acceptance, destructive or irreversible operations, credentials or permissions, legal/compliance authority, or irreconcilable user preference conflicts may block for user decision. A choice that touches personal data, security, money or deletion, or that cannot be undone, is put to the user as a question of its own and needs a yes to that question. A yes to the PRD, to the plan or to another question never counts for it. The plan lists each such choice with the words of its answer, and the Auditor of PWIZ-006 looks for one that was not named.'
+  explicit system policy, or recorded assumption; unsupported invented claims are audit defects. Classify gaps as auto_resolvable, safe_default_with_assumption, defer_to_plan_compile, defer_to_worknode_system, requires_user_policy_decision, requires_user_risk_acceptance, requires_external_credential, or true infrastructure/runtime blocker. Only product policy with no safe inference, material risk acceptance, destructive or irreversible operations, credentials or permissions, legal/compliance authority, or irreconcilable user preference conflicts may block for user decision. A choice that touches personal data, security, money or deletion, or that cannot be undone, is put to the user as a question of its own and needs a yes to that question. A yes to the PRD, to the plan or to another question never counts for it. A card that puts such a choice is a hard card (PWIZ-133), whoever makes it, also when its options differ only in what they cost or in whose data they use. So it is always asked, and it has its answer before Approve And Build. The plan lists each such choice with the words of its answer, and the Auditor of PWIZ-006 looks for one that was not named.'
 gui_related: false
 gui_classification_reason: Backend, planning, contract, governance, or workflow behavior rather than visual presentation.
 depends_on: []
@@ -1029,6 +1029,7 @@ acceptance_criteria:
 - "A broad permission to leave incomplete items in place is not valid."
 - "Only product policy with no safe inference, material risk acceptance, a destructive or irreversible operation, credentials or permissions, legal or compliance authority, or an irreconcilable user preference conflict may block for a user decision."
 - "A choice that touches personal data, security, money or deletion, or that cannot be undone, has its own question and its own yes before Approve And Build. A yes to the whole plan does not stand in for it. A program sees a listed choice without its answer; only the Auditor can find a choice nobody named."
+- "A card about money or about personal data is never left unasked and never still pending at Approve And Build, also when no option is less safe than another."
 - "A user-approved deferral of placeholder-only acceptance criteria is valid only for a named non-risky requirement under PWIZ-112. A WorkNodeRequest drafted from that unit stays blocked until its real criteria are written and checked."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
@@ -1051,6 +1052,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+- "Waits for Jared's word, 2026-12-22, together with the question whether risky choices are always asked by name: that a card about money or personal data is hard goes further than the cards he approved with CARDS-1."
 - pldg-20260618-001-prd-planning-wizard:atom-0136
 - pldg-20260618-001-prd-planning-wizard:atom-0137
 - pldg-20260618-001-prd-planning-wizard:atom-0138
@@ -5653,9 +5655,10 @@ canonical_text: >-
 
   Not yet available. The project has no build or no driver for the surface yet, as in a new product, or the only way
   to prove its existing driver would change the user's project. The feature's first unit of work makes the driver, or
-  proves the existing one, and has its own acceptance items. It holds nothing else. In a new product it also makes the
-  smallest build the driver can start, which shows nothing the user asked for, so no journey crosses it. The driver
-  must start the exact build on a throwaway
+  proves the existing one, and has its own acceptance items. It holds nothing else. It waits for the setup unit of
+  PWIZ-134 where the plan has one. When a new product has no build that starts, not even one from that setup unit, the
+  driver unit also makes the smallest build the driver can start. That build shows nothing the user asked for, so no
+  journey crosses the unit. The driver must start the exact build on a throwaway
   profile with its own port and data. It must refuse a wrong build, instance or account and say which is wrong. It
   must perform one real user action. It offers the operations the project needs, such as doing an action, capturing
   what is seen and reading state, and it reuses the project's own tools, adding only what is missing. It keeps what
