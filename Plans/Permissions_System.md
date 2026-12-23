@@ -484,17 +484,17 @@ ContractRef: PolicyRule:Decision_Policy.md§2
 
 ### 4.3 `external_publish_side_effect`
 
-**Trigger:** A run attempts a remote side effect that changes DockerHub publication state or managed Unraid template-repo remote state, or that publishes a package or a release for others to download.
+**Trigger:** A run attempts a remote side effect that changes DockerHub publication state or managed Unraid template-repo remote state, or that changes which packages or releases others can download.
 
 Covered operations:
 - DockerHub repository creation
 - DockerHub image push when initiated by an agent/autonomous flow rather than a direct user click
 - creation of a managed remote template repository
 - remote push of the managed Unraid template repository
-- publishing a package to a package registry, such as `npm publish` or `cargo publish`
-- creating or changing a published release on a code host, such as `gh release create`
+- publishing, withdrawing, yanking or deleting a package in a package registry, such as `npm publish`, `cargo publish`, `npm unpublish` or `cargo yank`
+- creating, changing or deleting a published release on a code host, such as `gh release create` or `gh release delete`
 
-An operation counts as covered by what it does, whether a Puppet Master command, a tool or a line in the terminal starts it. An allow for `bash` alone never publishes. A trial run that sends nothing, such as `npm publish --dry-run`, and installing a package are not covered.
+An operation counts as covered by what it does, whether a Puppet Master command, a tool or a line in the terminal starts it. An allow for `bash` alone covers none of these operations. A trial run that sends nothing, such as `npm publish --dry-run`, and installing a package are not covered.
 
 **Default action:** `ask`
 
@@ -3343,8 +3343,8 @@ unit_type: constraint
 status: accepted
 owner_doc: Plans/Permissions_System.md
 canonical_text: external_publish_side_effect remains the exact-target admission point for DockerHub repository
-  create/image push, managed template-repository create/push, publishing a package to a package registry and creating
-  or changing a published release on a code host. Section 4.3 holds the list. Regular asks for each unapproved effect. Task-scoped
+  create/image push, managed template-repository create/push, and every change of which packages or releases
+  others can download, by publishing, withdrawing, yanking or deleting one. Section 4.3 holds the list. Regular asks for each unapproved effect. Task-scoped
   YOLO or an applicable PS-147 build grant records the PS-146 authority without an additional publication yes;
   capability, auth, target/privacy, FileSafe, trust, currentness and remote reconciliation still run.
 gui_related: false
@@ -3366,6 +3366,7 @@ acceptance_criteria:
 - "DockerHub repository creation, DockerHub image push and managed template-repository create or push each pass the external_publish_side_effect exact-target admission point."
 - "In Regular mode an unapproved publish effect asks."
 - "In Regular with bash on allow, an agent runs npm publish and gh release create: each asks before it sends anything, and npm publish --dry-run and npm ci run without asking for a publication. Wrong: both go out because the list named only Docker Hub and template repositories."
+- "In Regular with bash on allow, an agent runs cargo yank: it asks before it sends anything. npm ci only installs and runs without asking for a publication. Wrong: the version is gone for everyone who would download it, because only publishing was covered."
 - "Capability, auth, target and privacy, FileSafe, trust, currentness and remote reconciliation still run for an effect with task-scoped YOLO or build-grant authority."
 - "An ordinary tool allow is not target identity, capability or secret authority."
 - "An otherwise admitted publish effect under task-scoped YOLO or an applicable PS-147 build grant records its PS-146 authority, and no additional publication confirmation is asked for that effect."
@@ -3393,6 +3394,7 @@ preserved_exact_tokens:
 - managed Unraid template repository
 - npm publish
 - gh release create
+- cargo yank
 - 'Default action: ask'
 - non-bypassable
 - yolo
