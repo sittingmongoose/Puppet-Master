@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6704-L6921
+Source lines: L6706-L6924
 
-Source SHA256: `7dc348746ff114cbefc157dc41662a710d58441235340b545afe88b8f100ed08`
+Source SHA256: `9ce2c9c5661a44d1709a1a42d6b1209fb3ad2baf5559bb9d8112484754d905a7`
 
 ---
 
@@ -27,8 +27,8 @@ canonical_text: >-
   as a name and the file it comes from, or says that it calls nothing. Before writing a unit, the planning run looks
   in the project for code that already does part of the work. It lists every piece the unit's new code must call
   and only those pieces. When a later unit of a feature needs a piece that an earlier unit of the same feature
-  builds, the earlier unit names the piece and its file, and the later unit lists it. A unit without the list is
-  incomplete and goes back to the planning run before the plan freezes.
+  builds, the earlier unit names the piece and its file, and the later unit lists it, also when one builder makes both
+  units. A unit without the list is incomplete and goes back to the planning run before the plan freezes.
 
   For each entry the gate must show that the code the change adds calls the named implementation from the listed
   file on the path that does the work. A direct call or an indirect call the gate can verify counts. The name must
@@ -38,9 +38,9 @@ canonical_text: >-
   the session that accepts checks settles it from the lines of the change.
 
   After the plan freezes, a unit's list changes only with the yes of the session that accepts checks under PWIZ-124,
-  recorded with the unit, never by the builder. A builder that finds a listed piece missing or unfit stops and
-  records why. That session says yes only when the builder shows that the piece is not there under that name, or
-  that it cannot do what the unit needs without a change the unit does not allow. More work is no reason. On a
+  recorded with the unit, never by the builder. A builder that finds a listed piece it does not make itself missing or
+  unfit stops and records why. That session says yes only when the builder shows that the piece is not there under that
+  name, or that it cannot do what the unit needs without a change the unit does not allow. More work is no reason. On a
   refusal the list stays and the change calls the listed piece. An approved change to the list goes into a successor
   version of the ApprovedPlanPack under PNC-015. The frozen original under PWIZ-010 stays unchanged.
 
@@ -81,7 +81,7 @@ acceptance_criteria:
   - "Before writing a unit, the planning run finds a known helper the new code must call and lists its name and file. When an earlier unit builds a helper a later unit needs, the earlier unit names it and its file and the later unit lists both. In both cases a list that says the caller needs nothing fails."
   - "Importing the listed formatter and keeping it in a registry while the export calls a different formatter fails the gate. A string, a call to the same name from another file or a call only outside the export path also fails. A direct or verified indirect call to the listed implementation on the export path passes the must-call check."
   - "A reviewer who shows from the changed lines that the code calls the helper only for show and does the work itself has shown a finding that matters."
-  - "After freeze the builder stops and records why a listed piece is missing or unfit. Only the session that accepts checks may approve a change, with proof that the name is missing or that using the piece requires a change the unit forbids. Its yes is recorded with the unit and the new list goes into a successor ApprovedPlanPack, leaving the original intact. Extra work alone gets a refusal and the gate still requires the original call."
+  - "After freeze the builder stops and records why a listed piece it does not make itself is missing or unfit. Only the session that accepts checks may approve a change, with proof that the name is missing or that using the piece requires a change the unit forbids. Its yes is recorded with the unit and the new list goes into a successor ApprovedPlanPack, leaving the original intact. Extra work alone gets a refusal and the gate still requires the original call."
   - "The gate fails a change that adds a near-copy of existing code, even when the original reached the main line after planning, or of other code in the same change. The same comparison outside Git uses PWIZ-128's fixed identity for the latest source and build. Copies already in the tree never fail the change."
   - "The fix receives both locations of each copy and its mark. Moving the lines changes the locations but leaves the mark unchanged. A file in an unsupported language is listed as not checked and neither fails the change nor counts as clean."
   - "A copy that has to stay passes only with the yes of the session that accepts checks recorded with its mark, never on the builder's word, and a copy that was only quicker to write is refused."
@@ -100,6 +100,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2623
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.15, SHA-256 5362255a2f11dc76bdfda0389961051cb5f3acc50550aa42464e8fb4a89bd161, section 2 bullet \"Reuse is forced by two checks, both before the live run\" (card WF22) and section 4e"
+  - "Second reading of the plan stack, 2026-12-23, point 5 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-2/RULINGS-programs.md)"
 preserved_exact_tokens:
   - "must-call list"
   - "near-copy"

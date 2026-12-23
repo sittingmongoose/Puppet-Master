@@ -1559,7 +1559,7 @@
       }
     },
     "new_files_in_a_folder": {
-      "description": "The files a request makes in one folder its unit owns, each by its exact path; none when it makes none there. The plan names only the folder, so the writer names them (PNC-042).",
+      "description": "The files a request makes in one folder its unit owns and that neither the unit's place nor a must-call list names, each by its exact path; none when there are none. The writer names them (PNC-042).",
       "type": "object",
       "additionalProperties": false,
       "required": ["folder", "paths", "filled"],

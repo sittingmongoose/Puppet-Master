@@ -5363,12 +5363,13 @@ canonical_text: >-
   identity differs.
 
   Each sentence of the user's words has a number and one account: the requirements it ended in, the term it defines,
-  the later words that replaced it, or why it binds nothing. A program numbers the sentences; a list item or a table row
-  counts as one. This covers everything the user says until Approve And Build, in a request, an answer, a correction or
-  beside an approval. An answer is kept with the question it answers. Words said after the PRD is approved enter the
-  plan as a planning answer or an amendment under PWIZ-005. The program lists each sentence without an account, and such
-  a sentence keeps the plan from Approve And Build. Plan review shows the user the sentences that bind nothing, each
-  with its reason.
+  the later words that replaced it, or why it binds nothing. Only later words of the user replace a sentence of the
+  user. A program numbers the sentences; a list item or a table row counts as one. This covers everything the user says
+  until Approve And Build, in a request, an answer, a correction or beside an approval. An answer is kept with the
+  question it answers. Words said after the PRD is approved enter the plan as a planning answer or an amendment under
+  PWIZ-005. The program lists each sentence without an account, and such a sentence keeps the plan from Approve And
+  Build. Plan review shows the user the sentences that later words replaced, each with those words, and the sentences
+  that bind nothing, each with its reason.
 
   The plan opens with the user's words. Just below them, one or two plain lines state what the PlanningRun takes the
   goal to be and how the user will know it is done. These lines are visible from the plan's first topic onward. They
@@ -5406,7 +5407,7 @@ depends_on: [DL-2615, PWIZ-001, PWIZ-004, PWIZ-005, PWIZ-006, PWIZ-110, PWIZ-111
 unblocks: [PWIZ-114, PWIZ-117, PWIZ-120, PWIZ-124]
 acceptance_criteria:
   - "Each request message, imported document and handoff seed is stored unchanged with its source identity and SHA-256, and the same text given by chat and by import has equal preserved text and hash, differing only in source identity."
-  - "A wish said in the chat, in an answer or beside an approval has one account: the requirements it ended in, the term it defines, the later words that replaced it, or the reason why it binds nothing, which plan review shows. A program lists a sentence without an account, and the plan does not reach Approve And Build with one."
+  - "A wish said in the chat, in an answer or beside an approval has one account: the requirements it ended in, the term it defines, the later words that replaced it, or the reason why it binds nothing; plan review shows the last two kinds, each with those words or that reason. A program lists a sentence without an account, and the plan does not reach Approve And Build with one."
   - "The user asks for a list the desk can read and later says that nobody reads it there. The first sentence names the later words as what replaced it and ends in no requirement. A later sentence that only adds a column leaves the first one's requirement as it is."
   - "The plan opens with the user's words followed by one or two lines restating the goal and how the user will know it is done; the lines ask nothing, and a user correction to them is recorded as a planning answer."
   - "Every acceptance item in a plan the Planning Wizard writes has an id and its Action, Result and Second look parts; a missing part is a PWIZ-110 finding that the planning agent repairs, reaching the user only when the expected result is a product-policy choice, and a missing Still works line is a non-blocking note."
@@ -5422,6 +5423,7 @@ source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2 and 'For the planning wizard flow'; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4d rules 1 and 8; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
+  - "Second reading of the plan stack, 2026-12-23, point 4 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-2/RULINGS-programs.md)"
 preserved_exact_tokens:
   - "Action:"
   - "Result:"
@@ -6720,8 +6722,8 @@ canonical_text: >-
   as a name and the file it comes from, or says that it calls nothing. Before writing a unit, the planning run looks
   in the project for code that already does part of the work. It lists every piece the unit's new code must call
   and only those pieces. When a later unit of a feature needs a piece that an earlier unit of the same feature
-  builds, the earlier unit names the piece and its file, and the later unit lists it. A unit without the list is
-  incomplete and goes back to the planning run before the plan freezes.
+  builds, the earlier unit names the piece and its file, and the later unit lists it, also when one builder makes both
+  units. A unit without the list is incomplete and goes back to the planning run before the plan freezes.
 
   For each entry the gate must show that the code the change adds calls the named implementation from the listed
   file on the path that does the work. A direct call or an indirect call the gate can verify counts. The name must
@@ -6731,9 +6733,9 @@ canonical_text: >-
   the session that accepts checks settles it from the lines of the change.
 
   After the plan freezes, a unit's list changes only with the yes of the session that accepts checks under PWIZ-124,
-  recorded with the unit, never by the builder. A builder that finds a listed piece missing or unfit stops and
-  records why. That session says yes only when the builder shows that the piece is not there under that name, or
-  that it cannot do what the unit needs without a change the unit does not allow. More work is no reason. On a
+  recorded with the unit, never by the builder. A builder that finds a listed piece it does not make itself missing or
+  unfit stops and records why. That session says yes only when the builder shows that the piece is not there under that
+  name, or that it cannot do what the unit needs without a change the unit does not allow. More work is no reason. On a
   refusal the list stays and the change calls the listed piece. An approved change to the list goes into a successor
   version of the ApprovedPlanPack under PNC-015. The frozen original under PWIZ-010 stays unchanged.
 
@@ -6774,7 +6776,7 @@ acceptance_criteria:
   - "Before writing a unit, the planning run finds a known helper the new code must call and lists its name and file. When an earlier unit builds a helper a later unit needs, the earlier unit names it and its file and the later unit lists both. In both cases a list that says the caller needs nothing fails."
   - "Importing the listed formatter and keeping it in a registry while the export calls a different formatter fails the gate. A string, a call to the same name from another file or a call only outside the export path also fails. A direct or verified indirect call to the listed implementation on the export path passes the must-call check."
   - "A reviewer who shows from the changed lines that the code calls the helper only for show and does the work itself has shown a finding that matters."
-  - "After freeze the builder stops and records why a listed piece is missing or unfit. Only the session that accepts checks may approve a change, with proof that the name is missing or that using the piece requires a change the unit forbids. Its yes is recorded with the unit and the new list goes into a successor ApprovedPlanPack, leaving the original intact. Extra work alone gets a refusal and the gate still requires the original call."
+  - "After freeze the builder stops and records why a listed piece it does not make itself is missing or unfit. Only the session that accepts checks may approve a change, with proof that the name is missing or that using the piece requires a change the unit forbids. Its yes is recorded with the unit and the new list goes into a successor ApprovedPlanPack, leaving the original intact. Extra work alone gets a refusal and the gate still requires the original call."
   - "The gate fails a change that adds a near-copy of existing code, even when the original reached the main line after planning, or of other code in the same change. The same comparison outside Git uses PWIZ-128's fixed identity for the latest source and build. Copies already in the tree never fail the change."
   - "The fix receives both locations of each copy and its mark. Moving the lines changes the locations but leaves the mark unchanged. A file in an unsupported language is listed as not checked and neither fails the change nor counts as clean."
   - "A copy that has to stay passes only with the yes of the session that accepts checks recorded with its mark, never on the builder's word, and a copy that was only quicker to write is refused."
@@ -6793,6 +6795,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2623
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.15, SHA-256 5362255a2f11dc76bdfda0389961051cb5f3acc50550aa42464e8fb4a89bd161, section 2 bullet \"Reuse is forced by two checks, both before the live run\" (card WF22) and section 4e"
+  - "Second reading of the plan stack, 2026-12-23, point 5 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-2/RULINGS-programs.md)"
 preserved_exact_tokens:
   - "must-call list"
   - "near-copy"

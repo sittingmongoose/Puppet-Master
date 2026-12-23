@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L5348-L6503
+Source lines: L5348-L6505
 
-Source SHA256: `7dc348746ff114cbefc157dc41662a710d58441235340b545afe88b8f100ed08`
+Source SHA256: `9ce2c9c5661a44d1709a1a42d6b1209fb3ad2baf5559bb9d8112484754d905a7`
 
 ---
 
@@ -26,12 +26,13 @@ canonical_text: >-
   identity differs.
 
   Each sentence of the user's words has a number and one account: the requirements it ended in, the term it defines,
-  the later words that replaced it, or why it binds nothing. A program numbers the sentences; a list item or a table row
-  counts as one. This covers everything the user says until Approve And Build, in a request, an answer, a correction or
-  beside an approval. An answer is kept with the question it answers. Words said after the PRD is approved enter the
-  plan as a planning answer or an amendment under PWIZ-005. The program lists each sentence without an account, and such
-  a sentence keeps the plan from Approve And Build. Plan review shows the user the sentences that bind nothing, each
-  with its reason.
+  the later words that replaced it, or why it binds nothing. Only later words of the user replace a sentence of the
+  user. A program numbers the sentences; a list item or a table row counts as one. This covers everything the user says
+  until Approve And Build, in a request, an answer, a correction or beside an approval. An answer is kept with the
+  question it answers. Words said after the PRD is approved enter the plan as a planning answer or an amendment under
+  PWIZ-005. The program lists each sentence without an account, and such a sentence keeps the plan from Approve And
+  Build. Plan review shows the user the sentences that later words replaced, each with those words, and the sentences
+  that bind nothing, each with its reason.
 
   The plan opens with the user's words. Just below them, one or two plain lines state what the PlanningRun takes the
   goal to be and how the user will know it is done. These lines are visible from the plan's first topic onward. They
@@ -69,7 +70,7 @@ depends_on: [DL-2615, PWIZ-001, PWIZ-004, PWIZ-005, PWIZ-006, PWIZ-110, PWIZ-111
 unblocks: [PWIZ-114, PWIZ-117, PWIZ-120, PWIZ-124]
 acceptance_criteria:
   - "Each request message, imported document and handoff seed is stored unchanged with its source identity and SHA-256, and the same text given by chat and by import has equal preserved text and hash, differing only in source identity."
-  - "A wish said in the chat, in an answer or beside an approval has one account: the requirements it ended in, the term it defines, the later words that replaced it, or the reason why it binds nothing, which plan review shows. A program lists a sentence without an account, and the plan does not reach Approve And Build with one."
+  - "A wish said in the chat, in an answer or beside an approval has one account: the requirements it ended in, the term it defines, the later words that replaced it, or the reason why it binds nothing; plan review shows the last two kinds, each with those words or that reason. A program lists a sentence without an account, and the plan does not reach Approve And Build with one."
   - "The user asks for a list the desk can read and later says that nobody reads it there. The first sentence names the later words as what replaced it and ends in no requirement. A later sentence that only adds a column leaves the first one's requirement as it is."
   - "The plan opens with the user's words followed by one or two lines restating the goal and how the user will know it is done; the lines ask nothing, and a user correction to them is recorded as a planning answer."
   - "Every acceptance item in a plan the Planning Wizard writes has an id and its Action, Result and Second look parts; a missing part is a PWIZ-110 finding that the planning agent repairs, reaching the user only when the expected result is a product-policy choice, and a missing Still works line is a non-blocking note."
@@ -85,6 +86,7 @@ source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2 and 'For the planning wizard flow'; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4d rules 1 and 8; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
+  - "Second reading of the plan stack, 2026-12-23, point 4 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-2/RULINGS-programs.md)"
 preserved_exact_tokens:
   - "Action:"
   - "Result:"

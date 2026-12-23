@@ -44,6 +44,7 @@ NO_VALUE = "A tool for which nobody has entered a value has none, which is not t
 QUIET_AT_THE_DESK = "- Quiet member: at the desk, also a member whose number no longer works."
 LATER_WISH = "The page also keeps a number that starts with a plus."
 TWO_WISHES = "1. The page also keeps a number that starts with a plus.\n2. It shows the number with its spaces."
+DEFINITION_CHANGED = "From now on a member whose number no longer works is a quiet member too."
 QUESTION = "Must a member have a phone number to save the page?"
 ANSWER = "No."
 LATER_QUESTION = "Should the page send a text message when the phone changes?"
@@ -58,6 +59,7 @@ SOURCES = {
     "MSG-1": "\n\n".join([FIRST_PARAGRAPH, SECOND_PARAGRAPH, THIRD_PARAGRAPH]),
     "MSG-2": LATER_WISH,
     "MSG-3": TWO_WISHES,
+    "MSG-4": DEFINITION_CHANGED,
     "ASKED-1": QUESTION,
     "ANSWER-1": ANSWER,
     "ASKED-2": LATER_QUESTION,
@@ -1129,6 +1131,66 @@ WISH_REPLACED: list[PlanChange] = [
     (("sentences", 0), {"sentence_id": "S1", "place": EXAMPLE_PACK["sentences"][0]["place"], "taken_back_by": place_of("MSG-2", LATER_WISH)}),
 ]
 
+DEFINITION_AMENDED: list[PlanChange] = [
+    (("amendments", "S3"), [place_of("MSG-4", DEFINITION_CHANGED)]),
+    *listed([sentence("S10", DEFINITION_CHANGED, "MSG-4", requirement_refs=["REQ-2"])]),
+]
+
+
+def new_definition(index: int, position: int, **account: Any) -> Change:
+    said = [{"sentence_id": "S10", **account}]
+    return index, ("passages", position), {"passage_id": "P9", "kind": "amendment", "place": place_of("MSG-4", DEFINITION_CHANGED), "sentences": said}
+
+
+PARAGRAPH_FOR_BOTH: list[PlanChange] = [*WISH_OF_THE_SECOND_DAY, (("sentences", 1, "requirement_refs"), ["REQ-1", "REQ-2"])]
+PARAGRAPH_AT_THE_DESK: Change = (
+    1,
+    ("passages", 2),
+    {
+        "passage_id": "P3",
+        "kind": "user_words",
+        "place": place_of("MSG-1", FIRST_PARAGRAPH),
+        "sentences": [{"sentence_id": "S1", "built_by_request_ids": ["WR-1"]}, {"sentence_id": "S2", "built_here": ["AI-3"]}],
+    },
+)
+CHANGE_AT_THE_DESK: Change = (1, ("passages", 3), {**second_day(built_by_request_ids=["WR-1"])[2], "passage_id": "P4"})
+
+
+def stated_by_the_plan(index: int, position: int, words: str, source_ref: str) -> Change:
+    stated = {"agreement_id": "AG-9", "kind": "name", "value": words, "owner_request_id": f"WR-{index + 1}", "used_by_request_ids": []}
+    return index, ("agreements", position), {**stated, "filled": {"by": "program", "from": source_ref}}
+
+
+def excluded_too(ref: str) -> tuple[list[PlanChange], list[Change]]:
+    plan = [(("exclusions", 1), {"what_ref": ref, "because": SAID_LATER, "names": ["PU-1"]})]
+    return plan, [(0, ("not_built_here", 2), {"what_ref": ref, "built_by_request_id": None, "because": SAID_LATER})]
+
+
+def wish_replaced_by(number: int, later: Record, *more: PlanChange) -> tuple[list[PlanChange], list[Change]]:
+    name = f"S{number}"
+    account = {"sentence_id": name, "taken_back_by": later}
+    plan = [(("sentences", number - 1), {**account, "place": EXAMPLE_PACK["sentences"][number - 1]["place"]}), *more]
+    return plan, [(0, ("passages", 0, "sentences", number - 1), account)]
+
+
+def replaced_by_nobody(number: int) -> dict[str, list[str]]:
+    return {"workgraph": [f"taken_back_by_no_later_words: S{number}"]}
+
+
+DECISION_OF_ITS_OWN: Record = {"decision_ref": "DEC-4", "place": place_of("PLAN-words", SHOWS_THE_VALUE)}
+BY_A_DECISION_ELSEWHERE = wish_replaced_by(1, DECISION_OF_ITS_OWN["place"], (("decisions", 2), {**DECISION_OF_ITS_OWN, "names": ["PU-1"]}))
+
+STORE_IS_THERE: list[PlanChange] = [(("project_files", "src/member-store.ts"), "export function saveMember() {}")]
+PAGE_READS_ITS_STORE: Change = (0, ("read_set",), ["src/session.ts", "src/member-store.ts"])
+
+
+def own_test_in(index: int, path: str, *files: str) -> list[Change]:
+    return [(index, ("own_tests", 0, "path"), path), (index, ("write_set_candidates",), [*files, path])]
+
+
+PAGE_FILES = ("src/member-page.ts", "src/member-store.ts")
+DESK_CHANGES_NO_FILE: list[Change] = [(1, ("write_set_candidates",), []), (1, ("own_tests",), [])]
+
 DRIVER_MADE_BEFORE: Record = {"kind": "prerequisite", "command": "npm run driver", "driver_plan_unit_id": "PU-0"}
 
 CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[str]]]] = [
@@ -1444,6 +1506,93 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         {"workgraph": [f"sentence_not_listed: PU-2: {DESK_ONLY[32:]}"]},
     ),
     ("pack_silent_on_cards_nobody_was_asked", [(("context_records",), None)], [], {"workgraph": ["pack_does_not_say: context_records"]}),
+    (
+        "old_definition_without_its_later_amendment",
+        DEFINITION_AMENDED,
+        [new_definition(1, 2, built_here=["AI-3"])],
+        {"WR-1": ["text_not_carried: amendment of S3"]},
+    ),
+    (
+        "old_definition_with_its_later_amendment",
+        DEFINITION_AMENDED,
+        [new_definition(1, 2, built_here=["AI-3"]), new_definition(0, 5, built_by_request_ids=["WR-2"])],
+        {},
+    ),
+    (
+        "wish_of_another_part_without_its_later_amendment",
+        PARAGRAPH_FOR_BOTH,
+        [second_day(built_here=["AI-1"]), PARAGRAPH_AT_THE_DESK],
+        {"WR-2": ["text_not_carried: amendment of S1"]},
+    ),
+    (
+        "wish_of_another_part_with_its_later_amendment",
+        PARAGRAPH_FOR_BOTH,
+        [second_day(built_here=["AI-1"]), PARAGRAPH_AT_THE_DESK, CHANGE_AT_THE_DESK],
+        {},
+    ),
+    (
+        "name_from_a_card_nobody_was_asked_about",
+        [],
+        [stated_by_the_plan(0, 2, "a second box labelled Other phone", "CARDS")],
+        {"WR-1": ["answer_not_marked: AG-9"]},
+    ),
+    (
+        "name_from_words_that_were_taken_back",
+        REFUSAL_REPLACED,
+        [*refusal_replaced(["PU-2-change.2"], *TAKEN_BACK), stated_by_the_plan(1, 1, "the desk can help", "PLAN-members")],
+        {"WR-2": ["answer_not_marked: AG-9"]},
+    ),
+    (
+        "name_from_the_words_that_replaced_them",
+        REFUSAL_REPLACED,
+        [*refusal_replaced(["PU-2-change.2"], *TAKEN_BACK), stated_by_the_plan(1, 1, "finds no /import at all", "PLAN-refusal")],
+        {},
+    ),
+    ("wish_built_here_that_the_plan_excludes_too", *excluded_too("S2"), {"WR-1": ["wrongly_not_built_here: S2"]}),
+    ("item_held_here_that_the_plan_excludes_too", *excluded_too("AI-2"), {"WR-1": ["wrongly_not_built_here: AI-2"]}),
+    ("wish_taken_back_by_itself", *wish_replaced_by(1, EXAMPLE_PACK["sentences"][0]["place"]), replaced_by_nobody(1)),
+    ("wish_taken_back_by_an_earlier_one", *wish_replaced_by(2, EXAMPLE_PACK["sentences"][0]["place"]), replaced_by_nobody(2)),
+    ("wish_taken_back_by_a_plan_unit", *wish_replaced_by(1, PAGE_SENTENCES[1]["place"]), replaced_by_nobody(1)),
+    ("wish_taken_back_by_the_planners_amendment", *wish_replaced_by(1, CHANGE_SENTENCES[1]["place"]), replaced_by_nobody(1)),
+    ("wish_taken_back_by_the_planners_decision", *wish_replaced_by(1, place_of("PLAN-members", PHONE_DECISION)), replaced_by_nobody(1)),
+    (
+        "wish_taken_back_by_a_decision_in_a_text_of_its_own",
+        BY_A_DECISION_ELSEWHERE[0],
+        [*BY_A_DECISION_ELSEWHERE[1], (0, ("decisions", 2), DECISION_OF_ITS_OWN)],
+        replaced_by_nobody(1),
+    ),
+    ("wish_taken_back_by_the_question", *wish_replaced_by(1, place_of("ASKED-1", QUESTION)), replaced_by_nobody(1)),
+    ("wish_taken_back_by_the_answer", *wish_replaced_by(1, place_of("ANSWER-1", ANSWER)), {}),
+    (
+        "function_made_anew_called_as_if_it_were_there",
+        STORE_IS_THERE,
+        [PAGE_READS_ITS_STORE, (1, ("must_call", 1), {**example_requests()[1]["carried"]["must_call"][1], "made_by_request_id": None})],
+        {"WR-2": ["must_call_not_found: saveMember"]},
+    ),
+    ("function_made_anew_called_from_the_request_that_makes_it", STORE_IS_THERE, [PAGE_READS_ITS_STORE], {}),
+    ("own_test_in_a_file_the_plan_calls", [], own_test_in(1, "src/rows.ts", "src/import-page.ts"), {"WR-2": ["own_test_in_a_product_file: src/rows.ts"]}),
+    (
+        "own_test_in_the_file_of_another_unit",
+        [place_given(1, "src/session.ts")],
+        [place_carried(1, "src/session.ts"), *DESK_CHANGES_NO_FILE, *own_test_in(0, "src/session.ts", *PAGE_FILES)],
+        {"WR-1": ["own_test_in_a_product_file: src/session.ts"]},
+    ),
+    (
+        "own_test_beside_the_code_of_another_unit",
+        IMPORT_FOLDER,
+        [*IMPORT_IN_ITS_FOLDER, new_files(1, "src/import/", "src/import/page.ts"), *own_test_in(0, "src/import/member-page.test.ts", *PAGE_FILES)],
+        {},
+    ),
+    (
+        "own_test_in_a_file_of_a_project_without_tests",
+        [NO_LAYOUT],
+        [
+            *own_test_in(0, "src/session.ts", *PAGE_FILES),
+            (0, ("own_tests", 0, "filled"), CHOSEN_BY_THE_WRITER),
+            (1, ("own_tests", 0, "filled"), CHOSEN_BY_THE_WRITER),
+        ],
+        {"WR-1": ["own_test_in_a_product_file: src/session.ts"]},
+    ),
 ]
 
 BEFORE_THE_CHECKS: list[Change] = [(0, ("agreements", 1), None), (0, ("check_looks_for",), []), (1, ("check_looks_for",), [])]
@@ -1663,6 +1812,62 @@ def split_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]
     ]
 
 
+def one_request_for_both_units() -> Record:
+    whole, desk = example_requests()
+    units, items = ["PU-1", "PU-2"], ["AI-1", "AI-2", "AI-3", "J-1"]
+    files = [*PAGE_FILES, "src/import-page.ts"]
+    whole.update(
+        {
+            "source_plan_unit_ids": units,
+            "source_acceptance_unit_ids": items,
+            "acceptance_criteria": [ITEM_TEXTS[ref] for ref in items],
+            "read_set": ["src/session.ts", "src/rows.ts"],
+            "implementation_surfaces": files,
+            "write_set_candidates": [*files, "tests/member-page.test.ts", "tests/import-page.test.ts"],
+            "feature_folder": place_without_a_layout(*files),
+        }
+    )
+    whole["model_routing"]["source_plan_unit_ids"] = units
+    whole["authority"]["owner_refs"] = units
+    own, other = whole["carried"], desk["carried"]
+    for field in ("input_meanings", "own_tests", "check_looks_for"):
+        own[field] += other[field]
+    own["passages"] += [{**passage, "passage_id": f"P{number}"} for number, passage in enumerate(other["passages"], start=6)]
+    own["must_call"] = [other["must_call"][0], {**other["must_call"][1], "made_by_request_id": "WR-1"}]
+    own["agreements"] = [copy.deepcopy(SAVED_ELEMENT)]
+    own["done_when"] = [copy.deepcopy(REFUSAL_SHOWN), own["done_when"][1]]
+    own["not_built_here"] = other["not_built_here"]
+    return whole
+
+
+def one_request_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
+    made_nowhere: list[Change] = [
+        (0, ("write_set_candidates", 1), None),
+        (0, ("implementation_surfaces",), ["src/member-page.ts", "src/import-page.ts"]),
+    ]
+    names_itself: list[Change] = [
+        (1, ("must_call", 1, "made_by_request_id"), "WR-2"),
+        (1, ("read_set",), ["src/rows.ts"]),
+        (1, ("agreements", 0), None),
+        (0, ("agreements", 0), None),
+        (0, ("done_when", 0), None),
+    ]
+    alone = {"WR-2": ["must_call_not_found: saveMember", "function_to_make_not_named: saveMember in src/member-store.ts for WR-2"]}
+    return [
+        ("two_units_in_one_request_where_one_calls_the_other", EXAMPLE_PACK, [one_request_for_both_units()], {}),
+        (
+            "two_units_in_one_request_without_the_file_it_makes",
+            EXAMPLE_PACK,
+            with_changes([one_request_for_both_units()], made_nowhere),
+            {
+                "WR-1": ["function_to_make_not_named: saveMember in src/member-store.ts for WR-1"],
+                "workgraph": ["planned_file_nobody_makes: src/member-store.ts"],
+            },
+        ),
+        ("calling_unit_alone_names_itself_as_the_maker", EXAMPLE_PACK, with_changes(example_requests(), names_itself), alone),
+    ]
+
+
 def namesake_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
     without_a_test_file, desk = with_changes(
         example_requests(), [(0, ("own_tests",), []), (0, ("write_set_candidates",), ["src/member-page.ts", "src/member-store.ts"])]
@@ -1697,7 +1902,7 @@ def example_failures() -> list[Record]:
         (case_id, changed_plan(plan_changes), with_changes(example_requests(), changes), expected)
         for case_id, plan_changes, changes, expected in CHANGED_PLANS
     ]
-    cases += [*rule_unit_cases(), *split_cases()]
+    cases += [*rule_unit_cases(), *split_cases(), *one_request_cases()]
     cases += namesake_cases()
     for case_id, pack, requests, expected in cases:
         found = request_carry_check(pack, requests)
