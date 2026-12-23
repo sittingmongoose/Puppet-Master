@@ -3568,13 +3568,18 @@ canonical_text: >-
   proceeds on a review whose blocking findings were not repaired and re-reviewed, and never omits a
   remaining finding from the plan.
 
-  A small plan goes this way once. One planning agent writes all its topics in one conversation and
-  converts them itself. The deterministic checks run over the whole plan, one Auditor that wrote none
-  of it reads it, one repair round answers its blocking findings, and one re-review covers the affected
-  rows. That pass is the topic audit of PWIZ-006, the integration of PWIZ-007 and the final audit of
-  PWIZ-011 in one. The user gets the same questions and gives the same approvals. A plan is small while
-  it has at most ten PlanUnits and no contract whose PWIZ-111 referee has to be written as code; a program
-  counts both. A plan that grows past that goes on along the ordinary path with everything written so far.
+  A small plan goes this way once. A plan starts this way when its input lists at most ten requirements: the
+  numbered Functional Requirements of the Approved PRD Pack, FR-001 and so on (Plans/PRD_Builder.md#PRDB-004), or
+  the requirement_refs of a normalized requirements pack. Every other plan starts on the ordinary path and stays
+  there, also one from an Assistant Chat seed, which lists no requirements.
+
+  One planning agent writes all topics of a small plan in one conversation and converts them itself. The
+  deterministic checks run over the whole plan, one Auditor that wrote none of it reads it, one repair round
+  answers its blocking findings, and one re-review covers the affected rows. That pass is the topic audit of
+  PWIZ-006, the integration of PWIZ-007 and the final audit of PWIZ-011 in one. The user gets the same questions and gives the
+  same approvals. A small plan leaves this way at its eleventh PlanUnit or at its first contract whose PWIZ-111
+  referee has to be written as code, and goes on along the ordinary path with everything written so far. A program
+  counts all of this.
 gui_related: false
 gui_classification_reason: Seal acceptance and review bounding are planning governance timing, not visual presentation.
 split_recommended: false
@@ -3587,7 +3592,8 @@ acceptance_criteria:
   - The affected-rows re-review covers the rows the repair changed and the rows it was supposed to change, and raises no new subject.
   - Every finding remaining after the affected-rows re-review appears on the plan as an open question carrying its severity and its citations.
   - A recorded open question does not block acceptance, and a later review may raise it to blocking, which returns the plan to the loop.
-  - A plan with ten PlanUnits and no referee written as code is written by one planning agent, read once by an Auditor that wrote none of it, repaired once and re-reviewed once. The eleventh PlanUnit, or a contract whose referee has to be code, puts it on the ordinary path and keeps what was written.
+  - "An Approved PRD Pack lists ten Functional Requirements: its plan starts the short way. With eleven it takes the ordinary path from its first topic on, also while the plan has no PlanUnit yet. Wrong: one planning agent begins the plan of a large product, because the number of PlanUnits starts at zero."
+  - A plan that started the short way, with ten PlanUnits and no referee written as code, is written by one planning agent, read once by an Auditor that wrote none of it, repaired once and re-reviewed once. The eleventh PlanUnit, or a contract whose referee has to be code, puts it on the ordinary path and keeps what was written.
   - "A small plan asks before the same risky choices as a big one and waits for the same Approve And Build. Wrong: a question is left out because the plan is short."
   - No acceptance waits for a review that returns no findings, and no acceptance proceeds on a review whose blocking findings were not repaired and re-reviewed.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks are created by this PlanUnit.
@@ -3613,6 +3619,7 @@ source_lineage:
   - Plans/Planning_Wizard.md#PWIZ-011
   - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card plan-rules (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--plan-rules.json), rule 3: a small plan takes a short road, written by one planner, checked by one reader and repaired once.'
   - 'Held commit e32cff3df9, which says how a program counts a small plan'
+  - 'Program lead, 2026-12-23, mail 1223234347-1f35: the ten requirements of the card decide at the start, the ten PlanUnits of the held text decide later'
 preserved_exact_tokens:
   - deterministic checks
   - scoped review
@@ -3634,7 +3641,7 @@ owner_hints:
   - Plans/Decision_Log.md
 ```
 
-ContractRef: ContractName:Plans/Planning_Wizard.md, ContractName:Plans/Plan_Document_System.md, ContractName:Plans/Planning_Wizard.md#PWIZ-111
+ContractRef: ContractName:Plans/Planning_Wizard.md, ContractName:Plans/Plan_Document_System.md, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/PRD_Builder.md#PRDB-004
 
 ## Files reached through another Puppet Master addendum - 2026-09-25
 
