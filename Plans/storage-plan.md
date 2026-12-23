@@ -3198,6 +3198,7 @@ depends_on:
 - "PDS-005"
 - "PNC-001"
 - "CV-001"
+- "EP-103"
 unblocks: []
 acceptance_criteria:
 - "SP-007 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
