@@ -11673,7 +11673,7 @@ depends_on: [PS-070, PS-144, SSYS-061]
 unblocks: []
 acceptance_criteria:
   - "New profile from Balanced, saved as it comes: edit is allow, bash and the six web tools are ask, external_publish_side_effect is ask, and three protection rules are in it. Wrong: the profile says Balanced and every tool still asks."
-  - "Never for using the internet and without asking for commands: the six web tools are deny and bash is allow, with git commit and git push as the fourth answer says. Wrong: only websearch is deny, or git push runs without asking."
+  - "Never for using the internet, without asking for commands and ask me first for publishing: the six web tools are deny, bash is allow, and git commit and git push ask. Wrong: only websearch is deny, or git push runs because commands do."
   - "New profile from nothing: four times ask, no rule. Wrong: rules of Careful are in it without a word."
   - "A profile with websearch allow and webcrawl deny is opened and saved with a new name only: the internet shows Mixed and both tools are as before. Wrong: both are ask."
   - "An agent sends a save that sets bash from ask to allow in the profile in use, also in YOLO: permission_required, and bash still asks. The same agent sets bash from ask to deny: it is saved. Wrong: the first goes through, or the second waits for a person."
