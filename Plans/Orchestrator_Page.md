@@ -3633,6 +3633,8 @@ canonical_text: >-
   Beside the summary stands the state of the seam, and of each package when the seam is opened, in the words of
   DP-068. The promotions Lane to Package, Package to Seam and Seam Completion stand apart from it with their own
   state of CV-315, so that nobody takes one for the other.
+  Package to Seam tells three cases apart in words: waiting for the Seam Overseer, refused by the Seam Overseer with the
+  reason, and approved.
   A blocked, revoked or reopened row shows what DP-068 asks for: the reason, who has to act and the recovery context.
   A weak_integration concern that is a minor advisory of DP-067 stands in its group with the label Advisory Concern
   Recorded and changes no state of a package or seam.
@@ -3649,6 +3651,7 @@ acceptance_criteria:
   - "No concern stands on a seam and no seam review of it is on record: not reviewed. After a seam review without a finding it says that there is none. Wrong: a seam nobody looked at reads as free of weak integration."
   - "A slow build step inside one package that touches nobody else is not in the seam's summary. Wrong: every package problem is listed at the seam."
   - "A package shows Locally Complete, and beside it Package to Seam shows that its promotion is paused_hitl. Wrong: one label for both."
+  - "Three packages have passed their gate. For one the Seam Overseer has not answered, one was refused and one was approved: Package to Seam reads differently for each of the three, and the refused one shows the reason. Wrong: refused and not answered both read draft."
   - "A minor advisory does not change the state of the seam. Wrong: the seam reads blocked."
   - "The severity of a heading is a word that a screen reader reads. Wrong: only a colour tells it."
   - "The projection is stale: the row says stale. Wrong: old numbers look current."

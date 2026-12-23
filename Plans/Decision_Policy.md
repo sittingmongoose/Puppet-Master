@@ -3880,11 +3880,15 @@ canonical_text: >-
   The transitions of a promotion are those of CV-315. A challenge to an approved promotion is a high-impact claim,
   so DP-067 comes before the revocation. A worker nominates a concern and changes no promotion (OP-004).
   The Seam Overseer (DL-006) of the seam that receives the package approves package_to_seam_available. Jared decided
-  this on 2026-12-22. The approval is a review record (OP-010) that names this Seam Overseer as its reviewer, and the
-  promotion names that record in its required_evidence_refs. The Seam Overseer gives only this answer, and the Runtime
-  moves the promotion (DL-006). Without it the promotion stays draft: the gate that passed opens nothing by itself. The package's own Package Overseer and the agents that worked on the package cannot
-  give it. When the Seam Overseer refuses, the package reads Promotion Blocked with the reason. A person approves as
-  well only where hitl_required is true.
+  this on 2026-12-22. The answer, yes or no, is a review record (OP-010) that names this Seam Overseer as its reviewer,
+  and the promotion names the newest one in seam_overseer_review_ref (CV-315). The Seam Overseer gives only this answer,
+  and the Runtime moves the promotion (DL-006). Only with a record that approves does the promotion
+  become eligible: the gate that passed opens nothing by itself. The package's own Package Overseer and the agents that
+  worked on the package cannot give it.
+  While nobody has answered, the package reads Locally Complete and its promotion waits for the Seam Overseer. When the
+  Seam Overseer refuses, the promotion stays draft, the package reads Promotion Blocked, and the reason is the one in
+  the review record. A newer review record takes the place of the older one. A person approves as well only where
+  hitl_required is true.
   A blocked state shows the blocked reason, the blocked owner and the recovery context. The blocked owner is one of
   the eight kinds by which OP-008 routes, and the recovery context names the allowed_action_ids and the safe point.
   Blocked, revoked and reopened states are never shown or stored as a plain failure.
@@ -3897,7 +3901,8 @@ acceptance_criteria:
   - "Three packages of a seam have passed their own gate and the seam has not: they are Locally Complete and the seam is not Seam Complete. Wrong: the seam counts as complete because all its packages are."
   - "A package has passed its gate and the Seam Overseer of the receiving seam has not answered: its promotion is draft and it is not Available to Seam. The Seam Overseer approves: approved, with that review record named, and no person was asked. Wrong: the gate alone opens it, or it waits for a person although hitl_required is false."
   - "The package's own Package Overseer approves instead: the promotion stays draft. Wrong: the side that built it opens it."
-  - "The Seam Overseer refuses with a reason: the package reads Promotion Blocked with that reason. Wrong: it reads failed, or nothing says why it is held."
+  - "The gate has passed and the Seam Overseer refuses with a reason: the promotion stays draft and the package reads Promotion Blocked with the reason of that review record. Wrong: the gate approves it all the same, it reads failed, or it reads as if nobody had answered."
+  - "After a refusal the package is repaired and the Seam Overseer approves in a newer review record: the package becomes Available to Seam, and both review records stay. Wrong: the old refusal still holds it, or it is deleted."
   - "A package is Locally Complete and its promotion is paused_hitl: it is not Available to Seam. Wrong: the seam already builds on it."
   - "An applied graph patch opens a node in a finished package: Promotion Revoked, then Reopened by Patch with the patch named. Wrong: failed."
   - "A test result from after the approval contradicts it: Reopened by New Evidence with that evidence named. Wrong: Reopened without a cause although the record names one."
@@ -3945,7 +3950,7 @@ preserved_exact_tokens:
   - "source_refs"
   - "package_to_seam_available"
   - "Seam Overseer"
-  - "required_evidence_refs"
+  - "seam_overseer_review_ref"
   - "hitl_required"
   - "seam_complete"
 negative_constraints:
