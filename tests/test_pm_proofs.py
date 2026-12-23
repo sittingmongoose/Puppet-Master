@@ -133,6 +133,13 @@ class ProofRunnerTests(unittest.TestCase):
     def test_a_proof_that_needs_more_than_the_limit_is_red_and_not_run(self):
         self.assertFalse(self.assert_red(self.proof("large", PASSES, memory_mb=7000), "limit is 6000 MB")["ran"])
 
+    def test_a_proof_waits_while_another_one_uses_the_memory(self):
+        body = "time.sleep(0.5); report(dict(killed=1, total=1))"
+        proofs = [self.proof(name, body, memory_mb=600) for name in ("first", "second")]
+        code, rows, _printed = self.run_all(*(dataclasses.replace(proof, at_least=1) for proof in proofs),
+                                            argv=["--memory-mb", "1000"])
+        self.assertEqual((code, rows["first"]["ran"], rows["second"]["ran"]), (0, True, True), rows)
+
     def test_a_proof_takes_no_more_processes_than_the_limit(self):
         for limit, given in ((1, 1), (2, 2), (4, 2)):
             with self.subTest(limit):

@@ -44,14 +44,15 @@ class Outcome:
 
 class Reservations:
     def __init__(self, memory_mb: int, jobs: int):
+        self._most_memory_mb = memory_mb
         self._memory_mb = memory_mb
         self._most_jobs = jobs
         self._jobs = jobs
         self._changed = threading.Condition()
 
     def refusal(self, proof: Proof) -> str | None:
-        if proof.memory_mb > self._memory_mb:
-            return f"needs {proof.memory_mb} MB, the limit is {self._memory_mb} MB"
+        if proof.memory_mb > self._most_memory_mb:
+            return f"needs {proof.memory_mb} MB, the limit is {self._most_memory_mb} MB"
         if self._most_jobs < 1:
             return f"needs a process, the limit is {self._most_jobs}"
         return None
