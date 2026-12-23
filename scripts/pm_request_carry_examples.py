@@ -544,7 +544,16 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
     (
         "sentence_built_by_an_empty_list",
         [(0, ("passages", 0, "sentences", 0, "built_here"), [])],
-        {"WR-1": ["sentence_without_account: S1"], "workgraph": ["sentence_built_nowhere: S1"]},
+        {"WR-1": ["request_leaves_empty: carried/passages/P1/sentences/S1/built_here", "sentence_without_account: S1"], "workgraph": ["sentence_built_nowhere: S1"]},
+    ),
+    ("field_left_out_of_a_request", [(0, ("test_binding",), None)], {"WR-1": ["request_does_not_say: test_binding"]}),
+    ("carried_part_left_out_of_a_request", [(1, ("carried", "terms"), None)], {"WR-2": ["request_does_not_say: terms of carried"]}),
+    ("request_without_an_id", [(0, ("request_id",), None)], {"a request without an id": ["request_does_not_say: request_id"]}),
+    ("objective_left_empty", [(1, ("objective",), "")], {"WR-2": ["request_leaves_empty: objective"]}),
+    (
+        "remark_in_a_field_nobody_knows",
+        [(0, ("carried", "remark"), "Add a search box too.")],
+        {"WR-1": ["request_differs_from_its_form: carried: Additional properties are not allowed ('remark' was unexpected)"]},
     ),
     ("waits_for_a_request_nobody_wrote", [(1, ("ordering", "depends_on"), ["WR-1", "WR-9"])], {"workgraph": ["waits_for_no_request: WR-9 in WR-2"]}),
     (
@@ -673,7 +682,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         [(1, ("decisions", 0, "place"), place_of("PLAN-members", IMPORT_SECTION))],
         {"WR-2": ["decision_not_carried: DEC-1", "decision_of_another_request: DEC-1"]},
     ),
-    ("empty_search_unstated", [(0, ("input_meanings", 1, "empty"), "")], {"WR-1": ["hole_input_without_meaning: command member find / --phone"]}),
+    ("empty_search_unstated", [(0, ("input_meanings", 1, "empty"), "")], {"WR-1": ["request_leaves_empty: carried/input_meanings/1/empty", "hole_input_without_meaning: command member find / --phone"]}),
     (
         "one_input_with_two_meanings",
         [
@@ -743,7 +752,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         [(0, ("write_set_candidates",), ["src/member-page.ts", "src/member-store.ts"])],
         {"WR-1": ["own_test_outside_files: tests/member-page.test.ts"]},
     ),
-    ("empty_value_unstated", [(1, ("input_meanings", 0, "empty"), "")], {"WR-2": ["hole_input_without_meaning: file on /import / phone column"]}),
+    ("empty_value_unstated", [(1, ("input_meanings", 0, "empty"), "")], {"WR-2": ["request_leaves_empty: carried/input_meanings/0/empty", "hole_input_without_meaning: file on /import / phone column"]}),
     ("empty_value_contradicts_plan", [(1, ("input_meanings", 0, "empty"), "the row is refused")], {"WR-2": ["meaning_differs_from_plan: file on /import / phone column"]}),
     (
         "writer_answers_a_settled_question",
@@ -780,7 +789,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         ],
         {"WR-2": ["answer_without_hole: File"]},
     ),
-    ("called_function_undescribed", [(1, ("must_call", 0, "handles"), "")], {"WR-2": ["hole_must_call_without_handling: readRows"]}),
+    ("called_function_undescribed", [(1, ("must_call", 0, "handles"), "")], {"WR-2": ["request_leaves_empty: carried/must_call/readRows/handles", "hole_must_call_without_handling: readRows"]}),
     ("neighbours_disagree", [(1, ("agreements", 0, "value"), "saveMember(name: string, phone: string): Promise<void>")], {"WR-1": ["agreement_differs: AG-1 with WR-2"], "WR-2": ["agreement_differs: AG-1 with WR-1"]}),
     ("neighbours_silent", [(0, ("agreements", 0), None), (1, ("agreements",), []), (0, ("done_when", 0), None)], {"WR-1": [NOT_TOLD, "hole_sharing_without_agreement: WR-2"], "WR-2": ["hole_sharing_without_agreement: WR-1"]}),
     (
