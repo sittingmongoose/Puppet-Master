@@ -10,7 +10,7 @@ FIELDS names every observation the rows read; the checker passes no other.
 """
 import pm_guard_isolation as g
 
-FIELDS = ('parent_role', 'child_count', 'declared_child_ids', 'child_ids', 'distinct_declared', 'nonbool_success')
+FIELDS = ('parent_role', 'child_count', 'refused_before_processing', 'declared_child_ids', 'child_ids', 'distinct_declared', 'nonbool_success')
 
 
 def BJ01_parent_role(value, context):
@@ -18,7 +18,7 @@ def BJ01_parent_role(value, context):
 
 
 def BJ02_children(value, context):
-    return 'batch_refused' if value['child_count'] == 0 else None
+    return 'batch_refused' if (value['child_count'] == 0) != value['refused_before_processing'] else None
 
 
 def BJ03_child_ids(value, context):
@@ -37,7 +37,7 @@ def case(value):
     context = None
     table = g.GuardTable([
         g.Guard('BJ01_parent_role', g.Invariant('/parent/payload/meta/batch_role', 'is parent'), 'batch_refused', BJ01_parent_role),
-        g.Guard('BJ02_children', g.Invariant('/children', 'is nonempty'), 'batch_refused', BJ02_children),
+        g.Guard('BJ02_children', g.Invariant('/children', 'is empty exactly for a failed invalid-input batch refused before processing'), 'batch_refused', BJ02_children),
         g.Guard('BJ03_child_ids', g.Invariant('/parent/payload/meta/child_tool_use_ids', 'equals the child tool_use_ids in order'), 'batch_refused', BJ03_child_ids),
         g.Guard('BJ04_unique_children', g.Invariant('/parent/payload/meta/child_tool_use_ids', 'names each child once'), 'batch_refused', BJ04_unique_children),
         g.Guard('BJ05_success_types', g.Invariant('/children/payload/success', 'every child success is exactly a bool'), 'batch_refused', BJ05_success_types),

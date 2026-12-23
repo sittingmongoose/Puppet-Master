@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L19591-L19676
+Source lines: L19591-L19678
 
-Source SHA256: `2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917`
+Source SHA256: `2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3`
 
 ---
 
@@ -75,9 +75,11 @@ This family is `canonical_non_rebuildable`, requires mandatory backup, restore f
 
 ### Recovery-unavailable event, receipt, and release
 
-The v2 event reasons are exactly `snapshot_missing | snapshot_corrupt | snapshot_scope_unsupported | snapshot_identity_stale | snapshot_unanchored`. Its allowed actions are exactly the base or conditional isolated-successor arrays issued by FileSafe/Executor. The anchor is established only with event, blocked episode, holds, preserved local work, action list, and establishing receipt as one durability unit.
+The v3 event requires `blocked_sequence` of at least 1. Its reasons are exactly `snapshot_missing | snapshot_corrupt | snapshot_scope_unsupported | snapshot_identity_stale | snapshot_unanchored`. Its allowed actions are exactly the base or conditional isolated-successor arrays issued by FileSafe/Executor. The anchor is established only with event, blocked episode, holds, preserved local work, action list, and establishing receipt as one durability unit.
 
-The sole receipt family is `recovery_unavailable_resolution_receipt`, schema `pm.storage_value.recovery_unavailable_resolution_receipt.v1@1.0.0`, key `recovery_unavailable_resolution_receipt.v1:{project_id}:{anchor_id}:{receipt_id}`, `redb_and_seglog`, `messagepack_canonical`, launch-critical, and present once in both required-family arrays. All 30 fields are required; nullable fields are `attempt_id, reason_code, confirmation_ref, recovery_source_ref, release_reason, verified_manifest_sha256, verification_evidence_ref`. `cleanup_performed=false`.
+The anchor `pm.storage_value.recovery_anchor_record.v2@2.0.0` and its resolution receipt both require `blocked_sequence` of at least 1. Read 1.0.0 values with their original definitions. Preserve existing keys, episode numbers and replay identities.
+
+The sole receipt family is `recovery_unavailable_resolution_receipt`, schema `pm.storage_value.recovery_unavailable_resolution_receipt.v2@2.0.0`, key `recovery_unavailable_resolution_receipt.v1:{project_id}:{anchor_id}:{receipt_id}`, `redb_and_seglog`, `messagepack_canonical`, launch-critical, and present once in both required-family arrays. All 30 fields are required; nullable fields are `attempt_id, reason_code, confirmation_ref, recovery_source_ref, release_reason, verified_manifest_sha256, verification_evidence_ref`. `cleanup_performed=false`.
 
 Receipt command is `cmd.runtime.locate_and_verify_recovery | cmd.runtime.abandon_recovery`; resolution is `owner_verified_recovery | abandoned_by_user`; outcomes are `applied | replayed | refused | failed_recoverable`. Locate success releases `resolved` with verified refs/hash/evidence. Abandon success releases `abandoned_by_user` with confirmation and no cleanup. Every nonsuccess preserves `recovery_unavailable`, null release, and the before snapshot set. Replay returns the original result/receipt and performs no second transition. The authority is indefinite, `canonical_dual_homed`, `restore_backup_then_replay`, mandatory-backup, fail-closed, and never deleted by age, exit, archive, completion, pressure, worktree unbinding, compaction, or cleanup.
 

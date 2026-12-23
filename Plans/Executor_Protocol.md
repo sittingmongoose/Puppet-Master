@@ -7529,7 +7529,7 @@ Dedup identity is `event_name + node_id + attempt_id + event_sequence`. Timestam
 
 Status: `STATICALLY_MATERIALIZED`; dispatch/runtime behavior is `NOT_EXECUTABLE_UNDER_THIS_TRANSACTION`.
 
-Before `run.started`, Executor assembles and persists one complete immutable `pm.requested_effective_runtime@1.0.0` record, resolves its exact key/ref/digest and all six owner refs, copies the minimum v2 joins, and requires envelope/payload/snapshot equality. The sequence is `candidate -> admission_validated -> runtime_identity_resolved -> activated -> start_recorded`; the barrier event is durable before provider/tool execution attributable to the run. Same semantic start replays the original; a different digest is an idempotency conflict. Thin, missing, mutable, stale, secret-bearing, or historically unresolvable snapshots fail closed.
+Before `run.started`, Executor assembles and persists one complete immutable `pm.requested_effective_runtime@1.0.0` record, resolves its exact key/ref/digest and all six owner refs, copies the minimum runtime joins, and requires envelope/payload/snapshot equality. The Project-only `run.started` 3.0.0 payload records `instruction_bundle_ref`, `rules_application_sha256`, `rules_project_sha256`, `dry_method_effective_state` and `dry_method_reason` from the same frozen instruction bundle under ARC-003, CV-299 and PP-057. Both rule fingerprints are required lowercase SHA-256 values. The sequence is `candidate -> admission_validated -> runtime_identity_resolved -> activated -> start_recorded`; the barrier event is durable before provider/tool execution attributable to the run. Same semantic start replays the original; a different digest is an idempotency conflict. Thin, missing, mutable, stale, secret-bearing, or historically unresolvable snapshots fail closed.
 
 For a `recovery_unavailable` episode, Executor revalidates `project_id, run_id, node_id, blocked_sequence, safe_point_id, anchor_ref, snapshot_refs, reason`, current ordered membership, permission/storage access, exclusivity, and pre/post-attempt identity. Pre-attempt event/request/result omits `attempt_id`; its anchor/receipt carries required-present null. Post-attempt surfaces require the exact existing prior attempt ID.
 
@@ -10586,7 +10586,7 @@ command_payload_definitions:
           gap_note: "Canon requires command_kind metadata on recovery commands (UI_Command_Catalog.md:6852) but states no value here; domain_action because the command commits a typed result and receipt and releases the recovery anchor (Plans/Contracts_V0.md:336-338)."
         - key: field:blocked_sequence
           choice: "minimum 1"
-          gap_note: "Canon disagrees on the lower bound: Plans/Contracts_V0.md:600 says blocked_sequence starts at 1 (and OrchestratorNodeApprovalRequestV1 has minimum 1), while Plans/event_payload_safe_point_recovery_unavailable.schema.json, the event this command answers, allows minimum 0. The definition follows Contracts_V0.md:600; not settled here."
+          gap_note: "Resolved by DL-2630. Contracts_V0.md requires blocked_sequence to start at 1. The 3.0.0 recovery event enforces it. Historical readers retain their original bounds."
         - key: field:allowed_action_id
           choice: "required in args; not a field of the closed LocateAndVerifyRecoveryRequest"
           gap_note: "The overlay requires allowed_action_id on every runtime recovery command (UI_Command_Catalog.md:8858), but the closed request's field list (Plans/Commands_System.md:4374) has none; the handler admits the action from it and does not forward it."
@@ -10729,7 +10729,7 @@ command_payload_definitions:
           gap_note: "Canon requires command_kind metadata on recovery commands (UI_Command_Catalog.md:6852) but states no value here; domain_action because the command commits a typed result and receipt and releases the recovery anchor as abandoned_by_user (Plans/Contracts_V0.md:336-338)."
         - key: field:blocked_sequence
           choice: "minimum 1"
-          gap_note: "Canon disagrees on the lower bound: Plans/Contracts_V0.md:600 says blocked_sequence starts at 1, while Plans/event_payload_safe_point_recovery_unavailable.schema.json, the event this command answers, allows minimum 0. The definition follows Contracts_V0.md:600; not settled here."
+          gap_note: "Resolved by DL-2630. Contracts_V0.md requires blocked_sequence to start at 1. The 3.0.0 recovery event enforces it. Historical readers retain their original bounds."
         - key: field:allowed_action_id
           choice: "required in args; not a field of the closed AbandonRecoveryRequest"
           gap_note: "The overlay requires allowed_action_id on every runtime recovery command (UI_Command_Catalog.md:8858), but the closed request's field list (Plans/Commands_System.md:4376) has none; the handler admits the action from it and does not forward it."

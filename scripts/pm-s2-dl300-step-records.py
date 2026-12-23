@@ -19,10 +19,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pm_ea_admission_mode as admission
+
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR = ROOT / 'Plans/.audits/event-authority-2026-08-12/independent-validator/pm_event_authority_independent_validator.py'
-STEP_COMMIT = '102a7e99e80aa159f98e685a6730b2245056a49b'
-STEP = ['approval.chat_tool_requested', 'approval.chat_tool_resolved', 'settings.layer.changed']
+STEP_COMMIT = admission.DL300_COMMIT
+STEP = list(admission.DL300_STEP)
 DEPTH = 'reports/event-authority-20261114/s2-depth-dl300.json'
 RECORDED_BY = 'claude-opus-5.5:ea-pnc-s2-20261114'
 
@@ -70,6 +72,12 @@ NOTES = [
 ]
 
 
+def historic_row_sha256(v, event):
+    registry = json.loads(subprocess.check_output(['git', '-C', str(ROOT), 'show', STEP_COMMIT + ':Plans/event_family_registry.json']))
+    row, = [r for r in registry['families'] if r['event_type'] == event]
+    return v.canonical_json_sha256(row)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -89,10 +97,20 @@ def main():
         else:
             record = json.loads(path.read_text())
             if args.check:
+                if 'edition_manifest' in record:
+                    status = admission.verdict(et)
+                    if status['mode'] != 'admitted':
+                        bad.append((et, status['code']))
+                        continue
+                    registry = admission.load_registry()
+                    row, = [r for r in registry['families'] if r['event_type'] == et]
+                    record = admission.edition_predecessor(ROOT, registry, record, row)
+                    want['registry_row_sha256'] = historic_row_sha256(v, et)
                 bad += [(et, k) for k, val in want.items() if record.get(k) != val]
                 continue
             record['implementation_receipt_sha256'] = want['implementation_receipt_sha256']
-            record['depth_assessment'] = want['depth_assessment']
+            if 'edition_manifest' not in record:
+                record['depth_assessment'] = want['depth_assessment']
         path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + '\n')
         print(path.relative_to(ROOT), record['implementation_receipt_sha256'][:12], record['depth_assessment']['sha256'][:12])
     if args.check:

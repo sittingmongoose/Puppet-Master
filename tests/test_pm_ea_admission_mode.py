@@ -844,6 +844,60 @@ def run_predecessor_scenarios(module, repo: Path = REPO) -> list[dict]:
     return results
 
 
+class EditionHistory(unittest.TestCase):
+    def test_dl300_checks_the_whole_historical_scope_transition(self):
+        from pm_ea_postfix_corrections import git_output
+
+        commit = admission_mode.DL300_COMMIT
+        record = _read(REPO, RECORDS + "/settings.layer.changed.json")
+        before, after = [git_output(["-C", REPO, "show", rev + ":" + REGISTRY]) for rev in (commit + "^", commit)]
+        self.assertTrue(admission_mode.dl300_scope_step(record, REPO, before, after))
+        edited = json.loads(after)
+        edited["families"][0]["family_revision"] = "99.0.0"
+        self.assertFalse(admission_mode.dl300_scope_step(record, REPO, before, admission_mode.rendered(edited)))
+        self.assertFalse(admission_mode.dl300_scope_step(dict(record, decision_ref="Plans/Decision_Log.md#DL-412"),
+                                                       REPO, before, after))
+
+    def test_edition_admission_needs_the_exact_revision_manifest(self):
+        family = "goal.continuation_evaluated"
+        path = REPO / RECORDS / (family + ".json")
+        record = json.loads(path.read_text())
+        self.assertEqual(admission_mode.verdict(family)["mode"], "admitted")
+        record["edition_manifest"]["sha256"] = "0" * 64
+        read_text = Path.read_text
+
+        def changed(candidate, *args, **kwargs):
+            if candidate == path:
+                return json.dumps(record)
+            return read_text(candidate, *args, **kwargs)
+
+        with mock.patch.object(Path, "read_text", changed):
+            result = admission_mode.verdict(family)
+        self.assertEqual(result["code"], "admission_record_incomplete")
+        self.assertEqual(result["detail"], "edition pins differ from admission")
+
+    def test_revision_reveals_only_the_exact_preceding_correction(self):
+        from pm_ea_postfix_corrections import DIRECTORY, pin
+
+        def registry(revision):
+            return dict(registry_revision=str(revision), families=[
+                dict(event_type="one", family_revision=str(revision)), dict(event_type="two")])
+
+        with tempfile.TemporaryDirectory(prefix="pm-ea-history-") as scratch:
+            root = Path(scratch)
+            for step, directory in enumerate((DIRECTORY, REVISION_DIR), 1):
+                before, after = registry(step), registry(step + 1)
+                record = dict(event_type="one", registry_row=after["families"][0], before_row=before["families"][0],
+                              registry_before=pin(admission_mode.rendered(before)),
+                              registry_after=pin(admission_mode.rendered(after)))
+                (root / directory).mkdir(parents=True)
+                (root / directory / "one.json").write_text(json.dumps(record))
+            self.assertEqual(admission_mode.revision_states(registry(3), root), [registry(2), registry(1)])
+            changed = registry(3)
+            changed["families"][1]["event_type"] = "other"
+            self.assertEqual(admission_mode.revision_states(changed, root), [])
+
+
 class AdmissionModeStandingNegatives(unittest.TestCase):
     def test_every_scenario_has_its_expected_verdict(self):
         results = run_scenarios(admission_mode)

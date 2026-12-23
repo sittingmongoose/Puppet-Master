@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L25052-L25196
+Source lines: L25054-L25200
 
-Source SHA256: `2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917`
+Source SHA256: `2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3`
 
 ---
 
@@ -80,6 +80,8 @@ Withdrawal order is: if the event writer is withdrawn, stop new writes at the ex
 ContractRef: ContractName:Plans/Decision_Log.md#DL-045, ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Executor_Protocol.md, ContractName:Plans/Run_Graph_View.md, ContractName:Plans/Orchestrator_Page.md, ContractName:Plans/usage-feature.md, SchemaID:pm.storage_value.event_record_index.v2, SchemaID:pm.storage_value.run_started_index_checkpoint.v1
 
 ### SP-265 - Run-start filtered index checkpoint and four-reader boundary
+
+**Run-start payload edition.** The existing index binding reads `Plans/event_payload_run_started.v3.schema.json` for 3.0.0 and retains the exact 2.0.0 and 1.0.0 readers for their own versions. Preserve the five CV-299 instruction provenance fields through replay. Never reconstruct them from current rules.
 
 **Versioned successor qualification.** The surrounding predecessor v1 binding, four v1 reader IDs and v1 stored digest meanings are preserved compatibility-only. Current v2 use requires the explicit SP-265/SP-281 successor contract, `pm.storage_value.run_started_index_checkpoint.v2@2.0.0`, `storage.run_started_index.v2@2.0.0` and the four named .v2 reader successors at2.0.0, with verified full rebuild, existing withdrawal/history and exact SP-278 frontier selection. Original v1 values never self-upgrade. See `Plans/event_index_consumer_adoption.schema.json#/$defs/run_started_checkpoint_v2`.
 

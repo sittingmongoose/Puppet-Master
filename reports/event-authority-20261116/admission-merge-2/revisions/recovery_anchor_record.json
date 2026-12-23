@@ -1,0 +1,198 @@
+{
+ "schema_id": "pm.assurance.event_authority.storage_revision_depth.v1",
+ "assessment_kind": "storage_value_twelve_criteria",
+ "native_execution": "NOT_RUN",
+ "decision_ref": "Plans/Decision_Log.md#DL-2625",
+ "registry_before": {
+  "path": "Plans/storage_value_registry.json",
+  "sha256": "9b70cf928a7bcdd8db8658ab1edf1e6585f7b72da89e9246766639a2ab2b0d57"
+ },
+ "registry_after": {
+  "path": "Plans/storage_value_registry.json",
+  "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49"
+ },
+ "rows": [
+  {
+   "family_id": "recovery_anchor_record",
+   "schema_version": "2.0.0",
+   "cells": {
+    "membership_version": {
+     "status": "PASS",
+     "finding": "Existing storage family at #/families/50 with unchanged key recovery_anchor_record.v1:{project_id}:{anchor_id}",
+     "evidence": [
+      {
+       "path": "Plans/storage_value_registry.json",
+       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "json_pointer": "#/families/50",
+       "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
+      }
+     ]
+    },
+    "owner_doc": {
+     "status": "PASS",
+     "finding": "Plans/storage-plan.md#case-l-3-retention-holds-compaction-deletion-and-quarantine",
+     "evidence": [
+      {
+       "path": "Plans/storage_value_registry.json",
+       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "json_pointer": "#/families/50",
+       "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
+      }
+     ]
+    },
+    "producer": {
+     "status": "PASS",
+     "finding": "FileSafe blocked-episode durability unit",
+     "evidence": [
+      {
+       "path": "Plans/storage_value_registry.json",
+       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "json_pointer": "#/families/50",
+       "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
+      }
+     ]
+    },
+    "closed_payload_schema": {
+     "status": "PASS",
+     "finding": "Closed 2.0.0 value with integer blocked_sequence >= 1 and original required members.",
+     "evidence": [
+      {
+       "path": "Plans/storage_value_registry.json",
+       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "json_pointer": "#/families/50",
+       "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "sha256": "59b0749734b9be52a32313052e555fc26cf5abe79860ca382a1f40f03f7e459c",
+       "line_start": 600,
+       "line_end": 600,
+       "quote": "`blocked_sequence` is monotonic per",
+       "quote_check": "exact"
+      }
+     ]
+    },
+    "scope_identity": {
+     "status": "PASS",
+     "finding": "recovery_anchor_record.v1:{project_id}:{anchor_id}",
+     "evidence": [
+      {
+       "path": "Plans/storage_value_registry.json",
+       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "json_pointer": "#/families/50",
+       "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "sha256": "59b0749734b9be52a32313052e555fc26cf5abe79860ca382a1f40f03f7e459c",
+       "line_start": 600,
+       "line_end": 600,
+       "quote": "`blocked_sequence` is monotonic per",
+       "quote_check": "exact"
+      }
+     ]
+    },
+    "replay_idempotency": {
+     "status": "PASS",
+     "finding": "Blocked episode, safe point, snapshot refs, and anchor publish as one durability unit; only the three closed release reasons may release it.",
+     "evidence": [
+      {
+       "path": "Plans/storage_value_registry.json",
+       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "json_pointer": "#/families/50",
+       "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
+      }
+     ]
+    },
+    "retention": {
+     "status": "PASS",
+     "finding": "Open and recovery_unavailable anchors retain dependencies indefinitely; terminal authority remains queryable after release.",
+     "evidence": [
+      {
+       "path": "Plans/storage_value_registry.json",
+       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "json_pointer": "#/families/50",
+       "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
+      }
+     ]
+    },
+    "redaction_custody": {
+     "status": "PASS",
+     "finding": "Semantic execution and snapshot refs only.",
+     "evidence": [
+      {
+       "path": "Plans/storage_value_registry.json",
+       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "json_pointer": "#/families/50",
+       "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
+      }
+     ]
+    },
+    "transitions": {
+     "status": "PASS",
+     "finding": "The FileSafe episode and receipt keep the same release and failure transitions.",
+     "evidence": [
+      {
+       "path": "Plans/storage_value_registry.json",
+       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "json_pointer": "#/families/50",
+       "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "sha256": "6d1fce1cc5abf935119dea45dabf08ecf15797d2ae2cfddcd2ec4c1dbb07a9bc",
+       "line_start": 19664,
+       "line_end": 19664,
+       "quote": "Every nonsuccess preserves `recovery_unavailable`",
+       "quote_check": "exact"
+      }
+     ]
+    },
+    "consumers_checkpoints": {
+     "status": "PASS",
+     "finding": "janitor, Executor retry admission, recovery GUI",
+     "evidence": [
+      {
+       "path": "Plans/storage_value_registry.json",
+       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "json_pointer": "#/families/50",
+       "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
+      }
+     ]
+    },
+    "compatibility_withdrawal": {
+     "status": "PASS",
+     "finding": "First distinct recovery-anchor family; absence never implies release. Write 2.0.0 at the same key. Select the retained 1.0.0 reader by exact schema identity and version. Never renumber a stored episode.",
+     "evidence": [
+      {
+       "path": "Plans/storage_value_registry.json",
+       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "json_pointer": "#/families/50",
+       "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
+      }
+     ]
+    },
+    "positive_negative_oracles": {
+     "status": "PASS",
+     "finding": "Paired first episode and zero, later episode and version refusal in the edition fixtures.",
+     "evidence": [
+      {
+       "path": "Plans/storage_value_registry.json",
+       "sha256": "696422d02f02168c74bb980be5ba4f0b921423d2e4f2524f0f8c31f122120a49",
+       "json_pointer": "#/families/50",
+       "family_sha256": "eb647a82079a2effff5f0cb8a7d052fb5e521b2d37aceddf2d20bfed9f522127"
+      },
+      {
+       "path": "Plans/ea_payload_edition_fixtures.json",
+       "sha256": "5fb38a5235cb7e07edeec1c1ba957d4205215873e4e4e46e5450a65440896427",
+       "line_start": 297,
+       "line_end": 297,
+       "quote": "E21-7-recovery_anchor_record",
+       "quote_check": "exact"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

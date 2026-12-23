@@ -19655,9 +19655,11 @@ This family is `canonical_non_rebuildable`, requires mandatory backup, restore f
 
 ### Recovery-unavailable event, receipt, and release
 
-The v2 event reasons are exactly `snapshot_missing | snapshot_corrupt | snapshot_scope_unsupported | snapshot_identity_stale | snapshot_unanchored`. Its allowed actions are exactly the base or conditional isolated-successor arrays issued by FileSafe/Executor. The anchor is established only with event, blocked episode, holds, preserved local work, action list, and establishing receipt as one durability unit.
+The v3 event requires `blocked_sequence` of at least 1. Its reasons are exactly `snapshot_missing | snapshot_corrupt | snapshot_scope_unsupported | snapshot_identity_stale | snapshot_unanchored`. Its allowed actions are exactly the base or conditional isolated-successor arrays issued by FileSafe/Executor. The anchor is established only with event, blocked episode, holds, preserved local work, action list, and establishing receipt as one durability unit.
 
-The sole receipt family is `recovery_unavailable_resolution_receipt`, schema `pm.storage_value.recovery_unavailable_resolution_receipt.v1@1.0.0`, key `recovery_unavailable_resolution_receipt.v1:{project_id}:{anchor_id}:{receipt_id}`, `redb_and_seglog`, `messagepack_canonical`, launch-critical, and present once in both required-family arrays. All 30 fields are required; nullable fields are `attempt_id, reason_code, confirmation_ref, recovery_source_ref, release_reason, verified_manifest_sha256, verification_evidence_ref`. `cleanup_performed=false`.
+The anchor `pm.storage_value.recovery_anchor_record.v2@2.0.0` and its resolution receipt both require `blocked_sequence` of at least 1. Read 1.0.0 values with their original definitions. Preserve existing keys, episode numbers and replay identities.
+
+The sole receipt family is `recovery_unavailable_resolution_receipt`, schema `pm.storage_value.recovery_unavailable_resolution_receipt.v2@2.0.0`, key `recovery_unavailable_resolution_receipt.v1:{project_id}:{anchor_id}:{receipt_id}`, `redb_and_seglog`, `messagepack_canonical`, launch-critical, and present once in both required-family arrays. All 30 fields are required; nullable fields are `attempt_id, reason_code, confirmation_ref, recovery_source_ref, release_reason, verified_manifest_sha256, verification_evidence_ref`. `cleanup_performed=false`.
 
 Receipt command is `cmd.runtime.locate_and_verify_recovery | cmd.runtime.abandon_recovery`; resolution is `owner_verified_recovery | abandoned_by_user`; outcomes are `applied | replayed | refused | failed_recoverable`. Locate success releases `resolved` with verified refs/hash/evidence. Abandon success releases `abandoned_by_user` with confirmation and no cleanup. Every nonsuccess preserves `recovery_unavailable`, null release, and the before snapshot set. Replay returns the original result/receipt and performs no second transition. The authority is indefinite, `canonical_dual_homed`, `restore_backup_then_replay`, mandatory-backup, fail-closed, and never deleted by age, exit, archive, completion, pressure, worktree unbinding, compaction, or cleanup.
 
@@ -25122,6 +25124,8 @@ ContractRef: ContractName:Plans/Decision_Log.md#DL-045, ContractName:Plans/Contr
 
 ### SP-265 - Run-start filtered index checkpoint and four-reader boundary
 
+**Run-start payload edition.** The existing index binding reads `Plans/event_payload_run_started.v3.schema.json` for 3.0.0 and retains the exact 2.0.0 and 1.0.0 readers for their own versions. Preserve the five CV-299 instruction provenance fields through replay. Never reconstruct them from current rules.
+
 **Versioned successor qualification.** The surrounding predecessor v1 binding, four v1 reader IDs and v1 stored digest meanings are preserved compatibility-only. Current v2 use requires the explicit SP-265/SP-281 successor contract, `pm.storage_value.run_started_index_checkpoint.v2@2.0.0`, `storage.run_started_index.v2@2.0.0` and the four named .v2 reader successors at2.0.0, with verified full rebuild, existing withdrawal/history and exact SP-278 frontier selection. Original v1 values never self-upgrade. See `Plans/event_index_consumer_adoption.schema.json#/$defs/run_started_checkpoint_v2`.
 
 ```yaml
@@ -28660,7 +28664,7 @@ owner_hints:
 
 **Consumer and checkpoint.** The recovery UI, Run Graph actions, the Runtime Artifacts projection and Executor retry admission read canonical anchor state (`recovery_anchor_record`, the resolution receipts) and the current ordered `allowed_action_ids`, not an event checkpoint; none keeps an event cursor. The only event consumer is `reader.storage.recovery_unavailable_history@1.0.0`, a passive on-demand history view that adopts SP-278 by name, reads through `reader.storage.event_record_index@1.0.0` over the generic checkpoint `event_record_index_checkpoint.v1:{storage_instance_id}`, adopts DL-076's nine-field durable token, stores no checkpoint of its own and returns unavailable rather than an empty history when coverage does not verify.
 
-**Compatibility and withdrawal.** The v2 writer, the v1 reader and `MIG-SAFE-POINT-RECOVERY-UNAVAILABLE-PAYLOAD-001@1.0.0` stay as written. Withdrawal of v2 sets a writer cutoff on the durability-unit writer, drains or fences pending obligations through SP-286, keeps every anchor, hold and receipt (withdrawal never releases an anchor), and fences `reader.storage.recovery_unavailable_history@1.0.0` and its tokens.
+**Compatibility and withdrawal.** The 3.0.0 writer requires `blocked_sequence` to start at 1 under Contracts_V0. The 2.0.0 and 1.0.0 readers and `MIG-SAFE-POINT-RECOVERY-UNAVAILABLE-PAYLOAD-001@1.0.0` retain their historical semantics. Never renumber an existing episode. Withdrawal of v3 sets a writer cutoff on the durability-unit writer, drains or fences pending obligations through SP-286, keeps every anchor, hold and receipt (withdrawal never releases an anchor), and fences `reader.storage.recovery_unavailable_history@1.0.0` and its tokens.
 
 Oracle plans: ATS-2202, ATS-2203 and ATS-2204.
 
@@ -28669,7 +28673,7 @@ plan_unit_id: SP-2204
 unit_type: storage_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: safe_point.recovery_unavailable@2.0.0 has an exact emitter (filesafe.recovery_unavailable.durability_unit.v1),
+canonical_text: safe_point.recovery_unavailable@3.0.0 has an exact emitter (filesafe.recovery_unavailable.durability_unit.v1),
   a commit-then-append order under SP-286 in which the event's own first AppendReceipt is the establishing receipt,
   the per-anchor sru_ identity, read-time disclosure checks, canonical-state consumers with SP-278 history and a
   writer-cutoff withdrawal protocol.
@@ -76677,7 +76681,7 @@ plan_unit_id: SP-1558
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Exactly goal.continuation_evaluated@1.0.0 adopts SP-286/CV-339 full-value first-receipt custody,
+canonical_text: Exactly goal.continuation_evaluated@2.0.0 adopts SP-286/CV-339 full-value first-receipt custody,
   SP-278 complete generic-index reads and the adjacent per-family publication journal. Canonical state remains with
   GRS-1558; the journal cannot reconstruct it. Retention is RP-GOAL-THREAD-LIFETIME@1.0.0 under Card 1 G29; no registry
   admission or family checkpoint is granted.
@@ -76691,7 +76695,7 @@ depends_on:
 - CV-1558
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-619 and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-619 with the DL-2631 edition and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76724,7 +76728,7 @@ owner_hints:
 
 | Stored value for `goal.continuation_evaluated` | Key | Schema | Producer | Consumers | Retention |
 |---|---|---|---|---|---|
-| `ea_w3h_goal_continuation_evaluated_publication` | `ea_w3h_goal_continuation_evaluated.v1:{hex(storage_instance_id)}:{hex(scope_partition)}:{hex(owner_operation_id)}` | `Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json#/$defs/publication` | `storage.w3h.goal_continuation_evaluated.append.v1@1.0.0` via original `GoalHost::evaluate_continuation` transaction | `storage.w3h.goal_continuation_evaluated.recovery_read.v1@1.0.0` and original Storage backup/restore owner | `RP-GOAL-THREAD-LIFETIME@1.0.0`, canonical original custody with the same event lifetime and pending/result/backup/hold protections |
+| `ea_w3h_goal_continuation_evaluated_publication` | `ea_w3h_goal_continuation_evaluated.v1:{hex(storage_instance_id)}:{hex(scope_partition)}:{hex(owner_operation_id)}` | `Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json#/$defs/publication` (2.0.0). Read 1.0.0 only with `Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json#/$defs/publication` | `storage.w3h.goal_continuation_evaluated.append.v1@1.0.0` via original `GoalHost::evaluate_continuation` transaction | `storage.w3h.goal_continuation_evaluated.recovery_read.v1@1.0.0` and original Storage backup/restore owner | `RP-GOAL-THREAD-LIFETIME@1.0.0`, canonical original custody with the same event lifetime and pending/result/backup/hold protections |
 
 This is a new canonical non-rebuildable publication journal, not another domain record or event registry row. The body transaction’s sole adapter prepares its complete original semantic event with source custody once; the owner source effect plus journal commit atomically or neither does. Admission/current writer/source/permission/Stop and expected-domain-currentness precede effects. The prepared entry has null receipt/commitment. SP-286’s actual durable append returns the exact first receipt and v2 original-value commitment; the journal CAS advances prepared→appended→settled without changing the prepared event. `appended` means original append is resolved, `settled` means the already accepted domain result plus event receipt are ready for its original acknowledgement. A lost response, stale journal CAS or restart only resolves the same complete original, never repeats its source effect. Dedupe absence, contradictory receipt/value, missing pack bytes or unresolved restore fences instead of accepting a new event. Only the actual original native owner may issue or enroll this journal; reference strings and fixture copies are insufficient. No existing owner effect is replayed from it.
 

@@ -254,6 +254,39 @@ def appended_rows(record: dict, root: Path) -> int | None:
     return len(step)
 
 
+DL300_COMMIT = "102a7e99e80aa159f98e685a6730b2245056a49b"
+DL300_STEP = ("approval.chat_tool_requested", "approval.chat_tool_resolved", "settings.layer.changed")
+
+
+def dl300_scope_step(record, root, before, after):
+    from pm_ea_postfix_corrections import GitUnavailable, git_context, git_output
+
+    landing = record.get("admission_landing")
+    if (record.get(STEP_FIELD) != list(DL300_STEP) or record.get("decision_ref") != "Plans/Decision_Log.md#DL-300"
+            or not isinstance(landing, dict) or landing.get("commit") != DL300_COMMIT):
+        return False
+    try:
+        directory = git_context(root)
+        for revision, raw in ((DL300_COMMIT + "^", before), (DL300_COMMIT, after)):
+            if git_output(["-C", directory, "show", revision + ":" + REGISTRY]) != raw:
+                return False
+    except (GitUnavailable, ValueError):
+        return False
+    original, selected = json.loads(before)["families"], json.loads(after)["families"]
+    if sorted(row["event_type"] for row in selected[len(original):]) != list(DL300_STEP):
+        return False
+    changed = [(a, b) for a, b in zip(original, selected) if a != b]
+    allowed = {"scope_policy", "payload_versions", "payload_selection_policy"}
+    return len(changed) == 11 and all(
+        a["event_type"].startswith(("goal.", "goal_run."))
+        and {k for k in a.keys() | b.keys() if a.get(k) != b.get(k)} == allowed
+        and b["scope_policy"] == "application_or_project"
+        and b["payload_selection_policy"] == "exact_scope_and_schema_id_no_fallback"
+        and {v["scope_kind"]: v["producer_admission"] for v in b["payload_versions"]} == {
+            "application": "requires_owner_adoption", "project": "existing_project_policy"}
+        for a, b in changed)
+
+
 def registry_history_problem(record: dict, registry: dict, index: int, root: Path) -> tuple[str, dict] | None:
     before, after = record["registry_before"], record["registry_after"]
     appended = appended_rows(record, root)
@@ -338,13 +371,44 @@ def registry_history_problem(record: dict, registry: dict, index: int, root: Pat
     detail = {"route": "git_history", "registry_blobs": len(history), "appended": appended}
     if not _pins_match(before, before_doc):
         return "registry_before_mismatch", dict(detail, pinned=before, blob_found=before_doc is not None)
-    tail = after_doc["families"][-appended:] if after_doc["families"] else []
-    if not (_pins_match(after, after_doc) and tail and all(isinstance(row, dict) for row in tail)
+    tail = after_doc["families"][-appended:] if _pins_match(after, after_doc) else []
+    if not (tail and all(isinstance(row, dict) for row in tail)
             and any(canonical_sha256(row) == historical_row_sha for row in tail)):
         return "registry_after_mismatch", dict(detail, pinned=after, blob_found=after_doc is not None)
-    if canonical_sha256(before_doc["families"]) != canonical_sha256(after_doc["families"][:-appended]):
+    if (canonical_sha256(before_doc["families"]) != canonical_sha256(after_doc["families"][:-appended])
+            and not dl300_scope_step(record, root, found_before, found_after)):
         return "registry_before_mismatch", dict(detail, pinned=before, before_is_after_less_its_last_row=False)
     return None
+
+
+def edition_predecessor(root, registry, record, row):
+    event = row["event_type"]
+    depth = record["depth_assessment"]
+    paths = revision_records(event, root)
+    if paths != [depth["path"]]:
+        raise ValueError("missing or ambiguous edition assessment")
+    revision = json.loads((root / paths[0]).read_text(encoding="utf-8"))
+    manifest = revision["manifest"]
+    result = revision_verdict(event, root=root, registry=registry, successor_row=row,
+                              predecessor=revision["before_row"])
+    if result["mode"] != "revised":
+        raise ValueError(result.get("code", "unproved revision"))
+    if (manifest != record["edition_manifest"] or result["decision_ref"] != record["decision_ref"]
+            or result["record_sha256"] != depth["sha256"]):
+        raise ValueError("edition pins differ from admission")
+    entries = json.loads((root / manifest["path"]).read_text(encoding="utf-8"))["revisions"]
+    item = next(entry for entry in entries if entry["event_type"] == event)
+    original = item["predecessor_admission"]
+    if canonical_sha256(original) != item["predecessor_admission_canonical_sha256"]:
+        raise ValueError("predecessor admission digest differs")
+    expected = dict(original, **{k: record[k] for k in ("decision_ref", "decision_section_sha256",
+                    "registry_row_sha256", "depth_assessment", "edition_manifest")})
+    if record != expected or original["event_type"] != event:
+        raise ValueError("edition changed original admission fields")
+    problems = frozen_module(root).admission_record_problems(original, result["before_row"])
+    if problems:
+        raise ValueError("incomplete predecessor admission: " + str(problems))
+    return original
 
 
 def verdict(event_type: str, *, root: Path = ROOT, registry: dict | None = None, prepared_row: dict | None = None) -> dict:
@@ -402,9 +466,17 @@ def verdict(event_type: str, *, root: Path = ROOT, registry: dict | None = None,
     if prepared_row is not None and canonical_sha256(prepared_row) != row_sha:
         return _refused(event_type, "registry_row_differs_from_prepared_row",
                         {"prepared": canonical_sha256(prepared_row), "pinned": row_sha})
-    if record.get("postfix_correction"):
+    original = record
+    depth = record.get("depth_assessment")
+    path = depth.get("path") if isinstance(depth, dict) else None
+    if "edition_manifest" in record or (isinstance(path, str) and Path(path).match(REVISION_DIR_GLOB + "/*.json")):
+        try:
+            original = edition_predecessor(root, registry, record, row)
+        except (OSError, KeyError, AttributeError, TypeError, ValueError, StopIteration) as exc:
+            return _refused(event_type, "admission_record_incomplete", str(exc))
+    if original.get("postfix_correction"):
         from pm_ea_postfix_corrections import problem as correction_problem
-        correction_failure = correction_problem(record, root)
+        correction_failure = correction_problem(original, root)
         if correction_failure:
             return _refused(event_type, *correction_failure)
     # 6. Complete under the frozen seal check's own record predicate.
@@ -416,7 +488,7 @@ def verdict(event_type: str, *, root: Path = ROOT, registry: dict | None = None,
     if problems:
         return _refused(event_type, "admission_record_incomplete", problems)
     # 7 and 8. Both registry pins are this registry's own history.
-    problem = registry_history_problem(record, registry, index, root)
+    problem = registry_history_problem(original, registry, index, root)
     if problem is not None:
         return _refused(event_type, *problem)
     # 9. The decision entry pins this admission.
@@ -431,8 +503,14 @@ def verdict(event_type: str, *, root: Path = ROOT, registry: dict | None = None,
     landing = record.get("admission_landing")
     landing_rel = landing.get("record") if isinstance(landing, dict) else None
     landing_path = root / landing_rel if isinstance(landing_rel, str) and ".." not in Path(landing_rel).parts else None
-    if (landing_path is None or not landing_path.is_file()
-            or event_type.encode("utf-8") not in landing_path.read_bytes()):
+    if landing_rel == original.get("decision_ref"):
+        landing_number = original["decision_ref"].split("#")[1]
+        landing_bytes = frozen.decision_section_bytes(root / DECISION_LOG, landing_number)
+        if hashlib.sha256(landing_bytes).hexdigest() != original.get("decision_section_sha256"):
+            return _refused(event_type, "admission_landing_record_missing", landing_rel)
+    else:
+        landing_bytes = landing_path.read_bytes() if landing_path and landing_path.is_file() else b""
+    if event_type.encode("utf-8") not in landing_bytes:
         return _refused(event_type, "admission_landing_record_missing", landing_rel)
     return {"event_type": event_type, "mode": "admitted", "family_id": row["family_id"],
             "family_revision": row.get("family_revision"), "row_index": index, "row_sha256": row_sha,
@@ -528,6 +606,13 @@ def inputs(event_types, root: Path = ROOT) -> list[str]:
             continue
         if isinstance(manifest, dict) and isinstance(manifest.get("path"), str):
             paths.add(manifest["path"])
+            try:
+                items = json.loads((root / manifest["path"]).read_text(encoding="utf-8"))["revisions"]
+                for item in items:
+                    if "predecessor_admission" in item:
+                        paths.add(item["predecessor_admission"]["depth_assessment"]["path"])
+            except (OSError, ValueError, TypeError, KeyError):
+                continue
     for et in event_types:
         path = root / RECORD_DIR / (et + ".json")
         if not path.is_file():
@@ -651,6 +736,29 @@ def _replaced(doc: dict, event_type: str, row: dict, revision: str) -> bytes | N
     return rendered(rebuilt)
 
 
+def _rewind_revisions(current, pending, states):
+    while pending:
+        for rec in pending:
+            after, before = rec["registry_after"], rec["registry_before"]
+            if before["family_count"] != after["family_count"] or len(current["families"]) < after["family_count"]:
+                continue
+            if hashlib.sha256(_prefix(current, after["revision"], after["family_count"])).hexdigest() != after["sha256"]:
+                continue
+            prefix = dict(current, families=current["families"][:after["family_count"]])
+            if [r for r in prefix["families"] if r.get("event_type") == rec["registry_row"].get("event_type")] != [rec["registry_row"]]:
+                continue
+            earlier = _replaced(prefix, rec["registry_row"].get("event_type"), rec["before_row"], before["revision"])
+            if earlier is None or hashlib.sha256(earlier).hexdigest() != before["sha256"]:
+                continue
+            current = json.loads(earlier.decode("utf-8"))
+            states.append(current)
+            pending.remove(rec)
+            break
+        else:
+            break
+    return current
+
+
 def revision_states(doc: dict, root: Path = ROOT) -> list[dict]:
     """Registry states before each in-place row revision, newest first, rebuilt from ``doc`` without git.
 
@@ -679,7 +787,9 @@ def revision_states(doc: dict, root: Path = ROOT) -> list[dict]:
                             for s in ("registry_before", "registry_after"))):
                 pending.append(rec)
     from pm_ea_postfix_corrections import prior_states
-    states = prior_states(doc, root)
+    states = []
+    current = _rewind_revisions(doc, pending, states)
+    states.extend(prior_states(current, root))
     current = states[-1] if states else doc
     # The four FIX1 owner-role corrections follow S5b. Reconstruct that exact
     # prior registry first so earlier append proofs still work without Git.
@@ -706,23 +816,7 @@ def revision_states(doc: dict, root: Path = ROOT) -> list[dict]:
             current = earlier
     except (OSError, ValueError, KeyError, TypeError):
         pass  # No witness from this path; all callers still require exact pins.
-    while pending:
-        for rec in pending:
-            after, before = rec["registry_after"], rec["registry_before"]
-            if before["family_count"] != after["family_count"] or len(current["families"]) < after["family_count"]:
-                continue
-            if hashlib.sha256(_prefix(current, after["revision"], after["family_count"])).hexdigest() != after["sha256"]:
-                continue
-            prefix = dict(current, families=current["families"][:after["family_count"]])
-            earlier = _replaced(prefix, rec["registry_row"].get("event_type"), rec["before_row"], before["revision"])
-            if earlier is None or hashlib.sha256(earlier).hexdigest() != before["sha256"]:
-                continue
-            current = json.loads(earlier.decode("utf-8"))
-            states.append(current)
-            pending.remove(rec)
-            break
-        else:
-            break
+    _rewind_revisions(current, pending, states)
     _STATES[key] = states
     return states
 

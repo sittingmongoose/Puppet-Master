@@ -1,0 +1,587 @@
+{
+ "schema_id": "pm.assurance.event_authority.registered_revision_depth.v1",
+ "assessment_kind": "registered_family_twelve_criteria",
+ "native_execution": "NOT_RUN",
+ "registry_before": {
+  "revision": "2026-12-19.1",
+  "family_count": 518,
+  "sha256": "f1393611d799ee0b64334fe8433fae2a0d9416b86499a5413584af047a3413b5"
+ },
+ "registry_after": {
+  "revision": "2026-12-19.2",
+  "family_count": 518,
+  "sha256": "3cb315d3b88a58b23c37565cf512c0ade7b3e78c54b7c20a413f0d64e0a3f73e"
+ },
+ "decision_ref": "Plans/Decision_Log.md#DL-2631",
+ "before_row": {
+  "family_id": "event-family-goal-continuation-evaluated",
+  "family_revision": "1.0.0",
+  "event_type": "goal.continuation_evaluated",
+  "scope_policy": "application_or_project",
+  "semantic_owner_doc": "Plans/Goal_Runtime_System.md#GRS-1558",
+  "payload_owner_doc": "Plans/Contracts_V0.md#CV-1558",
+  "payload_schema_id": "pm.event_payload.goal_continuation_evaluated.v1",
+  "payload_schema_ref": {
+   "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json",
+   "json_pointer": "#/$defs/payload",
+   "schema_id": "pm.event_payload.goal_continuation_evaluated.v1"
+  },
+  "legacy": {
+   "aliases": [],
+   "admitted_extensions": [],
+   "identity_json_pointers": {
+    "project_id": [
+     "/payload/project_id"
+    ],
+    "thread_id": [
+     "/payload/thread_id"
+    ]
+   },
+   "referenced_event_id_pointer": null,
+   "redaction": {
+    "mode": "reject_unhandled_secrets",
+    "transform_id": null,
+    "transform_version": null
+   }
+  },
+  "source_refs": [
+   "Plans/Goal_Runtime_System.md#GRS-1558",
+   "Plans/Contracts_V0.md#CV-1558",
+   "Plans/storage-plan.md#SP-1558",
+   "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json#/$defs/payload",
+   "reports/event-authority-20261105/W3H-self-grade.json"
+  ],
+  "retention_policy_ref": {
+   "registry_schema_id": "pm.storage_value_registry.v2",
+   "policy_id": "RP-GOAL-THREAD-LIFETIME",
+   "policy_version": "1.0.0"
+  },
+  "payload_versions": [
+   {
+    "scope_kind": "application",
+    "payload_schema_id": "pm.event_payload.goal_continuation_evaluated.application.v1",
+    "payload_schema_ref": {
+     "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json",
+     "json_pointer": "#/$defs/payload",
+     "schema_id": "pm.event_payload.goal_continuation_evaluated.application.v1"
+    },
+    "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+    "producer_admission": "requires_owner_adoption",
+    "append_owner_ref": "Plans/Goal_Runtime_System.md#GRS-1558",
+    "read_owner_ref": "Plans/Goal_Runtime_System.md#GRS-1558",
+    "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-GOAL-THREAD-LIFETIME",
+     "policy_version": "1.0.0"
+    }
+   },
+   {
+    "scope_kind": "project",
+    "payload_schema_id": "pm.event_payload.goal_continuation_evaluated.v1",
+    "payload_schema_ref": {
+     "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json",
+     "json_pointer": "#/$defs/payload",
+     "schema_id": "pm.event_payload.goal_continuation_evaluated.v1"
+    },
+    "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+    "producer_admission": "requires_owner_adoption",
+    "append_owner_ref": "Plans/Goal_Runtime_System.md#GRS-1558",
+    "read_owner_ref": "Plans/Goal_Runtime_System.md#GRS-1558",
+    "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-GOAL-THREAD-LIFETIME",
+     "policy_version": "1.0.0"
+    }
+   }
+  ],
+  "payload_selection_policy": "exact_scope_and_schema_id_no_fallback"
+ },
+ "registry_row": {
+  "family_id": "event-family-goal-continuation-evaluated",
+  "family_revision": "2.0.0",
+  "event_type": "goal.continuation_evaluated",
+  "scope_policy": "application_or_project",
+  "semantic_owner_doc": "Plans/Goal_Runtime_System.md#GRS-1558",
+  "payload_owner_doc": "Plans/Contracts_V0.md#CV-1558",
+  "payload_schema_id": "pm.event_payload.goal_continuation_evaluated.v2",
+  "payload_schema_ref": {
+   "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
+   "json_pointer": "#/$defs/payload",
+   "schema_id": "pm.event_payload.goal_continuation_evaluated.v2"
+  },
+  "legacy": {
+   "aliases": [],
+   "admitted_extensions": [],
+   "identity_json_pointers": {
+    "project_id": [
+     "/payload/project_id"
+    ],
+    "thread_id": [
+     "/payload/thread_id"
+    ]
+   },
+   "referenced_event_id_pointer": null,
+   "redaction": {
+    "mode": "reject_unhandled_secrets",
+    "transform_id": null,
+    "transform_version": null
+   }
+  },
+  "source_refs": [
+   "Plans/Goal_Runtime_System.md#GRS-1558",
+   "Plans/Contracts_V0.md#CV-1558",
+   "Plans/storage-plan.md#SP-1558",
+   "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json#/$defs/payload",
+   "reports/event-authority-20261105/W3H-self-grade.json",
+   "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json#/$defs/payload"
+  ],
+  "retention_policy_ref": {
+   "registry_schema_id": "pm.storage_value_registry.v2",
+   "policy_id": "RP-GOAL-THREAD-LIFETIME",
+   "policy_version": "1.0.0"
+  },
+  "payload_versions": [
+   {
+    "scope_kind": "application",
+    "payload_schema_id": "pm.event_payload.goal_continuation_evaluated.application.v2",
+    "payload_schema_ref": {
+     "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
+     "json_pointer": "#/$defs/payload",
+     "schema_id": "pm.event_payload.goal_continuation_evaluated.application.v2"
+    },
+    "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+    "producer_admission": "requires_owner_adoption",
+    "append_owner_ref": "Plans/Goal_Runtime_System.md#GRS-1558",
+    "read_owner_ref": "Plans/Goal_Runtime_System.md#GRS-1558",
+    "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-GOAL-THREAD-LIFETIME",
+     "policy_version": "1.0.0"
+    }
+   },
+   {
+    "scope_kind": "project",
+    "payload_schema_id": "pm.event_payload.goal_continuation_evaluated.v2",
+    "payload_schema_ref": {
+     "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
+     "json_pointer": "#/$defs/payload",
+     "schema_id": "pm.event_payload.goal_continuation_evaluated.v2"
+    },
+    "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+    "producer_admission": "requires_owner_adoption",
+    "append_owner_ref": "Plans/Goal_Runtime_System.md#GRS-1558",
+    "read_owner_ref": "Plans/Goal_Runtime_System.md#GRS-1558",
+    "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-GOAL-THREAD-LIFETIME",
+     "policy_version": "1.0.0"
+    }
+   }
+  ],
+  "payload_selection_policy": "exact_scope_and_schema_id_no_fallback"
+ },
+ "rows": [
+  {
+   "event_type": "goal.continuation_evaluated",
+   "family_id": "event-family-goal-continuation-evaluated",
+   "family_revision": "2.0.0",
+   "cells": {
+    "membership_version": {
+     "status": "PASS",
+     "representation": "exact_registry_membership",
+     "finding": "Revision 2026-12-19.2 replaces #/families/145 with goal.continuation_evaluated@2.0.0 (f364216198fc2f19fdec0bc6b7853ba19b9255117ec5bd8719954171ac8e1d86).",
+     "evidence": [
+      {
+       "path": "Plans/event_family_registry.json",
+       "json_pointer": "#/families/145",
+       "line_start": 10417,
+       "line_end": 10502,
+       "quote": "\"event_type\": \"goal.continuation_evaluated\"",
+       "quote_line": 10420,
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51",
+       "quote_check": "exact"
+      }
+     ]
+    },
+    "owner_doc": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Exact GRS-1558 clause 2 supplies this normative binding; native execution NOT_RUN.",
+     "evidence": [
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-1558",
+       "line_start": 10296,
+       "line_end": 10296,
+       "quote": "2. **Owner.** This unit owns the semantic fact: One host evaluation at a continuation boundary records continue/complete/pause/blocked/cancelled, the exact Goal revision, owning run, next at",
+       "quote_check": "exact",
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
+      "sha256": "f94dc94597f93547f02ba95aea05d7dec082926836758bf0b2f489ded575ed45",
+      "field": "owner_doc",
+      "status": "PASS"
+     }
+    },
+    "producer": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Phase-1 normative contract and static inline/external journal materialization are consistent after B1. Authenticate physical SP-337 pack/descriptor then validate unchanged logical EventRecord and full-value original custody. Native execution and phase-2 oracle proof remain NOT_RUN.",
+     "evidence": [
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-1558",
+       "line_start": 10297,
+       "line_end": 10297,
+       "quote": "3. **Producer.** Sole producer `GoalHost::evaluate_continuation` calls `storage.w3h.goal_continuation_evaluated.append.v1@1.0.0`. Source is GoalContinuationRecord pm.goal.continuation.v2, ca",
+       "quote_check": "exact",
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-1558",
+       "line_start": 56200,
+       "line_end": 56200,
+       "quote": "`goal.continuation_evaluated` has closed required fields",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-1558, Plans/Contracts_V0.md:55403-55462",
+       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-1558",
+       "line_start": 56200,
+       "line_end": 56200,
+       "quote": "`goal.continuation_evaluated` has closed required fields",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-1558, Plans/Contracts_V0.md:55403-55462",
+       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
+      "sha256": "f94dc94597f93547f02ba95aea05d7dec082926836758bf0b2f489ded575ed45",
+      "field": "producer",
+      "status": "PASS"
+     }
+    },
+    "closed_payload_schema": {
+     "status": "PASS",
+     "representation": "closed_successor",
+     "finding": "GRS-1558 requires server_id in both scopes. Only application permits null thread_id. Both exact selectors retain requires_owner_adoption.",
+     "evidence": [
+      {
+       "path": "Plans/Contracts_V0.md",
+       "sha256": "59b0749734b9be52a32313052e555fc26cf5abe79860ca382a1f40f03f7e459c",
+       "line_start": 56099,
+       "line_end": 56099,
+       "quote": "Only an application source without a chat may supply",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
+       "sha256": "1dfb26b550d793ce9f065c59077d82a5e10088dbc1f70637ebc8a5700cb50040",
+       "line_start": 33,
+       "line_end": 33,
+       "quote": "pm.event_payload.goal_continuation_evaluated.v2",
+       "quote_check": "exact"
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
+      "sha256": "f94dc94597f93547f02ba95aea05d7dec082926836758bf0b2f489ded575ed45",
+      "field": "closed_payload_schema",
+      "status": "PASS"
+     }
+    },
+    "scope_identity": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Exact GRS-1558 clause 5 supplies this normative binding; native execution NOT_RUN.",
+     "evidence": [
+      {
+       "path": "Plans/Contracts_V0.md",
+       "sha256": "59b0749734b9be52a32313052e555fc26cf5abe79860ca382a1f40f03f7e459c",
+       "line_start": 56099,
+       "line_end": 56099,
+       "quote": "Only an application source without a chat may supply",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-1558",
+       "line_start": 10299,
+       "line_end": 10299,
+       "quote": "5. **Scope/identity.** Scope is `application_or_project`. `project_id`, actual Server and thread match the original source and EventRecord; absent Project means explicit application only whe",
+       "quote_check": "exact",
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
+      "sha256": "f94dc94597f93547f02ba95aea05d7dec082926836758bf0b2f489ded575ed45",
+      "field": "scope_identity",
+      "status": "PASS"
+     }
+    },
+    "replay_idempotency": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Exact GRS-1558 clause 6 supplies this normative binding; native execution NOT_RUN.",
+     "evidence": [
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-1558",
+       "line_start": 10300,
+       "line_end": 10300,
+       "quote": "6. **Replay/idempotency.** Freeze `replay_policy=dedupe_by_idempotency_key` and Contracts’ exact producer-semantic digest over only its named caller fields. Current write/retry refuses `proj",
+       "quote_check": "exact",
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
+      "sha256": "f94dc94597f93547f02ba95aea05d7dec082926836758bf0b2f489ded575ed45",
+      "field": "replay_idempotency",
+      "status": "PASS"
+     }
+    },
+    "retention": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "B2: canonical non-rebuildable publication binds RP-GOAL-THREAD-LIFETIME@1.0.0 under approved Card 1 G29, with original pending/result/receipt/recovery/live-reference/hold/backup cleanup fences; no disposable-index rebuild or independent clock. Existing canonical policy object is present; phase-1 normative PASS only.",
+     "evidence": [
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-1558",
+       "line_start": 10301,
+       "line_end": 10301,
+       "quote": "7. **Retention.** Bind this exact event to `RP-GOAL-THREAD-LIFETIME@1.0.0`, approved deck-1 Card 1 `G29` (DL-401). Reuse Storage’s existing Goal-thread policy without a count cap. Actual own",
+       "quote_check": "exact",
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-1558",
+       "line_start": 76733,
+       "line_end": 76733,
+       "quote": "Bind this exact event to `RP-GOAL-THREAD-LIFETIME@1.0.0`, approved deck-1 Card 1 `G29` (DL-401).",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-1558",
+       "line_start": 76731,
+       "line_end": 76731,
+       "quote": "| `ea_w3h_goal_continuation_evaluated_publication` |",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
+       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-1558",
+       "line_start": 76733,
+       "line_end": 76733,
+       "quote": "Bind this exact event to `RP-GOAL-THREAD-LIFETIME@1.0.0`, approved deck-1 Card 1 `G29` (DL-401).",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-1558",
+       "line_start": 76731,
+       "line_end": 76731,
+       "quote": "| `ea_w3h_goal_continuation_evaluated_publication` |",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-1558, Plans/storage-plan.md:76431-76502",
+       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
+      "sha256": "f94dc94597f93547f02ba95aea05d7dec082926836758bf0b2f489ded575ed45",
+      "field": "retention",
+      "status": "PASS"
+     }
+    },
+    "redaction_custody": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Exact GRS-1558 clause 8 supplies this normative binding; native execution NOT_RUN.",
+     "evidence": [
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-1558",
+       "line_start": 10302,
+       "line_end": 10302,
+       "quote": "8. **Redaction/custody.** Use `secret_refs_only` for current events; verify all refs with the original owner’s access and no-secret rules. The sole native adapter must prove actual original ",
+       "quote_check": "exact",
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
+      "sha256": "f94dc94597f93547f02ba95aea05d7dec082926836758bf0b2f489ded575ed45",
+      "field": "redaction_custody",
+      "status": "PASS"
+     }
+    },
+    "transitions": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Exact GRS-1558 clause 9 supplies this normative binding; native execution NOT_RUN.",
+     "evidence": [
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-1558",
+       "line_start": 10303,
+       "line_end": 10303,
+       "quote": "9. **Transitions.** One host evaluation at a continuation boundary records continue/complete/pause/blocked/cancelled, the exact Goal revision, owning run, next attempt and observed user_stop",
+       "quote_check": "exact",
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
+      "sha256": "f94dc94597f93547f02ba95aea05d7dec082926836758bf0b2f489ded575ed45",
+      "field": "transitions",
+      "status": "PASS"
+     }
+    },
+    "consumers_checkpoints": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Exact GRS-1558 clause 10 supplies this normative binding; native execution NOT_RUN.",
+     "evidence": [
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-1558",
+       "line_start": 10304,
+       "line_end": 10304,
+       "quote": "10. **Consumers/checkpoints.** The exact read-only operating consumer is `storage.w3h.goal_continuation_evaluated.recovery_read.v1@1.0.0`, called by `GoalHost` for existing original-result/r",
+       "quote_check": "exact",
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
+      "sha256": "f94dc94597f93547f02ba95aea05d7dec082926836758bf0b2f489ded575ed45",
+      "field": "consumers_checkpoints",
+      "status": "PASS"
+     }
+    },
+    "compatibility_withdrawal": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Retain 1.0.0 and its earlier readers at the pinned predecessor path. Apply the original withdrawal protocol to the new writer. Exact GRS-1558 clause 11 supplies this normative binding; native execution NOT_RUN.",
+     "evidence": [
+      {
+       "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json",
+       "sha256": "e4e131fb973a6cdff93018ea7cb523c2aec03e30d8195a3e83ecc2410c4f1af7",
+       "line_start": 33,
+       "line_end": 33,
+       "quote": "pm.event_payload.goal_continuation_evaluated.v1",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/Goal_Runtime_System.md",
+       "unit": "GRS-1558",
+       "line_start": 10305,
+       "line_end": 10305,
+       "quote": "11. **Compatibility/withdrawal.** No alias, automatic legacy converter or historical emission is asserted for this newly prepared family. Preserve actual old admitted shapes and original rec",
+       "quote_check": "exact",
+       "quote_scope": "unit GRS-1558, Plans/Goal_Runtime_System.md:10238-10309",
+       "file_sha256": "901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126"
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
+      "sha256": "f94dc94597f93547f02ba95aea05d7dec082926836758bf0b2f489ded575ed45",
+      "field": "compatibility_withdrawal",
+      "status": "PASS"
+     }
+    },
+    "positive_negative_oracles": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Wave 3 phase 2: executable static oracle (pm_w3h_events.py) refuses only through generated Method B tables; every reachable row has a single-defect witness for this family where the row applies, the complete checker passes (pm-w3h-event-contracts.py exit 0), the shared number corpus passes at every integer slot, and the gated tool (004bdedd63) credits the rows listed in W3H.md \"Wave 3 phase 2\". SJ01/SJ16 are entailed with written proofs. Native execution NOT_RUN; schema rows are whole-definition verdicts with field witnesses, not per-keyword cuts. The edition fixtures exercise the new boundary and unchanged neighbors.",
+     "evidence": [
+      {
+       "path": "Plans/ea_payload_edition_fixtures.json",
+       "sha256": "a708a8b31888bb8c2a8ea3f892ca8e07358fb004224cdadedc0c052f8a7e6984",
+       "line_start": 48,
+       "line_end": 48,
+       "quote": "\"event_type\": \"goal.continuation_evaluated\"",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-1270",
+       "line_start": 15143,
+       "line_end": 15143,
+       "quote": "Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (pub",
+       "quote_check": "exact",
+       "quote_scope": "unit ATS-1270, Plans/Automated_Testing_System.md:14998-15118",
+       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1"
+      },
+      {
+       "path": "scripts/pm_w3h_events.py",
+       "line_start": 1240,
+       "line_end": 1240,
+       "quote": "def verify_publication(w, mode='current'):",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "b5bdc2d8d107df163eedd6ae2c70fb02f6417503cf3e3be40ca23454f4b32d76"
+      },
+      {
+       "path": "scripts/pm_w3h_events.py",
+       "line_start": 1485,
+       "line_end": 1485,
+       "quote": "def retained_read(w, read):",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "b5bdc2d8d107df163eedd6ae2c70fb02f6417503cf3e3be40ca23454f4b32d76"
+      },
+      {
+       "path": "scripts/pm_w3h_events.py",
+       "line_start": 1214,
+       "line_end": 1214,
+       "quote": "ENTAILED = {",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "b5bdc2d8d107df163eedd6ae2c70fb02f6417503cf3e3be40ca23454f4b32d76"
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
+      "sha256": "f94dc94597f93547f02ba95aea05d7dec082926836758bf0b2f489ded575ed45",
+      "field": "positive_negative_oracles",
+      "status": "PASS"
+     }
+    }
+   }
+  }
+ ],
+ "manifest": {
+  "path": "reports/event-authority-20261116/admission-merge-2/DL-2631-revision-input.json",
+  "sha256": "53a2ffb2544b603e41ee022898726d02b0b55d4cf4d74e2a99d0124c1999b7ed"
+ }
+}

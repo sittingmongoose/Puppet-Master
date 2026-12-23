@@ -1,0 +1,776 @@
+{
+ "schema_id": "pm.assurance.event_authority.registered_revision_depth.v1",
+ "assessment_kind": "registered_family_twelve_criteria",
+ "native_execution": "NOT_RUN",
+ "registry_before": {
+  "revision": "2026-12-19.6",
+  "family_count": 518,
+  "sha256": "8802f33560cfa924fac600bbc1ee27ad88df441a64a4883ce0d7b1e86db2c67d"
+ },
+ "registry_after": {
+  "revision": "2026-12-19.7",
+  "family_count": 518,
+  "sha256": "848f7db9b350fbff78c4efe5df39bc1df9631260a90b4f07350dca6631d598ae"
+ },
+ "decision_ref": "Plans/Decision_Log.md#DL-2627",
+ "before_row": {
+  "family_id": "event-family-approval-chat-tool-requested",
+  "family_revision": "1.0.0",
+  "event_type": "approval.chat_tool_requested",
+  "scope_policy": "application_or_project",
+  "semantic_owner_doc": "Plans/Permissions_System.md#PS-145",
+  "payload_owner_doc": "Plans/Permissions_System.md#PS-145",
+  "payload_schema_id": "pm.chat_tool_approval_request.v1",
+  "payload_schema_ref": {
+   "path": "Plans/automation_authority_contracts.schema.json",
+   "json_pointer": "#/$defs/ChatToolApprovalRequest",
+   "schema_id": "pm.chat_tool_approval_request.v1"
+  },
+  "legacy": {
+   "aliases": [],
+   "admitted_extensions": [],
+   "identity_json_pointers": {
+    "project_id": [
+     "/payload/scope/project_id"
+    ],
+    "thread_id": []
+   },
+   "referenced_event_id_pointer": null,
+   "redaction": {
+    "mode": "reject_unhandled_secrets",
+    "transform_id": null,
+    "transform_version": null
+   }
+  },
+  "source_refs": [
+   "Plans/Permissions_System.md#PS-145",
+   "Plans/Contracts_V0.md#CV-366"
+  ],
+  "retention_policy_ref": {
+   "registry_schema_id": "pm.storage_value_registry.v2",
+   "policy_id": "RP-AUTHORITY-INDEFINITE",
+   "policy_version": "1.0.0"
+  },
+  "payload_versions": [
+   {
+    "scope_kind": "application",
+    "payload_schema_id": "pm.chat_tool_approval_request.v1",
+    "payload_schema_ref": {
+     "path": "Plans/automation_authority_contracts.schema.json",
+     "json_pointer": "#/$defs/ChatToolApprovalRequest",
+     "schema_id": "pm.chat_tool_approval_request.v1"
+    },
+    "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+    "producer_admission": "requires_owner_adoption",
+    "append_owner_ref": "Plans/Permissions_System.md#PS-145",
+    "read_owner_ref": "Plans/Permissions_System.md#PS-145",
+    "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-AUTHORITY-INDEFINITE",
+     "policy_version": "1.0.0"
+    }
+   },
+   {
+    "scope_kind": "project",
+    "payload_schema_id": "pm.chat_tool_approval_request.v1",
+    "payload_schema_ref": {
+     "path": "Plans/automation_authority_contracts.schema.json",
+     "json_pointer": "#/$defs/ChatToolApprovalRequest",
+     "schema_id": "pm.chat_tool_approval_request.v1"
+    },
+    "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+    "producer_admission": "requires_owner_adoption",
+    "append_owner_ref": "Plans/Permissions_System.md#PS-145",
+    "read_owner_ref": "Plans/Permissions_System.md#PS-145",
+    "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-AUTHORITY-INDEFINITE",
+     "policy_version": "1.0.0"
+    }
+   }
+  ],
+  "payload_selection_policy": "exact_scope_and_schema_id_no_fallback"
+ },
+ "registry_row": {
+  "family_id": "event-family-approval-chat-tool-requested",
+  "family_revision": "2.0.0",
+  "event_type": "approval.chat_tool_requested",
+  "scope_policy": "application_or_project",
+  "semantic_owner_doc": "Plans/Permissions_System.md#PS-145",
+  "payload_owner_doc": "Plans/Permissions_System.md#PS-145",
+  "payload_schema_id": "pm.chat_tool_approval_request.v2",
+  "payload_schema_ref": {
+   "path": "Plans/chat_permission_audit_payloads.schema.json",
+   "json_pointer": "#/$defs/ChatToolApprovalRequest",
+   "schema_id": "pm.chat_tool_approval_request.v2"
+  },
+  "legacy": {
+   "aliases": [],
+   "admitted_extensions": [],
+   "identity_json_pointers": {
+    "project_id": [
+     "/payload/scope/project_id"
+    ],
+    "thread_id": []
+   },
+   "referenced_event_id_pointer": null,
+   "redaction": {
+    "mode": "reject_unhandled_secrets",
+    "transform_id": null,
+    "transform_version": null
+   }
+  },
+  "source_refs": [
+   "Plans/Permissions_System.md#PS-145",
+   "Plans/Contracts_V0.md#CV-366",
+   "Plans/chat_permission_audit_payloads.schema.json#/$defs/ChatToolApprovalRequest"
+  ],
+  "retention_policy_ref": {
+   "registry_schema_id": "pm.storage_value_registry.v2",
+   "policy_id": "RP-AUTHORITY-INDEFINITE",
+   "policy_version": "1.0.0"
+  },
+  "payload_versions": [
+   {
+    "scope_kind": "application",
+    "payload_schema_id": "pm.chat_tool_approval_request.v2",
+    "payload_schema_ref": {
+     "path": "Plans/chat_permission_audit_payloads.schema.json",
+     "json_pointer": "#/$defs/ChatToolApprovalRequest",
+     "schema_id": "pm.chat_tool_approval_request.v2"
+    },
+    "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+    "producer_admission": "requires_owner_adoption",
+    "append_owner_ref": "Plans/Permissions_System.md#PS-145",
+    "read_owner_ref": "Plans/Permissions_System.md#PS-145",
+    "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-AUTHORITY-INDEFINITE",
+     "policy_version": "1.0.0"
+    }
+   },
+   {
+    "scope_kind": "project",
+    "payload_schema_id": "pm.chat_tool_approval_request.v2",
+    "payload_schema_ref": {
+     "path": "Plans/chat_permission_audit_payloads.schema.json",
+     "json_pointer": "#/$defs/ChatToolApprovalRequest",
+     "schema_id": "pm.chat_tool_approval_request.v2"
+    },
+    "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+    "producer_admission": "requires_owner_adoption",
+    "append_owner_ref": "Plans/Permissions_System.md#PS-145",
+    "read_owner_ref": "Plans/Permissions_System.md#PS-145",
+    "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-AUTHORITY-INDEFINITE",
+     "policy_version": "1.0.0"
+    }
+   }
+  ],
+  "payload_selection_policy": "exact_scope_and_schema_id_no_fallback"
+ },
+ "rows": [
+  {
+   "event_type": "approval.chat_tool_requested",
+   "family_id": "event-family-approval-chat-tool-requested",
+   "family_revision": "2.0.0",
+   "cells": {
+    "membership_version": {
+     "status": "PASS",
+     "representation": "exact_registry_membership",
+     "finding": "Revision 2026-12-19.7 replaces #/families/44 with approval.chat_tool_requested@2.0.0 (bb1d775d1ac804ebedf75013e1e3eecb2bdeee92db92a7e771b08f66e47fad64).",
+     "evidence": [
+      {
+       "path": "Plans/event_family_registry.json",
+       "json_pointer": "#/families/44",
+       "line_start": 3195,
+       "line_end": 3275,
+       "quote": "\"event_type\": \"approval.chat_tool_requested\"",
+       "quote_line": 3198,
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51",
+       "quote_check": "exact"
+      }
+     ]
+    },
+    "owner_doc": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "The semantic and payload anchors resolve to the governing owner unit, which now names its DL-411 technical parts (CV-2301, SP-2301).",
+     "evidence": [
+      {
+       "path": "Plans/event_family_registry.json",
+       "unit": "#/families/44",
+       "line_start": 3200,
+       "line_end": 3200,
+       "quote": "\"semantic_owner_doc\": ",
+       "excerpt_sha256": "4db70bf779cdeb0152d2f281c43ef9614e526a94409b0eb33cf12b3ddbc756e3",
+       "quote_check": "exact",
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
+      },
+      {
+       "path": "Plans/Permissions_System.md",
+       "unit": "PS-145",
+       "line_start": 10825,
+       "line_end": 10825,
+       "quote": "their DL-411 technical parts are CV-2301, CV-2302 and SP-2301 to SP-2303",
+       "excerpt_sha256": "ef7164de00645397dc1aa043369ebb9e5242b9a1cd7f4e38414daa87f548fa4c",
+       "quote_check": "exact",
+       "file_sha256": "610d424f16babccbf79338e30dc41e12f14895c134b7390cbe367960aa950605"
+      },
+      {
+       "path": "Plans/human-in-the-loop.md",
+       "unit": "HITL-038",
+       "line_start": 2865,
+       "line_end": 2865,
+       "quote": "The host producers, request pairing and storage custody of approval.chat_tool_requested",
+       "excerpt_sha256": "cefaeefd01c2d80b9d3d865f1c4d3b61a166b3a6673ad67e88574395015b913d",
+       "quote_check": "exact",
+       "file_sha256": "7650844181a4eafbc462fbcd7575e60c3025d8dbcf769fcad5a5c5d6ab387ad8"
+      }
+     ],
+     "prior": {
+      "source": "/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/surveys/D1b/DEPTH.jsonl",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Re-read at the S2 head; still supported.",
+     "carried_from": {
+      "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+      "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f",
+      "field": "owner_doc",
+      "status": "PASS"
+     }
+    },
+    "producer": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "CV-2301 names the shared approval host ApprovalHost::open_chat_tool_request and the order: admission, pending record (SP-353 or SP-2303) plus prepared journal in one transaction, append and first receipt, CAS to settled, then the ask is shown.",
+     "evidence": [
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-2301",
+       "line_start": 58618,
+       "line_end": 58618,
+       "quote": "The producer is the shared approval host (HITL-038), `ApprovalHost::open_chat_tool_request`",
+       "excerpt_sha256": "69e233d1b90073e7726221f1a42c174253b9b705c7b5da4b87a684f4d831cf56",
+       "quote_check": "exact",
+       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-2301",
+       "line_start": 58620,
+       "line_end": 58620,
+       "quote": "The host presents the ask only after `settled`.",
+       "excerpt_sha256": "8084b8e893869f495a4d30ab322f59afe665bdc5f805a4ea2da5947b67479b99",
+       "quote_check": "exact",
+       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2303",
+       "line_start": 79983,
+       "line_end": 79983,
+       "quote": "plan_unit_id: SP-2303",
+       "excerpt_sha256": "dd52996eac9db071e9688c6005a3bd8a1986e25c07fdc12b7ab49d338d3611f3",
+       "quote_check": "exact",
+       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+      }
+     ],
+     "prior": {
+      "source": "/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/surveys/D1b/DEPTH.jsonl",
+      "status": "PARTIAL"
+     },
+     "change": "upgraded",
+     "change_reason": "Closed by the DL-411 technical parts newly authored in PNC-019 S2 (CV-2300..2302, SP-2300..2303, ATS-2301).",
+     "carried_from": {
+      "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+      "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f",
+      "field": "producer",
+      "status": "PASS"
+     }
+    },
+    "closed_payload_schema": {
+     "status": "PASS",
+     "representation": "closed_successor",
+     "finding": "The original tool prompt, grant or denial carries the nonblank tool pattern and requesting context. No non-tool decision, timeout or cancellation is reclassified.",
+     "evidence": [
+      {
+       "path": "Plans/Permissions_System.md",
+       "sha256": "610d424f16babccbf79338e30dc41e12f14895c134b7390cbe367960aa950605",
+       "line_start": 5751,
+       "line_end": 5751,
+       "quote": "Every operationally meaningful permission grant, deny, or prompt",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/chat_permission_audit_payloads.schema.json",
+       "sha256": "4e5c8d3d8afb6201f24e51ec6f00e05fd076ff82161363f7b9ab42cbbc2868db",
+       "line_start": 24,
+       "line_end": 24,
+       "quote": "pm.chat_tool_approval_request.v2",
+       "quote_check": "exact"
+      }
+     ],
+     "prior": {
+      "source": "/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/surveys/D1b/DEPTH.jsonl",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Re-read at the S2 head; still supported.",
+     "carried_from": {
+      "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+      "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f",
+      "field": "closed_payload_schema",
+      "status": "PASS"
+     }
+    },
+    "scope_identity": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "application_or_project with exact edition selection; operation from the request with component and request_id; CV-366 app key, s2dl300 Project key and event id, partition app or project~base64url; context.scope equals the record and event scope.",
+     "evidence": [
+      {
+       "path": "Plans/Permissions_System.md",
+       "sha256": "610d424f16babccbf79338e30dc41e12f14895c134b7390cbe367960aa950605",
+       "line_start": 5751,
+       "line_end": 5751,
+       "quote": "Every operationally meaningful permission grant, deny, or prompt",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/event_family_registry.json",
+       "unit": "#/families/44",
+       "line_start": 3274,
+       "line_end": 3274,
+       "quote": "\"payload_selection_policy\": \"exact_scope_and_schema_id_no_fallback\"",
+       "excerpt_sha256": "c174b2605293a5c6025bbd4d582b561bb23622565cd71315f6e5c37ce1af89eb",
+       "quote_check": "exact",
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-2301",
+       "line_start": 58624,
+       "line_end": 58624,
+       "quote": "with the declared component `approval.chat_tool_requested` and the exact `request_id` included before issuance",
+       "excerpt_sha256": "b7b650a6a0c2db438c7c01da16384388b7beb2e86cc1d5c4c5f7ad69e38b3325",
+       "quote_check": "exact",
+       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-2301",
+       "line_start": 58624,
+       "line_end": 58624,
+       "quote": "the Project key is `s2dl300@1:{hex(owner_operation_id)}`",
+       "excerpt_sha256": "a838866aec4b3d1cf6ca97a15bcd3dcd4fe4b8c6c399d22c61eb8320e6e345bf",
+       "quote_check": "exact",
+       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-2301",
+       "line_start": 58622,
+       "line_end": 58622,
+       "quote": "and its `scope_kind` and `project_id` are the event",
+       "excerpt_sha256": "ba88eb71ed58c48f5911f9f9619169c41583465617ec2027b9dcb78620d1edef",
+       "quote_check": "exact",
+       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+      }
+     ],
+     "prior": {
+      "source": "/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/surveys/D1b/DEPTH.jsonl",
+      "status": "PARTIAL"
+     },
+     "change": "upgraded",
+     "change_reason": "Closed by the DL-411 technical parts newly authored in PNC-019 S2 (CV-2300..2302, SP-2300..2303, ATS-2301).",
+     "carried_from": {
+      "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+      "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f",
+      "field": "scope_identity",
+      "status": "PASS"
+     }
+    },
+    "replay_idempotency": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "As CV-2300: same identity and digest returns the original receipt with no effect, a different digest conflicts, missing dedupe is zero-effect, and no retry opens a second ask or reprompts a person.",
+     "evidence": [
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-2301",
+       "line_start": 58626,
+       "line_end": 58626,
+       "quote": "no retry opens a second ask or reprompts a person",
+       "excerpt_sha256": "52662914da8d99c061a986940283ca445474fd53aec90ce7e2722ceaff0522ea",
+       "quote_check": "exact",
+       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+      }
+     ],
+     "prior": {
+      "source": "/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/surveys/D1b/DEPTH.jsonl",
+      "status": "PARTIAL"
+     },
+     "change": "upgraded",
+     "change_reason": "Closed by the DL-411 technical parts newly authored in PNC-019 S2 (CV-2300..2302, SP-2300..2303, ATS-2301).",
+     "carried_from": {
+      "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+      "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f",
+      "field": "replay_idempotency",
+      "status": "PASS"
+     }
+    },
+    "retention": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "The registry assigns RP-AUTHORITY-INDEFINITE@1.0.0; the publication journal binds the same policy directly (SP-2301) and is canonical non-rebuildable with mandatory backup; no open retention choice.",
+     "evidence": [
+      {
+       "path": "Plans/event_family_registry.json",
+       "unit": "#/families/44",
+       "line_start": 3231,
+       "line_end": 3231,
+       "quote": "\"policy_id\": \"RP-AUTHORITY-INDEFINITE\",",
+       "excerpt_sha256": "fe0cb5dfc30383cc74c52093250d8f4d225ea27919f5d113322bd9c010552237",
+       "quote_check": "exact",
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2301",
+       "line_start": 79903,
+       "line_end": 79903,
+       "quote": "binds `RP-AUTHORITY-INDEFINITE@1.0.0` directly, the policy the DL-300 registry row assigns to `approval.chat_tool_requested`",
+       "excerpt_sha256": "cac03c0c0ef6450f98175bd02b4ce3e78fcafeda83bdd6be4cdc5a8e15bb0cb1",
+       "quote_check": "exact",
+       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+      },
+      {
+       "path": "Plans/storage_value_registry.json",
+       "unit": "ea_s2_approval_chat_tool_requested_publication",
+       "line_start": 276868,
+       "line_end": 276868,
+       "quote": "\"retention_policy_ref\": \"RP-AUTHORITY-INDEFINITE\",",
+       "excerpt_sha256": "30efce93203d663b4c47c85b0d5341a9c29437a52149b9ac6a37e6a2c18d173c",
+       "quote_check": "exact",
+       "file_sha256": "160cd718ef922ef318934c94213634ff148277b5c0d072e5fb44e7509facbb45"
+      }
+     ],
+     "prior": {
+      "source": "/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/surveys/D1b/DEPTH.jsonl",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Re-read at the S2 head; still supported.",
+     "carried_from": {
+      "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+      "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f",
+      "field": "retention",
+      "status": "PASS"
+     }
+    },
+    "redaction_custody": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Evidence refs only (secret_refs_only); the approval host holds the canonical record (SP-353 or SP-2303); reads recheck thread and scope access; app edition in Full Server app backup and Project edition in Project Backup, coherent with record, packs and receipts.",
+     "evidence": [
+      {
+       "path": "Plans/event_family_registry.json",
+       "unit": "#/families/44",
+       "line_start": 3219,
+       "line_end": 3219,
+       "quote": "\"mode\": \"reject_unhandled_secrets\",",
+       "excerpt_sha256": "69b326f5100c3747e56823aea733477b3b41747a52c403f57851d9d32534e475",
+       "quote_check": "exact",
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2301",
+       "line_start": 79901,
+       "line_end": 79901,
+       "quote": "Reads require current access to the approval's thread and scope under PS-145, rechecked at final release; protected",
+       "excerpt_sha256": "fe3232e4ede4cb3ce3f2660d545c0a3d77120c2da48e1a553fc877a3f83af957",
+       "quote_check": "exact",
+       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2301",
+       "line_start": 79901,
+       "line_end": 79901,
+       "quote": "The application edition is backed up with the Full Server app backup and the Project edition with Project Backup",
+       "excerpt_sha256": "0a91d88fe1fea6fdf6fa3c90dae10717a3de2d02472de5f281538d600fac0bd7",
+       "quote_check": "exact",
+       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+      }
+     ],
+     "prior": {
+      "source": "/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/surveys/D1b/DEPTH.jsonl",
+      "status": "PARTIAL"
+     },
+     "change": "upgraded",
+     "change_reason": "Closed by the DL-411 technical parts newly authored in PNC-019 S2 (CV-2300..2302, SP-2300..2303, ATS-2301).",
+     "carried_from": {
+      "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+      "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f",
+      "field": "redaction_custody",
+      "status": "PASS"
+     }
+    },
+    "transitions": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "The record is created pending with null resolution_ref in the same transaction as the journal; asks covered by mode or grant authority open nothing; expires_at_utc is after the request time; journal CAS has no skip or regression.",
+     "evidence": [
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-2301",
+       "line_start": 58620,
+       "line_end": 58620,
+       "quote": "with `decision` `pending` and null `resolution_ref`",
+       "excerpt_sha256": "109b8b4081d21fe4f75ed557580235179cbfafd2cffaa9b9343be8266aa303c6",
+       "quote_check": "exact",
+       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-2301",
+       "line_start": 58618,
+       "line_end": 58618,
+       "quote": "An action that task-scoped mode authority or a previously approved build grant covers opens no request",
+       "excerpt_sha256": "19a3d82f90bc2ed99a89682fb3594073768ef56e04b8b1c31673fb17c7c4e5f7",
+       "quote_check": "exact",
+       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-2301",
+       "line_start": 58622,
+       "line_end": 58622,
+       "quote": "is after the accepted request time",
+       "excerpt_sha256": "d0188ef8f1e1e3ccd6e2c836a0b2094fb8a11dfbd5bd95515ae608ff43446597",
+       "quote_check": "exact",
+       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2301",
+       "line_start": 79897,
+       "line_end": 79897,
+       "quote": "Legal writes are absent to prepared, prepared to appended, appended to settled",
+       "excerpt_sha256": "5f2a3a2a85cf828ccbc9700f87177c74e4990aeb5acb5a6395edbb83ccfbf729",
+       "quote_check": "exact",
+       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+      }
+     ],
+     "prior": {
+      "source": "/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/surveys/D1b/DEPTH.jsonl",
+      "status": "PARTIAL"
+     },
+     "change": "upgraded",
+     "change_reason": "Closed by the DL-411 technical parts newly authored in PNC-019 S2 (CV-2300..2302, SP-2300..2303, ATS-2301).",
+     "carried_from": {
+      "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+      "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f",
+      "field": "transitions",
+      "status": "PASS"
+     }
+    },
+    "consumers_checkpoints": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "The exact reader storage.s2.approval_chat_tool_requested.recovery_read.v1@1.0.0 is read-only over SP-278: no family projector, projection, checkpoint or stored token exists (so DL-076 has nothing to hold); each read revalidates the live ten-field read_token at release; generic index CAS and rebuild stay SP-278s.",
+     "evidence": [
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2301",
+       "line_start": 79901,
+       "line_end": 79901,
+       "quote": "`storage.s2.approval_chat_tool_requested.recovery_read.v1@1.0.0` is the family",
+       "excerpt_sha256": "a37368a93bb4c7aca15a70d5b1f8cca9dda48d2b84e31e001aa8b421968c4f40",
+       "quote_check": "exact",
+       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2301",
+       "line_start": 79901,
+       "line_end": 79901,
+       "quote": "**No family projector, projection, checkpoint key or durable advance exists**",
+       "excerpt_sha256": "503da6004b105a2f023bea4f1a8bfb78a0e13a181efa55b38884909e896d4549",
+       "quote_check": "exact",
+       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2301",
+       "line_start": 79901,
+       "line_end": 79901,
+       "quote": "Each read captures the live ten-field SP-278 `read_token`",
+       "excerpt_sha256": "1362fd2174ed0542381c874fd7d1cb366f0bc43dc1bfb4be963fc9a5311bf10c",
+       "quote_check": "exact",
+       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2301",
+       "line_start": 79901,
+       "line_end": 79901,
+       "quote": "Generic index CAS and rebuild stay SP-278",
+       "excerpt_sha256": "11cc73c58db0ec380998590460389ccba0dae308b735284fc8a0e7f950693faa",
+       "quote_check": "exact",
+       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+      }
+     ],
+     "prior": {
+      "source": "/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/surveys/D1b/DEPTH.jsonl",
+      "status": "ABSENT"
+     },
+     "change": "upgraded",
+     "change_reason": "Closed by the DL-411 technical parts newly authored in PNC-019 S2 (CV-2300..2302, SP-2300..2303, ATS-2301).",
+     "carried_from": {
+      "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+      "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f",
+      "field": "consumers_checkpoints",
+      "status": "PASS"
+     }
+    },
+    "compatibility_withdrawal": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Retain 1.0.0 and its earlier readers at the pinned predecessor path. Apply the original withdrawal protocol to the new writer. Only 1.0.0 per scope, no fallback between editions, no alias; writer withdrawal as CV-2300 leaving pending asks to resolve through CV-2302; reader withdrawal and successor installation per SP-2301.",
+     "evidence": [
+      {
+       "path": "Plans/automation_authority_contracts.schema.json",
+       "sha256": "1b2b932edbf69eabffe33ab059e08ccab4768767a2aad7fa961e229bc24a3e26",
+       "line_start": 1354,
+       "line_end": 1354,
+       "quote": "pm.chat_tool_approval_request.v1",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-2301",
+       "line_start": 58628,
+       "line_end": 58628,
+       "quote": "no fallback between scope editions (`exact_scope_and_schema_id_no_fallback`)",
+       "excerpt_sha256": "fc9be5dde8d5385dd1ab3244443065c50efa13479a4fd05f8c7153f1dd57b1eb",
+       "quote_check": "exact",
+       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-2301",
+       "line_start": 58628,
+       "line_end": 58628,
+       "quote": "a withdrawn writer leaves pending asks to resolve through CV-2302",
+       "excerpt_sha256": "f1fa90010ef68e1c3ebcd64ed18a6f45794d3229f0f918a1fd0abe7aff2926a7",
+       "quote_check": "exact",
+       "file_sha256": "a7f8ec9cacc3e4018846212913b502e8f4b7b2790dd7b847dbd3ee54844cd1cb"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2301",
+       "line_start": 79905,
+       "line_end": 79905,
+       "quote": "a successor installs only through a new registry revision and the StorageMigrationCoordinator",
+       "excerpt_sha256": "a28a7da2dad72cdfc1ec3f13d7d0a7f338d427bb731162314869aa44e406d397",
+       "quote_check": "exact",
+       "file_sha256": "2a5fbfac5ee39a752c1c9872d209e18ffec0d1e0db0d7f7619232559525c59c3"
+      }
+     ],
+     "prior": {
+      "source": "/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/surveys/D1b/DEPTH.jsonl",
+      "status": "PARTIAL"
+     },
+     "change": "upgraded",
+     "change_reason": "Closed by the DL-411 technical parts newly authored in PNC-019 S2 (CV-2300..2302, SP-2300..2303, ATS-2301).",
+     "carried_from": {
+      "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+      "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f",
+      "field": "compatibility_withdrawal",
+      "status": "PASS"
+     }
+    },
+    "positive_negative_oracles": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "ATS-2301: the complete checker passes 886 cases (180 positives, 706 single-defect negatives refused first at their own row); every refusal is a row of 28 generated tables (181 rows, at most 8 each); the gated tool proves 180, the 181st sits alone with its proof; NUMRULE corpus and shared date-time profiles; SP-1101 retained reads. Native NOT_RUN. The edition fixtures exercise the new boundary and unchanged neighbors.",
+     "evidence": [
+      {
+       "path": "Plans/ea_payload_edition_fixtures.json",
+       "sha256": "ef7cd2416060143bfee60c3ecee9fd2b3e0e85c1206a84780b7356a0ec2980b0",
+       "line_start": 1363,
+       "line_end": 1363,
+       "quote": "\"event_type\": \"approval.chat_tool_requested\"",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-2301",
+       "line_start": 15483,
+       "line_end": 15483,
+       "quote": "plan_unit_id: ATS-2301",
+       "excerpt_sha256": "27aad95af47e380b4eff9dfb737e3f422f819582fd58d1036cd0dd1585c773f1",
+       "quote_check": "exact",
+       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1"
+      },
+      {
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-2301",
+       "line_start": 15488,
+       "line_end": 15488,
+       "quote": "runs the complete checker scripts/pm_s2_dl300_events.py over 886 cases",
+       "excerpt_sha256": "68e5696efcc427aaf7fb2878d4fd29c921a2e6036481fdb6c07230ef7eb46c0e",
+       "quote_check": "exact",
+       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1"
+      },
+      {
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-2301",
+       "line_start": 15488,
+       "line_end": 15488,
+       "quote": "proves 180 rows by single-row cuts in which only the row",
+       "excerpt_sha256": "1847bcfc82b5b7a849bb50a48797395cddef1a39dd5e11b1e39a43eb977b76f8",
+       "quote_check": "exact",
+       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1"
+      },
+      {
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-2301",
+       "line_start": 15488,
+       "line_end": 15488,
+       "quote": "28 tables and 181 rows, at most eight rows each",
+       "excerpt_sha256": "cfa7efdfdc49cace2c157b51ef420d70bff38b4cc1456f2a0cfa3d5657b5b743",
+       "quote_check": "exact",
+       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1"
+      }
+     ],
+     "prior": {
+      "source": "/mnt/Cursor/PuppetMaster-Evidence/event-authority-20261104/surveys/D1b/DEPTH.jsonl",
+      "status": "ABSENT"
+     },
+     "change": "upgraded",
+     "change_reason": "Closed by the DL-411 technical parts newly authored in PNC-019 S2 (CV-2300..2302, SP-2300..2303, ATS-2301).",
+     "carried_from": {
+      "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+      "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f",
+      "field": "positive_negative_oracles",
+      "status": "PASS"
+     }
+    }
+   }
+  }
+ ],
+ "manifest": {
+  "path": "reports/event-authority-20261116/admission-merge-2/DL-2627-revision-input.json",
+  "sha256": "29ed364e6c6e9f375426966919fa4085eade110ab2432ac286334196a33ae6c6"
+ }
+}

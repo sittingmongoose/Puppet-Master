@@ -29,6 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from blake3 import blake3  # noqa: E402
+from pm_w3h_payload_edition import BOUND  # noqa: E402
 from jsonschema import Draft202012Validator  # noqa: E402
 from referencing import Registry, Resource  # noqa: E402
 from referencing.exceptions import Unresolvable  # noqa: E402
@@ -75,7 +76,11 @@ def _read(path):
 
 ENVELOPE = _read('Plans/event_record.schema.json')
 RECEIPTS = _read('Plans/event_append_receipt_contracts.schema.json')
-SCHEMAS = {f: _read(FAMILY_ROWS[f]['payload_schema_ref'].split('#')[0]) for f in FAMILIES}
+BOUND_EDITIONS = dict(BOUND)
+if not set(BOUND_EDITIONS) <= set(FAMILIES):
+    raise ValueError('bound payload edition for a non-W3H family: ' + ', '.join(sorted(set(BOUND_EDITIONS) - set(FAMILIES))))
+SCHEMA_PATHS = {f: BOUND_EDITIONS.get(f, FAMILY_ROWS[f]['payload_schema_ref'].split('#')[0]) for f in FAMILIES}
+SCHEMAS = {f: _read(SCHEMA_PATHS[f]) for f in FAMILIES}
 REGISTRY = Registry().with_resources(
     [(ENVELOPE['$id'], Resource.from_contents(ENVELOPE)), (RECEIPTS['$id'], Resource.from_contents(RECEIPTS))]
     + [(s['$id'], Resource.from_contents(s)) for s in SCHEMAS.values()])
@@ -226,14 +231,22 @@ def idempotency_key_of(scope_kind, server_id, operation):
 
 
 def payload_schema_id(f, scope_kind):
-    slug = FAMILY_ROWS[f]['slug']
-    return f'pm.event_payload.{slug}.application.v1' if scope_kind == 'application' else f'pm.event_payload.{slug}.v1'
+    named = SCHEMAS[f]['$defs']['payload']['properties']['schema_id']
+    project_id = next(i for i in named.get('enum') or [named['const']] if '.application.' not in i)
+    if scope_kind != 'application':
+        return project_id
+    stem, version = project_id.rsplit('.', 1)
+    return stem + '.application.' + version
+
+
+def payload_schema_version(f):
+    return SCHEMAS[f]['$defs']['payload']['properties']['schema_version']['const']
 
 
 def recipe_tuple(f, scope_kind):
-    manifest = hashlib.sha256((ROOT / FAMILY_ROWS[f]['payload_schema_ref'].split('#')[0]).read_bytes()
+    manifest = hashlib.sha256((ROOT / SCHEMA_PATHS[f]).read_bytes()
                               + (ROOT / 'Plans/event_record.schema.json').read_bytes()).hexdigest()
-    return RecipeTuple('pm.event.v0', '2.0.0', payload_schema_id(f, scope_kind), '1.0.0', FAMILY_ROWS[f]['producer'],
+    return RecipeTuple('pm.event.v0', '2.0.0', payload_schema_id(f, scope_kind), payload_schema_version(f), FAMILY_ROWS[f]['producer'],
                        scope_kind, 'w3h-prepared-1', 'w3h@1', 'cv317-producer-jcs-cv1100', EVENT_VALUE,
                        'cv339-original-event-value-commitment-v1', 'none', 'sp337-payload-v1-blake3-msgpack', manifest)
 
@@ -958,7 +971,7 @@ def build_world(f, scope='project', variant=None, state='settled', external=Fals
                   producer_sequence_id=7, correlation_id=correlation, causation_event_id=None, parent_event_id=None,
                   redaction_profile='secret_refs_only', result=copy.deepcopy(result),
                   facts=family_facts(f, variant, scope, result))
-    payload = dict(schema_id=payload_schema_id(f, scope), schema_version='1.0.0', scope_kind=scope, project_id=project,
+    payload = dict(schema_id=payload_schema_id(f, scope), schema_version=payload_schema_version(f), scope_kind=scope, project_id=project,
                    server_id=server, thread_id=thread, owner_operation_id=operation, source_record_ref=record_ref,
                    source_receipt_ref=source['source_receipt_ref'])
     payload.update(copy.deepcopy(result))
@@ -993,7 +1006,7 @@ def build_world(f, scope='project', variant=None, state='settled', external=Fals
     if state != 'prepared':
         storage['receipts'][event_id] = copy.deepcopy(receipt)
         storage['commitments'][event_id] = copy.deepcopy(commitment)
-    publication = dict(schema_id=f"pm.storage_value.w3h.{FAMILY_ROWS[f]['slug']}.publication.v1", schema_version='1.0.0',
+    publication = dict(schema_id=PUB_DEF[f]['properties']['schema_id']['const'], schema_version=PUB_DEF[f]['properties']['schema_version']['const'],
                        storage_instance_id=INSTANCE, scope_partition=partition, physical_key=key, owner_operation_id=operation,
                        source_record_ref=record_ref, source_receipt_ref=source['source_receipt_ref'], state=state,
                        prepared_event=prepared, first_append_receipt=None if state == 'prepared' else receipt,

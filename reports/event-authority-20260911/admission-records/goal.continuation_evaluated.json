@@ -3,8 +3,8 @@
  "event_type": "goal.continuation_evaluated",
  "family_id": "event-family-goal-continuation-evaluated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
- "decision_ref": "Plans/Decision_Log.md#DL-619",
- "decision_section_sha256": "fbfe4af68423dc2edc5f0cd7e7d7823447d3a8c2e1e13282d53c31a07cd88e6b",
+ "decision_ref": "Plans/Decision_Log.md#DL-2631",
+ "decision_section_sha256": "8958d70dcf0bb10e42031ddd481756723a15ea67daf024bc1736e088cafcefe4",
  "registry_before": {
   "revision": "2026-11-15.99",
   "sha256": "9b4af643fc268a075c2c351125b4bdf200e3c267b80ee3680ec2edab15f27755",
@@ -15,10 +15,10 @@
   "sha256": "3dec1a658cbfd91c56f3e205aa36021b867bd045def0842d3bdb4761bd528a81",
   "family_count": 146
  },
- "registry_row_sha256": "f4b892b81882347033a04683da072bb559208d5e8d6f8c5c66977d19646bce7b",
+ "registry_row_sha256": "f364216198fc2f19fdec0bc6b7853ba19b9255117ec5bd8719954171ac8e1d86",
  "depth_assessment": {
-  "path": "reports/event-authority-20261114/admission-merge-1/depth/goal.continuation_evaluated.json",
-  "sha256": "f94dc94597f93547f02ba95aea05d7dec082926836758bf0b2f489ded575ed45"
+  "path": "reports/event-authority-20261116/admission-merge-2/revisions/goal.continuation_evaluated.json",
+  "sha256": "ce5bf179282e237289bb20d8b918691d7c6d8b4432d44dd2d48409ff9a0e5c36"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",
@@ -35,5 +35,9 @@
   "The decision entry is DL-619, which DL-096 makes Jared's decision entry for this family.",
   "registry_before is the registry at this commit's parent. If main's registry moves before the landing, the writer runs again on the new base and this record, its entry and the pins are taken again.",
   "Written under DL-077. The seal check recomputes completeness from the pinned assessment; the two fields ending in _at_recording are informational only."
- ]
+ ],
+ "edition_manifest": {
+  "path": "reports/event-authority-20261116/admission-merge-2/DL-2631-revision-input.json",
+  "sha256": "53a2ffb2544b603e41ee022898726d02b0b55d4cf4d74e2a99d0124c1999b7ed"
+ }
 }
