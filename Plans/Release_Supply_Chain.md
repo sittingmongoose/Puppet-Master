@@ -1552,5 +1552,3 @@ owner_hints: [Plans/Release_Supply_Chain.md, Plans/Containers_Registry_and_Unrai
 ```
 
 ContractRef: ContractName:Plans/Release_Supply_Chain.md#RSC-014, ContractName:Plans/Release_Supply_Chain.md#RSC-019, ContractName:Plans/Release_Supply_Chain.md#RSC-020, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-101, ContractName:Plans/storage-plan.md#SP-322
-
-## Screen buttons addendum (2026-12-22)

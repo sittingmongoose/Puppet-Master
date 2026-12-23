@@ -1828,8 +1828,6 @@ owner_hints:
   - Plans/FinalGUISpec.md
 ```
 
-## Screen buttons addendum (2026-12-22)
-
 ## DL-062 Accepted Gate List Planning Addendum - 2026-09-18
 
 This addendum compiles the seven accepted Azure DevOps decision-card answers of 2026-09-18 as accepted planning requirements. It does not change current command or provider enums, admit typed schema variants, register handlers or events, implement runtime behavior or claim readiness. Conditions remain acceptance criteria. The deferred branch-policy read receives no PlanUnit. Cross-owner command, GUI, wiring and contract amendments remain with their canonical owners.

@@ -2831,3 +2831,9 @@ negative_constraints: [No Copilot-as-GitHub-API authority., No credentials or co
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-039, ContractName:Plans/Project_System.md#PJCT-008, ContractName:Plans/Shared_Integration_Runtime.md, ContractName:Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe
+
+## Addendum — Managed planning paths at GitHub promotion (2026-12-02)
+
+The rules of this addendum stand in GI-031 now. The admission itself is W-096.
+
+ContractRef: ContractName:Plans/GitHub_Integration.md#GI-031, ContractName:Plans/WorktreeGitImprovement.md#W-096

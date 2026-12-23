@@ -16656,8 +16656,6 @@ owner_hints: [Plans/Automated_Testing_System.md, Plans/Plan_To_Node_Compilation.
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-512, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Automated_Testing_System.md#ATS-003, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Executor_Protocol.md#EP-100, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-102, ContractName:Plans/Planning_Wizard.md#PWIZ-012, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-111
 
-## Screen buttons addendum (2026-12-22)
-
 ## Build practices addendum (DL-2615, 2026-12-02)
 
 DL-2615 makes the build practices Puppet Master's defaults for the software it builds for users. This
