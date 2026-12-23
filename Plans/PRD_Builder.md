@@ -366,8 +366,8 @@ canonical_text: >-
   Packs remain immutable and addressable. PRD Builder exposes Ready, Ready with Warnings, and Blocked
   based on source extraction, required sections, blocking conflicts, annotations, quality findings, and
   approval-snapshot ability; accepted warnings carry into Planning Wizard. A PRD is also Blocked while a sentence of
-  the user has no account (Plans/Planning_Wizard.md#PWIZ-113) or a subject PRDB-003 asks by name is open. Approving the
-  PRD answers none of these. Its
+  the user has no account (Plans/Planning_Wizard.md#PWIZ-113), a subject PRDB-003 asks by name is open, or a risky
+  choice under Plans/Planning_Wizard.md#PWIZ-012 has no answer of its own. Approving the PRD answers none of these. Its
   approval pack and handoff
   require real Project/Named Plan owner identity; conversion and an app Plan approval are not an Approved
   PRD Pack or authority to start this workflow.
@@ -382,7 +382,7 @@ acceptance_criteria:
 - "Approval creates an immutable, versioned Approved PRD Pack holding the primary PRD, the accepted ledger snapshot, the source manifest, traceability, assumptions and constraints, open questions, the quality report, an approval receipt, hashes and version identity."
 - "An edit after approval creates a new draft based on the approved version and requires a new approval event, while the previous Approved PRD Pack stays immutable and addressable."
 - "PRD Builder shows Ready, Ready with Warnings or Blocked from source extraction, required sections, blocking conflicts, annotations, quality findings and approval-snapshot ability."
-- "A PRD with a sentence nobody accounted for shows Blocked and names it, and Approve PRD for Planning Wizard stays disabled until it is settled."
+- "A PRD with a sentence nobody accounted for, or with a choice about personal data that was only mentioned in the text, shows Blocked and names it, and Approve PRD for Planning Wizard stays disabled until it is settled."
 - "An app Plan approval or a conversion is not an Approved PRD Pack and carries no authority to start this workflow."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate

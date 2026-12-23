@@ -491,7 +491,7 @@
           "items": {"$ref": "#/$defs/decision_card_evidence_item"}
         },
         "hard": {
-          "description": "True when the options differ in data_safety, security or cannot_undo as Plans/Scout_Competitive_Analysis.md#SCA-014 defines them, false for a soft card. Accept all suggested answers never answers a hard card (Plans/Planning_Wizard.md#PWIZ-133), so answer_route accept_all requires hard false.",
+          "description": "True when the options differ in data_safety, security or cannot_undo as Plans/Scout_Competitive_Analysis.md#SCA-014 defines them, or when the card puts a risky choice under Plans/Planning_Wizard.md#PWIZ-012, such as one about money or personal data; false for a soft card. Accept all suggested answers never answers a hard card (Plans/Planning_Wizard.md#PWIZ-133), so answer_route accept_all requires hard false.",
           "type": "boolean"
         },
         "allowed_responses": {

@@ -27160,7 +27160,7 @@ Typed card guards:
 - `options` holds two or more options with unique `option_id`s, each with a label, what you get and what it costs, and exactly one option has `keeps_plan = true`.
 - `suggested_option_id` is null or names one of the item's options, and `suggestion_reason` is a nonblank reason exactly when it is set. A missing suggestion is never invented. A suggestion is shown, never preselected, and never applied without an explicit owner action.
 - Each evidence item has its text and a `source_ref` naming its source.
-- `hard` follows Plans/Scout_Competitive_Analysis.md#SCA-014: true when the options differ in data safety, security or whether the choice can be undone, and false otherwise. When the producer has an SCA-014 label, `must_ask_label` carries it, and `hard` is true exactly when that label is `data_safety`, `security` or `cannot_undo`.
+- `hard` follows Plans/Scout_Competitive_Analysis.md#SCA-014: true when the options differ in data safety, security or whether the choice can be undone, or when the card puts a risky choice under Plans/Planning_Wizard.md#PWIZ-012, and false otherwise. When the producer has an SCA-014 label, `must_ask_label` carries it, and `hard` is true when that label is `data_safety`, `security` or `cannot_undo`; under any other label it is true only for such a risky choice.
 - `asked` is the producing owner's choice (PWIZ-133). An item with `asked = false` gets no review request and no disposition record, and Accept all suggested answers never answers it. Not asked is never written as a disposition.
 - `item_revision` is the card version. Any change to what the card shows gives it a new `item_revision`.
 - A packet is admitted only when every item meets these rules.
@@ -27229,7 +27229,7 @@ acceptance_criteria:
   admitted.
 - Each admitted item has two or more options with unique IDs, each with what you get and what it costs, and exactly
   one with keeps_plan true; a suggested_option_id that is null or names one of its options, with a nonblank reason
-  exactly when set; evidence items that name their sources; and hard set as SCA-014's hard categories define.
+  exactly when set; evidence items that name their sources; and hard set as SCA-014's hard categories and PWIZ-012 define.
 - Exactly one of the four response types is submitted by the user per card answer. A card option gives approve, or
   deny when it keeps the plan, with its option_id; none_of_these gives deny_with_changes and requires change_text,
   the exact text the owner confirmed; ask_question requires question_text; no other field combination is accepted.
