@@ -2648,7 +2648,8 @@
             "checkpoint_invalid",
             "checkpoint_mismatch",
             "filesafe_denied",
-            "topology_stale"
+            "topology_stale",
+            "workspace_locked"
           ]
         },
         "effect_state": {
@@ -2736,6 +2737,35 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "error_code": {
+                "const": "workspace_locked"
+              }
+            },
+            "required": [
+              "error_code"
+            ]
+          },
+          "then": {
+            "required": [
+              "detail_ref"
+            ],
+            "properties": {
+              "scope": {
+                "properties": {
+                  "command_id": {
+                    "const": "cmd.source_control.workspace.remove"
+                  }
+                }
+              },
+              "effect_state": {
+                "const": "no_effect"
+              }
+            }
+          }
         }
       ]
     },
@@ -2775,7 +2805,8 @@
             "checkpoint_mismatch",
             "filesafe_denied",
             "topology_stale",
-            "conflict_surface_read_only_on_jujutsu"
+            "conflict_surface_read_only_on_jujutsu",
+            "workspace_locked"
           ]
         },
         "blocking_ref": {
@@ -2803,7 +2834,35 @@
         "observed_at_utc": {
           "$ref": "#/$defs/timestamp"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "workspace_locked"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "required": [
+              "blocking_ref"
+            ],
+            "properties": {
+              "scope": {
+                "properties": {
+                  "command_id": {
+                    "const": "cmd.source_control.workspace.remove"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "source_control_command_availability": {
       "type": "object",

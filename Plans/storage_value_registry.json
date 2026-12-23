@@ -8713,7 +8713,7 @@
       "storage_kind": "redb_projection",
       "status": "deferred_not_build_blocking",
       "tier": "later_gui_or_feature_projection",
-      "key_shape": "worktree_record.v1:{project_id}:{worktree_id} | worktree_projection.v1:{project_id}:{worktree_id} | thread_state:{thread_id}:worktree_binding | thread_state:{thread_id}:persona_override | worktree_binding_reverse:{worktree_id} | lane_record.v1:{project_id}:{lane_id} | lane_projection.v1:{project_id}:{lane_id}",
+      "key_shape": "worktree_record.v1:{project_id}:{worktree_id} | worktree_projection.v1:{project_id}:{worktree_id} | jujutsu_workspace_lock.v1:{project_id}:{repo_id}:{workspace_id} | thread_state:{thread_id}:worktree_binding | thread_state:{thread_id}:persona_override | worktree_binding_reverse:{worktree_id} | lane_record.v1:{project_id}:{lane_id} | lane_projection.v1:{project_id}:{lane_id}",
       "value_schema_id": "pm.storage_value.worktree_lane_thread_families.v1",
       "value_schema_ref": "deferred:Plans/storage_value_registry.json#/families/worktree_lane_thread_families",
       "owner_doc": "Plans/WorktreeGitImprovement.md",
@@ -8734,7 +8734,9 @@
         "project_id",
         "thread_id",
         "worktree_id",
-        "lane_id"
+        "lane_id",
+        "repo_id",
+        "workspace_id"
       ],
       "nullable_fields": [],
       "replay_behavior": "Thread/worktree bindings rebuild from chat.thread_worktree_* events; lane/worktree records retain lifecycle lineage.",

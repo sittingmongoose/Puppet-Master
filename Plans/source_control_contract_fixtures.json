@@ -1340,6 +1340,91 @@
       }
     },
     {
+      "name": "source_control_locked_workspace_is_not_offered_for_removal",
+      "definition": "source_control_command_disabled_reason",
+      "value": {
+        "schema_id": "pm.source_control.command_disabled_reason.v1",
+        "scope": {
+          "command_id": "cmd.source_control.workspace.remove",
+          "lineage": {
+            "project_id": "project:cmd",
+            "project_home_server_id": "server:cmd",
+            "execution_host_id": "host:cmd",
+            "execution_environment_id": "environment:cmd",
+            "source_location_id": "source:cmd",
+            "topology_generation": 9
+          },
+          "repository_context_ref": "repository-context:cmd",
+          "repo_id": "repo:jj-alpha",
+          "scm_backend": "jujutsu",
+          "workspace_id": "jj-workspace:alpha",
+          "expected_revision": {
+            "kind": "jujutsu",
+            "change_id": "change:qwerty",
+            "commit_id": "commit:immutable:abc",
+            "operation_id": "jj-op:19",
+            "workspace_id": "jj-workspace:alpha",
+            "bookmarks": [
+              "main",
+              "review/demo"
+            ]
+          },
+          "currentness_generation": 9,
+          "writer_lease_ref": "writer-lease:scm:cmd"
+        },
+        "reason_code": "workspace_locked",
+        "blocking_ref": "worktree-lock:jujutsu:repo-jj-alpha:jj-workspace-alpha",
+        "safe_next_actions": [
+          "inspect"
+        ],
+        "observed_at_utc": "2026-12-22T12:00:00Z"
+      }
+    },
+    {
+      "name": "source_control_locked_workspace_is_not_removed",
+      "definition": "source_control_command_error",
+      "value": {
+        "schema_id": "pm.source_control.command_error.v1",
+        "command_instance_id": "scm-remove-locked-1",
+        "scope": {
+          "command_id": "cmd.source_control.workspace.remove",
+          "lineage": {
+            "project_id": "project:cmd",
+            "project_home_server_id": "server:cmd",
+            "execution_host_id": "host:cmd",
+            "execution_environment_id": "environment:cmd",
+            "source_location_id": "source:cmd",
+            "topology_generation": 9
+          },
+          "repository_context_ref": "repository-context:cmd",
+          "repo_id": "repo:jj-alpha",
+          "scm_backend": "jujutsu",
+          "workspace_id": "jj-workspace:alpha",
+          "expected_revision": {
+            "kind": "jujutsu",
+            "change_id": "change:qwerty",
+            "commit_id": "commit:immutable:abc",
+            "operation_id": "jj-op:19",
+            "workspace_id": "jj-workspace:alpha",
+            "bookmarks": [
+              "main",
+              "review/demo"
+            ]
+          },
+          "currentness_generation": 9,
+          "writer_lease_ref": "writer-lease:scm:cmd"
+        },
+        "error_code": "workspace_locked",
+        "effect_state": "no_effect",
+        "retry_allowed": false,
+        "safe_next_actions": [
+          "inspect"
+        ],
+        "detail_ref": "worktree-lock:jujutsu:repo-jj-alpha:jj-workspace-alpha",
+        "occurred_at_utc": "2026-12-22T12:00:00Z"
+      }
+    },
+    {
       "name": "source_control_command_availability_keeps_disabled_reason",
       "definition": "source_control_command_availability",
       "value": {
@@ -3597,6 +3682,92 @@
         "reason_code": "conflict_surface_read_only"
       },
       "expected_error": "the Jujutsu conflict-surface reason code is exactly conflict_surface_read_only_on_jujutsu"
+    },
+    {
+      "name": "source_control_locked_workspace_reason_names_the_lock",
+      "definition": "source_control_command_disabled_reason",
+      "value": {
+        "schema_id": "pm.source_control.command_disabled_reason.v1",
+        "scope": {
+          "command_id": "cmd.source_control.workspace.remove",
+          "lineage": {
+            "project_id": "project:cmd",
+            "project_home_server_id": "server:cmd",
+            "execution_host_id": "host:cmd",
+            "execution_environment_id": "environment:cmd",
+            "source_location_id": "source:cmd",
+            "topology_generation": 9
+          },
+          "repository_context_ref": "repository-context:cmd",
+          "repo_id": "repo:jj-alpha",
+          "scm_backend": "jujutsu",
+          "workspace_id": "jj-workspace:alpha",
+          "expected_revision": {
+            "kind": "jujutsu",
+            "change_id": "change:qwerty",
+            "commit_id": "commit:immutable:abc",
+            "operation_id": "jj-op:19",
+            "workspace_id": "jj-workspace:alpha",
+            "bookmarks": [
+              "main",
+              "review/demo"
+            ]
+          },
+          "currentness_generation": 9,
+          "writer_lease_ref": "writer-lease:scm:cmd"
+        },
+        "reason_code": "workspace_locked",
+        "safe_next_actions": [
+          "inspect"
+        ],
+        "observed_at_utc": "2026-12-22T12:00:00Z"
+      },
+      "expected_error": "workspace_locked names the lock, because the lock holds the reason a person reads"
+    },
+    {
+      "name": "source_control_locked_workspace_belongs_to_removal",
+      "definition": "source_control_command_disabled_reason",
+      "base_valid": "source_control_locked_workspace_is_not_offered_for_removal",
+      "patch": {
+        "scope": {
+          "command_id": "cmd.source_control.workspace.switch",
+          "lineage": {
+            "project_id": "project:cmd",
+            "project_home_server_id": "server:cmd",
+            "execution_host_id": "host:cmd",
+            "execution_environment_id": "environment:cmd",
+            "source_location_id": "source:cmd",
+            "topology_generation": 9
+          },
+          "repository_context_ref": "repository-context:cmd",
+          "repo_id": "repo:jj-alpha",
+          "scm_backend": "jujutsu",
+          "workspace_id": "jj-workspace:alpha",
+          "expected_revision": {
+            "kind": "jujutsu",
+            "change_id": "change:qwerty",
+            "commit_id": "commit:immutable:abc",
+            "operation_id": "jj-op:19",
+            "workspace_id": "jj-workspace:alpha",
+            "bookmarks": [
+              "main",
+              "review/demo"
+            ]
+          },
+          "currentness_generation": 9,
+          "writer_lease_ref": "writer-lease:scm:cmd"
+        }
+      },
+      "expected_error": "switching to a locked workspace takes nothing away, so workspace_locked stands only for its removal"
+    },
+    {
+      "name": "source_control_locked_workspace_refusal_has_no_effect",
+      "definition": "source_control_command_error",
+      "base_valid": "source_control_locked_workspace_is_not_removed",
+      "patch": {
+        "effect_state": "effects_reconciled"
+      },
+      "expected_error": "a locked workspace is refused before any effect"
     },
     {
       "name": "source_graph_cannot_repeat_an_identical_node_row_in_one_page",

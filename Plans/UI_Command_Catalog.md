@@ -9160,7 +9160,10 @@ canonical_text: >-
   exempt_branch and forbids it on exempt_branch: cmd.runtime.approve and cmd.runtime.decline define both the node
   shape and the HITL-038 chat-tool shape, with blocked_sequence and allowed_action_id required on the node branch
   and forbidden on the chat_tool branch. Canon names only the chat_tool value of approval_kind; the node branch
-  value is not canon, so the definition marks approval_kind a gap. A definition may list in owner_state_codes each
+  value is not canon, so the definition marks approval_kind a gap. A request may leave branch_field out only when the
+  field has a default and that default is a branch that requires the exempted field: cmd.git.worktree.lock and
+  cmd.git.worktree.unlock take scm_backend with the default git, so a Git request stays as it was, and
+  worktree_lifecycle_state is required for git and forbidden for jujutsu (DL-2641). A definition may list in owner_state_codes each
   owner state it shows as a disabled reason, with the closed code owner_state_code_map gives it, which must be one
   of its disabled_reason_codes. Owner states maintenance_cutoffs_pending (DL-403, DL-446, DL-447) and
   dedup_hold_pending (DL-444, DL-445) map to not_configured, and the thirteen CRAU-095 local-runtime reason codes map to the closed codes the
@@ -11141,6 +11144,22 @@ command_payload_definition_map:
     reason: 'TS-CON4: cmd.git.worktree.cleanup_assistant sweeps all eligible assistant worktrees in the repository rather
       than mutating one pre-selected worktree; WorktreeManager rechecks each candidate worktree lifecycle, current
       binding, enabled Workspace cleanup rules, W.7 protections, and detached-HEAD reachability before removing it.'
+  - command_id: cmd.git.worktree.lock
+    field: worktree_lifecycle_state
+    decision: DL-2641
+    condition: required_when
+    branch_field: scm_backend
+    exempt_branch: jujutsu
+    reason: 'DL-2641: a Jujutsu workspace is named by its workspace_id and has no Git worktree lifecycle state. The git
+      branch keeps the overlay''s worktree_lifecycle_state as it was; the jujutsu branch forbids it.'
+  - command_id: cmd.git.worktree.unlock
+    field: worktree_lifecycle_state
+    decision: DL-2641
+    condition: required_when
+    branch_field: scm_backend
+    exempt_branch: jujutsu
+    reason: 'DL-2641: a Jujutsu workspace is named by its workspace_id and has no Git worktree lifecycle state. The git
+      branch keeps the overlay''s worktree_lifecycle_state as it was; the jujutsu branch forbids it.'
   - command_id: cmd.runtime.approve
     field: allowed_action_id
     decision: DL-341
@@ -13040,7 +13059,7 @@ ContractRef: ContractName:Plans/GitHub_Integration.md, ContractName:Plans/Worktr
 
 ### Worktree and GitHub PR rows
 
-`cmd.git.worktree.merge` mints the project-scope worktree merge the UCC-054 family lacked; per UCC-122's negative constraint it never reuses the thread-bound `cmd.chat.worktree.merge`. Lock and unlock register the worktree lock flags from the worktree research and W-doc lineage. `worktree_user_locked` is true only for a lock with user provenance, so a person can lock a worktree that a run has locked (`Plans/WorktreeGitImprovement.md#W-077`). Both commands work on a Git worktree and on a Jujutsu workspace alike, so their availability does not ask for Git. Under DL-044, `cmd.github.pr.create` and `cmd.source_control.pr.create` are compatibility aliases of `cmd.forge.review.create {provider: github}`. This supersedes the separate GitHub-domain create command and its independent guard; the selected adapter retains GitHub API behavior through the generic command's provider-owner route. The panel action and thread-bound `cmd.chat.worktree.pr` remain distinct scopes with explicit wiring.
+`cmd.git.worktree.merge` mints the project-scope worktree merge the UCC-054 family lacked; per UCC-122's negative constraint it never reuses the thread-bound `cmd.chat.worktree.merge`. Lock and unlock register the worktree lock flags from the worktree research and W-doc lineage. `worktree_user_locked` is true only for a lock with user provenance, so a person can lock a worktree that a run has locked (`Plans/WorktreeGitImprovement.md#W-077`). Both commands work on a Git worktree, named by its `worktree_id`, and on a Jujutsu workspace, named by its `workspace_id`, so their availability does not ask for Git. Under DL-044, `cmd.github.pr.create` and `cmd.source_control.pr.create` are compatibility aliases of `cmd.forge.review.create {provider: github}`. This supersedes the separate GitHub-domain create command and its independent guard; the selected adapter retains GitHub API behavior through the generic command's provider-owner route. The panel action and thread-bound `cmd.chat.worktree.pr` remain distinct scopes with explicit wiring.
 
 | Command ID | Label | command_kind | Availability | Confirmation | disabled_reasons | Owner |
 |---|---|---|---|---|---|---|

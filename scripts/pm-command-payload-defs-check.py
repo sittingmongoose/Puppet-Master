@@ -1875,11 +1875,13 @@ def check_definition(ctx: Context, block: Block, owner_unit: str, definition: An
         offered = branch_spec.get("values") if isinstance(branch_spec, dict) and branch_spec.get("type") == "enum" else None
         # UCC-230 requires the field on every branch except the exempt one, so the discriminator offers
         # exactly the exempt branch and the branches that require it, and is never null (Sol max 6).
+        always_known = isinstance(branch_spec, dict) and (
+            branch_spec.get("required") is True or branch_spec.get("required") is False and branch_spec.get("default") in branches)
         if (not isinstance(offered, list) or exempt_branch not in offered or any(b not in offered for b in branches)
                 or set(map(str, offered)) != set(map(str, branches)) | {str(exempt_branch)}
-                or branch_spec.get("required") is not True or branch_spec.get("nullable") is True):
+                or not always_known or branch_spec.get("nullable") is True):
             rep.add("C07", "conditional_exemption_branch_not_offered", field=branch_field,
-                    detail=f"{branch_field} must be a required, non-nullable enum offering exactly {exempt_branch} and {branches}", **where)
+                    detail=f"{branch_field} must be a non-nullable enum offering exactly {exempt_branch} and {branches}, required or with one of {branches} as its default", **where)
         elif branch_spec.get("provenance") != "gap":
             # Canon names only the exempt branch's value (the chat-tool const); the other branches'
             # values are not canon, so the definition marks the discriminator a gap (DL-341, P0c).
@@ -4056,6 +4058,16 @@ def build_cases() -> tuple[list[tuple[str, Callable[[Fixture], None], int, set[s
           kinds={"conditional_exemption_branch_not_offered"})
     def _(fx: Fixture) -> None:
         approve(fx)["args"]["approval_kind"]["nullable"] = True
+
+    @case("pass: approve may leave approval_kind out when its default is the branch that requires both identities", 0, set())
+    def _(fx: Fixture) -> None:
+        approve(fx)["args"]["approval_kind"].update(required=False, default="node")
+
+    for left_out, default in (("the exempt branch", "chat_tool"), ("no branch", "none")):
+        @case(f"fail C07: approve may leave approval_kind out and its default is {left_out}", 1, {"C07"},
+              kinds={"conditional_exemption_branch_not_offered"})
+        def _(fx: Fixture, default=default) -> None:
+            approve(fx)["args"]["approval_kind"].update(required=False, default=default)
 
     @case("fail C07: a definition claims a conditional exemption the map does not record", 1, {"C07"},
           kinds={"identity_exemption_not_recorded_in_map"})

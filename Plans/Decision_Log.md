@@ -65102,6 +65102,52 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Automated_Testing_System.md#ATS-406, ContractName:Plans/Automated_Testing_System.md#ATS-407, ContractName:Plans/Planning_Wizard.md#PWIZ-134, ContractName:Plans/Progression_Gates.md#PG-063
 
+### DL-2641 - Keep works for a Jujutsu workspace through the two lock commands that exist
+
+```yaml
+plan_unit_id: DL-2641
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  DL-2641 records Jared's choice 26 of 2026-12-22: Keep works for Jujutsu folders the same way as for Git folders.
+
+  No new command comes of it. cmd.git.worktree.lock and cmd.git.worktree.unlock take one of two forms. The Git form is the one they had: a worktree_id and the worktree_lifecycle_state seen at dispatch. The Jujutsu form says scm_backend: jujutsu and names the workspace_id, because a Jujutsu workspace has no Git worktree_id (JJI-001, JJI-002). It carries no worktree_lifecycle_state, which only a Git worktree has, and no operation ID, because no Jujutsu command runs. A request that mixes the two is refused.
+
+  The exemption of worktree_lifecycle_state on the Jujutsu form of these two commands in the map of UCC-230 stands on this entry. W-077 owns what a lock does.
+gui_related: false
+gui_classification_reason: Records a decision about command arguments; W-077 owns what a person sees.
+split_recommended: false
+depends_on: [DL-341]
+unblocks: [W-095]
+acceptance_criteria:
+  - "W-095 defines both forms for the two commands, and the map of UCC-230 records the exemption with this entry."
+  - "The Git form is accepted exactly as before. Wrong: a Git request has to name scm_backend."
+validation_surfaces:
+  - python3 scripts/pm-command-payload-defs-check.py
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: jujutsu_workspace_lock
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/WorktreeGitImprovement.md
+  - Plans/UI_Command_Catalog.md
+node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "Jared, 2026-12-22, choice 26: A, Keep works for Jujutsu folders the same way as for Git folders"
+preserved_exact_tokens:
+  - "DL-2641"
+  - "scm_backend"
+  - "workspace_id"
+negative_constraints:
+  - "Do not give a Jujutsu workspace a made-up worktree_id."
+  - "Do not rewrite any earlier Decision_Log entry."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/WorktreeGitImprovement.md
+```
+
 ## End of the decisions
 
 A new decision goes in directly before this heading, after one empty line. The shard check refuses a document whose last decision has no heading behind it.

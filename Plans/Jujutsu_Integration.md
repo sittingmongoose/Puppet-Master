@@ -170,7 +170,13 @@ acceptance_criteria:
   - >-
     `cmd.jujutsu.workspace.remove` is disabled before effect with `workspace_locked` as long as a lock of W-077 stands on
     the workspace, and it is offered again when the last lock is gone. Jujutsu itself knows no such lock, so the command
-    reads Puppet Master's own record.
+    reads Puppet Master's own record, found by repo_id and workspace_id.
+  - >-
+    An older Jujutsu operation may list fewer workspaces, so `cmd.jujutsu.operation.undo` and
+    `cmd.jujutsu.operation.restore` can make Jujutsu forget one. Before any effect the command compares the workspaces of
+    the operation it goes back to with the ones there are now. When one that would go has a lock of W-077, it is refused
+    with `workspace_locked` and names the workspace and the reason. An undo or restore that keeps every locked workspace
+    goes through.
   - >-
     `cmd.jujutsu.bookmark.track` and `cmd.jujutsu.bookmark.untrack` are local mutations. They are view transactions over
     the repository's own tracking state, they make no remote call, and they take a null `credential_lease_ref` with
