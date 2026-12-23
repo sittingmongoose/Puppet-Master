@@ -59031,12 +59031,16 @@ canonical_text: >-
   connected. Otherwise the code is integration_unavailable.
   A text without a scheme, such as ~/output, is ambiguous. Then the default route of the active Persona is used in
   place of the whole text, which is its optional default_save_route (P-010), and what is saved keeps its own file
-  name. When the Persona has none, the answer is needs_choice. A text with any other scheme is refused with
-  invalid_route.
+  name. When the Persona has none, the answer is needs_choice.
+  A default route is a place and never a file. It has one of the schemes above and names a folder, or a place in a
+  workspace. The backend adds the file name to it once and resolves the result like a text that a person typed. A
+  default route without a scheme, one that names a file, and one that leaves open whether it means a folder or a
+  file all give needs_choice.
+  A text with any other scheme is refused with invalid_route.
   When a person saves by hand, a refused destination is never replaced by another one: they see the reason and
   choose again. Output that nobody is watching, such as a result of a run, follows F-039 and GRRC-028 instead when
   its answer is needs_choice or refused: it goes to the fallback route, such as workspace://project/concern, and the
-  failed route and the fallback are logged in the concern record.
+  failed route and the fallback are logged in the concern record, which holds a reference to each of the two.
 gui_related: true
 gui_classification_reason: Save buttons show the resolved destination, the question or the reason.
 split_recommended: false
@@ -59047,9 +59051,12 @@ acceptance_criteria:
   - "github://o/r/docs/a.md while signed in: needs_choice for the branch, and the write goes to the branch the person picked. Signed out: auth_required. Wrong: a branch nobody was asked about."
   - "workspace://shop/checkout with the Project shop and no such place in it: the place is created. Without a Project shop: path_not_found. Wrong: a new Project shop."
   - "notion://page without a connected integration, saved by hand: refused with integration_unavailable. Wrong: saved somewhere else without a word."
-  - "A run saves its report to notion://page while that integration is gone and nobody is watching: the report is in the fallback route, and the concern record names both routes. Wrong: the report is lost, or nothing says where it went."
+  - "A run saves its report to notion://page while that integration is gone and nobody is watching: the report is in the fallback route, and the concern record holds a reference to the failed route and one to the fallback. Wrong: the report is lost, or nothing says where it went."
   - "The person types ~/output while saving report.md, and the Persona's default route is workspace://shop/reports: report.md is saved there. Wrong: the home folder, or a file called output."
   - "The same text with a Persona without a default route: needs_choice. Wrong: a guessed folder."
+  - "The default route is file:///docs/a.md and the person saves report.md with ~/output: needs_choice, and a.md is untouched. Wrong: the report is written over a.md."
+  - "The default route is file:///docs/, a folder: report.md is saved as file:///docs/report.md. Wrong: the name is missing or stands there twice."
+  - "The default route is reports, without a scheme: needs_choice. Wrong: a guessed folder, or the default route is looked up again."
   - "ftp://host/a: refused with invalid_route. Wrong: treated as ambiguous."
   - "Desktop and web give the same answer for the same text. Wrong: each has its own rules."
 validation_surfaces:

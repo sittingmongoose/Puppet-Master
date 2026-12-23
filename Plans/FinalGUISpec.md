@@ -21590,7 +21590,7 @@ gui_related: true
 gui_classification_reason: Defines visible non-model Persona authoring fields and inert old-data retirement
   disclosure.
 split_recommended: false
-depends_on: []
+depends_on: [P-010]
 unblocks: []
 acceptance_criteria:
 - The covered source span remains losslessly available for exact-text audit.
