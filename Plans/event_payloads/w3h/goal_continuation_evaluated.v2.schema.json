@@ -236,6 +236,9 @@
                 "not": {
                   "pattern": "[\\u0000-\\u001f\\u007f]"
                 }
+              },
+              "thread_id": {
+                "type": "string"
               }
             }
           }

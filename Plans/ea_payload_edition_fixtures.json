@@ -152,8 +152,8 @@
           "goal_id": "goal-1",
           "goal_revision": 5,
           "owning_run_id": "run-9",
-          "result": "continue",
-          "next_attempt_ref": "attempt-2",
+          "result": "pause",
+          "next_attempt_ref": null,
           "completion_evidence_refs": [],
           "blocked_reason_ref": null,
           "user_stop_epoch": 3
@@ -212,6 +212,18 @@
             {
               "path": [
                 "thread_id"
+              ],
+              "value": null
+            },
+            {
+              "path": [
+                "result"
+              ],
+              "value": "pause"
+            },
+            {
+              "path": [
+                "next_attempt_ref"
               ],
               "value": null
             }
@@ -290,6 +302,76 @@
               "schema_version"
             ]
           }
+        },
+        {
+          "case_id": "application-continue-without-thread",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "result"
+              ],
+              "value": "continue"
+            },
+            {
+              "path": [
+                "next_attempt_ref"
+              ],
+              "value": "attempt-2"
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "thread_id"
+            ]
+          }
+        },
+        {
+          "case_id": "application-continue-with-thread",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "result"
+              ],
+              "value": "continue"
+            },
+            {
+              "path": [
+                "next_attempt_ref"
+              ],
+              "value": "attempt-2"
+            },
+            {
+              "path": [
+                "thread_id"
+              ],
+              "value": "thread-A"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "application-complete-without-thread",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "result"
+              ],
+              "value": "complete"
+            },
+            {
+              "path": [
+                "completion_evidence_refs"
+              ],
+              "value": [
+                "evidence-A"
+              ]
+            }
+          ],
+          "expect": "accept"
         }
       ]
     },

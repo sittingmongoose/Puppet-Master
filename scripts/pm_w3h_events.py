@@ -653,7 +653,8 @@ FX = {
         ('GO04_tuple_unique', 'tuple_unique', 'one original decision per continuation tuple; no retry turn', None, lambda p, x, a: exact(x['tuple_originals'], 0)),
         ('GO05_continue_unfinished', 'continue_unfinished', 'continue requires an unfinished objective', None,
          lambda p, x, a: p['result'] != 'continue' or x['goal']['objective_finished'] is False),
-        ('GO06_continue_thread', 'continue_thread', 'continue requires an eligible thread', None, lambda p, x, a: p['result'] != 'continue' or x['thread_eligible'] is True),
+        ('GO06_continue_thread', 'continue_thread', 'continue names the thread the eligibility check covered', None,
+         lambda p, x, a: p['result'] != 'continue' or (p['thread_id'] is not None and exact(x['eligible_thread'], p['thread_id']))),
         ('GO07_continue_attempt', 'continue_attempt', 'continue requires an owner-admitted next attempt', None,
          lambda p, x, a: p['result'] != 'continue' or (x['next_attempt']['admitted'] is True and x['next_attempt']['ref'] == p['next_attempt_ref'])),
         ('GO08_complete_evidence', 'complete_evidence', 'complete requires owner-accepted caller completion evidence', None,
@@ -906,7 +907,7 @@ def family_facts(f, variant, scope, result):
     if g == 'goal':
         goal_state = dict(objective_hash=H('objective'), phase='build', children=['child-1'], budget=10)
         return dict(goal=dict(goal_id='goal-1', revision=5, objective_finished=variant == 'complete'), owning_run='run-9',
-                    tuple_originals=0, thread_eligible=True, next_attempt=dict(ref='attempt-2', admitted=True),
+                    tuple_originals=0, eligible_thread=THREAD, next_attempt=dict(ref='attempt-2', admitted=True),
                     completion=dict(refs=['ev-1'], accepted=True), stop_epoch=dict(decision=3, dispatch=3),
                     goal_before=dict(goal_state), goal_after=copy.deepcopy(goal_state))
     # todo
@@ -949,7 +950,7 @@ def family_facts(f, variant, scope, result):
     return x
 
 
-def build_world(f, scope='project', variant=None, state='settled', external=False, pad=0, pad_corr=0, pad_server=0):
+def build_world(f, scope='project', variant=None, state='settled', external=False, pad=0, pad_corr=0, pad_server=0, thread=THREAD):
     """One coherent original: authentic source custody, Storage-issued metadata/receipt/commitment and the
     journal value, all derived once. pad lengthens source_record_ref everywhere it is copied; pad_corr lengthens
     correlation_id in the source and the event (single-byte size steps for the boundary positives)."""
@@ -957,7 +958,7 @@ def build_world(f, scope='project', variant=None, state='settled', external=Fals
     server = SERVER + ('s' * pad_server)   # payload-only field (Project key and event id do not carry it)
     variant = variant or VARIANTS.get(f, ('base',))[0]
     project = PROJECT if scope == 'project' else None
-    thread = None if f in THREADLESS else THREAD
+    thread = None if f in THREADLESS else thread
     result = family_result(f, variant)
     subject = FAMILY_ROWS[f]['subject']
     operation = f'op:{f}/{result.get(subject, subject)}/0001'

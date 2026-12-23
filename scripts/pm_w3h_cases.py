@@ -357,7 +357,8 @@ fx('CO10_not_compose_down', 'claims-containers-stopped', setf(('containers_stopp
 for _row, _path, _value, _variant in (('GO01_goal_id', ('goal', 'goal_id'), 'goal-2', None), ('GO02_goal_revision', ('goal', 'revision'), 6, None),
                                       ('GO03_owning_run', ('owning_run',), 'run-x', None), ('GO04_tuple_unique', ('tuple_originals',), 1, None),
                                       ('GO05_continue_unfinished', ('goal', 'objective_finished'), True, 'continue'),
-                                      ('GO06_continue_thread', ('thread_eligible',), False, 'continue'),
+                                      ('GO06_continue_thread', ('eligible_thread',), None, 'continue'),
+                                      ('GO06_continue_thread', ('eligible_thread',), 'thread-9', 'continue'),
                                       ('GO07_continue_attempt', ('next_attempt', 'admitted'), False, 'continue'),
                                       ('GO08_complete_evidence', ('completion', 'accepted'), False, 'complete'),
                                       ('GO10_dispatch_stop', ('stop_epoch', 'dispatch'), 4, 'continue'),
@@ -490,6 +491,18 @@ def verify_positives():
         out.append((f'verify/{f}/boundary/inline-journal-16384', f, m.build_world(f, 'project', None, 'prepared', False, *found[16384]), ('accept',)))
         out.append((f'verify/{f}/boundary/inline-journal-16385', f, m.build_world(f, 'project', None, 'prepared', False, *found[16385]),
                     ('refuse', 'ev', 'EV16_journal_limit')))
+    return out
+
+
+def threadless_cases():
+    out = []
+    for f in F:
+        for scope in m.SCOPES[f] if f not in m.THREADLESS else ():
+            for variant in m.VARIANTS.get(f, ('base',)):
+                w = m.build_world(f, scope, variant, thread=None)
+                accepted = m.V_PAYLOAD[f].is_valid(_pe(w)['payload'])
+                out.append((f'verify/{f}/{scope}/{variant}/settled/without-thread', f, w,
+                            ('accept',) if accepted else ('refuse', 'lg', 'LG04_payload_schema')))
     return out
 
 
@@ -782,7 +795,7 @@ def outcome(boundary, value):
 
 def all_cases(registry):
     out = []
-    out += [(cid, f, 'verify', w, exp) for cid, f, w, exp in verify_positives() + verify_witnesses()]
+    out += [(cid, f, 'verify', w, exp) for cid, f, w, exp in verify_positives() + threadless_cases() + verify_witnesses()]
     out += [(cid, f, 'retry', v, exp) for cid, f, v, exp in retry_cases()]
     out += [(cid, f, 'transition', v, exp) for cid, f, v, exp in transition_cases()]
     out += [(cid, f, 'cleanup', (f, v), exp) for cid, f, v, exp in cleanup_cases()]
