@@ -385,6 +385,8 @@ canonical_text: >-
   verification level/time, Recovery Kit status, Back Up Now, Restore, and Add Destination. Amended 2026-10-31 (DL-270): section 4.2 owns the exact overview list, which also shows the last verified backup and what a restore from it would lose (BRS-031); this unit's list is a summary and adds no fields. History/Browse, Destinations,
   Schedule/Retention/Holds, Recovery and Keys, and Advanced/Diagnostics own detailed work. Missing executable
   contracts disable the affected action without reverting accepted scope.
+  What a backup covers is changed on the overview itself, by the switches under Protected data (section 4.2). A switch
+  opens the review of what would be left out; only accepting that review sends cmd.backup.policy.update.
   Projects/New Project and Onboarding render BRS-031 owner status and route through 41 of those 42 commands: the
   Projects subset Plans/projects_refresh_command_bindings.json binds, which is the owner-wide 42 less this unit's
   history-completion route cmd.backup.history.complete, whose own named consumers are the Backup
@@ -394,6 +396,7 @@ gui_classification_reason: This unit defines all visible backup/restore actions,
 depends_on: [BRS-004, BRS-005, BRS-006, BRS-007]
 unblocks: [SSYS-012]
 acceptance_criteria:
+  - "The person turns off Version history on the backup page of tastebook. The review says that old commits can't be restored without it, with Keep it and Leave it out. Keep it leaves the switch on and the policy as it was; Leave it out changes the policy, and the next backup leaves the history out. Wrong: the switch acts at once, or the change can only be made in Details."
   - All 42 exact command IDs validate through one owner-DRY request/result/error/availability schema and action-specific negative fixtures.
   - Every listed command has one central command/UI row, sole handler, permission path, receipt/event disposition, and production wiring row before enablement.
   - Compact UI preserves the four-product distinction and does not imply secrets are included by default.
@@ -405,6 +408,7 @@ context_scope: backup_restore_commands_events_and_ui
 implementation_surfaces: [Plans/Backup_Restore_System.md, Plans/Commands_System.md, Plans/UI_Command_Catalog.md, Plans/Wiring_Matrix.production.json]
 node_compile_hint: {mode: backup_restore_command_projection_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 5 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: what a backup covers is changed on the backup page itself, after a review.'
 - source_ref:packet:2026-09-01:BGUI-001-BGUI-005
 - source_ref:packet:2026-09-01:ACT-088-ACT-128
 - source_ref:packet:2026-09-01:CMDX-001-CMDX-004
@@ -1377,12 +1381,12 @@ These are static owner contracts only. All 42 command-catalog rows and their con
 Normal Data Backup and Retention overview is exactly:
 
 - `Automatic Backups On / Off`
-- explicit `Server` or `Project:{id}` scope and `Protected data` summary;
+- explicit `Server` or `Project:{id}` scope and `Protected data`: each part the backup covers, such as project files and version history, with a switch for each part that can be left out. A switch changes nothing by itself. It opens the review of what would be missing (BRS-002), and the change counts only once the person accepts it;
 - destination cards and `Encryption enabled`;
 - `Last complete remote backup <receipt time>`, verification level/time, Recovery Kit status, and (BRS-031, DL-270) the last verified backup with its time and last event plus what a restore from it would lose; and
 - `[Back Up Now] [Restore…] [Add Destination]`.
 
-Detail areas are History and Browse; Destinations; Schedule/Retention/Holds; Recovery and Keys; and Advanced/Diagnostics. They contain destination capability/auth and independent decrypt readiness, selected Projects/data/source coverage, schedule and retention, encryption and portable-secret selection, Recovery Kit custody, verification/test restore, history/failures/storage use, manifest/receipt drill-through, quarantine, rollback, and diagnostics. Project cards remain compact and show only relevant last-complete/attention state.
+Detail areas are History and Browse; Destinations; Schedule/Retention/Holds; Recovery and Keys; and Advanced/Diagnostics. They contain destination capability/auth and independent decrypt readiness, the accepted Projects/data/source coverage in full (it is changed on the overview), schedule and retention, encryption and portable-secret selection, Recovery Kit custody, verification/test restore, history/failures/storage use, manifest/receipt drill-through, quarantine, rollback, and diagnostics. Project cards remain compact and show only relevant last-complete/attention state.
 
 Truthful states include `Backup Needs Attention`, `Backing up`, `Waiting for source`, `Last complete remote backup`, `Structure verified`, `Full data read verified`, `Restore drill passed`, `Restore awaiting approval`, `Restore blocked`, `Rollback available`, and `Recovery required`. Account readiness and recovery-key unlock readiness are independent. Percent is shown only with a defendable denominator.
 
