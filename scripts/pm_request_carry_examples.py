@@ -1190,16 +1190,19 @@ PAGE_TEXTS: Record = {
     "owner_request_id": "WR-1",
     "used_by_request_ids": ["WR-2"],
     "keeps_acceptance_item_ref": "AI-1",
-    "filled": {"by": "writer", "why": "Both parts write into the file, and the plan does not say how."},
+    "filled": {"by": "writer", "why": "Both parts write into the old file, and the plan does not say how."},
 }
-ONE_FILE_FOR_BOTH: list[PlanChange] = [
+OLD_FILE_FOR_BOTH: list[PlanChange] = [
     NOTHING_OF_THE_PAGE_NEEDED,
+    (("project_files",), {**EXAMPLE_PACK["project_files"], "src/texts.ts": None}),
     place_given(0, "src/member-page.ts", "src/member-store.ts", "src/texts.ts"),
     place_given(1, "src/import-page.ts", "src/texts.ts"),
 ]
 BOTH_WRITE_THE_FILE: list[Change] = [
     (1, ("must_call", 1), None),
-    (1, ("read_set",), ["src/rows.ts"]),
+    (0, ("read_set",), ["src/session.ts", "src/texts.ts"]),
+    (1, ("read_set",), ["src/rows.ts", "src/texts.ts"]),
+    (1, ("ordering", "ordering_reason"), "src/texts.ts was there before and cannot be divided without moving old code."),
     place_carried(0, "src/member-page.ts", "src/member-store.ts", "src/texts.ts"),
     place_carried(1, "src/import-page.ts", "src/texts.ts"),
     (0, ("write_set_candidates", 3), "src/texts.ts"),
@@ -1615,13 +1618,13 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         [place_carried(1, "src/rows.ts"), works_in(1, "src/rows.ts"), *DESK_CHANGES_NO_FILE],
         {},
     ),
-    ("one_file_written_side_by_side", ONE_FILE_FOR_BOTH, written_side_by_side("parallel_ok"), {"workgraph": ["file_changed_side_by_side: src/texts.ts"]}),
-    ("one_file_written_after_a_soft_reference", ONE_FILE_FOR_BOTH, written_side_by_side("soft"), {"workgraph": ["file_changed_side_by_side: src/texts.ts"]}),
-    ("one_file_written_before_the_other_is_done", ONE_FILE_FOR_BOTH, written_side_by_side("blocks_completion"), {"workgraph": ["file_changed_side_by_side: src/texts.ts"]}),
-    ("one_file_written_one_after_the_other", ONE_FILE_FOR_BOTH, BOTH_WRITE_THE_FILE, {}),
+    ("one_file_written_side_by_side", OLD_FILE_FOR_BOTH, written_side_by_side("parallel_ok"), {"workgraph": ["file_changed_side_by_side: src/texts.ts"]}),
+    ("one_file_written_after_a_soft_reference", OLD_FILE_FOR_BOTH, written_side_by_side("soft"), {"workgraph": ["file_changed_side_by_side: src/texts.ts"]}),
+    ("one_file_written_before_the_other_is_done", OLD_FILE_FOR_BOTH, written_side_by_side("blocks_completion"), {"workgraph": ["file_changed_side_by_side: src/texts.ts"]}),
+    ("one_old_file_written_one_after_the_other", OLD_FILE_FOR_BOTH, BOTH_WRITE_THE_FILE, {}),
     (
         "file_changed_later_without_the_item_that_must_hold",
-        ONE_FILE_FOR_BOTH,
+        OLD_FILE_FOR_BOTH,
         [*BOTH_WRITE_THE_FILE, *((index, ("agreements", 0, "keeps_acceptance_item_ref"), None) for index in (0, 1))],
         {"WR-1": ["hole_changed_later_without_its_item: WR-2"], "WR-2": ["hole_changed_later_without_its_item: WR-1"]},
     ),
@@ -2505,6 +2508,7 @@ def split_page(first_reason: str | None, second_reason: str | None) -> list[Reco
     empty_box["request_id"] = empty_box["unit_stage_card"]["worknode_ref"] = "WR-3"
     empty_box["source_acceptance_unit_ids"], empty_box["acceptance_criteria"] = ["AI-2"], empty_box["acceptance_criteria"][1:]
     empty_box["ordering"]["depends_on"] = ["WR-1"]
+    empty_box["ordering"]["ordering_reason"] = "It changes the page that WR-1 makes and says Saved in the element that WR-1 owns."
     empty_box["write_set_candidates"] = ["src/member-page.ts", "tests/empty-box.test.ts"]
     empty_box["implementation_surfaces"] = ["src/member-page.ts"]
     empty_box["carried"].update(
@@ -2521,7 +2525,7 @@ def split_page(first_reason: str | None, second_reason: str | None) -> list[Reco
     passages[1]["sentences"] = [title, *elsewhere(["PU-1.2", "PU-1.3", "PU-1.4", "PU-1.5"], "WR-1")]
     passages[4]["sentences"] += elsewhere(["PU-1-change.2"], "WR-1")
     empty_box["carried"]["not_built_here"].append({"what_ref": "AI-1", "built_by_request_id": "WR-1", "because": "The first builder makes the page."})
-    desk["ordering"]["depends_on"] = ["WR-1", "WR-3"]
+    desk["ordering"]["required_before_completion"] = ["WR-3"]
     return [page, desk, empty_box]
 
 

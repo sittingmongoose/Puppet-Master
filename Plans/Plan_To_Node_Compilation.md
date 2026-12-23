@@ -2759,7 +2759,7 @@ acceptance_criteria:
   - "Every field is filled by the program with the place it came from, or is an answer of the writer to a hole the program listed, marked and with its reason; an answer to no listed hole is refused."
   - "A decision that names no unit and no requirement, such as no packages from outside, stands in every packet. One that names only other units stands in none."
   - "A wish of the user is not lost between two requests: one that says another builds it is refused unless that other one carries the wish's words and holds an item for its requirement."
-  - "Two requests that change one file are refused while their order is soft or parallel_ok, and pass when the later one waits until the earlier one is complete and their agreement names the item that has to keep holding. An agreement that names an item nobody has, or one that only a third request holds, is refused in both. A defined word that stands only in the item it names needs its definition in both packets."
+  - "Two requests that change one file are refused while their order is soft, parallel_ok or only one to complete. Where that file cannot be divided (PWIZ-156), they pass when the later one starts only after the earlier one is complete and their agreement names the item that has to keep holding; a file that can be divided goes back to planning. An agreement that names an item nobody has, or one that only a third request holds, is refused in both. A defined word that stands only in the item it names needs its definition in both packets."
   - "A unit whose place is a folder gives a hole until the writer names each new file there by its exact path. A request that lists the folder itself, or a file outside the place, is refused, in a new product too."
   - "A request is refused when its implementation_surfaces name a file outside its unit's place, be it one of the project, of another unit or one nobody planned, or a folder or a pattern. A file of that place, its own test file and a surface that says its kind, such as page: /me, pass."
   - "A file the plan names in a unit's place that is not in the project and in no request is refused by its path. A unit that only proves something the project has passes with no file to change."
@@ -2905,14 +2905,15 @@ canonical_text: >-
   accepted a check of the feature. A check or a request that changes needs a new yes, and the acceptor's yes to that
   change writes it.
 
-  A journey is carried by the request that finishes last among those it crosses, the one that waits for all the
-  others, and request_carry_check refuses it anywhere else. When none waits for all the others, WorkGraph construction
-  adds them to the holder's required_before_completion. A feature in more than one request without a journey that
-  crosses them is refused too. The journey counts only on the joined build (PWIZ-114). When it fails there, the Verifier
-  who replayed it (PWIZ-125) names one request in the finding: the one that holds the item of the failing step, or, when
-  both sides keep their items and still do not fit together, the owner of the agreement between them. When the Verifier
-  cannot tell, the Overseer names it from the evidence. That WorkNode is opened again for a repair attempt (H-015) with
-  the finding as its brief. Then the build is joined again, and the journey is replayed from its first step.
+  A journey is carried by the request that completes last among those it crosses, and request_carry_check refuses it
+  anywhere else. When no order says which one that is, WorkGraph construction adds the others to the holder's
+  required_before_completion: the holder waits for them to complete, not to start. A feature in more than one request
+  without a journey that crosses them is refused too. The journey counts only on the joined build (PWIZ-114). When it
+  fails there, the Verifier who replayed it (PWIZ-125) names one request in the finding: the one that holds the item of
+  the failing step, or, when both sides keep their items and still do not fit together, the owner of the agreement
+  between them. When the Verifier cannot tell, the Overseer names it from the evidence. That WorkNode is opened again
+  for a repair attempt (H-015) with the finding as its brief. Then the build is joined again, and the journey is
+  replayed from its first step.
 
   In every repair the accepted checks of the repaired WorkNode run again, and so do those of each WorkNode already built
   on it. A WorkNode whose checks pass stays as it is, and that run is the record that the repair left it whole. A
