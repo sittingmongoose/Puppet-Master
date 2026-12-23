@@ -34067,10 +34067,11 @@ ContractRef: ContractName:Plans/assistant-chat-design.md#ACD-443, ContractName:P
 ```yaml
 plan_unit_id: ACD-665
 unit_type: requirement
-status: draft
+status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
-  Open for Jared: which tools come first, and whether a session may also go on in the other tool itself.
+  A session of another AI tool is only read, and the person goes on in a new thread here. It never goes on in the
+  other tool. Jared decided this on 2026-12-22.
   At the new-thread control of the Chats rail (ACD-444, cmd.chat.new) there is also the row Go on with a session from
   another tool. It lists the AI tools found on this computer whose sessions Puppet Master can read, and their
   sessions whose working folder or worktree belongs to this Project. In No project it lists the sessions of the
@@ -34126,6 +34127,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+  - "Jared, 2026-12-22, choice 21: A, it is only read and goes on in a new thread here"
   - Plans/Goal_Runtime_System.md#GRS-039
   - Plans/Goal_Runtime_System.md#GRS-040
 preserved_exact_tokens:

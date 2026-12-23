@@ -3879,18 +3879,25 @@ canonical_text: >-
   seam_complete promotion of the seam is revoked as well, with that loss as its cause.
   The transitions of a promotion are those of CV-315. A challenge to an approved promotion is a high-impact claim,
   so DP-067 comes before the revocation. A worker nominates a concern and changes no promotion (OP-004).
-  Who approves package_to_seam_available is open for Jared. Until then CV-315 decides alone: the gate verdict, and
-  a person where hitl_required is true.
+  The Seam Overseer (DL-006) of the seam that receives the package approves package_to_seam_available. Jared decided
+  this on 2026-12-22. The approval is a review record (OP-010) that names this Seam Overseer as its reviewer, and the
+  promotion names that record in its required_evidence_refs. The Seam Overseer gives only this answer, and the Runtime
+  moves the promotion (DL-006). Without it the promotion stays draft: the gate that passed opens nothing by itself. The package's own Package Overseer and the agents that worked on the package cannot
+  give it. When the Seam Overseer refuses, the package reads Promotion Blocked with the reason. A person approves as
+  well only where hitl_required is true.
   A blocked state shows the blocked reason, the blocked owner and the recovery context. The blocked owner is one of
   the eight kinds by which OP-008 routes, and the recovery context names the allowed_action_ids and the safe point.
   Blocked, revoked and reopened states are never shown or stored as a plain failure.
 gui_related: false
 gui_classification_reason: Defines states and transitions; OP-050 owns how they are shown.
 split_recommended: false
-depends_on: [DL-007, DL-021, DP-067, PG-021, PG-022, CV-068, CV-315, OP-003, OP-004, OP-008, OP-010]
+depends_on: [DL-007, DL-021, DP-067, PG-021, PG-022, CV-068, CV-315, OP-003, OP-004, OP-008, OP-010, DL-006]
 unblocks: []
 acceptance_criteria:
   - "Three packages of a seam have passed their own gate and the seam has not: they are Locally Complete and the seam is not Seam Complete. Wrong: the seam counts as complete because all its packages are."
+  - "A package has passed its gate and the Seam Overseer of the receiving seam has not answered: its promotion is draft and it is not Available to Seam. The Seam Overseer approves: approved, with that review record named, and no person was asked. Wrong: the gate alone opens it, or it waits for a person although hitl_required is false."
+  - "The package's own Package Overseer approves instead: the promotion stays draft. Wrong: the side that built it opens it."
+  - "The Seam Overseer refuses with a reason: the package reads Promotion Blocked with that reason. Wrong: it reads failed, or nothing says why it is held."
   - "A package is Locally Complete and its promotion is paused_hitl: it is not Available to Seam. Wrong: the seam already builds on it."
   - "An applied graph patch opens a node in a finished package: Promotion Revoked, then Reopened by Patch with the patch named. Wrong: failed."
   - "A test result from after the approval contradicts it: Reopened by New Evidence with that evidence named. Wrong: Reopened without a cause although the record names one."
@@ -3915,6 +3922,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+  - "Jared, 2026-12-22, choice 24: A, the agent that oversees the receiving part, and a person only where the plan already asks for one"
   - Plans/Decision_Log.md#DL-007
   - Plans/Decision_Log.md#DL-021
   - "Plans/Decision_Log.md DL-005: Completion and promotion model, DL-016: Governance labels, DL-017: Seam visibility, weak integration, and reopen policy (entry texts)"
@@ -3936,9 +3944,13 @@ preserved_exact_tokens:
   - "superseded_by_record_id"
   - "source_refs"
   - "package_to_seam_available"
+  - "Seam Overseer"
+  - "required_evidence_refs"
+  - "hitl_required"
   - "seam_complete"
 negative_constraints:
   - "Package completion alone is insufficient."
+  - "Do not let a package be approved for a seam by the side that built it."
   - "Do not collapse blocked, revoked or reopened into a generic failure."
 owner_hints:
   - Plans/Decision_Policy.md

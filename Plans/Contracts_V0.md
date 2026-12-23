@@ -59081,8 +59081,11 @@ canonical_text: >-
   file://... is the local file system of the computer the thread works on. It needs file permission there. The codes
   are permission_denied and path_not_found.
   github://owner/repo/path is a file in a GitHub repository. It needs a signed-in account and access to the branch.
-  The codes are auth_required, permission_denied and path_not_found. The text names no branch. Which branch it
-  means is open for Jared. Until then the answer is needs_choice, and the person picks the branch.
+  The codes are auth_required, permission_denied and path_not_found. The text names no branch, so it
+  means the default branch of that repository. Jared decided this on 2026-12-22. The person sees owner, repository,
+  branch and path before anything is written, and can pick another branch there. A repository without a default
+  branch gives needs_choice. Output that nobody is watching has nobody who sees the branch, so there the answer is
+  needs_choice too.
   workspace://project/concern is the internal workspace of an existing Project. It is always allowed and creates
   the place inside that Project when it is absent. It never creates a Project (PJCT-007): an unknown Project is
   refused with path_not_found.
@@ -59107,7 +59110,9 @@ depends_on: [C-007, P-010, CV-163, F-039, GRRC-028, PJCT-007]
 unblocks: []
 acceptance_criteria:
   - "file:///home/a/note.md with permission: resolved to that file. Without permission: refused with permission_denied, and nothing is written. Wrong: it lands in the workspace instead."
-  - "github://o/r/docs/a.md while signed in: needs_choice for the branch, and the write goes to the branch the person picked. Signed out: auth_required. Wrong: a branch nobody was asked about."
+  - "github://o/r/docs/a.md while signed in, and the default branch of o/r is main: the person sees o/r, main and docs/a.md, nothing is written yet, and after they go on the file is on main. They pick docs-next there instead: it is on docs-next and main is unchanged. Signed out: auth_required. Wrong: a branch nobody saw before the write."
+  - "The repository o/r is empty and has no default branch: needs_choice. Wrong: a branch called main is made up."
+  - "A run saves its report to github://o/r/docs/a.md and nobody is watching: nothing is written to o/r, and the report is in the fallback route. Wrong: it is written to a default branch nobody saw."
   - "workspace://shop/checkout with the Project shop and no such place in it: the place is created. Without a Project shop: path_not_found. Wrong: a new Project shop."
   - "notion://page without a connected integration, saved by hand: refused with integration_unavailable. Wrong: saved somewhere else without a word."
   - "A run saves its report to notion://page while that integration is gone and nobody is watching: the report is in the fallback route, and the concern record holds a reference to the failed route and one to the fallback. Wrong: the report is lost, or nothing says where it went."
@@ -59132,6 +59137,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+  - "Jared, 2026-12-22, choice 25: A, the default branch, shown before it saves"
   - "Plans/Crosswalk.md#C-007, section Route target navigation rules"
   - Plans/FileManager.md#F-039
   - Plans/GUI_Rebuild_Requirements_Checklist.md#GRRC-028
@@ -59139,6 +59145,7 @@ preserved_exact_tokens:
   - "CV-3202"
   - "file://..."
   - "github://owner/repo/path"
+  - "default branch"
   - "workspace://project/concern"
   - "share://sharepoint-url"
   - "notion://..."
@@ -59152,6 +59159,7 @@ preserved_exact_tokens:
 negative_constraints:
   - "Do not decide a destination in Crosswalk or in a surface."
   - "Do not write anywhere the answer does not name."
+  - "Do not write to a branch before the person has seen its name."
   - "Do not hide route failures."
 owner_hints:
   - Plans/Contracts_V0.md

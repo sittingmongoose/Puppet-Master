@@ -3720,13 +3720,20 @@ canonical_text: >-
   After a restart or a cleanup the chain is still there. A removed worktree says Removed with the date, and its
   button opens the tombstone detail that storage keeps for it (SP-082). The button finds it by the worktree_id of
   the link and never by its path.
-  When Settings offers the row for derived artifact category visibility, what a person has hidden there is still
-  counted, such as 3 hidden by your setting.
+  Three settings of the project change this view (SSYS-079). As long as nobody changes them, every link is shown and
+  kept.
+  How much detail: with Every link the view is as above. With One line for each attempt, each attempt is one line of
+  words and numbers like the row in History, and a press on it opens its links. An unresolved link keeps its own line
+  with its reason, so nothing that went wrong hides in a number.
+  Kinds shown: the links of a kind that is not chosen are not listed. They are still counted in their place, such as 3
+  hidden by your setting, and one of them that is unresolved still makes the chain read partial lineage.
+  Keep links after a clean-up: when it is off, a removed item has no link and no button here, and the attempt says how
+  many there were, such as 2 cleaned up, not kept by your setting.
   Nothing here changes a repository, a pipeline or an image.
 gui_related: true
 gui_classification_reason: Describes what a person sees on a run and where the buttons lead.
 split_recommended: false
-depends_on: [FL-020, SP-3204, OP-012, OP-013, OP-015, OP-026, RGV-001, C-042, CRAU-012, RAP-024, SP-082]
+depends_on: [FL-020, SP-3204, OP-012, OP-013, OP-015, OP-026, RGV-001, C-042, CRAU-012, RAP-024, SP-082, SSYS-079]
 unblocks: []
 acceptance_criteria:
   - "Attempt 1 made one commit and failed, attempt 2 made two commits and PR 41: the detail shows one commit under attempt 1, two commits and PR 41 under attempt 2, and the row in History says 3 commits, PR 41. Wrong: three commits without a word about the attempt."
@@ -3741,7 +3748,10 @@ acceptance_criteria:
   - "The worktree was removed last week: the row still names it with Removed and the date, and its button opens the tombstone detail. Wrong: the whole chain is gone."
   - "Another worktree uses the path of the removed one today: the button still opens the tombstone detail of the removed one. Wrong: it opens the other checkout."
   - "Without permission for the repository the link says no permission, and with the forge out of reach it says not reachable. Wrong: it looks as if there were no commit."
-  - "As long as Settings has no row for hidden categories, all links are shown. Once it has one, a person who hides container artifacts reads 2 hidden by your setting. Wrong: the images are missing and nothing says so."
+  - "Nobody has changed the three settings: every link of every attempt is shown, and a removed worktree still says Removed with the date. Wrong: a default hides one."
+  - "How much detail is One line for each attempt, and attempt 2 made two commits, PR 41 and a push whose result is not known: one line says 2 commits, PR 41, the push stands under it with its reason, and a press on the line shows all its links. Wrong: the unknown push is only a number."
+  - "Kinds shown leaves out builds and published images, and the attempt made 2 of them: it reads 2 hidden by your setting. One of them failed: the chain still reads partial lineage. Wrong: the images are missing and nothing says so."
+  - "Keep links after a clean-up is off, and the worktree and one image of an attempt were cleaned up: it reads 2 cleaned up, not kept by your setting, and commits and PR open as before. Wrong: they are gone without a word."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -3756,6 +3766,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+  - "Jared, 2026-12-22, choice 22: B, three settings now"
   - "Plans/feature-list.md#FL-020, section Orchestration and recovery"
 preserved_exact_tokens:
   - "OP-051"
@@ -3769,6 +3780,8 @@ preserved_exact_tokens:
   - "Open in Docker Manager"
   - "unresolved"
   - "partial lineage"
+  - "hidden by your setting"
+  - "not kept by your setting"
   - "not attempted"
 negative_constraints:
   - "Do not join an output to a run by time or by name."

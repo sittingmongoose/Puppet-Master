@@ -5621,6 +5621,10 @@ canonical_text: >-
   owning run has terminally ended, and must never release user locks. A user lock and a run-owned lock can stand on one
   worktree at the same time, each with its own reason and provenance, so a person can add a lock while the run works.
   Releasing or unlocking one leaves the other, and the worktree reads locked until the last one is gone.
+  The same two commands lock and unlock a Jujutsu workspace, found by its worktree_id (Jared, 2026-12-22). Jujutsu has
+  no lock of its own, so there the lock is Puppet Master's own record. Every way in Puppet Master to prune, remove or
+  reuse the workspace reads it first, cmd.jujutsu.workspace.remove (JJI-003) too, and refuses with workspace_locked, the lock
+  reason and its provenance.
   The release of a run-owned lock
   says nothing about cleanup: W-097 decides how long the lane stays retained. Unlocking a user lock is an explicit user action
   through cmd.git.worktree.unlock and takes away only the user lock;
@@ -5637,6 +5641,7 @@ acceptance_criteria:
   - Run ownership auto-locks the worktree with run-owned provenance referencing the owner.
   - The reaper releases only run-owned locks of terminally ended owners and never user locks.
   - "A run owns the worktree and a person locks it: both locks stand. The run ends: the worktree stays locked with the reason of the person. Wrong: the lock is refused, or it is gone with the run."
+  - "A person locks a Jujutsu workspace with a reason: it reads locked with that reason, and no Jujutsu command ran for it. They unlock it: it no longer reads locked. Wrong: the lock is refused because Git does not know this folder."
   - "The worktree already has a user lock: a second one is not offered. Wrong: two reasons of a person stand on it."
   - Locked worktrees surface lock reason and provenance in prune/remove/reuse disabled explanations.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.
@@ -5649,12 +5654,13 @@ context_scope: worktree_lock_lifecycle
 implementation_surfaces: [Plans/WorktreeGitImprovement.md, Plans/UI_Command_Catalog.md, future worktree lock manager]
 node_compile_hint: {mode: worktree_lock_surface, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
+  - "Jared, 2026-12-22, choice 26: A, Keep works for Jujutsu folders the same way as for Git folders"
   - Concepts/rail-concepts/QwenRailConcepts/c2-cozy-shelves.html (source-lineage-only)
   - Plans/WorktreeGitImprovement.md:439
   - Plans/UI_Command_Catalog.md Cozy Shelves Panel Reconciliation Addendum - 2026-07-27
   - user decision 2026-07-27
 source_atom_ids: []
-preserved_exact_tokens: ["cmd.git.worktree.lock", "cmd.git.worktree.unlock", "run-owned", "user lock", "reaper"]
+preserved_exact_tokens: ["cmd.git.worktree.lock", "cmd.git.worktree.unlock", "run-owned", "user lock", "reaper", "cmd.jujutsu.workspace.remove", "workspace_locked", "worktree_id"]
 negative_constraints:
   - Never allow any automated process to release a user lock.
   - Do not hide lock-blocked actions; disable them with the lock reason and provenance.
@@ -8089,10 +8095,9 @@ canonical_text: >-
   escalated, names an output of this lane, such as a commit, a file or a receipt. An escalated corroboration has no
   decision yet, so it still counts until another record supersedes it. That record is the person's answer (DP-067),
   and the lane says that it waits for it.
-  Fourth: a person keeps it. For a Git worktree that is the user lock of W-077 (cmd.git.worktree.lock), and it holds
-  until they unlock it. They can set it while the run still works, beside the lock of the run.
-  Jujutsu has no command for this yet, and whether it gets one is open for Jared. Until then a
-  person keeps a Jujutsu workspace by not confirming its removal.
+  Fourth: a person keeps it. That is the user lock of W-077 (cmd.git.worktree.lock), and it holds until they unlock
+  it. They can set it while the run still works, beside the lock of the run. A Jujutsu workspace is kept in the same
+  way as a Git worktree. Jared decided this on 2026-12-22.
   The reasons of PS-054 and M-076 hold beside these four, such as an active run, a needed safe point or an open
   conflict.
   A run-owned lock is none of these reasons. When the reaper of W-077 releases it at the end of the run, a user lock
@@ -8117,6 +8122,7 @@ acceptance_criteria:
   - "A corroboration about a commit of this lane is collecting: retained. It ends as escalated: still retained, and the lane says that it waits for the person. The person answers, or it ends as confirmed or denied: this reason is over. Wrong: escalated counts as decided and the worktree is gone."
   - "The run has ended and the reaper has released its run-owned lock while the review is open: retained. Wrong: the released lock makes the lane cleanup_eligible."
   - "A person has locked the Git worktree, and it is 90 days old: retained. Wrong: an age limit removes it."
+  - "A person has locked a Jujutsu workspace: retained, with the same reason and the same button as a Git worktree. They unlock it and no other reason holds: cleanup_eligible. Wrong: Keep is missing there, or the workspace is only kept as long as nobody confirms its removal."
   - "A person locks the Git worktree while the run works, and the run ends: the lock of the run goes, the lock of the person stays and the lane is retained. Wrong: the lock command is refused because the run holds a lock, or the end of the run takes both."
   - "The lifecycle state of a worktree is released and its promotion is still open: it reads released and retained, and no cleanup offers it. Wrong: retained stands as a sixth lifecycle state, or released counts as free to remove."
   - "A finished lane in a Jujutsu workspace with an open review: retained like one in a Git worktree. Wrong: only Git worktrees are kept."
@@ -8137,6 +8143,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+  - "Jared, 2026-12-22, choice 26: A, Keep works for Jujutsu folders the same way as for Git folders"
   - Plans/Decision_Log.md#DL-026
   - "Plans/Decision_Log.md DL-019: Identity migration, help clusters, and retained cleanup (entry text)"
 preserved_exact_tokens:

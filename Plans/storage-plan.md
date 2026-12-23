@@ -80369,7 +80369,7 @@ canonical_text: >-
   The record names project_id, run_id, attempt_id, and node_id, package_id, lane_id and worktree_id where they
   exist, and holds an ordered list of links.
   A link has a category, the ref of the record or outside object it names, the receipt_ref that proves it, a state
-  and observed_at. The categories are SCM (branch, commits and PR), Actions, publish (build, publish result and
+  and observed_at. The categories are SCM (worktree, branch, commits and PR), Actions, publish (build, publish result and
   template repository), runtime, and Kubernetes. The link of an Actions run also names the commit or diff it ran on.
   That is the tested_revision_ref of its receipt and never the newest commit of the attempt that started it. A rerun
   keeps the commit of the older run (GI-010).
@@ -80387,14 +80387,20 @@ canonical_text: >-
   When a source cannot be reached, its links keep their last observed_at and read unresolved. The rest of the chain
   stays usable. After the join was built again, observed_at is the time of the receipt until the source answers.
   Lineage detail level, derived artifact category visibility and retain after cleanup are the three values that
-  shape the view. As long as Settings has no rows for them, the detail level is full, all categories are visible and
-  lineage is retained after cleanup. With rows, they change what is shown and never the record.
+  shape the view, and SSYS-079 owns their rows. The first two change only what is shown and never the record.
+  Retain after cleanup is on by default, and then a removed link stays as above. When it is off, a link that is
+  removed leaves the record, and the record keeps for each category the number of links that left. A category that has
+  only such links counts as removed, so no chain becomes partial by the setting. The record is always what its sources and this
+  value give. So a join that is built again leaves the same links out, and when the value is on again they come back
+  from the receipts and tombstones. A link whose receipt is held stays in either case.
+  That is all the setting reaches. No setting shortens or deletes an event, a receipt, a tombstone, an attempt record
+  or any other proof that a gate or a finished WorkNode needs.
   The family is registered in Plans/storage_value_registry.json in the form SP-231 sets before the first record is
   written. It holds no token, no address with a secret and no file content.
 gui_related: false
 gui_classification_reason: Defines a stored join; OP-051 owns how it is shown.
 split_recommended: false
-depends_on: [FL-021, SP-043, SP-079, SP-038, SP-231, SP-251, CRAU-012, C-042, RAP-024, SP-081, SP-082, EP-103, GI-010]
+depends_on: [FL-021, SP-043, SP-079, SP-038, SP-231, SP-251, CRAU-012, C-042, RAP-024, SP-081, SP-082, EP-103, GI-010, SSYS-079]
 unblocks: []
 acceptance_criteria:
   - "An attempt makes a commit, opens a PR and starts an Actions run on that commit: one record with three resolved links in that order, each with its receipt, and the Actions link names the commit. Wrong: three records nobody has joined."
@@ -80410,7 +80416,12 @@ acceptance_criteria:
   - "The worktree is cleaned up: its link reads removed with the time, and commits and PR are still named. Wrong: the record is deleted with the worktree."
   - "The forge cannot be reached: the PR reads unresolved with not_reachable and its last observed_at, and the commits stay resolved. Wrong: the whole chain is empty."
   - "The receipts of a run are held: its join is kept as long as they are. Wrong: deleting the project removes the join under a hold."
-  - "As long as Settings has no rows for the three values, everything is shown. Once it has them, a category that is hidden and shown again has the same links. Wrong: they were deleted."
+  - "Nobody has changed the three values: every link is in the record and shown, also after a clean-up. Wrong: a default hides or removes one."
+  - "A category is hidden and shown again: the record did not change and the same links are there. Wrong: they were deleted."
+  - "Retain after cleanup is off and the worktree of an attempt is cleaned up: its link leaves the record, the number of links that left SCM is 1, commits and PR are still named and the chain is complete. The value is switched on: the worktree link is back and reads removed with the time of its tombstone. Wrong: it is lost for good, or the chain reads partial."
+  - "The join is deleted and built again while retain after cleanup is off: the same links are left out. Wrong: they are back although nobody changed the value."
+  - "Retain after cleanup is off and the receipt of a removed link is held: the link stays. Wrong: a hold is bypassed by a setting."
+  - "The same run is cleaned up once with retain after cleanup on and once with it off: its events, receipts, tombstones, attempt records and the proof its gates name are byte for byte the same. Wrong: the setting deleted one of them."
   - "A write before the family is registered is refused. Wrong: an unregistered record is saved."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -80426,6 +80437,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+  - "Jared, 2026-12-22, choice 22: B, three settings now"
   - "Plans/feature-list.md#FL-021, section State and commands"
 preserved_exact_tokens:
   - "SP-3204"
@@ -80434,6 +80446,7 @@ preserved_exact_tokens:
   - "redb_projection"
   - "lineage detail level"
   - "derived artifact category visibility"
+  - "Retain after cleanup"
   - "receipt_ref"
   - "unresolved"
   - "not_attempted"
@@ -80447,6 +80460,7 @@ preserved_exact_tokens:
   - "removed"
 negative_constraints:
   - "Do not hide known lineage because the chain is not complete."
+  - "Do not let a setting shorten or delete an event, a receipt, a tombstone, an attempt record or a proof."
   - "Do not call a chain complete while an attempted step has no known result."
   - "Do not make this join the owner of a receipt, a commit, an image or a rollout."
 owner_hints:

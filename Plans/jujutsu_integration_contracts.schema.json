@@ -186,7 +186,8 @@
         "invalid_target_identity",
         "effect_unknown_reconciliation_required",
         "change_divergent_ambiguous_target",
-        "interactive_editor_session_required"
+        "interactive_editor_session_required",
+        "workspace_locked"
       ]
     },
     "error_code": {
@@ -215,6 +216,7 @@
         "effect_unknown_reconciliation_required",
         "change_divergent_ambiguous_target",
         "interactive_editor_session_required",
+        "workspace_locked",
         "adapter_failed",
         "operation_cancelled",
         "cleanup_unproven",
