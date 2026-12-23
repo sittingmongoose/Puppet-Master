@@ -650,8 +650,8 @@
     "event-family-run-started": {
       "decision_ref": "Plans/Decision_Log.md#DL-2626",
       "assessment": "reports/event-authority-20261116/admission-merge-2/revisions/run.started.json",
-      "review_commit": "bcd4b0a1bfe11a01f102e19af72ba662b0ebfb09",
-      "assessment_sha256": "8c4cd951c32a0f361aebcd636ffca14211421760d47ce190bf86c0ff33303df9",
+      "review_commit": "43fa397d35d8b7a824f13d8de72eeea6d87b292f",
+      "assessment_sha256": "7d81a1d2192618169bff5ff6a2fd66e8d5faa461ec264784ee2ff91cba995ce7",
       "successor_sha256": "4ad04e6f672dffb4a8bd4e3f86c0c64b5c92ebefac5a95a0577b5f5cbb866a90",
       "predecessor_sha256": "6acb12f590cb8176c604ffe276fb2690ebe955ce90b64b2b44fb60a530c59c00",
       "predecessor_row": {
@@ -703,7 +703,7 @@
     "event-family-safe-point-recovery-unavailable": {
       "decision_ref": "Plans/Decision_Log.md#DL-2630",
       "assessment": "reports/event-authority-20261116/admission-merge-2/revisions/safe_point.recovery_unavailable.json",
-      "review_commit": "bcd4b0a1bfe11a01f102e19af72ba662b0ebfb09",
+      "review_commit": "43fa397d35d8b7a824f13d8de72eeea6d87b292f",
       "assessment_sha256": "7b368fed1c2557a7d5f5a308547460cd1f4bbc059d8ebcc9a34836cc2be74adf",
       "successor_sha256": "eab4400837ccc74be5c9db890cc6054e2771b962971b97501c4f19c4f21f2938",
       "predecessor_sha256": "9769e31640c48120774e8c1390243c727e4052bd4ed42a8ed85062a8431757be",
