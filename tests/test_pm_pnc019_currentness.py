@@ -141,16 +141,17 @@ class Pnc019CurrentnessTests(unittest.TestCase):
         self.assertIs(pm_readiness.REQUIRED_PNC019_SOURCE_HASH_PATHS, required)
         self.assertIs(pm_harness.REQUIRED_PNC019_SOURCE_HASH_PATHS, required)
 
-    def judged_with_edition(self, edition: Path) -> tuple[dict[str, object], list[dict[str, object]], dict[str, object]]:
+    def reading_from(self, edition: Path, reader):
+        clearance_the_reader_uses = reader.pnc019_event_authority_clearance_failures
+
         def clearance_of_the_edition(root: Path, **options) -> list[dict[str, object]]:
             self.assertEqual(root, ROOT)
-            return currentness.pnc019_event_authority_clearance_failures(edition, **options)
+            return clearance_the_reader_uses(edition, **options)
 
-        with mock.patch.object(
-            pm_plan_index, "pnc019_event_authority_clearance_failures", clearance_of_the_edition,
-        ), mock.patch.object(
-            pm_readiness, "pnc019_event_authority_clearance_failures", clearance_of_the_edition,
-        ):
+        return mock.patch.object(reader, "pnc019_event_authority_clearance_failures", clearance_of_the_edition)
+
+    def judged_with_edition(self, edition: Path) -> tuple[dict[str, object], list[dict[str, object]], dict[str, object]]:
+        with self.reading_from(edition, pm_plan_index), self.reading_from(edition, pm_readiness):
             plan_status = self.plan_status(self.current_receipt)
             readiness_failures = self.readiness_failures(self.current_receipt)
         blockers = [
