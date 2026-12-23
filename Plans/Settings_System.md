@@ -3831,6 +3831,7 @@ These ids change the view that draws them. Nothing else about them changes. A ne
 | `general.startup.max-persisted-tabs` | App & Input | Editor & Terminal › Saving & tabs, bounded by `general.interaction.max-editor-tabs` |
 | `general.startup.refresh-investigation` | App & Input | Testing & Debug › Debug › What debugging may do on its own |
 | `planning.interview.todo-auto-use` | Planning & Interviews | App & Input › How the assistant works |
+| `branching.worktrees.run-lineage-detail`, `branching.worktrees.run-lineage-kinds`, `branching.worktrees.run-lineage-keep-after-cleanup` | New rows (SSYS-079), never drawn elsewhere; without this entry their subgroup's default page would be Source Control › Repositories | History › Artifacts › What came from a run |
 | `planning.verification.back-seat-driver-mode` | Goals | Back Seat Driver › Overview; this planning copy follows the advisor's mode and search lands on the mode row |
 | `system.health.capability-provisioning` | Readiness & Doctor | Server & Project Location › Servers › Setting up tools on servers |
 

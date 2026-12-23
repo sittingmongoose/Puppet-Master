@@ -3730,8 +3730,8 @@ canonical_text: >-
   with its reason, so nothing that went wrong hides in a number.
   Kinds shown: the links of a kind that is not chosen are not listed. They are still counted in their place, such as 3
   hidden by your setting, and one of them that is unresolved still makes the chain read partial lineage.
-  Keep links after a clean-up: when it is off, a removed item has no link and no button here, and the attempt says how
-  many there were, such as 2 cleaned up, not kept by your setting.
+  Keep links after a clean-up: when it is off, a removed item has no link and no button here, unless its receipt is
+  held (SP-3204), and the attempt says how many are left out, such as 2 cleaned up, not kept by your setting.
   Nothing here changes a repository, a pipeline or an image.
 gui_related: true
 gui_classification_reason: Describes what a person sees on a run and where the buttons lead.
@@ -3755,6 +3755,7 @@ acceptance_criteria:
   - "How much detail is One line for each attempt, and attempt 2 made two commits, PR 41 and a push whose result is not known: one line says 2 commits, PR 41, the push stands under it with its reason, and a press on the line shows all its links. Wrong: the unknown push is only a number."
   - "Kinds shown leaves out builds and published images, and the attempt made 2 of them: it reads 2 hidden by your setting. One of them failed: the chain still reads partial lineage. Wrong: the images are missing and nothing says so."
   - "Keep links after a clean-up is off, and the worktree and one image of an attempt were cleaned up: it reads 2 cleaned up, not kept by your setting, and commits and PR open as before. Wrong: they are gone without a word."
+  - "The same clean-up, but the receipt of the image is held: the image keeps its link and its button, and it reads 1 cleaned up, not kept by your setting. Wrong: the setting hides a link whose proof is held."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
