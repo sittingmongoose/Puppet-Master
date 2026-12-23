@@ -1755,7 +1755,8 @@ impl SecurityFilter {
     pub fn classify_sensitive_path(&self, file_path: &Path) -> Result<(), GuardError> {
         let path_str = file_path.to_string_lossy();
         for pattern in &self.sensitive_patterns {
-            if pattern.is_match(&path_str) {
+            let left_out = pattern.as_str() == ENV_FILES && is_env_template(file_path);
+            if pattern.is_match(&path_str) && !left_out {
                 return Err(GuardError::SensitiveFileAccess {
                     file: file_path.to_path_buf(),
                     pattern: pattern.as_str().to_string(),
@@ -1770,7 +1771,7 @@ impl SecurityFilter {
 
 **Sensitive patterns (default set):** Implement as a fixed list of regex patterns, compiled once in `SecurityFilter::new()`. Use case-insensitive path matching. Suggested default patterns (one per line, converted to regex; escape literal dots):
 
-- `\.env` (and common variants: `.env.local`, `.env.*`) -- pattern: `\.env(\..*)?$` or `\.env`
+- `\.env` (and common variants: `.env.local`, `.env.*`) -- pattern: `\.env(\..*)?$` or `\.env` (`ENV_FILES` in the code above). This pattern leaves out a file named `.env.example`, `.env.sample` or `.env.template`, which lists the names of the settings and holds no secret (`is_env_template`). The regex crate has no look-ahead, so the code compares the file name instead. Every other pattern still applies to such a file: `secrets/.env.example` stays blocked.
 - `.*secret.*`, `.*key.*`, `.*credential.*` (path contains segment)
 - `\.(pem|key|p12|pfx)$` (key/cert files)
 - `id_rsa`, `id_ed25519`, `\.pub$` (SSH keys)
@@ -8672,7 +8673,8 @@ canonical_text: >-
   SecurityFilter default sensitive patterns are implemented as a fixed list of regex patterns
   compiled once in SecurityFilter::new using case-insensitive path matching, covering env files,
   secret/key/credential paths, key/cert extensions, SSH keys, and secrets directories or config
-  files.
+  files. The pattern for env files leaves out files named .env.example, .env.sample and
+  .env.template, and every other pattern still applies to them.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend sensitive-pattern defaults.
@@ -8687,6 +8689,7 @@ acceptance_criteria:
 - "The default sensitive patterns are one fixed list compiled once in SecurityFilter::new()."
 - "Matching against the default patterns is case-insensitive, so an upper-case variant of a sensitive path is matched too."
 - "The default set covers env files, secret, key and credential paths, key and cert extensions, SSH keys, and secrets directories or config files."
+- "With the default set .env, .env.local and .env.production are blocked, and .env.example, .env.sample and .env.template can be read, in any letter case. secrets/.env.example is blocked."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -8706,6 +8709,9 @@ preserved_exact_tokens:
 - "compiled once in `SecurityFilter::new()`"
 - "case-insensitive path matching"
 - "\\.env(\\..*)?$"
+- ".env.example"
+- ".env.sample"
+- ".env.template"
 - ".*secret.*"
 - ".*key.*"
 - ".*credential.*"
