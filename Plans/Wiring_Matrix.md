@@ -9202,7 +9202,7 @@ unit_type: integration_contract
 status: accepted
 owner_doc: Plans/Wiring_Matrix.md
 canonical_text: >-
-  Eight commands of UCC-252 get one new row each in Plans/Wiring_Matrix.production.json.
+  The nine commands of UCC-252 get one new row each in Plans/Wiring_Matrix.production.json.
   Every other button that calls a command uses the row that command had before. The place of the button is
   added to ui_location of that row, and nothing else in the row changes for it, except that the two runtime
   rows name usage_alert as UCC-169 does.
@@ -9247,6 +9247,7 @@ preserved_exact_tokens:
   - "catalog.docker_registry_browse"
   - "catalog.artifacts_pin"
   - "catalog.chat_duplicate"
+  - "catalog.persona_try"
   - "catalog.integration_connection_add"
   - "catalog.integration_connection_test"
   - "catalog.integration_connection_update"
@@ -9274,6 +9275,7 @@ owner_hints:
 | Docker Manager > Registries > Browse | `cmd.docker.registry.browse` | `catalog.docker_registry_browse` | new | `Plans/Containers_Registry_and_Unraid.md#CRAU-140` |
 | Artifacts > row > Pin, Unpin | `cmd.artifacts.pin` | `catalog.artifacts_pin` | new | `Plans/Runtime_Artifacts_Panel.md#RAP-150` |
 | Chat > More options > Duplicate thread | `cmd.chat.duplicate` | `catalog.chat_duplicate` | new | `Plans/assistant-chat-design.md#ACD-664` |
+| Settings > Personas > a Persona > Try it > Ask | `cmd.persona.try` | `catalog.persona_try` | new | `Plans/Personas.md#P-146` |
 | Settings > Providers & Accounts > Add a service | `cmd.integration.connection.add` | `catalog.integration_connection_add` | from before, place added | `Plans/Models_System.md#MS-221` |
 | Settings > Providers & Accounts > Check service | `cmd.integration.connection.test` | `catalog.integration_connection_test` | from before, place added | `Plans/Models_System.md#MS-221` |
 | Docker Manager > Registries > Add registry | `cmd.integration.connection.add` | `catalog.integration_connection_add` | from before, place added | `Plans/Containers_Registry_and_Unraid.md#CRAU-141` |

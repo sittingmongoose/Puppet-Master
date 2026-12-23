@@ -92411,6 +92411,61 @@
       "event_test_requirements": [
         "Assert cmd.chat.duplicate records a dispatch receipt and emits no unregistered event."
       ]
+    },
+    "catalog.persona_try": {
+      "ui_element_id": "catalog.persona_try",
+      "ui_location": "Settings > Personas > a Persona > Try it > Ask",
+      "ui_command_id": "cmd.persona.try",
+      "handler_location": "handlers::persona::try_once",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Asks one saved Persona one question and shows the answer, without a chat, tools or anything kept",
+        "Unavailable with a projected disabled reason unless: question not empty, Everyday model available, quota and spending cap not used up",
+        "The answers that change nothing follow Plans/Personas.md#P-146",
+        "cmd.persona.try must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.persona.try must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.persona.try; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.persona_try.availability",
+      "disabled_reason_projection": "state.commands.persona_try.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.persona.try has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.persona.try.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.persona_try exposes a stable role/name/description matching cmd.persona.try.",
+        "keyboard_access": "catalog.persona_try is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.persona_try preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.persona_try surfaces state.commands.persona_try.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.persona_try.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.persona.try reaches handlers::persona::try_once with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.persona_try.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.persona_try.availability and disabled copy reads state.commands.persona_try.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.persona_try.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.persona.try has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.persona_try.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.persona.try records a dispatch receipt and emits no unregistered event."
+      ]
     }
   }
 }
