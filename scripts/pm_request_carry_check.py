@@ -8,6 +8,7 @@ import itertools
 import json
 import posixpath
 import re
+import unicodedata
 from collections import Counter
 from collections.abc import Callable, Iterable
 from pathlib import Path
@@ -52,7 +53,7 @@ ASK_FOR_CONTENT = ("minLength", "minItems", "pattern")
 NOT_IN_FORCE = "\0"
 
 BLANK_LINES = re.compile(r"\n(?:[ \t]*\n)+")
-LIST_MARK = r"(?:[-*+–—·][ \t]|[•☐✓✔]|\(?\d+[.)]|\(?[A-Za-z]\)|\|)"
+LIST_MARK = r"(?:[-*+–—·][ \t]|[•☐☑☒✓✔]\ufe0f?|\(?\d+[.)]|\(?[A-Za-z]\)|\|)"
 SET_OFF = rf"(?:{LIST_MARK}|>|```)"
 BLOCK_OF_CODE = r"```[^`\n]*\n.*?```"
 BLOCK = re.compile(
@@ -69,6 +70,7 @@ MARKS = r"(?:[^\w\n]|_)"
 TITLE_OF_AN_AMENDMENT = re.compile(rf"^(?:{MARKS}|\d+[.)])*amendment{MARKS}+to{MARKS}+(.+)", re.MULTILINE | re.IGNORECASE)
 BETWEEN_PATHS = re.compile(r"[\s()\[\]{}<>,;:#']+")
 UNDERLINED = re.compile(r"(?<!\w)_+|_+(?!\w)")
+ARROW_LINE_OR_BOX = re.compile(r"[\u2190-\u21ff\u2500-\u25ff\u2798-\u27be\u2b00-\u2b1c]")
 MARK_BEFORE_THE_WORDS = re.compile(rf"(?:^|\n)[ \t]*{LIST_MARK}[ \t]*\Z")
 SENTENCE_BREAK = re.compile(rf"(?<=[.!?])[\"'”)]*[ \t\n]+(?=[^a-z\s])|\n(?=[ \t]*(?:{LIST_MARK}|#))")
 FIRST_WORD = re.compile(rf"\A\s*{LIST_MARK}?[^\w/#.]*[^\W\d_]+(?:[-'’][^\W\d_]+)*(?!\S*\w)")
@@ -1072,6 +1074,10 @@ def listed_splits(request_list: list[Record]) -> list[Record]:
     return [listed[name] for name in sorted(listed)]
 
 
+def says_something(text: str) -> bool:
+    return any(sign.isalnum() or (unicodedata.category(sign) == "So" and not ARROW_LINE_OR_BOX.match(sign)) for sign in text)
+
+
 def unlisted_text(place: Record, pack: Record) -> list[str]:
     known = [sentence["place"] for sentence in pack["sentences"]] + (questions_in(pack) if place["source_ref"] in pack["user_sources"] else [])
     listed = sorted((words["start_offset"], words["end_offset"]) for words in known if overlaps(words, place))
@@ -1082,7 +1088,7 @@ def unlisted_text(place: Record, pack: Record) -> list[str]:
         rest.append(MARK_BEFORE_THE_WORDS.sub("", text[at:start]))
         at = max(at, end)
     rest.append(text[at : place["end_offset"]])
-    return [part.strip() for part in rest if re.search(r"\w", part)]
+    return [part.strip() for part in rest if says_something(part)]
 
 
 def units_under(rule: str, pack: Record) -> set[str]:

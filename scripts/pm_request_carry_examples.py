@@ -3670,7 +3670,7 @@ INTRODUCED_WITH_BLANK_LINES = {
     "short_dashes": "{}\n\n– {}\n\n– {}\n\n– {}",
     "long_dashes": "{}\n\n— {}\n\n— {}\n\n— {}",
     "points_in_the_middle": "{}\n\n· {}\n\n· {}\n\n· {}",
-    "empty_boxes": "{}\n\n☐ {}\n\n☐ {}\n\n☐ {}",
+    "boxes": "{}\n\n☐ {}\n\n☑ {}\n\n☒ {}",
     "ticks": "{}\n\n✓ {}\n\n✓ {}\n\n✔ {}",
     "rows": "{}\n\n| {}\n\n| {}\n\n| {}",
     "lines_that_belong_to_an_entry": "{}\n\n- {}\n\n  {}\n\n- {}",
@@ -3772,6 +3772,35 @@ def message_with_two_wishes_cases() -> list[tuple[str, Record, list[Record], dic
             (f"message_{kind}_with_every_sentence_listed", heard(shape.format(*said), *listed_so), example_requests(), {}),
         ]
     return cases
+
+
+SIGNS_THAT_SAY_NOTHING = {
+    "a_line": "{}\n\n---",
+    "a_line_of_underscores": "{}\n\n___",
+    "a_drawn_line": "{}\n\n───",
+    "stars": "**{}**",
+    "underscores": "_{}_",
+    "a_quote_mark": "> {}",
+    "a_tick": "✓ {}",
+    "a_tick_from_a_phone": "✔\ufe0f {}",
+    "a_ticked_box": "☑ {}",
+    "a_crossed_box": "☒ {}",
+    "a_drawn_point": "● {}",
+    "a_large_box": "⬜ {}",
+    "an_arrow": "{} → {}",
+    "a_hollow_arrow": "{} ⇨ {}",
+    "an_arrow_from_a_phone": "{} ➡\ufe0f {}",
+}
+
+
+def answers_in_a_sign_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
+    first, second, today = "One number each.", "The list goes on paper.", {"binds_nothing_because": "so it is today"}
+    answers = {"behind_a_sentence": (f"{first} 👍", "👍"), "in_front_of_a_sentence": (f"👍 {first}", "👍"), "alone": ("👎", "👎")}
+    messages = {**{f"answer_in_a_sign_{where}": said for where, said in answers.items()}, **{f"sentence_with_{sign}": (shape.format(first, second), None) for sign, shape in SIGNS_THAT_SAY_NOTHING.items()}}
+    return [
+        (name, heard(message, *((words, today) for words in (first, second) if words in message)), example_requests(), {"workgraph": [f"sentence_not_listed: MSG-9: {left}"]} if left else {})
+        for name, (message, left) in messages.items()
+    ]
 
 
 def answers_in_one_message_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
@@ -4100,7 +4129,7 @@ def example_failures() -> list[Record]:
         for case_id, plan_changes, changes, expected in CHANGED_PLANS
     ]
     cases += [*rule_unit_cases(), *split_cases(), *one_request_cases(), *second_version_cases(), *list_with_blank_lines_cases(), *message_in_pieces_cases(), *interview_cases(), *decisions_in_a_list_cases()]
-    cases += [*message_with_two_wishes_cases(), *answers_in_one_message_cases(), *question_inside_a_message_cases(), *entry_with_more_behind_it_cases()]
+    cases += [*message_with_two_wishes_cases(), *answers_in_a_sign_cases(), *answers_in_one_message_cases(), *question_inside_a_message_cases(), *entry_with_more_behind_it_cases()]
     cases += [*namesake_cases(), *message_that_nobody_carries_cases(), *longest_packet_cases()]
     for case_id, pack, requests, expected in cases:
         found = request_carry_check(pack, requests)
