@@ -2674,9 +2674,10 @@ canonical_text: >-
      definition of a term; taken back, with the place of the words that replaced it, which stand in the packet too; or
      binding nothing, with the reason the plan recorded. Only what the user said later, in numbered sentences, changes
      or replaces words of the user: a later place in the same source, or a source further down in user_sources. A
-     program numbers the sentences of a carried PlanUnit in the same way. Each of them is shown by an acceptance item,
-     is built by another request, is taken back, has a check of its own in done_when, or is listed as context with a
-     reason.
+     sentence of the plan gives way to any text of the plan or the user, wherever that stands, as long as the
+     replacements do not lead back to it. A program numbers the sentences of a carried PlanUnit in the same way. Each
+     of them is shown by an acceptance item, is built by another request, is taken back, has a check of its own in
+     done_when, or is listed as context with a reason.
   3. Every acceptance item held here belongs to one of its PlanUnits. Every other item of those PlanUnits, and every
      journey that crosses them (PWIZ-114), stands in not_built_here with the request that holds it.
      Across the WorkGraph three lists are empty: the items held by no request or by two, the sentences that no request
@@ -2746,6 +2747,7 @@ acceptance_criteria:
   - "A file the plan names in a unit's place that is not in the project and in no request is refused by its path. A unit that only proves something the project has passes with no file to change."
   - "The answer \"Yes.\" carried as a decision is refused without its question and passes with it."
   - "A sentence that a later one replaced is refused while the request still builds it, and passes once its account says taken back and names the place of the new words. An amendment that only adds takes no sentence back."
+  - "A sentence of a PlanUnit that a decision higher up in the same document replaced passes. Two sentences of the plan that replace each other are refused."
   - "A wish of the user whose account names itself, an earlier sentence, an older message, a PlanUnit, a decision or a list of words of the planner, a card or the question as the words that replaced it is refused, and so are two wishes that replace each other. One that names a later sentence, a later message or an answer of the user passes."
   - "A pack is refused by the name of the source when user_sources leaves out one that holds a wish or an answer, or names one that nobody has or that holds a PlanUnit, an amendment of the plan or a card. With the user's own sources in it, and no others, it passes."
   - "A request that explains a term with a definition the user amended later is refused without that amendment and passes with it."

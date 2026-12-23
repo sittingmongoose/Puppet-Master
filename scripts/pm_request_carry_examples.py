@@ -917,6 +917,10 @@ SOUND_COPIES: list[tuple[str, list[Change]]] = [
 ]
 
 
+def of_sentence(sentence_id: str, *field: str) -> tuple[Any, ...]:
+    return "sentences", [entry["sentence_id"] for entry in EXAMPLE_PACK["sentences"]].index(sentence_id), *field
+
+
 def listed(sentences: list[Record]) -> list[PlanChange]:
     return [(("sentences", len(EXAMPLE_PACK["sentences"]) + index), entry) for index, entry in enumerate(sentences)]
 
@@ -1719,6 +1723,22 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ),
     ("wish_amended_by_the_planner", [(("amendments", "S1"), [CHANGE_SENTENCES[1]["place"]])], [], {"workgraph": ["amended_by_no_later_words: S1"]}),
     ("wish_without_an_account_in_the_plan", listed([sentence("S7", LATER_WISH, "MSG-2")]), [], {"workgraph": ["sentence_without_account: S7"]}),
+    (
+        "sentence_of_the_plan_taken_back_by_a_decision_higher_up",
+        [(of_sentence("PU-1-change.2", "taken_back_by"), BOTH_DECISIONS[0]["place"])],
+        [(0, ("passages", 4, "sentences", 1), {"sentence_id": "PU-1-change.2", "taken_back_by": BOTH_DECISIONS[0]["place"]}), (0, ("done_when", 1), None)],
+        {},
+    ),
+    (
+        "two_sentences_of_the_plan_that_take_each_other_back",
+        [*REFUSAL_REPLACED, (("sentences", len(EXAMPLE_PACK["sentences"]) + 1, "taken_back_by"), IMPORT_SENTENCES[-2]["place"])],
+        [
+            *refusal_replaced([], *TAKEN_BACK),
+            (1, ("passages", 2, "sentences", 1), {"sentence_id": "PU-2-change.2", "taken_back_by": IMPORT_SENTENCES[-2]["place"]}),
+            (1, ("done_when", 0), None),
+        ],
+        {"workgraph": ["taken_back_by_no_later_words: PU-2.4", "taken_back_by_no_later_words: PU-2-change.2"]},
+    ),
 ]
 
 BEFORE_THE_CHECKS: list[Change] = [(0, ("agreements", 1), None), (0, ("check_looks_for",), []), (1, ("check_looks_for",), [])]

@@ -884,11 +884,24 @@ def said_later_by_the_user(later: Record, earlier: Record, pack: Record) -> bool
     return (before, earlier["end_offset"]) <= (after, later["start_offset"])
 
 
+def leads_back(sentence: Record, pack: Record) -> bool:
+    replaced = [entry for entry in pack["sentences"] if "taken_back_by" in entry]
+    followed: list[Record] = []
+    open_places = [sentence["taken_back_by"]]
+    while open_places:
+        place = open_places.pop()
+        if overlaps(place, sentence["place"]):
+            return True
+        next_ones = [entry for entry in replaced if entry not in followed and overlaps(entry["place"], place)]
+        followed += next_ones
+        open_places += [entry["taken_back_by"] for entry in next_ones]
+    return False
+
+
 def rightly_replaced(sentence: Record, pack: Record) -> bool:
-    place, later = sentence["place"], sentence["taken_back_by"]
-    if whose_words(place, pack) == "user":
-        return said_later_by_the_user(later, place, pack)
-    return place["source_ref"] != later["source_ref"] or place["end_offset"] <= later["start_offset"]
+    if whose_words(sentence["place"], pack) == "user":
+        return said_later_by_the_user(sentence["taken_back_by"], sentence["place"], pack)
+    return whose_words(sentence["taken_back_by"], pack) != "nobody" and not leads_back(sentence, pack)
 
 
 def titled_amendments(pack: Record) -> list[tuple[str, Record]]:
